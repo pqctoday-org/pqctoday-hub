@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import {
   Rocket,
@@ -97,7 +98,9 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             <div className="flex items-start gap-2">
               <AlertTriangle size={16} className="text-status-error shrink-0 mt-0.5" />
               <div>
-                <h3 className="type-block-title mb-1">HNDL: Satellite Command &amp; Telemetry</h3>
+                <h3 className="type-block-title mb-1">
+                  Harvest now, decrypt later (HNDL): Satellite Command &amp; Telemetry
+                </h3>
                 <p className="text-xs text-muted-foreground">
                   Adversaries can intercept encrypted satellite command uplinks and telemetry
                   downlinks today. With a future <InlineTooltip term="CRQC">CRQC</InlineTooltip>,
@@ -110,6 +113,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             </div>
           </div>
         </div>
+        <SectionQuestions section="quantum-threat" />
       </LearnSection>
 
       {/* -- Section 2: PQC Algorithm Sizes vs. Aviation Protocols ------------- */}
@@ -169,7 +173,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                   <td className="py-2 px-3 font-medium text-foreground">
                     <InlineTooltip term="ADS-B">ADS-B</InlineTooltip>
                   </td>
-                  <td className="text-right py-2 px-3">14 B</td>
+                  <td className="text-right py-2 px-3">7 B (14 B frame)</td>
                   <td className="text-right py-2 px-3">3,309 B</td>
                   <td className="text-right py-2 px-3">&mdash;</td>
                   <td className="py-2 px-3">
@@ -178,7 +182,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="py-2 px-3 font-medium text-foreground">ARINC 429</td>
-                  <td className="text-right py-2 px-3">4 B</td>
+                  <td className="text-right py-2 px-3">19 bits (4 B word)</td>
                   <td className="text-right py-2 px-3">3,309 B</td>
                   <td className="text-right py-2 px-3">&mdash;</td>
                   <td className="py-2 px-3">
@@ -219,10 +223,10 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
 
           <p>
             Algorithm selection matters enormously: <strong>LMS (H10/W4)</strong> signatures (2,512
-            B, RFC 8554) are 24% smaller than ML-DSA-65 (3,309 B): 2,512 ÷ 3,309 = 0.76, though
-            ML-DSA-44 (2,420 B) is smaller still. On bandwidth-constrained aviation links every PQC
-            signature is large, and stateful hash-based signatures also require secure monotonic
-            counters to prevent state reuse.
+            B in the one-level HSS format, RFC 8554) are 24% smaller than ML-DSA-65 (3,309 B): 2,512
+            ÷ 3,309 = 0.76, though ML-DSA-44 (2,420 B) is smaller still. On bandwidth-constrained
+            aviation links every PQC signature is large, and stateful hash-based signatures also
+            require secure monotonic counters to prevent state reuse.
           </p>
 
           <p>
@@ -245,6 +249,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             PQC-related recommendations.
           </p>
         </div>
+        <SectionQuestions section="protocol-limits" />
       </LearnSection>
 
       {/* -- Section 3: Radiation & Key Material Integrity -------------------- */}
@@ -280,9 +285,10 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                   private-key seed K only feeds the signature&apos;s masking randomness (FIPS 204,
                   Algorithm 7), so a flip there need not invalidate signatures, whereas a flip in
                   the secret vector s1 would be expected to make signatures fail verification (FIPS
-                  204, Algorithm 8). For the other private-key components it depends on the size of
-                  the change. A signer can catch signatures that fail by verifying its own output
-                  before releasing it.
+                  204, Algorithm 8). A flip in ρ or tr would also be expected to make them fail,
+                  because both are expanded or hashed. For s2 and t0 it depends on the size of the
+                  change. A signer can catch signatures that fail by verifying its own output before
+                  releasing it.
                 </p>
               </div>
             </div>
@@ -307,10 +313,11 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                 2,560&ndash;4,896 B (FIPS 204), and an LMS/XMSS signer also keeps a state counter
                 that must never let a one-time key sign twice, because two signatures from one key
                 could let an attacker forge (NIST SP 800-208). A corrupted or rolled-back counter is
-                therefore a serious fault. Protect signer state with ECC memory, integrity checks,
-                redundant copies and a defined recovery path such as a pre-provisioned backup key. A
-                Hamming code that corrects one flipped bit and detects two stores extra check bits:
-                8 per 64 data bits (12.5%) on NASA&apos;s TOMS recorder, 8 per 32 (25%) on SAMPEX.
+                therefore a serious fault. Protect signer state with error-correcting (ECC) memory,
+                integrity checks, redundant copies and a defined recovery path such as a
+                pre-provisioned backup key. A Hamming code that corrects one flipped bit and detects
+                two stores extra check bits: 8 per 64 data bits (12.5%) on NASA&apos;s TOMS
+                recorder, 8 per 32 (25%) on SAMPEX.
               </p>
             </div>
           </div>
@@ -437,6 +444,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             specification as proof of algorithm support.
           </p>
         </div>
+        <SectionQuestions section="radiation-integrity" />
       </LearnSection>
 
       {/* -- Section 4: Certification Cost of PQC Integration ----------------- */}
@@ -448,9 +456,9 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             Adding a PQC library to certified avionics software is not a simple dependency update.
-            It triggers a formal <InlineTooltip term="DO-178C">DO-178C</InlineTooltip>{' '}
-            recertification cycle whose cost scales with the{' '}
-            <strong>Design Assurance Level (DAL)</strong>:
+            It triggers a formal recertification cycle under{' '}
+            <InlineTooltip term="DO-178C">DO-178C</InlineTooltip>, the standard for airborne
+            software, whose cost scales with the <strong>Design Assurance Level (DAL)</strong>:
           </p>
 
           <div className="overflow-x-auto">
@@ -479,7 +487,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                 <tr className="border-b border-border/50">
                   <td className="py-2 px-3 font-bold text-status-warning">B</td>
                   <td className="py-2 px-3">Hazardous</td>
-                  <td className="py-2 px-3">Decision coverage</td>
+                  <td className="py-2 px-3">Decision + statement coverage</td>
                   <td className="py-2 px-3">$2&ndash;5M, 12&ndash;18 mo</td>
                 </tr>
                 <tr className="border-b border-border/50">
@@ -521,6 +529,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             products. Workshop Step 3 compares planning cost and timeline ranges for the two routes.
           </p>
         </div>
+        <SectionQuestions section="certification-cost" />
       </LearnSection>
 
       {/* -- Section 5: Algorithm Selection Under Export Constraints ----------- */}
@@ -531,9 +540,9 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
       >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Unlike terrestrial IT where NIST-standardized PQC algorithms can be deployed globally,
-            aerospace faces <InlineTooltip term="ITAR">ITAR</InlineTooltip>/EAR export controls that
-            restrict which PQC implementations can be shipped to which countries:
+            Encryption in commercial IT also falls under US export rules (EAR), but aerospace can
+            face the military rules (<InlineTooltip term="ITAR">ITAR</InlineTooltip>) as well.
+            Together they restrict which PQC implementations can be shipped to which countries:
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -554,7 +563,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
               <p className="text-xs text-muted-foreground mb-2">
                 ECCN 5A002/5D002: PQC libraries in commercial avionics. License Exception ENC (15
                 CFR 740.17) can cover civil deployments if its conditions are met; some items need a
-                classification request to BIS first.
+                classification request to the US Bureau of Industry and Security (BIS) first.
               </p>
               <TagChip className="px-2 py-0.5 rounded border bg-status-warning/15 text-status-warning border-status-warning/30">
                 License Exception Available
@@ -570,6 +579,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             compliance evidence.
           </p>
         </div>
+        <SectionQuestions section="export-constraints" />
       </LearnSection>
 
       {/* -- Section 6: Crypto Lifecycle Across Decades ----------------------- */}
@@ -625,7 +635,9 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                   <td className="py-2 px-3 font-medium text-foreground">GEO Satellite</td>
                   <td className="text-right py-2 px-3">15&ndash;20 yr</td>
                   <td className="py-2 px-3">AES-256; pre-loaded keys or RSA/ECDH</td>
-                  <td className="py-2 px-3 text-status-error">Pre-launch provisioning only</td>
+                  <td className="py-2 px-3 text-status-error">
+                    Master keys loaded pre-launch; session keys can be replaced over the air
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -635,19 +647,22 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             <strong>Crypto agility in aerospace</strong> means planning for algorithm transitions
             that will happen <em>during</em> equipment service life. Satellites must launch with
             crypto-agile firmware that can switch algorithms via software-defined radio updates.
-            Aircraft need <InlineTooltip term="Line-Replaceable Unit">LRU</InlineTooltip> designs
-            that allow crypto module replacement without re-certifying the entire avionics suite.
+            Aircraft need{' '}
+            <InlineTooltip term="Line-Replaceable Unit">line-replaceable unit (LRU)</InlineTooltip>{' '}
+            designs that allow crypto module replacement without re-certifying the entire avionics
+            suite.
           </p>
 
           <p>
             <strong>Mixed-fleet interoperability:</strong> ATC data links must simultaneously serve
-            a 2005 E-175 (ACARS-only, no PQC) and a 2030 A350neo (full PQC). The solution is{' '}
+            a 2005 E-175 (ACARS-only, no PQC) and a 2030 A350 (full PQC). The solution is{' '}
             <strong>gateway-mediated PQC</strong>: ground-side appliances that bridge legacy
             sessions into quantum-safe channels on the ground side. A gateway protects the onward
             ground channel; the unchanged aircraft-to-ground hop stays unprotected until the
             aircraft itself is upgraded.
           </p>
         </div>
+        <SectionQuestions section="crypto-lifecycle" />
       </LearnSection>
 
       {/* -- Section 7: Key Provisioning for Unreachable Platforms ------------- */}
@@ -658,9 +673,10 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
       >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Satellite key management is the most extreme cryptographic challenge in aerospace: keys
-            must be provisioned <strong>pre-launch</strong> and last the entire mission &mdash; 15+
-            years for GEO, with no physical access for rotation.
+            Satellite key management is the most extreme cryptographic challenge in aerospace:
+            master keys must be provisioned <strong>pre-launch</strong> and last the entire mission
+            (15+ years for GEO), because nobody can reach the satellite. Session keys can be
+            replaced over the air where the mission supports it (CCSDS 355.1-B-1).
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -669,8 +685,8 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
               <p className="text-xs text-muted-foreground">
                 PQC key pairs generated in ground HSMs and loaded into satellite crypto modules
                 during integration. Multiple backup key sets provisioned for failover. Hash-based
-                signature trees (LMS/XMSS) pre-computed with sufficient leaves for entire mission
-                life.
+                signature trees (LMS/XMSS) pre-computed with sufficient leaves (one-time signing
+                keys, each usable once) for entire mission life.
               </p>
             </div>
             <div className="bg-status-error/10 rounded-lg p-4 border border-status-error/20">
@@ -725,6 +741,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             parts are genuine.
           </p>
         </div>
+        <SectionQuestions section="key-provisioning" />
       </LearnSection>
 
       {/* -- Reading Complete + Workshop CTA ----------------------------------- */}

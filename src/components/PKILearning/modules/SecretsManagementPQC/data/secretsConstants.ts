@@ -402,7 +402,8 @@ export const CLOUD_SECRETS_PROVIDERS: CloudSecretsProvider[] = [
   {
     id: 'azure-key-vault',
     name: 'Microsoft Azure',
-    product: 'Azure Key Vault (vaults for secrets; Managed HSM for keys)',
+    product:
+      'Azure Key Vault (vaults for secrets, keys and certificates; Managed HSM for keys only)',
     type: 'cloud',
     catalogName: 'Azure Managed HSM',
     pqcAlgorithms: ['None — RSA-HSM / EC-HSM / oct-HSM key types only (no NIST PQC)'],
@@ -424,7 +425,7 @@ export const CLOUD_SECRETS_PROVIDERS: CloudSecretsProvider[] = [
     type: 'cloud',
     catalogName: 'GCP Secret Manager',
     pqcAlgorithms: [
-      'None in Secret Manager itself; Cloud KMS offers ML-DSA, SLH-DSA and ML-KEM, generally available per Google’s 28 July 2026 announcement',
+      'None in Secret Manager itself; Cloud KMS offers ML-DSA, SLH-DSA and ML-KEM, generally available per Google’s 29 July 2026 announcement',
     ],
     encryptionAtRest: 'Google-managed keys with AES-256, optionally Cloud KMS CMEK',
     encryptionInTransit: 'TLS 1.3 (hybrid ML-KEM key exchange when the client supports it)',
@@ -560,7 +561,7 @@ jobs:
       contents: read
     steps:
       - name: Import Vault Secrets
-        uses: hashicorp/vault-action@v3
+        uses: hashicorp/vault-action@v4
         with:
           url: https://vault.example.com
           method: jwt

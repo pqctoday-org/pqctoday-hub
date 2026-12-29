@@ -153,7 +153,8 @@ export function decodeHssSignature(input: Uint8Array): DecodedHssSignature {
     }
   }
   const prefix = u32('HSS Nspk')
-  if (prefix.value > 7) throw new Error(`HSS Nspk ${prefix.value} is outside RFC8554 levels 1–8`)
+  if (prefix.value > 7)
+    throw new Error(`HSS Nspk ${prefix.value} is outside the RFC 8554 range 0–7 (levels 1–8)`)
   const signedPublicKeys: DecodedHssSignature['signedPublicKeys'] = []
   let previous: DecodedChildPublicKey | undefined
   function checkedSignature() {

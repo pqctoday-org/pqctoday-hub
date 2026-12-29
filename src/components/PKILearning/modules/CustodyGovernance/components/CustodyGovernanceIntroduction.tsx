@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import {
@@ -226,6 +227,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
             </ReaderSubsection>
           ))}
         </SubsectionSteps>
+        <SectionQuestions section="evaluation-questions" />
       </section>
 
       {/* Section 6b: Regulatory Requirements & Control Map */}
@@ -385,6 +387,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
             </RoleButton>
           </div>
         </SubsectionSteps>
+        <SectionQuestions section="regulatory-requirements" />
       </section>
 
       {/* Section 6c: Insurance, Audit & Proof of Reserves */}
@@ -486,6 +489,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
             </div>
           </ReaderSubsection>
         </SubsectionSteps>
+        <SectionQuestions section="insurance-and-audit" />
       </section>
 
       {/* Section 9C: Takeaways Matrix */}
@@ -518,6 +522,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
             </ReaderSubsection>
           ))}
         </SubsectionSteps>
+        <SectionQuestions section="takeaways" />
       </section>
     </div>
   )

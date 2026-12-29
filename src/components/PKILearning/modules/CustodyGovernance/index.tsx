@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Scale } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
@@ -31,6 +32,7 @@ const PARTS: WorkshopPart[] = [
 export const CustodyGovernanceModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="How a digital-asset custody design is evaluated, regulated, insured, and audited — six evaluation questions with authority checks, jurisdiction-scoped regulatory control maps, and assurance boundaries."
     learn={(api) => (
       <CustodyGovernanceIntroduction onNavigateToWorkshop={(step) => api.goToWorkshop(step)} />

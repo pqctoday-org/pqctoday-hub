@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Clock, GitCompareArrows, KeyRound } from 'lucide-react'
 import { TrustServicesIntroduction } from './components/TrustServicesIntroduction'
@@ -60,6 +61,7 @@ const PARTS: WorkshopPart[] = [
 export const TrustServicesPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Qualified signatures, timestamping and proof of existence, long-term validation and re-timestamping, trust service provider conformity, and the ETSI cryptographic suites that gained post-quantum modes in June 2026."
     learn={(api) => <TrustServicesIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

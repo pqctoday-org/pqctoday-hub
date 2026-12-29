@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { KeyRound, GitBranch, ShieldAlert, Fingerprint, Network } from 'lucide-react'
 import { StatefulSigsIntroduction } from './components/StatefulSigsIntroduction'
@@ -90,6 +91,7 @@ const PARTS: WorkshopPart[] = [
 export const StatefulSignaturesModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     title="Stateful Hash Signatures (LMS/XMSS)"
     description="Master hash-based digital signatures — LMS and XMSS standardized in NIST SP 800-208, with security based on hash function properties rather than new hardness assumptions."
     learn={(api) => <StatefulSigsIntroduction onNavigateToWorkshop={api.goToWorkshop} />}

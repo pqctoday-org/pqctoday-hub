@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Layers, ArrowRightLeft, KeyRound, Search, ClipboardCheck } from 'lucide-react'
 import { DatabaseEncryptionIntroduction } from './components/DatabaseEncryptionIntroduction'
@@ -87,6 +88,7 @@ const PARTS: WorkshopPart[] = [
 export const DatabaseEncryptionPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Migrate database encryption to quantum-safe algorithms: TDE re-keying, BYOK/HYOK key ownership, queryable encryption compatibility, and fleet readiness assessment."
     learn={(api) => <DatabaseEncryptionIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

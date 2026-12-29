@@ -68,9 +68,8 @@ describe('SecretsManagementIntroduction AWS provider row', () => {
     expect(text).toMatch(/Encapsulate and Decapsulate/)
     expect(text).toMatch(/26 October 2026/)
     expect(text).not.toMatch(/23 October 2026/)
-    expect(text).toMatch(
-      /not available in the China, Middle East \(UAE\) and Middle East \(Bahrain\) Regions/i
-    )
+    expect(text).toMatch(/not available in the China Regions/i)
+    expect(text).toMatch(/also excluded Middle East \(UAE\) and Middle East \(Bahrain\)/i)
     expect(text).toMatch(/imports key material under an RSA wrapping key/)
     expect(text).toMatch(/supports only symmetric encryption KMS keys/i)
     expect(text).toMatch(/not ML-KEM-encrypted at rest/i)

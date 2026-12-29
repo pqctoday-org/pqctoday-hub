@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
@@ -108,11 +109,13 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </p>
             <p className="text-sm text-muted-foreground mt-2">
               Check what is already negotiated. Kubernetes 1.33+ (with clients built on Go 1.24+)
-              and Linkerd 2.19+ use the hybrid group X25519MLKEM768 by default. Istio 1.27+ offers
-              it through its <code>pqc</code> compliance policy.
+              and Linkerd 2.19+ use the hybrid group X25519MLKEM768 (classical X25519 combined with
+              post-quantum ML-KEM-768) by default. Istio supports it by default from version 1.32,
+              and versions from 1.27 offer it through its <code>pqc</code> compliance policy.
             </p>
           </div>
         </CollapsibleSection>
+        <SectionQuestions section="quantum-threats-platform" />
       </div>
 
       {/* Section 2: Crypto Asset Discovery in CI/CD Pipelines */}
@@ -132,7 +135,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               {
                 stage: 'Source Control',
                 assets:
-                  'Git commit signing (ECDSA P-256), SSH deploy keys (RSA/ECDSA), webhook HMAC secrets',
+                  "Git commit signing (ECDSA P-256), SSH deploy keys (RSA/ECDSA), webhook HMAC secrets (symmetric, not broken by Shor's algorithm)",
                 risk: 'medium',
               },
               {
@@ -184,10 +187,12 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <p className="text-sm text-muted-foreground">
             Use a <InlineTooltip term="CBOM">Cryptographic Bill of Materials (CBOM)</InlineTooltip>{' '}
             to keep a machine-readable inventory. No single tool lists every algorithm in a running
-            cluster: combine image scans (for example Syft output) with certificate checks and
-            observed TLS handshakes.
+            cluster: combine image scans (for example Syft, which lists the packages and libraries
+            in an image, not the algorithms in use) with certificate checks and observed TLS
+            handshakes.
           </p>
         </CollapsibleSection>
+        <SectionQuestions section="crypto-asset-discovery" />
       </div>
 
       {/* Section 3: Container & Artifact Signing */}
@@ -284,6 +289,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </div>
           </div>
         </CollapsibleSection>
+        <SectionQuestions section="container-signing" />
       </div>
 
       {/* Section 4: IaC Crypto Configuration */}
@@ -313,7 +319,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 fix: 'Vault 2.2.0+ PKI supports ML-DSA: set key_type=ml-dsa and parameter_set=ml-dsa-44 in the role, under an ML-DSA issuing CA.',
               },
               {
-                tool: 'nginx-ingress Helm chart',
+                tool: 'ingress-nginx Helm chart',
                 problem:
                   'Default ssl-ecdh-curve is "auto": the OpenSSL build picks the groups. A build older than 3.5 offers only classical key exchange.',
                 fix: 'List X25519MLKEM768 first in ssl-ecdh-curve. The community ingress-nginx controller was retired in March 2026 (no more security fixes), so plan its replacement and set the same group there.',
@@ -342,6 +348,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             ))}
           </div>
         </CollapsibleSection>
+        <SectionQuestions section="iac-crypto-config" />
       </div>
 
       {/* Section 5: Policy Enforcement */}
@@ -401,6 +408,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </div>
           </div>
         </CollapsibleSection>
+        <SectionQuestions section="policy-enforcement" />
       </div>
 
       {/* Section 6: Monitoring Cryptographic Posture */}
@@ -475,6 +483,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             production coverage.
           </p>
         </CollapsibleSection>
+        <SectionQuestions section="monitoring-posture" />
       </div>
 
       {/* Section 7: Migration Runway */}
@@ -486,7 +495,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <p className="text-muted-foreground">
             A phased migration protects against rollback failures and ensures compatibility with
             clients that haven&apos;t yet updated. The six phases progress from inventory to
-            complete cut-over, with explicit rollback procedures at each step.
+            complete cut-over, and the workshop gives a rollback strategy for each one.
           </p>
 
           <div className="space-y-2">
@@ -504,7 +513,12 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 weeks: '3w',
                 priority: 'critical',
               },
-              { phase: 3, title: 'Artifact Signing (ML-DSA)', weeks: '6w', priority: 'high' },
+              {
+                phase: 3,
+                title: 'Artifact Signing (ML-DSA, once your signing tool supports it)',
+                weeks: '6w',
+                priority: 'high',
+              },
               { phase: 4, title: 'Source Control & CI Identity', weeks: '4w', priority: 'high' },
               { phase: 5, title: 'Policy Enforcement Cut-Over', weeks: '2w', priority: 'medium' },
             ].map((p) => (
@@ -558,6 +572,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </Link>
           </div>
         </CollapsibleSection>
+        <SectionQuestions section="migration-runway" />
       </div>
 
       {/* Section 8: Secure software delivery during the PQC transition */}
@@ -568,6 +583,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         >
           <SourcedSectionBody section={SECURE_DELIVERY_SECTION} />
         </CollapsibleSection>
+        <SectionQuestions section="secure-software-delivery" />
       </div>
 
       <div data-section-id="continuous-integration-delivery" className="scroll-mt-20">
@@ -577,6 +593,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         >
           <SourcedSectionBody section={INTEGRATION_DELIVERY_SECTION} />
         </CollapsibleSection>
+        <SectionQuestions section="continuous-integration-delivery" />
       </div>
 
       {/* ── Workshop CTA ────────────────────────────────────────────────── */}

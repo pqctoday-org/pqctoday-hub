@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import {
@@ -80,9 +81,9 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
                   federal experts believed the ability to misuse fingerprint data was limited, but
                   that this could change as technology evolves: the breach was a confidentiality
                   harm, and how far it enables impersonation depends on whether verifiers detect
-                  presentation attacks and require a second factor. Had genomic data been included,
-                  the exposure would also reach biological relatives, and no one can change their
-                  genome.
+                  presentation attacks (a sample presented to the sensor to deceive or disrupt it)
+                  and require a second factor. Had genomic data been included, the exposure would
+                  also reach biological relatives, and no one can change their genome.
                 </p>
               </div>
             </div>
@@ -144,6 +145,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
             </p>
           </div>
         </div>
+        <SectionQuestions section="biometric-threat" />
       </LearnSection>
 
       {/* -- Section 2: Pharmaceutical IP ------------------------------------- */}
@@ -198,9 +200,10 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
               },
               {
                 phase: 'Regulatory / Post-Market',
-                years: '1-2 years',
+                years:
+                  '1-2 years for review; safety monitoring lasts as long as the product is sold',
                 assets:
-                  'NDA/BLA filings, manufacturing processes, post-market surveillance, real-world evidence',
+                  'New Drug Application (NDA) and Biologics License Application (BLA) filings, manufacturing processes, post-market surveillance, real-world evidence',
                 value: '$2-3B total',
               },
             ].map((item) => (
@@ -230,11 +233,13 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
               signatures in pharmaceutical manufacturing and clinical trials. It mandates that
               electronic records must be{' '}
               <strong>trustworthy, reliable, and equivalent to paper records</strong>. Part 11 names
-              no signature algorithm, but the electronic signatures deployed today typically use RSA
-              or ECDSA &mdash; both quantum-vulnerable. A CRQC could forge signatures on regulatory
-              submissions, batch release records, or clinical trial data, undermining the chain of
-              trust that supports drug safety. How long those records must be kept comes from the
-              applicable predicate rule (for example 21 CFR 312.62(c)), not from Part 11 itself.
+              no signature algorithm, and an electronic signature can be as simple as an
+              identification code and password. Where cryptographic digital signatures are used,
+              they typically rely on RSA or ECDSA, both quantum-vulnerable. A CRQC could forge
+              signatures on regulatory submissions, batch release records, or clinical trial data,
+              undermining the chain of trust that supports drug safety. How long those records must
+              be kept comes from the applicable predicate rule (for example 21 CFR 312.62(c)), not
+              from Part 11 itself.
             </p>
           </div>
 
@@ -256,6 +261,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
             </div>
           </div>
         </div>
+        <SectionQuestions section="pharma-ip" />
       </LearnSection>
 
       {/* -- Section 3: Patient Privacy --------------------------------------- */}
@@ -408,6 +414,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
             </p>
           </div>
         </div>
+        <SectionQuestions section="patient-privacy" />
       </LearnSection>
 
       {/* -- Section 4: Medical Device Safety --------------------------------- */}
@@ -556,6 +563,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
             </div>
           </div>
         </div>
+        <SectionQuestions section="device-safety" />
       </LearnSection>
 
       {/* -- Section 5: Sector-Wide Migration --------------------------------- */}
@@ -647,8 +655,8 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
               Lower Layer Protocol) with no encryption at all. The SMART App Launch v2.2.0
               launch-and-authorization page requires apps to send authentication secrets,
               authorization codes, and tokens only to authenticated servers over TLS-secured
-              channels. <strong>DICOM</strong> supports TLS for image transfer but has no PQC cipher
-              suite definitions.
+              channels. <strong>DICOM</strong> supports TLS for image transfer, but its current TLS
+              profiles name no post-quantum key exchange or signature algorithm.
             </p>
             <p className="text-xs text-muted-foreground mb-2">
               For the transport itself, TLS 1.3 is specified in RFC 9846, and RFC 10024 defines
@@ -712,14 +720,16 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
             <p className="text-xs text-muted-foreground">
               The <strong>Health Sector Coordinating Council (HSCC)</strong> and the{' '}
               <strong>Health Information Sharing and Analysis Center (H-ISAC)</strong> are the
-              primary coordinating bodies for healthcare cybersecurity in the United States. HSCC
-              publishes the Health Industry Cybersecurity Practices (HICP) guidelines, while H-ISAC
-              provides threat intelligence and incident response coordination. This lesson does not
-              assume a published sector migration timeline: check their current publications and
-              your own regulators for any PQC-specific guidance.
+              primary coordinating bodies for healthcare cybersecurity in the United States. HHS
+              publishes the Health Industry Cybersecurity Practices (HICP) guidelines through its
+              405(d) Program, a partnership with industry, while H-ISAC provides threat intelligence
+              and incident response coordination. This lesson does not assume a published sector
+              migration timeline: check their current publications and your own regulators for any
+              PQC-specific guidance.
             </p>
           </div>
         </div>
+        <SectionQuestions section="healthcare-migration" />
       </LearnSection>
 
       {/* -- Workshop CTA ----------------------------------------------------- */}

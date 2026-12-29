@@ -103,7 +103,7 @@ export const PipelineIntegrationLab: React.FC = () => {
                 label: 'Token Signing Algorithm',
                 status:
                   pattern.id === 'kubernetes-vault-agent'
-                    ? 'RS256 or ES256 (Kubernetes SA JWTs); Kubernetes documents no ML-DSA option'
+                    ? 'RS256 or ES256 (Kubernetes SA JWTs); Kubernetes 1.38 adds ML-DSA signing behind a feature gate'
                     : pattern.id === 'github-actions-oidc'
                       ? "RS256 (GitHub's OIDC JWTs) → ML-DSA (GitHub roadmap TBD)"
                       : pattern.id === 'gitlab-ci-tokens'

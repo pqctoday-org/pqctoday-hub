@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Cpu, ShieldCheck, Lock, Link2, AlertTriangle } from 'lucide-react'
 import { Introduction } from './components/Introduction'
@@ -92,6 +93,7 @@ const PARTS: WorkshopPart[] = [
 export const ConfidentialComputingModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="TEE architectures, remote attestation, memory encryption, TEE-HSM integration, and quantum threat analysis for confidential computing."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

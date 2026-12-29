@@ -322,7 +322,7 @@ export const HospitalMigrationPlanner: React.FC = () => {
       <ClosedSection
         id="hospital-timeline"
         title="Compliance Milestone Timeline"
-        summary="Key regulatory deadlines from 2023 to 2031"
+        summary="Key guidance, rules and NIST transition dates from 2023 to 2031"
         open={expandedSections.timeline}
         onOpenChange={() => toggleSection('timeline')}
       >

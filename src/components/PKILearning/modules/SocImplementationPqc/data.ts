@@ -53,7 +53,7 @@ export const SOC_GUIDE_DATA: RoleGuideData = {
       id: 'tnfl-signature-integrity',
       title: socUseCaseTitle('tnfl-signature-integrity'),
       description:
-        'Trust Now, Forge Later: once an adversary has signature-forgery capability, they can forge software updates, fabricate financial instructions, and impersonate trusted parties in real time.',
+        'Trust Now, Forge Later: keys and certificates trusted today may still be trusted when forgery becomes possible. Once an adversary has signature-forgery capability, they can forge software updates, fabricate financial instructions, and impersonate trusted parties in real time.',
       severity: 'critical',
       timeframe: 'Real-time exploitation risk',
       exampleScenario:
@@ -103,7 +103,8 @@ export const SOC_GUIDE_DATA: RoleGuideData = {
     },
     {
       id: 'tactical-cti',
-      label: 'We monitor the NIST PQC list, IETF pquip/lamps, and CERT/vendor PQC advisories',
+      label:
+        'We monitor the NIST PQC list, the IETF pqc and lamps lists, and CERT/vendor PQC advisories',
       weight: 8,
     },
     {
@@ -234,7 +235,7 @@ export const SOC_GUIDE_DATA: RoleGuideData = {
     {
       name: 'Posture Registry & Inventory',
       description:
-        'Consume the cryptographic posture registry derived from the Phase 1/2 inventory and CBOM that every detection rule depends on.',
+        'Consume the cryptographic posture registry derived from the Phase 1/2 inventory and cryptographic bill of materials (CBOM) that every detection rule depends on.',
       modules: [{ id: 'cbom', label: 'CBOM' }],
     },
   ],
@@ -256,7 +257,7 @@ export const SOC_GUIDE_DATA: RoleGuideData = {
       checklist: [
         'Negotiate machine-readable, SIEM-integrated access to the cryptographic posture registry (API or automated feed)',
         'Confirm the registry records expected state per system: hybrid / classical-only-pending / PQC-only, expected algorithms and cipher suites, and last status-change date',
-        'Subscribe to the NIST PQC mailing list, IETF pquip and lamps notifications, CERT advisories, and vendor security advisories',
+        'Subscribe to the NIST PQC mailing list, the IETF pqc and lamps mailing lists, CERT advisories, and vendor security advisories',
         'Draft the PQC Algorithm Vulnerability Disclosure playbook and conduct the first tabletop exercise',
       ],
     },
@@ -318,7 +319,7 @@ export const SOC_GUIDE_DATA: RoleGuideData = {
       id: 'soc-qw-cti-sources',
       label: 'Subscribe to the NIST PQC mailing list today',
       description:
-        'Tactical CTI starts with free sources: the NIST PQC list, IETF pquip/lamps, and CERT advisories. Subscribing costs nothing and seeds your TTAssess-PQC capability.',
+        'Tactical CTI starts with free sources: the NIST PQC list, the IETF pqc and lamps mailing lists, and CERT advisories. Subscribing costs nothing and seeds your TTAssess-PQC capability (the time from a PQC vulnerability disclosure to an assessment for the SOC).',
     },
   ],
 

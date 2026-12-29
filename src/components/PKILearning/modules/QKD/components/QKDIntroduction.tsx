@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
@@ -60,6 +61,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
             </ul>
           </div>
         </div>
+        <SectionQuestions section="what-is-qkd" />
       </ReaderSection>
 
       {/* Section 2: BB84 Protocol */}
@@ -137,6 +139,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           and privacy amplification shortens the key to cut what an eavesdropper might know about
           it.
         </p>
+        <SectionQuestions section="bb84" />
       </section>
 
       {/* Section 3: State of the Art */}
@@ -216,6 +219,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           Notable milestones: Micius satellite (China, 2016), Beijing-Shanghai 2,000 km backbone
           (2017), BT/Toshiba commercial metro network (UK, 2022).
         </p>
+        <SectionQuestions section="state-of-the-art" />
       </ReaderSection>
 
       {/* Section 4: Satellite QKD */}
@@ -377,6 +381,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           Explore all satellite and terrestrial deployments interactively in the Workshop tab (Part
           3: Global Deployments).
         </p>
+        <SectionQuestions section="satellite-qkd" />
       </ReaderSection>
 
       {/* Section 5: Limitations & Agency Positions */}
@@ -469,6 +474,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
             </div>
           </div>
         </div>
+        <SectionQuestions section="limitations-nist-position" />
       </ReaderSection>
 
       {/* Section 6: QKD + Classical KEM */}
@@ -508,6 +514,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
             remains unbroken — defense in depth.
           </p>
         </div>
+        <SectionQuestions section="integration" />
       </section>
 
       {/* Section 7: QKD + HSM */}
@@ -565,6 +572,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           </Link>
           .
         </p>
+        <SectionQuestions section="hsm-derivation" />
       </section>
 
       {/* Section 8: Telecom & Government Adoption */}
@@ -597,6 +605,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
         <p className="text-sm text-muted-foreground">
           Explore the full interactive deployment database in the Workshop tab.
         </p>
+        <SectionQuestions section="deployment" />
       </section>
 
       {/* CTA */}

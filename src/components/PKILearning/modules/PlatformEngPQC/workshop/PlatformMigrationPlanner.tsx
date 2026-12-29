@@ -72,9 +72,9 @@ const MIGRATION_PHASES: MigrationPhase[] = [
     stageIds: ['build', 'deploy', 'runtime'],
     actions: [
       'Use an ingress controller whose TLS library supports X25519MLKEM768, for example OpenSSL 3.5+ or Go 1.24+ (the community ingress-nginx controller was retired in March 2026)',
-      'Set ssl-ecdh-curve: X25519MLKEM768:X25519:P-256 in Helm values',
+      'Set the group list X25519MLKEM768:X25519:P-256 in your controller (in ingress-nginx Helm values the key is ssl-ecdh-curve)',
       'Enable X25519MLKEM768 on Vault API TLS listener',
-      'Set the Istio pqc COMPLIANCE_POLICY (1.27+); Linkerd 2.19+ uses X25519MLKEM768 by default',
+      'On Istio 1.27 to 1.31 set the pqc COMPLIANCE_POLICY (1.32 and later use X25519MLKEM768 by default); Linkerd 2.19+ uses X25519MLKEM768 by default',
       'Check the negotiated key-exchange group with curl -v --curves X25519MLKEM768 https://<your-host>',
     ],
     rollbackNote:
@@ -84,7 +84,7 @@ const MIGRATION_PHASES: MigrationPhase[] = [
   {
     id: 'phase-3',
     phase: 3,
-    title: 'Artifact Signing (ML-DSA)',
+    title: 'Artifact Signing (ML-DSA, once your signing tool supports it)',
     description:
       'Migrate container image signing from ECDSA cosign to ML-DSA-65 once your chosen signing tool documents ML-DSA support. Re-sign existing artifacts in production registry. Update verification policies.',
     durationWeeks: 6,

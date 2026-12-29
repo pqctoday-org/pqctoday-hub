@@ -137,7 +137,7 @@ export const CRYPTO_ROUTING: CryptoRouting[] = [
   {
     op: 'HPKE (X-Wing: ML-KEM-768 + X25519)',
     pkcs11Mechanism:
-      'CKM_ML_KEM_KEY_PAIR_GEN / ENCAPSULATE / DECAPSULATE + CKM_ECDH1_DERIVE + CKM_CHACHA20_POLY1305',
+      'CKM_ML_KEM_KEY_PAIR_GEN / CKM_ML_KEM + CKM_ECDH1_DERIVE + CKM_CHACHA20_POLY1305',
     hsmResident: true,
     notes: 'The ML-KEM and combiner steps call the softhsmv3 Rust engine directly',
   },

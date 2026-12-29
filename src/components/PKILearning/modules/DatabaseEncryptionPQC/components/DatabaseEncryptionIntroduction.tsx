@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React, { useState } from 'react'
 import {
   Layers,
@@ -319,6 +320,7 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
             cryptography on the connections to the database and the key manager.
           </p>
         </div>
+        <SectionQuestions section="encryption-layers" />
       </LearnSection>
 
       {/* Section 2 */}
@@ -407,6 +409,7 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
           ML-KEM-1024 can move its key wrapping to ML-KEM once that HSM is upgraded and the database
           or key manager integration accepts it.
         </p>
+        <SectionQuestions section="byok-hyok" />
       </LearnSection>
 
       {/* Section 3 */}
@@ -555,6 +558,7 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
           does not inherently change the data cipher, but performance and metadata effects depend on
           the implementation; measure them with the target database and workload.
         </p>
+        <SectionQuestions section="online-migration" />
       </LearnSection>
 
       {/* Section 4 */}
@@ -622,6 +626,7 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
             </p>
           </div>
         </div>
+        <SectionQuestions section="queryable-pqc" />
       </LearnSection>
 
       {/* Section 5 */}
@@ -710,6 +715,7 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
             has not yet taken.
           </p>
         </div>
+        <SectionQuestions section="compliance" />
       </LearnSection>
 
       {/* Data-at-Rest Strategy Chooser (Applied Quantum §5.6) */}
@@ -719,6 +725,7 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
         title="Lab: Data-at-Rest Strategy Chooser"
       >
         <DataAtRestStrategyChooser />
+        <SectionQuestions section="data-at-rest-strategy-chooser" />
       </LearnSection>
 
       {/* CTA */}

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import {
@@ -71,6 +72,7 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
             over time, which none of them cover.
           </p>
         </div>
+        <SectionQuestions section="qualified-signatures" />
       </LearnSection>
 
       <LearnSection
@@ -117,6 +119,7 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
             ECCG Agreed Cryptographic Mechanisms 3.0
           </Link>
         </div>
+        <SectionQuestions section="timestamping" />
       </LearnSection>
 
       <LearnSection
@@ -196,6 +199,7 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
           Model a signature&rsquo;s lifetime in the Workshop{' '}
           <ArrowRight size={14} className="ml-1" />
         </Button>
+        <SectionQuestions section="long-term-validation" />
       </LearnSection>
 
       <LearnSection
@@ -306,6 +310,7 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
             </p>
           </div>
         </div>
+        <SectionQuestions section="suites-evolving" />
       </LearnSection>
 
       <LearnSection
@@ -366,6 +371,7 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
           V2.2.1 (December 2026) extends the suites to cover them, and leaves migration planning and
           deadlines outside its scope.
         </p>
+        <SectionQuestions section="trust-providers" />
       </LearnSection>
 
       <ReadingCompleteButton />

@@ -124,7 +124,7 @@ const macTagFull = hsm_hmac(
         {
           label: 'SUPI (Input)',
           value: 'IMSI: 310260123456789 (MCC=310, MNC=260, MSIN=123456789)',
-          description: 'Subscriber Permanent Identifier. No dashes per 3GPP TS 23.003.',
+          description: 'Subscription Permanent Identifier. No dashes per 3GPP TS 23.003.',
         },
         {
           label: 'SUPI Hex',
@@ -144,7 +144,7 @@ const macTagFull = hsm_hmac(
         },
         {
           label: 'SUCI (Output)',
-          value: 'suci-0-310-260-0-1-1-{rawX25519EphPub(32 B)}-{ciphertext}-{mac}',
+          value: 'suci-0-310-260-0-1-1-{rawX25519EphPub(32 B)}{ciphertext}{mac}',
           description:
             'Concealed Identifier. Scheme ID: 1 = Profile A. The ephemeral public key is a raw 32 B X25519 value (the u-coordinate) — Montgomery curves do not use compressed/uncompressed encoding; the key is always 32 B in both internal ECDH use and over-the-air transmission.',
         },
@@ -336,7 +336,7 @@ const macTagFull = hsm_hmac(
         {
           label: 'SUPI (Input)',
           value: 'IMSI: 310260123456789 (MCC=310, MNC=260, MSIN=123456789)',
-          description: 'Subscriber Permanent Identifier. No dashes per 3GPP TS 23.003.',
+          description: 'Subscription Permanent Identifier. No dashes per 3GPP TS 23.003.',
         },
         {
           label: 'SUPI Hex',
@@ -356,7 +356,7 @@ const macTagFull = hsm_hmac(
         },
         {
           label: 'SUCI (Output)',
-          value: 'suci-0-310-260-0-2-1-{compressedEphPub(33 B)}-{ciphertext}-{mac}',
+          value: 'suci-0-310-260-0-2-1-{compressedEphPub(33 B)}{ciphertext}{mac}',
           description:
             'Concealed Identifier. Scheme ID: 2 = Profile B (P-256). The ephemeral public key in the SUCI is COMPRESSED (33 B: 02/03 prefix + x-coord). The KDF SharedInfo is this same compressed key; the ECDH step works on the 65 B uncompressed form. SIDF decompresses by solving y²=x³-3x+b (mod p).',
         },
@@ -526,7 +526,7 @@ mac_key = block2  # 256-bit HMAC-SHA3-256 key (full block2)`,
           label: 'Z source',
           value: 'Hybrid: SHA256(Z_ecdh ‖ Z_kem) | Pure: Z_kem directly',
           description:
-            "This combiner is the playground's own construction: a hash over the two shared secrets alone. NIST SP 800-227 section 4.6.3 says a combiner that uses only the two shared secrets does not preserve IND-CCA security whatever the KDF, and gives one that also binds the ciphertexts and public keys; a sound combiner (for example the TLS hybrid design or X-Wing) is what keeps a combined secret safe while either component holds, and this simplified one has not been analyzed for that property.",
+            "This combiner is the playground's own construction: a hash over the two shared secrets alone. NIST SP 800-227 section 4.6.3 says a combiner that uses only the two shared secrets does not preserve IND-CCA security (security against active attackers) whatever the KDF, and gives one that also binds the ciphertexts and public keys; a sound combiner (for example the TLS hybrid design or X-Wing) is what keeps a combined secret safe while either component holds, and this simplified one has not been analyzed for that property.",
         },
         {
           label: 'block1',

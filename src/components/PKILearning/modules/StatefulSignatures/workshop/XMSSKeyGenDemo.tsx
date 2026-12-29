@@ -483,7 +483,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
 
         <p className="type-small text-muted-foreground">
           {structure === 'multi'
-            ? 'CKM_XMSSMT — d trees of height h/d, so a total height of 60 stays generatable'
+            ? 'CKM_XMSSMT — d layers of trees of height h/d, so a total height of 60 stays generatable'
             : 'CKM_XMSS — one tree of the selected height'}
         </p>
 

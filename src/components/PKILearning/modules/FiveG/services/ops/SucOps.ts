@@ -261,7 +261,7 @@ export async function visualizeStructure(ctx: FiveGService) {
     ${mac}
 ${profileBKeyNote}
 [3. Assembled SUCI (Privacy Preserving ID)]
-  Format per 3GPP TS 23.003 §2.2B:
+  String format per 3GPP TS 29.571 (SupiOrSuci), fields per TS 23.003 §2.2B:
   suci-0-<mcc>-<mnc>-<routingIndicator>-<schemeID>-<keyId>-<schemeOutput>
   where schemeOutput = ${schemeOutputDesc}
 
@@ -331,7 +331,7 @@ export async function assembleSUCI(ctx: FiveGService, profile: 'A' | 'B' | 'C') 
          can reconstruct y from x and the curve equation y²=x³-3x+b.
     ${compressedBHex}
 
-  → SUCI scheme output uses COMPRESSED form per TS 33.501 Annex C.4
+  → SUCI scheme output uses COMPRESSED form per TS 33.501 Annex C.3.4.2
 ────────────────────────────────────────────────────────────────`
       : ''
 
@@ -358,14 +358,14 @@ Step 2: Scheme Output Fields (hex-concatenated, no separators)
 Step 3: schemeOutput = ${profile === 'B' ? 'compressedEphPub(33 B)' : 'rawX25519EphPub(32 B)'} || msinCipher || macTag
   ${schemeOutputHex.substring(0, 64)}${schemeOutputHex.length > 64 ? '...' : ''}
 
-Step 4: Final SUCI String (3GPP TS 23.003 §2.2B format)
+Step 4: Final SUCI String (3GPP TS 29.571 SupiOrSuci, fields per TS 23.003 §2.2B)
   suci-0-<mcc>-<mnc>-<routingIndicator>-<schemeID>-<keyId>-<schemeOutput>
   ${suciString.substring(0, 120)}${suciString.length > 120 ? '...' : ''}
 
 Step 5: SUCI Hex Encoding (${suciBytes.length} B)
   ${suciHex.substring(0, 64)}${suciHex.length > 64 ? '...' : ''}
 
-[SUCCESS] SUCI assembled per 3GPP TS 23.003 §2.2B. Ready for transmission over the air interface.`
+[SUCCESS] SUCI string assembled in the core network format (3GPP TS 29.571). Over the air, the phone sends the same fields in a binary form (3GPP TS 24.501 §9.11.3.4).`
 }
 
 /** Profile C: lays out the PSC1 envelope from the sender's state and stores its exact bytes. */

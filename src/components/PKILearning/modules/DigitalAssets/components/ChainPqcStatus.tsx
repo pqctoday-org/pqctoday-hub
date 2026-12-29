@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 
 type Match = 'Yes' | 'Partly' | 'No'
@@ -138,5 +139,6 @@ export const ChainPqcStatus: React.FC = () => (
       </a>
       .
     </p>
+    <SectionQuestions section="chain-pqc-status" />
   </section>
 )

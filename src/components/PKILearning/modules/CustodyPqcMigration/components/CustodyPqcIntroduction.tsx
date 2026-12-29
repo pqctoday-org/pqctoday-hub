@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, ShieldAlert, Layers, Cpu, KeyRound, Route, Eye, Table2 } from 'lucide-react'
@@ -129,6 +130,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             <ClaimLine id="DA-3.17" chip="Attested TLS" />
           </div>
         </div>
+        <SectionQuestions section="quantum-limits" />
       </section>
 
       {/* Section 8: evolution */}
@@ -183,6 +185,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             <ClaimLine id="DA-7.3c" chip="Ethereum" />
           </div>
         </div>
+        <SectionQuestions section="evolution" />
       </section>
 
       {/* Section 8b: pq-mpc-research */}
@@ -242,6 +245,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           <ClaimLine id="DA-9.7" chip="NIST MPTS 2026" />
           <ClaimLine id="DA-9.9" chip="Custody Alternative" />
         </div>
+        <SectionQuestions section="pq-mpc-research" />
       </section>
 
       {/* Section 5c: shamir-seeds */}
@@ -297,6 +301,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             FIPS 203/204 behavior.
           </p>
         </ReadingNote>
+        <SectionQuestions section="shamir-seeds" />
       </section>
 
       {/* Section 5d: pq-hardware-wallets */}
@@ -345,6 +350,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             ))}
           </ul>
         </ReadingNote>
+        <SectionQuestions section="pq-hardware-wallets" />
       </section>
 
       {/* Section 8d: pq-smart-accounts */}
@@ -423,6 +429,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             or enclave) — Custody Key Threats &amp; Controls’ signing-authority rules still apply.
           </p>
         </ReadingNote>
+        <SectionQuestions section="pq-smart-accounts" />
       </section>
 
       {/* Section 8c: custody-migration-path */}
@@ -506,6 +513,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           <ClaimLine id="DA-11.12b" chip="Negative · DORA" />
           <ClaimLine id="DA-11.9" chip="Worked Example · Vendor Roadmap" />
         </div>
+        <SectionQuestions section="custody-migration-path" />
       </section>
 
       {/* Section 7b: quantum-views-of-module-A */}
@@ -602,6 +610,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           <ClaimLine id="DA-21.8a" chip="Stateful Backup Limit" />
           <ClaimLine id="DA-21.8b" chip="LMS Statefulness" />
         </div>
+        <SectionQuestions section="quantum-views-of-module-A" />
       </section>
 
       {/* Section 9B: takeaways */}
@@ -634,6 +643,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             </tbody>
           </table>
         </div>
+        <SectionQuestions section="takeaways" />
       </section>
     </div>
   )

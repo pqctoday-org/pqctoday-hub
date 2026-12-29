@@ -20,7 +20,7 @@ export const ADVERSARY_REPORTING_SECTION: SourcedSectionData = {
         },
         {
           id: 'S0966-03',
-          text: 'ENISA Threat Landscape 2025 uses words of estimative probability to separate other sources from its own assessments and references primary sources in footnotes to substantiate its analysis.',
+          text: 'ENISA Threat Landscape 2025 uses words of estimative probability (fixed terms for how likely something is) to separate other sources from its own assessments and references primary sources in footnotes to substantiate its analysis.',
           sourceId: 'ENISA-Threat-Landscape-2025',
           edition: 'ENISA Threat Landscape 2025, 2025-10',
           locator: 'Section 2 Methodology, PDF p. 8',
@@ -41,7 +41,7 @@ export const ADVERSARY_REPORTING_SECTION: SourcedSectionData = {
         },
         {
           id: 'S0966-07',
-          text: 'The ETSI report says that research on quantum computers and new mathematical attacks keeps shortening Z (years until current cryptography is broken). That puts more pressure on Y (years needed to replace the current system with a quantum-safe one).',
+          text: 'The ETSI report says that research on quantum computers and new mathematical attacks keeps shortening Z (years until current cryptography is broken). That puts more pressure on Y (years needed to replace the current system with a quantum-safe one). Data is at risk when Y, plus the years the cryptography must stay unbroken and the years needed to trust new algorithms, is more than Z.',
           sourceId: 'ETSI-GR-QSC-004',
           edition: 'Quantum-Safe Cryptography; Quantum-Safe Threat Assessment, 2017-03',
           locator:
@@ -65,7 +65,7 @@ export const ADVERSARY_REPORTING_SECTION: SourcedSectionData = {
           text: 'NIST SP 800-30 Rev. 1 states that organizations communicate risk assessment results to organizational decision makers through executive briefings, risk assessment reports, or dashboards to support risk responses.',
           sourceId: 'NIST SP 800-30',
           edition: 'Guide for Conducting Risk Assessments (Rev. 1), 2012-09',
-          locator: 'Chapter 2, Step 3, Task 3-1, PDF p. 46',
+          locator: 'Chapter 3, Step 3, Task 3-1, PDF p. 46',
         },
         {
           id: 'S0966-10',

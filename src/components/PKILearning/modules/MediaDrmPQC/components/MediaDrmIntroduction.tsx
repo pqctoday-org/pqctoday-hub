@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import { ShieldAlert, KeyRound, Tv, Play, Stamp, Layers, ArrowRight, Info } from 'lucide-react'
@@ -115,6 +116,7 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
           One analysis looks at three widely deployed DRM systems. The paper ({SURVEY.authors};{' '}
           {SURVEY.when}): {SURVEY.abstract} Section 4 returns to what the paper says about licenses.
         </p>
+        <SectionQuestions section="threat-model" />
       </LearnSection>
 
       <LearnSection
@@ -172,6 +174,7 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
         <Button variant="outline" onClick={() => onNavigateToWorkshop()} className="text-sm">
           Walk the ladder in the Workshop <ArrowRight size={14} className="ml-1" />
         </Button>
+        <SectionQuestions section="disc-keys" />
       </LearnSection>
 
       <LearnSection
@@ -247,6 +250,7 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
             documentation, not this lesson, is where those answers sit.
           </p>
         </div>
+        <SectionQuestions section="broadcast-ci-plus" />
       </LearnSection>
 
       <LearnSection
@@ -312,6 +316,7 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
             system beyond what the paper and Microsoft state above.
           </p>
         </div>
+        <SectionQuestions section="streaming-transport" />
       </LearnSection>
 
       <LearnSection
@@ -383,6 +388,7 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
             the revocation data are part of the same chain.
           </p>
         </div>
+        <SectionQuestions section="provenance" />
       </LearnSection>
 
       <LearnSection
@@ -428,6 +434,7 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
         <Button variant="outline" onClick={() => onNavigateToWorkshop(1)} className="text-sm">
           Compare the editions in the Workshop <ArrowRight size={14} className="ml-1" />
         </Button>
+        <SectionQuestions section="migration-surface" />
       </LearnSection>
 
       <ReadingCompleteButton />

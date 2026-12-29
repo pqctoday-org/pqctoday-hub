@@ -549,7 +549,7 @@ const Z = zKemBytes`,
             .toUpperCase()
           const keySource = 'K_enc from ANSI X9.63-KDF'
           hsmResult = `MSIN digits:    ${msinDigits}
-MSIN BCD:       ${msinBcdHex} (${msinBcd.length} B, nibble-swapped per TS 23.003)
+MSIN BCD:       ${msinBcdHex} (${msinBcd.length} B, nibble-swapped, see TS 24.501 §9.11.3.4)
 Algorithm:      AES-${keyBits}-CTR | IV: ${Array.from(iv)
             .map((b) => b.toString(16).padStart(2, '0'))
             .join('')
@@ -1417,7 +1417,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
         <div>
           <label className="flex flex-col gap-2">
             <span className="type-block-title text-foreground">
-              Subscriber Permanent Identifier (SUPI)
+              Subscription Permanent Identifier (SUPI)
             </span>
             <span className="text-xs text-muted-foreground">
               Adjust the 15-digit IMSI below to verify dynamic cryptography execution.

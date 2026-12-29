@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import React, { useState, useMemo, useCallback } from 'react'
 import { useSkippedSteps } from '@/components/PKILearning/common/useSkippedSteps'
 import { useSyncedToolStep } from '@/components/Playground/toolFrame/toolAddress'
@@ -300,6 +301,7 @@ export const DigitalIDModule: React.FC<{ onBack?: () => void }> = ({ onBack }) =
   return (
     <ModuleShell
       manifest={manifest}
+      questions={SECTION_QUESTIONS}
       title="EUDI Digital Identity Wallet"
       description="Explore the European Digital Identity ecosystem: Issuance, Presentation, and Signing."
       learn={(api) => <OverviewComponent onNavigateTo={() => api.goToWorkshop()} />}

@@ -273,7 +273,7 @@ export function StatefulSignaturesDemo() {
 
       rows.push({
         label: 'Source',
-        hex: 'NIST SP 800-208 §7 · RFC 8391 §4.1 (no published KAT vectors)',
+        hex: 'NIST SP 800-208 §5 · RFC 8391 §4.1 (no published KAT vectors)',
         type: 'header',
       })
       rows.push({
@@ -1264,7 +1264,7 @@ export function StatefulSignaturesDemo() {
                           [
                             'State storage',
                             '4 B (current index) per level = 4×L bytes total',
-                            '⌈h/8⌉ B for the global leaf index (RFC 8391): 4 B up to h=32, 5 B at h=40, 8 B at h=60',
+                            '⌈h/8⌉ B for the global leaf index (RFC 8391): 3 B at h=20, 5 B at h=40, 8 B at h=60',
                           ],
                         ].map(([prop, hss, xmssmt]) => (
                           <tr key={prop}>
@@ -1358,7 +1358,7 @@ export function StatefulSignaturesDemo() {
                           ],
                           [
                             'NIST approval',
-                            'SP 800-208 (LMS + XMSS) · PKCS#11 v3.1+',
+                            'SP 800-208 (LMS + XMSS) · PKCS#11 v3.1+ (HSS/LMS), v3.2 (XMSS)',
                             'FIPS 205 (final, Aug 2024) · PKCS#11 v3.2',
                           ],
                           [

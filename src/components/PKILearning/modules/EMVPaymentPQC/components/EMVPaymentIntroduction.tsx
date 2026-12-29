@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import {
@@ -161,6 +162,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             Every transaction traverses this chain. Cryptography protects each link.
           </p>
         </div>
+        <SectionQuestions section="emv-ecosystem" />
       </LearnSection>
 
       {/* ── Section 2: Card Authentication ── */}
@@ -233,6 +235,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             certificates, enabling counterfeit cards to pass offline terminal verification.
           </p>
         </div>
+        <SectionQuestions section="card-auth" />
       </LearnSection>
 
       {/* ── Section 3: Payment Network Architecture ── */}
@@ -292,6 +295,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
           modeled here, offline transactions rely entirely on the RSA certificate chain — the
           quantum attack surface is larger.
         </p>
+        <SectionQuestions section="network-architecture" />
       </LearnSection>
 
       {/* ── Section 4: Tokenization & Mobile Payments ── */}
@@ -339,6 +343,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             TSP.
           </p>
         </div>
+        <SectionQuestions section="tokenization" />
       </LearnSection>
 
       {/* ── Section 5: E-Commerce & Card-Not-Present ── */}
@@ -393,6 +398,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             supported by major CDN providers and browsers.
           </p>
         </div>
+        <SectionQuestions section="ecommerce" />
       </LearnSection>
 
       {/* ── Section 6: POS Terminals & Key Injection ── */}
@@ -479,6 +485,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
           <ArrowRight size={12} />
           Explore Payment HSMs in the HSM & PQC Module
         </Link>
+        <SectionQuestions section="pos-terminals" />
       </LearnSection>
 
       {/* ── Section 7: Interbank Rails & Settlement ── */}
@@ -525,6 +532,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         <Button variant="outline" onClick={() => onNavigateToWorkshop(6)} className="text-sm">
           Model settlement exposure in the Workshop <ArrowRight size={14} className="ml-1" />
         </Button>
+        <SectionQuestions section="interbank-rails" />
       </LearnSection>
 
       {/* ── Section 8: Banking Key Management & Key Blocks ── */}
@@ -586,6 +594,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             .
           </p>
         </div>
+        <SectionQuestions section="banking-key-management" />
       </LearnSection>
 
       {/* ── Section 9: Sector Regulation & Deadlines ── */}
@@ -642,6 +651,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
           because the library does not yet hold a substantive PQC source for either; this note will
           be narrowed further once one is acquired, not expanded from general knowledge.
         </p>
+        <SectionQuestions section="sector-regulation" />
       </LearnSection>
 
       {/* ── Section 10: Open Banking & PSD2 Strong Customer Authentication ── */}
@@ -759,6 +769,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
           conceptual, logical and physical data models&rdquo;. This module does not cite the
           specification&rsquo;s content or say how widely it is used.
         </p>
+        <SectionQuestions section="open-banking-psd2" />
       </LearnSection>
 
       {/* ── Section 11: Quantum Threats to Payment Systems ── */}
@@ -817,6 +828,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             <div className="text-xs text-muted-foreground">Network Profiles Reviewed</div>
           </div>
         </div>
+        <SectionQuestions section="quantum-threats" />
       </LearnSection>
 
       {/* ── Section 12: PQC Migration Landscape ── */}
@@ -918,6 +930,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             </li>
           </ul>
         </div>
+        <SectionQuestions section="migration-landscape" />
       </LearnSection>
 
       <div className="flex items-center justify-start">

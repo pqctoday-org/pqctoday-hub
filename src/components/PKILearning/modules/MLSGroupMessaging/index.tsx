@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import { FileKey, GitBranch, RefreshCw, Server } from 'lucide-react'
 import { ModuleShell, type WorkshopFrame } from '@/components/PKILearning/common/ModuleShell'
 import { workshopPartsFromManifest } from '@/components/PKILearning/common/workshopParts'
@@ -63,6 +64,7 @@ export function MLSGroupMessagingModule() {
   return (
     <ModuleShell
       manifest={manifest}
+      questions={SECTION_QUESTIONS}
       learn={(api) => <MLSIntroduction onNavigateToWorkshop={() => api.goToWorkshop()} />}
       exercises={(api) => (
         <MLSExercises onNavigateToWorkshop={(step) => api.goToWorkshop(step ?? 0)} />

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
@@ -88,7 +89,8 @@ const Step1WhyAndMerkle: React.FC = () => (
                 NSA <InlineTooltip term="CNSA 2.0">CNSA 2.0</InlineTooltip> approves single-tree LMS
                 and XMSS (not HSS or XMSS^MT) for firmware and software signing in national security
                 systems, and prefers LMS with SHA-256/192; ML-DSA-87 is also allowed for this use.
-                Phased timeline:
+                From 1 January 2027, new acquisitions for national security systems must be CNSA 2.0
+                compliant, unless otherwise noted. Phased timeline:
               </p>
               <ul className="text-xs text-muted-foreground space-y-0.5">
                 <li>
@@ -230,13 +232,13 @@ const Step1WhyAndMerkle: React.FC = () => (
                 </span>
                 <span className="text-muted-foreground">&rarr; &hellip; &rarr;</span>
                 <span className="px-1.5 py-0.5 rounded bg-primary/10 border border-primary/20 text-primary">
-                  H&sup7;(sk) = pk
+                  H⁷(sk) = pk
                 </span>
               </div>
               <p className="text-muted-foreground mt-2">
                 Signing message A reveals H&sup3;(sk); signing message B (different digit) reveals
-                H&sup5;(sk). An attacker who sees both knows this chain from H&sup3;(sk) onward and
-                can hash forward from there, but cannot go backward to sk or to H&sup1;(sk) and
+                H⁵(sk). An attacker who sees both knows this chain from H&sup3;(sk) onward and can
+                hash forward from there, but cannot go backward to sk or to H&sup1;(sk) and
                 H&sup2;(sk). The same holds for every chain, so the attacker can forge messages
                 whose digits sit at or beyond the lowest revealed position in every chain, a set
                 that grows with each further reuse. Two signatures do not guarantee that the whole
@@ -244,8 +246,9 @@ const Step1WhyAndMerkle: React.FC = () => (
                 800-208 &sect;1.2 nevertheless says that forging signatures on arbitrary messages
                 then becomes computationally feasible, and nothing bounds the damage once a key has
                 signed twice, so treat reuse as a <strong>compromise of the key</strong>. The
-                checksum field prevents attackers from simply &ldquo;advancing&rdquo; the chain to
-                forge messages with higher digit values.
+                signature also covers a checksum of the digits. It prevents attackers from simply
+                “advancing” the chains to forge a message with higher digit values, because the
+                checksum would then no longer match.
               </p>
             </div>
           </div>
@@ -273,7 +276,7 @@ const Step2LmsXmss: React.FC = () => (
             The <strong>Leighton-Micali Signature Scheme (LMS)</strong> is defined in RFC 8554. It
             uses a single Merkle tree with LM-OTS (Leighton-Micali OTS) at the leaves. The{' '}
             <strong>Hierarchical Signature System (HSS)</strong> extends LMS with multiple levels of
-            trees, where each non-leaf tree signs the root of the tree below it.
+            trees, where each non-leaf tree signs the public key of the tree below it.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-3">
@@ -297,7 +300,7 @@ const Step2LmsXmss: React.FC = () => (
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>&bull; Up to 8 levels of LMS trees</li>
                 <li>&bull; Max signatures = 2^(H1 + H2 + ... + Hn)</li>
-                <li>&bull; Top-level tree signs sub-tree roots</li>
+                <li>&bull; Top-level tree signs sub-tree public keys</li>
                 <li>&bull; Enables huge signing capacity</li>
                 <li>&bull; 2-level HSS with H10 trees = 2^20 = 1M sigs</li>
               </ul>
@@ -305,7 +308,7 @@ const Step2LmsXmss: React.FC = () => (
           </div>
           <div className="p-4">
             <div className="text-xs font-bold text-foreground mb-2">
-              Winternitz Trade-off: W parameter
+              Winternitz Trade-off: W parameter (sizes for SHA-256 and tree height 5)
             </div>
             <div className="space-y-1">
               {[
@@ -314,7 +317,7 @@ const Step2LmsXmss: React.FC = () => (
                 {
                   w: 4,
                   sigSpeed: 'Moderate',
-                  sigSize: 'Medium (~2.4 KB)',
+                  sigSize: 'Medium (~2.3 KB)',
                   verifySpeed: 'Moderate',
                 },
                 {
@@ -504,7 +507,7 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
             </p>
           </div>
           <p>
-            So plan for a failed signing module before you need to. SP 800-208 &sect;7 forbids
+            So plan for a failed signing module before you need to. SP 800-208 &sect;8.1 forbids
             exporting private keys, so there is no key backup to restore. Instead, create separate
             keys on several modules and have verifiers trust all of their public keys, or use HSS or
             XMSS^MT with the lower trees on separate modules. CNSA 2.0 does not allow HSS or
@@ -532,7 +535,11 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
               <div className="text-xs font-bold text-foreground mb-1">Mitigation Strategies</div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>&bull; Use an HSM, with a monotonic counter where the module has one</li>
-                <li>&bull; Reserve leaf ranges (batch allocation)</li>
+                <li>
+                  &bull; Reserve leaf ranges (batch allocation): mark a whole range as used in
+                  non-volatile storage before signing with it; after a crash the rest of the range
+                  is lost, not reused
+                </li>
                 <li>&bull; Write-ahead logging for state updates</li>
                 <li>&bull; Dedicated signing servers with no VM snapshots</li>
               </ul>
@@ -570,7 +577,7 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-2 pr-4 font-medium text-foreground">Signature size</td>
-                    <td className="py-2 pr-4 text-success font-medium">Small (1.3 &ndash; 9 KB)</td>
+                    <td className="py-2 pr-4 text-success font-medium">Small (0.8 – 9.3 KB)</td>
                     <td className="py-2 text-warning">Large (8 &ndash; 49 KB)</td>
                   </tr>
                   <tr className="border-b border-border/50">
@@ -649,7 +656,8 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
                   &bull; A vendor registers LMS modes and LM-OTS modes by hash, tree height (for
                   example LMS_SHA256_M24_H5 through LMS_SHA256_M32_H25) and Winternitz setting (W1,
                   W2, W4, W8). The pair must follow SP 800-208 Section 4, &ldquo;namely M = N, and
-                  the hash is the same&rdquo;.
+                  the hash is the same” (M and N are the hash output lengths in bytes of the tree
+                  and of the one-time signature).
                 </li>
                 <li>
                   &bull; On NIST&apos;s CAVP prerequisites page, LMS keyGen, sigGen and sigVer each
@@ -663,13 +671,13 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
                 </li>
                 <li>
                   &bull; XMSS, XMSS^MT and HSS: no ACVP specification is published for them. The
-                  ACVP index at pages.nist.gov/ACVP lists LMS, ML-DSA, ML-KEM and SLH-DSA as its
-                  post-quantum entries (checked 23 October 2026). IG C.N, last modified 10 September
-                  2024, says CAVP tests are &ldquo;available for LMS but not yet for XMSS, HSS, or
-                  XMSSMT&rdquo;. IG C.O, of the same date, records that &ldquo;Support for the LMS
-                  scheme was added to the ACVTS production server in April 2023&rdquo; and that
-                  &ldquo;the other schemes (including HSS) remain untestable by the CAVP as of the
-                  last modified date of this IG&rdquo;.
+                  ACVP index at pages.nist.gov/ACVP lists LMS, ML-DSA, ML-KEM, SLH-DSA and the
+                  hybrid X-WING as its post-quantum entries (checked 29 December 2026). IG C.N, last
+                  modified 10 September 2024, says CAVP tests are &ldquo;available for LMS but not
+                  yet for XMSS, HSS, or XMSSMT&rdquo;. IG C.O, of the same date, records that
+                  &ldquo;Support for the LMS scheme was added to the ACVTS production server in
+                  April 2023&rdquo; and that &ldquo;the other schemes (including HSS) remain
+                  untestable by the CAVP as of the last modified date of this IG&rdquo;.
                 </li>
               </ul>
             </div>
@@ -745,7 +753,7 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
                   source outside the hardware perimeter (resolution 5), and creating
                   &ldquo;independent copies of keys internal to the cryptographic boundary&rdquo;
                   (resolution 7). The vendor &ldquo;shall justify the implementation strategy taken
-                  to eliminate the possibility of OTS private key re-use&rdquo;, and
+                  to eliminate the possibility of OTS private key re-use” (resolution 11), and
                   &ldquo;Documentation review in isolation is not sufficient&rdquo;: the tester
                   confirms the module prevents the use of an OTS key to generate a digital signature
                   more than one time, cannot create an independent copy of an HBS key, and, if it
@@ -896,14 +904,17 @@ export const StatefulSigsIntroduction: React.FC<StatefulSigsIntroductionProps> =
     <div className="space-y-8 w-full">
       <LearnSection sectionId="lms" title="Stateful Sigs Overview" steps="auto">
         <Step1WhyAndMerkle />
+        <SectionQuestions section="lms" />
       </LearnSection>
 
       <LearnSection sectionId="xmss" title="LMS/HSS & XMSS/XMSS^MT" steps="auto">
         <Step2LmsXmss />
+        <SectionQuestions section="xmss" />
       </LearnSection>
 
       <LearnSection sectionId="state" title="The State Problem" steps="auto">
         <Step3StateAndResources onNavigateToWorkshop={onNavigateToWorkshop} />
+        <SectionQuestions section="state" />
       </LearnSection>
 
       <RecordDecisionLink topic="hsm-choice" />

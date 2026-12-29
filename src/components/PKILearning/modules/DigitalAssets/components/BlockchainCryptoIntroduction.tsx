@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Shield, Key, Wallet, PenTool, GitBranch, ArrowRight } from 'lucide-react'
@@ -66,6 +67,7 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
             </ul>
           </div>
         </div>
+        <SectionQuestions section="blockchain-crypto" />
       </section>
 
       {/* Section 2: Elliptic Curves */}
@@ -117,6 +119,7 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           </div>
         </div>
         <CryptoTermsNote terms={['secp256k1', 'ecdsa', 'ed25519', 'eddsa']} />
+        <SectionQuestions section="elliptic-curves" />
       </section>
 
       {/* Section 3: Address Derivation */}
@@ -162,6 +165,7 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
         <CryptoTermsNote
           terms={['sha256', 'ripemd160', 'base58check', 'keccak256', 'eip55', 'base58']}
         />
+        <SectionQuestions section="address-derivation" />
       </section>
 
       {/* Section 4: Digital Signatures */}
@@ -213,6 +217,7 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           </div>
         </div>
         <CryptoTermsNote terms={['ecdsa', 'eddsa', 'recoveryParam']} />
+        <SectionQuestions section="signatures" />
       </section>
 
       {/* Section 5: HD Wallets */}
@@ -280,6 +285,7 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           </table>
         </div>
         <CryptoTermsNote terms={['bip39', 'bip32', 'bip44', 'slip0010']} />
+        <SectionQuestions section="hd-wallets" />
       </section>
 
       {/* Section 6: PQC Threats */}
@@ -306,6 +312,7 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           </RoleButton>
         </div>
         <CryptoTermsNote terms={['secp256k1', 'ed25519', 'shors']} />
+        <SectionQuestions section="pqc-blockchain" />
       </section>
 
       <SolanaKeyRegistry />

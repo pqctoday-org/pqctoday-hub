@@ -132,7 +132,7 @@ chart_verification_enabled if {
     engine: 'openbao',
     name: 'Restrict OpenBao Sample Key Creation',
     description:
-      'Apply this native OpenBao 2.7.2 ACL with bao policy write to a scoped test token. It permits creating only transit/keys/sample-policy-key with type mldsa-65; missing type, a different type, extra parameters and other paths are denied. A VaultStaticSecret retrieves a secret and does not configure a Transit key. Other attached token policies may add grants, so review the complete policy set.',
+      'Apply this native OpenBao ACL, written for 2.7.2, with bao policy write to a scoped test token. Use OpenBao 2.7.4 or later, which fixes a security flaw in how allowed_parameters is enforced. It permits creating only transit/keys/sample-policy-key with type mldsa-65; missing type, a different type, extra parameters and other paths are denied. A VaultStaticSecret retrieves a secret and does not configure a Transit key. Other attached token policies may add grants, so review the complete policy set.',
     targetResource: 'OpenBao Transit key-creation API',
     blockedAlgorithms: ['ecdsa-p256', 'rsa-2048', 'rsa-4096', 'ed25519'],
     requiredAlgorithms: ['mldsa-65'],

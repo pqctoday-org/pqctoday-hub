@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import React, { useState, useCallback } from 'react'
 import { Shield, Lock, Server } from 'lucide-react'
 import { SuciFlow } from './SuciFlow'
@@ -187,6 +188,7 @@ export const FiveGModule: React.FC = () => {
   return (
     <ModuleShell
       manifest={manifest}
+      questions={SECTION_QUESTIONS}
       title="5G Security Architecture"
       description="Master 3GPP security: Privacy, Authentication, and Provisioning."
       learn={(api) => <FiveGIntroduction onNavigateToSimulate={() => api.goToWorkshop()} />}

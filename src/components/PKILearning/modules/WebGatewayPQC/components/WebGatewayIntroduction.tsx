@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Link } from 'react-router'
@@ -127,6 +128,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             to compare these patterns side by side.
           </p>
         </div>
+        <SectionQuestions section="architecture" />
       </section>
 
       {/* Section 2: Certificate Lifecycle at Edge Scale */}
@@ -197,6 +199,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             to model your edge migration timeline.
           </p>
         </div>
+        <SectionQuestions section="cert-lifecycle" />
       </section>
 
       {/* Section 3: PQC Handshake Performance & Session Optimization */}
@@ -282,6 +285,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             to model your specific gateway scenario. {GATEWAY_FIGURES_NOTE}
           </p>
         </div>
+        <SectionQuestions section="performance" />
       </section>
 
       {/* Section 4: WAF/IDS Inspection Challenges with PQC */}
@@ -342,6 +346,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             })}
           </div>
         </div>
+        <SectionQuestions section="inspection" />
       </section>
 
       {/* Section 5: CDN Edge Deployment & Origin Shielding */}
@@ -414,6 +419,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             ))}
           </div>
         </div>
+        <SectionQuestions section="cdn-edge" />
       </section>
 
       {/* Section 6: Vendor-Specific PQC Migration Paths */}
@@ -523,6 +529,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             to assess your specific gateway infrastructure against PQC readiness.
           </p>
         </div>
+        <SectionQuestions section="vendor-paths" />
       </section>
 
       <SourcedSectionPanel section={TERMINATION_POINT_SECTION} />

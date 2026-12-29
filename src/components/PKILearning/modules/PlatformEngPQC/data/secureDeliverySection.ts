@@ -92,7 +92,7 @@ export const SECURE_DELIVERY_SECTION: SourcedSectionData = {
         },
         {
           id: 'SSD-09',
-          text: "CISA's ACDI Strategy notes that software packages with embedded cryptography, customized applications, or certain operating systems may not be discoverable by automated tools, so agencies may need to request algorithm and key length details from vendors.",
+          text: "CISA's Automated Cryptography Discovery and Inventory (ACDI) Strategy notes that software packages with embedded cryptography, customized applications, or certain operating systems may not be discoverable by automated tools, so agencies may need to request algorithm and key length details from vendors.",
           sourceId: 'US-CISA-ACDI-Strategy-2024',
           edition:
             'CISA Strategy for Migrating to Automated PQC Discovery and Inventory Tools, 2024-08',
@@ -103,7 +103,7 @@ export const SECURE_DELIVERY_SECTION: SourcedSectionData = {
     {
       heading: 'Inventory reporting and format constraints',
       bridge:
-        'Turning discovery findings into usable inventories also involves formal reporting expectations and inconsistent tool output formats.',
+        'Turning discovery findings into usable inventories also involves formal reporting expectations and inconsistent tool output formats. For US federal agencies, OMB Memorandum M-26-15 (June 2026) adds a migration objective of December 31, 2030.',
       sentences: [
         {
           id: 'SSD-11',

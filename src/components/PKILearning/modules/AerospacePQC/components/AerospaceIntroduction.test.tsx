@@ -48,7 +48,7 @@ describe('AerospaceIntroduction radiation section', () => {
   it('teaches ECC, integrity checks, redundancy, protected state and recovery', () => {
     const text = radiationSection()
     expect(text).toMatch(
-      /ECC memory, integrity checks, redundant copies and a defined recovery path/
+      /error-correcting \(ECC\) memory, integrity checks, redundant copies and a defined recovery path/
     )
     expect(text).toMatch(/state counter/)
   })

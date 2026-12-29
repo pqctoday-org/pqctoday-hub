@@ -761,8 +761,8 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                 <span className="font-bold text-foreground">
                   {maxSigs.toLocaleString()} signatures
                 </span>
-                . Each level signs the next level&apos;s public key; only the bottom tree uses OTS
-                leaves directly.
+                . Each level signs the next level&apos;s public key; only the bottom tree signs
+                messages, using its OTS leaves directly.
               </p>
             )}
           </div>

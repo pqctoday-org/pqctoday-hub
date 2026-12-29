@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { ExternalLink } from 'lucide-react'
 import { REGISTRY_REV } from '../utils/draftRevisions'
@@ -212,5 +213,6 @@ export const SolanaKeyRegistry: React.FC = () => (
         </a>
       ))}
     </div>
+    <SectionQuestions section="solana-key-registry" />
   </section>
 )

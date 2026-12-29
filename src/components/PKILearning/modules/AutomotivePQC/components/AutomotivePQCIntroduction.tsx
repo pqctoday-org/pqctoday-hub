@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import {
   Car,
@@ -188,6 +189,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             </p>
           </div>
         </ReaderSubsection>
+        <SectionQuestions section="vehicle-crypto-landscape" />
       </LearnSection>
 
       {/* -- Section 2: Autonomous Driving Data Integrity ---------------------- */}
@@ -333,6 +335,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             </div>
           </div>
         </div>
+        <SectionQuestions section="autonomous-data" />
       </LearnSection>
 
       {/* -- Section 3: Safety-Critical Systems & ISO 26262 -------------------- */}
@@ -466,6 +469,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             ML-DSA, FN-DSA, and hash-based signatures in resource-limited environments.
           </p>
         </div>
+        <SectionQuestions section="safety-critical" />
       </LearnSection>
 
       {/* -- Section 4: HSM Lifecycle: Factory to End-of-Life ------------------ */}
@@ -651,6 +655,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             lifecycle management patterns, and hands-on exercises with PQC-enabled HSM emulation.
           </p>
         </div>
+        <SectionQuestions section="hsm-lifecycle" />
       </LearnSection>
 
       {/* -- Section 5: Long Vehicle Lifecycle & Crypto-Agility ---------------- */}
@@ -740,6 +745,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             with PQC adoption.
           </p>
         </div>
+        <SectionQuestions section="lifecycle-agility" />
       </LearnSection>
 
       {/* -- Section 6: Connected Car Privacy & GDPR --------------------------- */}
@@ -860,6 +866,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             charging records, it reveals home/work patterns with high confidence.
           </p>
         </div>
+        <SectionQuestions section="privacy-connected" />
       </LearnSection>
 
       {/* -- Section 7: In-Vehicle Payments & EV Charging ---------------------- */}
@@ -952,6 +959,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             </div>
           </div>
         </div>
+        <SectionQuestions section="vehicle-payments" />
       </LearnSection>
 
       {/* -- Section 8: Digital Car Key (CCC Digital Key 3.0) ------------------ */}
@@ -1099,6 +1107,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             </div>
           </div>
         </div>
+        <SectionQuestions section="digital-car-key" />
       </LearnSection>
 
       {/* -- Section 9: Supply Chain: TISAX, VDA & AUTOSAR --------------------- */}
@@ -1257,6 +1266,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             </div>
           </div>
         </div>
+        <SectionQuestions section="supply-chain" />
       </LearnSection>
 
       <SourcedLearnSection
@@ -1338,6 +1348,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             </div>
           </div>
         </div>
+        <SectionQuestions section="standards-further-reading" />
       </LearnSection>
 
       {/* -- Reading Complete + Workshop CTA ----------------------------------- */}

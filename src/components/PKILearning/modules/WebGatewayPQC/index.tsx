@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Network, Split, Calculator, RefreshCw, ClipboardCheck } from 'lucide-react'
 import { WebGatewayIntroduction } from './components/WebGatewayIntroduction'
@@ -87,6 +88,7 @@ const PARTS: WorkshopPart[] = [
 export const WebGatewayPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="PQC deployment at the infrastructure edge — TLS termination patterns, certificate lifecycle at scale, and vendor migration paths."
     learn={(api) => (
       <WebGatewayIntroduction
