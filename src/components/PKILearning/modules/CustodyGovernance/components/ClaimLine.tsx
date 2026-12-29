@@ -60,6 +60,16 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string; ruled?: boo
   )
 }
 
+/** Names the documents behind a conclusion, so readers never see internal claim ids. */
+const premiseSources = (ids: readonly string[]): string[] => [
+  ...new Set(
+    ids.map((id) =>
+      // eslint-disable-next-line security/detect-object-injection
+      id in SOURCE_CLAIMS ? SOURCE_CLAIMS[id as SourceClaimId].edition : id
+    )
+  ),
+]
+
 /** An ANALYSIS or NEGATIVE conclusion carrying premise IDs, authority assumptions, and as-of date. */
 export const AnalysisLine: React.FC<{ id: AnalysisClaimId; title?: string }> = ({ id, title }) => {
   // eslint-disable-next-line security/detect-object-injection
@@ -79,7 +89,9 @@ export const AnalysisLine: React.FC<{ id: AnalysisClaimId; title?: string }> = (
       <p className="text-xs text-muted-foreground">
         <strong className="text-foreground">Authority check:</strong> {entry.g1Authorities}
       </p>
-      <p className="type-small text-muted-foreground">Premises: {entry.premiseIds.join(', ')}</p>
+      <p className="type-small text-muted-foreground">
+        Based on: {premiseSources(entry.premiseIds).join('; ')}
+      </p>
     </div>
   )
 }

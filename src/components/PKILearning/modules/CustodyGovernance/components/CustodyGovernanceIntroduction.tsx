@@ -329,7 +329,8 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
               </div>
               <p className="text-xs text-muted-foreground">
                 SEC Staff Accounting Bulletins (SAB 121 / SAB 122) and OCC Interpretive Letters
-                (1170 / 1184) are <strong>excluded from W11’s key-management control cells</strong>{' '}
+                (1170 / 1184) are{' '}
+                <strong>excluded from the key-management cells of the control mapper (W11)</strong>{' '}
                 because they address financial-statement accounting or national-bank legal authority
                 — not HSM, MPC, quorum, or key-lifecycle rules.
               </p>

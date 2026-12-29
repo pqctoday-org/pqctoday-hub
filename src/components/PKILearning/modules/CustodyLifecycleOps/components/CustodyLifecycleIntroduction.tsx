@@ -77,9 +77,10 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           </li>
           <li>
             <strong>Proactive share refresh &amp; membership change:</strong> refresh replaces every
-            party’s share without changing the public key, defeating a mobile adversary who
-            compromises fewer than <em>t</em> shares per epoch. Adding or removing participants
-            needs a resharing protocol that changes the member set; check that your system has one.
+            party’s share without changing the public key, defeating a mobile adversary (one who
+            moves from machine to machine over time) who compromises fewer than <em>t</em> shares
+            per epoch (the time between two refreshes). Adding or removing participants needs a
+            resharing protocol that changes the member set; check that your system has one.
           </li>
           <li>
             <strong>Backup rebuild risk:</strong> backing up shares carelessly — or restoring them
@@ -89,7 +90,8 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           <li>
             <strong>Identifiable abort &amp; availability:</strong> a malicious or offline party can
             stall signing; protocols with identifiable abort attribute the fault so operators can
-            exclude the misbehaving node without lowering threshold security.
+            exclude the misbehaving node and keep signing while at least t honest parties remain,
+            without lowering the threshold.
           </li>
         </ul>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -258,8 +260,9 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
             (BIP-68/BIP-112, capped at 65,535 blocks, about 455 days, or 65,535 × 512 s, about 388
             days) vs absolute (BIP-65 for multi-year delays), composed with Miniscript (BIP-379);
             (4) smart-account guardian modules with delay and veto (Safe&#123;RecoveryHub&#125;,
-            ERC-4337); (5) inactivity (“dead-man”) paths via UTXO churn, smart-account heartbeat, or
-            off-chain custodial process.
+            ERC-4337); (5) inactivity (“dead-man”) paths via UTXO churn (spending your coins back to
+            yourself to restart the timelock), smart-account heartbeat, or off-chain custodial
+            process.
           </li>
           <li>
             <strong>Inheritance (technical patterns only — not legal or estate advice):</strong>{' '}
@@ -272,9 +275,10 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
             paths via social engineering, forged incapacity claims, coercion (Custody Key Threats
             &amp; Controls), and the rebuild-in-one-place moment. Mitigate with delays + owner veto
             alerts, independent guardian channels, scheduled rehearsals, and logging every recovery
-            attempt. Only a smart account or a Bitcoin script can enforce a delay, and only the
-            smart account also gives the owner a veto: whoever gathers enough Shamir shares, backup
-            cards or kit material can recover at once.
+            attempt. Only a smart account or a Bitcoin script can enforce a delay. A smart-account
+            recovery module can also give the owner a veto after recovery starts; with a plain
+            Bitcoin timelock the owner must move the coins before it expires. Whoever gathers enough
+            Shamir shares, backup cards or kit material can recover at once.
           </li>
         </ul>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -319,7 +323,8 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           </Link>{' '}
           introduces what a key ceremony is. Here we focus on operational procedure, verifiable
           evidence, and failure modes — distinguishing physical root-key ceremonies from automated
-          per-vault MPC DKG and from zero-knowledge trusted-setup ceremonies.
+          per-vault multi-party computation with distributed key generation (MPC DKG) and from
+          zero-knowledge trusted-setup ceremonies.
         </p>
         <ul className="list-disc pl-5 text-sm text-foreground/90 space-y-1.5">
           <li>
@@ -398,10 +403,11 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
             destinations, policy-denial bursts, off-hours requests, sub-second blind approvals); (2)
             <em>key infrastructure</em> (HSM audit events, MPC aborts/unexpected reshares, enclave
             attestation changes, approver enrollments); (3) <em>governance changes</em> (allowlists,
-            quorums, timelocks, Safe owners/modules/guards, descriptors — always alerted under Rule
-            G1); (4) <em>on-chain signals</em> (outflows, ERC-20 <code>Approval</code> events from
-            submitted <code>permit</code>s, EIP-7702 type-4 authorization lists / account code,
-            deposits to retired addresses, look-alike dust).
+            quorums, timelocks, Safe owners/modules/guards, descriptors — always alerted, because
+            any of them can change who controls the funds); (4) <em>on-chain signals</em> (outflows,
+            ERC-20 <code>Approval</code> events from submitted <code>permit</code>s, EIP-7702 type-4
+            authorization lists / account code, deposits to retired addresses, look-alike dust,
+            meaning tiny transfers from addresses made to resemble yours).
           </li>
           <li>
             <strong>Three stages, three responses:</strong> <em>pre-signing</em> signals can block
@@ -411,9 +417,10 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           </li>
           <li>
             <strong>Alert design &amp; limits:</strong> route high-severity alerts to at least two
-            people on independent channels, alert on monitor heartbeat silence, ship logs off-box to
-            immutable storage, and wire automatic circuit breakers because in real incidents funds
-            moved within minutes. Monitoring detects — it does not prevent.
+            people on independent channels, alert when the regular heartbeat signal of the monitor
+            itself stops, ship logs off-box to immutable storage, and wire automatic circuit
+            breakers because in real incidents funds moved within minutes. Monitoring detects — it
+            does not prevent.
           </li>
         </ul>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -474,17 +481,17 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           </li>
           <li>
             <strong>Human &amp; machine access:</strong> phishing-resistant MFA for key roles is a
-            custody design pattern (NIST SP 800-63B-4 makes AAL selection contextual: synced
-            passkeys at AAL2, hardware-bound non-exportable keys at AAL3). Each service uses its own
-            short-lived workload identity (mTLS/token) scoped to one operation and one tier — no
-            long-lived spend API keys.
+            custody design pattern (NIST SP 800-63-4 matches the authenticator assurance level, AAL,
+            to the risk; SP 800-63B-4 allows synced passkeys at AAL2 and requires hardware-bound
+            non-exportable keys at AAL3). Each service uses its own short-lived workload identity
+            (mTLS/token) scoped to one operation and one tier — no long-lived spend API keys.
           </li>
           <li>
             <strong>Privileged access &amp; limits:</strong> just-in-time elevation with
             second-person approval, recorded admin sessions, dual-controlled break-glass accounts
             with mandatory alerting, and joiner/mover/leaver reviews tied to quorum membership .
             Access control decides who can ask; it does not stop a deceived or coerced authorized
-            signer.
+            signer, which takes quorums, clear signing and timelocks.
           </li>
         </ul>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -535,15 +542,16 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           <li>
             <strong>Backup authority &amp; placement:</strong> whoever can read, restore, or delete
             a backup holds signing-equivalent authority. Store across at least two sites in separate
-            risk areas under live-key quorum, keep KEKs separate from backups, alert on every backup
-            access, and maintain an authoritative inventory against rollback.
+            risk areas under live-key quorum, keep KEKs (the keys that encrypt the backups) separate
+            from the backups, alert on every backup access, and maintain an authoritative inventory
+            against rollback.
           </li>
           <li>
             <strong>Drills &amp; restore-after-compromise rule:</strong> run scheduled restore
-            drills with <strong>drill/canary keys</strong> (zeroise afterwards); never restore
-            casually onto uncertified hosts. After a compromise, restore from a known-good backup,
-            authenticate and validate later changes before replaying, and reconcile chain state
-            before signing resumes.
+            drills with <strong>drill/canary keys</strong>, which hold no real funds (zeroise them
+            afterwards); never restore casually onto uncertified hosts. After a compromise, restore
+            from a known-good backup, authenticate and validate later changes before replaying, and
+            reconcile chain state before signing resumes.
           </li>
         </ul>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -589,8 +597,8 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
             <strong>Chain keys — destruction can burn funds:</strong> follow the sequence{' '}
             <em>
               sweep → revoke allowances, EIP-7702 delegations, and Safe owner roles → announce
-              retirement and monitor address → cold retention period → destroy with recorded
-              decision
+              retirement and monitor address → cold retention period (the key stays offline in case
+              late deposits arrive) → destroy with recorded decision
             </em>
             . Destruction never replaces sweeping after a compromise.
           </li>
@@ -622,8 +630,9 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
         </div>
         <p className="text-xs text-muted-foreground">
           Quantum view: destroying a classical key does not protect funds behind an already-exposed
-          public key, and retired encrypted backups remain harvest-now-decrypt-later targets until
-          destroyed (Custody PQC Migration, optional further reading).
+          public key, because a future quantum computer could compute the private key from it, and
+          retired encrypted backups remain harvest-now-decrypt-later targets until destroyed
+          (Custody PQC Migration, optional further reading).
         </p>
         <SectionQuestions section="destruction-and-decommissioning" />
       </section>
