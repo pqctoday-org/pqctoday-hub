@@ -5994,11 +5994,11 @@
       "sha256": "0a6c5c0ba910697b25bdea8da0dd942359796ccae4f3e87915c969214908c158",
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
-      "unified": "converted",
-      "stampedAt": "2026-12-29T11:54:10.011543+00:00",
-      "admittedBy": "evidence admission (existing copy)",
       "identity": "UNCONFIRMED",
-      "admittedAt": "2026-12-29"
+      "unified": "converted",
+      "admittedAt": "2026-12-29",
+      "admittedBy": "evidence admission (existing copy)",
+      "stampedAt": "2026-12-29T11:54:10.011543+00:00"
     },
     {
       "refId": "lithuania-government-of-lithuania-lithuania-cryptographic-inventory-and-pqc-plan-ready",
@@ -6012,11 +6012,11 @@
       "sha256": "0a6c5c0ba910697b25bdea8da0dd942359796ccae4f3e87915c969214908c158",
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
-      "unified": "converted",
-      "stampedAt": "2026-12-29T11:54:10.011543+00:00",
-      "admittedBy": "evidence admission (existing copy)",
       "identity": "UNCONFIRMED",
-      "admittedAt": "2026-12-29"
+      "unified": "converted",
+      "admittedAt": "2026-12-29",
+      "admittedBy": "evidence admission (existing copy)",
+      "stampedAt": "2026-12-29T11:54:10.011543+00:00"
     },
     {
       "refId": "lithuania-government-of-lithuania-lithuania-high-risk-systems-use-pqc",
@@ -6030,11 +6030,11 @@
       "sha256": "0a6c5c0ba910697b25bdea8da0dd942359796ccae4f3e87915c969214908c158",
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
-      "unified": "converted",
-      "stampedAt": "2026-12-29T11:54:10.011543+00:00",
-      "admittedBy": "evidence admission (existing copy)",
       "identity": "UNCONFIRMED",
-      "admittedAt": "2026-12-29"
+      "unified": "converted",
+      "admittedAt": "2026-12-29",
+      "admittedBy": "evidence admission (existing copy)",
+      "stampedAt": "2026-12-29T11:54:10.011543+00:00"
     },
     {
       "refId": "lithuania-government-of-lithuania-lithuania-covered-systems-use-pqc",
@@ -6048,11 +6048,11 @@
       "sha256": "0a6c5c0ba910697b25bdea8da0dd942359796ccae4f3e87915c969214908c158",
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
-      "unified": "converted",
-      "stampedAt": "2026-12-29T11:54:10.011543+00:00",
-      "admittedBy": "evidence admission (existing copy)",
       "identity": "UNCONFIRMED",
-      "admittedAt": "2026-12-29"
+      "unified": "converted",
+      "admittedAt": "2026-12-29",
+      "admittedBy": "evidence admission (existing copy)",
+      "stampedAt": "2026-12-29T11:54:10.011543+00:00"
     },
     {
       "refId": "hungary-national-assembly-hungarys-cybersecurity-act-includes-post-quantum-encryption-duti",
@@ -6066,11 +6066,11 @@
       "sha256": "0ddd927353187270c8fc300caa6637d6b7b0f2d71e11a6198c966d0c8a6d4380",
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
-      "unified": "converted",
-      "stampedAt": "2026-12-29T11:54:10.604436+00:00",
-      "admittedBy": "evidence admission (existing copy)",
       "identity": "UNCONFIRMED",
-      "admittedAt": "2026-12-29"
+      "unified": "converted",
+      "admittedAt": "2026-12-29",
+      "admittedBy": "evidence admission (existing copy)",
+      "stampedAt": "2026-12-29T11:54:10.604436+00:00"
     },
     {
       "refId": "hungary-mnb-mnb-tells-financial-firms-to-prepare-for-post-quantum-security",
@@ -6084,11 +6084,11 @@
       "sha256": "9cb8a9acb57c2af2be90554b9f5a1e4570c31b0e822607e85642a2662ac19e1a",
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
-      "unified": "converted",
-      "stampedAt": "2026-12-29T11:54:23.048764+00:00",
-      "admittedBy": "evidence admission (existing copy)",
       "identity": "MATCH",
-      "admittedAt": "2026-12-29"
+      "unified": "converted",
+      "admittedAt": "2026-12-29",
+      "admittedBy": "evidence admission (existing copy)",
+      "stampedAt": "2026-12-29T11:54:23.048764+00:00"
     },
     {
       "refId": "sweden-ncsc-sweden-ncsc-se-accelerate-the-move-to-quantum-safe-cryptography",
@@ -6102,11 +6102,11 @@
       "sha256": "c08a8bb2534fc16d1cf8ca087329b4df13f13da91417ab513b3e41fd07f4b02b",
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
-      "unified": "converted",
-      "stampedAt": "2026-12-29T11:54:23.109449+00:00",
-      "admittedBy": "evidence admission (existing copy)",
       "identity": "MATCH",
-      "admittedAt": "2026-12-29"
+      "unified": "converted",
+      "admittedAt": "2026-12-29",
+      "admittedBy": "evidence admission (existing copy)",
+      "stampedAt": "2026-12-29T11:54:23.109449+00:00"
     },
     {
       "refId": "sweden-riksbank-riksbank-backs-the-call-to-move-faster",
@@ -6120,11 +6120,11 @@
       "sha256": "8b93aa2e97fa3a96476e9833d303ed4915c010d587201b88f8197e5e1a408598",
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
-      "unified": "converted",
-      "stampedAt": "2026-12-29T11:54:23.364112+00:00",
-      "admittedBy": "evidence admission (existing copy)",
       "identity": "MATCH",
-      "admittedAt": "2026-12-29"
+      "unified": "converted",
+      "admittedAt": "2026-12-29",
+      "admittedBy": "evidence admission (existing copy)",
+      "stampedAt": "2026-12-29T11:54:23.364112+00:00"
     },
     {
       "refId": "belgium-bipt-bipt-sets-a-post-quantum-roadmap-for-telecom-operators",
@@ -6138,11 +6138,11 @@
       "sha256": "3620a76c8dcb0386ca539c5bcf5c4ce8b92f7f2dd6c8ecf5c1c8d02f11bfde54",
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
-      "unified": "converted",
-      "stampedAt": "2026-12-29T11:54:24.107017+00:00",
-      "admittedBy": "evidence admission (existing copy)",
       "identity": "MATCH",
-      "admittedAt": "2026-12-29"
+      "unified": "converted",
+      "admittedAt": "2026-12-29",
+      "admittedBy": "evidence admission (existing copy)",
+      "stampedAt": "2026-12-29T11:54:24.107017+00:00"
     },
     {
       "refId": "belgium-bipt-belgium-telecom-operators-roll-out-pqc",
@@ -6156,11 +6156,11 @@
       "sha256": "3620a76c8dcb0386ca539c5bcf5c4ce8b92f7f2dd6c8ecf5c1c8d02f11bfde54",
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
-      "unified": "converted",
-      "stampedAt": "2026-12-29T11:54:24.107017+00:00",
-      "admittedBy": "evidence admission (existing copy)",
       "identity": "MATCH",
-      "admittedAt": "2026-12-29"
+      "unified": "converted",
+      "admittedAt": "2026-12-29",
+      "admittedBy": "evidence admission (existing copy)",
+      "stampedAt": "2026-12-29T11:54:24.107017+00:00"
     },
     {
       "refId": "latvia-national-cyber-security-centre-latvias-cryptography-guidelines-add-post-quantum-dat",
@@ -6174,11 +6174,11 @@
       "sha256": "8254243ee6f834747bf8cb26fb8e858a410113e715c4509d882e99305d4436c9",
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
-      "unified": "converted",
-      "stampedAt": "2026-12-29T11:54:24.674105+00:00",
-      "admittedBy": "evidence admission (existing copy)",
       "identity": "MATCH",
-      "admittedAt": "2026-12-29"
+      "unified": "converted",
+      "admittedAt": "2026-12-29",
+      "admittedBy": "evidence admission (existing copy)",
+      "stampedAt": "2026-12-29T11:54:24.674105+00:00"
     },
     {
       "refId": "philippines-doe-philippine-energy-department-calls-for-pqc-preparation-now",
@@ -6192,11 +6192,11 @@
       "sha256": "f039fd6085a442cb1e788cfdaae2dd173309c2fc4a853ce33e0a3d00e9ba65f5",
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
-      "unified": "converted",
-      "stampedAt": "2026-12-29T11:54:24.904965+00:00",
-      "admittedBy": "evidence admission (existing copy)",
       "identity": "MATCH",
-      "admittedAt": "2026-12-29"
+      "unified": "converted",
+      "admittedAt": "2026-12-29",
+      "admittedBy": "evidence admission (existing copy)",
+      "stampedAt": "2026-12-29T11:54:24.904965+00:00"
     },
     {
       "refId": "bulgaria-fsc-bulgarian-financial-supervisor-links-pqc-preparation-to-dora",
@@ -6210,11 +6210,11 @@
       "sha256": "a4b1bdb2719427f1ac2c022eb9c6347f50e697de0387a2250d956e0298900ec2",
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
-      "unified": "converted",
-      "stampedAt": "2026-12-29T11:54:24.971632+00:00",
-      "admittedBy": "evidence admission (existing copy)",
       "identity": "MATCH",
-      "admittedAt": "2026-12-29"
+      "unified": "converted",
+      "admittedAt": "2026-12-29",
+      "admittedBy": "evidence admission (existing copy)",
+      "stampedAt": "2026-12-29T11:54:24.971632+00:00"
     },
     {
       "refId": "portugal-ministry-of-the-presidency-portugal-discusses-bringing-forward-its-pqc-transition",
@@ -6228,11 +6228,11 @@
       "sha256": "b47be3c8fac0d285412e0b95168bc185cf70aa98f0f1476271f103c7f6c23dba",
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
-      "unified": "converted",
-      "stampedAt": "2026-12-29T11:54:25.036076+00:00",
-      "admittedBy": "evidence admission (existing copy)",
       "identity": "MATCH",
-      "admittedAt": "2026-12-29"
+      "unified": "converted",
+      "admittedAt": "2026-12-29",
+      "admittedBy": "evidence admission (existing copy)",
+      "stampedAt": "2026-12-29T11:54:25.036076+00:00"
     },
     {
       "refId": "luxembourg-government-of-luxembourg-luxembourg-plans-a-national-pqc-roadmap",
@@ -6246,11 +6246,11 @@
       "sha256": "24d96c9c9492586948e783e9bba64f35cb798a3c4164dca3d138150be84ab7ca",
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
-      "unified": "converted",
-      "stampedAt": "2026-12-29T11:54:30.178941+00:00",
-      "admittedBy": "evidence admission (existing copy)",
       "identity": "MATCH",
-      "admittedAt": "2026-12-29"
+      "unified": "converted",
+      "admittedAt": "2026-12-29",
+      "admittedBy": "evidence admission (existing copy)",
+      "stampedAt": "2026-12-29T11:54:30.178941+00:00"
     },
     {
       "refId": "colombia-crc-colombian-telecom-regulator-says-the-quantum-transition-must-start-now",
@@ -6264,11 +6264,11 @@
       "sha256": "743a115973ae911dec1116d74b1cf0fbdf65585aa5f6fba54f658b08a96d7540",
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
-      "unified": "converted",
-      "stampedAt": "2026-12-29T11:54:31.204368+00:00",
-      "admittedBy": "evidence admission (existing copy)",
       "identity": "MATCH",
-      "admittedAt": "2026-12-29"
+      "unified": "converted",
+      "admittedAt": "2026-12-29",
+      "admittedBy": "evidence admission (existing copy)",
+      "stampedAt": "2026-12-29T11:54:31.204368+00:00"
     },
     {
       "refId": "peru-sgtd-peru-says-a-quantum-safe-transition-plan-will-follow",
@@ -6282,14 +6282,14 @@
       "sha256": "68e8004a7031a386d37ec42ba5c0b68647d37ecab33849146807716a452ef2be",
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
-      "unified": "converted",
-      "stampedAt": "2026-12-29T11:54:31.259290+00:00",
-      "admittedBy": "evidence admission (existing copy)",
       "identity": "MATCH",
-      "admittedAt": "2026-12-29"
+      "unified": "converted",
+      "admittedAt": "2026-12-29",
+      "admittedBy": "evidence admission (existing copy)",
+      "stampedAt": "2026-12-29T11:54:31.259290+00:00"
     }
   ],
   "archivedEntries": [],
   "archivedNote": "Entries no active row cites — superseded captures and rows since deprecated. Kept as download history; no consumer reads this key.",
-  "rebuiltAt": "2026-12-29T12:31:50.932202+00:00"
+  "rebuiltAt": "2026-12-29T12:32:25.577860+00:00"
 }
