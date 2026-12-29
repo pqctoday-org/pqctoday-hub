@@ -33,7 +33,13 @@ first time (don't ship dev-speak and reformat later):
 
 ### Added
 
-- **A flat map when the 3D City runs slowly** [view:/world] [persona:curious] [persona:executive]: on a computer that struggles with the 3D view, the City offers a flat map with the same places and stories, and a way back to 3D.
+- **A flat map when the 3D City runs slowly** [view:/world] [persona:curious] [persona:executive]: on a computer that struggles with the 3D view, the City offers a picture of itself with every place named, the same places and stories, and a way back to 3D.
+- **The City map on phones is now a picture of the City** [view:/world] [persona:curious] [persona:executive]: the Map tab shows the real streets and buildings with their names instead of dots. Drag to look around, pinch to zoom, and tap a place or a machine to open it.
+
+### Fixed
+
+- **The City shows its colors again** [view:/world] [persona:curious] [persona:executive]: the light was too strong, so sand, lawns and pale roofs all looked plain white.
+- **Places open with one click while a service is open** [view:/world] [persona:curious] [persona:executive]: in the City, clicking another place or machine could close the open service without opening the new one.
 
 ## [4.259.0] - 2026-12-28
 

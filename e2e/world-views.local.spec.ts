@@ -3,6 +3,7 @@
 // embedded Globe's keyboard-reachable site badges and light beams. Local tier only: the World
 // needs WebGL, which runs here on a software renderer.
 import { test, expect, type Page } from '@playwright/test'
+import { ALL_BUILDINGS } from '../src/components/World/cityBuildings'
 
 test.use({
   viewport: { width: 1440, height: 900 },
@@ -246,10 +247,27 @@ test('a slow 3D City offers the flat map, keeps it on reload and gives a way bac
   await expect(offer).toBeVisible({ timeout: 60_000 })
   await expect(page.getByRole('button', { name: 'Keep 3D' })).toBeVisible()
   await offer.click()
-  const map = page.locator('[data-mobile-city-map]')
+  const map = page.locator('[data-city-picture-map]')
   const back = page.getByRole('button', { name: 'Back to 3D' })
   await expect(map).toBeVisible()
   await expect(back).toBeFocused()
+
+  // Every place is on the map by name, and opens its panel.
+  await expect(map.locator('[data-map-building]')).toHaveCount(ALL_BUILDINGS.length)
+  await map.getByRole('button', { name: 'Inspect Insurance office' }).click()
+  await expect(page.getByTestId('city-context-banner')).toHaveAttribute(
+    'data-building-open',
+    'true'
+  )
+
+  // With a service open, another machine or place opens in one click.
+  const panel = page.getByRole('heading', { level: 3 })
+  await map.locator('[data-map-machine="cab"]').click()
+  await expect(panel.filter({ hasText: 'Telematics' })).toBeVisible()
+  await map.locator('[data-map-machine="rover"]').click()
+  await expect(panel.filter({ hasText: 'Robot fleet' })).toBeVisible()
+  await map.getByRole('button', { name: 'Inspect Insurance office' }).click()
+  await expect(page).toHaveURL(/building=insurance-office(?!.*usecase)/)
 
   // The map opens the same stories as the 3D City.
   await page.getByRole('button', { name: /^Cabs/ }).click()
