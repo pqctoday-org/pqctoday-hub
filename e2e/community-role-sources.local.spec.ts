@@ -17,6 +17,8 @@ test.beforeEach(async ({ page }) => {
 
 for (const width of [1280, 390]) {
   test(`Community verifies the role from its primary source at ${width}px`, async ({ page }) => {
+    // Three full page loads: about 17 s alone, over the 45 s limit inside the parallel local tier.
+    test.slow()
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/leaders')
     const search = page.getByRole('searchbox', { name: 'Search community by name or role' })
