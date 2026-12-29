@@ -433,7 +433,7 @@ export const READING_SECTIONS: readonly ReadingSection[] = [
             claims: ['CE5'],
           },
           {
-            text: 'Part of that work is now done: IETF RFC 9881, published in October 2025, defines how to use ML-DSA signatures in X.509 certificates and in CRLs.',
+            text: 'The CRL signature part is now covered: IETF RFC 9881, published in October 2025, defines how to use ML-DSA signatures in X.509 certificates and in CRLs.',
             claims: ['CE16'],
           },
           {

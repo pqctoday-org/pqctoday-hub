@@ -64,10 +64,7 @@ describe('moduleVideos registry', () => {
 
   it('has a video for every active lesson, and returns undefined for anything else', () => {
     const lessons = Object.keys(MODULE_CATALOG).filter((id) => id !== 'quiz')
-    // The telecom lesson (4.260) was released before its video (owner decision, 29 Dec 2026).
-    // Remove this exception when the video is added; the next check fails until you do.
-    const VIDEO_FOLLOWS_LATER = ['telecom-pqc']
-    expect(lessons.filter((id) => !hasModuleVideo(id))).toEqual(VIDEO_FOLLOWS_LATER)
+    expect(lessons.filter((id) => !hasModuleVideo(id))).toEqual([])
 
     expect(hasModuleVideo('no-such-lesson')).toBe(false)
     expect(getModuleVideo('no-such-lesson')).toBeUndefined()
