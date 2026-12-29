@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'automotive-pqc',
   version: '1.1.0',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('FIPS 203'),
@@ -79,6 +79,27 @@ export const content: ModuleContent = {
     getStandard('PKI-Consortium-Post-Quantum-Cryptography-Conference-2025-Kua'),
     getStandard('AUTOSAR-CP-SWS-SecureOnboardCommunication-R25-11'),
     getStandard('GSMA-PQ-08-Post-Quantum-Cryptography-for-Automotive-Impact-A'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('BSI TR-02102-1'),
+    getStandard('CIR-EU-2024-482-EUCC-Cybersecurity-Certification-Scheme'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Current-Affairs-A-Security-Measurement-Study-of-CCS-EV-Charg'),
+    getStandard('EU-Roadmap-on-PQC-Frequently-Asked-Questions'),
+    getStandard('FIPS-197'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST IR 8413'),
+    getStandard('NIST-SP-800-193'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
+    getStandard('RFC-9124'),
+    getStandard('RFC-9955-Hybrid-Signature-Spectrums'),
+    getStandard('Specification-of-Crypto-Service-Manager-AUTOSAR-CP-R24-11'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('UNECE-WP29-R155'),
+    getStandard('Versatile-Quantum-Safe-Hybrid-Key-Exchange-and-Its-Applicati'),
+    getStandard('When-Cryptography-Needs-a-Hand-Practical-Post-Quantum-Authen'),
+    getStandard('draft-ietf-pquip-pqc-hsm-constrained-12'),
   ],
 
   algorithms: [

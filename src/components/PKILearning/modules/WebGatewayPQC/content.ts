@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'web-gateway-pqc',
   version: '1.0.1',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('FIPS 203'),
@@ -43,6 +43,13 @@ export const content: ModuleContent = {
     getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
     getStandard('Post-Quantum-Cryptography-Recommendations-for-TLS-based-Appl'),
     getStandard('Layered-Performance-Analysis-of-TLS-1-3-Handshakes-Classical'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('Cloudflare-PQ-Internet-2025'),
+    getStandard('RFC-9958'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('draft-ietf-plants-merkle-tree-certs'),
+    getStandard('ref-obrien-chrome-hybrid'),
   ],
 
   algorithms: [

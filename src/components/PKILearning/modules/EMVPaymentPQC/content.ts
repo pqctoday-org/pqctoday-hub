@@ -13,7 +13,7 @@ export const content: ModuleContent = {
   // The latest recorded claim review is 24 Aug. This release changes content,
   // so it updates lastEdited without presenting the edit as an evidence review.
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('FIPS 186-5'),
@@ -108,6 +108,25 @@ export const content: ModuleContent = {
     getStandard('MAS-P019-2026-PQC-Consultation'),
     getStandard('NIST IR 8547'),
     getStandard('FRB-FEDS-2025093-Blockchain-PQC'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('A-look-at-the-latest-post-quantum-signature-standardization'),
+    getStandard('CISA-PQC-CATEGORY-LIST-2026'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Cloudflare-PQ-Internet-2025'),
+    getStandard('DORA-RTS-2024-1774'),
+    getStandard('Integrated-Methodology-for-Information-Security-Risk-Managem'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST PQC FAQ'),
+    getStandard('NIST-SP-800-131A-Rev2'),
+    getStandard('NIST-SP-800-63B-4'),
+    getStandard('PCI-SSC-Issues-Statement-on-Acceptable-Cryptography'),
+    getStandard('Project-Leap-Quantum-proofing-the-financial-system'),
+    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('RFC-9958'),
+    getStandard('Side-channel-and-Fault-injection-attacks-over-Lattice-based'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
   ],
 
   algorithms: [

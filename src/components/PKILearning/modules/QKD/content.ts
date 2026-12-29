@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'qkd',
   version: '1.0.2',
   lastReviewed: '2026-10-27',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('FIPS 203'),
@@ -59,6 +59,12 @@ export const content: ModuleContent = {
     getStandard('The-early-days-of-experimental-quantum-cryptography'), // m-qkd: 1989
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('Satellite-Relayed-Intercontinental-Quantum-Network'), // m-qkd: wave 4c
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CIR-EU-2024-482-EUCC-Cybersecurity-Certification-Scheme'),
+    getStandard('Cryptographic-Module-Validation-Program-FAQs'),
+    getStandard('RFC 9867'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
   ],
 
   algorithms: [getAlgorithm('ML-KEM-768')],

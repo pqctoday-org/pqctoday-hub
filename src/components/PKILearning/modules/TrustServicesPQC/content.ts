@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'trust-services-pqc',
   version: '1.0.1',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('ETSI-TS-119-312-V2-2-1-Electronic-Signatures-and-Trust-Infra'),
@@ -38,6 +38,17 @@ export const content: ModuleContent = {
     getStandard('Electronic-Signatures-and-Infrastructures-ESI-Algorithms-and'), // m-trust-services-pqc: ETSI TS 102 176-1
     getStandard('ECCG-Agreed-Cryptographic-Mechanisms-version-3'),
     getStandard('RFC 4998'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CDR-EU-2022-30-RED-Cybersecurity'),
+    getStandard('CIR-EU-2024-482-EUCC-Cybersecurity-Certification-Scheme'),
+    getStandard('Canonical-XML-Version-1-1'),
+    getStandard('DSS-Documentation'),
+    getStandard('ETSI-EN-319-102-1-V1-4-1-Procedures-for-Creation-and-Validat'),
+    getStandard('ETSI-EN-319-122-1-V1-3-1-CAdES-digital-signatures-Part-1-Bui'),
+    getStandard('ETSI-EN-319-132-1-V1-3-1-XAdES-digital-signatures'),
+    getStandard('ETSI-EN-319-142-1-V1-3-1-PAdES-digital-signatures'),
+    getStandard('RFC 5280'),
+    getStandard('RFC-6960'),
   ],
 
   algorithms: [

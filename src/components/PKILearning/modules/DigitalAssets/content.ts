@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'digital-assets',
   version: '1.0.1',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('RFC-8032'),
@@ -62,6 +62,19 @@ export const content: ModuleContent = {
     getStandard('Ethereum-EIP8052'),
     getStandard('Ethereum-EIP8355'),
     getStandard('shrincs-bip-SHRINCS-md-at-main-SHRINCS-shrincs-bip-GitHub'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('BIP-361-Post-Quantum-Migration-and-Legacy-Signature-Sunset'),
+    getStandard('Bitcoin-BIP360-P2QRH'),
+    getStandard('Bitcoin-and-Quantum-Computing'),
+    getStandard('Ethereum-EIP4337-AA'),
+    getStandard('Ethereum-EIP7702'),
+    getStandard('Ethereum-quantum-computing-and-AI-FAQ'),
+    getStandard('FRB-FEDS-2025093-Blockchain-PQC'),
+    getStandard('Post-quantum-cryptography-on-Ethereum-ethereum-org'),
+    getStandard('RFC 8391'),
+    getStandard('RFC-10033-Hash-Based-Signatures-State-and-Backup-Management'),
+    getStandard('Safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabil'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
   ],
 
   algorithms: [

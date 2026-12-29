@@ -18,7 +18,7 @@ export const content: ModuleContent = {
   moduleId: 'soc-implementation-pqc',
   lastReviewed: '2026-12-24',
   version: '1.0.0',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   // ORDER MATTERS — the accuracy spot-check samples this list by even stride and
   // reads only four. Detection engineering: RFC 9846 + RFC 10024 lead because
@@ -35,6 +35,24 @@ export const content: ModuleContent = {
     getStandard('FIPS 204'),
     getStandard('FIPS 205'),
     getStandard('NSA CNSA 2.0 FAQ'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('DORA-RTS-2024-1774'),
+    getStandard('ENISA-State-of-Cybersecurity-2024'),
+    getStandard('Google-Security-Blog-A-new-path-for-Kyber-on-the-web'),
+    getStandard('NIS2-DIRECTIVE-2022-2555'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST-SP-1800-16-Securing-Web-Transactions-TLS-Server-Certifi'),
+    getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('RFC 9794'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('RFC-9958'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('draft-ietf-tls-mldsa-06'),
+    getStandard('draft-ietf-tls-mlkem-11'),
+    getStandard('ref-obrien-chrome-hybrid'),
   ],
 
   algorithms: [

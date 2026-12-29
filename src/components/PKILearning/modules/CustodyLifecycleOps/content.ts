@@ -11,7 +11,7 @@ import { BINANCE_INCIDENT_SOURCE_IDS } from '@/data/canonicalBinanceIncident'
 export const content: ModuleContent = {
   moduleId: 'custody-lifecycle-ops',
   version: '1.0.0',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('NIST-IR-8214'),
@@ -66,6 +66,14 @@ export const content: ModuleContent = {
     getStandard('ISO-IEC-19790-2012'),
     getStandard('KMIP-V2-1-OASIS'),
     getStandard('Decommission-and-Disposal-nShield-Docs'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('A-Framework-for-Designing-Cryptographic-Key-Management-Syste'),
+    getStandard('FIPS 186-5'),
+    getStandard('FIPS-140-3-Section-5-Physical-Security'),
+    getStandard('NIST-CMVP-Validated-Modules'),
+    getStandard('NIST-Cryptographic-Module-Validation-Program-program-page'),
+    getStandard('NISTIR-8214A-NIST-Roadmap-Toward-Criteria-for-Threshold-Sche'),
+    getStandard('RFC-9591-The-Flexible-Round-Optimized-Schnorr-Threshold-FROS'),
   ],
 
   algorithms: [getAlgorithm('ECDSA secp256k1'), getAlgorithm('ML-DSA-65')],

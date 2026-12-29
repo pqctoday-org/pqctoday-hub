@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'healthcare-pqc',
   version: '1.0.2',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('FIPS 203'),
@@ -42,6 +42,24 @@ export const content: ModuleContent = {
     getStandard('ONC-Health-IT-Certification-Criterion-170-315-d-7-End-User-D'), // m-healthcare-pqc: ONC certification, end-user device encryption
     getStandard('ONC-Health-IT-Certification-Criterion-170-315-d-8-Integrity'), // m-healthcare-pqc: ONC certification, integrity
     getStandard('ONC-Health-IT-Certification-Criterion-170-315-d-9-Trusted-Co'), // m-healthcare-pqc: ONC certification, trusted connection
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST SP 800-208'),
+    getStandard('NIST-SP-1800-8'),
+    getStandard('NIST-SP-800-193'),
+    getStandard('NIST-SP-800-63B-4'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('RFC 9881'),
+    getStandard('RFC-10033-Hash-Based-Signatures-State-and-Backup-Management'),
+    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
+    getStandard('RFC-9909'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('RFC-9958'),
+    getStandard('SMART-App-Launch'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('draft-ietf-pquip-pqc-hsm-constrained-12'),
   ],
 
   algorithms: [

@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'stateful-signatures',
   version: '1.0.0',
   lastReviewed: '2026-10-27',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('FIPS 205'), // SLH-DSA (Step 4 live demo)
@@ -50,6 +50,14 @@ export const content: ModuleContent = {
     getStandard('PKCS11-V32-OS-OASIS'),
     getStandard('FIPS 202'),
     getStandard('RFC-9591-The-Flexible-Round-Optimized-Schnorr-Threshold-FROS'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('NIST IR 8105'),
+    getStandard('NIST IR 8547'),
+    getStandard('NIST-CMVP-Validated-Modules'),
+    getStandard('NIST-SP-800-193'),
+    getStandard('RFC 9708'),
+    getStandard('RFC 9802'),
+    getStandard('UK NCSC PQC Guidance'),
   ],
 
   algorithms: [

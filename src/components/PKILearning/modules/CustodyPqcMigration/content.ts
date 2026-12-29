@@ -10,7 +10,7 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'custody-pqc-migration',
   version: '1.0.0',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('ProjectEleven-Quantum-Threat-Blockchains-2026'),
@@ -110,6 +110,17 @@ export const content: ModuleContent = {
     getStandard('Post-Quantum-Evidence-Records-with-Algorithm-Agility-Wathiqa'),
     getStandard('RFC-10033-Hash-Based-Signatures-State-and-Backup-Management'),
     getStandard('RFC 8554'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('Bitcoin-and-Quantum-Computing'),
+    getStandard('Cryptographic-Module-Validation-Program-FAQs'),
+    getStandard('EU-NIS-CG-Roadmap-v1.1'),
+    getStandard('EU-Roadmap-on-PQC-Frequently-Asked-Questions'),
+    getStandard('KMIP-V2-1-OASIS'),
+    getStandard('Key-Management-Interoperability-Protocol-Specification-Versi'),
+    getStandard('NIST IR 8413'),
+    getStandard('RFC-9958'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
   ],
 
   algorithms: [

@@ -7,7 +7,7 @@ export const content: ModuleContent = {
   moduleId: 'mls-group-messaging',
   version: '1.0.0',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('RFC 9420'),
@@ -23,6 +23,15 @@ export const content: ModuleContent = {
     getStandard('FIPS 204'),
     getStandard('RFC 5869'),
     getStandard('draft-ietf-mls-extensions-11'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('Cryptographic-Module-Validation-Program-FAQs'),
+    getStandard('Mobile-Communications-Best-Practice-Guidance'),
+    getStandard('NIST-FIPS140-3-IG-PQC'),
+    getStandard('RFC-9750-The-Messaging-Layer-Security-MLS-Architecture'),
+    getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
+    getStandard('RFC-9958'),
+    getStandard('Signal-PQXDH-Spec'),
+    getStandard('draft-ietf-mls-pq-ciphersuites-08'),
   ],
 
   algorithms: [

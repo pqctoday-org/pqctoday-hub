@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'digital-id',
   version: '1.0.2',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-28',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('eIDAS-2-Regulation'),
@@ -42,6 +42,27 @@ export const content: ModuleContent = {
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('EU-NIS-CG-Roadmap-v1.1'), // m-digital-id: December 2026; m-digital-id: December 2035
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('A-Framework-for-Practical-Anonymous-Credentials-from-Lattice'),
+    getStandard('A-look-at-the-latest-post-quantum-signature-standardization'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('DORA-REG-2022-2554'),
+    getStandard('EIDAS-REG-910-2014'),
+    getStandard('ENISA-State-of-Cybersecurity-2024'),
+    getStandard('ETSI-TS-119-312-V2-2-1-Electronic-Signatures-and-Trust-Infra'),
+    getStandard('EU-CRA-REG-2024-2847'),
+    getStandard('EU-Roadmap-on-PQC-Frequently-Asked-Questions'),
+    getStandard('ICAO-TAG-TRIP-5-WP-18'),
+    getStandard('NIS2-DIRECTIVE-2022-2555'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST IR 8547'),
+    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
+    getStandard('RFC-9763'),
+    getStandard('RFC-9958'),
+    getStandard('RFC-9964'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
   ],
 
   algorithms: [

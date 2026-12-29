@@ -9,7 +9,7 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'custody-governance',
   version: '1.0.0',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   standards: [
     // EU: MiCA, DORA, RTS, ESMA/EBA
@@ -66,6 +66,12 @@ export const content: ModuleContent = {
     getStandard('BIS-Paper-158'),
     getStandard('SG-MAS-Quantum-Advisory-2024'),
     getStandard('HKMA-Fintech-Blueprint-2026'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('EIP-155'),
+    getStandard('Final-Report-on-draft-RTS-on-classification-of-major-inciden'),
+    getStandard('MAS-Publishes-Investor-Protection-Measures-for-Digital-Payme'),
+    getStandard('NIST SP 800-53'),
+    getStandard('Simpson-Thacher-Bartlett-LLP-No-Action-Letter'),
   ],
 
   algorithms: [],

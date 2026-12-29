@@ -7,7 +7,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     section: 'long-term-validation',
     id: 'embedding-ocsp-response-at-signing-time-cannot',
     question:
-      'Why embedding an OCSP response at signing time cannot prove validity thirty years later',
+      'Why can an OCSP response embedded at signing time not prove validity thirty years later?',
     answer: [
       'An OCSP (Online Certificate Status Protocol) response carries its own digital signature, whose responder certificate and cryptographic algorithm also expire or weaken over decades.',
       'IETF RFC 6960 requires every definitive OCSP response to be digitally signed by the issuing authority or an authorized responder key.',
@@ -19,7 +19,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     section: 'long-term-validation',
     id: 'inline-pades-b-lta-document-timestamps-versus',
     question:
-      'Inline PAdES-B-LTA document timestamps versus external RFC 4998 Evidence Records for a 50-year medical archive',
+      'Should a 50-year medical archive use inline PAdES-B-LTA document timestamps or external RFC 4998 Evidence Records?',
     answer: [
       'Inline PAdES-B-LTA keeps each PDF self-contained for standard PDF verifiers, whereas external RFC 4998 Evidence Records scale better across huge, multi-format archives.',
       'ETSI EN 319 142-1 specifies PAdES-B-LTA for PDF documents by embedding validation data and appending a new Document Time-stamp to each file.',
@@ -31,7 +31,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     section: 'long-term-validation',
     id: 'difference-cades-archive-timestamp-v2-archive-timestamp',
     question:
-      'Difference between CAdES archive-timestamp-v2 and archive-timestamp-v3, and which validators expect',
+      'What is the difference between CAdES archive-timestamp-v2 and archive-timestamp-v3, and which one do validators expect?',
     answer: [
       'CAdES archive-timestamp-v2 from ETSI TS 101 733 is deprecated, so new signatures use archive-timestamp-v3, and v2 remains only for handling legacy signatures.',
       'ETSI EN 319 122-1 specifies that archive-timestamp-v3 pairs the timestamp with an ats-hash-index-v3 attribute, an unsigned index listing hashes of protected components.',
@@ -43,7 +43,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     section: 'long-term-validation',
     id: 'rfc-4998-evidence-record-syntax-uses-merkle',
     question:
-      'How RFC 4998 Evidence Record Syntax uses Merkle hash trees to renew millions of archived files',
+      'How does RFC 4998 Evidence Record Syntax use Merkle hash trees to renew millions of archived files?',
     answer: [
       "RFC 4998 hashes each archived file into a leaf of a Merkle hash tree and requests one single timestamp for the tree's root hash.",
       'To verify an individual file later, a reduced hash tree is enough, meaning the small set of hashes connecting that file to the root.',
@@ -55,7 +55,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     section: 'long-term-validation',
     id: 'recover-ltv-status-after-ocsp-responder-returns',
     question:
-      'How to recover LTV status after an OCSP responder returns unknown or times out during signing',
+      'How do you recover LTV status after an OCSP responder returns unknown or times out during signing?',
     answer: [
       'LTV (Long-Term Validation) data can be embedded after signing by fetching valid OCSP or CRL status before the signing certificate expires.',
       "Adobe states that embedding validation elements can occur after signature creation, before certificate expiration ends the issuer's duty to provide revocation status.",
@@ -66,7 +66,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
   {
     section: 'long-term-validation',
     id: 'ltv-enabled-message-signed-pdf-means',
-    question: 'What the LTV enabled message in a signed PDF means',
+    question: 'What does the LTV enabled message in a signed PDF mean?',
     answer: [
       'An LTV (Long-Term Validation) enabled message means the PDF embeds the validation material needed to verify the signature long after signing.',
       'Adobe states that those required elements include the signing certificate chain, certificate revocation status, and possibly a timestamp.',
@@ -77,7 +77,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     section: 'long-term-validation',
     id: 'pades-b-lta-keeps-pdf-signature-valid',
     question:
-      'How PAdES-B-LTA keeps a PDF signature valid after both the signer and TSA certificates expire',
+      'How does PAdES-B-LTA keep a PDF signature valid after both the signer and TSA certificates expire?',
     answer: [
       'PAdES-B-LTA embeds validation data for the signer and each Time-Stamping Authority (TSA) inside the PDF Document Security Store (DSS) and chains new Document Time-stamps over them.',
       'ETSI EN 319 142-1 specifies that the DSS dictionary stores certificates and revocation information such as CRLs or OCSP responses inside the PDF.',
@@ -89,7 +89,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     section: 'long-term-validation',
     id: 'incremental-pdf-updates-dss-dictionary-work-without',
     question:
-      'How incremental PDF updates and the DSS dictionary work without breaking the original signature hash',
+      'How do incremental PDF updates and the DSS dictionary work without breaking the original signature hash?',
     answer: [
       'A PDF signature hashes only the exact byte range listed in its ByteRange entry, while incremental updates append new data after the original file ends.',
       'ISO 32000-1 specifies that incremental updates append changes to the end of the PDF without rewriting or altering the original file contents.',

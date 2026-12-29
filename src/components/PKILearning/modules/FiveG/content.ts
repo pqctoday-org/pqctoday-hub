@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: '5g-security',
   version: '1.0.4',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('FIPS 203'),
@@ -47,6 +47,22 @@ export const content: ModuleContent = {
     getStandard('Numbering-addressing-and-identification'), // m-5g-security: 3GPP TS 23.003
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('Specification-of-the-MILENAGE-algorithm-set-An-example-algor'), // m-5g-security: wave 4c
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('3GPP-TR-33-703-Study-on-preparing-for-the-transition-to-post'),
+    getStandard('CISA-PQC-CATEGORY-LIST-2026'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Exploring-Side-Channel-Protections-in-Hardware-Implementatio'),
+    getStandard('GSMA-PQ-04-Post-Quantum-Cryptography-in-the-IoT-Ecosystem'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST IR 8105'),
+    getStandard('NIST IR 8547'),
+    getStandard('Post-Quantum-Cryptography-in-the-5G-Core'),
+    getStandard('RFC 8784'),
+    getStandard('RFC 9370'),
+    getStandard('RFC-10024'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('draft-guthrie-cnsa2-ipsec-profile-06'),
   ],
 
   algorithms: [getAlgorithm('ML-KEM-768'), getAlgorithm('X25519'), getAlgorithm('ECDH P-256')],
