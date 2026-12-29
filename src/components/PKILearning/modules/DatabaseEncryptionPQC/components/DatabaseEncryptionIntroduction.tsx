@@ -291,8 +291,8 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
             <li>
               &bull; <strong>SQL Server TDE:</strong> a certificate or an asymmetric key in an
               external key module. Both use RSA, so a large quantum computer could break this layer.
-              Azure SQL Database can also use an AES key in Azure Key Vault, which Microsoft
-              recommends for new protectors.
+              Azure SQL Database can also use an AES key in Azure Key Vault Premium or Managed HSM.
+              Microsoft recommends AES-256 for new protectors.
             </li>
             <li>
               &bull; <strong>SQL Server Always Encrypted:</strong> an RSA column master key
