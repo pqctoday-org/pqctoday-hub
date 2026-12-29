@@ -43,7 +43,7 @@ export const content: ModuleContent = {
     getStandard('Fireblocks-Recovery-Utility-Key-Recovery-Kit-Disaster-Recove'),
     getStandard('Luna-Backup-HSM-7-Connected-to-Luna-HSM-Client-Using-Direct'),
     getStandard('ICANN-Root-Zone-KSK-DPS-8th-Edition'),
-    getStandard('CABF-TLS-BR-v2-2-9'),
+    getStandard('CA-Browser-Forum-Baseline-Requirements-for-TLS-Server-Certif'),
     getStandard('NIST SP 800-88'),
     getStandard('Root-KSK-Ceremonies'),
     getStandard('CCSS-v9-0'),
@@ -80,6 +80,6 @@ export const content: ModuleContent = {
     workshopSummary:
       'Seven decision workshops: (W9) Revoke or Rotate Matrix across 12 custody items; (W10) Recovery & Inheritance Planner across three holder profiles and five disruption events; (W12) Ceremony Script Review identifying eight planted defects, with the public TLS root CA witness rule as a comparison; (W14) Custody Alert Triage over 12 replayed signing, HSM, governance, and on-chain events; (W15) Access Matrix Review flagging eight effective-permission conflicts; (W16) Disaster Recovery Drill evaluating restore order, RTO, and attacker-foothold risks across three outages; and (W17) Decommission Checklist ordering retirement steps for a hot wallet, HSM model, and departed approver share.',
     relatedStandards:
-      'NIST IR 8214, NIST SP 800-57 Part 1 Rev. 5 (final) & Rev. 6 (draft) & Part 2 Rev. 1, NIST SP 800-88 Rev. 2, NIST SP 800-63B-4, NIST SP 800-207 / 800-207A, NIST SP 800-53 Rev. 5, NIST SP 800-34 Rev. 1, NIST CSF 2.0, NIST FIPS 140-3 IG & ISO/IEC 19790:2012, ISO 22301:2019, OASIS PKCS#11 v3.2 & Usage Guide, OASIS KMIP 2.1, IETF RFC 5280 & RFC 6960, CA/B Forum TLS BR v2.2.9, ICANN Root Zone KSK DPS 9th Edition, CCSS v9.0, BIP-65 / BIP-68 / BIP-112 / BIP-379, SLIP-0039, ERC-20, EIP-2612, ERC-4337, EIP-7702, ERC-7730, ERC-8176, and Safe.sol contracts.',
+      'NIST IR 8214, NIST SP 800-57 Part 1 Rev. 5 (final) & Rev. 6 (draft) & Part 2 Rev. 1, NIST SP 800-88 Rev. 2, NIST SP 800-63B-4, NIST SP 800-207 / 800-207A, NIST SP 800-53 Rev. 5, NIST SP 800-34 Rev. 1, NIST CSF 2.0, NIST FIPS 140-3 IG & ISO/IEC 19790:2012, ISO 22301:2019, OASIS PKCS#11 v3.2 & Usage Guide, OASIS KMIP 2.1, IETF RFC 5280 & RFC 6960, CA/B Forum TLS BR v2.3.2, ICANN Root Zone KSK DPS 9th Edition, CCSS v9.0, BIP-65 / BIP-68 / BIP-112 / BIP-379, SLIP-0039, ERC-20, EIP-2612, ERC-4337, EIP-7702, ERC-7730, ERC-8176, and Safe.sol contracts.',
   },
 }

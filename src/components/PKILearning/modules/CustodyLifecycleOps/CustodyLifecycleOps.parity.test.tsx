@@ -69,7 +69,7 @@ describe('CustodyLifecycleOps', () => {
       'KMIP-V2-1-OASIS',
       'NIST-SP-800-57-Pt1-R5',
       'NIST SP 800-88',
-      'CABF-TLS-BR-v2-2-9',
+      'CA-Browser-Forum-Baseline-Requirements-for-TLS-Server-Certif',
     ]) {
       expect(ids, id).toContain(id)
     }

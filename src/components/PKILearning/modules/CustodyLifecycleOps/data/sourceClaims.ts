@@ -207,9 +207,9 @@ export const SOURCE_CLAIMS = {
   },
   'DA-21.2': {
     id: 'DA-21.2',
-    text: 'CA/Browser Forum TLS Baseline Requirements §6.1.1.1 (the same rule in v2.2.9 and in the current v2.3.2) binds publicly trusted TLS CAs: for root CA and externally operated subordinate CA key pairs they SHALL have a key-generation script, a Qualified Auditor witness OR a video recording of the entire generation ceremony, and a Qualified Auditor report. For the root operator’s own subordinate CAs, the script and the witness or video are a SHOULD.',
-    sourceId: 'CABF-TLS-BR-v2-2-9',
-    edition: 'CA/Browser Forum TLS Baseline Requirements v2.2.9',
+    text: 'CA/Browser Forum TLS Baseline Requirements §6.1.1.1 (the same rule in v2.3.2 and in the current v2.3.2) binds publicly trusted TLS CAs: for root CA and externally operated subordinate CA key pairs they SHALL have a key-generation script, a Qualified Auditor witness OR a video recording of the entire generation ceremony, and a Qualified Auditor report. For the root operator’s own subordinate CAs, the script and the witness or video are a SHOULD.',
+    sourceId: 'CA-Browser-Forum-Baseline-Requirements-for-TLS-Server-Certif',
+    edition: 'CA/Browser Forum TLS Baseline Requirements v2.3.2',
     locator: '§6.1.1.1 CA Key Pair Generation',
   },
   'DA-21.1b': {

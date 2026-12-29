@@ -72,7 +72,7 @@ export const content: ModuleContent = {
     getStandard('draft-bonnell-lamps-chameleon-certs-07'),
     getStandard('NSA CNSA 2.0'),
     getStandard('NSA CNSA 2.0 FAQ'),
-    getStandard('CABF-TLS-BR-v2-2-9'),
+    getStandard('CA-Browser-Forum-Baseline-Requirements-for-TLS-Server-Certif'),
     getStandard('PKCS11-V32-OS-OASIS'),
     getStandard('BSI TR-02102-1'),
     // Sources of the answers in the "Common questions" blocks and the Q&A tab.
