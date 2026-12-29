@@ -539,7 +539,6 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   ],
   'hungary-mnb-mnb-tells-financial-firms-to-prepare-for-post-quantum-security': [
     'Hungary:MNB — MNB Sees Post-Quantum Preparation Coming to the Fore',
-    'Hungary:MNB — MNB Tells Financial Firms to Prepare for Post-Quantum Security',
   ],
   'hungary-national-assembly-hungarys-cybersecurity-act-includes-post-quantum-encryption-duti': [
     'Hungary:National Assembly — Hungary’s Cybersecurity Act Includes Post-Quantum Encryption Duties',
