@@ -15,18 +15,6 @@ export const EXTERNAL_SOURCES = {
     title: 'GSMA, Post-Quantum Cryptography Documents',
     url: 'https://www.gsma.com/solutions-and-impact/technologies/security/post-quantum-cryptography-documents/',
   },
-  'GSMA-2026-07': {
-    title: 'GSMA, PQC roundtable at MWC Shanghai, July 2026',
-    url: 'https://www.gsma.com/solutions-and-impact/technologies/security/post-quantum/quantum-safe-or-quantum-vulnerable-inside-gsmas-second-pqc-roundtable-at-mwc-shanghai/',
-  },
-  'GSMA-2026-12': {
-    title: 'GSMA PQTN Task Force statement, December 2026',
-    url: 'https://www.gsma.com/solutions-and-impact/technologies/security/general/gsma-pqtn-statement-on-recent-cryptographic-developments/',
-  },
-  'TR33703-8': {
-    title: '3GPP TR 33.703 V20.1.0, section 8',
-    url: 'https://www.3gpp.org/ftp/Specs/archive/33_series/33.703/',
-  },
   'ATIS-CBOM': {
     title: 'ATIS 3GPP 5G Architecture CBOM profile',
     url: 'https://atis.org/initiatives/quantum/cbom/',
@@ -46,10 +34,6 @@ export const EXTERNAL_SOURCES = {
   'ORAN-page': {
     title: 'O-RAN Alliance, new and updated technical documents',
     url: 'https://www.o-ran.org/blog/76-new-or-updated-o-ran-technical-documents-released-since-july-2025',
-  },
-  'ENISA-page': {
-    title: 'ENISA, Impact of AI on post-quantum cryptography',
-    url: 'https://www.enisa.europa.eu/news/impact-of-ai-on-post-quantum-cryptography',
   },
 } as const
 
@@ -92,16 +76,14 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'not-alone',
     claim:
       'GSMA is mapping its specifications to identify which use asymmetric cryptography directly and which depend on 3GPP, IETF, ETSI, or IEEE standards that must be updated first.',
-    sources: [],
-    external: 'GSMA-2026-07',
+    sources: ['Quantum-Safe-or-Quantum-Vulnerable-Inside-GSMA-s-Second-PQC'],
   },
   {
     id: 'NA5',
     section: 'not-alone',
     claim:
       'Because telecom is a roaming-dependent, multi-vendor industry, GSMA is developing guidelines so operators can migrate on a rolling basis without breaking interoperability.',
-    sources: [],
-    external: 'GSMA-2026-07',
+    sources: ['Quantum-Safe-or-Quantum-Vulnerable-Inside-GSMA-s-Second-PQC'],
   },
   {
     id: 'NA6',
@@ -136,24 +118,21 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'not-alone',
     claim:
       'GSMA notes that the transition will be smoother when operators, device makers, automotive OEMs, and standards bodies move together.',
-    sources: [],
-    external: 'GSMA-2026-07',
+    sources: ['Quantum-Safe-or-Quantum-Vulnerable-Inside-GSMA-s-Second-PQC'],
   },
   {
     id: 'WP1',
     section: 'who-publishes-what',
     claim:
       'The GSMA Post-Quantum Telco Network (PQTN) Task Force strongly recommends that telecom operators and vendors prioritize migrating to post-quantum cryptography and cryptographic agility.',
-    sources: [],
-    external: 'GSMA-2026-12',
+    sources: ['GSMA-Post-Quantum-Telco-Network-Taskforce-statement-on-recen'],
   },
   {
     id: 'WP2',
     section: 'who-publishes-what',
     claim:
       'To support this work, the GSMA PQTN Task Force has released a series of documents offering telecom-specific transition advice.',
-    sources: [],
-    external: 'GSMA-2026-12',
+    sources: ['GSMA-Post-Quantum-Telco-Network-Taskforce-statement-on-recen'],
   },
   {
     id: 'WP3',
@@ -192,8 +171,7 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'who-publishes-what',
     claim:
       '3GPP Technical Report (TR) 33.703 is a study, not a standard, whose conclusions identify documents to consider for later normative work.',
-    sources: [],
-    external: 'TR33703-8',
+    sources: ['3GPP-TR-33-703-Study-on-preparing-for-the-transition-to-post'],
   },
   {
     id: 'WP8',
@@ -239,8 +217,7 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'who-publishes-what',
     claim:
       'In line with EU Member States recommendations, ENISA recommends a risk-based approach in which ICT vendors invest in crypto agility so their cryptographic methods and systems can continuously adapt while staying secure.',
-    sources: [],
-    external: 'ENISA-page',
+    sources: ['Impact-of-AI-on-Post-Quantum-Cryptography'],
   },
   {
     id: 'RO1',
@@ -414,24 +391,21 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'radio-links',
     claim:
       "In 3GPP's IKEv2 study conclusions, which are inputs to future normative work rather than standards, participants agreed to consider RFC 9242 for IKEv2 intermediate exchanges.",
-    sources: [],
-    external: 'TR33703-8',
+    sources: ['3GPP-TR-33-703-Study-on-preparing-for-the-transition-to-post'],
   },
   {
     id: 'RL11',
     section: 'radio-links',
     claim:
       'The same 3GPP study conclusions also list RFC 9370 for multiple key exchanges in IKEv2 and RFC 7383 for IKEv2 message fragmentation.',
-    sources: [],
-    external: 'TR33703-8',
+    sources: ['3GPP-TR-33-703-Study-on-preparing-for-the-transition-to-post'],
   },
   {
     id: 'RL12',
     section: 'radio-links',
     claim:
       'For post-quantum key exchange itself, the 3GPP study lists the IETF draft draft-ietf-ipsecme-ikev2-mlkem for hybrid key exchange with ML-KEM in IKEv2.',
-    sources: [],
-    external: 'TR33703-8',
+    sources: ['3GPP-TR-33-703-Study-on-preparing-for-the-transition-to-post'],
   },
   {
     id: 'RL13',
@@ -473,8 +447,7 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'core',
     claim:
       'In 3GPP study conclusions rather than finalized standards, it is agreed to consider RFC 9954 for hybrid key exchange in TLS 1.3 for future normative work.',
-    sources: [],
-    external: 'TR33703-8',
+    sources: ['3GPP-TR-33-703-Study-on-preparing-for-the-transition-to-post'],
   },
   {
     id: 'CO5',
@@ -591,8 +564,7 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'certificates-esim',
     claim:
       'In study conclusions rather than finalized standards, it is agreed to consider IETF RFC 9802 for hash-based signatures and IETF RFC 9881 for ML-DSA in normative PKI certificate work.',
-    sources: [],
-    external: 'TR33703-8',
+    sources: ['3GPP-TR-33-703-Study-on-preparing-for-the-transition-to-post'],
   },
   {
     id: 'CE7',
@@ -648,8 +620,7 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'certificates-esim',
     claim:
       'Because server performance assumptions do not carry over to constrained devices, GSMA and its members are already testing ML-KEM and ML-DSA on real network elements, including SIM cards and low-end smart meters.',
-    sources: [],
-    external: 'GSMA-2026-07',
+    sources: ['Quantum-Safe-or-Quantum-Vulnerable-Inside-GSMA-s-Second-PQC'],
   },
   {
     id: 'CE15',
@@ -719,8 +690,7 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'planning',
     claim:
       'A Crypto Bill of Materials (CBOM) maps where cryptographic assets are used across a network or product and serves as the foundation for a systematic migration plan.',
-    sources: [],
-    external: 'GSMA-2026-07',
+    sources: ['Quantum-Safe-or-Quantum-Vulnerable-Inside-GSMA-s-Second-PQC'],
   },
   {
     id: 'PL10',
@@ -837,8 +807,7 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'core',
     claim:
       'The 3GPP study conclusions list RFC 9964, which defines ML-DSA for JSON Object Signing and Encryption (JOSE), for the coming normative work.',
-    sources: [],
-    external: 'TR33703-8',
+    sources: ['3GPP-TR-33-703-Study-on-preparing-for-the-transition-to-post'],
   },
   {
     id: 'RL15',

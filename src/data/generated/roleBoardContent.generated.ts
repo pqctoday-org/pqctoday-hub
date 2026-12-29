@@ -36,7 +36,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaSecondaryHref: '/business/tools/program-charter',
         proofChips: [
           'Every regulatory date links to its source',
-          '1646 documents, trust-tiered',
+          '1649 documents, trust-tiered',
           'Checking dates on 349/349 timeline and 185/200 compliance rows, not a review',
         ],
         sideCard: {
@@ -194,7 +194,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaSecondary: 'Build the risk register',
         ctaSecondaryHref: '/business/tools/risk-register',
         proofChips: [
-          '1646 documents, trust-tiered',
+          '1649 documents, trust-tiered',
           'Checking dates on 349/349 timeline and 185/200 compliance rows, not a review',
           'Organised around the NIST CSWP.39 zones',
         ],
@@ -350,7 +350,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaSecondary: 'See who is behind the standards',
         ctaSecondaryHref: '/leaders',
         proofChips: [
-          '1646 documents, trust-tiered',
+          '1649 documents, trust-tiered',
           'Inspect dated entries in the public changelog',
           'Authoritative / Core / Supporting / Contextual source tiers',
         ],
@@ -509,7 +509,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaSecondary: 'Run the comprehensive assessment',
         ctaSecondaryHref: '/assess?mode=comprehensive',
         proofChips: [
-          '1646 documents, trust-tiered',
+          '1649 documents, trust-tiered',
           'Checking dates on 349/349 timeline and 185/200 compliance rows, not a review',
         ],
         sideCard: {
@@ -548,9 +548,9 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 30 minutes of essentials, not the full 24 hours.',
+          'Then, the background: 6 hours 30 minutes of essentials, not the full 25 hours.',
         trackNote:
-          "Ten essentials against the full 30-module path plus the quiz, 1446 minutes in all. The path already inserts real checkpoints like Review Compliance Obligations, Record a Risk Treatment and Complete a Verification Artifact right where they're relevant.",
+          "Ten essentials against the full 31-module path plus the quiz, 1506 minutes in all. The path already inserts real checkpoints like Review Compliance Obligations, Record a Risk Treatment and Complete a Verification Artifact right where they're relevant.",
         trackChips: [
           'PQC 101',
           'AI attacks on crypto',
@@ -591,7 +591,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaPrimaryHref: '/business/tools/risk-register',
         ctaSecondary: 'See an example report',
         ctaSecondaryHref: '/report?example=1',
-        proofChips: ['1646 documents, trust-tiered', 'Organised around the NIST CSWP.39 zones'],
+        proofChips: ['1649 documents, trust-tiered', 'Organised around the NIST CSWP.39 zones'],
         sideCard: {
           title: 'What the register is built from',
           tone: 'warn' as 'bad' | 'warn' | 'info' | 'accent',
@@ -628,7 +628,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 30 minutes of essentials, not the full 24 hours.',
+          'Then, the background: 6 hours 30 minutes of essentials, not the full 25 hours.',
 
         trackChips: [
           'PQC 101',
@@ -703,7 +703,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 30 minutes of essentials, not the full 24 hours.',
+          'Then, the background: 6 hours 30 minutes of essentials, not the full 25 hours.',
 
         trackChips: [
           'PQC 101',
@@ -739,7 +739,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaPrimaryHref: '/business/tools/vendor-scorecard',
         ctaSecondary: 'Browse the migration catalog',
         ctaSecondaryHref: '/migrate',
-        proofChips: ['1646 documents, trust-tiered', 'Six-dimension vendor scorecard'],
+        proofChips: ['1649 documents, trust-tiered', 'Six-dimension vendor scorecard'],
         sideCard: {
           title: 'What the scorecard checks',
           tone: 'warn' as 'bad' | 'warn' | 'info' | 'accent',
@@ -774,7 +774,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 30 minutes of essentials, not the full 24 hours.',
+          'Then, the background: 6 hours 30 minutes of essentials, not the full 25 hours.',
 
         trackChips: [
           'PQC 101',
@@ -812,7 +812,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaSecondary: 'Run the comprehensive assessment',
         ctaSecondaryHref: '/assess?mode=comprehensive',
         proofChips: [
-          '1646 documents, trust-tiered',
+          '1649 documents, trust-tiered',
           'Checking dates on 349/349 timeline and 185/200 compliance rows, not a review',
         ],
         sideCard: {
@@ -851,7 +851,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 30 minutes of essentials, not the full 24 hours.',
+          'Then, the background: 6 hours 30 minutes of essentials, not the full 25 hours.',
 
         trackChips: [
           'PQC 101',
@@ -927,7 +927,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 30 minutes of essentials, not the full 24 hours.',
+          'Then, the background: 6 hours 30 minutes of essentials, not the full 25 hours.',
 
         trackChips: [
           'PQC 101',
@@ -1478,7 +1478,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
           { title: string; body: string; href?: string },
         ],
-        trackTitle: 'Then, the background: 8 hours 1 minutes of essentials, not the full 55 hours.',
+        trackTitle: 'Then, the background: 8 hours 1 minutes of essentials, not the full 56 hours.',
 
         trackChips: [
           'PQC 101',
@@ -1555,7 +1555,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
           { title: string; body: string; href?: string },
         ],
-        trackTitle: 'Then, the background: 8 hours 1 minutes of essentials, not the full 55 hours.',
+        trackTitle: 'Then, the background: 8 hours 1 minutes of essentials, not the full 56 hours.',
 
         trackChips: [
           'PQC 101',
@@ -1646,7 +1646,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
           { title: string; body: string; href?: string },
         ],
-        trackTitle: 'Then, the background: 8 hours 1 minutes of essentials, not the full 55 hours.',
+        trackTitle: 'Then, the background: 8 hours 1 minutes of essentials, not the full 56 hours.',
 
         trackChips: [
           'PQC 101',
@@ -1733,7 +1733,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
           { title: string; body: string; href?: string },
         ],
-        trackTitle: 'Then, the background: 8 hours 1 minutes of essentials, not the full 55 hours.',
+        trackTitle: 'Then, the background: 8 hours 1 minutes of essentials, not the full 56 hours.',
 
         trackChips: [
           'PQC 101',
@@ -1816,7 +1816,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
           { title: string; body: string; href?: string },
         ],
-        trackTitle: 'Then, the background: 8 hours 1 minutes of essentials, not the full 55 hours.',
+        trackTitle: 'Then, the background: 8 hours 1 minutes of essentials, not the full 56 hours.',
 
         trackChips: [
           'PQC 101',
@@ -1898,7 +1898,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
           { title: string; body: string; href?: string },
         ],
-        trackTitle: 'Then, the background: 8 hours 1 minutes of essentials, not the full 55 hours.',
+        trackTitle: 'Then, the background: 8 hours 1 minutes of essentials, not the full 56 hours.',
 
         trackChips: [
           'PQC 101',
@@ -1984,7 +1984,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 7 hours 53 minutes of essentials, not the full 46¼ hours.',
+          'Then, the background: 7 hours 53 minutes of essentials, not the full 47¼ hours.',
 
         trackChips: [
           'PQC 101',
@@ -2070,7 +2070,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 7 hours 53 minutes of essentials, not the full 46¼ hours.',
+          'Then, the background: 7 hours 53 minutes of essentials, not the full 47¼ hours.',
 
         trackChips: [
           'PQC 101',
@@ -2149,7 +2149,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 7 hours 53 minutes of essentials, not the full 46¼ hours.',
+          'Then, the background: 7 hours 53 minutes of essentials, not the full 47¼ hours.',
 
         trackChips: [
           'PQC 101',
@@ -2229,7 +2229,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 7 hours 53 minutes of essentials, not the full 46¼ hours.',
+          'Then, the background: 7 hours 53 minutes of essentials, not the full 47¼ hours.',
 
         trackChips: [
           'PQC 101',
@@ -2308,7 +2308,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 7 hours 53 minutes of essentials, not the full 46¼ hours.',
+          'Then, the background: 7 hours 53 minutes of essentials, not the full 47¼ hours.',
 
         trackChips: [
           'PQC 101',
@@ -2387,7 +2387,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 7 hours 53 minutes of essentials, not the full 46¼ hours.',
+          'Then, the background: 7 hours 53 minutes of essentials, not the full 47¼ hours.',
 
         trackChips: [
           'PQC 101',
@@ -2665,7 +2665,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         proofChips: [
           'Every source dated and tiered',
           'Authoritative / Core / Supporting / Contextual source tiers',
-          '1646 documents, trust-tiered',
+          '1649 documents, trust-tiered',
           'Drift guards fail the build on silent data change',
         ],
         sideCard: {
