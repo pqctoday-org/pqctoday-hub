@@ -113,6 +113,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               post-quantum ML-KEM-768) by default. Istio supports it by default from version 1.32,
               and versions from 1.27 offer it through its <code>pqc</code> compliance policy.
             </p>
+            <p className="text-sm text-muted-foreground mt-2">
+              On 2 December 2026, ONCD, NSA and CISA said that AI companies had disclosed
+              discoveries that affect some cryptography in use. They see no immediate, widespread
+              threat, but ask government and industry to upgrade quickly.
+            </p>
           </div>
         </CollapsibleSection>
         <SectionQuestions section="quantum-threats-platform" />

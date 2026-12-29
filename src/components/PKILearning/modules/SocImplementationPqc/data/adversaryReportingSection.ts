@@ -47,6 +47,15 @@ export const ADVERSARY_REPORTING_SECTION: SourcedSectionData = {
           locator:
             'Clause 4 Overview of approach to threat assessment, PDF p. 8; Clause 8 Summary, conclusions and recommendations, PDF p. 19',
         },
+        {
+          id: 'S0966-12',
+          text: 'In a joint statement of 2 December 2026, ONCD, NSA and CISA say that American AI companies disclosed discoveries that affect the security of some cryptography in use. Their assessment is that these advances do not present an immediate and widespread threat, but that industry and government must upgrade quickly.',
+          sourceId: 'Joint-Statement-on-Recent-Advances-in-Cryptographic-and-Cybe',
+          edition:
+            'Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities, 2026-12',
+          locator:
+            'Government-Industry Collaboration on Emerging Technologies and Cybersecurity, PDF p. 1',
+        },
       ],
     },
     {

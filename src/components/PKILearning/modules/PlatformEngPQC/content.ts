@@ -33,6 +33,7 @@ export const content: ModuleContent = {
     // sampler cap was lifted the same day — declaring no longer costs coverage.
     getStandard('FIPS 186-5'),
     getStandard('NSA CNSA 2.0'),
+    getStandard('Joint-Statement-on-Recent-Advances-in-Cryptographic-and-Cybe'),
     // DECLARED 2026-08-23: this module labels a hashing mechanism it describes as conforming to FIPS 180-4
     // (the Secure Hash Standard) and cited nothing for it. Found by
     // audit_module_designation_aliases.py — the literal-id check could not match the

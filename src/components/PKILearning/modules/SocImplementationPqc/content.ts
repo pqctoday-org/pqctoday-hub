@@ -28,6 +28,7 @@ export const content: ModuleContent = {
     // RFC 10024 defines PQ/T hybrid key agreement NamedGroups for TLS 1.3.
     getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
     getStandard('RFC-10024'),
+    getStandard('Joint-Statement-on-Recent-Advances-in-Cryptographic-and-Cybe'),
     getStandard('NIST IR 8547'),
     getStandard('FIPS 203'),
     getStandard('NIST SP 800-227'),
