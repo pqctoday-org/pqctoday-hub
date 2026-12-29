@@ -11,7 +11,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'An ICAO electronic passport chip is fixed ten-year hardware, whereas a Digital Travel Credential (DTC) splits identity data into a portable digital file and linked device.',
       'ICAO explains that a DTC Virtual Component is a digital file stored anywhere, while its Physical Component can be a smartphone, contactless card, or underlying passport.',
-      'By contrast, a physical electronic passport chip stores two signatures and one public key in constrained chip memory, where ML-DSA-65 or ML-DSA-87 adds 8,570 to 11,846 bytes.',
+      'By contrast, a physical electronic passport chip stores two signatures and one public key in constrained chip memory, where ML-DSA-65 or ML-DSA-87 adds 8,570 to 11,846 B.',
       'Both formats still depend on national Passport Public Key Infrastructure and Passive Authentication (verifying signed data), so issuers need to upgrade signing chains for both.',
     ],
   },
@@ -35,7 +35,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Replacing ECDSA with ML-DSA (a post-quantum signature standard) requires switching to registered ML-DSA algorithm identifiers and the Algorithm Key Pair (AKP) key format in JOSE and COSE.',
       'IETF RFC 9964 registers ML-DSA-44, ML-DSA-65, and ML-DSA-87 for JSON Object Signing (JOSE) and CBOR Object Signing (COSE) using AKP keys with 32-byte private seeds.',
       'In SD-JWT credentials, RFC 9901 lets applications pick post-quantum JWS algorithms, while ETSI TR 119 476-1 notes COSE Mobile Security Object signatures support future quantum-safe algorithms.',
-      'Implementations also need to accommodate much larger payloads, since RFC 9964 lists ML-DSA signatures from 2,420 to 4,627 bytes and public keys from 1,312 to 2,592 bytes.',
+      'Implementations also need to accommodate much larger payloads, since RFC 9964 lists ML-DSA signatures from 2,420 to 4,627 B and public keys from 1,312 to 2,592 B.',
     ],
   },
   {
@@ -200,7 +200,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'ML-DSA is the strongest general candidate of the three for mobile driving licences and ePassports, while SLH-DSA is a larger hash-based backup and FN-DSA is not yet finalized.',
       'IETF RFC 9958 notes that NIST has standardized ML-DSA in FIPS 204 and SLH-DSA in FIPS 205, while FN-DSA (assigned FIPS 206) remained unpublished.',
-      'Cloudflare reports SLH-DSA signatures of 7,856 to 17,088 bytes that take 720 to 14,000 times longer to sign than ML-DSA-44, a heavy cost for small chips.',
+      'Cloudflare reports SLH-DSA signatures of 7,856 to 17,088 B that take 720 to 14,000 times longer to sign than ML-DSA-44, a heavy cost for small chips.',
       'Cloudflare also notes that Falcon (FN-DSA) has compact 666-byte signatures, but its signing is hard to implement safely against timing side-channel attacks.',
     ],
   },

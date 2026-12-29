@@ -94,8 +94,8 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'How do composite X.509 certificates compare to Merkle Tree Certificates for solving certificate chain bloat at CDN edges?',
     answer: [
       'Composite X.509 certificates increase handshake size by combining two signature algorithms, whereas Merkle Tree Certificates reduce chain bloat by replacing authority signatures with compact hash inclusion proofs.',
-      'IETF RFC 10073 defines composite signatures that combine ML-DSA with RSA or elliptic curve algorithms, so ML-DSA-44 with RSA-2048 takes 2,676 bytes instead of 2,420.',
-      'By contrast, the IETF Merkle Tree Certificates draft shows a landmark-relative inclusion proof takes 736 bytes with no signatures, nearly ten times smaller than three ML-DSA-44 signatures.',
+      'IETF RFC 10073 defines composite signatures that combine ML-DSA with RSA or elliptic curve algorithms, so ML-DSA-44 with RSA-2048 takes 2,676 B instead of 2,420.',
+      'By contrast, the IETF Merkle Tree Certificates draft shows a landmark-relative inclusion proof takes 736 B with no signatures, nearly ten times smaller than three ML-DSA-44 signatures.',
       'The Merkle Tree Certificates draft assumes 7-day short-lived certificates for its issuance estimates while noting that existing revocation mechanisms like CRLs and OCSP still apply unchanged.',
     ],
   },
@@ -162,10 +162,10 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     section: 'performance',
     id: 'adding-ml-kem-768-push-tls-clienthello',
     question:
-      'Why does adding ML-KEM-768 push the TLS ClientHello past 1,500 bytes across two TCP packets?',
+      'Why does adding ML-KEM-768 push the TLS ClientHello past 1,500 B across two TCP packets?',
     answer: [
-      'Adding ML-KEM-768 pushes the opening TLS ClientHello past one Ethernet packet because its hybrid key share adds 1,216 bytes, exceeding the 1,460-byte TCP payload limit.',
-      'IETF RFC 10024 specifies that the X25519MLKEM768 client key share totals 1,216 bytes, combining 1,184 bytes for ML-KEM-768 with 32 bytes for X25519.',
+      'Adding ML-KEM-768 pushes the opening TLS ClientHello past one Ethernet packet because its hybrid key share adds 1,216 B, exceeding the 1,460-byte TCP payload limit.',
+      'IETF RFC 10024 specifies that the X25519MLKEM768 client key share totals 1,216 B, combining 1,184 B for ML-KEM-768 with 32 B for X25519.',
       'Cloudflare explains that a 1,500-byte Maximum Transmission Unit (MTU, the largest packet size) minus 20-byte IP and 20-byte TCP headers leaves a 1,460-byte Maximum Segment Size (MSS).',
       'An IETF draft notes that when the post-quantum key share pushes ClientHello past the MTU, TCP splits the message across multiple segments.',
     ],

@@ -262,7 +262,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Symmetric AES-256 wrapping is usually better when services can call the KMS directly, whereas asymmetric ML-KEM wrapping fits external writers holding only a public key.',
       'NIST IR 8547 states that 128-bit or stronger symmetric standards resist quantum attacks and do not need replacement during post-quantum migration.',
       'Amazon Web Services notes that integrated cloud services use symmetric KMS keys, while asymmetric ML-KEM lets external clients download a public key to encapsulate secrets offline.',
-      'ML-KEM also adds larger ciphertext (encrypted key payload) overhead, at 1,088 bytes for ML-KEM-768 and 1,568 bytes for ML-KEM-1024 under NIST FIPS 203.',
+      'ML-KEM also adds larger ciphertext (encrypted key payload) overhead, at 1,088 B for ML-KEM-768 and 1,568 B for ML-KEM-1024 under NIST FIPS 203.',
     ],
   },
   {
@@ -328,7 +328,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Can oversized ML-DSA signatures or wrapped keys break JWT headers, HTTP limits, or database columns?',
     answer: [
       'Yes, kilobyte-sized ML-DSA signatures and ML-KEM ciphertexts can push encoded JSON Web Tokens (JWTs) past default HTTP header limits and overflow fixed-size database columns.',
-      'NIST FIPS 204 defines ML-DSA signatures from 2,420 to 4,627 bytes, while NIST FIPS 203 defines ML-KEM ciphertexts from 768 to 1,568 bytes.',
+      'NIST FIPS 204 defines ML-DSA signatures from 2,420 to 4,627 B, while NIST FIPS 203 defines ML-KEM ciphertexts from 768 to 1,568 B.',
       'IETF RFC 4648 base64url encoding turns every three bytes into four characters, so oversized token headers can trigger NGINX 400 errors above 8 kilobytes or HTTP 431 rejections.',
       'NIST IR 8547 states that applications and services must be modified to handle larger post-quantum key and signature sizes, preventing truncation or schema failures.',
     ],

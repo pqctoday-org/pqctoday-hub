@@ -198,7 +198,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'FIPS 204 and FIPS 205 are finalized NIST post-quantum digital signature standards, and neither is natively accepted on Bitcoin or Ethereum mainnet today.',
       'FIPS 204 defines ML-DSA, a primary lattice-based signature algorithm, while FIPS 205 defines SLH-DSA, a stateless hash-based backup using different math.',
-      "Blockstream Research notes that ML-DSA signatures and public keys total about 3,700 bytes, roughly 58 times larger than Bitcoin's 64-byte Schnorr spends.",
+      "Blockstream Research notes that ML-DSA signatures and public keys total about 3,700 B, roughly 58 times larger than Bitcoin's 64-byte Schnorr spends.",
       'On Bitcoin, draft BIP-360 does not yet add post-quantum signature schemes, and on Ethereum, draft EIP-8051 only proposes future ML-DSA precompiled verification contracts.',
     ],
   },

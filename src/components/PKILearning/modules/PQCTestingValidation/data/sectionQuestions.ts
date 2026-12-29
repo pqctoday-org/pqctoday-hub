@@ -10,7 +10,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'How much extra bandwidth and packet-capture storage do post-quantum certificates and key shares add at 10 Gbps?',
     answer: [
       'No single percentage applies at 10 gigabits per second because extra bandwidth and capture storage scale with handshake rate, per-handshake bytes, and capture snapshot length.',
-      'Under RFC 10024, hybrid X25519MLKEM768 key exchange sends 1,216 bytes from the client and 1,120 bytes from the server during each Transport Layer Security (TLS) handshake.',
+      'Under RFC 10024, hybrid X25519MLKEM768 key exchange sends 1,216 B from the client and 1,120 B from the server during each Transport Layer Security (TLS) handshake.',
       'Cloudflare notes that post-quantum key agreement adds 1.2 kilobytes client to server and 1.1 kilobytes server to client in each handshake.',
       'In packet capture tools like tcpdump, snapshot length (snaplen) controls how many bytes of each packet are saved, trading higher storage and buffering pressure against truncated protocol data.',
     ],
@@ -22,7 +22,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'How does TCP segmentation affect a post-quantum ClientHello when the key share exceeds a 1500-byte MTU?',
     answer: [
       'When a post-quantum key share pushes a ClientHello, the opening encryption message, past a 1,500-byte Maximum Transmission Unit (MTU), TCP splits it across multiple segments.',
-      "RFC 6928 raises TCP's initial congestion window to 10 segments, or 14,600 bytes, so a two-segment ClientHello transmits together without waiting an extra round trip.",
+      "RFC 6928 raises TCP's initial congestion window to 10 segments, or 14,600 B, so a two-segment ClientHello transmits together without waiting an extra round trip.",
       'Cloudflare explains that operating system TCP stacks normally reassemble split packets transparently, but some middleboxes and load balancers assume every ClientHello fits inside one packet.',
       'Zscaler notes that hardware firewalls or appliances unable to reassemble a multi-segment ClientHello either drop the connection or pass the traffic through uninspected.',
     ],
@@ -106,8 +106,8 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'Yes, IETF RFC 10024 standardizes the wire format for three hybrid Transport Layer Security (TLS) 1.3 key agreement groups: X25519MLKEM768, SecP256r1MLKEM768, and SecP384r1MLKEM1024.',
       'RFC 10024 applies the general hybrid framework in RFC 9954, where each algorithm pairing is represented as a single NamedGroup identifier in the supported_groups extension.',
-      'For X25519MLKEM768, RFC 10024 sets the client share to 1,216 bytes combining an ML-KEM-768 encapsulation key, which wraps a secret, with an X25519 share.',
-      'RFC 10024 sets the server share to 1,120 bytes combining an ML-KEM ciphertext, the wrapped secret, with X25519, and concatenates both shared secrets.',
+      'For X25519MLKEM768, RFC 10024 sets the client share to 1,216 B combining an ML-KEM-768 encapsulation key, which wraps a secret, with an X25519 share.',
+      'RFC 10024 sets the server share to 1,120 B combining an ML-KEM ciphertext, the wrapped secret, with X25519, and concatenates both shared secrets.',
     ],
   },
   {
@@ -164,8 +164,8 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'Inspect the ClientHello supported_groups and key_share extensions and the ServerHello key_share extension for X25519MLKEM768, which uses code point 0x11EC (4588).',
       'In TLS 1.3, ClientHello supported_groups lists offered key-exchange groups and ServerHello key_share contains the single KeyShareEntry selected by the server.',
-      'Under RFC 10024, an X25519MLKEM768 ClientHello carries a 1,216-byte client share combining 1,184 bytes for ML-KEM and 32 bytes for X25519.',
-      'RFC 10024 defines a 1,120-byte ServerHello server share for X25519MLKEM768, combining 1,088 bytes for the ML-KEM ciphertext and 32 bytes for X25519.',
+      'Under RFC 10024, an X25519MLKEM768 ClientHello carries a 1,216-byte client share combining 1,184 B for ML-KEM and 32 B for X25519.',
+      'RFC 10024 defines a 1,120-byte ServerHello server share for X25519MLKEM768, combining 1,088 B for the ML-KEM ciphertext and 32 B for X25519.',
     ],
   },
   {
@@ -199,7 +199,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'How much slower will websites and APIs feel to users after turning on hybrid ML-KEM?',
     answer: [
       'Most website and API users will barely notice hybrid ML-KEM, a post-quantum key exchange algorithm, because connection reuse spreads its tiny handshake cost across many requests.',
-      'Amazon Web Services reports hybrid ML-KEM adds roughly 1,600 bytes and 80 to 150 microseconds per handshake, reducing API throughput by just 0.05 percent with reuse.',
+      'Amazon Web Services reports hybrid ML-KEM adds roughly 1,600 B and 80 to 150 microseconds per handshake, reducing API throughput by just 0.05 percent with reuse.',
       'Amazon Web Services measured a 2.3 percent throughput drop without connection reuse, when every single HTTP request opened a fresh TLS handshake.',
       'Cloudflare cites a 4 percent TLS handshake slowdown for post-quantum key agreement, while Amazon Science found extra handshake kilobytes unnoticeable on transfers of hundreds of kilobytes.',
     ],

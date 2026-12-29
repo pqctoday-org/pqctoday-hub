@@ -46,9 +46,9 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Why do contactless EMV transactions fail or drop out mid-tap when testing multi-kilobyte post-quantum signatures over NFC?',
     answer: [
       "Multi-kilobyte post-quantum signatures and certificates exceed EMV's small Near Field Communication (NFC) message limits and split into dozens of frames that overrun tap times.",
-      "A 2026 payment protocol study found that even the smallest ML-DSA-44 signature needs a response of at least 2,438 bytes against EMV's 256-byte short-form limit.",
-      'Each ML-DSA-44 certificate needs at least 3,732 bytes against a 254-byte record limit, making protocol framing rather than computation the main obstacle.',
-      "In ISO/IEC 14443-4 measurements at 106 kilobits per second, single blocks cap at 251 response bytes, so transferring 9,338 bytes spans 46 blocks and exceeds EMV's 400-millisecond budget.",
+      "A 2026 payment protocol study found that even the smallest ML-DSA-44 signature needs a response of at least 2,438 B against EMV's 256-byte short-form limit.",
+      'Each ML-DSA-44 certificate needs at least 3,732 B against a 254-byte record limit, making protocol framing rather than computation the main obstacle.',
+      "In ISO/IEC 14443-4 measurements at 106 kilobits per second, single blocks cap at 251 response bytes, so transferring 9,338 B spans 46 blocks and exceeds EMV's 400-millisecond budget.",
     ],
   },
   {
@@ -142,8 +142,8 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'How would EMV Offline Data Authentication (DDA and CDA) change if RSA certificates were replaced with lattice-based signatures?',
     answer: [
       'Replacing RSA with lattice-based signatures breaks current EMV message framing and record size limits, because post-quantum signatures lack RSA message recovery and are far larger.',
-      'In a 2026 study of Combined DDA/Application Cryptogram Generation (CDA), ML-DSA-44 produces a GENERATE AC response of at least 2,438 bytes against a 256-byte short-form APDU limit.',
-      'That study finds each ML-DSA-44 chip certificate needs at least 3,732 bytes against a 254-byte EMV record limit, making protocol framing the main obstacle.',
+      'In a 2026 study of Combined DDA/Application Cryptogram Generation (CDA), ML-DSA-44 produces a GENERATE AC response of at least 2,438 B against a 256-byte short-form APDU limit.',
+      'That study finds each ML-DSA-44 chip certificate needs at least 3,732 B against a 254-byte EMV record limit, making protocol framing the main obstacle.',
       'At the only contactless bit rate EMV allows, transmitting that single response takes about 184 milliseconds of the 400 milliseconds EMV allocates to the card.',
     ],
   },

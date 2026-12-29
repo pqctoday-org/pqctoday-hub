@@ -105,7 +105,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'For MP4 and fragmented streaming video, C2PA embeds its manifest store and ML-DSA signature inside an ISO Base Media File Format uuid box.',
       'In fragmented MP4 streams, an identical manifest box goes into each initialization segment while auxiliary boxes hold Merkle tree hashes to verify fragments independently.',
       "Live fragmented video can also place a per-segment manifest box in each segment whose hash covers only that segment's bytes.",
-      'C2PA notes that ML-DSA signatures take roughly 2,420 to 4,627 bytes plus 1,312 to 2,592 bytes for public keys, increasing manifest size.',
+      'C2PA notes that ML-DSA signatures take roughly 2,420 to 4,627 B plus 1,312 to 2,592 B for public keys, increasing manifest size.',
     ],
   },
   {
@@ -233,7 +233,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Why do some CDNs, load balancers, and firewalls drop fragmented TLS ClientHello packets with hybrid PQC?',
     answer: [
       'Hybrid ML-KEM (a post-quantum key exchange) makes the opening TLS ClientHello message much larger, typically splitting it across two network packets instead of one.',
-      'RFC 10024 specifies a 1,216-byte client share for X25519MLKEM768, compared with just 32 bytes for classical X25519.',
+      'RFC 10024 specifies a 1,216-byte client share for X25519MLKEM768, compared with just 32 B for classical X25519.',
       'Cloudflare explains that while operating system TCP stacks reassemble partial messages transparently, some optimized middleboxes and load balancers inspect each packet separately and fail to track split connections.',
       'Cloudflare notes that splitting the ClientHello raises compatibility problems for origin servers, routers, and load balancers that assume the opening message fits in one packet.',
     ],
