@@ -55,6 +55,7 @@ The last 22 lessons gain a checked Q&A tab with corrected facts, posters and vid
 ### Fixed
 
 - **Maker and licence of hbs-lms corrected** [view:/migrate] [persona:developer]: its Migrate entry now names the right maker and licence.
+- **Dead product links replaced in Migrate** [view:/migrate] [persona:architect] [persona:ops] [persona:developer]: 53 products and three vendors now link to pages that open. Two products, Q2 and Serpro, are retired because their only source page is gone.
 - **Marvell LiquidSecurity 2 now shows its post-quantum certificate** [view:/migrate] [view:/learn] [persona:architect] [persona:cert-engineer]: its Migrate entry and two lessons name FIPS 140-3 certificate #5588, which approves ML-KEM and ML-DSA for that certificate's firmware.
 - **Two GSMA entries in the Library renamed** [view:/library] [persona:architect] [persona:ops]: each now has the name of the page or document it opens.
 - **The site's own cryptography inventory leaves out retired products** [view:/migrate] [persona:ops] [persona:cert-engineer]: products no longer in the catalog are no longer listed in the downloadable inventory.
