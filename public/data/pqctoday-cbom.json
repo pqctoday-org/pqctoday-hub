@@ -35759,6 +35759,44 @@
     },
     {
       "type": "cryptographic-asset",
+      "bom-ref": "6ef9a195cbc5dfd1",
+      "name": "Q2",
+      "manufacturer": {
+        "name": "Q2 Holdings, Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Q2"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Digital Wallets and Payment Applications"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
       "bom-ref": "8a39859ebf4fe22a",
       "name": "Ignition",
       "manufacturer": {
@@ -36013,6 +36051,44 @@
         {
           "name": "pqctoday:fips_validated",
           "value": "FIPS 140-2 level 3 cryptographic module for key generation (v2 certification chains); INMETRO-certified module"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "d27562306265e11e",
+      "name": "Serpro",
+      "manufacturer": {
+        "name": "Serviço Federal de Processamento de Dados (SERPRO)"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Serpro"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Public Key Infrastructure (PKI) Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
         },
         {
           "name": "pqctoday:algorithm_source",
