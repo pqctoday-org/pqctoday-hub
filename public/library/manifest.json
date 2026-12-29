@@ -34698,6 +34698,36 @@
       "unified": "converted",
       "admittedAt": "2026-12-29T13:51:04.478981+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "CableLabs-The-Time-for-Cryptographic-Migrations-Is-Upon-Us",
+      "title": "The Time for Cryptographic Migrations Is Upon Us",
+      "url": "https://www.cablelabs.com/blog/the-time-for-cryptographic-migrations-is-upon-us",
+      "status": "downloaded",
+      "filename": "CableLabs-The-Time-for-Cryptographic-Migrations-Is-Upon-Us.html",
+      "sizeBytes": 667901,
+      "contentType": "text/html",
+      "sha256": "a17d4ee0fa25fd9a58ded4cb3abd7464c2b892f3c840727042e683c160bf264f",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-29T14:42:56.991495+00:00",
+      "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "Mplify-174-1-Quantum-Safe-Services",
+      "title": "Mplify 174.1 Product Attributes and Use Cases for Quantum-Safe Services",
+      "url": "https://www.mplify.net/wp-content/uploads/Mplify-174.1.pdf",
+      "status": "downloaded",
+      "filename": "Mplify-174-1-Quantum-Safe-Services.pdf",
+      "sizeBytes": 1667661,
+      "contentType": "application/pdf",
+      "sha256": "7e8b084358c1bac99ef34654ef648bffba0bbaa3333b6e8e9861034f13c87d5b",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-29T14:44:08.946009+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [

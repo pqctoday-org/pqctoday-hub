@@ -19,14 +19,6 @@ export const EXTERNAL_SOURCES = {
     title: 'ATIS, 5G Telecommunication PQC Migration Playbook',
     url: 'https://atis.org/resources/5g-telecommunication-pqc-migration-playbook/',
   },
-  'CableLabs-page': {
-    title: 'CableLabs, The Time for Cryptographic Migrations Is Upon Us',
-    url: 'https://www.cablelabs.com/blog/the-time-for-cryptographic-migrations-is-upon-us',
-  },
-  Mplify: {
-    title: 'Mplify 174.1, Quantum-Safe Services',
-    url: 'https://www.mplify.net/resources/mplify-174-1-product-attributes-and-use-cases-for-quantum-safe-services/',
-  },
   'ORAN-page': {
     title: 'O-RAN Alliance, new and updated technical documents',
     url: 'https://www.o-ran.org/blog/76-new-or-updated-o-ran-technical-documents-released-since-july-2025',
@@ -193,15 +185,13 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'who-publishes-what',
     claim:
       "According to its public page, CableLabs' cryptographic migration guide covers how operators can migrate deployed cryptographic assets from discovery and inventory through prioritization and execution.",
-    sources: [],
-    external: 'CableLabs-page',
+    sources: ['CableLabs-The-Time-for-Cryptographic-Migrations-Is-Upon-Us'],
   },
   {
     id: 'WP11',
     section: 'who-publishes-what',
     claim: 'CableLabs is also working to adopt PQC in DOCSIS cable broadband networks.',
-    sources: [],
-    external: 'CableLabs-page',
+    sources: ['CableLabs-The-Time-for-Cryptographic-Migrations-Is-Upon-Us'],
   },
   {
     id: 'WP12',
@@ -715,72 +705,63 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'fixed-and-business',
     claim:
       'For cable network operators, migration scale grows quickly because modern cable networks consist of thousands of distributed devices with varied capabilities and use cases.',
-    sources: [],
-    external: 'CableLabs-page',
+    sources: ['CableLabs-The-Time-for-Cryptographic-Migrations-Is-Upon-Us'],
   },
   {
     id: 'FB2',
     section: 'fixed-and-business',
     claim:
       "CableLabs' migration guide includes a segmentation phase that operators may use to organise, plan, and apply other migration phases across network areas with similar risk or technology profiles.",
-    sources: [],
-    external: 'CableLabs-page',
+    sources: ['CableLabs-The-Time-for-Cryptographic-Migrations-Is-Upon-Us'],
   },
   {
     id: 'FB3',
     section: 'fixed-and-business',
     claim:
       'For cable broadband networks, CableLabs is working with operator members and vendors to adopt NIST-standardised PQC algorithms in the DOCSIS security specification and public key infrastructure (PKI).',
-    sources: [],
-    external: 'CableLabs-page',
+    sources: ['CableLabs-The-Time-for-Cryptographic-Migrations-Is-Upon-Us'],
   },
   {
     id: 'FB4',
     section: 'fixed-and-business',
     claim:
       'Unlike PQC algorithms that run on existing hardware, quantum key distribution (QKD) uses quantum physics to distribute encryption keys and requires dedicated quantum channels in fibre networks.',
-    sources: [],
-    external: 'CableLabs-page',
+    sources: ['CableLabs-The-Time-for-Cryptographic-Migrations-Is-Upon-Us'],
   },
   {
     id: 'FB5',
     section: 'fixed-and-business',
     claim:
       'For business and carrier connectivity, Mplify defines the attributes, taxonomy, and use cases needed to describe, provision, and operate automated quantum-safe network services across Layer 1, Layer 2, Layer 3, and overlay environments.',
-    sources: [],
-    external: 'Mplify',
+    sources: ['Mplify-174-1-Quantum-Safe-Services'],
   },
   {
     id: 'FB6',
     section: 'fixed-and-business',
     claim:
       'Mplify works at the service layer, meaning it provides a common way to describe, set up, automate, and run quantum-safe network services across different technologies, vendors, and provider domains.',
-    sources: [],
-    external: 'Mplify',
+    sources: ['Mplify-174-1-Quantum-Safe-Services'],
   },
   {
     id: 'FB7',
     section: 'fixed-and-business',
     claim:
       'Instead of defining new cryptographic algorithms, which stay with standards bodies such as NIST and ETSI, Mplify focuses on how quantum-safe features are described and used at that service layer.',
-    sources: [],
-    external: 'Mplify',
+    sources: ['Mplify-174-1-Quantum-Safe-Services'],
   },
   {
     id: 'FB8',
     section: 'fixed-and-business',
     claim:
       'Mplify works with several ways of managing keys, including manual or automated key management, symmetric key orchestration (SKO), and QKD-based methods.',
-    sources: [],
-    external: 'Mplify',
+    sources: ['Mplify-174-1-Quantum-Safe-Services'],
   },
   {
     id: 'FB9',
     section: 'fixed-and-business',
     claim:
       'Its quantum-safe service attributes cover single-provider, multi-provider, and overlay deployments, along with PQC-based approaches, hybrid combinations such as PQC+QKD or PQC+SKO, and other provider-defined paths.',
-    sources: [],
-    external: 'Mplify',
+    sources: ['Mplify-174-1-Quantum-Safe-Services'],
   },
   {
     id: 'CO15',

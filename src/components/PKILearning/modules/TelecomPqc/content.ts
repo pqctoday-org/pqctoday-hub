@@ -25,6 +25,8 @@ export const content: ModuleContent = {
     getStandard('GSMA-Post-Quantum-Telco-Network-Taskforce-statement-on-recen'),
     getStandard('3GPP-TR-33-703-Study-on-preparing-for-the-transition-to-post'),
     getStandard('Impact-of-AI-on-Post-Quantum-Cryptography'),
+    getStandard('CableLabs-The-Time-for-Cryptographic-Migrations-Is-Upon-Us'),
+    getStandard('Mplify-174-1-Quantum-Safe-Services'),
     getStandard('EU-NIS-CG-Roadmap-v1.1'),
     getStandard('draft-ietf-ipsecme-ikev2-mlkem-09'),
     getStandard('RFC-9242'),
