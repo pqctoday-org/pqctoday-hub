@@ -32,14 +32,14 @@ describe('timeline succession links', () => {
   it('links the older record to the newer one, and back', () => {
     const older = updated[0]
     const newer = byId.get(older.updatedBy![0])!
-    const first = renderDetail(older.eventId!)
+    const { unmount } = renderDetail(older.eventId!)
     const down = within(screen.getByTestId('timeline-succession-links'))
     expect(down.getByText('Updated by')).toBeInTheDocument()
     expect(down.getByRole('link', { name: new RegExp(newer.title.slice(0, 20)) })).toHaveAttribute(
       'href',
       expect.stringContaining(encodeURIComponent(newer.eventId!))
     )
-    first.unmount()
+    unmount()
     renderDetail(newer.eventId!)
     const up = within(screen.getByTestId('timeline-succession-links'))
     expect(up.getByText('Updates')).toBeInTheDocument()
