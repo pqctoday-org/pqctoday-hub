@@ -2,13 +2,14 @@
 // The still picture of the City behind the flat map, and where each place is on it. The picture is
 // taken from the 3D City with this camera, so a point of the City lands on the same spot in both.
 // Take the picture again when buildings move or change.
+import { PALETTE } from './cityPalette'
 
 export const CITY_PICTURE = {
   src: '/images/world/city-map.webp',
   width: 2400,
   height: 1500,
   /** The sea's colour at the picture's edge, continued around it. */
-  sea: '#adcedf',
+  sea: PALETTE.pictureSea,
 }
 
 export const PICTURE_CAMERA = {

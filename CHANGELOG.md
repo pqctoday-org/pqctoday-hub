@@ -53,7 +53,7 @@ The last 22 lessons gain a checked Q&A tab with corrected facts, posters and vid
 - **Certification wording made exact** [view:/learn] [persona:cert-engineer] [persona:grc] [persona:architect]: answers in seven lessons now say that modules are validated under the CMVP program, instead of calling them certified or validated by NIST.
 - **AWS key regions corrected in Migrate and the quiz** [view:/migrate] [view:/learn] [persona:architect] [persona:ops]: AWS KMS offers ML-KEM keys everywhere except the China Regions.
 - **22 lesson videos corrected** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: the videos of the last 22 lessons have a cleaner narration without cut-off words, and 17 of them now give the corrected facts.
-- **The City shows its colors again** [view:/world] [persona:curious] [persona:executive]: the light was too strong, so sand, lawns and pale roofs all looked plain white.
+- **The City shows its colors again** [view:/world] [persona:curious] [persona:executive]: the light was too strong, so sand, lawns and pale roofs all looked plain white. The open land around the City is now a soft green.
 - **Places open with one click while a service is open** [view:/world] [persona:curious] [persona:executive]: in the City, clicking another place or machine could close the open service without opening the new one.
 
 ### Data
