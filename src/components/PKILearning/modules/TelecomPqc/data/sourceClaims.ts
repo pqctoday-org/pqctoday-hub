@@ -518,8 +518,8 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     id: 'CE16',
     section: 'certificates-esim',
     claim:
-      'RFC 9881, published in October 2025, defines how to use ML-DSA signatures in X.509 certificates and in CRLs.',
-    sources: ['RFC 9881'],
+      'IETF has since published standards for post-quantum signatures on CRLs, including RFC 9881 for ML-DSA (October 2025) and RFC 9909 for SLH-DSA (December 2025).',
+    sources: ['RFC 9881', 'RFC-9909'],
   },
   {
     id: 'CE6',

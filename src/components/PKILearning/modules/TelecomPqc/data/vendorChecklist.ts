@@ -106,7 +106,7 @@ export const CHECKLIST_ITEMS: readonly ChecklistItem[] = [
     topic: 'Certificates and mixed root periods',
     question:
       'How does this product handle certificates, trust roots, and revocation checks during a mixed period with both classical and post-quantum cryptography (PQC) certificates?',
-    why: "Building the roaming trust framework takes time, so immediate work must begin on the certificate infrastructure. Roaming entities must gain quantum-safe certificates and signing capabilities, while hybrid setups must manage both new and traditional certificates. In June 2025, GSMA said that post-quantum certificate revocation must also be standardized; RFC 9881 has covered ML-DSA signatures on CRLs since October 2025. GSMA adds that roaming intermediaries' signing keys should become quantum-safe.",
+    why: "Building the roaming trust framework takes time, so immediate work must begin on the certificate infrastructure. Roaming entities must gain quantum-safe certificates and signing capabilities, while hybrid setups must manage both new and traditional certificates. In June 2025, GSMA said that post-quantum certificate revocation must also be developed and standardized. IETF has since published standards for post-quantum signatures on CRLs, including RFC 9881 for ML-DSA (October 2025) and RFC 9909 for SLH-DSA (December 2025). GSMA adds that roaming intermediaries' signing keys should become quantum-safe.",
     evidence:
       'Ask for a PKI integration guide that covers dual trust stores, certificate lifecycle workflows, and revocation testing. It should show how the product handles both ML-DSA and traditional certificates, along with CRL and OCSP status.',
     weakAnswer:

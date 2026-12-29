@@ -458,11 +458,6 @@ export const FRAMEWORK_PENALTY_BASELINES: Record<string, FrameworkPenalty> = {
   },
 
   // Telecom
-  'GSMA NG.116 / FS.40': {
-    annualPenalty: 2_000_000,
-    source: 'Network equipment certification impact',
-    penaltyType: 'certification-loss',
-  },
   'ETSI TS 103 744': {
     annualPenalty: 1_000_000,
     source: 'Technical standard non-compliance',
