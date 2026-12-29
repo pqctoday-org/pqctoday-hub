@@ -45628,6 +45628,21 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+      {
+      "product_id": "microsoft-entra-id",
+      "refId": "microsoft-entra-id",
+      "file": "microsoft-entra-id-429e3ba8-28917619.html",
+      "sizeBytes": 290086,
+      "content_type": "text/html",
+      "url": "https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/",
+      "sha256": "28917619ff8e9b53fbf892eb0c3709ffade5185164ef443c642cb18a41d5696a",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-29T10:25:31.724108+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
