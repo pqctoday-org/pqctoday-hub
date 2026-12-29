@@ -31,15 +31,36 @@ first time (don't ship dev-speak and reformat later):
 
 ## [4.260.0] - 2026-12-29
 
+The last 22 lessons gain a checked Q&A tab with corrected facts, posters and videos, national algorithms follow their latest official documents, Migrate lists eight more products, and the City gets a picture map for phones and slower computers.
+
 ### Added
 
+- **Q&A tabs on the last 22 lessons** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: 601 more questions with checked answers, covering quantum key distribution, confidential computing, secrets, databases, web gateways, testing, stateful signatures, platform engineering, security operations, digital identity, trust services, secure messaging, media protection, digital assets, three custody lessons, payments, healthcare, automotive, aerospace and 5G.
+- **37 more sources in the Library** [view:/library] [persona:researcher] [persona:architect] [persona:grc] [persona:ops]: added documents behind the new answers, including the messaging security architecture (RFC 9750), ETSI signature standards, a 3GPP study on post-quantum 5G, Solana's post-quantum plan and Japan's new cipher list.
+- **8 more products in Migrate** [view:/migrate] [persona:architect] [persona:ops] [persona:developer]: added QApp PQC SDK, QApp PQ VPN, Post-Quantum tunnr, PQChat, Nomidio, Codebat Sign, Codebat Vault and SecureMachines Pingala. Where only a vendor's marketing page supports a post-quantum claim, the entry says so.
 - **A flat map when the 3D City runs slowly** [view:/world] [persona:curious] [persona:executive]: on a computer that struggles with the 3D view, the City offers a picture of itself with every place named, the same places and stories, and a way back to 3D.
 - **The City map on phones is now a picture of the City** [view:/world] [persona:curious] [persona:executive]: the Map tab shows the real streets and buildings with their names instead of dots. Drag to look around, pinch to zoom, and tap a place or a machine to open it.
 
+### Changed
+
+- **Visa's post-quantum readiness score is now 3** [view:/learn] [persona:executive] [persona:architect] [persona:grc]: the payments lesson now counts Visa's published ten-step roadmap for its clients, which gives concrete steps but no dates.
+- **The Assistant recognises questions from the last 22 lessons** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: it can now offer their checked answers.
+
 ### Fixed
 
+- **Lesson facts brought up to December 2026** [view:/learn] [persona:architect] [persona:ops] [persona:developer] [persona:grc]: corrected facts that had changed or were wrong, including Solana's February 2027 post-quantum target, the AWS regions that offer ML-KEM keys, and dates from NIST's final transition plan.
+- **13 lesson posters corrected** [view:/learn] [persona:curious] [persona:architect] [persona:ops] [persona:developer]: posters in 11 lessons, including quantum key distribution, digital assets, payments and web gateways, now match the lesson text.
+- **Certification wording made exact** [view:/learn] [persona:cert-engineer] [persona:grc] [persona:architect]: answers in seven lessons now say that modules are validated under the CMVP program, instead of calling them certified or validated by NIST.
+- **AWS key regions corrected in Migrate and the quiz** [view:/migrate] [view:/learn] [persona:architect] [persona:ops]: AWS KMS offers ML-KEM keys everywhere except the China Regions.
+- **22 lesson videos corrected** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: the videos of the last 22 lessons have a cleaner narration without cut-off words, and 17 of them now give the corrected facts.
 - **The City shows its colors again** [view:/world] [persona:curious] [persona:executive]: the light was too strong, so sand, lawns and pale roofs all looked plain white.
 - **Places open with one click while a service is open** [view:/world] [persona:curious] [persona:executive]: in the City, clicking another place or machine could close the open service without opening the new one.
+
+### Data
+
+- **National algorithm lists brought up to date** [view:/algorithms] [persona:architect] [persona:grc]: Japan, the EU certification group (ECCG), ETSI and Italy now follow their 2026 documents, including Japan's first listed post-quantum signatures. End dates for Germany, France and Korea now show only what their documents say, and Spain's entries now include FrodoKEM.
+- **Korean algorithms match their final specifications** [view:/algorithms] [persona:developer] [persona:researcher]: sizes for SMAUG-T, NTRU+, HAETAE and AIMer are corrected, NTRU+-864 replaces a parameter set that does not exist, and pairings with classical key sizes are marked as indicative.
+- **Chinese Aigis entries corrected** [view:/algorithms] [persona:researcher]: names and sizes now match the authors' own implementation, and security levels the authors do not state are no longer shown.
 
 ## [4.259.0] - 2026-12-28
 
