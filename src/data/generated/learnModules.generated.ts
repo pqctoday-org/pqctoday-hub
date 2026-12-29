@@ -4810,7 +4810,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     niceWorkRoles: ['network-security-specialist', 'security-architect'],
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-KEM', 'ML-DSA'],
-    taxonomyStandards: ['FIPS 203', 'FIPS 204', 'RFC 9370', 'RFC 9954'],
+    taxonomyStandards: ['FIPS 203', 'FIPS 204', 'RFC 9370'],
     contentVersion: 1,
     workInProgress: true,
     seoTitle: 'Telecom Industry PQC: Roaming, Radio Links and Core | PQC Today',

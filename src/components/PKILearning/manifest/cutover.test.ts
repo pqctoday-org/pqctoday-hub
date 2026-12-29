@@ -966,7 +966,7 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
       },
       'telecom-pqc': {
         algorithms: ['ML-KEM', 'ML-DSA'],
-        standards: ['FIPS 203', 'FIPS 204', 'RFC 9370', 'RFC 9954'],
+        standards: ['FIPS 203', 'FIPS 204', 'RFC 9370'],
       },
       'web-crypto-pqc': {
         algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'X25519'],

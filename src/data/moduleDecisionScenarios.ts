@@ -1849,6 +1849,28 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     productionToolCheck:
       'Verify NSS staging endpoints reject Category 1/3 parameters where CNSA 2.0 mandates Category 5 (`ML-KEM-1024` / `ML-DSA-87`) and check CMVP module certificates.',
   },
+  'telecom-pqc': {
+    moduleId: 'telecom-pqc',
+    domainTitle: 'Base Station to Security Gateway IPsec with Hybrid ML-KEM-768 Key Exchange',
+    roleDecisionPrompt:
+      'Decide whether a vendor statement that its security gateway supports ML-KEM-768 is enough to report the links between base stations and the core as protected, or whether the operator still needs evidence of what each link negotiates.',
+    artifactLabel: 'Fictional security gateway IKEv2 ML-KEM-768 key-exchange ciphertext',
+    algorithmVariant: { operation: 'kem', variant: 768 },
+    validCaseExplanation:
+      'ML-KEM-768 decapsulates the intact 1,088 B ciphertext, so the base station and the security gateway hold the same 32 B shared secret as one input to their hybrid key exchange.',
+    adverseFailureExplanation:
+      'If a changed ciphertext reaches ML-KEM decapsulation, implicit rejection returns a different secret and the two ends no longer share a key. On a live link, IKEv2 message integrity checks may reject the change first.',
+    recoveryActionExplanation:
+      'Restore the intact ciphertext to recover a matching secret, then check on live links that the additional ML-KEM key exchange was negotiated, not only that the product supports it.',
+    transferQuestion: {
+      prompt:
+        'What changes if the traffic goes to a roaming partner whose gateway supports only classical key exchange?',
+      changedAssumptionOutcome:
+        'One operator cannot upgrade that link alone. If an attacker records the exchange and its classical key exchange is later broken, past traffic may be exposed, so the operator must plan the hybrid migration together with the partner.',
+    },
+    productionToolCheck:
+      'In a staging network, capture an IKEv2 exchange between a base station and the security gateway, confirm the negotiated key exchange methods, and compare them with the vendor cryptographic inventory.',
+  },
   'trust-services-pqc': {
     moduleId: 'trust-services-pqc',
     domainTitle:
