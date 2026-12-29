@@ -45748,6 +45748,21 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "marvell-liquidsecurity-2",
+      "refId": "marvell-liquidsecurity-2",
+      "file": "marvell-liquidsecurity-2-072ad4e7.html",
+      "sizeBytes": 92445,
+      "content_type": "text/html",
+      "url": "https://investor.marvell.com/news-events/press-releases/detail/1048/marvell-liquidsecurity-2-hardware-security-module-receives-nist-certification-for-post-quantum-cryptography-algorithms",
+      "sha256": "96629254935c36c86a17440ebb8f0be59a3d26cf09b84165daa30aed6b29640f",
+      "artefact": "SOURCE",
+      "unified": "current",
+      "admittedAt": "2026-12-29T22:03:51.790599+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
