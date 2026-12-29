@@ -9,7 +9,7 @@ describe('compareAlgorithmsStandardizedFirst', () => {
 
   it('orders Standardized / NIST Final algorithms (ML-KEM, ML-DSA, SLH-DSA) ahead of drafts and unverified entries', () => {
     const input = [
-      row('Aigis-enc-L1', 'unverified'),
+      row('Aigis-enc-2', 'unverified'),
       row('MAYO-1', 'round2-candidate'),
       row('FrodoKEM-640', 'regional'),
       row('FN-DSA-512', 'fips-draft'),
@@ -34,7 +34,7 @@ describe('compareAlgorithmsStandardizedFirst', () => {
       'FN-DSA-512',
       'FrodoKEM-640',
       'MAYO-1',
-      'Aigis-enc-L1',
+      'Aigis-enc-2',
     ])
   })
 })
