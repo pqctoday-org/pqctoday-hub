@@ -53,6 +53,7 @@ The last 22 lessons gain a checked Q&A tab with corrected facts, posters and vid
 
 ### Fixed
 
+- **Links from algorithms to products repaired** [view:/algorithms] [view:/migrate] [persona:developer] [persona:researcher]: links to the code of NTRU+, AIMer, HAETAE, Aigis, pqcrypto and hbs-lms open the right page again.
 - **Lesson facts brought up to December 2026** [view:/learn] [persona:architect] [persona:ops] [persona:developer] [persona:grc]: corrected facts that had changed or were wrong, including Solana's February 2027 post-quantum target, the AWS regions that offer ML-KEM keys, and dates from NIST's final transition plan.
 - **National dates corrected across the site** [view:/learn] [view:/compliance] [view:/timeline] [persona:grc] [persona:executive]: 14 Compliance entries, the country comparison table, four lessons, the FAQ and two quiz questions now follow the newest official dates, including those of South Korea, Japan, Norway, Ireland, New Zealand and Czechia.
 - **13 lesson posters corrected** [view:/learn] [persona:curious] [persona:architect] [persona:ops] [persona:developer]: posters in 11 lessons, including quantum key distribution, digital assets, payments and web gateways, now match the lesson text.
