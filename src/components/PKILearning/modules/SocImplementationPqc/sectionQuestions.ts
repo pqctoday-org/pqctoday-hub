@@ -118,7 +118,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'Legacy Internet of Things (IoT) devices and printers trigger non-PQC alerts because older hardware and outdated protocols cannot support post-quantum cryptography yet.',
       'The UK National Cyber Security Centre notes that organizations often run legacy systems, including long-lived hardware and old platforms with outdated protocols, that cannot transition to PQC.',
-      'NIST IR 8547 adds that some systems adopt post-quantum cryptography at a slower pace due to legacy constraints or lower risk profiles.',
+      'NIST IR 8547 adds that the years from 2030 to 2035 leave room for lower-risk systems with legacy constraints.',
       'CISA explains that building an inventory of quantum-vulnerable technology and data criticality lets teams prioritize migration and track systems that cannot upgrade immediately.',
     ],
   },

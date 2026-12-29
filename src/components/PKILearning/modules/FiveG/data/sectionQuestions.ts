@@ -226,7 +226,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'None of these three frameworks sets one single legally binding deadline solely for commercial telecom operators, because each targets different systems and jurisdictions.',
       "NSA's Commercial National Security Algorithm (CNSA) 2.0 Suite governs United States National Security Systems rather than commercial carriers, though NSA publishes its profiles for wider use.",
-      'NIST IR 8547 outlines plans to deprecate 112-bit quantum-vulnerable public-key algorithms after 2030 and disallow quantum-vulnerable public-key algorithms after 2035 in federal standards.',
+      'NIST IR 8547 (October 2026) says NIST will deprecate quantum-vulnerable public-key algorithms after 2030 and disallow them under its standards after 2035, whatever their key size.',
       'In Europe, the EU Coordinated Implementation Roadmap recommends that Member States start transitioning by the end of 2026 and transition high-risk use cases by the end of 2030.',
     ],
   },

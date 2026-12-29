@@ -68,7 +68,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       "A commercial satellite bus bought in 2027 will not stay compliant with NIST's 2030 and 2035 timelines if it relies on non-upgradeable classical public-key cryptography.",
       'NIST standards directly govern federal information systems that are not national security systems, rather than purely commercial satellites.',
-      'Under NIST IR 8547, NIST plans to deprecate 112-bit classical public-key algorithms after 2030 and disallow quantum-vulnerable public-key algorithms from its standards after 2035.',
+      'Under NIST IR 8547 (October 2026), NIST will deprecate quantum-vulnerable public-key algorithms after 2030 and disallow them under its standards after 2035.',
       'wolfSSL notes that satellites spend decades in orbit with few software update opportunities, so pre-launch security choices determine what can change on orbit.',
     ],
   },
