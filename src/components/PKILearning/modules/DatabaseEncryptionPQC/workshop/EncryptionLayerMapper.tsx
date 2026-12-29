@@ -45,11 +45,11 @@ const LAYER_INFO: LayerInfo[] = [
     description:
       'Structured encryption that allows specific query types (equality, range) on encrypted data without full decryption.',
     whatItEncrypts:
-      'Indexed fields using deterministic or structured encryption schemes; non-indexed fields use random encryption.',
+      'SQL Server: indexed fields use deterministic encryption; MongoDB: structured encryption that is randomized; non-indexed fields use random encryption.',
     classicalAlgorithm:
-      'MongoDB FLE 2.0: HMAC-SHA-256 tokens + AES-CBC. SQL Server AE: RSA-OAEP (CMK) + AES-256 (CEK).',
+      'MongoDB Queryable Encryption (FLE 2.0): search tags + randomized encryption. SQL Server AE: RSA-OAEP (CMK) + AES-256 (CEK).',
     pqcUpgradePath:
-      'CMK/DEK wrapping: where it uses RSA (SQL Server Always Encrypted), replace it with ML-KEM-1024 (key store and provider support required). For MongoDB, check what your KMS provider uses. Token MAC: HMAC-SHA-256 is already quantum-safe, so no change is needed. We found no post-quantum standard for range query schemes.',
+      'CMK/DEK wrapping: where it uses RSA (SQL Server Always Encrypted), replace it with ML-KEM-1024 (key store and provider support required). For MongoDB, check what your KMS provider uses. Search tags and tokens use symmetric functions, which are already quantum-safe, so no change is needed. We found no post-quantum standard for range query schemes.',
     depth: 'Upper-middle',
   },
   {
@@ -75,7 +75,7 @@ const LAYER_INFO: LayerInfo[] = [
     whatItEncrypts:
       'Individual document fields (MongoDB FLE 1.0/2.0) or row cells. Key material managed entirely by the client.',
     classicalAlgorithm:
-      'AES-256-CBC (deterministic) or AES-256-AEAD (random). DEK wrapped by a Customer Master Key; the wrapping method depends on the KMS provider.',
+      'AEAD AES-256-CBC with an HMAC, using a deterministic or a random initialization vector. DEK wrapped by a Customer Master Key; the wrapping method depends on the KMS provider.',
     pqcUpgradePath:
       'Check how your KMS provider wraps DEKs. An RSA wrap needs a post-quantum replacement such as ML-KEM-1024, and the client encryption library must support it.',
     depth: 'Inner',

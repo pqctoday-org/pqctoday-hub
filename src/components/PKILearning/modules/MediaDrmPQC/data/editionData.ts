@@ -69,7 +69,7 @@ export const EDITIONS: EditionRow[] = [
     name: 'C2PA',
     edition: 'Technical Specification, Version 2.5 (October 2026)',
     publicKey: [
-      'ECDSA (ES256, ES384, ES512)',
+      'ECDSA (ES256, ES384, ES512, ESP256, ESP384, ESP512)',
       'RSASSA-PSS (PS256, PS384, PS512)',
       'EdDSA (Ed25519 only)',
       'ML-DSA (ML-DSA-44, ML-DSA-65, ML-DSA-87)',

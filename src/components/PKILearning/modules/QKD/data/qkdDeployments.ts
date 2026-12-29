@@ -160,7 +160,7 @@ export const QKD_DEPLOYMENTS: QKDDeployment[] = [
     technology: 'Fiber',
     status: 'Operational',
     yearStarted: 2014,
-    distance: '~125 km (Bristol-Cambridge)',
+    distance: '>410 km (Bristol-Cambridge)',
     description:
       'UK national quantum network testbed connecting Bristol, Cambridge, and London. Used for research into quantum networking and multi-node QKD.',
     source: 'https://www.quantumcommshub.net/',
@@ -210,13 +210,13 @@ export const QKD_DEPLOYMENTS: QKDDeployment[] = [
     operator: 'NICT / NEC / Toshiba / NTT',
     operatorType: 'Research',
     technology: 'Fiber',
-    status: 'Completed',
+    status: 'Operational',
     yearStarted: 2010,
     distance: '~45 km (Tokyo metro)',
     description:
       'Multi-vendor QKD testbed in Tokyo demonstrating interoperability between different QKD systems (NEC, Toshiba, NTT, IDQ). Part of the UQCC project.',
     source: 'https://doi.org/10.1364/OE.19.010387',
-    highlights: ['Multi-vendor interoperability', 'UQCC project', 'Four QKD system types'],
+    highlights: ['Multi-vendor interoperability', 'UQCC project', 'Six QKD system types'],
   },
   {
     id: 'jp-socrates',
@@ -284,9 +284,13 @@ export const QKD_DEPLOYMENTS: QKDDeployment[] = [
     yearStarted: 2022,
     distance: 'up to ~100 km (~70 km with load)',
     description:
-      'QKD field trial securing financial communications over deployed fiber in the New York metropolitan area. Demonstrated QKD for blockchain network protection.',
+      'QKD laboratory trial for financial communications in Columbus, Ohio, over optical fiber at metropolitan distances. Demonstrated QKD for blockchain network protection.',
     source: 'https://arxiv.org/abs/2202.07764',
-    highlights: ['Financial sector use case', 'NYC metro fiber', 'Blockchain protection trial'],
+    highlights: [
+      'Financial sector use case',
+      'Lab fiber at metro distances',
+      'Blockchain protection trial',
+    ],
   },
   {
     id: 'us-doe-testbeds',

@@ -255,7 +255,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
           {selectedMetric === 'saSetupMs' && networkProfile === 'satellite' && (
             <Insight
               label="Satellite pure-PQC renders VPN unusable"
-              text="In this model, pure PQC SA setup reaches 95 seconds on satellite links, which would make a site-to-site VPN unusable. Hybrid stays at 7.2 seconds (this module's planning assumption, not a measurement). For satellite links, defer pure-PQC IPSec and use hybrid ML-KEM in IKEv2 (an IETF specification, draft-ietf-ipsecme-ikev2-mlkem) once your gateways support it."
+              text="In this model, pure PQC SA setup reaches 95 seconds on satellite links, which would make a site-to-site VPN unusable. Hybrid stays at 7.2 seconds (this module's planning assumption, not a measurement). For satellite links, defer pure-PQC IPSec and use hybrid ML-KEM in IKEv2 (an IETF Internet-Draft awaiting publication as an RFC, draft-ietf-ipsecme-ikev2-mlkem) once your gateways support it."
             />
           )}
           {networkProfile === 'lan' && (

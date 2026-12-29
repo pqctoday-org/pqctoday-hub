@@ -23,13 +23,13 @@ export const RFC_10024 = {
 
 export const CLOUDFLARE_REPORT = {
   title: 'Cloudflare, State of the Post-Quantum Internet in 2025',
-  text: 'In the last week of October 2025 Cloudflare reported that the majority of human-initiated traffic with Cloudflare was using post-quantum encryption. That is a vendor’s measurement of its own traffic.',
+  text: 'In December 2026 Cloudflare reported that 73% of human connections to its network use post-quantum encryption. That is a vendor’s measurement of its own traffic.',
 }
 
 export const PLAYREADY_DOC = {
   title: 'Microsoft Learn, PlayReady Content Encryption',
   url: 'https://learn.microsoft.com/en-us/playready/packaging/content-encryption',
-  text: 'Microsoft names these PlayReady primitives: AES-128 for content; ElGamal on the P-256 elliptic curve for encrypted content keys; ECDSA for signing protocol messages; and, for signing licenses, AES OMAC1, a message authentication code built from a symmetric cipher. The elliptic-curve parts are the public-key ones.',
+  text: 'Microsoft names these PlayReady primitives: AES-128 for content; ElGamal on the P-256 elliptic curve for encrypted content keys; ECDSA for signing protocol messages; and, for signing licenses, AES OMAC1, a message authentication code built from a symmetric cipher. The elliptic-curve parts are the public-key ones, so they are the parts that a quantum computer threatens.',
 }
 
 export const SURVEY = {
@@ -37,7 +37,7 @@ export const SURVEY = {
   authors: 'Rafi, Shepherd and Markantonakis',
   when: 'a 2023 paper, read as the arXiv preprint, version 3, 3 August 2023',
   abstract:
-    'The authors analyze Widevine, FairPlay and PlayReady and identify design-level shortcomings, including micro-architectural side-channel vulnerabilities and an absence of post-quantum security.',
+    'The authors analyze Widevine, FairPlay and PlayReady and identify design-level shortcomings, including micro-architectural side-channel vulnerabilities (leaks through shared hardware, such as cache timing) and an absence of post-quantum security.',
   mitigation:
     'They write that quantum computers are known to fatally undermine traditional public-key algorithms such as RSA and ECDSA, and they urge developers to expedite the transition to post-quantum algorithms for license distribution and authentication in particular.',
 }
@@ -66,6 +66,7 @@ export const SURVEY_FINDINGS: SurveyFinding[] = [
     system: 'PlayReady',
     license:
       'The paper says the license is encrypted with the PlayReady client public key or the client domain public key, and is digitally signed by the license server.',
-    quantum: 'The authors note a risk to PlayReady from TEE and quantum adversaries.',
+    quantum:
+      'The authors note a risk to PlayReady from quantum adversaries and from those who attack the trusted execution environment (TEE), the isolated part of the processor that guards the keys.',
   },
 ]

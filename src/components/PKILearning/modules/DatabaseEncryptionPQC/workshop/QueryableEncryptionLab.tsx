@@ -242,11 +242,11 @@ export const QueryableEncryptionLab: React.FC = () => {
                   <div className="p-2 rounded bg-primary/10 text-primary text-xs">
                     Data Encryption Key (DEK) per encrypted field
                   </div>
-                  <div className="text-muted-foreground text-xs">&darr; AES-CBC encrypt</div>
+                  <div className="text-muted-foreground text-xs">&darr; randomized encryption</div>
                   <div className="p-2 rounded bg-muted text-foreground text-xs">
                     Encrypted document field
                   </div>
-                  <div className="text-muted-foreground text-xs">&darr; HMAC-SHA-256 token</div>
+                  <div className="text-muted-foreground text-xs">&darr; adds search tags</div>
                   <div className="p-2 rounded bg-status-info/10 text-status-info text-xs">
                     Queryable index (equality / range)
                   </div>

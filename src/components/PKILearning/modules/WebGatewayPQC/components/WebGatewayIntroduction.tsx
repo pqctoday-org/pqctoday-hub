@@ -148,10 +148,11 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
           </p>
           <p>
             Today only the key exchange can be post-quantum on the public web. Browsers do not yet
-            accept ML-DSA server certificates, and Chrome plans Merkle Tree Certificates instead of
-            adding such certificates to its public root store. The ML-DSA certificate plans here
-            apply to private certificate authorities (CAs), for example between the edge and your
-            origin servers.
+            accept ML-DSA server certificates, and Chrome plans Merkle Tree Certificates, which
+            replace large signatures with a short proof that the certificate is in a signed tree,
+            instead of adding such certificates to its public root store. The ML-DSA certificate
+            plans here apply to private certificate authorities (CAs), for example between the edge
+            and your origin servers.
           </p>
 
           <div className="divide-y divide-border">
@@ -310,7 +311,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             {[
               {
                 t: 'NGFW Hardware Buffer Limits',
-                d: 'A firewall or other inspection device may limit how much of a TLS handshake it buffers or parses, and a larger post-quantum ClientHello or certificate flight can run into that limit. The limits and the failure behavior (drop, bypass or fail open) differ by product and software version and no figure is assumed here, so test your own inspection path with a post-quantum handshake before enabling post-quantum key exchange in front of it.',
+                d: 'A firewall or other inspection device may limit how much of a TLS handshake it buffers or parses, and a larger post-quantum ClientHello or certificate flight can run into that limit. The limits and the failure behavior (drop the connection, skip inspection, or let the traffic through uninspected) differ by product and software version and no figure is assumed here, so test your own inspection path with a post-quantum handshake before enabling post-quantum key exchange in front of it.',
                 icon: Server,
                 iconColor: 'text-status-error',
               },
@@ -385,13 +386,13 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             agreement in production across its global edge. AWS announced on 5 September 2025 that
             CloudFront supports hybrid post-quantum key establishment for client-to-edge connections
             across all existing TLS security policies, enabled by default with no customer
-            configuration; it also launched a new TLS 1.3-only policy, TLS1.3_2025 (our proof-gated
-            catalogue records the announcement). nginx supports X25519MLKEM768 through OpenSSL 3.5+.
-            Browsers are further ahead than most gateways. Cloudflare&apos;s browser table lists
-            post-quantum key agreement as the default for TLS in Chrome 131+, Edge 131+, Opera 116+,
-            Firefox 132+ (desktop) and 145+ (Android), and Safari 26+; for QUIC/HTTP3 the same table
-            gives Firefox 135+ (desktop). Cloudflare reports that the majority of human-initiated
-            traffic to it uses post-quantum encryption (Cloudflare, 2025).
+            configuration; it also launched a new TLS 1.3-only policy, TLSv1.3_2025. nginx supports
+            X25519MLKEM768 through OpenSSL 3.5+. Browsers are further ahead than most gateways.
+            Cloudflare&apos;s browser table lists post-quantum key agreement as the default for TLS
+            in Chrome 131+, Edge 131+, Opera 116+, Firefox 132+ (desktop) and 145+ (Android), and
+            Safari 26+; for QUIC/HTTP3 the same table gives Firefox 135+ (desktop). Cloudflare
+            reports that 73% of human connections to its network use post-quantum encryption
+            (Cloudflare, December 2026).
           </p>
 
           <div className="divide-y divide-border">
@@ -436,11 +437,13 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             exchange from 17.5.1 (F5&apos;s configuration guide), with wider support in 21.1 (2026);
             Envoy supports hybrid PQC TLS in production. Broadcom Avi 31.2.1 introduced PQC support
             (pure ML-KEM, hybrid KEMs and ML-DSA); Imperva reports hybrid X25519 + ML-KEM-768 TLS
-            for client-to-Imperva connections generally available from the start of 2026; ZIA inline
+            for client-to-Imperva connections generally available from the start of 2026, and from
+            Imperva to the origin since 4 October 2026; Zscaler Internet Access (ZIA) inline
             inspection supports hybrid PQC key exchange (Zscaler, 17 February 2026). Understanding
             each vendor&apos;s status and upgrade path is critical for planning &mdash; and version
             numbers here move quickly, so confirm against the vendor&apos;s own release notes before
-            committing to a date.
+            committing to a date. A FIPS entry in the table does not by itself mean that the
+            certificate covers ML-KEM.
           </p>
 
           <div className="p-4">
@@ -457,14 +460,14 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             <p className="text-xs text-muted-foreground mt-2">
               The list is in priority order, and the classical groups stay as a fallback. It needs
               TLS 1.3 and a build whose TLS library has ML-KEM. The matching settings are
-              ssl_ecdh_curve in nginx (client leg), and ssl_curves and proxy_ssl_curves in Kong
-              (both directions).
+              ssl_ecdh_curve (client leg) and proxy_ssl_conf_command with the OpenSSL Groups command
+              (origin leg) in nginx, and ssl_curves and proxy_ssl_curves in Kong (both directions).
             </p>
           </div>
 
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
             <div className="text-xs font-bold text-foreground mb-3">
-              Production PQC Support ({productionVendors.length} vendors)
+              Production PQC Support ({productionVendors.length} products)
             </div>
             <div
               className="overflow-x-auto"

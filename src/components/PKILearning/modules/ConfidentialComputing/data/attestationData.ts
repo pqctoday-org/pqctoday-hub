@@ -27,9 +27,9 @@ export const ATTESTATION_FLOWS: AttestationFlow[] = [
       'Intel root CA → PCK certificate (ECDSA P-256) → attestation key (AK) that signs the quote',
     signingAlgorithm: 'ECDSA P-256',
     hashAlgorithm: 'SHA-256',
-    pqcMigrationStatus: 'announced',
+    pqcMigrationStatus: 'none',
     pqcMigrationNotes:
-      'Intel says SGX will not move to post-quantum attestation. For TDX, a new DICE-based attestation with ML-DSA will start with the Diamond Rapids Xeon, which has no announced launch date; Xeons already on sale will not be upgraded (Intel staff, Intel Community forum, October and November 2026).',
+      'Intel says SGX will not move to post-quantum attestation. For TDX, a new DICE-based attestation with ML-DSA will start with the Diamond Rapids Xeon; Xeons already on sale will not be upgraded (Intel staff, Intel Community forum, October and November 2026).',
     steps: [
       {
         id: 'dcap-1',
@@ -503,7 +503,7 @@ export const QUANTUM_THREAT_VECTORS: QuantumThreatVector[] = [
     pqcSolution:
       'ML-DSA-65/87 for attestation key signing. Hybrid ECDSA+ML-DSA during transition period. Certificate chain re-issuance from vendor root CAs.',
     vendorTimeline:
-      'Intel: TDX from Diamond Rapids (no launch date), ARM: 2028 (assumed), AMD: 2028 (assumed), AWS: none announced',
+      'Intel: TDX from Diamond Rapids, ARM: 2028 (assumed), AMD: 2028 (assumed), AWS: none announced',
     hndlExposure: false,
     migrationEffort: 4,
   },
@@ -549,7 +549,7 @@ export const QUANTUM_THREAT_VECTORS: QuantumThreatVector[] = [
     severity: 'critical',
     migrationPriority: 1,
     pqcSolution:
-      'Hybrid ML-KEM-768 + ECDH P-256 for TLS 1.3 key exchange (forward secrecy). Requires PQC-capable TLS stacks on both TEE and HSM sides.',
+      'Hybrid ML-KEM-768 + ECDH P-256 for the TLS key exchange.3 key exchange (forward secrecy). Requires PQC-capable TLS stacks on both TEE and HSM sides.',
     vendorTimeline: 'OpenSSL 3.5+ (2025), wolfSSL (available), BoringSSL (available)',
     hndlExposure: true,
     migrationEffort: 3,

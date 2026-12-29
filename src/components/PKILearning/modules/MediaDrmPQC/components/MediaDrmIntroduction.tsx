@@ -95,10 +95,10 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
         ))}
 
         <p className="text-muted-foreground">
-          HDCP, the output protection ECP asks for, uses public-key cryptography itself. In HDCP 2.3
-          on HDMI a receiver is authenticated with RSA: it has a 1024-bit RSA key, certified by a
-          3072-bit RSA signature of the licensor, Digital Content Protection LLC. The session is
-          then protected with symmetric keys.
+          HDCP (High-bandwidth Digital Content Protection), the output protection ECP asks for, uses
+          public-key cryptography itself. In HDCP 2.3 on HDMI a receiver is authenticated with RSA:
+          it has a 1024-bit RSA key, certified by a 3072-bit RSA signature of the licensor, Digital
+          Content Protection LLC. The session is then protected with symmetric keys.
         </p>
 
         <div className="p-4 rounded-lg bg-status-info/10 border border-status-info/30 space-y-2">
@@ -150,8 +150,8 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
             bits and the order of the base point is also 160 bits. NIST SP 800-57 Part 1 Revision 5,
             Table 2, places elliptic-curve keys with f = 160 to 223 at a security strength of at
             most 80 bits, while NIST IR 8547 Table 2 lists ECDSA at 112 bits of classical security
-            strength or more. The two facts are set side by side here; the lesson draws no further
-            conclusion from them.
+            strength or more. So the 160-bit AACS curve is already below the lowest classical
+            strength in that NIST table, even before quantum computers are considered.
           </p>
         </div>
 
@@ -184,9 +184,10 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
       >
         <p className="text-muted-foreground">
           This lesson teaches the {CI_PLUS_EDITION} ({CI_PLUS_DATE}), the edition held in the
-          Library; other editions are not covered. The specification addresses content protection
-          after conditional access protection has been removed, at the point where the content
-          leaves the CA module and re-enters the host.
+          Library. Newer editions exist (v1.4.4, and v2.0.2 for USB devices) and are not covered.
+          The specification addresses content protection after conditional access protection has
+          been removed, at the point where the content leaves the CA module (the CICAM, a plug-in
+          module that decrypts pay TV) and re-enters the host (the TV or set-top box).
         </p>
         <RungTable scheme="CI Plus" />
 

@@ -74,12 +74,13 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
             <p className="font-semibold text-status-warning mb-1">Performance Cliffs</p>
             <p className="text-xs">
               In GSMA PQ.06 (27 May 2026), enabling hybrid key negotiation with seven additional
-              ML-KEM-1024 exchanges raised the average time to establish one IKE SA from 140 ms to
-              335 ms. Certificates add a second kind of cost: a pure PQC certificate CHAIN reaches
-              ~17KB by this module&apos;s arithmetic, more than the 14,600 B initial window of 10
-              segments (RFC 6928), so that flight takes more than one round trip. (One ML-DSA-65
-              certificate is ~5-6KB: a 1,952 B public key plus a 3,309 B signature plus X.509
-              overhead. It is the chain that breaks the budget.)
+              ML-KEM-1024 exchanges, the most that RFC 9370 defines and so a stress case, raised the
+              average time to establish one IKE SA from 140 ms to 335 ms. Certificates add a second
+              kind of cost: a pure PQC certificate CHAIN reaches ~17KB by this module&apos;s
+              arithmetic, more than the 14,600 B initial window of 10 segments (RFC 6928), so that
+              flight takes more than one round trip. (One ML-DSA-65 certificate is ~5-6KB: a 1,952 B
+              public key plus a 3,309 B signature plus X.509 overhead. It is the chain that breaks
+              the budget.)
             </p>
           </div>
           <div className="p-4 rounded-lg bg-status-info/10 border border-status-info/30">
@@ -119,12 +120,12 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
             On high-latency links (satellite, WAN) every round trip costs more. NIST SP
             1800-38C&apos;s TLS 1.3 tests, at a simulated 133 ms round-trip time with an ECDSA P256
             server certificate, found &ldquo;essentially minimal impact on the handshake
-            time&rdquo;: the hybrid key exchange even with Kyber-1024 was &ldquo;just a few
-            milliseconds slower&rdquo; than P256. The extra round trips NIST reported came from
-            other causes: a 3% loss probability led to &ldquo;almost an extra round-trip&rsquo;s
-            delay&rdquo;, and in the QUIC tests Dilithium authentication data from the server above
-            the initial congestion window (~14 KB) or the amplification window (~3.6 KB) can add
-            one. This changes where you need to optimize.
+            time&rdquo;: the hybrid key exchange even with Kyber-1024 (the draft form of
+            ML-KEM-1024) was &ldquo;just a few milliseconds slower&rdquo; than P256. The extra round
+            trips NIST reported came from other causes: a 3% loss probability led to &ldquo;almost
+            an extra round-trip&rsquo;s delay&rdquo;, and in the QUIC tests Dilithium authentication
+            data from the server above the initial congestion window (~14 KB) or the amplification
+            window (~3.6 KB) can add one. This changes where you need to optimize.
           </p>
         </div>
 
@@ -198,7 +199,9 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
               </li>
               <li className="flex gap-2">
                 <AlertTriangle size={12} className="text-status-warning mt-0.5 shrink-0" />
-                <span>Generates traffic — not safe for sensitive OT segments</span>
+                <span>
+                  Generates traffic, so not safe for sensitive operational technology (OT) segments
+                </span>
               </li>
               <li className="flex gap-2">
                 <AlertTriangle size={12} className="text-status-warning mt-0.5 shrink-0" />
@@ -313,8 +316,8 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
               workload per hop.
             </p>
             <p className="text-xs mt-2">
-              In an enterprise proxy chain (NGFW → SGW → DLP) where all three terminate TLS, one
-              connection becomes four TLS legs, so it pays the PQC handshake cost{' '}
+              In an enterprise proxy chain (NGFW → SGW → data loss prevention, DLP) where all three
+              terminate TLS, one connection becomes four TLS legs, so it pays the PQC handshake cost{' '}
               <strong>four times</strong>. VIAVI&apos;s white paper Testing, Measuring and Managing
               PQC Migration reports a sharp drop in connection rate on a clean path. With an
               inspection chain, expect a much larger drop (our estimate).
@@ -376,10 +379,9 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
             </p>
             <p className="text-xs mt-2">
               Combined with hardware acceleration (AVX2/AVX-512 or FPGA accelerators for lattice
-              operations) and hybrid mode (PQC + classical), organizations can reduce the production
-              impact to manageable levels. The key is{' '}
-              <em>measuring these mitigations under realistic conditions</em> — not assuming lab
-              results translate to production.
+              operations) , organizations can reduce the production impact to manageable levels. The
+              key is <em>measuring these mitigations under realistic conditions</em> — not assuming
+              lab results translate to production.
             </p>
           </div>
         </div>
@@ -422,8 +424,9 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
             <p className="font-semibold text-primary text-sm mb-2">Rule 1: Shared Group</p>
             <p className="text-xs">
               Both sides must enable the same key-exchange group. Sharing one component inside a
-              hybrid is not enough: a pure ML-KEM-768 client cannot connect to a server that offers
-              only X25519MLKEM768, or only classical groups.
+              hybrid is not enough, because TLS negotiates the hybrid as one single group: a pure
+              ML-KEM-768 client cannot connect to a server that offers only X25519MLKEM768, or only
+              classical groups.
             </p>
           </div>
           <div className="p-4 rounded-lg bg-secondary/10 border border-secondary/30">
@@ -608,9 +611,9 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
         sectionId="fips-acvp"
       >
         <p>
-          Before performance testing, interoperability, or TVLA, a cryptographic implementation must
-          be functionally correct. NIST&apos;s Cryptographic Algorithm Validation Program (CAVP)
-          checks this: the implementation is tested through the{' '}
+          Before performance testing, interoperability, or side-channel leakage testing (TVLA), a
+          cryptographic implementation must be functionally correct. NIST&apos;s Cryptographic
+          Algorithm Validation Program (CAVP) checks this: the implementation is tested through the{' '}
           <InlineTooltip term="ACVP">Automated Cryptographic Validation Protocol</InlineTooltip>{' '}
           and, if it passes, receives an <strong>algorithm certificate</strong>. That is not a
           module certificate.
@@ -705,7 +708,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
                 {
                   dim: 'CPU per handshake (sign / keygen)',
                   base: 'ECDSA P-256 reference',
-                  pqc: 'ML-DSA verify is fast; keygen/sign heavier — size CPS headroom',
+                  pqc: 'ML-DSA verify is fast; signing is heavier, so size your headroom in connections per second (CPS)',
                 },
                 {
                   dim: 'Session memory / state',

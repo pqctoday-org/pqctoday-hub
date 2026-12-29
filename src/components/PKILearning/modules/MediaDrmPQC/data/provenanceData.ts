@@ -29,7 +29,7 @@ export const C2PA_ALLOWED: C2paAlgorithm[] = [
     id: 'ESP256',
     label: 'ESP256',
     family: 'ECDSA',
-    note: 'ECDSA with SHA-256, fully specified: P-256 only',
+    note: 'ECDSA with SHA-256, fully specified (the identifier itself fixes the curve): P-256 only',
   },
   {
     id: 'ESP384',
@@ -91,7 +91,7 @@ export const C2PA_FACTS = {
   deprecatedList: 'The deprecated list is empty.',
   curves:
     'P-256 keys are used with ES256 or ESP256, P-384 keys with ES384 or ESP384, and P-521 keys with ES512 or ESP512. A validator may reject other pairings.',
-  cose: 'A C2PA claim signature is a serialized COSE_Sign1_Tagged structure, written into the C2PA Claim Signature box.',
+  cose: 'A C2PA claim signature is a serialized COSE_Sign1_Tagged structure (COSE is a compact binary format for signed and encrypted data), written into the C2PA Claim Signature box.',
   timestamp:
     'A signature may carry an RFC 3161 time-stamp, in a COSE unprotected header named sigTst2 (the earlier sigTst form is deprecated). With no time-stamp, neither header is present.',
   trust:

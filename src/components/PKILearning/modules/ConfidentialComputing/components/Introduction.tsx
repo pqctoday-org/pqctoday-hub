@@ -109,8 +109,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                     firmware
                   </li>
                   <li>&bull; Malicious cloud administrator or co-tenant</li>
-                  <li>&bull; Cold boot extraction</li>
-                  <li>&bull; DMA attacks from peripheral devices</li>
+                  <li>&bull; Cold boot extraction (only on TEEs that encrypt memory)</li>
+                  <li>&bull; Direct memory access (DMA) attacks from peripheral devices</li>
                   <li>&bull; Software-level privilege escalation on the host</li>
                 </ul>
               </div>
@@ -128,7 +128,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   <li>&bull; Supply chain attacks on CPU manufacturing</li>
                   <li>&bull; Bugs within the enclave code itself</li>
                   <li>&bull; Denial-of-service (host can starve enclave)</li>
-                  <li>&bull; Physical decapping and FIB probing</li>
+                  <li>
+                    &bull; Opening the chip package and probing its circuits (decapping and focused
+                    ion beam probing)
+                  </li>
                   <li>&bull; Active tampering with the memory bus (varies by platform)</li>
                   <li>
                     &bull; Devices inserted on the memory bus, even ones that only watch (the
@@ -201,8 +204,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         <CollapsibleSection id="cc-intro-vendor-architectures" title="Vendor Architectures">
           <div className="space-y-4 text-sm text-foreground/80">
             <p>
-              Seven major TEE architectures span the ecosystem, each with distinct isolation scopes,
-              deployment models, and PQC readiness levels.
+              Seven TEE architectures are compared here (one of them, RISC-V Keystone, is no longer
+              maintained), each with distinct isolation scopes, deployment models, and PQC readiness
+              levels. ANNOUNCED means a published vendor plan, MODULE ESTIMATE this lesson&apos;s
+              own estimate, COMMUNITY ONLY possible open-source work, and NONE no announced plan.
             </p>
 
             {/* Vendor cards: 2-col grid for 6, then 1 for the 7th */}
@@ -349,7 +354,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </div>
 
             {/* Attestation flows table */}
-            <h3 className="type-block-title">Attestation Flow Comparison</h3>
+            <h3 className="type-block-title">
+              Attestation Flow Comparison (MODULE ESTIMATE means this lesson&apos;s own estimate,
+              not a vendor commitment)
+            </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
@@ -601,7 +609,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   any key material.
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  In reverse, the TEE checks the HSM&apos;s PKCS#11 or KMIP endpoint certificate
+                  In reverse, the TEE checks the certificate of the HSM&apos;s network endpoint
+                  (KMIP over TLS, or the vendor&apos;s secure channel under its PKCS#11 library)
                   against a pinned CA to prevent man-in-the-middle attacks. This authenticates the
                   endpoint; it is not attestation evidence about the HSM&apos;s state.
                 </p>
@@ -614,7 +623,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
                   <li>TEE generates attestation report with nonce</li>
                   <li>HSM verifies attestation + TCB status</li>
-                  <li>TLS 1.3 session established (channel binding)</li>
+                  <li>
+                    TLS 1.3 session established (channel binding: the attestation evidence is tied
+                    to this session)
+                  </li>
                   <li>HSM generates or unwraps PQC key pair</li>
                   <li>Wrapped key material sent to TEE over TLS</li>
                   <li>
@@ -659,9 +671,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <p>
               Quantum computers threaten multiple layers of the confidential computing stack &mdash;
               from attestation signatures to memory encryption to TEE-HSM communication channels.
-              The severity and migration urgency varies by component. For systems that follow NIST
-              standards, NIST IR 8547 (final, October 2026) deprecates ECDSA after 2030 and
-              disallows it after 2035.
+              The severity and migration urgency varies by component. In the table, HNDL means
+              harvest now, decrypt later: traffic recorded today is decrypted once a quantum
+              computer exists, so it concerns key exchange and not signatures. For systems that
+              follow NIST standards, NIST IR 8547 (final, October 2026) deprecates ECDSA after 2030
+              and disallows it after 2035.
             </p>
 
             {/* Threat severity table */}
