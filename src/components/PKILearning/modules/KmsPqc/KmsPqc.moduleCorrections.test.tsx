@@ -37,7 +37,7 @@ describe('provider data', () => {
   it('AWS: ML-KEM keys with Regions, no non-FIPS-only TLS scope, scoped rotation, plaintext secret', () => {
     const aws = provider('aws-kms')
     const text = flat(aws)
-    expect(text).toMatch(/Middle East \(UAE\) and Middle East \(Bahrain\)/)
+    expect(text).toMatch(/not in the China Regions/)
     expect(text).not.toMatch(/non-FIPS endpoints across all AWS Regions/)
     expect(aws.notes).toContain(
       'AWS KMS supports hybrid post-quantum TLS that combines ECDH with ML-KEM on its service endpoints.'
@@ -169,7 +169,7 @@ describe('constants', () => {
     const aws = ENTERPRISE_SCENARIO.kmsProviders.find((p) => p.id === 'aws-kms')!
     expect(aws.rotationFeature).not.toMatch(/Automatic annual rotation with CreateKey API/)
     expect(aws.rotationFeature).toMatch(/symmetric encryption KMS keys only/)
-    expect(aws.pqcCapability).toMatch(/Middle East \(Bahrain\)/)
+    expect(aws.pqcCapability).toMatch(/not in the China Regions/)
     const gcp = ENTERPRISE_SCENARIO.kmsProviders.find((p) => p.id === 'gcp-kms')!
     expect(gcp.rotationFeature).toMatch(/imported keys have automatic rotation disabled by default/)
   })

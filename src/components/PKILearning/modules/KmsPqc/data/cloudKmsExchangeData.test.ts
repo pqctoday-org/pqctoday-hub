@@ -28,7 +28,7 @@ const EXPECTED: Record<string, string> = {
   'AWS-KMS-Post-Quantum-Keys':
     'AWS KMS offers ML-DSA signing keys (ML_DSA_44, ML_DSA_65, ML_DSA_87) and ML-KEM key-establishment keys (ML_KEM_512, ML_KEM_768, ML_KEM_1024).',
   'AWS-KMS-ML-KEM-Launch-2026-10':
-    'AWS added ML-KEM keys to AWS KMS on 26 October 2026; they are not available in the China, Middle East (UAE) and Middle East (Bahrain) Regions.',
+    'AWS added ML-KEM keys to AWS KMS on 26 October 2026; they are not available in the China Regions. The launch announcement also excluded Middle East (UAE) and Middle East (Bahrain), which the current AWS guide no longer lists, so check your Region.',
   'AWS-KMS-Import-Wrapping-Keys':
     'AWS KMS imports key material under an RSA wrapping key (RSA_2048, RSA_3072 or RSA_4096), or an SM2 wrapping key in the China Regions, and cannot import key material into ML-DSA or ML-KEM KMS keys.',
   'AWS-KMS-API-Decapsulate':

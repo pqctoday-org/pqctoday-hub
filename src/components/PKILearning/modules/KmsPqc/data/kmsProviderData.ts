@@ -44,8 +44,7 @@ export const KMS_PROVIDERS: KMSProvider[] = [
       kem: [
         {
           name: 'ML-KEM-512, ML-KEM-768, ML-KEM-1024 (key specs, key usage ENCAPSULATE_DECAPSULATE)',
-          status:
-            'Available since 26 Oct 2026; not in the China, Middle East (UAE) and Middle East (Bahrain) Regions',
+          status: 'Available since 26 Oct 2026; not in the China Regions; check yours',
         },
         {
           name: 'ML-KEM (hybrid TLS)',

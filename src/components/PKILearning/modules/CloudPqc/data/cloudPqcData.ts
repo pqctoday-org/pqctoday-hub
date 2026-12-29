@@ -250,7 +250,7 @@ export const PROVIDER_CAPABILITY_MATRIX: ProviderCapabilityRow[] = [
     summary:
       'AWS KMS supports ML-KEM key-establishment keys (Encapsulate / Decapsulate) in commercial and US GovCloud Regions. AWS KMS has no KMIP endpoint, and Decapsulate returns the 32 B ML-KEM shared secret in plaintext to the calling application.',
     regionalOrTierCaveat:
-      'Not available in the China, Middle East (UAE), and Middle East (Bahrain) Regions. Application code must handle the returned 32 B shared secret safely in memory.',
+      'Not available in the China Regions. The launch announcement also excluded Middle East (UAE) and Middle East (Bahrain), so check your Region. Application code must handle the returned 32 B shared secret safely in memory.',
     verificationCommand:
       'aws kms describe-key --key-id <key-arn> --region us-east-1 --query "KeyMetadata.{KeySpec:KeySpec,KeyUsage:KeyUsage}"',
     evidenceToCollect:

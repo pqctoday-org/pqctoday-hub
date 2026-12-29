@@ -58,7 +58,7 @@ export const PROVIDER_CLAIMS: readonly ProviderClaim[] = [
     id: 'AWS-KMS-ML-KEM-Launch-2026-10',
     providerId: 'aws',
     sentence:
-      'AWS added ML-KEM keys to AWS KMS on 26 October 2026; they are not available in the China, Middle East (UAE) and Middle East (Bahrain) Regions.',
+      'AWS added ML-KEM keys to AWS KMS on 26 October 2026; they are not available in the China Regions. The launch announcement also excluded Middle East (UAE) and Middle East (Bahrain), which the current AWS guide no longer lists, so check your Region.',
   },
   {
     id: 'AWS-KMS-Import-Wrapping-Keys',
