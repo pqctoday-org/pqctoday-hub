@@ -45733,6 +45733,21 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "aigis-reference-implementation",
+      "refId": "aigis-reference-implementation",
+      "file": "aigis-reference-implementation-e26a9e3a.html",
+      "sizeBytes": 340298,
+      "content_type": "text/html",
+      "url": "https://github.com/pqcrypto-cn/PQMagic",
+      "sha256": "9851efb2845c48f2ec1c91be2abad83015f901092a0f7050350bafa72934d86a",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-29T21:30:04.967025+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
