@@ -31,12 +31,15 @@ first time (don't ship dev-speak and reformat later):
 
 ## [4.260.0] - 2026-12-29
 
-The last 22 lessons gain a checked Q&A tab with corrected facts, posters and videos, national algorithms follow their latest official documents, Migrate lists eight more products, and the City gets a picture map for phones and slower computers.
+The last 22 lessons gain a checked Q&A tab with corrected facts, posters and videos, the Timeline and Compliance pages carry the official statements of late 2026, national algorithms follow their latest official documents, Migrate lists eight more products, and the City gets a picture map for phones and slower computers.
 
 ### Added
 
 - **Q&A tabs on the last 22 lessons** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: 601 more questions with checked answers, covering quantum key distribution, confidential computing, secrets, databases, web gateways, testing, stateful signatures, platform engineering, security operations, digital identity, trust services, secure messaging, media protection, digital assets, three custody lessons, payments, healthcare, automotive, aerospace and 5G.
 - **37 more sources in the Library** [view:/library] [persona:researcher] [persona:architect] [persona:grc] [persona:ops]: added documents behind the new answers, including the messaging security architecture (RFC 9750), ETSI signature standards, a 3GPP study on post-quantum 5G, Solana's post-quantum plan and Japan's new cipher list.
+- **121 official statements added to the Timeline** [view:/timeline] [persona:grc] [persona:executive] [persona:architect]: they come from 47 countries, territories and international groups, with most statements from October to December 2026. Each entry says whether a date changed, stayed the same or was not given. South Korea now targets 2031 for critical systems instead of 2035, and Japan asks high-priority government systems to migrate by 2031.
+- **Older Timeline entries link to the newer ones** [view:/timeline] [persona:grc] [persona:researcher]: an entry that a later statement changes now shows "Updated by" with a link, and the newer entry links back.
+- **4 more national frameworks in Compliance** [view:/compliance] [persona:grc] [persona:executive]: BaFin's notice for German financial firms, Denmark's roadmap, Slovakia's national plan and Brazil's transition strategy.
 - **8 more products in Migrate** [view:/migrate] [persona:architect] [persona:ops] [persona:developer]: added QApp PQC SDK, QApp PQ VPN, Post-Quantum tunnr, PQChat, Nomidio, Codebat Sign, Codebat Vault and SecureMachines Pingala. Where only a vendor's marketing page supports a post-quantum claim, the entry says so.
 - **A flat map when the 3D City runs slowly** [view:/world] [persona:curious] [persona:executive]: on a computer that struggles with the 3D view, the City offers a picture of itself with every place named, the same places and stories, and a way back to 3D.
 - **The City map on phones is now a picture of the City** [view:/world] [persona:curious] [persona:executive]: the Map tab shows the real streets and buildings with their names instead of dots. Drag to look around, pinch to zoom, and tap a place or a machine to open it.
@@ -49,6 +52,7 @@ The last 22 lessons gain a checked Q&A tab with corrected facts, posters and vid
 ### Fixed
 
 - **Lesson facts brought up to December 2026** [view:/learn] [persona:architect] [persona:ops] [persona:developer] [persona:grc]: corrected facts that had changed or were wrong, including Solana's February 2027 post-quantum target, the AWS regions that offer ML-KEM keys, and dates from NIST's final transition plan.
+- **National dates corrected across the site** [view:/learn] [view:/compliance] [view:/timeline] [persona:grc] [persona:executive]: 14 Compliance entries, the country comparison table, four lessons, the FAQ and two quiz questions now follow the newest official dates, including those of South Korea, Japan, Norway, Ireland, New Zealand and Czechia.
 - **13 lesson posters corrected** [view:/learn] [persona:curious] [persona:architect] [persona:ops] [persona:developer]: posters in 11 lessons, including quantum key distribution, digital assets, payments and web gateways, now match the lesson text.
 - **Certification wording made exact** [view:/learn] [persona:cert-engineer] [persona:grc] [persona:architect]: answers in seven lessons now say that modules are validated under the CMVP program, instead of calling them certified or validated by NIST.
 - **AWS key regions corrected in Migrate and the quiz** [view:/migrate] [view:/learn] [persona:architect] [persona:ops]: AWS KMS offers ML-KEM keys everywhere except the China Regions.
@@ -59,6 +63,7 @@ The last 22 lessons gain a checked Q&A tab with corrected facts, posters and vid
 ### Data
 
 - **National algorithm lists brought up to date** [view:/algorithms] [persona:architect] [persona:grc]: Japan, the EU certification group (ECCG), ETSI and Italy now follow their 2026 documents, including Japan's first listed post-quantum signatures. End dates for Germany, France and Korea now show only what their documents say, and Spain's entries now include FrodoKEM.
+- **Australia's approved algorithms rechecked** [view:/algorithms] [persona:architect] [persona:grc]: the entries now follow the December 2026 edition of the national security manual.
 - **Korean algorithms match their final specifications** [view:/algorithms] [persona:developer] [persona:researcher]: sizes for SMAUG-T, NTRU+, HAETAE and AIMer are corrected, NTRU+-864 replaces a parameter set that does not exist, and pairings with classical key sizes are marked as indicative.
 - **Chinese Aigis entries corrected** [view:/algorithms] [persona:researcher]: names and sizes now match the authors' own implementation, and security levels the authors do not state are no longer shown.
 

@@ -646,7 +646,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-KEM', 'ML-DSA'],
     taxonomyStandards: [],
-    contentVersion: 29,
+    contentVersion: 30,
     seoTitle: 'Common Criteria, EUCC & eIDAS Certification — EALs, PPs & PQC | PQC Today',
     seoDescription:
       'Common Criteria and CC:2022, EUCC as the EU scheme, eIDAS qualified devices and their Protection Profiles: what each claim proves and what adding PQC means for a certified product.',
@@ -4326,7 +4326,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: true,
     taxonomyAlgorithms: ['ML-DSA', 'ML-KEM'],
     taxonomyStandards: ['ETSI TS 103 744', 'NIST SP 800-227', 'NSA CNSA 2.0', 'NIST IR 8547'],
-    contentVersion: 31,
+    contentVersion: 32,
     seoTitle: 'Standards, Certification & Compliance Bodies — NIST, ISO, ETSI, CCRA | PQC Today',
     seoDescription:
       'Understand who creates PQC standards, who certifies products, and who mandates compliance. Explore 12 organizations across standards development, certification, and regulatory enforcement.',
