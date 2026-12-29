@@ -117,7 +117,7 @@ const VERBATIM: Array<[string, string, string]> = [
   ],
   [
     'AWS-KMS-ML-KEM-Launch-2026-10',
-    'AWS added ML-KEM keys to AWS KMS on 26 October 2026; they are not available in the China, Middle East (UAE) and Middle East (Bahrain) Regions.',
+    'AWS added ML-KEM keys to AWS KMS on 26 October 2026; they are not available in the China Regions. The launch announcement also excluded Middle East (UAE) and Middle East (Bahrain), which the current AWS guide no longer lists, so check your Region.',
     'src/components/PKILearning/modules/SecretsManagementPQC/components/SecretsManagementIntroduction.tsx',
   ],
   [

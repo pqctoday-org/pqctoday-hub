@@ -34,7 +34,7 @@ const STATUS_ROWS: { proposal: string; status: string; match: Match; why: string
     proposal: 'Ethereum: ML-DSA (EIP-8051, EIP-8355)',
     status: 'Draft',
     match: 'Yes',
-    why: 'Both accept standard FIPS 204 signatures made with an empty context string (an optional short label of up to 255 bytes that is signed together with the message). EIP-8051 takes 32-byte messages only.',
+    why: 'Both accept standard FIPS 204 signatures made with an empty context string (an optional short label of up to 255 B that is signed together with the message). EIP-8051 takes 32-byte messages only.',
   },
   {
     proposal: 'Solana: ML-DSA-44 signers (SIMD-0759)',
