@@ -26,7 +26,8 @@
  * catalog's real vocabulary ('Yes …', 'Partial …', 'Planned …', 'Unknown',
  * 'Pending Verification', …) are INCLUDED; in particular 'Pending
  * Verification' stays in because verification status is separate from the
- * capability claim itself.
+ * capability claim itself. Products retired from the catalogue
+ * (status 'deprecated') are EXCLUDED too, as they are on /migrate.
  *
  * Usage: npx tsx scripts/generate-cbom.ts [--dry-run]
  */
@@ -87,6 +88,7 @@ function deterministicUuid(seed: string): string {
 }
 
 interface RawProduct {
+  status?: string
   product_id: string
   software_name: string
   category_name: string
@@ -295,6 +297,7 @@ async function main() {
   // is deliberately kept: verification status is separate from the capability
   // claim.
   const pqcProducts = products.rows.filter((p) => {
+    if ((p.status || '').trim().toLowerCase() === 'deprecated') return false
     const base = (p.pqc_support || '').split('(')[0].trim().toLowerCase()
     return base !== '' && base !== 'no' && !base.startsWith('psk')
   })
