@@ -45658,6 +45658,21 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "haetae-reference-implementation",
+      "refId": "haetae-reference-implementation",
+      "file": "haetae-reference-implementation-aa56a2a4-3dc68309.html",
+      "sizeBytes": 179808,
+      "content_type": "text/html",
+      "url": "https://kpqc.cryptolab.co.kr/haetae",
+      "sha256": "3dc68309bc0c0c362f9f23d7a6a5ee391b01decd388dc2c0b7a49c4ef484fdb4",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-29T20:04:14.019161+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
