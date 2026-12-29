@@ -66,7 +66,7 @@ describe('Aerospace exercises match their actual sample models', () => {
     const capable = selected
       .filter((a) => ['native', 'retrofit'].includes(a.pqcUpgradeFeasibility))
       .reduce((n, a) => n + a.fleetSizeEstimate, 0)
-    expect([total, capable, Math.round(capable * 0.3)]).toEqual([8600, 4100, 1230])
+    expect([total, capable, Math.round(capable * 0.3)]).toEqual([10150, 5650, 1695])
     const view = render(<FleetInteroperabilityMatrix />)
     const share = Math.round((Math.round(capable * 0.3) / total) * 100)
     expect(screen.getByText(`${share}%`)).toBeInTheDocument()
@@ -83,7 +83,7 @@ describe('Aerospace exercises match their actual sample models', () => {
     expect(screen.getByText(`${Math.round((capable / total) * 100)}%`)).toBeInTheDocument()
     view.unmount()
     exercises()
-    expect(screen.getByText(/1,230.*14%.*86%/)).toBeInTheDocument()
+    expect(screen.getByText(/1,695.*17%.*83%/)).toBeInTheDocument()
     expect(screen.queryByText(/70% of air-ground messages/)).not.toBeInTheDocument()
   })
   it('uses the actual mission selection window and operational overlap for the stated inputs', () => {

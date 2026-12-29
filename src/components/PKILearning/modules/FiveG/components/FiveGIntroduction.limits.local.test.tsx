@@ -56,7 +56,7 @@ describe('FiveGIntroduction identity privacy', () => {
   it('distinguishes MILENAGE RES from the 5G-AKA network expected response', () => {
     const text = introText()
     expect(text).toMatch(/RES.*Subscriber response from f2/)
-    expect(text).toMatch(/network derives its expected response for 5G-AKA/)
+    expect(text).toMatch(/the network derives the expected\s+response XRES\*/)
     expect(text).not.toMatch(/f2 XRES/)
   })
 
@@ -83,6 +83,8 @@ describe('FiveGIntroduction hybrid combiner', () => {
     expect(text).not.toMatch(/insufficient to recover Z/)
     expect(text).toMatch(/not evidence that Z stays secret/)
     // the counterexample the lesson points to: a combiner over the shared secrets alone
-    expect(text).toMatch(/does not preserve IND-CCA\s+security whatever the KDF/)
+    expect(text).toMatch(
+      /does not preserve IND-CCA\s+security \(security against active attackers\) whatever the KDF/
+    )
   })
 })
