@@ -7,10 +7,6 @@
 export type ExternalSourceId = keyof typeof EXTERNAL_SOURCES
 
 export const EXTERNAL_SOURCES = {
-  PQ05: {
-    title: 'GSMA PQ.05 v1.0, Quantum-safe Cryptography for 4G and 5G Roaming',
-    url: 'https://www.gsma.com/solutions-and-impact/technologies/security/wp-content/uploads/2019/03/PQ.05-Post-Quantum-Cryptography-for-5G-Roaming-use-case-1.pdf',
-  },
   'GSMA-docs': {
     title: 'GSMA, Post-Quantum Cryptography Documents',
     url: 'https://www.gsma.com/solutions-and-impact/technologies/security/post-quantum-cryptography-documents/',
@@ -52,24 +48,21 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'not-alone',
     claim:
       "A mobile operator's roaming security architecture depends on its roaming partners and may also involve roaming intermediaries such as IPX providers.",
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'NA2',
     section: 'not-alone',
     claim:
       'GSMA also states that the public keys used by IPX providers for signatures should be quantum-safe, so PKI and certificate management protocols should consider migration.',
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'NA3',
     section: 'not-alone',
     claim:
       'Vendors, operators, and roaming partners need to develop transition roadmaps together to support migration planning and manage security risk.',
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'NA4',
@@ -139,7 +132,7 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'who-publishes-what',
     claim:
       'In the GSMA PQ series, PQ.01 is a post-quantum telco network impact assessment whitepaper from February 2023, and PQ.02 provides guidelines for telecom quantum risk management from September 2023.',
-    sources: [],
+    sources: ['GSMA-PQ01', 'GSMA-PQ02'],
     external: 'GSMA-docs',
   },
   {
@@ -147,15 +140,18 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'who-publishes-what',
     claim:
       'GSMA PQ.03 provides guidelines for telecom use cases and dates from October 2024, while PQ.04 covers post-quantum cryptography in the IoT ecosystem from February 2025.',
-    sources: [],
+    sources: [
+      'GSMA PQ.03 PQC Guidelines',
+      'GSMA-PQ-04-Post-Quantum-Cryptography-in-the-IoT-Ecosystem',
+    ],
     external: 'GSMA-docs',
   },
   {
     id: 'WP5',
     section: 'who-publishes-what',
     claim:
-      'GSMA PQ.05 covers quantum-safe cryptography for 4G and 5G roaming from July 2025, and PQ.06 covers implementation and prototype verification of hybrid key exchange from May 2026.',
-    sources: [],
+      'GSMA PQ.05 covers quantum-safe cryptography for 4G and 5G roaming from June 2025, and PQ.06 covers implementation and prototype verification of hybrid key exchange from May 2026.',
+    sources: ['GSMA-PQ05', 'GSMA-PQ-06-Implementation-and-Prototype-Verification-PQC-Hyb'],
     external: 'GSMA-docs',
   },
   {
@@ -163,7 +159,10 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'who-publishes-what',
     claim:
       'GSMA PQ.07 addresses post-quantum cryptography for non-terrestrial networks from February 2026, and PQ.08 is an impact assessment of post-quantum cryptography for automotive from October 2026.',
-    sources: [],
+    sources: [
+      'GSMA-PQ-07-Post-Quantum-Cryptography-for-Non-Terrestrial-Net',
+      'GSMA-PQ-08-Post-Quantum-Cryptography-for-Automotive-Impact-A',
+    ],
     external: 'GSMA-docs',
   },
   {
@@ -224,104 +223,91 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'roaming',
     claim:
       'Between roaming partners, the Security Edge Protection Proxy (SEPP) uses the N32-c interface to establish a security context, which then secures the N32-f forwarding plane.',
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'RO2',
     section: 'roaming',
     claim:
       'When no roaming intermediaries such as an IPX sit between two operators, SEPPs use Direct TLS mode for mutual authentication and to negotiate cipher-suites and key management for N32-f messages under agreed policies.',
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'RO3',
     section: 'roaming',
     claim:
       'When roaming intermediaries such as an IPX are present between operators, a SEPP uses Protocol for N32 Interconnect Security (PRINS), where intermediaries may be allowed to modify application-layer messages under policy.',
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'RO4',
     section: 'roaming',
     claim:
       'The N9 interface between the home UPF (hUPF) and visiting UPF (vUPF) can be protected using NDS/IP, with X.509 certificates for mutual authentication and IKEv2/IPsec Encapsulated Security Payload (ESP).',
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'RO5',
     section: 'roaming',
     claim:
       "In a home-routed scenario, 3GPP has no requirement to protect user-plane traffic over the S8 interface between an operator's SGW and a roaming partner's PGW.",
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'RO6',
     section: 'roaming',
     claim:
       'Diameter signaling messages exchanged between service providers lack default integrity or confidentiality protection, so operators use IPsec or TLS under NDS/IP for hop-by-hop protection rather than end-to-end protection.',
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'RO7',
     section: 'roaming',
     claim:
       'VoNR and VoLTE voice roaming run through the IP Multimedia Subsystem (IMS), which uses SIP for signaling and RTP or SRTP for media transport.',
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'RO8',
     section: 'roaming',
     claim:
       'To mitigate quantum risks, PQC-based key encapsulation mechanisms such as ML-KEM should be integrated into TLS sessions securing SIP and Diameter transport, and hybrid key exchange may provide a transitional safeguard.',
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'RO9',
     section: 'roaming',
     claim:
       "In GSMA's order of work for roaming, mitigating Harvest Now, Decrypt Later (HNDL) attacks is more immediate, so specifying quantum-safe key encapsulation such as ML-KEM in TLS 1.3 for N32 interfaces is imperative.",
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'RO10',
     section: 'roaming',
     claim:
       'IPX providers using TLS 1.3, IKEv2/IPsec, and JWE must prioritize protection mechanisms such as ML-KEM for key establishment to mitigate HNDL attacks.',
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'RO11',
     section: 'roaming',
     claim:
       'Based on their risk profile, operators may use PQC when available from vendors or hybrid (PQ/T) schemes for higher-risk roaming cases such as N32-c and N32.',
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'RO12',
     section: 'roaming',
     claim:
       'In PRINS mode, the threat to JWS digital signatures is not imminent, so migration to PQC signature schemes should be carried out in a phased manner.',
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'RO13',
     section: 'roaming',
     claim:
       'During migration, operators may need to support both a new root certificate and a legacy root certificate at the same time.',
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'RL1',
@@ -524,40 +510,35 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'certificates-esim',
     claim:
       'Roaming interfaces between operators are protected with TLS 1.3 or IPsec using X.509 certificates for mutual authentication.',
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'CE2',
     section: 'certificates-esim',
     claim:
       'Building the roaming trust framework takes time, so immediate work must be carried out on the Public Key Infrastructure (PKI) for authentication and authorization.',
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'CE3',
     section: 'certificates-esim',
     claim:
       'Roaming entities must gain quantum-safe certificates, such as ML-DSA certificates, along with matching signature generation and verification capabilities.',
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'CE4',
     section: 'certificates-esim',
     claim:
       'In a hybrid environment, certificate lifecycle management must include certificates for both ML-DSA and traditional algorithms such as ECDSA and ECDH.',
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'CE5',
     section: 'certificates-esim',
     claim:
       'Post-quantum capabilities for Certificate Revocation Lists (CRLs) and Online Certificate Status Protocol (OCSP) must also be developed and standardized.',
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'CE6',
@@ -713,8 +694,7 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'planning',
     claim:
       'Vendors, operators, and roaming partners need to jointly develop transition roadmaps to assist migration planning and manage security risk during migration.',
-    sources: [],
-    external: 'PQ05',
+    sources: ['GSMA-PQ05'],
   },
   {
     id: 'PL13',

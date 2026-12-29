@@ -17,6 +17,7 @@ export const content: ModuleContent = {
     getStandard('GSMA-PQ02'),
     getStandard('GSMA PQ.03 PQC Guidelines'),
     getStandard('GSMA-PQ-04-Post-Quantum-Cryptography-in-the-IoT-Ecosystem'),
+    getStandard('GSMA-PQ05'),
     getStandard('GSMA-PQ-06-Implementation-and-Prototype-Verification-PQC-Hyb'),
     getStandard('GSMA-PQ-07-Post-Quantum-Cryptography-for-Non-Terrestrial-Net'),
     getStandard('GSMA-PQ-08-Post-Quantum-Cryptography-for-Automotive-Impact-A'),

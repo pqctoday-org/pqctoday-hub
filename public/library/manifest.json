@@ -34683,6 +34683,21 @@
       "unified": "converted",
       "admittedAt": "2026-12-29T13:40:13.917070+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "GSMA-PQ05",
+      "title": "GSMA PQ.05 — Quantum-safe Cryptography for 4G and 5G Roaming",
+      "url": "https://www.gsma.com/solutions-and-impact/technologies/security/wp-content/uploads/2019/03/PQ.05-Post-Quantum-Cryptography-for-5G-Roaming-use-case-1.pdf",
+      "status": "downloaded",
+      "filename": "GSMA-PQ05.pdf",
+      "sizeBytes": 546730,
+      "contentType": "application/pdf",
+      "sha256": "87543ef079c822f132caff42c4b7ad8b717ff4c56d86f705fa9238d02dfadfbe",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-29T13:51:04.478981+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [

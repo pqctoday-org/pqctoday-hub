@@ -36,7 +36,7 @@ Several telecom and cybersecurity organizations publish advice, playbooks, and t
 - To support this work, the GSMA PQTN Task Force has released a series of documents offering telecom-specific transition advice.
 - In the GSMA Post-Quantum (PQ) series, PQ.01 is a February 2023 telco network impact assessment whitepaper, and PQ.02 provides September 2023 guidelines for telecom quantum risk management.
 - GSMA PQ.03 provides guidelines for telecom use cases from October 2024, while PQ.04 covers PQC in the Internet of Things (IoT) ecosystem from February 2025.
-- GSMA PQ.05 covers quantum-safe cryptography for fourth-generation (4G) and fifth-generation (5G) roaming from July 2025, while PQ.06 covers hybrid key exchange implementation and prototype verification from May 2026.
+- GSMA PQ.05 covers quantum-safe cryptography for fourth-generation (4G) and fifth-generation (5G) roaming from June 2025, while PQ.06 covers hybrid key exchange implementation and prototype verification from May 2026.
 - GSMA PQ.07 addresses PQC for non-terrestrial networks from February 2026, and PQ.08 is an October 2026 impact assessment of PQC for automotive.
 - According to its public page, the Alliance for Telecommunications Industry Solutions (ATIS) playbook provides guidance on cryptographic inventory, Cryptographic Bills of Materials (CBOMs), risk assessment, migration prioritization, hybrid cryptography, trust infrastructure readiness, and vendor and inter-operator coordination.
 - ATIS also publishes a 3rd Generation Partnership Project (3GPP) 5G Architecture CBOM profile built on CycloneDX 1.7 and the ATIS telecom5g property taxonomy.

@@ -71,7 +71,7 @@ const GSMA_SERIES: readonly (readonly [string, string, string, string?])[] = [
   ['PQ.02', 'Quantum risk management for telecom', 'September 2023'],
   ['PQ.03', 'Guidelines for telecom use cases', 'October 2024'],
   ['PQ.04', 'Post-quantum cryptography in the IoT ecosystem', 'February 2025', 'iot-pqc'],
-  ['PQ.05', 'Quantum-safe cryptography for 4G and 5G roaming', 'July 2025'],
+  ['PQ.05', 'Quantum-safe cryptography for 4G and 5G roaming', 'June 2025'],
   ['PQ.06', 'Hybrid key exchange: implementation and prototype verification', 'May 2026'],
   [
     'PQ.07',
