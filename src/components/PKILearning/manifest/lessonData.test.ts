@@ -511,6 +511,57 @@ describe('the move changed nothing a page shows', () => {
         'software-supply-chain-pqc',
       ]
       for (const id of REVISED_IN_4259) expected[id] += 1
+      // 4.260.0 revised 48 lessons: 22 gained a Q&A tab and the others were corrected
+      // (ssh-pqc and web-crypto-pqc are newer than the snapshot, so they are not in this list).
+      const REVISED_IN_4260 = [
+        '5g-security',
+        'acvp-lab-workflow',
+        'aerospace-pqc',
+        'ai-security-pqc',
+        'api-security-jwt',
+        'automotive-pqc',
+        'cert-quantum-impact',
+        'cloud-pqc',
+        'compliance-strategy',
+        'confidential-computing',
+        'crypto-mgmt-modernization',
+        'crypto-product-certification',
+        'custody-governance',
+        'custody-lifecycle-ops',
+        'custody-pqc-migration',
+        'database-encryption-pqc',
+        'digital-assets',
+        'digital-id',
+        'dnssec-pqc',
+        'email-signing',
+        'emv-payment-pqc',
+        'energy-utilities-pqc',
+        'fips-140-3-certification',
+        'healthcare-pqc',
+        'iam-pqc',
+        'kms-pqc',
+        'media-drm-pqc',
+        'mls-group-messaging',
+        'network-security-pqc',
+        'ops-quantum-impact',
+        'pki-enrollment-protocols',
+        'pki-workshop',
+        'platform-eng-pqc',
+        'pqc-algorithms',
+        'pqc-candidates',
+        'pqc-hw-acceleration',
+        'pqc-testing-validation',
+        'qkd',
+        'secrets-management-pqc',
+        'secure-boot-pqc',
+        'soc-implementation-pqc',
+        'stateful-signatures',
+        'talking-about-pqc',
+        'trust-services-pqc',
+        'vendor-risk',
+        'web-gateway-pqc',
+      ]
+      for (const id of REVISED_IN_4260) expected[id] += 1
     }
     if (key === 'catalog') {
       expect(expected['ai-crypto-attacks'].description).toBe(AI_ATTACKS_DESCRIPTION.was)

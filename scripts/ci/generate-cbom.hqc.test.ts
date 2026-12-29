@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import Papa from 'papaparse'
 import { afterEach, describe, expect, it } from 'vitest'
+import { sortCSVFiles } from '../../src/data/csvUtils'
 import { DATA_FILENAMES } from '../../src/data/generated/dataFilenames.generated'
 
 const ROOT = path.resolve(__dirname, '../..')
@@ -103,8 +104,12 @@ describe('generate-cbom HQC primitive', () => {
     const kpq = records.filter((r) => r.product_id === 'kpqclean-korean-reference')
     expect(kpq).toHaveLength(1)
     // Preserve the actual cross-reference input list during classification.
+    const [newest] = sortCSVFiles(
+      Object.fromEntries(readdirSync(path.join(ROOT, 'src/data')).map((name) => [name, ''])),
+      /algo_product_xref_(\d{2})(\d{2})(\d{4})(?:_r(\d+))?\.csv$/
+    )
     const xrefs = Papa.parse<Record<string, string>>(
-      readFileSync(path.join(ROOT, 'src/data/algo_product_xref_09252026.csv'), 'utf8'),
+      readFileSync(path.join(ROOT, 'src/data', newest.path), 'utf8'),
       { header: true, skipEmptyLines: true }
     ).data.filter((r) => r.product_id === 'kpqclean-korean-reference')
     expect(xrefs.length).toBeGreaterThan(0)
