@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'email-signing',
   version: '1.0.0',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   standards: [
     getStandard('FIPS 203'),
@@ -37,6 +37,18 @@ export const content: ModuleContent = {
     // audit_module_designation_aliases.py — the literal-id check could not match
     // the prose "SP 800-208" against a row filed as NIST SP 800-208.
     getStandard('NIST SP 800-208'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Document-management-Portable-document-format-Part-1-PDF-1-7'),
+    getStandard('ETSI-TS-119-312-V2-1-1-Electronic-Signatures-and-Trust-Infra'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST IR 8547'),
+    getStandard('RFC 4998'),
+    getStandard('RFC-10033-Hash-Based-Signatures-State-and-Backup-Management'),
+    getStandard('RFC-3161-Internet-X-509-Public-Key-Infrastructure-Time-Stamp'),
+    getStandard('RFC-9763'),
+    getStandard('RFC-9955-Hybrid-Signature-Spectrums'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
   ],
 
   algorithms: [

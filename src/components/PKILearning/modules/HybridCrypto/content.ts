@@ -12,7 +12,7 @@ export const content: ModuleContent = {
   moduleId: 'hybrid-crypto',
   version: '1.4.1',
   lastReviewed: '2026-12-19',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     getStandard('FIPS 203'),
@@ -173,6 +173,8 @@ export const content: ModuleContent = {
     getStandard('Preventing-Key-Reuse-and-Cross-Key-Forgeries-in-Composite-ML'),
     getStandard('draft-ietf-ipsecme-ikev2-downgrade-prevention'),
     getStandard('NIST CSWP 39'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('Transcript-Bound-Combiners-for-Downgrade-Resilient-Hybrid-Po'),
   ],
 
   algorithms: [

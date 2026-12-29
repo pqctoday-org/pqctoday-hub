@@ -115,7 +115,7 @@ const MATRIX: { feature: string; cdx: boolean; spdx: boolean }[] = [
   { feature: 'Algorithm + parameter set + quantum level', cdx: true, spdx: false },
   { feature: 'Certificate / key / protocol asset types', cdx: true, spdx: false },
   {
-    feature: 'Standardized BOM baseline (ECMA-424 / ISO 5962:2021 for SPDX 2.2.1)',
+    feature: 'Standardized BOM baseline (ECMA-424 / ISO/IEC 5962:2026 for SPDX 3.0)',
     cdx: true,
     spdx: true,
   },

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // OWNER: Scaffold
-import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
+import { withQaTab, type ModuleManifest } from '@/components/PKILearning/manifest/types'
 
 /**
  * Cryptographic Product Certification — Fundamentals (LM-065).
@@ -50,6 +50,7 @@ const manifest: ModuleManifest = {
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.CryptoProductCertificationModule })),
+  tabs: withQaTab(),
 }
 
 export default manifest

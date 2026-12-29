@@ -6,6 +6,7 @@
  * related links the 4.228.2 detail carried: events from the country, compliance sources, patents,
  * catalogue products, website and LinkedIn).
  */
+import { Fragment } from 'react'
 import { Link } from 'react-router'
 import type { ViewerExtra } from '@/components/grammar/KnowledgeRecordViewer'
 import { Chip, roleButtonClass, type DataColumn, type GridCard } from '@/components/grammar'
@@ -13,6 +14,7 @@ import type { RecordRowProps } from '@/components/grammar'
 import { firstSentence } from '@/components/grammar/RecordViewer'
 import { formatDate } from '@/lib/format'
 import type { Leader } from '@/data/leadersData'
+import { JurisdictionLabel } from '@/components/common/JurisdictionFlags'
 import { LeaderKeyResources } from '@/components/common/LeaderKeyResources'
 import {
   catalogProductsHeading,
@@ -42,9 +44,13 @@ export function profileCheckedText(l: Leader): string | null {
   return `Profile checked ${formatDate(l.verifiedDate)}`
 }
 
-/** The place line: title, organisation and country, each only when recorded. */
-function placeParts(l: Leader): string[] {
-  return [l.title, l.organizations[0], l.country].filter((x): x is string => !!x && x.trim() !== '')
+/** The place line: country (with flag), organization and title, each only when recorded. */
+function placeParts(l: Leader) {
+  return [
+    l.country ? <JurisdictionLabel key="country" label={l.country} /> : null,
+    l.organizations[0],
+    l.title,
+  ].filter(Boolean)
 }
 
 /** A row's status and sector chips, shared by the rich row and the card. */
@@ -91,7 +97,14 @@ export function leaderCard(l: Leader, onOpen: (tag: string) => void, selected: b
     chips: leaderChips(l),
     body: (
       <div className="flex flex-col gap-1">
-        <p className="type-small text-muted-foreground">{placeParts(l).join(' · ')}</p>
+        <p className="type-small text-muted-foreground">
+          {placeParts(l).map((part, i) => (
+            <Fragment key={i}>
+              {i > 0 && ' · '}
+              {part}
+            </Fragment>
+          ))}
+        </p>
         {l.bio && <p className="type-small line-clamp-3">{firstSentence(l.bio)}</p>}
         {checked && <p className="type-small text-muted-foreground">{checked}</p>}
       </div>
@@ -113,7 +126,13 @@ export const LEADER_COLUMNS: DataColumn<Leader>[] = [
     phone: 'meta',
     render: (l) => l.organizations.join(', '),
   },
-  { key: 'country', header: 'Country', phone: 'meta' },
+  {
+    key: 'country',
+    header: 'Country',
+    phone: 'meta',
+    render: (l) => <JurisdictionLabel label={l.country} />,
+    phoneMeta: (l) => <JurisdictionLabel label={l.country} />,
+  },
   {
     key: 'sector',
     header: 'Sector',

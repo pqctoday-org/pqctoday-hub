@@ -7,6 +7,7 @@
  * with its source. IoTPQC.learnFacts.test.ts pins the computed ones and bans
  * the figures the 2026-10-01 audit found wrong.
  */
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import {
@@ -55,6 +56,7 @@ function Section({
         <h2 className="type-section-title">{title}</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">{children}</div>
+      <SectionQuestions section={id} />
     </section>
   )
 }
@@ -202,7 +204,8 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           Most devices <strong>verify</strong> far more than they <strong>sign</strong>: they check
           firmware and server certificates, while signing happens on a build server or HSM. The two
           operations have very different costs, so &quot;does FN-DSA fit on a sensor?&quot; has two
-          answers.
+          answers. In the table, signature rows show verifying and signing; ML-KEM rows show
+          decapsulation (recovering the shared secret from a ciphertext) and key generation.
         </p>
         <div
           className="bg-muted/50 rounded-lg p-4 border border-border overflow-x-auto"
@@ -239,11 +242,11 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
         </div>
         <ul className="list-disc pl-5 space-y-1 text-xs">
           <li>
-            <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip> is small when built for stack:
-            ML-KEM-768 decapsulation needs {n(F.mlkem768StackDecaps)} B of stack in pqm4&apos;s
-            m4fstack build versus {n(F.mlkem768SpeedDecaps)} B in m4fspeed. Counting its keys and
-            ciphertext, the stack build fits a Class 1 budget; the speed build does not (model, step
-            1).
+            <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip> is small when built to save stack,
+            the working memory a function uses while it runs: ML-KEM-768 decapsulation needs{' '}
+            {n(F.mlkem768StackDecaps)} B of stack in pqm4&apos;s m4fstack build versus{' '}
+            {n(F.mlkem768SpeedDecaps)} B in m4fspeed. Counting its keys and ciphertext, the stack
+            build fits a Class 1 budget; the speed build does not (model, step 1).
           </li>
           <li>
             <InlineTooltip term="ML-DSA">ML-DSA-44</InlineTooltip> verification needs{' '}
@@ -259,7 +262,7 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           <li>
             <InlineTooltip term="LMS/HSS">LMS</InlineTooltip> verification is hashing only (
             {n(F.lmsVerifyStack)} B of stack in the reference implementation measured by Campos et
-            al.), with a {n(lms.publicKeyBytes)} B public key.
+            al.), with a {n(lms.publicKeyBytes)} B public key in HSS form (56 B as plain LMS).
           </li>
           <li>
             <InlineTooltip term="FrodoKEM">FrodoKEM-640</InlineTooltip> needs {n(F.frodoDecaps)} B
@@ -294,7 +297,8 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
             <p>
               {n(lms.publicKeyBytes)} B public key, {n(lms.outputBytes)} B signature (H10/W4 as HSS
               L = 1; as plain LMS, {n(lms.publicKeyBytes - 4)} B and {n(lms.outputBytes - 4)} B).
-              Stateful: each one-time key may sign once, so the signer&apos;s counter must never
+              Stateful: each one-time key may sign once, because signing two different messages with
+              it would let an attacker forge signatures, so the signer&apos;s counter must never
               roll back — keep it in an HSM.
             </p>
           </Callout>
@@ -332,26 +336,26 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
             acquisitions from 1 January {CNSA_2_0_BY_CLASS[0].year}; NSS equipment and services that
             cannot support CNSA 2.0 are to be phased out by 31 December {CNSA_2_0_BY_CLASS[1].year};
             and CNSA 2.0 algorithms are mandated by 31 December {CNSA_2_0_BY_CLASS[2].year} unless
-            otherwise noted. For firmware and software signing NSA allows LMS or XMSS (not HSS or
-            XMSS^MT) or ML-DSA-87, and not SLH-DSA. It singles firmware out as more urgent because
-            the verification algorithm is often locked in for the life of the product, so NSA urges
-            customers to make sure firmware updating is quantum-resistant at the time of purchase.
-            NSA encourages CNSA 2.0 adoption beyond NSS but says it is not an NSA requirement there.
-            For example, sensor firmware in a device bought for an NSS is in scope; the same sensor
-            sold to a utility is not covered by CNSA 2.0 unless a contract or other policy adopts
-            it.
+            otherwise noted. For firmware and software signing NSA allows LMS or XMSS (not their
+            multi-tree variants HSS and XMSS^MT) or ML-DSA-87, and not SLH-DSA. It singles firmware
+            out as more urgent because the verification algorithm is often locked in for the life of
+            the product, so NSA urges customers to make sure firmware updating is quantum-resistant
+            at the time of purchase. NSA encourages CNSA 2.0 adoption beyond NSS but says it is not
+            an NSA requirement there. For example, sensor firmware in a device bought for an NSS is
+            in scope; the same sensor sold to a utility is not covered by CNSA 2.0 unless a contract
+            or other policy adopts it.
           </p>
         </Callout>
         <p>
           <InlineTooltip term="SUIT">SUIT</InlineTooltip> is three documents: RFC 9019 is the update
           architecture, RFC 9124 the manifest information model, and draft-ietf-suit-manifest the
           CBOR manifest format itself. The manifest carries the image digest and conditions and is
-          signed with COSE: HSS-LMS is registered for COSE by RFC 8778 and ML-DSA by RFC 9964;
-          SLH-DSA and FN-DSA are still drafts. A valid signature does not stop someone re-installing
-          an old, signed update, so the manifest also carries a sequence number that only increases
-          (RFC 9124), and the device rejects a manifest with a lower number than it has already
-          accepted. Step 2 signs a manifest with ML-DSA or LMS for real and shows the COSE_Sign1
-          layout.
+          signed with COSE, a format for signatures and encryption built on CBOR, a compact binary
+          data format: HSS-LMS is registered for COSE by RFC 8778 and ML-DSA by RFC 9964; SLH-DSA
+          and FN-DSA are still drafts. A valid signature does not stop someone re-installing an old,
+          signed update, so the manifest also carries a sequence number that only increases (RFC
+          9124), and the device rejects a manifest with a lower number than it has already accepted.
+          Step 2 signs a manifest with ML-DSA or LMS for real and shows the COSE_Sign1 layout.
         </p>
         <p>
           Some devices cannot update the code that checks signatures. RFC 9019 recommends that
@@ -419,8 +423,8 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
         </Callout>
         <ul className="list-disc pl-5 space-y-1 text-xs">
           <li>
-            <strong>MQTT 5</strong> runs over TCP and TLS; its maximum packet is 268,435,455 B, so
-            PQC there is a bandwidth cost, not a size limit.
+            <strong>MQTT 5</strong> runs over TCP and TLS; a packet can carry up to 268,435,455 B
+            after its fixed header, so PQC there is a bandwidth cost, not a size limit.
           </li>
           <li>
             <strong>Matter</strong> commissions with PASE (SPAKE2+ over P-256), checks a DAC → PAI →
@@ -485,23 +489,24 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           <Callout title="Ways to send fewer bytes">
             <p>
               <strong>RFC 8879 compression</strong> saves only the structured part — PQC keys and
-              signatures are high-entropy, which limits how much compression can help.{' '}
-              <strong>C509</strong> re-encodes the certificate in CBOR (same key, same signature).{' '}
-              <strong>RFC 7250 raw public keys</strong> drop the chain, but the key has to be bound
-              to its owner out of band (a key pinned at provisioning is the simplest way, and ties
-              rotation and revocation to updating the device). <strong>PSK resumption</strong> sends
-              no certificate after the first handshake.
+              signatures are high-entropy (they look like random bytes), which limits how much
+              compression can help. <strong>C509</strong> re-encodes the certificate in CBOR (same
+              key, same signature). <strong>RFC 7250 raw public keys</strong> drop the chain, but
+              the key has to be bound to its owner out of band (a key pinned at provisioning is the
+              simplest way, and ties rotation and revocation to updating the device).{' '}
+              <strong>PSK resumption</strong> sends no certificate after the first handshake.
             </p>
           </Callout>
           <Callout title="Merkle Tree Certificates — with a condition">
             <p>
               draft-ietf-plants-merkle-tree-certs (still an Internet-Draft) logs what a CA issues.
-              Its optional landmark-relative form carries only an inclusion proof of{' '}
-              {F.mtcHashBytes} B per tree level and no signatures, but it works only for a relying
-              party that holds up-to-date trusted landmark subtrees for that CA. The standalone form
-              carries cosignatures and works for anyone who trusts the CA and its cosigners, so a
-              device that has missed landmark updates needs the standalone form. See{' '}
-              <L to="/learn/merkle-tree-certs">Merkle Tree Certificates</L>.
+              Its optional landmark-relative form carries no signatures, only an inclusion proof
+              (hashes showing that the certificate is in the log) of {F.mtcHashBytes} B per tree
+              level, but it works only for a relying party (the side checking the certificate) that
+              holds up-to-date trusted landmark subtrees (recent snapshots of the log) for that CA.
+              The standalone form carries cosignatures and works for anyone who trusts the CA and
+              its cosigners, so a device that has missed landmark updates needs the standalone form.
+              See <L to="/learn/merkle-tree-certs">Merkle Tree Certificates</L>.
             </p>
           </Callout>
         </div>
@@ -525,10 +530,10 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           Rotating keys on millions of devices is a scheduling problem. Devices sit in thousands of
           cells or collectors that work in parallel, but every key update passes through the same
           head-end HSM. In the step 5 default — {n(F.fleet.fleetSize)} smart meters, ML-KEM-768, an
-          illustrative {n(F.fleet.hsmOpsPerSec)} operations/s HSM — a cell finishes its exchanges
-          over the power line in about {F.fleet.networkMinutesPerCell} minutes while the HSM needs
-          about {F.fleet.hsmHours} hours: the HSM, not the link, sets the pace in this model (an
-          incomplete comparison that leaves out signature bytes).
+          illustrative {n(F.fleet.hsmOpsPerSec)} operations/s HSM doing two operations per meter — a
+          cell finishes its exchanges over the power line in about {F.fleet.networkMinutesPerCell}{' '}
+          minutes while the HSM needs about {F.fleet.hsmHours} hours: the HSM, not the link, sets
+          the pace in this model (an incomplete comparison that leaves out signature bytes).
         </p>
         <p>
           Smart-meter data is worth recording now to decrypt later: interval readings reveal when a
@@ -543,8 +548,9 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           </Callout>
           <Callout title="LoRaWAN 1.1">
             <p>
-              51–222 B of payload per uplink (EU868) and a 1% duty cycle; symmetric on the air.
-              Large updates go by multicast with fragmentation.
+              51–222 B of payload per uplink (EU868) and a 1% duty cycle (at most 36 seconds of
+              sending per hour); symmetric on the air. Large updates go by multicast with
+              fragmentation.
             </p>
           </Callout>
           <Callout title="NB-IoT">
@@ -559,8 +565,10 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           {F.airtime.firmwareKB} KiB image an ML-DSA-87 signature is {F.airtime.mldsa87SharePct}% of
           the bytes (ML-DSA-44: {F.airtime.mldsa44SharePct}%). Pushing that update unicast to{' '}
           {n(F.airtime.devices)} NB-IoT devices takes about {F.airtime.nbiotUnicastHours} hours of
-          downlink — with ECDSA too — while multicast takes {F.airtime.nbiotMulticastMinutes}{' '}
-          minutes. Image size and delivery mode decide whether a cell can be updated (step 6).
+          downlink — with ECDSA too — while multicast, one transmission that all of them receive,
+          takes about {F.airtime.nbiotMulticastMinutes}{' '}
+          {F.airtime.nbiotMulticastMinutes === 1 ? 'minute' : 'minutes'}. Image size and delivery
+          mode decide whether a cell can be updated (step 6).
         </p>
       </Section>
 
@@ -579,8 +587,8 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
             post-quantum algorithm (ML-KEM); Samsung&apos;s S3SSE2A was first certified under Common
             Criteria by ANSSI in 2024 and certified again in 2025 (its published Security Target
             Lite lists an optional ML-DSA library among the functions included in the TOE). Check
-            each certificate&apos;s scope — it covers one target of evaluation, not &quot;PQC&quot;
-            in general.
+            each certificate&apos;s scope — it covers one target of evaluation (TOE), the exact
+            product configuration that was tested, not &quot;PQC&quot; in general.
           </li>
           <li>
             <strong>Hash-based firmware protection is also in hardware.</strong> Infineon says two
@@ -606,10 +614,10 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
             fully PQC-ready, will be coming in 2027.
           </li>
           <li>
-            <strong>Assurance schemes.</strong> PSA Certified (Level 2 builds on the SESIP
-            methodology) and EN 17927 (SESIP as a European standard) are how many IoT chips document
-            their security — useful evidence when a regulation asks for &quot;state of the art&quot;
-            protection.
+            <strong>Assurance schemes.</strong> PSA Certified (Level 2 builds on SESIP, the Security
+            Evaluation Standard for IoT Platforms) and EN 17927 (SESIP as a European standard) are
+            how many IoT chips document their security — useful evidence when a regulation asks for
+            &quot;state of the art&quot; protection.
           </li>
         </ul>
       </Section>

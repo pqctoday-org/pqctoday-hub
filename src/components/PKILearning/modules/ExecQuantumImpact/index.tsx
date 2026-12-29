@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './sectionQuestions'
 import { useState, useEffect, type FC } from 'react'
 import { Expander, RoleButton, roleButtonClass } from '@/components/grammar'
 import { Link } from 'react-router'
@@ -253,6 +254,7 @@ function ExercisesTab({ onGoToWorkshop }: { onGoToWorkshop: (step?: number) => v
 export const ExecQuantumImpactModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Understand the quantum threat from an executive and governance perspective — why it matters, what to learn, and how to act."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => <ExercisesTab onGoToWorkshop={api.goToWorkshop} />}

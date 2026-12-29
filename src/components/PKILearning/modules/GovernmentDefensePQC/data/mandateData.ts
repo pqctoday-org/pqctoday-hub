@@ -37,7 +37,7 @@ export const FEDERAL_MANDATES: FederalMandate[] = [
     instrument: 'OMB Memorandum',
     appliesTo: 'Federal civilian agencies',
     obligation:
-      'To comply with NSM-10, directs agencies to submit a prioritized inventory of CRQC-vulnerable cryptographic systems (excluding National Security Systems) by 4 May 2023 and annually thereafter until 2035, or as directed by superseding guidance.',
+      'To comply with National Security Memorandum 10 (NSM-10), directs agencies to submit a prioritized inventory of cryptographic systems that a cryptanalytically relevant quantum computer (CRQC) could break (excluding National Security Systems) by 4 May 2023 and annually thereafter until 2035, or as directed by superseding guidance.',
   },
   {
     id: 'omb-m-26-15',
@@ -46,7 +46,7 @@ export const FEDERAL_MANDATES: FederalMandate[] = [
     instrument: 'OMB Memorandum',
     appliesTo: 'Federal civilian agencies',
     obligation:
-      'Implements the accelerated migration set by Executive Order 14412 (22 June 2026), and fulfils OMB’s responsibility under the QCCPA to issue guidance directing each agency to prioritize critical IT for migration to PQC and to plan that migration. Each agency submits a PQC migration plan within 120 days, phased from discovery (2026–2027) through pilots (2027–2028), prioritized key-establishment migration (2028–2030) and signature migration (2031) to a final phase for the remaining systems (2035), based on risk and the commercial products available. It does not apply to National Security Systems.',
+      'Implements the accelerated migration set by Executive Order 14412 (22 June 2026), and fulfils OMB’s responsibility under the QCCPA to issue guidance directing each agency to prioritize critical IT for migration to PQC and to plan that migration. Issued on 24 June 2026, it told each agency to submit a PQC migration plan within 120 days (by 22 October 2026), phased from discovery (2026–2027) through pilots (2027–2028), prioritized key-establishment migration (2028–2030) and signature migration (2031) to a final phase for the remaining systems (2035), based on risk and the commercial products available. It does not apply to National Security Systems.',
   },
   {
     id: 'eo-14306',
@@ -65,7 +65,7 @@ export const FEDERAL_MANDATES: FederalMandate[] = [
     appliesTo:
       'Federal agencies (high value assets and high impact systems, not National Security Systems); covered contractors through a directed FAR rule',
     obligation:
-      'Section 4(b) directs OMB to require agencies to move all high value assets and high impact systems to post-quantum cryptography for key establishment by 31 December 2030 and for digital signatures by 31 December 2031. Section 6(c) directs the FAR Council to publish, within 180 days, a proposed rule requiring covered contractors to comply by 31 December 2030 with NIST FIPS, including all applicable FIPS incorporating PQC-compliant algorithms. The order directs a proposed rule; it is not itself that rule.',
+      'Section 4(b) directs OMB to require agencies to move all high value assets and high impact systems to post-quantum cryptography for key establishment by 31 December 2030 and for digital signatures by 31 December 2031. Section 6(c) directs the FAR Council to publish, within 180 days (by 19 December 2026), a proposed rule requiring covered contractors to comply by 31 December 2030 with NIST FIPS, including all applicable FIPS incorporating PQC-compliant algorithms. The order directs a proposed rule; it is not itself that rule.',
   },
   {
     id: 'cnssp-15',
@@ -105,6 +105,6 @@ export const FPKI_PROFILE_PAIR = {
     label: 'Common Policy X.509 Certificate and CRL Profiles — PQC',
     status: 'DRAFT, 21 April 2026',
     algorithms: 'ML-DSA, ML-KEM',
-    note: 'Created to profile ML-DSA and ML-KEM certificates for CITE testing, starting from v2.2 of the Common Policy profiles. Draft — do not cite as binding.',
+    note: 'Created to profile ML-DSA and ML-KEM certificates for testing in the Community Interoperability Test Environment (CITE), the Federal PKI test environment, starting from v2.2 of the Common Policy profiles. Draft — do not cite as binding.',
   },
 } as const

@@ -7,6 +7,7 @@
  * Presentation only: the filters, the sort, the role reduction and the semantic search keep the
  * logic they had (landscapeModel.ts); the framework's detail lives in the viewer.
  */
+import { JurisdictionFlags, JurisdictionList } from '@/components/common/JurisdictionFlags'
 import { useEffect, useMemo, useState } from 'react'
 import { Info } from 'lucide-react'
 import {
@@ -46,7 +47,6 @@ import {
   FULL_LANDSCAPE_KEY,
   PQC_WORD_NOTE,
   REGION_CONTEXT,
-  countriesText,
   deadlineLine,
   filterFrameworks,
   hasPQCMandate,
@@ -263,7 +263,11 @@ export function ComplianceLandscape({
     }
     return [
       { id: 'All', label: 'All Countries' },
-      ...[...counts.keys()].sort().map((c) => ({ id: c, label: `${c} (${counts.get(c) ?? 0})` })),
+      ...[...counts.keys()].sort().map((c) => ({
+        id: c,
+        label: `${c} (${counts.get(c) ?? 0})`,
+        icon: <JurisdictionFlags label={c} />,
+      })),
     ]
   }, [])
 
@@ -480,7 +484,11 @@ export function ComplianceLandscape({
   })
 
   const rowMeta = (fw: ComplianceFramework) =>
-    [fw.enforcementBody, deadlineLine(fw)].filter((x): x is string => Boolean(x))
+    [
+      fw.enforcementBody,
+      fw.countries.length ? <JurisdictionList countries={fw.countries} /> : null,
+      deadlineLine(fw),
+    ].filter(Boolean)
 
   const columns: DataColumn<ComplianceFramework>[] = [
     {
@@ -507,7 +515,7 @@ export function ComplianceLandscape({
     {
       key: 'countries',
       header: 'Countries',
-      render: (fw) => countriesText(fw),
+      render: (fw) => <JurisdictionList countries={fw.countries} />,
     },
     {
       key: 'pqc',
@@ -677,6 +685,7 @@ export function ComplianceLandscape({
             tag: frameworkTag(fw.id),
             title: fw.label,
             meta: rowMeta(fw),
+            metaLimit: 3,
             chips: (
               <span className="flex flex-wrap gap-1">
                 {pqcChip(fw)}

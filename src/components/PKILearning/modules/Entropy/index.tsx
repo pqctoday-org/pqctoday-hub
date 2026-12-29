@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import { useEffect, useMemo, type FC } from 'react'
 import { Dice5, BarChart3, ShieldCheck, Workflow, Combine, Microscope } from 'lucide-react'
 import { EntropyIntroduction } from './components/EntropyIntroduction'
@@ -139,6 +140,7 @@ export const EntropyModule: FC = () => {
   return (
     <ModuleShell
       manifest={manifest}
+      questions={SECTION_QUESTIONS}
       description="Entropy sources, SP 800-90A DRBGs, SP 800-90B entropy-source validation and SP 800-90C RBG constructions — why output tests are not entropy estimates, why a QRNG is judged by the same rules, and what random inputs ML-KEM, ML-DSA and SLH-DSA require."
       learn={(api) => <EntropyIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
       exercises={(api) => (

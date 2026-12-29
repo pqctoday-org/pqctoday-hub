@@ -315,7 +315,9 @@ describe('summaries and neighboring files', () => {
   it('the rotation planner no longer gives Azure Key Vault a 2029 target date', () => {
     const src = read('workshop/KmsRotationPlanner.tsx').replace(/\s+/g, ' ')
     expect(src).not.toMatch(/Migrate Azure Key Vault to native PQC \(target 2029\)/)
-    expect(src).toMatch(/2029 is a Microsoft-wide goal, not a Key Vault date/)
+    expect(src).toMatch(
+      /the end of 2027 is a Microsoft-wide target for critical products and services, not a Key Vault date/
+    )
   })
 
   it('the KMIP explorer calls 3.0 a draft and the hierarchy table explains its two security scales', () => {

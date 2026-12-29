@@ -21,7 +21,7 @@ export const content: ModuleContent = {
   // lastReviewed is the owner's sign-off of 1 November 2026 (moduleReviewHonesty.test.ts); the
   // revision record backs it. The on-page notice follows it (common/moduleReviewStatus.ts).
   version: '0.1.0',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     getStandard('NIST-ACVP'),
@@ -43,6 +43,21 @@ export const content: ModuleContent = {
     getStandard('ACVP-SLH-DSA-JSON-Specification'),
     getStandard('ACVP-Secure-Hash-Algorithm-SHA-JSON-Specification'),
     getStandard('FIPS 186-5'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('ACVP-LMS-JSON-Specification'),
+    getStandard('ACVP-RSA-Algorithm-JSON-Specification'),
+    getStandard('CA-CCCS-ITSP-40-111'),
+    getStandard('Cryptographic-Module-Validation-Program-FAQs'),
+    getStandard('FIPS 202'),
+    getStandard('NIAP-Frequently-Asked-Questions-for-NIAP-Policy-5'),
+    getStandard('NIAP-PP-General-Purpose-Computing-Platforms-Version-2-0'),
+    getStandard('NIAP-Protection-Profile-for-Application-Software-Version-2-0'),
+    getStandard('NIST-CMVP-Validated-Modules'),
+    getStandard('NIST-Cryptographic-Module-Validation-Program-program-page'),
+    getStandard('NIST-SP-800-175B'),
+    getStandard('NIST-SP-800-38D'),
+    getStandard('NIST-SP-800-57-Pt1-R5'),
+    getStandard('RFC 8017'),
   ],
 
   algorithms: [

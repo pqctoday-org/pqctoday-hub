@@ -194,7 +194,7 @@ export const ROLE_CROSSWALK: Record<FrameworkRoleId, RoleMapping> = {
     label: 'Vendor / Procurement Lead',
     typicalFte: '0.5',
     persona: 'grc',
-    niceRoles: ['risk-manager', 'is-security-manager'],
+    niceRoles: ['supply-chain-risk-manager', 'is-security-manager'],
     phases: ['p7'],
     // p7 govern
     cswp39Steps: ['govern'],

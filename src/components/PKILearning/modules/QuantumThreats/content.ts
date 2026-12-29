@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'quantum-threats',
   version: '1.0.6',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     // Resource-estimate papers first — every qubit figure in this module comes
@@ -63,6 +63,8 @@ export const content: ModuleContent = {
     getStandard('Quantum-computation-with-realistic-magic-state-factories'),
     getStandard('Surface-codes-Towards-practical-large-scale-quantum-computat'),
     getStandard('Layered-architecture-for-quantum-computing'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('Review-of-Submarine-Cable-Landing-License-Rules-and-Procedur'),
   ],
 
   algorithms: [

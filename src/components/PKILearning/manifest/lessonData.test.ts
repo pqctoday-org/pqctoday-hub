@@ -434,6 +434,83 @@ describe('the move changed nothing a page shows', () => {
       for (const id of REVISED_IN_4254) expected[id] += 1
       // 4.256.0 corrected every lesson, so each version goes up by one.
       for (const id of Object.keys(expected)) if (id !== 'quiz') expected[id] += 1
+      // 4.258.0 updated the 43 Essentials lessons (plus ssh-pqc and vpn-pqc, excluded above) and dnssec-pqc/hybrid-crypto.
+      const REVISED_IN_4258 = [
+        'acvp-lab-workflow',
+        'ai-crypto-attacks',
+        'arch-quantum-impact',
+        'cbom',
+        'cc-eucc-certification',
+        'cert-quantum-impact',
+        'code-signing',
+        'compliance-strategy',
+        'crypto-agility',
+        'crypto-dev-apis',
+        'crypto-mgmt-modernization',
+        'crypto-product-certification',
+        'data-asset-sensitivity',
+        'dev-quantum-impact',
+        'dnssec-pqc',
+        'entropy-randomness',
+        'exec-quantum-impact',
+        'fips-140-3-certification',
+        'homomorphic-encryption',
+        'hsm-pqc',
+        'hybrid-crypto',
+        'kms-pqc',
+        'merkle-tree-certs',
+        'migration-program',
+        'ops-quantum-impact',
+        'os-pqc',
+        'pki-workshop',
+        'pqc-101',
+        'pqc-algorithms',
+        'pqc-business-case',
+        'pqc-candidates',
+        'pqc-governance',
+        'pqc-grc',
+        'pqc-hw-acceleration',
+        'pqc-risk-management',
+        'quantum-threats',
+        'research-quantum-impact',
+        'slh-dsa',
+        'standards-bodies',
+        'talking-about-pqc',
+        'tls-basics',
+        'vendor-risk',
+        'verification-closure',
+      ]
+      for (const id of REVISED_IN_4258) expected[id] += 1
+      // 4.259.0 revised the 22 lessons that gained a Q&A tab, and corrected four more
+      // (web-crypto-pqc is newer than the snapshot, so it is not in this list).
+      const REVISED_IN_4259 = [
+        'ai-security-pqc',
+        'api-security-jwt',
+        'cbom',
+        'cloud-pqc',
+        'crypto-registry',
+        'custody-threats-controls',
+        'digital-id',
+        'dnssec-pqc',
+        'email-signing',
+        'energy-utilities-pqc',
+        'government-defense-pqc',
+        'iam-pqc',
+        'iot-pqc',
+        'kms-pqc',
+        'network-security-pqc',
+        'ot-pqc',
+        'pci-certification',
+        'pki-enrollment-protocols',
+        'pqc-algorithms',
+        'pqc-governance',
+        'pqc-implementation-security',
+        'sbom',
+        'secure-boot-pqc',
+        'skills-team-structure',
+        'software-supply-chain-pqc',
+      ]
+      for (const id of REVISED_IN_4259) expected[id] += 1
     }
     if (key === 'catalog') {
       expect(expected['ai-crypto-attacks'].description).toBe(AI_ATTACKS_DESCRIPTION.was)

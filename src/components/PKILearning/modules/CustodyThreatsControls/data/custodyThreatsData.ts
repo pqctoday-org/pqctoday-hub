@@ -177,7 +177,7 @@ export const ADVERSARY_MODEL: AdversaryRow[] = [
     capability: 'Extracts DRAM via DDR4/DDR5 bus interposers or coerces personnel physically.',
     breaksIfAssumedAbsent: 'Single-TEE custody without HSM/quorum separation; single-site signers.',
     primaryMitigations:
-      'FIPS 140-3 tamper-responsive HSM boundary + geographically split quorum + timelocks.',
+      'FIPS 140-3 Level 3 or 4 tamper-responsive HSM boundary + geographically split quorum + timelocks.',
     claimIds: ['DA-2.7', 'DA-13.1', 'DA-13.3d', 'DA-13.3e'],
   },
   {
@@ -196,7 +196,7 @@ export const ADVERSARY_MODEL: AdversaryRow[] = [
     capability: 'Re-submits captured valid approvals, durable nonces, or stale VM snapshots.',
     breaksIfAssumedAbsent: 'Approvals without expiry, non-consumed nonces, or non-atomic state.',
     primaryMitigations:
-      'Single-use nonce consumption, short approval TTLs, descriptor expiry/revocation (ERC-8176).',
+      'Single-use nonce consumption, short approval TTLs, expiry or revocation of clear-signing descriptors, the files that tell a wallet how to display a transaction (Draft ERC-8176).',
     claimIds: ['DA-2.4b', 'DA-2.9b', 'DA-13.7'],
   },
   {
@@ -205,7 +205,7 @@ export const ADVERSARY_MODEL: AdversaryRow[] = [
     capability: 'Halts coordinator, blocks > (n - t) signers, or freezes cloud TEE availability.',
     breaksIfAssumedAbsent: 't = n unanimous threshold or single-operator availability dependency.',
     primaryMitigations:
-      'Fault-tolerant t < n redundancy across operators; CCC explicitly marks availability out-of-scope for TEEs.',
+      'Fault-tolerant t < n redundancy across operators; the Confidential Computing Consortium (CCC) explicitly marks availability out-of-scope for TEEs.',
     claimIds: ['DA-3.10', 'DA-13.3f'],
   },
   {
@@ -289,10 +289,10 @@ export const CONTROL_COMBINATIONS: ControlCombination[] = [
     id: 'enclave-plus-kms-patterns',
     name: 'Enclave Policy + KMS/HSM Signer vs Key Release to Enclave',
     patternSummary:
-      'Pattern (i): Enclave evaluates policy while HSM/KMS retains key and signs. Pattern (ii): HSM/KMS releases exportable key into attested TEE memory (AWS KMS / Azure SKR).',
+      'Pattern (i): Enclave evaluates policy while HSM/KMS retains key and signs. Pattern (ii): Key material is released into attested TEE memory, either as an exportable HSM key (Azure SKR) or as data that KMS decrypts only for the enclave (AWS KMS).',
     mitigates: ['Unmeasured code signing requests', 'Unattested host access to KMS keys'],
     g1Assumptions:
-      'Pattern (i): KMS/HSM IAM policy admin, attestation verifier, and enclave build authority are not compromised; key stays in HSM. Pattern (ii): Key is marked exportable — cloud/hardware TEE isolation (and vendor endorsement PKI) must hold against host/physical attacks.',
+      'Pattern (i): KMS/HSM IAM policy admin, attestation verifier, and enclave build authority are not compromised; key stays in HSM. Pattern (ii): Key is marked exportable (Azure SKR) or unwrapped for the enclave (AWS KMS) — cloud/hardware TEE isolation (and vendor endorsement PKI) must hold against host/physical attacks.',
     residualRisk:
       'Pattern (ii) places raw key material in TEE memory during use; both patterns inherit cloud/hardware attestation trust roots and availability assumptions.',
     claimIds: ['DA-3.7a', 'DA-3.7b', 'DA-3.8a', 'DA-3.8b', 'DA-13.3g'],

@@ -61,8 +61,9 @@ export const NETWORK_OPERATIONS_SECTION: SourcedSectionData = {
           id: 'NET-18',
           text: 'NIST CSWP 39 describes a dedicated cryptographic gateway that performs cryptographic functions externally to legacy systems so organizations can enforce updated policies, rotate keys, and deploy new algorithms uniformly without modifying individual legacy components.',
           sourceId: 'NIST CSWP 39',
-          edition: 'Considerations for Achieving Crypto Agility: Strategies and Practices, 2025-12',
-          locator: 'Section 4.6 Using a Crypto Gateway for Legacy Systems, PDF pages 25-26',
+          edition:
+            'Considerations for Achieving Crypto Agility: Strategies and Practices (NIST CSWP 39-upd1), 2026-06',
+          locator: 'Section 4.6 Using a Crypto Gateway for Legacy Systems',
         },
       ],
     },

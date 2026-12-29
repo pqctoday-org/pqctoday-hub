@@ -297,7 +297,7 @@ export const BOOT_CHAIN_STAGES: BootChainStage[] = [
     signingKey: 'Microsoft UEFI CA (for shim) / Distro signing key (for GRUB2)',
     currentAlgorithm: 'RSA-2048 (shim)',
     pqcStatus:
-      'Shim: no release note up to 16.1 (13 August 2025) mentions post-quantum signatures; check the shim and GRUB2 projects for current status',
+      'Shim: the pre-release 17.0-rc1 (18 December 2026) adds ML-DSA verification, but the release notes of the latest stable version, 16.1 (13 August 2025), do not mention post-quantum signatures; check the shim and GRUB2 projects for current status',
     forgeryUrgency: 'high',
   },
   {

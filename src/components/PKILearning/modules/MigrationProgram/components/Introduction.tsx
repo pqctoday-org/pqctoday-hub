@@ -112,8 +112,9 @@ const Step1ProgramAndFramework: React.FC = () => (
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
           Drawing on CISA and <InlineTooltip term="NIST IR 8547">NIST</InlineTooltip> migration
-          guidance, this planning model is a foundation for enterprise PQC migration programs. Each
-          phase builds on the previous and has clear deliverables.
+          guidance, this planning model is a foundation for enterprise PQC migration programs. The
+          phases are listed in order but are interrelated in practice, and each has clear
+          deliverables.
         </p>
         <div className="space-y-2">
           {[
@@ -132,7 +133,7 @@ const Step1ProgramAndFramework: React.FC = () => (
             {
               n: 3,
               t: 'Prioritization',
-              d: 'Rank systems by quantum vulnerability, data sensitivity, compliance requirements, and migration complexity.',
+              d: 'Rank systems by quantum vulnerability, data sensitivity, how long the data must stay secret, compliance requirements, and migration complexity.',
               icon: Target,
             },
             {
@@ -228,8 +229,9 @@ const Step2SuccessAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> = 
               <div className="text-sm font-bold text-foreground">Phased Approach</div>
             </div>
             <p className="text-xs text-muted-foreground">
-              Where suitable, pilot a hybrid deployment, validate it, and then expand in stages.
-              Plan rollback and service-continuity controls for each migration path.
+              Where suitable, pilot a hybrid deployment, which combines a traditional algorithm with
+              a post-quantum one, validate it, and then expand in stages. Plan rollback and
+              service-continuity controls for each migration path.
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">

@@ -53,7 +53,7 @@ const DIGITAL_ID_KAT_SPECS: KatTestSpec[] = [
   {
     id: 'did-qes-sigver',
     useCase: 'Qualified Electronic Signature',
-    standard: 'ETSI TS 119 312 V2.1.1 + FIPS 204 ACVP',
+    standard: 'ETSI TS 119 312 V2.2.1 + FIPS 204 ACVP',
     referenceUrl:
       'https://github.com/usnistgov/ACVP-Server/tree/master/gen-val/json-files/ML-DSA-sigGen-FIPS204',
     kind: { type: 'mldsa-sigver', variant: 87 },

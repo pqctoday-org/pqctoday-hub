@@ -37,7 +37,7 @@ test('SBOM lesson and both workshops pass axe and fit desktop and phone viewport
         // Only the first section is open on arrival; each claim is read once its own section is open.
         const claims: [title: string, text: RegExp][] = [
           ['Why an SBOM', /should not be assumed to include every dependency/],
-          ['Minimum Elements', /not a strict superset/],
+          ['Minimum Elements', /some 2021 items are\s+renamed or removed/],
           ['Minimum Elements', /the first five fields to components/],
           [
             'VEX & Vulnerability Triage',

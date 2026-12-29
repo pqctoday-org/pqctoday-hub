@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import type { FC } from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Link } from 'react-router'
@@ -34,6 +35,7 @@ const Section: FC<{
       <h2 className="type-section-title">{title}</h2>
     </div>
     <div className="space-y-3 text-sm text-foreground/90 leading-relaxed">{children}</div>
+    <SectionQuestions section={id} />
   </section>
 )
 
@@ -78,21 +80,21 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <Link to="/learn/cbom" className="text-primary underline underline-offset-2">
             CBOM module
           </Link>
-          &apos;s job. An SBOM lists software components. A CBOM records cryptographic assets and
-          related properties; discovery can also require scanners, certificate and key inventories,
-          runtime observation, and manual investigation.
+          &apos;s job. An SBOM lists software components. A Cryptographic Bill of Materials (CBOM)
+          records cryptographic assets and related properties; discovery can also require scanners,
+          certificate and key inventories, runtime observation, and manual investigation.
         </p>
       </Section>
 
       <Section id="sbom-formats" icon={FileJson} title="SPDX vs CycloneDX — general BOM formats">
         <p>
           <Badge kind="std" />
-          <strong>SPDX</strong> is an international open standard (ISO/IEC 5962:2021 for v2.2.1;
-          released v3.0.1). <strong>CycloneDX</strong> is an OWASP community specification;
-          CycloneDX 1.6 was published as ECMA-424 and v1.7 is the 2nd edition. Both formats
-          represent software components and relationships, but use different schemas and field
-          models. Compare the versions and downstream tool support your workflow requires instead of
-          assuming one is universally more complete.
+          <strong>SPDX</strong> is an international open standard (ISO/IEC 5962:2026 for v3.0, which
+          replaced ISO/IEC 5962:2021 for v2.2.1; released v3.0.1). <strong>CycloneDX</strong> is an
+          OWASP community specification; CycloneDX 1.6 was published as ECMA-424 and v1.7 is the 2nd
+          edition. Both formats represent software components and relationships, but use different
+          schemas and field models. Compare the versions and downstream tool support your workflow
+          requires instead of assuming one is universally more complete.
         </p>
         <p>
           <Badge kind="view" />
@@ -151,8 +153,9 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           over unchanged: Appendix B replaces Supplier Name with <strong>Component Producer</strong>
           , Other Unique Identifiers with <strong>Component Identifiers</strong>, Author of SBOM
           Data with <strong>SBOM Author</strong>, and Version of the Component with{' '}
-          <strong>Component Version</strong>, and removes the Access Control element. Check anything
-          built against the 2021 baseline against Appendix B.
+          <strong>Component Version</strong>, and removes the Access Control element (a 2021
+          practice, not one of the seven data fields). Check anything built against the 2021
+          baseline against Appendix B.
         </p>
         <p>
           <Badge kind="std" />
@@ -215,8 +218,9 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <strong>EU Cyber Resilience Act</strong> (Regulation EU 2024/2847) requires manufacturers
           of in-scope products with digital elements to document components and vulnerabilities,
           including an SBOM in a commonly used machine-readable format covering at least top-level
-          dependencies. Its general application date is <strong>11 December 2027</strong>, with
-          earlier dates for specified provisions.
+          dependencies. Its general application date is <strong>11 December 2027</strong>, but
+          manufacturers have had to report actively exploited vulnerabilities and severe incidents
+          since 11 September 2026.
         </p>
         <p>
           <Badge kind="view" />

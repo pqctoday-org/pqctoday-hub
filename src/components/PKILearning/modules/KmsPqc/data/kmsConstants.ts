@@ -139,7 +139,7 @@ export const ENVELOPE_ENCRYPTION_STEPS: EnvelopeEncryptionStep[] = [
       'Use AES-256-KW (RFC 3394) to wrap the 32 B DEK with the derived wrapping key. Store the KEM ciphertext alongside the wrapped DEK.',
     classicalArtifact: 'Wrapped DEK (from step 2)',
     pqcArtifact: 'AES-KW Wrapped DEK (40 B)',
-    classicalSize: `256 B ciphertext; ${hke1TotalBytes(1)} B as a complete HKE1 sample envelope`,
+    classicalSize: `256 B ciphertext; ${hke1TotalBytes(1)} B as a complete HKE1 sample envelope (HKE1 is this lesson's own sample format, not a standard)`,
     pqcSize: `1,088 + 40 = 1,128 B of data fields; ${hke1TotalBytes(2).toLocaleString('en-US')} B as a complete HKE1 sample envelope`,
   },
   {
@@ -192,7 +192,7 @@ export const HYBRID_COMBINER_MODES: HybridCombinerMode[] = [
     outputKeySize: 32,
     totalOverhead: '97 + 1,568 = 1,665 B ciphertext',
     useCase:
-      'High-security environments, NIST Level 5 — the pairing standardized as the TLS group SecP384r1MLKEM1024 (RFC 10024) and registered as MLKEM1024-P384 in the HPKE post-quantum draft. RFC 10024 defines no X25519 + ML-KEM-1024 group',
+      'High-security environments, with ML-KEM-1024 at NIST Level 5 — the pairing standardized as the TLS group SecP384r1MLKEM1024 (RFC 10024) and registered as MLKEM1024-P384 in the HPKE post-quantum draft. RFC 10024 defines no X25519 + ML-KEM-1024 group',
   },
   {
     id: 'xwing',
@@ -429,7 +429,7 @@ export const ENTERPRISE_SCENARIO = {
       id: 'gcp-kms',
       name: 'Google Cloud KMS',
       rotationFeature:
-        'Key versioning with scheduled rotation; imported keys have automatic rotation disabled by default',
+        'Key versioning with scheduled rotation for symmetric keys only; asymmetric keys, ML-KEM and ML-DSA included, are rotated manually, and imported keys have automatic rotation disabled by default',
       pqcCapability:
         "ML-DSA and SLH-DSA signing GA (16 Jul 2026); ML-KEM-768/1024 and X-Wing offered; software protection level only (launch stage: Google's 28 Jul 2026 post announces general availability of ML-KEM key encapsulation and does not name X-Wing; Google's release notes list the KEMs, X-Wing included, as Preview from 23 Sep 2025; checked 30 Oct 2026)",
     },
@@ -438,7 +438,7 @@ export const ENTERPRISE_SCENARIO = {
       name: 'Azure Key Vault',
       rotationFeature: 'Key Vault auto-rotation with Event Grid triggers',
       pqcCapability:
-        'No post-quantum key type in Key Vault (the SymCrypt library has ML-KEM; Key Vault does not offer it); Microsoft-wide goal of early quantum-safe adoption by 2029 (no Key Vault-specific date sourced)',
+        'No post-quantum key type in Key Vault (the SymCrypt library has ML-KEM; Key Vault does not offer it); Microsoft-wide target of the end of 2027 for critical products and services, moved forward from 2029 in December 2026 (no Key Vault-specific date sourced)',
     },
   ],
 }

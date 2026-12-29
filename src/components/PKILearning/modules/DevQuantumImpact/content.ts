@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'dev-quantum-impact',
   version: '1.0.0',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   // ORDER MATTERS — the accuracy spot-check samples this list by even stride and
   // reads only four. Sampled at 0,1,3,5: RFC 9846 (TLS 1.3 handshake growth), FIPS 203 (key and
@@ -28,6 +28,33 @@ export const content: ModuleContent = {
     getStandard('RFC 9980'),
     getStandard('RFC 9580'),
     getStandard('RFC-10024'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('A-look-at-the-latest-post-quantum-signature-standardization'),
+    getStandard('Cloudflare-PQ-Internet-2025'),
+    getStandard('Google-Security-Blog-A-new-path-for-Kyber-on-the-web'),
+    getStandard('IETF RFC 6979'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST IR 8547'),
+    getStandard('NIST NCCoE SP 1800-38B'),
+    getStandard('NIST PQC FAQ'),
+    getStandard('NIST-Selects-HQC-as-Fifth-Algorithm-for-Post-Quantum-Encrypt'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('OpenJDK-JEP-496-ML-KEM'),
+    getStandard('OpenJDK-JEP-497-ML-DSA'),
+    getStandard('Post-Quantum-Cryptography-Recommendations-for-TLS-based-Appl'),
+    getStandard('RFC 9180'),
+    getStandard('RFC 9881'),
+    getStandard('RFC-10033-Hash-Based-Signatures-State-and-Backup-Management'),
+    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
+    getStandard('RFC-9935'),
+    getStandard('RFC-9958'),
+    getStandard('RFC-9964'),
+    getStandard('Security-Considerations-for-ML-DSA'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('WebPKI PQC Timeline'),
+    getStandard('draft-connolly-cfrg-xwing-kem-11'),
   ],
 
   algorithms: [

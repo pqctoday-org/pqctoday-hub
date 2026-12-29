@@ -42,7 +42,7 @@ const EXPECTED: Record<string, string> = {
   'AWS-PQ-Readiness-Confidentiality':
     'AWS lists hybrid post-quantum key exchange as launched on FIPS and non-FIPS endpoints for AWS KMS, AWS Payment Cryptography and the AWS CloudHSM control plane.',
   'Google-Cloud-KMS-Quantum-Safe-Key-Import':
-    'Google Cloud KMS quantum-safe key import wraps imported key material with HPKE using X-Wing, ML-KEM-768 or ML-KEM-1024 with HKDF-SHA256 and AES-256-GCM.',
+    'Google Cloud KMS quantum-safe key import wraps imported key material with HPKE (hybrid public key encryption) using X-Wing (ML-KEM-768 combined with X25519), ML-KEM-768 or ML-KEM-1024 with HKDF-SHA256 and AES-256-GCM.',
   'Google-Cloud-KMS-Key-Import':
     'Google Cloud KMS key import wraps key material for transfer using RSA-based import methods.',
   'Google-Cloud-KMS-Release-Notes':
@@ -50,7 +50,7 @@ const EXPECTED: Record<string, string> = {
   'Azure-Key-Vault-BYOK-Specification':
     'Azure Key Vault BYOK transfers a key wrapped with CKM_RSA_AES_KEY_WRAP under an RSA-HSM key exchange key of 2048, 3072 or 4096 bits.',
   'Azure-Managed-HSM-BYOK':
-    'Azure Managed HSM BYOK uses an RSA-HSM key exchange key that has only the import key operation.',
+    'Azure Managed HSM BYOK also uses an RSA-HSM key exchange key, and in both services that key allows only the import operation.',
 }
 
 // Library references this step does not cite.

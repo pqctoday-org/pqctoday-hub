@@ -41,12 +41,12 @@ const CLAIM_SENTENCES = [
   'AWS KMS GenerateDataKeyPair can return ML-KEM data key pairs, with the private key in seed format, encrypted under a symmetric KMS key.',
   'AWS KMS supports hybrid post-quantum TLS that combines ECDH with ML-KEM on its service endpoints.',
   'AWS lists hybrid post-quantum key exchange as launched on FIPS and non-FIPS endpoints for AWS KMS, AWS Payment Cryptography and the AWS CloudHSM control plane.',
-  'Google Cloud KMS quantum-safe key import wraps imported key material with HPKE using X-Wing, ML-KEM-768 or ML-KEM-1024 with HKDF-SHA256 and AES-256-GCM.',
+  'Google Cloud KMS quantum-safe key import wraps imported key material with HPKE (hybrid public key encryption) using X-Wing (ML-KEM-768 combined with X25519), ML-KEM-768 or ML-KEM-1024 with HKDF-SHA256 and AES-256-GCM.',
   'It started as a Preview on 6 August 2026, and Google announced general availability on 17 December 2026.',
   'Google Cloud KMS key import wraps key material for transfer using RSA-based import methods.',
   'Google Cloud KMS release notes list the ML-KEM and X-Wing key encapsulation algorithms as Preview since 23 September 2025.',
   'Azure Key Vault BYOK transfers a key wrapped with CKM_RSA_AES_KEY_WRAP under an RSA-HSM key exchange key of 2048, 3072 or 4096 bits.',
-  'Azure Managed HSM BYOK uses an RSA-HSM key exchange key that has only the import key operation.',
+  'Azure Managed HSM BYOK also uses an RSA-HSM key exchange key, and in both services that key allows only the import operation.',
 ]
 
 describe('KmsPqcIntroduction: exchanging keys with a third-party HSM or KMS', () => {

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Shield, Lock, Bell, BarChart3, Network } from 'lucide-react'
 import { NetworkSecurityIntroduction } from './components/NetworkSecurityIntroduction'
@@ -108,6 +109,7 @@ const PARTS: WorkshopPart[] = [
 export const NetworkSecurityPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Prepare NGFWs, IDS/IPS, and network security appliances for post-quantum cryptography. Covers TLS inspection impacts, DPI with larger PQC certs, vendor migration roadmaps, and PQC-aware zero trust network architecture."
     learn={(api) => <NetworkSecurityIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

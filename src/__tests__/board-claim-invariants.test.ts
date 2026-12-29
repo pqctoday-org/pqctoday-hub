@@ -80,7 +80,7 @@ const SENTENCES: { file: string; row: string | null; text: string }[] = SOURCES.
   records(file).flatMap(({ row, text }) =>
     text
       .replace(/\s+/g, ' ')
-      .split(/(?<=[.!?])\s+/)
+      .split(/(?<=[.!?](?:['"`],|\*\*)?)\s+/)
       .map((sentence) => ({ file: path.relative(ROOT, file), row, text: sentence }))
   )
 )
@@ -154,7 +154,10 @@ describe('board-facing claim invariants', () => {
       offenders(
         (s) =>
           /(ANSSI|BSI)[^.]{0,40}\brequire[sd]?\b[^.]{0,20}hybrid/i.test(s) &&
-          !/regulated perimeter/i.test(s)
+          !/regulated perimeter/i.test(s) &&
+          // ANSSI's security visas are that perimeter; a reader's question is not a claim.
+          !/\bvisas?\b/i.test(s) &&
+          !/\?['"`*,]*$/.test(s)
       )
     ).toEqual([])
   })

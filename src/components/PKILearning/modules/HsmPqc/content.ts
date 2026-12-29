@@ -16,7 +16,7 @@ export const content: ModuleContent = {
   moduleId: 'hsm-pqc',
   version: '1.0.4',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     getStandard('FIPS 203'),
@@ -67,6 +67,9 @@ export const content: ModuleContent = {
     getStandard('NIST-SP-800-57-Pt1-R6'),
     // Release 4.202 trust-hardware changes: the Library rows the new statements come from.
     ...citedStandards('hsm-pqc'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('Cryptographic-Module-Validation-Program-FAQs'),
+    getStandard('Raccoon-A-Side-Channel-Secure-Signature-Scheme'),
   ],
 
   algorithms: [

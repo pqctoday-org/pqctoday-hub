@@ -42,7 +42,7 @@ const BLOCKS: Block[] = [
       analogy:
         'Dividing by an awkward number like 97 is slow, even for a computer. Dividing by 100 is trivial — you just drop the last two digits. Montgomery’s trick adds a carefully chosen multiple of 97 so the number ends in 00, then drops the zeros. The answer is still correct “mod 97”, and no division by 97 ever happened.',
       whatsDifferent:
-        'Computers do the same thing in binary: “dropping digits” is a free shift. So a modular multiplication becomes a few ordinary multiplications and a shift — which is why it sits inside RSA, elliptic curves and every ML-DSA coefficient multiply (FIPS 204 Appendix A).',
+        'Computers do the same thing in binary: “dropping digits” is a free shift. So a modular multiplication becomes a few ordinary multiplications and a shift — which is why it sits inside RSA and elliptic curves, and is often used to speed up ML-DSA coefficient multiplies (FIPS 204 Appendix A).',
       catch:
         'The fastest way to schedule those multiplications depends on the exact core. On our Cortex-A55 a crypto library picked a kernel tuned for server chips, and plain scalar code beat it by 22–62%.',
     },

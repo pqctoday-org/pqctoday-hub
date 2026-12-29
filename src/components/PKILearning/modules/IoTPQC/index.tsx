@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Cpu, FileCode, Network, Link2, KeyRound, Radio } from 'lucide-react'
 import { IoTPQCIntroduction } from './components/IoTPQCIntroduction'
@@ -121,6 +122,7 @@ type StepConfig = Record<string, unknown> | undefined
 export const IoTPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="PQC for constrained devices — algorithm fit by device class, firmware signing, constrained handshakes, certificate size, fleet keys and LPWAN airtime."
     learn={(api) => <IoTPQCIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

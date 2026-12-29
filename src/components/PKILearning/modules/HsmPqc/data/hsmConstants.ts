@@ -118,8 +118,9 @@ export const PKCS11_MECHANISMS: PKCS11Mechanism[] = [
     name: 'CKM_AES_CTR',
     type: 'classical',
     mechanismCode: '0x00001086',
-    description: 'AES CTR stream cipher — SUCI MSIN encryption (3GPP TS 33.501 §6.12.2)',
-    keySize: '128/256 bits',
+    description:
+      'AES CTR stream cipher — used by the SUCI ECIES profiles (3GPP TS 33.501 Annex C.3.4)',
+    keySize: '128/192/256 bits',
     pkcs11Version: 'v2.40+',
   },
   {
@@ -181,8 +182,7 @@ export const PKCS11_MECHANISMS: PKCS11Mechanism[] = [
     name: 'CKM_HKDF_DERIVE',
     type: 'classical',
     mechanismCode: '0x0000402a',
-    description:
-      'HKDF key derivation via Extract+Expand (SUCI Profile C hybrid key combination, TLS 1.3, Signal)',
+    description: 'HKDF key derivation via Extract+Expand (TLS 1.3, Signal)',
     keySize: 'Variable (1–512 B)',
     pkcs11Version: 'v3.0+',
   },
@@ -192,7 +192,7 @@ export const PKCS11_MECHANISMS: PKCS11Mechanism[] = [
     type: 'classical',
     mechanismCode: '0x000003ac',
     description:
-      'NIST SP 800-108 Counter mode KBKDF — PRF(Ki, [i]_r ∥ Label ∥ Context). Supports HMAC-SHA2/SHA3 and AES-CMAC PRFs.',
+      'NIST SP 800-108 Counter mode KBKDF — K(i) = PRF(K_IN, [i]₂ ∥ Label ∥ 0x00 ∥ Context ∥ [L]₂). Supports HMAC-SHA2/SHA3 and AES-CMAC PRFs.',
     keySize: 'Variable (1–512 B)',
     pkcs11Version: 'v3.0',
   },
@@ -202,7 +202,7 @@ export const PKCS11_MECHANISMS: PKCS11Mechanism[] = [
     type: 'classical',
     mechanismCode: '0x000003ad',
     description:
-      'NIST SP 800-108 Feedback mode KBKDF — K(i) = PRF(Ki, K(i−1) ∥ Label ∥ Context). Optional IV seed for initial K(0).',
+      'NIST SP 800-108 Feedback mode KBKDF — K(i) = PRF(K_IN, K(i−1) {∥ [i]₂} ∥ Label ∥ 0x00 ∥ Context ∥ [L]₂), where the counter [i]₂ is optional. Optional IV seed for initial K(0).',
     keySize: 'Variable (1–512 B)',
     pkcs11Version: 'v3.0',
   },
@@ -212,8 +212,8 @@ export const PKCS11_MECHANISMS: PKCS11Mechanism[] = [
     type: 'classical',
     mechanismCode: '0x00001051',
     description:
-      'Cofactor ECDH key agreement — multiplies shared secret by curve cofactor before KDF. Eliminates small-subgroup attacks on non-prime-order curves.',
-    keySize: 'EC curve order (P-256/384/521)',
+      'Cofactor ECDH key agreement — multiplies the curve point by the cofactor h before the shared secret goes to the KDF. Eliminates small-subgroup attacks on non-prime-order curves.',
+    keySize: 'EC curve order (P-256/384/521, which have prime order, so h = 1)',
     pkcs11Version: 'v2.40+',
   },
   // PQC — PKCS#11 v3.2 mechanisms (OASIS Standard, 3 June 2026; pkcs11t.h)
@@ -250,7 +250,7 @@ export const PKCS11_MECHANISMS: PKCS11Mechanism[] = [
     type: 'pqc',
     mechanismCode: '0x0000001d',
     description:
-      'Pure ML-DSA sign/verify via C_MessageSignInit/C_SignMessage (or single-part C_Sign)',
+      'Pure ML-DSA sign/verify via C_MessageSignInit/C_SignMessage (or single-part C_Sign); multi-part verification goes through C_VerifySignatureInit',
     keySize: 'ML-DSA-44/65/87',
     pkcs11Version: 'v3.2',
   },

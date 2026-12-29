@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
+import { withQaTab, type ModuleManifest } from '@/components/PKILearning/manifest/types'
 
 const manifest: ModuleManifest = {
   id: 'hybrid-crypto',
@@ -35,6 +35,7 @@ const manifest: ModuleManifest = {
     step: 'key-generation',
     text: 'Choose KEM or Signatures and press Generate All Keys: classical, post-quantum and hybrid key pairs are generated side by side, with a table of key, ciphertext or signature sizes and gen time.',
   },
+  tabs: withQaTab(),
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.HybridCryptoModule })),
 }

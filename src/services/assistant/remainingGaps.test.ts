@@ -129,10 +129,10 @@ describe('which follow-ups carry the earlier subject', () => {
 })
 
 describe('reviewed-question threshold (measured on the FAQ, regression, held-out and product questions)', () => {
-  it('keeps the reviewed answer to a FIPS 140-3 and ML-KEM question', async () => {
+  it('offers the reviewed question close to a FIPS 140-3 and ML-KEM question', async () => {
     stubKnowledgeFetch()
-    const d = directOf(await answerOnThisThread('How does FIPS 140-3 validate ML-KEM?'))
-    expect(d?.tag).toBe('PAGE:faq')
+    const a = await answerOnThisThread('How does FIPS 140-3 validate ML-KEM?')
+    expect('questions' in a && a.questions?.some((q) => q.tag === 'PAGE:faq')).toBe(true)
   })
   it('does not answer a question about validated products with the general FIPS 140-3 answer', async () => {
     stubKnowledgeFetch()

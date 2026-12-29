@@ -157,8 +157,8 @@ az keyvault key create \\
   --kty oct-HSM \\
   --size 256`,
     hybrid: `// Azure Key Vault — no post-quantum/traditional hybrid mode
-// Microsoft has stated Microsoft-wide goals of early quantum-safe adoption by 2029
-// and a complete transition by 2033; no Key Vault-specific date is sourced here.
+// Microsoft-wide target for critical products and services: the end of 2027 (moved from
+// 2029 in December 2026); no Key Vault-specific date is sourced here.
 // Wrapping a key under an RSA key and again under an AES key is layering, not a
 // hybrid key agreement that combines a classical and a post-quantum secret.`,
   },
@@ -382,7 +382,10 @@ export const HybridKeyWrapping: React.FC = () => {
                   This is the KMS-wrap combiner of this module, one of the choices SP 800-227
                   Section 4.6 allows. TLS&apos;s X25519MLKEM768 group (RFC 10024) concatenates the
                   same two secrets, ML-KEM first, and feeds them to the TLS 1.3 key schedule, so it
-                  is a different construction.
+                  is a different construction. The formula is a simplified sample. For protection
+                  against active attacks, NIST encourages combiners such as its own example, which
+                  also feeds in both ciphertexts, both encapsulation keys and a domain separator (SP
+                  800-227 Section 4.6.3).
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

@@ -391,14 +391,14 @@ export const FheSchemesSection: React.FC = () => (
     <KeyTakeaways items={TAKEAWAYS.schemes} />
 
     <div className="space-y-2">
-      <h3 className="type-block-title">The four schemes in ISO/IEC 28033 (under development)</h3>
+      <h3 className="type-block-title">The four schemes in ISO/IEC 28033</h3>
       <p className="text-xs text-muted-foreground">
         Every ciphertext carries a small random error (&ldquo;noise&rdquo;). Additions grow it a
         little and multiplications grow it a lot. Once it is too large, decryption fails.{' '}
         <strong>Bootstrapping</strong> refreshes the noise by running decryption homomorphically
-        under an encrypted copy of the key. All four schemes are being standardized in ISO/IEC
-        28033, which the Library records as under development; the current stage of each part is not
-        sourced in the Library (see section 7).
+        under an encrypted copy of the key. ISO/IEC 28033 covers all four schemes. Part 4, on
+        arithmetic based on look-up table evaluation (the TFHE family), was published on 14 December
+        2026 (see section 7 for the other parts).
       </p>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
@@ -692,11 +692,11 @@ export const FheKeysOperationsSection: React.FC = () => (
         meaningless without its exact parameter set.
       </p>
       <p className="text-xs text-muted-foreground">
-        No standard defines an FHE mechanism either. This lab&apos;s HSM therefore serves FHE key
-        custody as vendor-defined PKCS#11 mechanisms, for key generation, public-key derivation and
-        decryption, listed in its mechanism list and carried over KMIP&apos;s PKCS_11 operation. It
-        offers no FHE encryption mechanism: the data owner encrypts under the public key itself (
-        <EvidenceCite of="scoringX86VmKmip">CKKS run over KMIP</EvidenceCite>,{' '}
+        The PKCS#11 standard defines no FHE mechanism either. This lab&apos;s HSM therefore serves
+        FHE key custody as vendor-defined PKCS#11 mechanisms, for key generation, public-key
+        derivation and decryption, listed in its mechanism list and carried over KMIP&apos;s PKCS_11
+        operation. It offers no FHE encryption mechanism: the data owner encrypts under the public
+        key itself (<EvidenceCite of="scoringX86VmKmip">CKKS run over KMIP</EvidenceCite>,{' '}
         <EvidenceCite of="tfheLoanKmip">TFHE run over KMIP</EvidenceCite>).
       </p>
     </div>
@@ -762,11 +762,12 @@ export const FheQuantumSection: React.FC = () => (
       </h3>
       <p className="text-xs text-muted-foreground">
         Lattice FHE has <strong>no known quantum break</strong>. It rests on the (Ring-)Learning
-        With Errors family behind ML-KEM; for a stated post-quantum level, pick parameters from the
-        quantum-security tables in the community&apos;s 2024 Security Guidelines for Implementing
-        Homomorphic Encryption, because common defaults target classical 128-bit security. FHE
-        schemes themselves are not NIST-standardized. An FHE <em>deployment</em> is a different
-        matter, because the parts around the scheme are usually still classical:
+        With Errors family behind ML-KEM; for a stated post-quantum level, pick parameters from
+        tables computed for an attacker with a quantum computer, such as the
+        &ldquo;Post-quantum&rdquo; tables in the community&apos;s 2018 Homomorphic Encryption
+        Standard v1.1, because common defaults target classical 128-bit security. FHE schemes
+        themselves are not NIST-standardized. An FHE <em>deployment</em> is a different matter,
+        because the parts around the scheme are usually still classical:
       </p>
       <p className="text-xs text-muted-foreground">
         The UK ICO says the security of most HE schemes rests on hard mathematical problems
@@ -1389,7 +1390,7 @@ export const FheImplementationsSection: React.FC<{
     <div className="space-y-2">
       <h3 className="type-block-title flex items-center gap-2">
         <Server size={16} className="text-primary" />
-        Open-source implementations of the ISO/IEC 28033 draft schemes
+        Open-source implementations of the ISO/IEC 28033 schemes
       </h3>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">

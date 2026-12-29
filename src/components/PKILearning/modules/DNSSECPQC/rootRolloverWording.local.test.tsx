@@ -20,8 +20,12 @@ function pageText(node: React.ReactElement): string {
 describe('DNS root zone rollover wording', () => {
   it('the introduction separates the classical ICANN/IANA first rollover from a conditional scenario', () => {
     const t = pageText(<DNSSECIntroduction onNavigateToSimulate={vi.fn()} />)
-    expect(t).toMatch(/generate an ECDSA Root KSK in 2027/)
+    expect(t).toMatch(
+      /generate an ECDSA Root KSK \(the root zone[’']s key signing key, at the top of the chain of trust\) in 2027/
+    )
     expect(t).toMatch(/complete RSA key decommissioning in 2030/)
+    expect(t).toMatch(/on 21 December 2026 it said it is reassessing/)
+    expect(t).not.toMatch(/will proceed as proposed/)
     expect(t).toMatch(/current version says uses the same codepoint/)
     expect(t).toMatch(/may well involve the incorporation of post-quantum cryptography/)
     expect(t).toMatch(/dated, conditional scenario rather than an ICANN\/IANA plan or a forecast/)

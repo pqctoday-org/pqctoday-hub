@@ -50,7 +50,7 @@ describe('Code signing introduction keeps each threat and date in its own catego
     expect(t).not.toMatch(/only the Sigstore infrastructure needs to upgrade/)
     expect(t).toMatch(/signing clients/)
     expect(t).toMatch(/verifiers/)
-    expect(t).toMatch(/Upgrading Fulcio and Rekor does not change signatures already made/)
+    expect(t).toMatch(/The new stack does not change signatures already made/)
   })
 
   it('separates npm registry signatures from Sigstore provenance and labels roadmap dates as targets', () => {

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import type { FC } from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Link } from 'react-router'
@@ -42,6 +43,7 @@ const Section: FC<{
       <h2 className="type-section-title">{title}</h2>
     </div>
     <div className="space-y-3 text-sm text-foreground/90 leading-relaxed">{children}</div>
+    <SectionQuestions section={id} />
   </section>
 )
 
@@ -77,8 +79,8 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <Badge kind="std" />A <strong>Cryptography Bill of Materials (CBOM)</strong> is a
           machine-readable inventory of every cryptographic asset — algorithms, keys, certificates,
           protocols and their configurations — and how they relate to software components. It{' '}
-          <em>extends the SBOM</em>: the SBOM lists your software, the CBOM lists the cryptography
-          inside it.
+          <em>extends the Software Bill of Materials (SBOM)</em>: the SBOM lists your software, the
+          CBOM lists the cryptography inside it.
         </p>
         <p>
           In the migration lifecycle it is <strong>Phase 2</strong>: discovery (Phase 1) feeds the
@@ -114,8 +116,8 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <Badge kind="std" />
           Two widely used BOM specifications have different stewards and CBOM coverage:{' '}
           <strong>CycloneDX</strong> (OWASP; <strong>ECMA-424</strong>, 2nd edition, current spec
-          v1.7) and <strong>SPDX</strong> (Linux Foundation; <strong>ISO/IEC 5962:2021</strong> for
-          v2.2.1; released v3.0.1).
+          v1.7) and <strong>SPDX</strong> (Linux Foundation; <strong>ISO/IEC 5962:2026</strong> for
+          v3.0, which replaced ISO/IEC 5962:2021 for v2.2.1; released v3.0.1).
         </p>
         <p>
           For a native, interoperable CBOM today, CycloneDX is the more complete released
@@ -145,8 +147,9 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <Badge kind="view" />
           <strong>Reuse before you deploy.</strong> A new agent rollout is usually the real blocker.
           Pull from tools you already run as discovery <em>sources</em> — Qualys / Tenable / Rapid7
-          and on-host agents (which surface TLS endpoints, ciphers and certs), Venafi / Keyfactor /
-          DigiCert for certificates — and scan net-new only where you are blind.
+          and on-host agents (which surface TLS endpoints, ciphers and certs), Next-Gen Trust
+          Security (formerly Venafi, then CyberArk Certificate Manager) / Keyfactor / DigiCert for
+          certificates — and scan net-new only where you are blind.
         </p>
         <p>
           <Badge kind="std" />
@@ -158,9 +161,10 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           (passive handshake capture + active scanning — note that in TLS 1.3 the server certificate
           and CertificateVerify are encrypted, so passive capture reveals key-exchange groups such
           as X25519MLKEM768 while certificates require active handshakes or certificate-manager
-          data), <strong>infrastructure / runtime</strong> (HSM/KMS, CLM, CT logs for public
-          domains), and <strong>cloud</strong> (KMS/cert APIs + CSPM — no host to scan,
-          provider-managed crypto, shared responsibility). Coverage = the union.
+          data), <strong>infrastructure / runtime</strong> (HSM/KMS, certificate lifecycle
+          management (CLM) tools, Certificate Transparency (CT) logs for public domains), and{' '}
+          <strong>cloud</strong> (KMS/cert APIs + cloud security posture management (CSPM) — no host
+          to scan, provider-managed crypto, shared responsibility). Coverage = the union.
         </p>
         <Button
           variant="outline"
@@ -200,7 +204,7 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
             },
             {
               f: 'Key Size (bits)',
-              d: 'Critical for quantum-vulnerability classification; a 1024-bit RSA key is more urgent than a 4096-bit one.',
+              d: 'Critical for quantum-vulnerability classification; a 1024-bit RSA key is more urgent than a 4096-bit one, but both are Shor-vulnerable.',
             },
             {
               f: 'Protocol',
@@ -216,7 +220,7 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
             },
             {
               f: 'Key Lifetime',
-              d: 'Ephemeral (per-session), short (1 year), long-lived (20-year root). Drives both HNDL and TNFL risk scoring.',
+              d: 'Ephemeral (per-session), short (1 year), long-lived (20-year root). Drives both harvest-now-decrypt-later (HNDL) and TNFL risk scoring.',
             },
             {
               f: 'Data Sensitivity',
@@ -270,9 +274,10 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         <p>
           <Badge kind="view" />
           Discovery finds <em>artifacts</em>; risk needs <em>context</em>. Attach to each key what
-          it protects (+ confidentiality horizon = the HNDL input), its purpose (what the key is
-          used for, and how sensitive the data is), location, owner, vendor-dependency, and
-          active-vs-dormant. That enrichment turns an inventory into a risk-rankable backlog.
+          it protects (+ confidentiality horizon, meaning how long the data must stay secret = the
+          harvest-now-decrypt-later (HNDL) input), its purpose (what the key is used for, and how
+          sensitive the data is), location, owner, vendor-dependency, and active-vs-dormant. That
+          enrichment turns an inventory into a risk-rankable backlog.
         </p>
         <p>
           <Badge kind="std" />
@@ -280,14 +285,15 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           correlate (PKCS#11 <code>CKA_ID</code>, KMIP Unique Identifier, KMS key-id, JWK{' '}
           <code>kid</code>). <em>Content-derived</em> ids can correlate, but only when the scheme,
           hash and input encoding match. An X.509 SKI is commonly a SHA-1 hash of the
-          subjectPublicKey bit string (or a 60-bit truncation of it), but RFC 5280 also allows other
-          methods. A JWK Thumbprint (RFC 7638) hashes a canonical JSON form of the key&apos;s
-          required members with a hash function the user chooses, so it is not an SPKI hash. A KMIP
-          Digest is computed over the key material in a stated key format type, not over the DER
-          SubjectPublicKeyInfo. A KCV (PKCS#11 <code>CKA_CHECK_VALUE</code>) is a 3 B check value
-          for a symmetric key, and PKCS#11 states that two different keys can have the same value:
-          with only 24 bits, about 4,800 random keys already give a 50% chance of at least one
-          collision.
+          subjectPublicKey bit string (or a four-bit type field followed by the least significant 60
+          bits of that hash), but RFC 5280 also allows other methods. A JWK Thumbprint (RFC 7638)
+          hashes a canonical JSON form of the key&apos;s required members with a hash function the
+          user chooses, so it is not a hash of the SubjectPublicKeyInfo (SPKI) structure. A KMIP
+          Digest is computed over the key material in a stated key format type, not necessarily over
+          the DER SubjectPublicKeyInfo. A KCV (PKCS#11 <code>CKA_CHECK_VALUE</code>) is a 3 B check
+          value for a symmetric key, and PKCS#11 states that two different keys can have the same
+          value: with only 24 bits, about 4,800 random keys already give a 50% chance of at least
+          one collision.
         </p>
         <p>
           <Badge kind="view" />
@@ -414,8 +420,8 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <Badge kind="std" />
           The answer is to map every source onto a canonical model (the CycloneDX Cryptography
           Registry) while <strong>never over-collapsing</strong> security-relevant parameters (mode,
-          padding, curve, hash). CycloneDX maintains the registry itself; the PKIC CBOM-Profiles WG
-          is developing a neutral way to define CBOM profiles.
+          padding, curve, hash). CycloneDX maintains the registry itself; the PKI Consortium
+          CBOM-Profiles Working Group is developing a neutral way to define CBOM profiles.
         </p>
         <p className="text-xs text-muted-foreground">
           For the full family/curve reference and a hands-on normalizer, see the dedicated{' '}
@@ -429,10 +435,11 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
       <Section id="cbom-verify" icon={ShieldCheck} title="Make it machine-verifiable & protect it">
         <p>
           <Badge kind="std" />
-          <strong>Machine-verifiable</strong> in practice = policy-as-code. CBOMkit 2.x classifies
-          each asset quantum-safe / quantum-vulnerable / na / unknown with a built-in quantum-safe
-          check, or with OPA/Rego policies if you connect OPA (Open Policy Agent), and the results
-          are queryable over a REST API. Normalized names (above) are what make the rules match
+          <strong>Machine-verifiable</strong> in practice = policy-as-code: rules written as code
+          that software can check automatically. CBOMkit 2.x classifies each asset quantum-safe /
+          quantum-vulnerable / na (not applicable) / unknown with a built-in quantum-safe check, or
+          with OPA/Rego policies if you connect OPA (Open Policy Agent), and the results are
+          queryable over a REST API. Normalized names (above) are what make the rules match
           reliably.
         </p>
         <p>

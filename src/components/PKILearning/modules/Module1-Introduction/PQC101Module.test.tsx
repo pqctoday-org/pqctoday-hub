@@ -21,7 +21,7 @@ describe('PQC101Module: signature risk and the healthcare example', () => {
     expect(t).toMatch(/sign new firmware images, certificates, or documents as that signer/)
     expect(t).toMatch(/Future impersonation/)
     expect(t).toMatch(/Verification lifetime of old signatures/)
-    expect(t).toMatch(/old signatures do not all become forgeable or repudiable automatically/)
+    expect(t).toMatch(/not all old signatures automatically become forgeable or easy to deny/)
     expect(t).not.toMatch(/Adversaries capture signed artifacts today/)
     expect(t).not.toMatch(/forge or repudiate those signatures retroactively/)
   })

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
+import { SECTION_QUESTIONS } from './sectionQuestions'
 import { useState, type FC } from 'react'
 import {
   AlertTriangle,
@@ -242,6 +243,7 @@ function ExercisesTab({ onOpenWorkshopStep }: { onOpenWorkshopStep: (step: numbe
 export const ArchQuantumImpactModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Understand how the quantum threat impacts system architecture, key management, and infrastructure design decisions."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => <ExercisesTab onOpenWorkshopStep={(step) => api.goToWorkshop(step)} />}

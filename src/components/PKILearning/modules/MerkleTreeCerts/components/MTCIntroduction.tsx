@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
+import { SECTION_QUESTIONS } from '../data/sectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
@@ -55,7 +57,7 @@ const ADOPTION_ACTORS: AdoptionActor[] = [
     gains:
       'Post-quantum certificates for its subscribers by default, without the slower handshakes that ML-DSA-signed X.509 chains would bring. It also points out that logging becomes a property of issuance itself.',
     builds:
-      'Changes throughout its stack: issuance infrastructure, the ACME protocol its subscribers use, revocation and operational tooling, and the transparency-log infrastructure that MTCs subsume. Some changes also need client-side support. On 3 December 2026 it said it is accelerating and aiming to make MTCs generally available in early February 2027, depending on coordination with root programs and browsers. It asks every ACME client to support profiles, ML-DSA and landmark-relative certificates.',
+      'Changes throughout its stack: issuance infrastructure, the ACME protocol its subscribers use, revocation and operational tooling, and the transparency-log infrastructure that MTCs subsume. Some changes also need client-side support. On 3 December 2026 it said it is accelerating and aiming to make MTCs generally available in early February 2027, depending on coordination with root programs and browsers. It asks every ACME client to support profiles (named certificate options), ML-DSA and landmark-relative certificates.',
     source: {
       label: 'Let’s Encrypt, 3 Jun 2026 and 3 Dec 2026',
       href: 'https://letsencrypt.org/2026/12/03/crypto-algorithms',
@@ -86,7 +88,7 @@ const ADOPTION_ACTORS: AdoptionActor[] = [
     actor: 'Website operators',
     gains: 'Smaller handshakes once clients and their CA support MTC.',
     builds:
-      'An ACME client that can request MTCs, and a standalone certificate kept alongside any landmark-relative one for clients without fresh landmarks. Cloudflare also advises domain owners who move to post-quantum authentication to watch for unexpected classical certificates, which could open a downgrade path.',
+      'An ACME client that can request MTCs, and a standalone certificate kept alongside any landmark-relative one for clients without fresh landmarks. Cloudflare also advises domain owners who move to post-quantum authentication to watch for unexpected classical certificates, because a certificate forged with a classical CA key could still impersonate the site.',
     source: {
       label: 'Cloudflare Blog, 29 Sep 2026; draft-09 §6.4',
       href: 'https://blog.cloudflare.com/pq-ca-with-mtcs/',
@@ -119,7 +121,7 @@ const ADOPTION_ACTORS: AdoptionActor[] = [
     gains:
       'The same smaller post-quantum handshakes. Mozilla says Merkle Tree Certificates are “the right path forward for post-quantum authentication on the web”; Microsoft says Edge is working towards supporting them in early 2027.',
     builds:
-      'MTC verification, landmark updates and a trust policy in their own root programs: Microsoft is working with its Trusted Root Program and CAs, and Mozilla promises roadmap details “in coming weeks”. Meanwhile Firefox already supports post-quantum authentication for organizations running private certificate infrastructures.',
+      'MTC verification, landmark updates and a trust policy in their own root programs: Microsoft is working with its Trusted Root Program and CAs, and Mozilla told its dev-security-policy list that it aims to support MTCs in Firefox in Q1 2027 and plans to ask for feedback on drafts of its CA onboarding plan and Post-Quantum Root Store policy. Meanwhile Firefox already supports post-quantum authentication for organizations running private certificate infrastructures.',
     source: {
       label: 'Microsoft Edge blog, 4 Dec 2026; Mozilla blog, 3 Dec 2026',
       href: 'https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/',
@@ -129,7 +131,7 @@ const ADOPTION_ACTORS: AdoptionActor[] = [
     actor: 'Other clients and TLS libraries',
     gains: 'Smaller post-quantum handshakes, once they implement MTC.',
     builds:
-      'MTC verification, landmark updates and trust policy. Let’s Encrypt notes that the post-quantum transition needs support to land in browsers, libraries and ACME clients. An Apple engineer co-authors the draft, but we found no public product commitment for Safari as of 5 December 2026.',
+      'MTC verification, landmark updates and trust policy. Let’s Encrypt notes that the post-quantum transition needs support to land in browsers, libraries and ACME clients. An Apple engineer co-authors the MTC draft, and the Apple Root Program told the CCADB public list that it is establishing a policy for Merkle Tree Certificates, for server authentication only.',
     source: {
       label: 'Let’s Encrypt, 3 Jun 2026',
       href: 'https://letsencrypt.org/2026/06/03/pq-certs',
@@ -172,7 +174,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
             <div className="type-stat text-primary">64 B</div>
-            <div className="text-xs text-muted-foreground">ECDSA P-256 raw signature input</div>
+            <div className="text-xs text-muted-foreground">ECDSA P-256 raw signature</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
             <div className="type-stat text-warning">2,420 B</div>
@@ -195,6 +197,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
           connection; the figures above are a component model, not measured connection times or a
           universal client-size limit.
         </p>
+        <SectionQuestions section="cert-bloat" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Section 2: How Merkle Tree Certificates Work */}
@@ -285,7 +288,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             &darr;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&darr;
           </div>
           <div className="text-center text-foreground mb-1">
-            &nbsp;&nbsp;H(0,1)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;H(2,3)
+            &nbsp;&nbsp;H(1,2)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;H(3,4)
           </div>
           <div className="text-center text-muted-foreground mb-1">
             &darr;&nbsp;&darr;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&darr;&nbsp;&darr;
@@ -294,10 +297,11 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             Cert 1&nbsp;&nbsp;Cert 2&nbsp;&nbsp;&nbsp;&nbsp;Cert 3&nbsp;&nbsp;Cert 4
           </div>
           <div className="text-center text-muted-foreground mt-2 type-code">
-            To prove Cert 3 belongs to the batch, provide: H(Cert 4) + H(0,1) &rarr; recompute up to
+            To prove Cert 3 belongs to the batch, provide: H(Cert 4) + H(1,2) &rarr; recompute up to
             root
           </div>
         </div>
+        <SectionQuestions section="how-mtc-works" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Section 3: MTC Architecture */}
@@ -314,8 +318,10 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             <div className="text-sm font-bold text-primary mb-1">Certification Authority (CA)</div>
             <p className="text-xs text-muted-foreground">
               Maintains the issuance log, builds the Merkle tree, signs checkpoints and subtrees,
-              requests cosignatures, and assembles certificates with inclusion proofs. The CA
-              certifies information by <em>logging</em> it, inverting the CT model.
+              requests cosignatures, and assembles certificates with inclusion proofs. In
+              Certificate Transparency (CT) a CA signs a certificate first and then submits it to
+              logs. Here the CA certifies information by <em>logging</em> it directly, rather than
+              signing each certificate on its own.
             </p>
           </div>
           <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
@@ -323,8 +329,8 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             <p className="text-xs text-muted-foreground">
               The CA&apos;s own append-only log of everything it certifies. Unlike a CT log it has
               no public submission interface: only the CA adds entries. A certificate&apos;s serial
-              number encodes the log number and its position in that log: (log_number &lt;&lt; 48) |
-              index (§6.2).
+              number holds the log number, shifted left by 48 bits, and the entry&apos;s position in
+              that log: (log_number &lt;&lt; 48) | index (§6.2).
             </p>
           </div>
           <div className="bg-success/5 rounded-lg p-3 border border-success/20">
@@ -332,7 +338,8 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             <p className="text-xs text-muted-foreground">
               Signs views of the issuance log to assert correct operation. Cosigners verify the log
               is append-only, optionally mirror its contents, and cosign checkpoints and subtrees.
-              One cosigner signature covers a subtree of millions of entries.
+              One cosigner signature covers a whole subtree, from thousands of entries for a
+              standalone certificate to millions for an hourly landmark.
             </p>
           </div>
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20">
@@ -362,6 +369,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             </p>
           </div>
         </div>
+        <SectionQuestions section="mtc-architecture" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Section 4: Certificate Types & Tradeoffs */}
@@ -431,7 +439,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
                 standalone certificate
               </li>
               <li>
-                &bull; Revocation: CRLs and OCSP apply unchanged. The draft adds{' '}
+                &bull; Revocation: CRLs and OCSP apply unchanged. The MTC draft adds{' '}
                 <strong>revoked ranges</strong> (Section 7.5): relying parties can reject whole
                 ranges of serial numbers, useful in an incident and also used routinely to retire
                 long-expired entries so logs can be pruned
@@ -449,6 +457,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             </ul>
           </div>
         </div>
+        <SectionQuestions section="cert-types" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Section 4.2: Adoption tension */}
@@ -522,6 +531,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             </li>
           </ul>
         </div>
+        <SectionQuestions section="adoption-tension" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Section 4.5: Advanced — Signatureless Certificates */}
@@ -559,8 +569,8 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-xs font-bold text-warning mb-1">3. Proof-only handshake</div>
               <p className="text-xs text-muted-foreground">
-                The TLS server presents its certificate (including its 1,312 B public key) with a
-                23-hash inclusion proof (736 B), then signs the handshake (2,420 B
+                The TLS server presents its certificate (including its 1,312 B ML-DSA-44 public key)
+                with a 23-hash inclusion proof (736 B), then signs the handshake (2,420 B
                 CertificateVerify). The client verifies the proof against its cached landmark root.
               </p>
             </div>
@@ -623,17 +633,18 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             <p className="type-small text-muted-foreground mt-2">
               Same scenario in every row: a leaf-plus-intermediate chain, the root already in the
               client&apos;s trust store. Traditional: 3 sigs (7,260 B: leaf cert, intermediate cert,
-              CertificateVerify) + 2 keys (2,624 B) + 2 SCTs (238 B) + metadata (400 B). Standalone:
+              CertificateVerify) + 2 keys (2,624 B) + 2 Signed Certificate Timestamps (SCTs, 238 B,
+              the logs&apos; promises to publish the certificate) + metadata (400 B). Standalone:
               server key (1,312 B) + CertificateVerify (2,420 B) + 1 CA cosignature (2,420 B, the
               minimum) + 384 B proof + 200 B metadata. Landmark: server key + CertificateVerify +
               736 B proof + 200 B metadata; no cosignature because the client has the trusted
               subtree cached. The two proofs differ because they reach different subtrees: a
-              standalone proof stops at the latest checkpoint (~3,000 entries), a landmark proof at
-              the last landmark (~5.4M). The number of cosignatures is relying party policy; each
-              extra one adds a signature. Chrome&apos;s root program requires at least two on a
-              standalone certificate (the CA&apos;s and an independent mirroring cosigner&apos;s),
-              which with ML-DSA-44 makes the standalone total 9,156 B, about 13% below the
-              traditional chain rather than 36%.
+              standalone proof stops at a smaller cosigned subtree (~3,000 entries, 12 hashes), a
+              landmark proof at an hourly landmark subtree (~5.4M entries, 23 hashes). The number of
+              cosignatures is relying party policy; each extra one adds a signature. Chrome&apos;s
+              root program requires at least two on a standalone certificate (the CA&apos;s and an
+              independent mirroring cosigner&apos;s), which with ML-DSA-44 makes the standalone
+              total 9,156 B, about 13% below the traditional chain rather than 36%.
             </p>
             <p className="text-xs text-muted-foreground mt-2">
               These totals use the Size Comparison workshop&apos;s authored component model, not
@@ -650,19 +661,20 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             </p>
             <EstimateNote
               className="mt-2"
-              what="the authentication-component estimates in this table. Signature and key sizes are FIPS 204's; the proof, SCT and metadata sizes come from this module's own tree model (a checkpoint of about 3,000 entries, a landmark of about 5.4 million)."
+              what="the authentication-component estimates in this table. Signature and key sizes are FIPS 204's; the proof sizes (384 B for about 3,000 entries, 736 B for about 5.4 million) come from the draft; the SCT and metadata sizes and the totals are this module's own model."
             />
           </div>
 
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20 text-xs text-muted-foreground">
             <strong className="text-warning">Tradeoff:</strong> Landmark-relative certificates
-            require relying parties to pre-sync landmark subtrees regularly (the draft&apos;s
+            require relying parties to pre-sync landmark subtrees regularly (the MTC draft&apos;s
             example allocates one landmark an hour). A client that has not synced the landmark a
             certificate needs cannot use the landmark-relative form; the server must fall back to
             its standalone certificate. That suits always-online clients (browsers, mobile) far
             better than air-gapped or intermittently connected devices.
           </div>
         </div>
+        <SectionQuestions section="landmark-certs" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Section 5: IETF Standardization */}
@@ -777,6 +789,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             </ul>
           </div>
         </div>
+        <SectionQuestions section="ietf-status" items={SECTION_QUESTIONS} />
       </section>
 
       {/* CTA */}

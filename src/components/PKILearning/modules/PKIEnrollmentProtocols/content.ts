@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'pki-enrollment-protocols',
   version: '0.1.2',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   standards: [
     getStandard('IETF-RFC-7030-EST'),
@@ -53,6 +53,21 @@ export const content: ModuleContent = {
     // and a misnamed RFC 9700 row earlier the same day.
     getStandard('RFC-9936'),
     // round 9 wave 4 (2026-09-19): cited for the figures the accuracy record found unmapped
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('Cloudflare-PQ-Internet-2025'),
+    getStandard('Cryptographic-Algorithm-Plans-and-Recommendations-Let-s-Encr'),
+    getStandard('IETF RFC 8555'),
+    getStandard('NIST IR 8547'),
+    getStandard('Post-Quantum-Cryptography-Recommendations-for-Key-Fragmentat'),
+    getStandard('RFC-10024'),
+    getStandard('RFC-9110'),
+    getStandard('RFC-9763'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('RFC-9958'),
+    getStandard('RFC-9964'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('draft-ietf-pquip-pqc-hsm-constrained-12'),
   ],
 
   algorithms: [

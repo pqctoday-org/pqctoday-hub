@@ -86,12 +86,15 @@ for (const [name, viewport, budget] of [
         }
 
         // The whole card is inside the list's visible area: nothing to scroll to reach it.
-        const list = (await drawer.getByTestId(LIST).boundingBox())!
-        const card = (await answer.boundingBox())!
-        expect(card.y).toBeGreaterThanOrEqual(list.y - 1)
-        expect(card.y + card.height, `card of "${question}"`).toBeLessThanOrEqual(
-          list.y + list.height + 1
-        )
+        // The card fits its resource to the room left once its parts have arrived, so it is measured until it has settled.
+        await expect(async () => {
+          const list = (await drawer.getByTestId(LIST).boundingBox())!
+          const card = (await answer.boundingBox())!
+          expect(card.y).toBeGreaterThanOrEqual(list.y - 1)
+          expect(card.y + card.height, `card of "${question}"`).toBeLessThanOrEqual(
+            list.y + list.height + 1
+          )
+        }).toPass({ timeout: 5_000 })
         expect(isPhone(page)).toBe(viewport.width < 1024)
         await expect(drawerOf(page)).toBeVisible()
       })
@@ -136,10 +139,17 @@ for (const [width, height, drawer] of [
         await expect(panel).toBeVisible()
         await expect(panel).toHaveAttribute('data-assistant-dock', 'bottom')
         await expect(panel.getByRole('button', { name: 'Dock Assistant to side' })).toBeVisible()
+        // Wait for the bottom dock's Framer Motion spring slide-up (y: '100%' -> 0) to settle
+        await expect
+          .poll(
+            async () => {
+              const box = await panel.boundingBox()
+              return box ? Math.round(box.y + box.height) : Infinity
+            },
+            { message: 'the dock ends at the bottom of the screen' }
+          )
+          .toBeLessThanOrEqual(height + 1)
         const d = (await panel.boundingBox())!
-        expect(d.y + d.height, 'the dock ends at the bottom of the screen').toBeLessThanOrEqual(
-          height + 1
-        )
         expect(d.height, 'the tool keeps more than half of the screen above the dock').toBeLessThan(
           height / 2
         )

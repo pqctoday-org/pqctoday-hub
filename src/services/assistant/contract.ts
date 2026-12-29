@@ -243,6 +243,13 @@ export interface AssistantChoice {
   goLink: string
 }
 
+/** A question close to the one asked that the Hub can answer; asking it returns the answer stored with it. */
+export interface AssistantQuestionOption {
+  question: string
+  /** The record its answer stands in. */
+  tag: string
+}
+
 /** One grounded bullet inside a dynamic overview card (date-cohort, deadlines, or intent summary). */
 export interface AssistantOverviewItem {
   tag: string
@@ -279,6 +286,8 @@ interface AssistantAnswerBase {
   groups: AssistantGroup[]
   /** Entity tags explicitly named in the question, ordered most-specific first, for Entity Profile matching. */
   namedTags?: string[]
+  /** The closest questions the Hub can answer, best first; absent when none is close (and in older saved answers). */
+  questions?: AssistantQuestionOption[]
   /** Dynamic grounded overview for broad or date-scoped queries when no single-entity profile applies. */
   overview?: AssistantOverview
 }

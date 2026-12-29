@@ -16,7 +16,7 @@ export const content: ModuleContent = {
   moduleId: 'secure-boot-pqc',
   version: '1.1.1',
   lastReviewed: '2026-12-19',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   // DECLARED 2026-08-22. This module renders <LibRef> links — clickable, reader-facing
   // citations into the library — for eleven documents while declaring three, so eight of
@@ -89,6 +89,26 @@ export const content: ModuleContent = {
     getStandard('IEEE-P802.1AReg-ML-DSA'),
     // Release 4.202 trust-hardware changes: the Library rows the new statements come from.
     ...citedStandards('secure-boot-pqc'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('ANSSI PQC Follow-up Paper'),
+    getStandard('BSI TR-02102-1'),
+    getStandard('Benchmarking-NIST-Standardised-ML-KEM-and-ML-DSA-on-ARM-Cort'),
+    getStandard('CISA-PQC-CATEGORY-LIST-2026'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST IR 8547'),
+    getStandard('NIST PQC FAQ'),
+    getStandard('NIST-CMVP-Validated-Modules'),
+    getStandard('NIST-Cryptographic-Algorithm-Validation-Program-CAVP'),
+    getStandard('OpenTitan-Secure-Boot-Spec'),
+    getStandard('RFC 8391'),
+    getStandard('RFC-10033-Hash-Based-Signatures-State-and-Backup-Management'),
+    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
+    getStandard('RFC-9955-Hybrid-Signature-Spectrums'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('draft-ietf-pquip-pqc-hsm-constrained-12'),
   ],
 
   algorithms: [

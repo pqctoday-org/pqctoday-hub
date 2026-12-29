@@ -12,7 +12,7 @@ export const content: ModuleContent = {
   moduleId: 'government-defense-pqc',
   version: '1.0.0',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   standards: [
     getStandard('NSA CNSA 2.0'),
@@ -42,6 +42,25 @@ export const content: ModuleContent = {
     // sampler cap was lifted the same day — declaring no longer costs coverage.
     getStandard('NIAP'),
     getStandard('NSM-10'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CMVP-MGMT-MANUAL'),
+    getStandard('Commercial-National-Security-Algorithm-CNSA-Suite-2-0-Profil'),
+    getStandard('Cryptographic-Module-Validation-Program-FAQs'),
+    getStandard('ETSI-TR-103-967'),
+    getStandard('EU-NIS-CG-Roadmap-v1.1'),
+    getStandard('NIST IR 8413'),
+    getStandard('NIST IR 8547'),
+    getStandard('NIST PQC FAQ'),
+    getStandard('NIST-CMVP-MIP-List'),
+    getStandard('NIST-CMVP-Validated-Modules'),
+    getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('RFC 8784'),
+    getStandard('RFC-10024'),
+    getStandard('RFC-10033-Hash-Based-Signatures-State-and-Backup-Management'),
+    getStandard('WH-PQC-Report-2024'),
+    getStandard('draft-becker-cnsa2-smime-profile'),
+    getStandard('draft-becker-cnsa2-tls-profile-07'),
   ],
 
   algorithms: [

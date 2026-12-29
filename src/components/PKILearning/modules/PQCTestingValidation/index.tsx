@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import { useEffect, type FC } from 'react'
 import {
   Radio,
@@ -149,6 +150,7 @@ export const PQCTestingValidationModule: FC = () => {
   return (
     <ModuleShell
       manifest={manifest}
+      questions={SECTION_QUESTIONS}
       description="Design and execute testing strategies for post-quantum cryptography deployments. Covers passive crypto discovery, active scanning, performance benchmarking, interoperability testing, TVLA side-channel assessment, and building a comprehensive PQC test program."
       learn={(api) => <PQCTestingIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
       exercises={(api) => (

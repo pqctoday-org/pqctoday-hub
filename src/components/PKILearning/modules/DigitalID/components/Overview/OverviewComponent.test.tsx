@@ -76,6 +76,7 @@ describe('DigitalID overview: trust lists and private-sector acceptance', () => 
     expect(text).toMatch(/Lists of Trusted Entities \(LoTE\)/)
     expect(text).not.toMatch(/Bridge/)
     expect(text).toMatch(/micro and small enterprises excepted/)
-    expect(text).toMatch(/hybrid signature scheme/)
+    expect(text).toMatch(/119 312 V2\.2\.1/)
+    expect(text).toMatch(/shall not be used alone: it has to be part of a hybrid signature/)
   })
 })

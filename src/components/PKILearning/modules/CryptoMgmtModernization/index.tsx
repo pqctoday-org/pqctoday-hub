@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { useCallback, useState } from 'react'
 export type { MaturityOutput } from './types'
@@ -212,6 +213,7 @@ export const CryptoMgmtModernizationModule: FC = () => {
   return (
     <ModuleShell
       manifest={manifest}
+      questions={SECTION_QUESTIONS}
       description="Build a modern cryptographic posture management program across certificates, libraries, software, and keys. Compare iterative management practices and a conditional business case, with and without quantum-related benefits."
       learn={(api) => <Introduction onNavigateToWorkshop={() => api.goToWorkshop()} />}
       visual={<ModuleVisualTab moduleId={manifest.id} diagram={<CryptoAgilityProcessDiagram />} />}

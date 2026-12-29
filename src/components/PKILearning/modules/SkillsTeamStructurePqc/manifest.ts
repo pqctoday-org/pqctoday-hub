@@ -28,6 +28,7 @@ const manifest: ModuleManifest = {
     { value: 'workshop', label: 'Workshop' },
     { value: 'exercises', label: 'Exercises' },
     { value: 'references', label: 'References' },
+    { value: 'qa', label: 'Q&A' },
   ],
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.SkillsTeamStructureModule })),

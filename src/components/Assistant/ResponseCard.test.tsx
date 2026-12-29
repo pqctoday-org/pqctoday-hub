@@ -54,6 +54,7 @@ function show(
     onOpen?: Mock<() => void>
     sheet?: boolean
     onOpenLink?: Mock<(link: string, title: string) => void>
+    onAskOption?: Mock<(question: string) => void>
   } = {}
 ) {
   const onAction = extra.onAction ?? vi.fn<(row: AssistantRow) => void>()
@@ -70,6 +71,7 @@ function show(
         sheet={extra.sheet}
         onAction={onAction}
         onOpenLink={extra.onOpenLink}
+        onAskOption={extra.onAskOption}
       />
     )
   }
@@ -119,6 +121,39 @@ describe('direct answer', () => {
     expect(view.container.textContent).not.toContain('PRIVATE-WRITER')
     expect(view.container.textContent).not.toContain('PRIVATE-REVIEWER')
     expect(view.container.textContent).not.toContain('NICE-SECRET')
+  })
+})
+
+describe('questions the Hub can answer', () => {
+  const questions = [1, 2, 3, 4, 5, 6].map((n) => ({
+    question: `Stored question ${n}?`,
+    tag: 'GL:ml-kem',
+  }))
+  const offered = () => screen.getAllByRole('button', { name: /^Stored question/ })
+
+  it('shows three without a direct answer and two more on request, and a press asks that question', async () => {
+    const onAskOption = vi.fn<(question: string) => void>()
+    show({ ...conceptMlKem, questions } as RenderableAnswer, { onAskOption })
+    expect(screen.getByRole('list', { name: 'Questions I can answer' })).toBeInTheDocument()
+    expect(offered()).toHaveLength(3)
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: '2 more questions I can answer' }))
+    expect(offered()).toHaveLength(5)
+    const fewer = screen.getByRole('button', { name: 'Fewer questions' })
+    expect(fewer).toHaveAttribute('aria-expanded', 'true')
+    await user.click(offered()[1])
+    expect(onAskOption).toHaveBeenCalledWith('Stored question 2?')
+  })
+
+  it('offers three beside a direct answer, and none when nothing is close', () => {
+    show({ ...directAnswerCnsa, questions } as RenderableAnswer, { onAskOption: vi.fn() })
+    expect(screen.getByRole('list', { name: 'Related questions I can answer' })).toBeInTheDocument()
+    expect(offered()).toHaveLength(3)
+  })
+
+  it('shows no empty list', () => {
+    show(conceptMlKem as RenderableAnswer, { onAskOption: vi.fn() })
+    expect(screen.queryByTestId('question-options')).toBeNull()
   })
 })
 

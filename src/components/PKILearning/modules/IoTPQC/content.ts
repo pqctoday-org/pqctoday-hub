@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'iot-pqc',
   lastReviewed: '2026-12-24',
   version: '2.0.1',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   standards: [
     // The yardstick first: RFC 7228 defines Classes 0-2 and the 7228bis draft
@@ -79,6 +79,21 @@ export const content: ModuleContent = {
     getStandard('NIST-IR-8259r1'),
     getStandard('NIST SP 800-82 Rev. 3'),
     getStandard('NIST-IR-8259A'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('AmphiKey-A-Dual-Mode-Secure-Authenticated-Key-Encapsulation'),
+    getStandard('Benchmarking-NIST-Standardised-ML-KEM-and-ML-DSA-on-ARM-Cort'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Exploring-Side-Channel-Protections-in-Hardware-Implementatio'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NISTIR-7628-Revision-1-Guidelines-for-Smart-Grid-Cybersecuri'),
+    getStandard('NTT-Algorithm-Targeted-NTT-Hardware-Acceleration-for-PQC'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('RFC-9958'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('US-CISA-PQC-OT-2024'),
+    getStandard('draft-ietf-pquip-pqc-hsm-constrained-12'),
   ],
 
   algorithms: [

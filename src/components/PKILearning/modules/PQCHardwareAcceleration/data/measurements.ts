@@ -249,7 +249,7 @@ export const ISA_EFFECTS = {
     ],
   },
   keccakAsmOff: {
-    note: 'Build audit, 2026-09-27: the M4 Pro reports FEAT_SHA3, but our engine builds the Rust `keccak` crate (used by SLH-DSA) without its `asm` feature, so SLH-DSA’s SHAKE runs the portable software permutation even there. (AWS-LC’s own Keccak, used by ML-DSA/ML-KEM, already uses the instructions.) Measured A/B on the M4 Pro, same engine with the feature switched on: SHAKE 1.17–1.20×, SLH-DSA-SHAKE-128s signing 1.19× — a real but modest gain, far below AES’s 7–13×, because Apple’s wide cores already run the software permutation well.',
+    note: 'Build audit, 2026-09-27: the M4 Pro reports FEAT_SHA3, but our engine builds the Rust `keccak` crate (used by SLH-DSA) without its `asm` feature, so SLH-DSA’s SHAKE runs the portable software permutation even there. Newer versions of the crate choose the backend with a keccak_backend setting instead. (AWS-LC’s own Keccak, used by ML-DSA/ML-KEM, already uses the instructions.) Measured A/B on the M4 Pro, same engine with the feature switched on: SHAKE 1.17–1.20×, SLH-DSA-SHAKE-128s signing 1.19× — a real but modest gain, far below AES’s 7–13×, because Apple’s wide cores already run the software permutation well.',
   },
 }
 

@@ -84,8 +84,9 @@ export function DPoPProofSizeExample() {
       </p>
       <p className="text-sm">
         This is the module&apos;s historical fictional claim set and clock, not a currently usable
-        access token. The sample checks signatures, method/target and the actual <code>ath</code>{' '}
-        and <code>cnf.jkt</code> binding. It does not run an OAuth server or establish replay
+        access token. The sample checks signatures, method/target and the actual binding through{' '}
+        <code>ath</code> (the hash of the access token) and <code>cnf.jkt</code> (the thumbprint of
+        the client&apos;s public key). It does not run an OAuth server or establish replay
         protection, a production time window, nonce policy or endpoint compatibility. No request is
         sent.
       </p>

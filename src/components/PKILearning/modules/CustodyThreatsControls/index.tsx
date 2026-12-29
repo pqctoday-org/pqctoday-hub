@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Eye, Users, KeyRound, Layers, Bot } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
@@ -95,6 +96,7 @@ const PARTS: WorkshopPart[] = [
 export const CustodyThreatsControlsModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Who can make a custody system sign, and which control combinations stop unauthorized signing today — blind vs clear signing, exfiltration paths, adversary models, case studies, and hybrid MPC + HSM architectures."
     learn={(api) => (
       <CustodyThreatsIntroduction onNavigateToWorkshop={(step) => api.goToWorkshop(step)} />

@@ -196,7 +196,7 @@ export const BUILD_BORROW_BUY: BuildBorrowBuyRow[] = [
       'Vendor relationships are organizational assets. Acceptable to borrow for developing questionnaire frameworks and assessment criteria.',
   },
   {
-    capability: 'Strategic quantum CTI',
+    capability: 'Strategic quantum cyber threat intelligence (CTI)',
     model: 'Borrow',
     recommendation: 'Borrow for most organizations.',
     rationale:
@@ -292,7 +292,8 @@ export const SKILL_DOMAINS: SkillDomain[] = [
       'Can operate multi-layer discovery tooling and maintain a queryable CycloneDX CBOM.',
   },
   {
-    domain: 'PKI, KMS, and HSM engineering',
+    domain:
+      'PKI (public key infrastructure), KMS (key management system), and HSM (hardware security module) engineering',
     primaryRoles: 'PKI engineers, infrastructure security',
     proficiencyTarget:
       'Can execute dual-stack CA operation, HSM PQC migration, and key ceremonies.',

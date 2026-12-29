@@ -46,7 +46,7 @@ export const LIFECYCLE_OUTCOME_EXAMPLES: LifecycleOutcomeExample[] = [
       },
       {
         date: '28 Jul 2026',
-        text: 'An improved key-recovery attack is announced on NIST’s pqc-forum. The announcement says it lowers the HAWK-512 key-recovery cost from 2^150 to 2^108 (a gate-count estimate), recovered a HAWK-256 key end-to-end in a few hours on one server, and was “found by Claude, with minimal technical guidance from people.” Anthropic’s research post says its researchers discovered the attack using Claude Mythos Preview.',
+        text: 'An improved key-recovery attack is announced on NIST’s pqc-forum. The announcement says it lowers the HAWK-512 key-recovery cost from 2^150 to 2^108 (a gate-count estimate), recovered a key of HAWK-256, a deliberately weak challenge set that was never submitted to NIST, end-to-end in a few hours on one server, and was “found by Claude, with minimal technical guidance from people.” Anthropic’s research post says its researchers discovered the attack using Claude Mythos Preview.',
       },
       {
         date: '29 Jul 2026',

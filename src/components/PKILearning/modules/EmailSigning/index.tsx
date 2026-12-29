@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { lazy, Suspense } from 'react'
 import { ShieldCheck, PenLine, Lock, FlaskConical } from 'lucide-react'
@@ -78,6 +79,7 @@ const PARTS: WorkshopPart[] = [
 export const EmailSigningModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     title="Email & Document Signing (S/MIME, CMS)"
     description="Master CMS structures for email signing and encryption — from classical S/MIME to post-quantum KEMs."
     learn={(api) => <EmailSigningIntroduction onNavigateToWorkshop={() => api.goToWorkshop()} />}

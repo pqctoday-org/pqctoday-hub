@@ -31,8 +31,8 @@ export function TLSKeyShareBudget() {
       </h3>
       <p className="text-sm text-muted-foreground">
         A sample parser reserves separate buffers for the client and server
-        <code className="mx-1">key_exchange</code> fields. Predict which buffer needs to grow when
-        the group changes.
+        <code className="mx-1">key_exchange</code> fields (the key-share payloads). Predict which
+        buffer needs to grow when the group changes.
       </p>
       <div className="block space-y-1 text-sm">
         <label htmlFor={`${id}-group`} className="block">

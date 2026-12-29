@@ -4,6 +4,10 @@ import type { KnowledgeTextFile } from '@/services/knowledge/knowledgeText'
 import type { AssistantComparison } from '../contract'
 import { actOf, clean, Folder, lead, sentences, substance, type Act } from './hubText'
 import { HybridNeedMatcher, type NeedVectorData } from './needMatcher'
+import { LessonAnswers, type LessonAnswer } from './lessonAnswerReader'
+import { isSure, offers, QuestionMatcher, type QuestionMatcherData } from './questionMatcher'
+import { asQuestion, asShown, QuestionOptions, type StoredQuestion } from './questionOptions'
+import { Statements, type Statement } from './statementReader'
 
 /**
  * Answers built from Hub records when the question is asked. Nothing here holds an answer, a product name or an algorithm
@@ -141,15 +145,24 @@ export class HubAnswers {
   private readonly nameWords = new Set<string>()
   private readonly hybrid: HybridNeedMatcher | null
 
+  private statements: Statements | null = null
+  private lessons: LessonAnswers | null = null
+  private options: QuestionOptions | null = null
+  private readonly matcher: QuestionMatcher | null
+  private readonly lessonQuestions = new Map<string, StoredQuestion>()
+  private readonly text: KnowledgeTextFile
+
   constructor(
     core: KnowledgeCore,
     text: KnowledgeTextFile,
     faq: readonly HubFaq[],
     quantum: HubQuantumData | null = null,
     needs: readonly HubNeed[] = [],
-    vecData?: NeedVectorData | null
+    vecData?: NeedVectorData | null,
+    matcherData?: QuestionMatcherData | null
   ) {
     this.quantum = quantum
+    this.text = text
     const entries = text.entries ?? {}
     this.needs = needs
     this.hybrid =
@@ -162,6 +175,16 @@ export class HubAnswers {
     const records = core.records.filter(isActive)
     for (const r of records) this.byId.set(r.id, r)
     this.learnNames(core, records)
+    this.matcher = matcherData
+      ? new QuestionMatcher(matcherData, (t) => ({
+          tokens: this.folder.tokens(t, true),
+          asked: this.folder.asked(t),
+          weightOf: (w) => this.idf(w),
+          meaning: this.hybrid?.meaning(t) ?? null,
+        }))
+      : null
+    for (const [id, e] of Object.entries(entries))
+      if (this.byId.has(id)) for (const a of e.answers ?? []) this.lessonQuestions.set(a.id, this.lessonQuestion(id, a))
 
     for (const f of faq) {
       if (!ABOUT_SITE.test(f.question)) {
@@ -692,6 +715,91 @@ export class HubAnswers {
       out.set(x.u.id, { id: x.u.id, extract: x.u.kind === 'text' ? lead(body, 260) : `${x.u.title} ${body}` })
     }
     return [...out.values()]
+  }
+  /** The questions the Hub holds an answer to: of the lessons, the FAQ page and the known topics. */
+  private lessonQuestion(id: string, a: NonNullable<NonNullable<KnowledgeTextFile['entries']>[string]['answers']>[number]): StoredQuestion {
+    return {
+      id,
+      question: a.question,
+      asks: a.asks,
+      ...(a.sources?.length ? { sources: a.sources } : {}),
+      answer: `${a.status ? `${a.status}: ` : ''}${a.quote.join(a.quote.length > 2 && !a.flow ? '\n' : ' ')}`,
+    }
+  }
+  private storedQuestions(): StoredQuestion[] {
+    const out: StoredQuestion[] = []
+    for (const [id, e] of Object.entries(this.text.entries ?? {}))
+      if (this.byId.has(id))
+        for (const a of e.answers ?? [])
+          out.push(this.lessonQuestion(id, a))
+    for (const kind of ['faq', 'qa'] as const)
+      for (const u of this.units)
+        // an exercise ("Discuss ...") is not a question
+        if (u.kind === kind && /\?\s*$/.test(u.title)) out.push({ id: u.id, question: u.title, answer: lead(substance(u.body), 900) })
+    for (const need of this.needs) {
+      const a = need.answerable ? this.fromNeed({ need, score: 1 }, need.need) : null
+      if (a) out.push({ id: a.id, question: asShown(need.need, asQuestion(need.need, need.ask)), answer: a.value })
+    }
+    return out
+  }
+  /** The closest questions the Hub can answer; read at the first question. */
+  questions(): QuestionOptions {
+    return (this.options ??= new QuestionOptions(
+      this.storedQuestions(),
+      (id) => `${this.byId.get(id.split('/')[0])?.label ?? ''} ${this.byId.get(id)?.label ?? ''}`,
+      this.folder,
+      (t) => this.idf(t),
+      (text) => this.hybrid?.meaning(text) ?? null
+    ))
+  }
+  /**
+   * The stored question of a lesson that the visitor means, by the table made for it: its answer only when the table is
+   * very sure, and else the questions worth offering.
+   */
+  meant(question: string): { hit: StoredQuestion | null; offer: StoredQuestion[]; unsure: Set<string> } {
+    const r = this.matcher?.read(question)
+    const of = (id: string) => this.lessonQuestions.get(id)
+    if (!r) return { hit: null, offer: [], unsure: new Set() }
+    const best = of(r.ranked[0].id)
+    const hit = best && isSure(question, best.question, r.ranked[0].score) ? best : null
+    return {
+      hit,
+      offer: offers(r).flatMap((x) => of(x.id) ?? []),
+      // questions the table knows and is not sure of
+      unsure: new Set(r.ranked.flatMap((x) => of(x.id) ?? []).filter((q) => q !== hit).map((q) => q.question)),
+    }
+  }
+  /** What the lessons say to this question in their own sentences; read at the first question that needs them. */
+  lessonAnswer(question: string): { answer: LessonAnswer | null; near: LessonAnswer[] } {
+    // a name, or a word with a figure in it, must be in the answer
+    const names = uniq([...this.namesIn(question), ...this.folder.tokens(question, true).filter((t) => /\d/.test(t) && t.length > 1)])
+    this.lessons ??= new LessonAnswers(
+      this.text,
+      (id) => {
+        const r = this.byId.get(id)
+        return r ? `${this.byId.get(id.split('/')[0])?.label ?? ''} ${r.label}` : null
+      },
+      this.folder,
+      (t) => this.idf(t),
+      (text) => this.hybrid?.meaning(text) ?? null
+    )
+    return this.lessons.read(question, names)
+  }
+  /** The statements of the Hub closest to a question; the index is built at the first question that needs it. */
+  closestStatements(question: string, limit = 5): Statement[] {
+    const q = this.read(question)
+    if (!q) return []
+    this.statements ??= new Statements(this.byId.values(), this.text, this.faq, this.folder)
+    const hits = this.statements.closest(q.toks, this.namesIn(question), limit)
+    // a name written another way must not leave the visitor with nothing
+    return hits.length ? hits : this.statements.closest(q.toks, [], limit)
+  }
+  /** How much of a question's words, weighted by rarity, a text holds (0 to 1). */
+  coverOf(question: string, text: string): number {
+    const q = this.read(question)
+    if (!q) return 0
+    this.statements ??= new Statements(this.byId.values(), this.text, this.faq, this.folder)
+    return this.statements.coverOf(q.toks, text)
   }
   private read(question: string): Q | null {
     const toks = uniq(this.folder.tokens(question, true))

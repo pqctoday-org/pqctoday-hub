@@ -13,14 +13,14 @@ export const DEV_GUIDE_DATA: RoleGuideData = {
     'The code you write today may be vulnerable before its end of life. Understanding PQC is now a core engineering skill.',
 
   urgencyStatement:
-    'Start with the operation your code performs. A sufficiently large fault-tolerant quantum computer could break RSA signatures and elliptic-curve key exchange. AES-256 encryption uses a different primitive. Trace each dependency, then test whether peers, storage fields and network limits can handle the replacement keys and signatures.',
+    'Start with the operation your code performs. A sufficiently large fault-tolerant quantum computer could break RSA and elliptic-curve cryptography, for both signatures and key exchange. AES-256 encryption uses a different primitive that is already considered quantum-resistant. Trace each dependency, then test whether peers, storage fields and network limits can handle the replacement keys and signatures.',
 
   threatImpacts: [
     {
       id: 'library-transition',
       title: 'Crypto Library Transitions',
       description:
-        'OpenSSL 3.5+, BoringSSL, Go 1.24+ (crypto/mlkem), and AWS-LC ship PQC primitives. Your code may need API and configuration changes to negotiate them.',
+        'OpenSSL 3.5+, BoringSSL, Go (crypto/mlkem since 1.24, crypto/mldsa since 1.27), and AWS-LC ship PQC primitives. Your code may need API and configuration changes to negotiate them.',
       severity: 'critical',
       timeframe: '2024-2027',
       exampleScenario:
@@ -313,7 +313,8 @@ export const DEV_GUIDE_DATA: RoleGuideData = {
     {
       id: 'qw-grep',
       label: 'Run a crypto grep on your codebase',
-      description: 'Search for RSA, ECDSA, ECDH, AES-128 to map your crypto footprint in minutes.',
+      description:
+        'Search for RSA, ECDSA, ECDH, Ed25519, X25519 and Diffie-Hellman to start mapping your quantum-vulnerable cryptography. Note AES-128 separately, because symmetric encryption faces a lower risk.',
     },
     {
       id: 'qw-openssl',
@@ -324,7 +325,7 @@ export const DEV_GUIDE_DATA: RoleGuideData = {
       id: 'qw-tls-test',
       label: 'Test ML-KEM TLS in your browser',
       description:
-        'Chrome 131+ on desktop offers X25519MLKEM768, a hybrid that includes ML-KEM, by default for TLS 1.3. Check your site\u2019s support.',
+        'Chrome 131+ on desktop offers X25519MLKEM768, a hybrid that includes ML-KEM, by default for TLS 1.3. To check your site, open the Privacy and security panel in Chrome DevTools, select your site\u2019s origin and read its connection details.',
     },
   ],
 

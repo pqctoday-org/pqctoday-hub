@@ -17,7 +17,7 @@ export const content: ModuleContent = {
   version: '1.1.2',
   // No lastReviewed yet — this new module's claims have not been independently
   // reviewed via record_module_review.py (moduleReviewHonesty.test.ts).
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     getStandard('FIPS 202'),
@@ -31,6 +31,19 @@ export const content: ModuleContent = {
     getStandard('IACR-2019-1086'),
     // Release 4.202 trust-hardware changes: the Library rows the new statements come from.
     ...citedStandards('pqc-hw-acceleration'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('Benchmarking-NIST-Standardised-ML-KEM-and-ML-DSA-on-ARM-Cort'),
+    getStandard('Chiplet-Actuary-A-Quantitative-Cost-Model-and-Multi-Chiplet'),
+    getStandard('Differential-Fault-Attacks-on-Deterministic-Lattice-Signatur'),
+    getStandard('Energy-Efficiency-Features-of-the-Intel-Skylake-SP-Processor'),
+    getStandard('Exploring-Side-Channel-Protections-in-Hardware-Implementatio'),
+    getStandard('Faster-Post-Quantum-TLS-1-3-Based-on-ML-KEM-Implementation-a'),
+    getStandard('HERO-Sign-Hierarchical-Tuning-and-Efficient-Compiler-Time-GP'),
+    getStandard('High-Throughput-GPU-Implementation-of-Dilithium-Post-Quantum'),
+    getStandard('Masked-Accelerators-and-Instruction-Set-Extensions-for-Post'),
+    getStandard('Migrating-to-post-quantum-cryptography'),
+    getStandard('Sapphire-A-Configurable-Crypto-Processor-for-Post-Quantum-La'),
+    getStandard('TensorFHE-Achieving-Practical-Computation-on-Encrypted-Data'),
   ],
 
   algorithms: [

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // OWNER: Scaffold
-import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
+import { withQaTab, type ModuleManifest } from '@/components/PKILearning/manifest/types'
 
 /**
  * FIPS 140-3 Certification (LM-067).
@@ -46,6 +46,7 @@ const manifest: ModuleManifest = {
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.Fips1403CertificationModule })),
+  tabs: withQaTab(),
 }
 
 export default manifest

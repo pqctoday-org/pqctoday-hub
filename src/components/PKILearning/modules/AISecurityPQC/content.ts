@@ -11,7 +11,7 @@ export const content: ModuleContent = {
   moduleId: 'ai-security-pqc',
   version: '1.0.1',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   standards: [
     getStandard('FIPS 203'),
@@ -47,7 +47,27 @@ export const content: ModuleContent = {
     getStandard('NIST-AI-100-1-Artificial-Intelligence-Risk-Management-Framew'),
     getStandard('Content-Credentials-C2PA-Technical-Specification-Version-2-4'),
     // round 9 wave 4 (2026-09-19): cited for the figures the accuracy record found unmapped
-    getStandard('The-Applied-Quantum-PQC-Migration-Framework-Universal-Versio'), // m-ai-security-pqc: §5.7
+    // m-ai-security-pqc: §5.7 of the Applied Quantum framework
+    getStandard('The-Applied-Quantum-PQC-Migration-Framework-Universal-Versio'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('A-look-at-the-latest-post-quantum-signature-standardization'),
+    getStandard('Cloudflare-MTC-Blog'),
+    getStandard('Guidelines-9-2022-on-personal-data-breach-notification-under'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST NCCoE SP 1800-38B'),
+    getStandard('NIST SP 800-208'),
+    getStandard('NIST-Cryptographic-Module-Validation-Program-program-page'),
+    getStandard('OMB-M-26-15'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('RFC 4998'),
+    getStandard('RFC 8725'),
+    getStandard('RFC 9334'),
+    getStandard('RFC-10033-Hash-Based-Signatures-State-and-Backup-Management'),
+    getStandard('RFC-3161-Internet-X-509-Public-Key-Infrastructure-Time-Stamp'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('US-CISA-ACDI-Strategy-2024'),
   ],
 
   algorithms: [

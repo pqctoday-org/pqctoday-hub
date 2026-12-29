@@ -50,7 +50,7 @@ const Step1LandscapeAndFrameworks: React.FC = () => (
         <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
           <blockquote className="text-sm italic text-foreground/90">
             &ldquo;A quantum computer of sufficient size and sophistication &mdash; also known as a
-            cryptanalytically relevant quantum computer &mdash; will be capable of breaking much of
+            cryptanalytically relevant quantum computer (CRQC) — will be capable of breaking much of
             the public-key cryptography used on digital systems across the United States and around
             the world.&rdquo;
           </blockquote>
@@ -75,9 +75,10 @@ const Step1LandscapeAndFrameworks: React.FC = () => (
               Some sector frameworks now mention quantum computing. The 2025 HHS proposal to update
               the HIPAA Security Rule would expect a regulated entity, as part of its risk analysis,
               to consider whether quantum computing poses a reasonably anticipated threat to the
-              confidentiality, integrity, or availability of its ePHI, and PCI SSC&apos;s May 2026
-              announcement of PTS HSM v5.0 says that update addresses emerging threats such as
-              post-quantum risks.
+              confidentiality, integrity, or availability of its electronic protected health
+              information (ePHI), and the PCI Security Standards Council&apos;s May 2026
+              announcement of version 5.0 of its hardware security module standard (PTS HSM) says
+              that update addresses emerging threats such as post-quantum risks.
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -129,8 +130,9 @@ const Step1LandscapeAndFrameworks: React.FC = () => (
               NSM-10&apos;s 2035 goal is a separate government-wide goal, not a CNSA 2.0 date. The
               algorithm tables specify <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip>
               -1024 (FIPS&nbsp;203) and <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip>-87
-              (FIPS&nbsp;204) for all classification levels; SLH-DSA is not part of CNSA 2.0 and is
-              not approved for any use in NSS.
+              (FIPS&nbsp;204) for all classification levels, and CNSA 2.0 also includes the stateful
+              hash-based signatures LMS and XMSS for uses such as firmware and software signing;
+              SLH-DSA is not part of CNSA 2.0 and is not approved for any use in NSS.
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
@@ -144,8 +146,9 @@ const Step1LandscapeAndFrameworks: React.FC = () => (
               NIST&apos;s transition guidance for post-quantum cryptography standards (final,
               October 2026; it replaced the November 2024 draft). Deprecates RSA, ECC, and other
               quantum-vulnerable public-key algorithms after 2030 and disallows them under NIST
-              standards and guidelines after 2035. Allows hybrid solutions during the transition and
-              points to cryptographic agility.
+              standards and guidelines after 2035. On 3 December 2026 NIST said it will soon release
+              a revised, more aggressive deprecation timeline. Allows hybrid solutions during the
+              transition and points to cryptographic agility.
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
@@ -184,9 +187,10 @@ const Step1LandscapeAndFrameworks: React.FC = () => (
             but that is a common migration pattern, not a rule every framework imposes.
           </p>
           <p className="text-xs text-muted-foreground">
-            <strong>Planning rule of thumb:</strong> Start hybrid deployments now. Plan your
-            transition to pure PQC to meet your earliest jurisdiction deadline &mdash; which you
-            will identify in the Jurisdiction Mapper workshop below.
+            <strong>Planning rule of thumb:</strong> Start hybrid deployments now where your
+            framework allows them. Plan your PQC adoption to meet your earliest jurisdiction
+            deadline, which you will identify in the Jurisdiction Mapper workshop below. Plan a
+            later move to pure PQC where a framework requires it.
           </p>
         </div>
       </div>
@@ -278,7 +282,7 @@ const Step2ApproachAndDeadlines: React.FC = () => (
             },
             {
               year: '2030',
-              event: `${CNSA_PHASE_OUT_LABEL}; NIST RSA/ECC deprecated`,
+              event: `${CNSA_PHASE_OUT_LABEL}; NIST deprecates RSA/ECC after 2030 (still usable if the data owner accepts the security risk)`,
               source:
                 'NSA / NIST IR 8547 (final, Oct 2026 — deprecates quantum-vulnerable public-key algorithms after 2030)',
             },
@@ -292,7 +296,7 @@ const Step2ApproachAndDeadlines: React.FC = () => (
             {
               year: '2030',
               event:
-                'EO 14412 — federal civilian HVAs and high-impact systems on PQC for key establishment (ML-KEM); a directed FAR rule would require covered contractors to comply with NIST’s FIPS by 31 Dec 2030',
+                'EO 14412 — federal civilian High Value Assets (HVAs) and high-impact systems on PQC for key establishment (ML-KEM); a directed federal procurement (FAR) rule would require covered contractors to comply with NIST’s FIPS by 31 Dec 2030',
               source: 'EO 14412',
             },
             {
@@ -351,7 +355,9 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
           <p>
             Individual countries are setting their own PQC transition deadlines, and they do not
             line up. Organizations operating internationally must track every jurisdiction they
-            touch — the binding date is the earliest one, not the average.
+            touch. Some dates below are legal requirements, while others are recommendations,
+            proposals or dates for submitting a plan. The date that binds you is the earliest
+            requirement that applies to you, not the average.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
@@ -605,11 +611,11 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                 EO 14306 (June 6, 2025) &mdash; &ldquo;Sustaining Select Efforts to Strengthen the
                 Nation&apos;s Cybersecurity&rdquo; &mdash; directs CISA, in consultation with NSA,
                 to publish and maintain a list of product categories in which PQC-capable products
-                are widely available (initial list due December 1, 2025). CISA subsequently issued
-                advisory procurement guidance recommending that agencies acquire PQC capabilities in
-                new federal product and service acquisitions (EO 14306 removed EO 14144&apos;s
-                binding solicitation requirement), encouraging market demand for PQC-capable
-                solutions.
+                are widely available (initial list due December 1, 2025; published January 23,
+                2026). CISA subsequently issued advisory procurement guidance recommending that
+                agencies acquire PQC capabilities in new federal product and service acquisitions
+                (EO 14306 removed EO 14144&apos;s binding solicitation requirement), encouraging
+                market demand for PQC-capable solutions.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
@@ -623,11 +629,12 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                 excluded) must use PQC for <strong>key establishment by December 31, 2030</strong>{' '}
                 and for <strong>digital signatures by December 31, 2031</strong>. The function split
                 is deliberate: key establishment carries harvest-now-decrypt-later exposure, so it
-                moves first. It further directs the FAR Council to publish a proposed rule (due 19
-                December 2026, 180 days after EO 14412) that would require covered contractors to
-                comply by 31 December 2030 with NIST&rsquo;s FIPS, including all applicable FIPS
-                incorporating PQC-compliant algorithms; the order directs that proposed rule, it is
-                not itself the rule. It also directs CISA guidance on minimum{' '}
+                moves first. It further directs the FAR Council to publish a proposed rule (it was
+                due by 19 December 2026, 180 days after EO 14412, and we found none in the Federal
+                Register as of 27 December 2026) that would require covered contractors to comply by
+                31 December 2030 with NIST&rsquo;s FIPS, including all applicable FIPS incorporating
+                PQC-compliant algorithms; the order directs that proposed rule, it is not itself the
+                rule. It also directs CISA guidance on minimum{' '}
                 <InlineTooltip term="CBOM">CBOM</InlineTooltip> elements (due 19 March 2027, 270
                 days after EO 14412). OMB Memorandum M-26-15 (June 24, 2026) is the implementing
                 guidance: a five-phase agency schedule and PQC migration plans filed with OMB.
@@ -652,12 +659,13 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                 <InlineTooltip term="CBOM">CBOM</InlineTooltip> (Cryptographic Bill of Materials)
               </div>
               <p className="text-xs text-muted-foreground">
-                A CBOM is your foundational compliance artifact &mdash; you cannot migrate what you
-                haven&apos;t inventoried, and in most organizations the inventory does not yet exist
-                in any auditable form. EO 14412 puts a date on it: CISA guidance on the minimum
-                elements of a CBOM is due 19 March 2027, 270 days after the order, to enable
-                automated assessment of cryptographic assets. For the full CBOM framework, including
-                CycloneDX format requirements and vendor contract language, see{' '}
+                A CBOM is a structured inventory of cryptographic assets, including algorithms,
+                keys, protocols, and certificates. It is your foundational compliance artifact: you
+                cannot migrate what you haven&apos;t inventoried, and in most organizations the
+                inventory does not yet exist in any auditable form. EO 14412 puts a date on it: CISA
+                guidance on the minimum elements of a CBOM is due 19 March 2027, 270 days after the
+                order, to enable automated assessment of cryptographic assets. For the full CBOM
+                framework, including CycloneDX format requirements and vendor contract language, see{' '}
                 <Link to="/learn/vendor-risk" className="text-primary hover:underline">
                   Vendor &amp; Supply Chain Risk
                 </Link>

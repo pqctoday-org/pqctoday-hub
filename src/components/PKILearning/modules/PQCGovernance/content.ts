@@ -16,7 +16,7 @@ export const content: ModuleContent = {
   moduleId: 'pqc-governance',
   version: '1.0.1',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   standards: [
     // Governance documents first, algorithm specifications after. This module's
@@ -50,6 +50,31 @@ export const content: ModuleContent = {
     getStandard('FrodoKEM-key-encapsulation-from-learning-with-errors'), // bt-policy-generator: 1344
     // bt-kpi-dashboard: FIPS 140-2/3 is covered by FIPS-140-3-STANDARD above; FIPS 140-2
     // is superseded and retired from the Library (2026-10-16).
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CCCS-ITSAP40018'),
+    getStandard('CISA-PQC-CATEGORY-LIST-2026'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('DORA-REG-2022-2554'),
+    getStandard('EO-2026-06-22-Securing-the-Nation'),
+    getStandard('EU-NIS-CG-Roadmap-v1.1'),
+    getStandard('G7-Financial-PQC-Roadmap-2026'),
+    getStandard('GSA-PQC-Buyers-Guide-2025'),
+    getStandard('NIS2-DIRECTIVE-2022-2555'),
+    getStandard('NIST NCCoE SP 1800-38B'),
+    getStandard('NIST PQC FAQ'),
+    getStandard('NIST SP 800-218'),
+    getStandard('NIST SP 800-227'),
+    getStandard('NIST SP 800-37'),
+    getStandard('NIST SP 800-82 Rev. 3'),
+    getStandard('NIST-SP-800-131A-Rev2'),
+    getStandard('NIST-SP-800-39-Managing-Information-Security-Risk-Organizati'),
+    getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
+    getStandard('NL-PQC-Migration-Handbook-2024'),
+    getStandard('NSA CNSA 2.0 FAQ'),
+    getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
   ],
 
   algorithms: [

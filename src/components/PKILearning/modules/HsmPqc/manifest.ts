@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
+import { withQaTab, type ModuleManifest } from '@/components/PKILearning/manifest/types'
 
 const manifest: ModuleManifest = {
   id: 'hsm-pqc',
@@ -27,6 +27,7 @@ const manifest: ModuleManifest = {
     step: 'pkcs11-simulator',
     text: 'Step through the 8 PKCS#11 operations in order: each shows the API call and detail, and Run step reveals the expected output — or live output from the in-browser HSM in Live WASM mode.',
   },
+  tabs: withQaTab(),
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.HsmPqcModule })),
 }

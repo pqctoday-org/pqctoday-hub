@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'research-quantum-impact',
   version: '1.0.0',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   // ORDER MATTERS — the accuracy spot-check samples this list by even stride and
   // reads only four. Sampled at 0,1,3,4: SP 800-208 (stateful hash-based signatures) and SP 800-90A
@@ -55,6 +55,32 @@ export const content: ModuleContent = {
     // before declaring — the check that caught RFC 4210, RFC 6712, SP 800-161r1
     // and a misnamed RFC 9700 row earlier the same day.
     getStandard('NIST-SP-800-90C'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('An-attack-on-SIDH-with-arbitrary-starting-curve'),
+    getStandard('BASTION-Lock-Step-Staggered-and-Sequential-Share-Schedules-f'),
+    getStandard('CRYSTALS-Dilithium-Spec-v31'),
+    getStandard('CRYSTALS-Kyber-Spec-v302'),
+    getStandard('Careful-with-the-Ring-Enhanced-Hybrid-Decoding-Attacks-again'),
+    getStandard('Differential-Fault-Attacks-on-Deterministic-Lattice-Signatur'),
+    getStandard('Dude-is-my-code-constant-time'),
+    getStandard('Falcon-Spec-v12'),
+    getStandard('How-to-Record-Quantum-Queries-and-Applications-to-Quantum-In'),
+    getStandard('IACR-ePrint-2024-184-Threshold-Raccoon'),
+    getStandard('KyberSlash-Exploiting-secret-dependent-division-timings-in-K'),
+    getStandard('LaBRADOR-Compact-Proofs-for-R1CS-from-Module-SIS'),
+    getStandard('Masking-Kyber-First-and-Higher-Order-Implementations'),
+    getStandard('NIST PQC FAQ'),
+    getStandard('NIST-FN-DSA-Status-Talk-2025'),
+    getStandard('NIST-IR-8528'),
+    getStandard('NIST-Selects-HQC-as-Fifth-Algorithm-for-Post-Quantum-Encrypt'),
+    getStandard('Quantum-Algorithms-for-Lattice-Problems'),
+    getStandard('RFC 9794'),
+    getStandard('Round-3-Additional-Signatures-Post-Quantum-Cryptography-Addi'),
+    getStandard('Side-channel-and-Fault-injection-attacks-over-Lattice-based'),
+    getStandard('Sieving-with-Streaming-Memory-Access'),
+    getStandard('Signature-Correction-Attack-on-Dilithium-Signature-Scheme'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('ref-defeo-sqisign'),
   ],
 
   algorithms: [

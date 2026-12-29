@@ -29,6 +29,62 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.260.0] - 2026-12-29
+
+### Added
+
+- **A flat map when the 3D City runs slowly** [view:/world] [persona:curious] [persona:executive]: on a computer that struggles with the 3D view, the City offers a flat map with the same places and stories, and a way back to 3D.
+
+## [4.259.0] - 2026-12-28
+
+Twenty-two more lessons gain a checked Q&A tab, every Q&A tab is now grouped by what you want to know, 22 lesson videos are remade, Migrate lists 104 more products, and outdated facts in lessons, product records and eight technical posters are corrected to December 2026.
+
+### Added
+
+- **Q&A tabs on 22 more lessons** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: DNSSEC, software supply chain, network security, OT, IoT, AI security, SBOM, PKI enrollment, crypto registry, secure boot, cloud, email signing, identity and access, API security, web crypto, PQC algorithms, implementation security, energy, government and defense, PCI, custody threats, and skills and team structure now answer 494 common questions. That brings the Q&A tab to 65 lessons. Each answer comes from the lesson text and links to its sources in the Library.
+- **33 more sources in the Library** [view:/library] [persona:researcher] [persona:architect] [persona:grc] [persona:ops]: added the documents behind the new answers, including ICANN's DNSSEC advice, SBOM and VEX guidance, CycloneDX specifications and the EU post-quantum roadmap FAQ.
+- **104 more products in Migrate** [view:/migrate] [persona:architect] [persona:ops] [persona:developer] [persona:executive]: newly listed products include Fortinet FortiHSM, Google Apigee, Cosmos KMS, wolfHSM and Bitvise SSH Client. Each entry comes from the vendor's own page, and says so when that page or its documents don't mention post-quantum support.
+
+### Changed
+
+- **Q&A tabs grouped by what you want to know** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: questions now sit under six headings by purpose. All groups are open when you arrive, and you can fold the ones you don't need.
+- **22 lesson videos remade** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: the videos of the 22 lessons above have a cleaner narration without cut-off words, and eight of them now give the corrected facts.
+- **The Assistant answers from 65 lessons** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: it can now use the checked answers of the 22 new lessons, and it no longer answers a "how do I check" question with the definition of a word.
+
+### Fixed
+
+- **Lesson facts brought up to December 2026** [view:/learn] [persona:architect] [persona:ops] [persona:developer] [persona:grc]: corrected facts that had changed or were wrong, including ICANN's reassessment of its DNSSEC root key plan, Microsoft's post-quantum targets, ETSI's algorithm recommendations and the 2026 SBOM standard edition.
+- **Korean and guidance-only algorithms are no longer labelled Final** [view:/algorithms] [persona:architect] [persona:developer] [persona:researcher]: the winners of Korea's competition, and algorithms listed only in national guidance, now show a status that says so.
+- **Two smaller display fixes** [view:/navigate] [view:/learn] [persona:curious] [persona:architect]: on the Navigate map, dragging from a label now pauses the tour, and longer Assistant answers fit their card.
+- **Eight technical posters corrected** [view:/learn] [persona:architect] [persona:ops] [persona:developer]: the DNSSEC, digital ID, software supply chain, network security, OT, AI security, SBOM and PKI enrollment posters now match their lessons.
+
+### Data
+
+- **42 listed products and the certificate list refreshed** [view:/migrate] [view:/compliance] [persona:architect] [persona:ops] [persona:cert-engineer]: products such as OpenSSH, strongSwan, wolfSSL and Bouncy Castle now show current versions, post-quantum support or certificates, and nine certificates were added to Compliance.
+- **Microsoft product records updated** [view:/migrate] [persona:architect] [persona:ops]: six Microsoft entries, including Azure Key Vault and Entra ID, now follow Microsoft's current statements.
+
+## [4.258.0] - 2026-12-27
+
+All 43 Essentials lessons now carry checked Q&A tabs paired with a rebuilt Assistant, 37 refreshed explainer videos, country flags across Timeline, Community and Compliance, and a richer Austin City with island terrain, animated SpaceX-style Falcon launch and catch-arm landing, delivery rovers and overhead satellites.
+
+### Added
+
+- **Checked Q&A tabs on all 43 Essentials lessons** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: each Essentials lesson now has a seventh Q&A tab alongside collapsed "Common questions" blocks in the lesson text, backed by primary sources and linked to the Library and catalog. Other lessons keep their six tabs.
+- **Rebuilt Assistant with checked lesson answers and classical-algorithm lookups** [view:/learn] [view:/algorithms] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive]: the Assistant now answers directly from checked lesson Q&A, lists trusted sources accurately on definitions (such as IETF), and states what the record says when asked whether a classical algorithm like RSA-2048 is quantum-safe.
+- **Delivery rovers, low-Earth-orbit satellites, and SpaceX Falcon launch & catch-arm landing in the City** [view:/world] [persona:curious] [persona:executive] [persona:architect]: three six-wheel sidewalk delivery rovers link to the robot-fleet use case, three overhead satellites link to satellite communications (satellites open the Industry Landscape use case and have no City story yet), and Starbase Launch Island features a SpaceX Falcon 9-style rocket that lifts off and lands tail-first back into the Mechazilla tower's closing catch arms.
+- **Phone map markers for City machines** [view:/world] [persona:curious] [persona:executive]: on phone screens, the flat City map now places markers for driverless cabs, delivery rovers, humanoid robots and drones, with a Machines toggle to show or hide them.
+- **Country flags beside jurisdiction names** [view:/timeline] [view:/leaders] [view:/compliance] [persona:executive] [persona:grc] [persona:architect]: Timeline, Community (Leaders) and Compliance now display national flags alongside every country name in filters, charts, tables and record rows.
+
+### Changed
+
+- **Refreshed 37 Essentials lesson explainer videos** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: updated YouTube video IDs, durations and chapter markers across 37 Essentials lessons to match the corrected lesson text.
+- **Austin City island coastline, building details, traffic turning, spinning drone rotors, and cab fleet stories** [view:/world] [persona:curious] [persona:executive] [persona:architect] [persona:ops]: reshaped the City onto a faceted island surrounded by water with rooftop/glass building details, rotating sunlight, collision-free corner turning, spinning quadcopter rotors, and two driverless-cab fleet takeover stories backed by the Subaru STARLINK research report.
+- **Updated VPN and DNSSEC technical posters and Cloudflare's 2027 target** [view:/learn/vpn-pqc] [view:/learn/dnssec-pqc] [view:/migrate] [persona:architect] [persona:ops] [persona:developer]: redrew both technical posters (and updated the VPN poster screen-reader description), updated DNSSEC and Hybrid lesson text to Cloudflare's accelerated 2027 company-wide target, and added Cloudflare's 3 December 2026 Project Quantum Leap post to Vendor Roadmaps.
+
+### Data
+
+- **Expanded Library, Trusted Sources, and product records** [view:/library] [view:/migrate] [persona:researcher] [persona:architect] [persona:ops] [persona:grc]: added 90 Library records (including the Subaru STARLINK disclosure and 89 lesson-supporting sources), 34 newly registered trusted sources with 69 trust-tier/domain updates, and updated Tailscale v1.106 hybrid ML-KEM-768 support.
+
 ## [4.257.0] - 2026-12-26
 
 The World's City has a new look inspired by Austin, and driverless cabs, robots and drones now show how AI and quantum attacks could reach them.

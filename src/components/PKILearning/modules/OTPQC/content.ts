@@ -22,7 +22,7 @@ export const content: ModuleContent = {
   moduleId: 'ot-pqc',
   lastReviewed: '2026-12-24',
   version: '2.1.0',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   standards: [
     // PQC algorithms and stateful hash-based signatures
@@ -81,6 +81,18 @@ export const content: ModuleContent = {
     getStandard('EPA-America-s-Water-Infrastructure-Act-AWIA-Section-2013'),
     getStandard('EPA-Cybersecurity-for-the-Water-Sector'),
     getStandard('FERC-Security-Program-for-Hydropower-Projects-Division-of-Da'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('EU-Roadmap-on-PQC-Frequently-Asked-Questions'),
+    getStandard('Guide-to-IPsec-VPNs'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST IR 8105'),
+    getStandard('NIST-SP-800-193'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('RFC 8784'),
+    getStandard('RFC-10033-Hash-Based-Signatures-State-and-Backup-Management'),
+    getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
+    getStandard('RFC-9958'),
   ],
 
   algorithms: [

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Users, FileSearch, Scale } from 'lucide-react'
 import { SoftwareSupplyChainIntroduction } from './components/SoftwareSupplyChainIntroduction'
@@ -60,6 +61,7 @@ const PARTS: WorkshopPart[] = [
 export const SoftwareSupplyChainPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="The signature links of a software supply chain read from their documents: a status map, the TUF and Uptane update frameworks, SLSA and in-toto provenance, and changing an algorithm after a verifier has shipped."
     learn={(api) => <SoftwareSupplyChainIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

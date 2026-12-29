@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'os-pqc',
   version: '1.0.1',
   lastReviewed: '2026-10-27',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     getStandard('FIPS 203'),
@@ -46,6 +46,26 @@ export const content: ModuleContent = {
     getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'), // TLS 1.3 (RFC 8446 row is retired; 9846 is the current text) — m-os-pqc: 1.3
     getStandard('November-11-2025-KB5068861-OS-Build-26100-7171'), // m-os-pqc: November 2025
     getStandard('Ubuntu-24-04-LTS-release-notes'), // m-os-pqc: 24.04
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('A-look-at-the-latest-post-quantum-signature-standardization'),
+    getStandard('CISA-PQC-CATEGORY-LIST-2026'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Cloudflare-MTC-Blog'),
+    getStandard('Cloudflare-PQ-Internet-2025'),
+    getStandard('IETF RFC 4556'),
+    getStandard('Migrating-to-post-quantum-cryptography'),
+    getStandard('NIST IR 8547'),
+    getStandard('NIST PQC FAQ'),
+    getStandard('RFC 10042'),
+    getStandard('RFC 8784'),
+    getStandard('RFC 9847'),
+    getStandard('RFC-10024'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('RFC-9958'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('draft-ietf-tls-mlkem-11'),
   ],
 
   algorithms: [

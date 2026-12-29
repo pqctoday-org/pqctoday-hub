@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import {
@@ -96,6 +97,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           <ClaimLine id="DA-16.3a" chip="Proactive Secret Sharing" />
           <ClaimLine id="DA-16.3b" chip="CGGMP21 & Identifiable Abort" />
         </div>
+        <SectionQuestions section="key-lifecycle" />
       </section>
 
       {/* §5e. Rotation & Revocation */}
@@ -215,6 +217,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
             </p>
           </ReaderSubsection>
         </SubsectionSteps>
+        <SectionQuestions section="rotation-and-revocation" />
       </section>
 
       {/* §5f. Recovery & Inheritance */}
@@ -289,6 +292,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           Quantum view: post-quantum seed and recovery horizons are covered in Custody PQC
           Migration.
         </p>
+        <SectionQuestions section="recovery-and-inheritance" />
       </section>
 
       {/* §5g. Key Ceremonies */}
@@ -358,6 +362,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           Quantum view: dual-algorithm and post-quantum ceremony transitions are covered in Custody
           PQC Migration (Custody PQC Migration, optional further reading).
         </p>
+        <SectionQuestions section="key-ceremonies" />
       </section>
 
       {/* §5h. Monitoring & Alerting */}
@@ -425,6 +430,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           Custody PQC Migration (optional further reading); incident-reporting deadlines are in
           Custody Governance &amp; Assurance (optional further reading).
         </p>
+        <SectionQuestions section="monitoring-and-alerting" />
       </section>
 
       {/* §5i. Access Control */}
@@ -495,6 +501,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           (optional further reading); FIDO2/WebAuthn post-quantum status is in Custody PQC Migration
           (optional further reading).
         </p>
+        <SectionQuestions section="access-control" />
       </section>
 
       {/* §5j. Backup & Disaster Recovery */}
@@ -550,6 +557,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           Assurance (optional further reading); harvest-now-decrypt-later backup re-wrapping is in
           Custody PQC Migration (optional further reading).
         </p>
+        <SectionQuestions section="backup-and-dr" />
       </section>
 
       {/* §5k. Destruction & Decommissioning */}
@@ -617,6 +625,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           public key, and retired encrypted backups remain harvest-now-decrypt-later targets until
           destroyed (Custody PQC Migration, optional further reading).
         </p>
+        <SectionQuestions section="destruction-and-decommissioning" />
       </section>
 
       {/* §9A. Takeaways Matrix */}
@@ -651,6 +660,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
             </tbody>
           </table>
         </div>
+        <SectionQuestions section="takeaways" />
       </section>
     </div>
   )

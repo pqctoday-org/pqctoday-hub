@@ -54,7 +54,7 @@ const TLS_ALGORITHMS: TLSAlgorithm[] = [
     chainSizeKB: 11.9,
     inspectionFriendly: false,
     inspectionNotes:
-      'A hybrid chain carries at least the ML-DSA-65 public key and signature of each certificate, so it may exceed buffer sizes or parsing limits in network devices that inspect TLS certificate chains (Applied Quantum PQC Migration Framework v2.1, Activity 6.1).',
+      'A hybrid chain carries at least the ML-DSA-65 public key and signature of each certificate, so it may exceed buffer sizes or parsing limits in network devices that inspect TLS certificate chains (Applied Quantum PQC Migration Framework v3.0, Activity 6.1).',
   },
   {
     id: 'pure-mldsa65',

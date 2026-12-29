@@ -20,7 +20,9 @@ describe('Skills & Team Structure matches its source', () => {
     )
     expect(SKILL_DOMAINS).toHaveLength(8)
     for (const { domain } of SKILL_DOMAINS)
-      expect(screen.getByRole('cell', { name: new RegExp(`^${domain}`) })).toBeInTheDocument()
+      expect(
+        screen.getByRole('cell', { name: (name) => name.startsWith(domain) })
+      ).toBeInTheDocument()
     expect(document.body).toHaveTextContent(/FTE figures are from the Applied Quantum framework/)
     expect(document.body).not.toHaveTextContent(/this site.s own Skills & Team model/)
   })

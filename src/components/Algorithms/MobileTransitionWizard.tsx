@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button'
 import { AlgorithmCheckButton } from './AlgorithmCheckButton'
 import { AlgoCtaStrip } from './AlgoCtaStrip'
 import { isCertifiedTier } from '../../data/algorithmStatusTier'
+import { tierChip } from './algorithmChips'
+import { Chip } from '@/components/grammar'
 
 type Priority = 'keysize' | 'standardization'
 
@@ -306,7 +308,10 @@ export function MobileTransitionWizard({
                             L{detail.securityLevel}
                           </span>
                         )}
-                        {row.status && isCertifiedTier(row.statusTier) && (
+                        {row.status && row.statusTier === 'regional' && (
+                          <Chip {...tierChip(row.statusTier, row.region)} />
+                        )}
+                        {row.status && row.statusTier === 'final' && (
                           <span className="type-small px-1 py-0.5 rounded border bg-status-success/10 text-status-success border-status-success/20">
                             {row.status}
                           </span>

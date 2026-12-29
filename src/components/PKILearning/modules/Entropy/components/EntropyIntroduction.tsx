@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import {
@@ -65,8 +66,10 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             <div className="text-sm font-bold text-primary mb-1">Good Entropy</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>
-                OS <InlineTooltip term="CSPRNG">CSPRNG</InlineTooltip> (crypto.getRandomValues,
-                /dev/urandom)
+                Cryptographically secure generators (
+                <InlineTooltip term="CSPRNG">CSPRNG</InlineTooltip>
+                s): the operating system&apos;s, such as /dev/urandom, or the Web Crypto API&apos;s
+                crypto.getRandomValues
               </li>
               <li>
                 Processor RNG instructions: Intel RDRAND and Arm RNDR return DRBG output, Intel
@@ -88,6 +91,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             </ul>
           </div>
         </div>
+        <SectionQuestions section="entropy" />
       </section>
 
       {/* Section 2: NIST SP 800-90 Family */}
@@ -115,9 +119,10 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
               <InlineTooltip term="SP 800-90B">SP 800-90B</InlineTooltip>
             </div>
             <p className="text-xs text-muted-foreground">
-              Entropy Sources: Methods for validating that physical noise sources provide sufficient
-              entropy. Includes health tests and{' '}
-              <InlineTooltip term="Min-Entropy">min-entropy</InlineTooltip> estimation.
+              Entropy Sources: Methods for validating that physical and non-physical noise sources
+              provide sufficient entropy. Includes health tests and estimation of{' '}
+              <InlineTooltip term="Min-Entropy">min-entropy</InlineTooltip>, a measure of worst-case
+              predictability.
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -139,7 +144,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           <ArrowRight size={14} className="text-muted-foreground shrink-0" />
           <div className="bg-muted/50 rounded-lg px-3 py-2 border border-border text-center">
             <div className="font-bold text-foreground">Conditioning</div>
-            <div className="text-muted-foreground">HMAC / Hash</div>
+            <div className="text-muted-foreground">Optional, inside 90B (e.g. HMAC or hash)</div>
           </div>
           <ArrowRight size={14} className="text-muted-foreground shrink-0" />
           <div className="bg-muted/50 rounded-lg px-3 py-2 border border-border text-center">
@@ -152,6 +157,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             <div className="text-muted-foreground">RBG construction (90C)</div>
           </div>
         </div>
+        <SectionQuestions section="nist-sp-800-90-family" />
       </section>
 
       {/* Section 3: DRBG Mechanisms (SP 800-90A) */}
@@ -208,6 +214,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           2015) is the current final version. It specifies Hash_DRBG and HMAC_DRBG (§10.1) and
           CTR_DRBG (§10.2).
         </p>
+        <SectionQuestions section="drbg" />
       </section>
 
       {/* Section 4: Entropy Testing (SP 800-90B) */}
@@ -243,9 +250,10 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
                 </div>
                 <p className="text-xs text-muted-foreground">
                   Detects a large loss of entropy (SP 800-90B §4.4.2). It takes one sample, counts
-                  how many times that same value occurs within the next W&minus;1 samples, and
-                  signals a failure if the count reaches the cutoff C; then it starts a new window
-                  with the next sample. W is 1,024 for a binary noise source and 512 otherwise.
+                  it as 1, adds 1 each time that same value occurs within the next W&minus;1
+                  samples, and signals a failure if the count reaches the cutoff C; then it starts a
+                  new window with the next sample. W is 1,024 for a binary noise source and 512
+                  otherwise.
                 </p>
               </div>
             </div>
@@ -258,8 +266,10 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             </div>
             <p className="text-xs text-muted-foreground mb-2">
               Min-entropy measures worst-case predictability per sample,{' '}
-              <code className="type-small">H_min = &minus;log₂(max p_i)</code>. For non-IID sources,
-              SP 800-90B takes the conservative minimum across all applicable estimators.
+              <code className="type-small">H_min = &minus;log₂(max p_i)</code>, where max p_i is the
+              probability of the most likely value. For sources whose samples are not independent
+              and identically distributed (non-IID), SP 800-90B takes the conservative minimum
+              across all applicable estimators.
             </p>
             <div className="space-y-2">
               <div>
@@ -304,6 +314,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           </a>
           .
         </p>
+        <SectionQuestions section="testing" />
       </section>
 
       {/* Section 5: CMVP ESV process */}
@@ -352,12 +363,13 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
               <strong>Reusing an entropy-validation certificate:</strong> this means relying on
               existing validation evidence in another cryptographic module’s certification, not
               simply using the vendor’s software. “Reuse restricted to vendor” allows the same
-              vendor to reuse the certificate when the entropy source meets the Public Use
-              Document’s portability conditions, such as the environment and configuration. Another
-              vendor needs written, signed permission from the certificate vendor’s named contact,
-              and must still meet the applicable technical conditions. “Open for reuse” removes that
-              specific permission requirement; it does not remove the technical conditions or allow
-              another vendor to rebrand the validation as its own.{' '}
+              vendor to reuse the certificate when the entropy source meets the portability
+              conditions, such as the environment and configuration, in its Public Use Document,
+              which tells others how to use the source in a module. Another vendor needs written,
+              signed permission from the certificate vendor’s named contact, and must still meet the
+              applicable technical conditions. “Open for reuse” removes that specific permission
+              requirement; it does not remove the technical conditions or allow another vendor to
+              rebrand the validation as its own.{' '}
               <a
                 href="https://csrc.nist.gov/csrc/media/Projects/cryptographic-module-validation-program/documents/fips%20140-3/FIPS-140-3-CMVP%20Management%20Manual.pdf"
                 target="_blank"
@@ -391,7 +403,8 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           <ul className="text-xs text-foreground/80 space-y-2 mb-3">
             <li>
               <strong>
-                Does my module need an entropy estimate? Which certificate caveat applies?
+                Does my module need an entropy estimate? Which caveat (a limitation stated on the
+                module&apos;s certificate) applies?
               </strong>{' '}
               IG 9.3.A, Entropy Caveats (last changed July 2024). It also says which module designs
               need an ESV certificate.
@@ -412,9 +425,12 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           <p className="text-xs text-foreground/80">
             A lab submits a source through the ESV Server to receive an Entropy Validation
             Certificate. Validated sources are listed in the CMVP Entropy Source Validation search.
-            The older ENT entries are legacy. Where D.J applies, new submissions need ESV.
+            ENT entries on module certificates are legacy: they mark entropy sources that were
+            checked as part of a module submission, which is no longer accepted. Where D.J applies,
+            new submissions need ESV.
           </p>
         </div>
+        <SectionQuestions section="esv" />
       </section>
 
       {/* Section 6: TRNG vs QRNG */}
@@ -456,16 +472,18 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
         </div>
         <p className="text-xs text-muted-foreground mt-3">
           <strong>NIST, BSI and ANSSI on quantum sources:</strong> NIST (SP 800-90B) and
-          Germany&apos;s BSI (AIS 20/31) judge a quantum source like any other physical source: it
-          needs a noise or stochastic model and health or online tests. BSI counts quantum RNGs as
-          physical RNGs. France&apos;s ANSSI (PG-083) does not single out quantum sources: for any
-          physical generator it requires algorithmic post-processing, a functional description and
-          statistical tests, and recommends justifying its quality.
+          Germany&apos;s BSI (AIS 20/31) judge a quantum source like any other physical source: NIST
+          requires a technical argument for its entropy and health tests, with a stochastic model
+          optional, while BSI requires a stochastic model and online tests. BSI counts quantum RNGs
+          as physical RNGs. France&apos;s ANSSI (PG-083) does not single out quantum sources: for
+          any physical generator it requires algorithmic post-processing, a functional description
+          and statistical tests, and recommends justifying its quality.
         </p>
         <p className="text-xs text-muted-foreground mt-2">
           A certificate covers the implementation and versions it lists, not a vendor&apos;s whole
           product line.
         </p>
+        <SectionQuestions section="qrng" />
       </section>
 
       {/* Section 7: Combining Sources for PQC */}
@@ -498,14 +516,16 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
               <span className="font-medium text-foreground/70">XOR combination:</span> XOR of two
               independent inputs is at least as unpredictable as the stronger one. If the inputs are
               correlated, or an attacker can influence one of them, that guarantee is gone. For a
-              CMVP certificate, IG D.O says entropy sources can be combined only by concatenating
-              their output strings, and IG D.K treats XOR of copies of a noise source as a
-              digitization step that needs extra justification.
+              certificate from NIST&apos;s Cryptographic Module Validation Program (CMVP), section
+              D.O of the FIPS 140-3 Implementation Guidance (IG) says entropy sources can be
+              combined only by concatenating their output strings, and IG D.K treats XOR of copies
+              of a noise source as a digitization step that needs extra justification.
             </li>
             <li>
               <span className="font-medium text-foreground/70">Conditioning:</span> HMAC or hash
-              conditioning can raise the entropy rate of its output, but it cannot add entropy. SP
-              800-90B assesses conditioned output from the entropy that went in.
+              conditioning can raise the entropy rate (entropy per bit) of its output by compressing
+              a longer input, but it cannot add entropy. SP 800-90B assesses conditioned output from
+              the entropy that went in.
             </li>
           </ul>
         </div>
@@ -535,13 +555,13 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             <strong>ML-DSA uses randomness for two different purposes.</strong> Creating the key
             pair uses a fresh 32 B seed (ξ) that must come from an approved random bit generator
             &mdash; for example, at least 192-bit strength for ML-DSA-65 (FIPS 204 §3.6.1). Signing
-            in the default hedged mode uses an additional fresh 32 B value (rnd) that helps protect
-            against side-channel and fault attacks. An approved generator is recommended, but other
-            methods of generating fresh random values are allowed, with no numerical minimum
-            strength; it must be generated inside the signing module (§5.4). Both inputs are 32 B
-            long, but their generator requirements are not the same. The flexibility allowed for the
-            signing input does not apply to key generation. The table below gives the rule for every
-            parameter set.
+            in the default hedged mode combines a precomputed random value from the private key with
+            an additional fresh 32 B value (rnd) that helps protect against side-channel and fault
+            attacks. An approved generator is recommended, but other methods of generating fresh
+            random values are allowed, with no numerical minimum strength; it must be generated
+            inside the signing module (§5.4). Both inputs are 32 B long, but their generator
+            requirements are not the same. The flexibility allowed for the signing input does not
+            apply to key generation. The table below gives the rule for every parameter set.
           </p>
           <ResponsiveTable
             caption="Random input and RBG rule for each FIPS 203, 204 and 205 operation"
@@ -598,6 +618,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
         >
           Try It in the Workshop <ArrowRight size={16} />
         </RoleButton>
+        <SectionQuestions section="combining" />
       </section>
 
       <ReadingCompleteButton />

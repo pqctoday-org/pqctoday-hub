@@ -36,7 +36,7 @@ export const WORLDWIDE_BODIES: StandardsBody[] = [
     stage: 'finalists',
     role: 'National PQC algorithm competition run by the KpqC Research Group (established 2021), which is a selection process rather than a standards body.',
     detail:
-      'The KpqC Research Group (established in 2021; its organization page lists a center head from the National Security Research Institute, NSR, as director) announced the national competition on 25 November 2021, and Round 1 ran from November 2022 to November 2023. The final results were announced on 16 January 2025, with a pointer to the National Intelligence Service (NIS) website notice: NTRU+ and SMAUG-T (KEMs) and AIMer and HAETAE (signatures). Selection by the competition is not the same as a published national standard: in its 22 April 2026 notice the research group says Korean Standard (KS) proposals have been submitted for the two KEMs, proposals for the two signatures are still being reviewed, and the algorithms may change during standardization. HAETAE and AIMer were also submissions to the NIST additional-signature process (Round 1).',
+      'The KpqC Research Group (established in 2021; its organization page lists a center head from the National Security Research Institute, NSR, as director) announced the national competition on 25 November 2021, and Round 1 ran from November 2022 to November 2023. The final results were announced on 16 January 2025, with a pointer to the National Intelligence Service (NIS) website notice: NTRU+ and SMAUG-T (KEMs) and AIMer and HAETAE (signatures). Selection by the competition is not the same as a published national standard: in its 22 April 2026 notice the research group says Korean Standard (KS) proposals have been submitted for the two KEMs, proposals for the two signatures are still being reviewed, and the algorithms may change during standardization. HAETAE and AIMer were also submissions to the NIST additional-signature process (Round 1), but neither advanced to Round 2.',
     url: 'https://www.kpqc.or.kr/',
     nistRelation: 'parallel',
   },
@@ -46,7 +46,7 @@ export const WORLDWIDE_BODIES: StandardsBody[] = [
     region: 'China',
     depth: 'drill-down',
     stage: 'finalists',
-    role: 'Chinese Association for Cryptologic Research national PQC contest, complemented by OSCCA standards work.',
+    role: 'Chinese Association for Cryptologic Research national PQC contest, complemented by OSCCA standards work and by the newer NGCC program, which published 119 first-round candidates in September 2026.',
     detail:
       'CACR, a research organization rather than a standardization body, ran a competition beginning in 2018 that covered both symmetric and asymmetric algorithms, aiming to prompt new post-quantum designs rather than to standardize new schemes.',
     url: 'https://www.cacrnet.org.cn/',
@@ -58,9 +58,9 @@ export const WORLDWIDE_BODIES: StandardsBody[] = [
     region: 'International',
     depth: 'drill-down',
     stage: 'standardized',
-    role: 'International standards body adopting NIST PQC outputs as ISO/IEC standards.',
+    role: 'International standards body standardizing NIST PQC algorithms as well as others, such as Classic McEliece and FrodoKEM.',
     detail:
-      'SC 27 / WG 2 is integrating NIST PQC algorithms into the ISO/IEC 18033 (encryption) and ISO/IEC 14888 (digital signatures) families. ISO/IEC 14888-4 was published in June 2024 and covers stateful signature mechanisms with appendix whose security rests on the properties of the hash function beneath them.',
+      'In June 2026 an amendment to ISO/IEC 18033-2 (encryption) added ML-KEM, Classic McEliece and FrodoKEM. SC 27 / WG 2 is also integrating NIST PQC algorithms into the ISO/IEC 14888 (digital signatures) family. ISO/IEC 14888-4 was published in June 2024 and covers stateful signature mechanisms with appendix, where the signer must track used one-time keys and never reuse one. Their security rests on the properties of the hash function beneath them.',
     url: 'https://www.iso.org/committee/45306.html',
     nistRelation: 'aligned',
   },
@@ -80,7 +80,7 @@ export const WORLDWIDE_BODIES: StandardsBody[] = [
   },
   {
     id: 'ietf',
-    name: 'IETF (CFRG, pquip, lamps)',
+    name: 'IETF (pquip, lamps) and its research counterpart IRTF (CFRG)',
     region: 'International (standards-setting)',
     depth: 'survey',
     stage: 'evaluation',
@@ -96,7 +96,7 @@ export const WORLDWIDE_BODIES: StandardsBody[] = [
     region: 'Europe',
     depth: 'survey',
     stage: 'evaluation',
-    role: 'European telecom-focused technical reports and migration guidance.',
+    role: 'European technical specifications, such as TS 103 744 on hybrid key establishment, plus technical reports and migration guidance.',
     detail:
       "ETSI TC CYBER's Quantum-Safe Cryptography WG publishes technical reports on PQC migration, while ETSI TS 119 312 lists cryptographic suites for creating and validating digital signatures, electronic timestamps, and related certificates.",
     url: 'https://www.etsi.org/technologies/quantum-safe-cryptography',
@@ -132,7 +132,7 @@ export const WORLDWIDE_BODIES: StandardsBody[] = [
     region: 'France',
     depth: 'survey',
     stage: 'standardized',
-    role: 'French national cybersecurity agency; strongly recommends hybrid PQC and makes it mandatory only inside its regulated perimeter.',
+    role: 'French national cybersecurity agency; strongly recommends hybrid PQC, which combines a classical and a post-quantum algorithm, and makes it mandatory only inside its regulated perimeter.',
     detail:
       'ANSSI position: post-quantum algorithms have had too little scrutiny to be deployed without the assurance hybrid (classical + PQC) provides, so it strongly recommends hybrid wherever post-quantum protection is deployed, except for hash-based signatures (SLH-DSA, XMSS, LMS). ANSSI says that, to date, its PQC guidance has no regulatory force by itself; hybrid is mandatory only inside the regulated perimeter (classified and Diffusion Restreinte data, vital-infrastructure systems, product qualification). Published guidance describes the hybrid modes it recommends and the migration phases.',
     url: 'https://cyber.gouv.fr/en/publications',

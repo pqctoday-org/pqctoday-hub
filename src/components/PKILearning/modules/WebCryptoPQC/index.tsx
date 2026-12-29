@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** Web Cryptography API and post-quantum cryptography: Learn module entry point. */
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Gauge, Radar, Scale } from 'lucide-react'
 import { WebCryptoPQCIntroduction } from './components/WebCryptoPQCIntroduction'
@@ -61,6 +62,7 @@ const PARTS: WorkshopPart[] = [
 export const WebCryptoPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Post-quantum algorithms in browsers and JavaScript runtimes: the Web Cryptography API, what each runtime supports, native first with a tested fallback, and planning a web PQC change."
     learn={(api) => <WebCryptoPQCIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

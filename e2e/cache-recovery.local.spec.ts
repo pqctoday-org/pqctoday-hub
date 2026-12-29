@@ -79,12 +79,16 @@ test('a content-hashed engine stays cache-first', async ({ page }) => {
   const got = await firstBytes(page, lms)
   expect(got.ok, `${lms} is not in this build`).toBe(true)
   expect(got.head).toEqual(WASM_MAGIC)
-  const where = await page.evaluate(async (u) => {
-    const inCacheFirst = !!(await (await caches.open('wasm-cache')).match(u))
-    const inNetworkFirst = !!(await (await caches.open('wasm-latest')).match(u))
-    return { inCacheFirst, inNetworkFirst }
-  }, lms)
-  expect(where).toEqual({ inCacheFirst: true, inNetworkFirst: false })
+  // The service worker answers first and saves the copy just after, so wait for the save.
+  const where = () =>
+    page.evaluate(async (u) => {
+      const inCacheFirst = !!(await (await caches.open('wasm-cache')).match(u))
+      const inNetworkFirst = !!(await (await caches.open('wasm-latest')).match(u))
+      return { inCacheFirst, inNetworkFirst }
+    }, lms)
+  await expect
+    .poll(where, { timeout: 10_000 })
+    .toEqual({ inCacheFirst: true, inNetworkFirst: false })
 })
 
 test('?reset-cache=1 removes saved files, keeps progress and returns to the same page', async ({

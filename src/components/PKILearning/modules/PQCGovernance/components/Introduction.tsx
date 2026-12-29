@@ -55,10 +55,11 @@ const Step1WhyRaciPolicy: React.FC = () => (
               federal civilian agency to name a lead for its post-quantum migration. OMB M-26-15
               (June 2026) also requires an internal governance structure with clearly defined roles
               and responsibilities. These requirements are addressed to federal civilian agencies.
-              National Security Systems follow the NSA CNSA 2.0 FAQ v2.2. The EU PQC Roadmap v1.1 is
-              guidance for Member States, and DORA and NIS2 set cyber risk-management duties rather
-              than fixed PQC dates. The same governance discipline is useful in private-sector
-              programs.
+              National Security Systems follow CNSS Policy 15 (CNSSP 15), and the NSA CNSA 2.0 FAQ
+              v2.2 clarifies its requirements. The EU PQC Roadmap v1.1 is guidance for Member
+              States, and the EU&apos;s Digital Operational Resilience Act (DORA) and NIS2 Directive
+              set cyber risk-management duties rather than fixed PQC dates. The same governance
+              discipline is useful in private-sector programs.
             </p>
             <p className="text-xs text-muted-foreground mt-2">
               &mdash; OMB M-23-02 (2022), EO 14412 &amp; OMB M-26-15 (June 2026)
@@ -239,7 +240,7 @@ const Step1WhyRaciPolicy: React.FC = () => (
               },
               {
                 n: '5. Timeline commitment',
-                d: 'At minimum, the Gate G1 review date and the overall program completion horizon tied to the binding regulatory deadline.',
+                d: 'At minimum, the date of the Gate G1 review (a checkpoint where leaders review the program before its next phase) and the overall program completion horizon, tied to the binding regulatory deadline where one applies.',
                 warn: 'Weak: "Migration will proceed as resources allow."',
                 good: 'Strong: "Gate G1 review: [date]. Program completion target: [year], aligned to [regulatory deadline]."',
               },
@@ -261,9 +262,9 @@ const Step1WhyRaciPolicy: React.FC = () => (
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <p className="text-xs text-foreground/90">
               <strong>Example of a failure:</strong> an organization reaches Gate G1 with a signed
-              email thread instead of a formal charter. The SteerCo has no documented authority,
-              budget re-approval is required at each phase, and the first procurement dispute stalls
-              the program for months.
+              email thread instead of a formal charter. The steering committee (SteerCo) has no
+              documented authority, budget re-approval is required at each phase, and the first
+              procurement dispute stalls the program for months.
             </p>
           </div>
         </div>
@@ -386,8 +387,9 @@ const Step2ModelsEscalationKpis: React.FC = () => (
             <p className="type-small text-muted-foreground/80 mt-2">
               <strong>Decision cadence:</strong> weekly PMO &middot; monthly SteerCo &middot;
               quarterly Board / Risk Committee. We recommend the CISO leads in most organizations —
-              PQC migration is a security risk response, not a technology refresh. (OMB M-26-15 sets
-              the structure for US federal agencies only.)
+              PQC migration is a security risk response, not a technology refresh. (OMB M-26-15
+              requires US federal agencies to set up their own governance structure and gives
+              example roles. It does not apply to national security systems.)
             </p>
           </div>
 
@@ -446,9 +448,11 @@ const Step2ModelsEscalationKpis: React.FC = () => (
               ))}
             </div>
             <p className="type-small text-muted-foreground/80 mt-2">
-              The critical SOC/GRC handoff is the cryptographic inventory — a shared,
-              machine-readable, SIEM-integrated asset that both the SOC (threat detection) and GRC
-              (evidence, KRIs) depend on.
+              The critical handoff between the security operations center (SOC) and the governance,
+              risk and compliance (GRC) team is the cryptographic inventory. It is a shared,
+              machine-readable asset, integrated with the security monitoring system (SIEM). The SOC
+              uses it for threat detection, and GRC uses it for evidence and key risk indicators
+              (KRIs).
             </p>
           </div>
         </div>
@@ -609,7 +613,7 @@ const Step2ModelsEscalationKpis: React.FC = () => (
                 },
                 {
                   k: 'Trust now, forge later (TNFL)',
-                  v: 'As this lesson advises, all production software/firmware signing uses NIST-approved quantum-resistant signatures by end of 2027; all CA signing keys PQC-capable by end of 2029.',
+                  v: 'An attacker with a future quantum computer could forge signatures that are trusted today. As this lesson advises, all production software/firmware signing uses NIST-approved quantum-resistant signatures by end of 2027; all certificate authority (CA) signing keys PQC-capable by end of 2029.',
                 },
                 {
                   k: 'Regulatory',

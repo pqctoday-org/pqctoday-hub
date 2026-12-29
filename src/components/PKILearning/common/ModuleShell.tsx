@@ -56,6 +56,8 @@ import { WorkshopStepHeader } from './WorkshopStepHeader'
 import { GlossaryAutoWrap } from './GlossaryAutoWrap'
 import { ExerciseCompletionBar } from './ExerciseCompletionBar'
 import { LearnReader } from './LearnReader'
+import { NO_SECTION_QUESTIONS, SectionQuestionsContext } from './sectionQuestionsContext'
+import type { SectionQuestion } from './SectionQuestions'
 import { useLessonHeader } from './LessonHeader'
 import { useModuleProgress } from './useModuleProgress'
 import { STANDARD_TABS, type ModuleManifest, type ResolvedModuleManifest } from '../manifest/types'
@@ -168,6 +170,8 @@ export interface ModuleShellProps {
    *  whose Learn tab owns its own layout (e.g. an InPageToc two-column shell) and
    *  must glossary-wrap only part of it. Takes precedence over `learn`. */
   learnRaw?: ModuleSlot
+  /** Common questions of the lesson, shown at the end of the section each belongs to. */
+  questions?: readonly SectionQuestion[]
   /** Visual tab body; defaults to the data-driven <ModuleVisualTab>. Override for
    *  modules that prepend a bespoke diagram before the standard visual. */
   visual?: ModuleSlot
@@ -403,6 +407,7 @@ export const ModuleShell = ({
   description,
   learn,
   learnRaw,
+  questions = NO_SECTION_QUESTIONS,
   visual,
   exercises,
   workshop,
@@ -1021,11 +1026,13 @@ export const ModuleShell = ({
                       moduleId={manifest.id}
                       showMap={!embedded && !iframeEmbedded && learnRaw === undefined}
                     >
-                      {learnRaw !== undefined ? (
-                        resolve(learnRaw)
-                      ) : (
-                        <GlossaryAutoWrap>{resolve(learn)}</GlossaryAutoWrap>
-                      )}
+                      <SectionQuestionsContext.Provider value={questions}>
+                        {learnRaw !== undefined ? (
+                          resolve(learnRaw)
+                        ) : (
+                          <GlossaryAutoWrap>{resolve(learn)}</GlossaryAutoWrap>
+                        )}
+                      </SectionQuestionsContext.Provider>
                     </LearnReader>
                     {tryItCards.length > 0 && (
                       <CardGrid

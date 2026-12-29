@@ -122,7 +122,7 @@ for (const width of [1280, 390]) {
     // Only the first section is open on arrival.
     await openSection(page, 'Scaling PQC for HTTPS')
     const explanation = page
-      .getByRole('heading', { name: 'Certificate Transparency (RFC 9162)' })
+      .getByRole('heading', { name: 'Certificate Transparency (RFC 6962)' })
       .locator('..')
     await expect(explanation).toContainText('publicly trusted TLS server certificates')
     await expect(explanation).toContainText('An auditor verifies actual inclusion separately.')

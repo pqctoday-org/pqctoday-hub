@@ -63,7 +63,7 @@ export const SECURE_DELIVERY_SECTION: SourcedSectionData = {
           text: 'NIST NCCoE SP 1800-38B describes scanning codebases for vulnerable cryptography both in existing cloud or on-premises repositories and before each pull or merge request in active development to flag issues before code is merged.',
           sourceId: 'NIST NCCoE SP 1800-38B',
           edition:
-            'Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
+            'NIST SP 1800-38B (Preliminary Draft), Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
           locator: 'Section 3.2.2 (Project Execution of Example Scenario in Our Lab), PDF page 21',
         },
         {
@@ -71,7 +71,7 @@ export const SECURE_DELIVERY_SECTION: SourcedSectionData = {
           text: 'In its demonstration, NIST NCCoE SP 1800-38B identifies a need for vulnerable-algorithm discovery tools to scan source code, files, and databases, and it normalizes static-analysis results in SARIF.',
           sourceId: 'NIST NCCoE SP 1800-38B',
           edition:
-            'Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
+            'NIST SP 1800-38B (Preliminary Draft), Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
           locator: 'Section 4.1.4.2 (Static Analysis), PDF pages 40-41',
         },
         {
@@ -79,7 +79,7 @@ export const SECURE_DELIVERY_SECTION: SourcedSectionData = {
           text: 'NIST NCCoE SP 1800-38B explains that filesystem scanning sensors detect quantum-vulnerable algorithms in software and also scan binaries to discover algorithms when source code may not be available.',
           sourceId: 'NIST NCCoE SP 1800-38B',
           edition:
-            'Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
+            'NIST SP 1800-38B (Preliminary Draft), Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
           locator: 'Section 4.1.2 (Operational Systems and Applications), PDF page 35',
         },
         {
@@ -87,7 +87,7 @@ export const SECURE_DELIVERY_SECTION: SourcedSectionData = {
           text: 'NIST NCCoE SP 1800-38B notes that non-executable files such as keystores may contain asymmetric keys and that formats supporting password-based encryption of private keys may affect the fidelity of cryptographic discovery results.',
           sourceId: 'NIST NCCoE SP 1800-38B',
           edition:
-            'Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
+            'NIST SP 1800-38B (Preliminary Draft), Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
           locator: 'Section 3.2.2.2 (Operational Systems and Applications), PDF page 23',
         },
         {
@@ -132,7 +132,7 @@ export const SECURE_DELIVERY_SECTION: SourcedSectionData = {
           text: 'For the discovery platforms used in its demonstration, NIST NCCoE SP 1800-38B found their reports lacked a common format and identified XML or JSON formats supported by each platform.',
           sourceId: 'NIST NCCoE SP 1800-38B',
           edition:
-            'Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
+            'NIST SP 1800-38B (Preliminary Draft), Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
           locator:
             'Section 4.1.4 (Common Output Elements for Identifying Vulnerable Systems), PDF page 37',
         },

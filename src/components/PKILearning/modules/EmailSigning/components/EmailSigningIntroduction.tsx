@@ -57,10 +57,11 @@ const Step1SmimeCmsKem: React.FC = () => (
               <div className="text-xs font-bold text-primary mb-1">S/MIME Encryption</div>
               <p className="text-xs text-muted-foreground">
                 Creates a CMS <code className="text-foreground/70">AuthEnvelopedData</code>{' '}
-                structure (RFC 5083): the message is AEAD-encrypted (
+                structure (RFC 5083): the message is encrypted with a random content-encryption key
+                (CEK) using authenticated encryption (AEAD, here{' '}
                 <InlineTooltip term="AES">AES</InlineTooltip>
-                -GCM) with a random content-encryption key (CEK), which is then wrapped for each
-                recipient.
+                -GCM), which keeps it confidential and also lets the recipient check its integrity.
+                The CEK is then wrapped for each recipient.
               </p>
             </div>
           </div>
@@ -181,7 +182,7 @@ const Step1SmimeCmsKem: React.FC = () => (
                 </div>
                 <div className="text-muted-foreground">&darr;</div>
                 <div className="p-2 rounded bg-success/10 text-success text-xs font-bold">
-                  Store kemct + wrappedCEK in{' '}
+                  Store kemct + encryptedKey in{' '}
                   <InlineTooltip term="KEMRecipientInfo">KEMRecipientInfo</InlineTooltip>
                 </div>
               </div>
@@ -235,7 +236,8 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             S/MIME certificates carry specific extensions that bind an email address to a key pair
-            and declare the permitted operations (signing vs encryption). PQC introduces new
+            (subjectAltName), declare the permitted operations, signing or encryption (keyUsage),
+            and mark the certificate for email protection (extKeyUsage). PQC introduces new
             considerations for key usage and algorithm negotiation. For publicly trusted
             certificates, the CA/Browser Forum S/MIME Baseline Requirements have allowed
             single-algorithm ML-DSA and ML-KEM subscriber certificates since August 2025 (ballot
@@ -378,11 +380,12 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           </div>
           <p>
             A conformant implementation <strong>MUST</strong> implement ML-DSA-65+Ed25519 and
-            ML-KEM-768+X25519; the 1024/448 pair is SHOULD. One practical catch: the PQ algorithms
-            are for <strong>v6 keys only</strong>, with one exception — ML-KEM-768+X25519 (ID 35) is
-            also allowed in <strong>v4 encryption-capable subkeys</strong>, so an existing v4 key
-            can gain a post-quantum encryption subkey without a full key rollover, while PQ signing
-            waits for a v6 primary key.
+            ML-KEM-768+X25519; the higher-security pair, ML-DSA-87+Ed448 and ML-KEM-1024+X448, is
+            SHOULD. One practical catch: the PQ algorithms are for <strong>v6 keys only</strong>,
+            with one exception — ML-KEM-768+X25519 (ID 35) is also allowed in{' '}
+            <strong>v4 encryption-capable subkeys</strong>, so an existing v4 key can gain a
+            post-quantum encryption subkey without a full key rollover, while PQ signing waits for a
+            v6 primary key.
           </p>
           <p>
             Compare with S/MIME: same primitives (ML-KEM, ML-DSA, SLH-DSA), the same separation
@@ -445,7 +448,7 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
               },
               {
                 t: 'Fallback Is Not Hybrid',
-                d: 'A CMS message wraps one CEK once per RecipientInfo (RFC 5652, Section 6). If a sender adds both an RSA RecipientInfo and a KEMRecipientInfo for the same recipient so that either kind of client can open the message, anyone who can break the RSA entry recovers the same CEK, so confidentiality is that of the weakest decryption path the message allows. A cryptographically combined hybrid KEM instead merges the shared secrets of both algorithms into one key-encryption key; the IETF LAMPS composite ML-KEM work does this, and it was still an Internet-Draft, not an RFC, when this lesson was written.',
+                d: 'A CMS message encrypts its content with one random content-encryption key (CEK), then wraps that CEK separately for each recipient in an entry called a RecipientInfo (RFC 5652, Section 6). If a sender adds both an RSA RecipientInfo and a KEMRecipientInfo for the same recipient so that either kind of client can open the message, anyone who can break the RSA entry recovers the same CEK, so confidentiality is that of the weakest decryption path the message allows. A cryptographically combined hybrid KEM instead merges the shared secrets of both algorithms into one key-encryption key; the IETF LAMPS composite ML-KEM work does this, and it was still an Internet-Draft, not an RFC, when this lesson was written.',
               },
               {
                 t: 'Archived Mail: Confidentiality vs Signature Validation',

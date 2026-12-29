@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // OWNER: Scaffold
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { ClipboardCheck } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
@@ -44,6 +45,7 @@ const stepIndex = (stepId: string): number =>
 export const PciCertificationModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description={`PCI PTS HSM and the payment operating stack in depth: what a device approval proves, how to read it, and what adding post-quantum cryptography changes for a payment HSM. Start with ${fundamentalsManifest.title} for what every scheme shares; FIPS 140-3 is covered in ${fips140Manifest.title}.`}
     learn={(api) => (
       <CertIntroduction

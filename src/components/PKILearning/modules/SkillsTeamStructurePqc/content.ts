@@ -21,7 +21,7 @@ export const content: ModuleContent = {
   moduleId: 'skills-team-structure',
   version: '1.0.0',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   // ORDER MATTERS — the accuracy spot-check samples this list by even stride and
   // reads only four. A staffing module: what the program must deliver and by when drives it, so the
@@ -55,6 +55,13 @@ export const content: ModuleContent = {
     // no standards body publishes PQC headcount ratios, which is why the sizing
     // numbers stay attributed to the Applied Quantum framework in the UI.
     getStandard('PQCC-Migration-Roadmap-2025'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('ETSI TR 103 619'),
+    getStandard('EU-NIS-CG-Roadmap-v1.1'),
+    getStandard('GSA-PQC-Buyers-Guide-2025'),
+    getStandard('NIST CSWP 39'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
   ],
 
   algorithms: [

@@ -20,7 +20,7 @@ export const CONTINGENCY_RECOVERY_SECTION: SourcedSectionData = {
           id: 'S0671-01',
           text: 'NIST SP 800-53 specifies that a system contingency plan identifies essential functions and contingency requirements, provides recovery objectives, restoration priorities, and metrics, addresses roles and contact information, and covers maintaining essential functions despite disruption.',
           sourceId: 'NIST SP 800-53',
-          edition: 'NIST SP 800-53 Rev. 5 - Security and Privacy Controls (Release 5.2.0), 2020-09',
+          edition: 'NIST SP 800-53 Rev. 5 - Security and Privacy Controls (Release 5.2.0), 2025-08',
           locator: 'Section 3.6 Contingency Planning, CP-2 Contingency Plan, PDF p. 143',
         },
         {
@@ -39,7 +39,7 @@ export const CONTINGENCY_RECOVERY_SECTION: SourcedSectionData = {
         },
         {
           id: 'S0671-07',
-          text: 'NIST SP 800-34 Rev. 1 defines the recovery point objective as the pre-outage point to which process data can be recovered based on tolerable data loss, and states that the RTO must normally be shorter than the MTD.',
+          text: 'NIST SP 800-34 Rev. 1 defines the recovery point objective as the pre-outage point to which process data can be recovered based on tolerable data loss, and states that the recovery time objective (RTO) must normally be shorter than the maximum tolerable downtime (MTD).',
           sourceId: 'NIST-SP-800-34-R1',
           edition: 'Contingency Planning Guide for Federal Information Systems, 2010-05',
           locator: 'Section 3.2.1 Determine Business Processes and Recovery Criticality, PDF p. 31',
@@ -53,7 +53,7 @@ export const CONTINGENCY_RECOVERY_SECTION: SourcedSectionData = {
       sentences: [
         {
           id: 'S0671-02',
-          text: 'NIST SP 800-34 Rev. 1 states that after selecting and implementing backup and system recovery strategies, the ISCP Coordinator must designate appropriate teams, and each team should be trained and ready to respond.',
+          text: 'NIST SP 800-34 Rev. 1 states that after selecting and implementing backup and system recovery strategies, the Information System Contingency Plan (ISCP) Coordinator must designate appropriate teams, and each team should be trained and ready to respond.',
           sourceId: 'NIST-SP-800-34-R1',
           edition: 'Contingency Planning Guide for Federal Information Systems, 2010-05',
           locator: 'Section 3.4.6 Roles and Responsibilities, PDF p. 40',
@@ -104,7 +104,7 @@ export const CONTINGENCY_RECOVERY_SECTION: SourcedSectionData = {
           id: 'S0671-09',
           text: 'An expired individual Internet-Draft, draft-sheffer-tls-pqc-continuity, proposes that a cached PQC commitment would protect returning clients from rollback to classical certificates within the validity period while allowing certificate holders to revert to traditional certificates if needed.',
           sourceId: 'draft-sheffer-tls-pqc-continuity',
-          edition: 'PQC Continuity: Downgrade Protection for TLS, 2026-06',
+          edition: 'PQC Continuity: Downgrade Protection for TLS Servers Migrating to PQC, 2026-06',
           locator: 'Section 1 Introduction',
         },
       ],

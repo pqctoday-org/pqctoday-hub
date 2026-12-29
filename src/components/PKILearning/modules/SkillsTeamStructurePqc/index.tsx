@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Calculator, Award } from 'lucide-react'
 import { Introduction } from './components/Introduction'
@@ -44,6 +45,7 @@ const PARTS: WorkshopPart[] = [
 export const SkillsTeamStructureModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     title="Skills & Team Structure"
     description="Staff a post-quantum migration program: the core roles, an estate-driven sizing heuristic, build/borrow/buy sourcing, the four training levels, and the Crypto Champion Program."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Ruler, GitCompareArrows, ListChecks } from 'lucide-react'
 import { DNSSECIntroduction } from './components/DNSSECIntroduction'
@@ -49,7 +50,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         "Which steps of Cloudflare's stated post-quantum DNSSEC roadmap are done, and how that differs from ICANN's classical root KSK algorithm rollover proposal and the later post-quantum rollover scenario.",
       limits:
-        "The roadmap status is a fixed snapshot from Cloudflare's 10 September 2026 DNSSEC post (with its company-wide target accelerated to 2027 in its 3 December 2026 post) and ICANN's 3 February 2026 proposal. It does not update itself, and the 2027 target is Cloudflare's own and not a forecast for the whole DNS.",
+        "The roadmap status is a fixed snapshot from Cloudflare's 10 September 2026 DNSSEC post (with its company-wide target accelerated to 2027 in its 3 December 2026 post) and ICANN's 3 February 2026 proposal, which ICANN said on 21 December 2026 it is reassessing. It does not update itself, and the 2027 target is Cloudflare's own and not a forecast for the whole DNS.",
       withYourTools:
         'Run dig +short DS for your own zone and read the algorithm number in the second field, then ask your registrar whether it can submit a DS record for algorithm 18 to the registry.',
     },
@@ -59,6 +60,7 @@ const PARTS: WorkshopPart[] = [
 export const DNSSECPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     title="DNSSEC & Post-Quantum Signatures"
     description="How DNS Security Extensions are moving to post-quantum signatures, grounded in Cloudflare's real 2026-09-10 deployment."
     learn={(api) => <DNSSECIntroduction onNavigateToSimulate={() => api.goToWorkshop()} />}

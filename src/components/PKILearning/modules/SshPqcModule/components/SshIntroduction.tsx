@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
@@ -166,7 +167,8 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
                 K = HASH(K_PQ {'|'}
                 {'|'} K_CL)
               </code>
-              .
+              : they join the ML-KEM shared secret (K_PQ) and the ECDH shared secret (K_CL), then
+              hash the result.
             </p>
           </div>
           <div>
@@ -215,6 +217,7 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
             </p>
           </div>
         </div>
+        <SectionQuestions section="ssh" />
       </section>
 
       {/* CNSA 2.0 profile (draft-becker-cnsa2-ssh-profile-08) */}
@@ -356,6 +359,7 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
             </p>
           </div>
         </div>
+        <SectionQuestions section="ssh-cnsa2" />
       </section>
 
       {/* Who ships post-quantum SSH, and what else a migration touches */}
@@ -447,11 +451,10 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
                 </tr>
                 <tr className="border-b border-border/50 last:border-b-0">
                   <td className="p-2">wolfSSH</td>
+                  <td className="p-2">The three RFC 10042 hybrids.</td>
                   <td className="p-2">
-                    <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code> and{' '}
-                    <code className="text-xs bg-muted px-1 rounded">mlkem1024nistp384-sha384</code>.
+                    1.4.21, October 2025 (P-256 method); 1.5.0, April 2026 (the other two)
                   </td>
-                  <td className="p-2">1.5.0, April 2026</td>
                 </tr>
                 <tr className="border-b border-border/50 last:border-b-0">
                   <td className="p-2">Bitvise SSH Server and Client</td>
@@ -468,7 +471,9 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
                     <code className="text-xs bg-muted px-1 rounded">mlkem1024nistp384-sha384</code>,{' '}
                     <code className="text-xs bg-muted px-1 rounded">mlkem768nistp256-sha256</code>,
                     and <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code>
-                    . Its default order puts the ML-KEM-1024 method ahead of the P-256 one.
+                    . By default it prefers the X25519 one, then the ML-KEM-1024 one, then the P-256
+                    one. It also supports sntrup761x25519-sha512 when the liboqs library is
+                    installed.
                   </td>
                   <td className="p-2">
                     ML-KEM since 2.18.0, October 2024; this default order in 2.25.0, December 2026
@@ -538,7 +543,8 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
                     certificates are still classical.
                   </td>
                   <td className="p-2">
-                    All supported versions; in FIPS mode since 19.0.0, November 2026
+                    All supported versions; in FIPS mode since 19.0.0 (November 2026) and 18.12.0
+                    (December 2026)
                   </td>
                 </tr>
               </tbody>
@@ -643,6 +649,7 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
             </p>
           </div>
         </div>
+        <SectionQuestions section="ssh-who-ships" />
       </section>
 
       {/* Operations: moving a fleet and finding classical connections */}
@@ -703,14 +710,19 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
               reload.
             </li>
             <li>
-              <span className="font-bold text-foreground">Remove classical methods last.</span> A{' '}
-              <code className="text-xs bg-muted px-1 rounded">-</code> in front of a name in{' '}
-              <code className="text-xs bg-muted px-1 rounded">KexAlgorithms</code> takes that method
-              out of the default list. After that, a client with no method in common cannot connect.
-              NIST IR 8547 deprecates classical key exchange after 2030 and disallows it after 2035.
+              <span className="font-bold text-foreground">Remove classical methods last.</span> A
+              single <code className="text-xs bg-muted px-1 rounded">-</code> at the start of the{' '}
+              <code className="text-xs bg-muted px-1 rounded">KexAlgorithms</code> list takes every
+              method named in it out of the default list. After that, a client with no method in
+              common cannot connect. NIST IR 8547 deprecates classical key exchange after 2030 and
+              disallows it after 2035. On 3 December 2026 NIST said it will soon release a revised,
+              more aggressive deprecation timeline. If you write a strict list of your own, note
+              that servers running OpenSSH 9.0 to 9.8 know the NTRU Prime method only by its
+              @openssh.com name, so keep that name too.
             </li>
           </ol>
         </div>
+        <SectionQuestions section="ssh-fleet" />
       </section>
 
       <section data-section-id="ssh-detect" className="glass-panel p-6 scroll-mt-20">
@@ -799,6 +811,7 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
             users.
           </p>
         </div>
+        <SectionQuestions section="ssh-detect" />
       </section>
 
       {/* Message sizes */}
@@ -853,6 +866,7 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
             WireGuard figures, so its totals differ.
           </p>
         </div>
+        <SectionQuestions section="ssh-size-impact" />
       </section>
 
       {/* Authentication */}
@@ -905,6 +919,7 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
             </div>
           </div>
         </div>
+        <SectionQuestions section="ssh-authentication" />
       </section>
 
       {/* CTA */}

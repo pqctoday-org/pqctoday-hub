@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import type { FC } from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Trash2, Activity, ClipboardCheck, Archive } from 'lucide-react'
@@ -33,6 +34,7 @@ const Section: FC<{
       <h2 className="type-section-title">{title}</h2>
     </div>
     <div className="space-y-3 text-sm leading-relaxed text-foreground/90">{children}</div>
+    <SectionQuestions section={id} />
   </section>
 )
 
@@ -65,30 +67,35 @@ export const VerificationClosureIntroduction: FC<Props> = ({ onNavigateToWorksho
           <Badge kind="std" />
           The migration isn&apos;t done when PQC is added — it&apos;s done when nothing can still
           rely on quantum-vulnerable cryptography <em>alone</em>. A documented hybrid, which
-          combines a classical and a post-quantum algorithm, is judged against the profile you
-          require. The defensible schedule is the deprecation timeline:{' '}
-          <strong>NIST IR 8547</strong> (final, October 2026) deprecates quantum-vulnerable
-          public-key cryptography (RSA, ECC, finite-field DH) at 112-bit security and up after{' '}
-          <strong>2030</strong> and disallows it under NIST standards after <strong>2035</strong>;{' '}
-          <strong>NCSC-UK</strong> sets phased targets — 2028 (discovery + plan), 2031
-          (highest-priority migration), 2035 (complete). <strong>NIST SP 800-131A</strong> (Rev. 3
-          is a draft) covers other algorithm and key-length transitions. Keep regulatory scopes
-          distinct when setting retirement dates: <strong>CNSA 2.0 FAQ v2.2</strong> binds U.S.
-          National Security Systems (acquisitions 1 Jan 2027, equipment that cannot support CNSA 2.0
-          phased out by 31 Dec 2030 unless an exception is granted, CNSA 2.0 mandated 31 Dec 2031);{' '}
-          <strong>EO 14412 &amp; OMB M-26-15</strong> bind U.S. federal civilian HVAs/high-impact
-          systems (key establishment 2030, signatures 2031); the memo’s 2030 and 2031 phases also
-          cover systems with highly sensitive data and systems an agency finds particularly
-          vulnerable, and the order directs a proposed FAR contractor rule;{' '}
+          combines a classical and a post-quantum algorithm, does not rely on classical cryptography
+          alone, but check that the rules you follow accept it: CNSA 2.0, for example, does not
+          include hybrids in its mandatory algorithms. The defensible schedule is the deprecation
+          timeline: <strong>NIST IR 8547</strong> (final, October 2026) deprecates
+          quantum-vulnerable public-key cryptography (RSA, ECC, finite-field DH) at 112-bit security
+          and up after <strong>2030</strong> and disallows it under NIST standards after{' '}
+          <strong>2035</strong>; <strong>NCSC-UK</strong> sets phased targets — 2028 (discovery +
+          plan), 2031 (highest-priority migration), 2035 (complete). On 3 December 2026 NIST said it
+          will soon release a revised, more aggressive deprecation timeline.{' '}
+          <strong>NIST SP 800-131A</strong> (Rev. 3 is a draft) covers other algorithm and
+          key-length transitions. Keep regulatory scopes distinct when setting retirement dates:{' '}
+          <strong>CNSA 2.0</strong>, as clarified in NSA&apos;s FAQ v2.2, applies to U.S. National
+          Security Systems (acquisitions 1 Jan 2027, equipment that cannot support CNSA 2.0 phased
+          out by 31 Dec 2030 unless an exception is granted, CNSA 2.0 mandated 31 Dec 2031);{' '}
+          <strong>Executive Order 14412 and OMB Memorandum M-26-15</strong> bind U.S. federal
+          civilian high value assets (HVAs) and high-impact systems (key establishment 2030,
+          signatures 2031); the memo’s 2030 and 2031 phases also cover systems with highly sensitive
+          data and systems an agency finds particularly vulnerable, and the order directs a proposed
+          Federal Acquisition Regulation (FAR) rule for contractors;{' '}
           <strong>EU PQC Roadmap v1.1</strong> coordinates Member State timelines alongside{' '}
           <strong>DORA/NIS2</strong> cyber risk-management duties.
         </p>
         <p>
           The discipline is four steps: <strong>deprecate → remove → verify removed → log</strong>.
           The step teams skip is the third — confirm by observation that the old key material is
-          gone, not just that a new key exists. Before removing a key or the trust in it, re-sign,
-          re-encrypt or re-wrap what still depends on it, or keep it under a recorded exception only
-          to verify or decrypt existing data (NIST calls this &ldquo;legacy use&rdquo;).
+          gone, not just that a new key exists. Before removing a key or the trust in it, re-sign or
+          re-encrypt what still depends on it, or re-wrap its data keys under a new key, or keep the
+          old key under a recorded exception only to verify or decrypt existing data (NIST calls
+          this &ldquo;legacy use&rdquo;).
         </p>
         <Button
           variant="outline"
@@ -103,12 +110,14 @@ export const VerificationClosureIntroduction: FC<Props> = ({ onNavigateToWorksho
       <Section id="verify-evidence" icon={Activity} title="Prove it from observed behavior">
         <p>
           <Badge kind="view" />A system is &ldquo;migrated&rdquo; when its <em>behavior</em> shows
-          it — the handshake negotiates ML-KEM, and the certificate and handshake signature use
-          ML-DSA — not when a change ticket says so. A passive capture of TLS 1.3 shows the
-          key-exchange group, but the certificate and signature are encrypted, so read those from
-          the client&apos;s own handshake log. The <strong>Active Scanner</strong> (in the PQC
-          Testing module) simulates this kind of probe; collect real evidence with your own scanner
-          or capture tool. <em>(Evidence-by-observed-behavior is practitioner guidance.)</em>
+          it — for example, the handshake negotiates ML-KEM (alone or in a hybrid your rules
+          accept), and the certificate and handshake signature use ML-DSA or another approved
+          post-quantum signature — not when a change ticket says so. A passive capture of TLS 1.3
+          shows the key-exchange group, but the certificate and signature are encrypted, so read
+          those from the client&apos;s own handshake log. The <strong>Active Scanner</strong> (in
+          the PQC Testing module) simulates this kind of probe; collect real evidence with your own
+          scanner or capture tool.{' '}
+          <em>(Evidence-by-observed-behavior is practitioner guidance.)</em>
         </p>
         <p>
           <Badge kind="std" />
@@ -126,9 +135,10 @@ export const VerificationClosureIntroduction: FC<Props> = ({ onNavigateToWorksho
       <Section id="verify-coverage" icon={ClipboardCheck} title="Coverage at estate scale">
         <p>
           <Badge kind="view" />
-          You can&apos;t verify a large estate by hand, so decide <em>which</em> systems and{' '}
-          <em>what proof</em> per tier: verify business-critical systems fully, sample the rest per
-          migration wave, and let any sampled failure widen the check.{' '}
+          You can&apos;t verify a large estate by hand, so group systems into tiers by how critical
+          they are to the business, then decide <em>what proof</em> each tier needs: verify
+          business-critical systems fully, sample the rest per migration wave, and let any sampled
+          failure widen the check.{' '}
           <em>(The specific sampling rule is practitioner guidance, not a named standard.)</em>
         </p>
         <Button
@@ -146,8 +156,9 @@ export const VerificationClosureIntroduction: FC<Props> = ({ onNavigateToWorksho
           <Badge kind="view" />
           Programs linger without funding unless they close deliberately. Define closure criteria in
           advance, accept residual risk with a <strong>named owner + re-evaluation date</strong>,
-          and hand the standing capabilities — CBOM, continuous discovery, vendor cadence, SOC
-          content, KRIs, crypto-agility — to permanent owners, with an archived{' '}
+          and hand the standing capabilities — the cryptographic inventory (CBOM), continuous
+          discovery, regular vendor reviews, security operations center (SOC) detection rules, key
+          risk indicators (KRIs) and crypto-agility — to permanent owners, with an archived{' '}
           <strong>evidence dossier</strong>.
         </p>
         <p>

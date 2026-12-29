@@ -12,7 +12,7 @@ export const content: ModuleContent = {
   moduleId: 'pqc-risk-management',
   version: '1.0.1',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     // Subject documents first. The accuracy spot-check samples this list by even
@@ -35,6 +35,24 @@ export const content: ModuleContent = {
     getStandard('NIST-SP-800-131A-Rev3'),
     // round 9 wave 4 (2026-09-19): cited for the figures the accuracy record found unmapped
     getStandard('2025-Cost-of-a-Data-Breach-Report-Navigating-the-AI-rush-wit'), // m-pqc-risk-management: $4.44M
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('BSI TR-02102-1'),
+    getStandard('CCCS-ITSAP40018'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Canada CSE PQC Guidance'),
+    getStandard('ETSI-TR-104-016'),
+    getStandard('EU-BSI-PQC-Joint-Statement-2024'),
+    getStandard('EU-NIS-CG-Roadmap-v1.1'),
+    getStandard('GSA-PQC-Buyers-Guide-2025'),
+    getStandard('NIST NCCoE SP 1800-38B'),
+    getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
+    getStandard('NL-PQC-Migration-Handbook-2024'),
+    getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),
+    getStandard('RFC-9958'),
+    getStandard('The-Importance-and-Effectiveness-of-Cyber-Risk-Quantificatio'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
   ],
 
   algorithms: [

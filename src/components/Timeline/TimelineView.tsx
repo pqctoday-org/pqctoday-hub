@@ -54,6 +54,7 @@ import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { ChartBlockBoundary } from '@/components/grammar/ChartBlockBoundary'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { JurisdictionFlags, JurisdictionLabel } from '@/components/common/JurisdictionFlags'
 import { PILOT_TIMELINE } from '@/data/pilotGrammarCopy'
 import { cn } from '@/lib/utils'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
@@ -704,6 +705,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
       )
       return {
         ...row,
+        icon: <JurisdictionFlags label={name} />,
         phoneActions: bookmark,
         actions: (
           <>
@@ -797,7 +799,11 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
             pill="Geography"
             items={[
               { id: 'All', label: 'All countries' },
-              ...countryOptions.map((c) => ({ id: c, label: c })),
+              ...countryOptions.map((c) => ({
+                id: c,
+                label: c,
+                icon: <JurisdictionFlags label={c} />,
+              })),
             ]}
             selectedId={countryFilter === 'All' ? 'All' : countryFilter}
             onSelect={(id) => setCountry(id === 'All' ? null : id)}
@@ -1035,6 +1041,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
         ...countryOptions.map((name) => ({
           id: name,
           label: name,
+          mark: <JurisdictionFlags label={name} />,
           count: facetCounts.countries[name] ?? 0,
           pressed: countryFilter === name,
           onToggle: (on: boolean) => setCountry(on ? name : null),
@@ -1317,7 +1324,12 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
             'Milestones',
             'Phases',
           ],
-          rows: chartRows.map((r) => [r.label, r.count, r.marks.length, r.bars.length]),
+          rows: chartRows.map((r) => [
+            chart === 'countries' ? <JurisdictionLabel label={r.label} /> : r.label,
+            r.count,
+            r.marks.length,
+            r.bars.length,
+          ]),
         }}
         emptyThing="timeline records"
         emptyNote={regionEmpty.emptyNote}
@@ -1339,7 +1351,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
           tag: timelineTag(e),
           title: e.title,
           before: <Chip family="category" word={e.type} />,
-          meta: [e.orgName, e.countryName],
+          meta: [e.orgName, <JurisdictionLabel label={e.countryName} />],
           metaLimit: 2,
           summary: e.description || undefined,
           topics: [e.phase],

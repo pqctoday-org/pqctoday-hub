@@ -140,7 +140,7 @@ export const TAB_DEFINITIONS: Record<ResourceTabKey, TabDefinition> = {
   pages: {
     label: 'Site pages',
     icon: AppWindow,
-    prefixes: ['PAGE:'],
+    prefixes: ['PAGE:', 'WS:', 'WR:'],
     kinds: ['site page', 'page'],
   },
   releases: {

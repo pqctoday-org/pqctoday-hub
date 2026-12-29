@@ -33,7 +33,7 @@ for (const width of [1280, 390]) {
     await scope.getByRole('button', { name: 'Compare your deployed version', exact: true }).click()
     const deployed = scope.getByLabel('Deployed version')
     const decision = scope.getByRole('status')
-    await expect(scope).toContainText('Catalogue release 3.6.5')
+    await expect(scope).toContainText('Catalog release 3.6.5')
     await expect(decision).toContainText('Enter the version string')
     await deployed.fill('3.6.5')
     await expect(decision).toContainText('Release label matches')

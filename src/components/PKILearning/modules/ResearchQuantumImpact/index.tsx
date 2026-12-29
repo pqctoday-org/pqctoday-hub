@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
+import { SECTION_QUESTIONS } from './sectionQuestions'
 import { useState, type FC } from 'react'
 import { Link } from 'react-router'
 import { Expander } from '@/components/grammar'
@@ -227,6 +228,7 @@ function ExercisesTab() {
 export const ResearchQuantumImpactModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Understand how the quantum threat impacts research data, academic infrastructure, and emerging PQC research opportunities."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={<ExercisesTab />}

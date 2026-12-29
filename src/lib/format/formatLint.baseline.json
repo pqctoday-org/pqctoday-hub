@@ -64,6 +64,11 @@
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
     }
   },
+  "src/components/PKILearning/modules/ArchQuantumImpact/sectionQuestions.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 5
+    }
+  },
   "src/components/PKILearning/modules/AutomotivePQC/components/AutomotivePQCIntroduction.tsx": {
     "KB": {
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
@@ -90,6 +95,11 @@
     }
   },
   "src/components/PKILearning/modules/CodeSigning/components/CodeSigningIntroduction.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
+  "src/components/PKILearning/modules/CodeSigning/data/sectionQuestions.ts": {
     "KB": {
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
     }
@@ -226,7 +236,7 @@
   },
   "src/components/PKILearning/modules/Entropy/components/EntropyIntroduction.tsx": {
     "byteCount": {
-      "not bytes: standard part number (SP 800-90B)": 1
+      "not bytes: standard part number (SP 800-90B)": 2
     }
   },
   "src/components/PKILearning/modules/Entropy/manifest.ts": {
@@ -332,6 +342,11 @@
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
     }
   },
+  "src/components/PKILearning/modules/HybridCrypto/data/sectionQuestions.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 5
+    }
+  },
   "src/components/PKILearning/modules/HybridCrypto/workshop/HybridEncryptionDemo.tsx": {
     "bytes": {
       "code listing": 1
@@ -348,6 +363,11 @@
   "src/components/PKILearning/modules/IoTPQC/constants.ts": {
     "KB": {
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
+    }
+  },
+  "src/components/PKILearning/modules/IoTPQC/data/sectionQuestions.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
     }
   },
   "src/components/PKILearning/modules/KmsPqc/components/KmsPqcIntroduction.tsx": {
@@ -395,6 +415,11 @@
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
     }
   },
+  "src/components/PKILearning/modules/OpsQuantumImpact/sectionQuestions.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
   "src/components/PKILearning/modules/PKIWorkshop/components/PKIExercises.tsx": {
     "KB": {
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
@@ -420,9 +445,19 @@
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
     }
   },
+  "src/components/PKILearning/modules/PQCHardwareAcceleration/data/sectionQuestions.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
   "src/components/PKILearning/modules/PQCHardwareAcceleration/workshop/PlatformExplorer.tsx": {
     "byteCount": {
       "not bytes: step or section label": 1
+    }
+  },
+  "src/components/PKILearning/modules/PQCRiskManagement/data/sectionQuestions.ts": {
+    "byteCount": {
+      "not bytes: standard part number (SP 800-90B)": 2
     }
   },
   "src/components/PKILearning/modules/PQCTestingValidation/components/PQCTestingExercises.tsx": {
@@ -453,6 +488,11 @@
   "src/components/PKILearning/modules/SecureBootPQC/components/SecureBootIntroduction.tsx": {
     "KB": {
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
+    }
+  },
+  "src/components/PKILearning/modules/SecureBootPQC/data/sectionQuestions.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
     }
   },
   "src/components/PKILearning/modules/SecureBootPQC/data/secureBootConstants.ts": {
@@ -516,6 +556,11 @@
     }
   },
   "src/components/PKILearning/modules/TLSBasics/components/TLSIntroduction.tsx": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
+    }
+  },
+  "src/components/PKILearning/modules/TLSBasics/data/sectionQuestions.ts": {
     "KB": {
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
     }

@@ -11,7 +11,7 @@ const STAGES = [
     bg: 'bg-primary/10 border-primary/30',
   },
   {
-    label: 'CSR Creation',
+    label: 'Certificate Signing Request (CSR) Creation',
     sublabel: 'Subject info + public key',
     icon: FileSignature,
     color: 'text-warning',

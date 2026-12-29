@@ -234,7 +234,7 @@ export const IG_TOPICS: readonly IgTopic[] = [
     section: '2.3.B',
     title: 'Sub-chip cryptographic subsystems',
     lastModified: '3 December 2026',
-    why: 'How a crypto block inside a larger chip is validated, and ported (the PTSC route).',
+    why: 'How a crypto block inside a larger chip is validated, and ported (the Port Sub Chip route, PTSC).',
   },
   {
     section: '2.3.C',

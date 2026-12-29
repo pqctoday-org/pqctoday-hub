@@ -309,7 +309,7 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
   {
     id: 'cpc-cceu-eidas-qscd-acts',
     claim:
-      'eIDAS QSCD rules: Art 30(3a) 5-year/2-year cycle; Decision 2016/650 in force; CIR 2025/1567 (applies 19 Aug 2027) and 2025/1570 (applies 19 Dec 2025); open question whether a newer act lists EN 419221-5/EN 419241-2',
+      'eIDAS QSCD rules: Art 30(3a) 5-year/2-year cycle; Decision 2016/650 in force; CIR 2025/1567 (applies 19 Aug 2027) and 2025/1570 (applies 19 Nov 2025); open question whether a newer act lists EN 419221-5/EN 419241-2',
     source:
       'src/components/PKILearning/modules/CcEuccCertification/components/sections/CcEuSections.tsx',
     asOf: '2026-12-24',
