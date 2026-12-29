@@ -238,7 +238,9 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
               <InlineTooltip term="Always Encrypted">Always Encrypted</InlineTooltip> (SQL Server),
               the Column Master Key (CMK) lives in Azure Key Vault or an HSM &mdash; the database
               engine never sees the plaintext CMK, only the Column Encryption Key (CEK) wrapped by
-              it. A DBA querying the column sees only ciphertext.
+              it. A DBA without access to those keys sees only ciphertext. Where the database server
+              itself holds the keys, as in Oracle TDE column encryption, column encryption does not
+              hide the data from a DBA who is authorized to query it.
             </p>
           </div>
 
