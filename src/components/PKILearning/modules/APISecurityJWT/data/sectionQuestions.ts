@@ -148,7 +148,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question: 'What do FedRAMP, PCI DSS, and European regulators ask for in 2026 PQC audits?',
     answer: [
       'In 2026, FedRAMP, payment card guidance, and European regulators focus on cryptographic inventories, validated module documentation, and migration roadmaps rather than immediate post-quantum token cutovers.',
-      'FedRAMP 2026 rules require cloud providers to document all cryptographic modules protecting federal data and state whether each is NIST-validated or on an update stream.',
+      'FedRAMP 2026 rules require cloud providers to document all cryptographic modules protecting federal data and state whether each is validated under NIST’s Cryptographic Module Validation Program (CMVP) or is an update stream of a validated module.',
       'The PCI Security Standards Council emphasizes maintaining a living cryptographic inventory, building crypto-agility into new systems, and planning phased deployment across tokens and APIs.',
       "Under the European Union's Coordinated Implementation Roadmap, Member States should start transitioning by the end of 2026 and protect high-risk use cases by 2030.",
     ],

@@ -317,5 +317,56 @@
       "backend": "remote",
       "generated_at": "2026-12-28"
     }
+  },
+  {
+    "platform_name": "Codebat Vault",
+    "category": "Key Management Systems (KMS)",
+    "product_name": "Codebat Vault",
+    "product_brief": "Distributed key custody engine using FIPS 203 ML-KEM threshold decryption and hardware-accelerated Keccak cores.",
+    "pqc_support": "Partial — marketing page only: claims FIPS 203 ML-KEM threshold decryption, FIPS 204 ML-DSA threshold signing, and NTT/Keccak PQC hardware cores",
+    "pqc_capability_description": "Claims FIPS 203 ML-KEM for asynchronous T-of-N threshold decryption (Codebat Vault) and FIPS 204 ML-DSA (including ML-DSA-65) for T-of-N threshold signing (Codebat Sign), backed by platform-agnostic PQC silicon IP with dedicated NTT and Keccak (SHA-3/SHAKE) hardware cores and NIST CAVP-validated algorithms.",
+    "pqc_migration_priority": "High",
+    "crypto_primitives": "ML-KEM (FIPS 203), ML-DSA (FIPS 204), ML-DSA-65, SHA-3, SHAKE, Keccak",
+    "key_management_model": "T-of-N threshold, distributed key custody with hardware-isolated key shares",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "T-of-N threshold with platform-agnostic PQC silicon IP",
+    "infrastructure_layer": "Application, Hardware",
+    "license_type": "Unknown",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "Unknown",
+    "fips_validated": "Unknown",
+    "primary_platforms": "Platform-agnostic silicon IP",
+    "target_industries": "Critical Infrastructure",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "ML-DSA (FIPS 204), ML-DSA-65",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Constant-time silicon execution, side-channel resistant by design, chip-level physical isolation",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "NIST CAVP-validated",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "Unknown",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {
+      "PQC Support": "FIPS 203 ML-KEM post-quantum encryption",
+      "PQC Capability Description": "Powered by hardware-accelerated Keccak cores, the distributed key custody engine splits encryption keys across multiple custodians with fully async decryption",
+      "Crypto Primitives": "FIPS 203 ML-KEM post-quantum encryption",
+      "Signature Schemes": "FIPS 204 ML-DSA post-quantum signatures"
+    },
+    "withheld_no_excerpt": [],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-28"
+    }
   }
 ]
