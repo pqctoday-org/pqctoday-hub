@@ -52,11 +52,11 @@ bouncy-castle-java,FrodoKEM-976,Bouncy Castle (Java/C#),Bouncy Castle,Library,ht
 liboqs,FrodoKEM-976,liboqs (Open Quantum Safe),liboqs,Library,https://github.com/open-quantum-safe/liboqs,Verified,,url_authoritative,2026-05-06,30
 microsoft-pqcrypto-lweke,FrodoKEM-976,Microsoft PQCrypto-LWEKE,,Reference,https://github.com/microsoft/PQCrypto-LWEKE,Verified,,url_authoritative,2026-05-06,30
 oqs-provider,FrodoKEM-976,oqs-provider (OpenSSL 3 plugin),oqs-provider,Library,https://github.com/open-quantum-safe/oqs-provider,Verified,,url_authoritative,2026-05-06,30
-haetae-reference-implementation,HAETAE-2,HAETAE Reference Implementation,HAETAE Reference Implementation,Reference,https://github.com/kpqc-cryptocon/HAETAE,Verified,,url_authoritative,2026-05-06,30
+haetae-reference-implementation,HAETAE-2,HAETAE Reference Implementation,HAETAE Reference Implementation,Reference,https://kpqc.cryptolab.co.kr/haetae,Verified,,url_authoritative,2026-05-06,30
 kpqclean-korean-reference,HAETAE-2,KpqClean (Korean reference),,Reference,https://github.com/kpqc-cryptocraft/KpqClean,Verified,,url_authoritative,2026-05-06,30
-haetae-reference-implementation,HAETAE-3,HAETAE Reference Implementation,HAETAE Reference Implementation,Reference,https://github.com/kpqc-cryptocon/HAETAE,Verified,,url_authoritative,2026-05-06,30
+haetae-reference-implementation,HAETAE-3,HAETAE Reference Implementation,HAETAE Reference Implementation,Reference,https://kpqc.cryptolab.co.kr/haetae,Verified,,url_authoritative,2026-05-06,30
 kpqclean-korean-reference,HAETAE-3,KpqClean (Korean reference),,Reference,https://github.com/kpqc-cryptocraft/KpqClean,Verified,,url_authoritative,2026-05-06,30
-haetae-reference-implementation,HAETAE-5,HAETAE Reference Implementation,HAETAE Reference Implementation,Reference,https://github.com/kpqc-cryptocon/HAETAE,Verified,,url_authoritative,2026-05-06,30
+haetae-reference-implementation,HAETAE-5,HAETAE Reference Implementation,HAETAE Reference Implementation,Reference,https://kpqc.cryptolab.co.kr/haetae,Verified,,url_authoritative,2026-05-06,30
 kpqclean-korean-reference,HAETAE-5,KpqClean (Korean reference),,Reference,https://github.com/kpqc-cryptocraft/KpqClean,Verified,,url_authoritative,2026-05-06,30
 hawk-reference-implementation,HAWK-1024,HAWK Reference Implementation,,Reference,https://hawk-sign.info/,Verified,,url_needs_review,2026-05-06,30
 hawk-reference-implementation,HAWK-512,HAWK Reference Implementation,,Reference,https://hawk-sign.info/,Verified,,url_needs_review,2026-05-06,30
@@ -77,7 +77,7 @@ oqs-provider,HQC-256,oqs-provider (OpenSSL 3 plugin),oqs-provider,Library,https:
 pqclean,HQC-256,PQClean,PQClean,Library,https://github.com/PQClean/PQClean,Verified,,url_authoritative,2026-05-06,30
 bouncy-castle-java,LMS-SHA256 (H20/W8),Bouncy Castle (Java/C#),Bouncy Castle,Library,https://www.bouncycastle.org/,Verified,,url_needs_review,2026-05-06,30
 hash-sigs,LMS-SHA256 (H20/W8),hash-sigs (Cisco reference),,Reference,https://github.com/cisco/hash-sigs,Verified,,url_authoritative,2026-05-06,30
-hbs-lms,LMS-SHA256 (H20/W8),hbs-lms,hbs-lms,Library,https://github.com/world-of-crytek/hbs-lms,Verified,Used in app SBOM,url_authoritative,2026-05-06,30
+hbs-lms,LMS-SHA256 (H20/W8),hbs-lms,hbs-lms,Library,https://github.com/Fraunhofer-AISEC/hbs-lms-rust,Verified,Used in app SBOM,url_authoritative,2026-05-06,30
 liboqs,LMS-SHA256 (H20/W8),liboqs (Open Quantum Safe),liboqs,Library,https://github.com/open-quantum-safe/liboqs,Verified,,url_authoritative,2026-05-06,30
 microsoft-symcrypt,LMS-SHA256 (H20/W8),Microsoft SymCrypt,Microsoft SymCrypt,Library,https://github.com/microsoft/SymCrypt,Verified,Ships in Windows 11 + Windows Server 2025,url_authoritative,2026-05-06,30
 wolfssl,LMS-SHA256 (H20/W8),wolfSSL / wolfCrypt LMS,wolfSSL,Library,https://github.com/wolfSSL/wolfssl,Verified,,url_authoritative,2026-05-06,30
