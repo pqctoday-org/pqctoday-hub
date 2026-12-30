@@ -125,8 +125,8 @@ await recipientKeyGen.generateKeyPair(
           Derive the recipient's address using Keccak-256 and EIP-55 checksum, same as step 3.
           <br /> <br />
           <strong> Address Verification: </strong> Always verify the recipient address before
-          sending funds. Ethereum addresses are case-sensitive (due to EIP-55) and exactly 42
-          characters (0x + 40 hex).
+          sending funds. Ethereum addresses are not case-sensitive (EIP-55 uses mixed case only as a
+          checksum) and are exactly 42 characters (0x + 40 hex).
           <CryptoTermsNote terms={['keccak256', 'eip55']} />
         </>
       ),

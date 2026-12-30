@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Fingerprint, FlaskConical, HeartPulse, Activity, Building2 } from 'lucide-react'
 import { HealthcarePQCIntroduction } from './components/HealthcarePQCIntroduction'
@@ -92,6 +93,7 @@ const PARTS: WorkshopPart[] = [
 export const HealthcarePQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Biometric data permanence, pharmaceutical IP protection, patient privacy lifecycles, medical device safety, and hospital network migration."
     learn={(api) => <HealthcarePQCIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

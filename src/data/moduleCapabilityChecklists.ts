@@ -654,6 +654,18 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
     evidenceRequired:
       'Unit test suite pass log, SAST/Semgrep scan showing zero hardcoded classical primitives, and memory-sanitizer report.',
   },
+  'telecom-pqc': {
+    roleFocus: 'Security architects, operations staff, developers, and risk staff',
+    productionCapabilities: [
+      'Support ML-KEM or hybrid post-quantum key exchange on N32 roaming interfaces and base station to security gateway IPsec links carrying N2 and N3. Log every fallback to traditional key exchange.',
+      'Maintain a Crypto Bill of Materials (CBOM) covering network equipment management interfaces, N32 roaming interfaces, and base station to security gateway links. Separate vendor-supported capabilities from deployed cryptographic state because vendor support is not evidence of active use.',
+      'Manage Public Key Infrastructure (PKI) certificates across N32 and N9 roaming interfaces and base station to security gateway links. Support both legacy and new root certificates at the same time during migration, alongside traditional and ML-DSA certificates.',
+    ],
+    evaluationMethod:
+      'In your staging network, run N32 and security gateway handshakes, test dual-root certificate validation, and compare negotiated algorithms against your deployed inventory.',
+    evidenceRequired:
+      'Keep handshake and fallback logs, separate vendor and deployed Crypto Bill of Materials records, and trust store records showing legacy and new root certificates.',
+  },
   'web-crypto-pqc': {
     roleFocus: 'Web Developers, Front-End Security Engineers & AppSec Reviewers',
     productionCapabilities: [

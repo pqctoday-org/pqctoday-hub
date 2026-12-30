@@ -110,7 +110,7 @@ describe('highlightNameMatches — token-boundary rule', () => {
     ['LMS-SHA256 (H20/W8)', 'LMS', true],
     ['XMSS-SHA2_20', 'XMSS', true],
     ['Classic-McEliece-348864', 'Classic McEliece', true],
-    ['Aigis-enc-L1', 'Aigis-enc', true],
+    ['Aigis-enc-2', 'Aigis-enc', true],
     ['NTRU+-768', 'NTRU+', true],
     ['ECDH P-256', 'ECDH', true],
     ['ECDSA P-384', 'ECDSA', true],

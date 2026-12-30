@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import React from 'react'
 import {
   Bitcoin,
@@ -133,6 +134,7 @@ export const DigitalAssetsModule: React.FC = () => {
   return (
     <ModuleShell
       manifest={manifest}
+      questions={SECTION_QUESTIONS}
       title="Blockchain Cryptography"
       description="Master the cryptographic primitives of major blockchains and understand quantum threats."
       learn={(api) => (

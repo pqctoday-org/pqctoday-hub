@@ -23,6 +23,8 @@ const FORCE_LABELS: Record<(typeof SOURCE_CLAIMS)[SourceClaimId]['force'], strin
   'assurance-standard': 'Assurance Standard',
   'market-practice-broker': 'Market Practice (Insurer / Broker)',
   'technical-research': 'Technical Research',
+  'proposed-rule': 'Proposed Rule (Not in Force)',
+  'enacted-change': 'Enacted Change (Check the Start Date)',
 }
 
 /** A sourced statement bound to a single Library document with edition and locator. */
@@ -60,6 +62,16 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string; ruled?: boo
   )
 }
 
+/** Names the documents behind a conclusion, so readers never see internal claim ids. */
+const premiseSources = (ids: readonly string[]): string[] => [
+  ...new Set(
+    ids.map((id) =>
+      // eslint-disable-next-line security/detect-object-injection
+      id in SOURCE_CLAIMS ? SOURCE_CLAIMS[id as SourceClaimId].edition : id
+    )
+  ),
+]
+
 /** An ANALYSIS or NEGATIVE conclusion carrying premise IDs, authority assumptions, and as-of date. */
 export const AnalysisLine: React.FC<{ id: AnalysisClaimId; title?: string }> = ({ id, title }) => {
   // eslint-disable-next-line security/detect-object-injection
@@ -79,7 +91,9 @@ export const AnalysisLine: React.FC<{ id: AnalysisClaimId; title?: string }> = (
       <p className="text-xs text-muted-foreground">
         <strong className="text-foreground">Authority check:</strong> {entry.g1Authorities}
       </p>
-      <p className="type-small text-muted-foreground">Premises: {entry.premiseIds.join(', ')}</p>
+      <p className="type-small text-muted-foreground">
+        Based on: {premiseSources(entry.premiseIds).join('; ')}
+      </p>
     </div>
   )
 }

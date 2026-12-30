@@ -40,7 +40,7 @@ export const ConfidentialComputingExercises: React.FC<ExercisesProps> = ({
       badge: 'Architecture',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'SGX has a smaller TCB (CPU, Intel-signed attestation enclaves and your enclave); legacy client SGX was capped at ~256 MB EPC (too small for large ML models without partitioning), though recent Xeon server parts raise this to hundreds of GB. SEV-SNP encrypts the full VM including guest OS, which results in a larger TCB. Both are available on Azure; we found no published PQC attestation roadmap for either.',
+        'SGX has a smaller TCB (CPU, Intel-signed attestation enclaves and your enclave); legacy client SGX was capped at ~256 MB EPC (too small for large ML models without partitioning), though recent Xeon server parts raise this to hundreds of GB. SEV-SNP encrypts the full VM including guest OS, which results in a larger TCB. Both are available on Azure, although Microsoft will retire its SGX sizes DCsv3 and DCdsv3 on October 31, 2029; Intel says SGX will not get post-quantum attestation, and we found no published roadmap for SEV-SNP.',
       config: { step: 0 },
     },
     {

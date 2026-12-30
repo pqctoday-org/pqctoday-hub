@@ -9,7 +9,7 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'custody-governance',
   version: '1.0.0',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   standards: [
     // EU: MiCA, DORA, RTS, ESMA/EBA
@@ -38,6 +38,7 @@ export const content: ModuleContent = {
     // Japan: PSA & Cabinet Office Order
     getStandard('Japan-Payment-Services-Act'),
     getStandard('Japan-Cabinet-Office-Order-Cryptoasset'),
+    getStandard('Japan-FIEA-PSA-Amendment-Act-2026'),
     // Switzerland: DEBA, Banking Act, FINMA
     getStandard('Swiss-DEBA-SR-281-1'),
     getStandard('Swiss-Banking-Act-SR-952-0'),
@@ -45,6 +46,7 @@ export const content: ModuleContent = {
     // US Federal Context Band (Accounting / Permissibility only)
     getStandard('SEC-SAB-121'),
     getStandard('SEC-SAB-122'),
+    getStandard('SEC-Proposed-Crypto-Custody-Rules-2026'),
     getStandard('OCC-Interpretive-Letter-1170'),
     getStandard('OCC-Interpretive-Letter-1184'),
     // International Policy & Industry Standards
@@ -66,6 +68,12 @@ export const content: ModuleContent = {
     getStandard('BIS-Paper-158'),
     getStandard('SG-MAS-Quantum-Advisory-2024'),
     getStandard('HKMA-Fintech-Blueprint-2026'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('EIP-155'),
+    getStandard('Final-Report-on-draft-RTS-on-classification-of-major-inciden'),
+    getStandard('MAS-Publishes-Investor-Protection-Measures-for-Digital-Payme'),
+    getStandard('NIST SP 800-53'),
+    getStandard('Simpson-Thacher-Bartlett-LLP-No-Action-Letter'),
   ],
 
   algorithms: [],

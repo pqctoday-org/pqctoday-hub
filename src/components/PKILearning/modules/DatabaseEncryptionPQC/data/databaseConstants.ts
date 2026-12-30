@@ -142,7 +142,7 @@ export const DATABASE_PROFILES: DatabaseEncryptionProfile[] = [
   },
   {
     id: 'postgresql',
-    dbName: 'PostgreSQL 16 / pg_tde',
+    dbName: 'PostgreSQL 17+ / pg_tde',
     vendor: 'PostgreSQL / Percona',
     dbType: 'relational',
     encryptionLayers: ['tde', 'field', 'application'],
@@ -162,7 +162,7 @@ export const DATABASE_PROFILES: DatabaseEncryptionProfile[] = [
   },
   {
     id: 'mongodb',
-    dbName: 'MongoDB 7.x Enterprise',
+    dbName: 'MongoDB 9.0 Enterprise',
     vendor: 'MongoDB',
     dbType: 'document',
     encryptionLayers: ['tde', 'field', 'queryable', 'application'],
@@ -177,7 +177,7 @@ export const DATABASE_PROFILES: DatabaseEncryptionProfile[] = [
       'MongoDB documentation: FIPS mode exists only in MongoDB Enterprise, historically ran with a FIPS 140-2 certified OpenSSL library on supported platforms (note: FIPS 140-2 certificates moved to the CMVP Historical List in September 2026 — check for a FIPS 140-3 validated module on your target release), and covers MongoDB’s use of TLS/SSL, SCRAM and X.509 authentication. The module, certificate number and approved configuration are not verified here, and the documentation does not extend this to other features.',
     migrationComplexity: 'medium',
     notes:
-      'FLE 2.0 supports equality and range queries on encrypted fields. How data keys are wrapped depends on the KMS provider; ML-KEM wrapping for the key management endpoint is this module’s projection. Atlas provides BYOK via AWS/Azure/GCP KMS.',
+      'FLE 2.0 (Queryable Encryption) supports equality and range queries on encrypted fields, and from MongoDB 9.0 also prefix, suffix and substring queries on encrypted string fields. How data keys are wrapped depends on the KMS provider; ML-KEM wrapping for the key management endpoint is this module’s projection. Atlas provides BYOK via AWS/Azure/GCP KMS.',
   },
   {
     id: 'redis',
@@ -215,7 +215,7 @@ export const DATABASE_PROFILES: DatabaseEncryptionProfile[] = [
       'Unverified here: confirm the cryptographic module, its CMVP certificate and the approved configuration for the release and platform you run. Algorithm availability in the product says nothing about validation scope.',
     migrationComplexity: 'medium',
     notes:
-      'InnoDB encryption is tablespace-level. AES_ENCRYPT() without IV is ECB mode — avoid. keyring_oci and keyring_hashicorp plugins support external KMS. MariaDB adds encryption plugin API.',
+      'InnoDB encryption is tablespace-level. AES_ENCRYPT() without IV is ECB mode — avoid. The component_keyring_oci component and the keyring_hashicorp plugin support external KMS. MariaDB adds encryption plugin API.',
   },
   {
     id: 'cockroachdb',
@@ -233,7 +233,7 @@ export const DATABASE_PROFILES: DatabaseEncryptionProfile[] = [
       'Unverified here: confirm the cryptographic module, its CMVP certificate and the approved configuration for the release and platform you run. Algorithm availability in the product says nothing about validation scope.',
     migrationComplexity: 'low',
     notes:
-      'CockroachDB encrypts store keys using AES-256; to rotate them, restart the node with the new key and the old key in the encryption flag. Distributed architecture complicates key rotation.',
+      'CockroachDB uses a store key (AES-128, AES-192 or AES-256) to encrypt its data keys; to rotate the store key, restart the node with the new key and the old key in the encryption flag. Distributed architecture complicates key rotation.',
   },
   {
     id: 'oracle-ai',
@@ -289,7 +289,7 @@ export const TDE_MIGRATION_STEPS: TDEMigrationStep[] = [
     classicalApproach:
       'External KMS with RSA-2048/4096 TLS-wrapped KMIP connection. Key wrapping via RSA-OAEP or AES-WRAP.',
     pqcApproach:
-      'Thales CipherTrust Manager (its release notes list ML-KEM for the web interface API from v2.20.0 and, as a technical preview, for the SSH interface from v2.21.0; ML-KEM-1024 key wrapping is this module’s projection, not a Thales statement). AWS KMS offers ML-DSA signing keys (GA June 2025), ML-KEM key specs and hybrid post-quantum TLS (ML-KEM key exchange) in the Regions where AWS KMS is available: the AWS KMS TLS page says all endpoints, including FIPS 140-3 validated ones; the Infrastructure security in AWS KMS page excludes the China Regions and FIPS endpoints in AWS GovCloud (US). Its import wrapping keys are RSA (SM2 in the China Regions). KMIP 3.0 object type CryptographicAlgorithm = ML-KEM.',
+      'Thales CipherTrust Manager (its release notes list ML-KEM for the web interface API from v2.20.0 and, as a technical preview, for the SSH interface from v2.21.0; ML-KEM-1024 key wrapping is this module’s projection, not a Thales statement). AWS KMS offers ML-DSA signing keys (GA June 2025), ML-KEM key specs and hybrid post-quantum TLS (ML-KEM key exchange) in the Regions where AWS KMS is available: the AWS KMS TLS page says all endpoints, including FIPS 140-3 validated ones; the Infrastructure security in AWS KMS page excludes the China Regions and FIPS endpoints in AWS GovCloud (US). Its import wrapping keys are RSA (SM2 in the China Regions). The KMIP 3.0 Cryptographic Algorithm attribute has the values ML-KEM-512, ML-KEM-768 and ML-KEM-1024.',
     downtime: 'None',
     risk: 'medium',
     tooling: [
@@ -490,11 +490,11 @@ export const QUERYABLE_ENCRYPTION_SCHEMES: QueryableEncryptionScheme[] = [
     queryTypes: ['equality', 'range', 'prefix', 'substring'],
     pqcCompatible: false,
     encryptionScheme:
-      'Queryable Encryption uses randomized encryption based on structured encryption, so the same value encrypts differently each time. Uses HMAC-SHA-256 for equality tokens, AES-CBC for data encryption (not sourced in the Library).',
+      'Queryable Encryption uses randomized encryption based on structured encryption, so the same value encrypts differently each time. Equality queries match cryptographic search tags stored in the document, made with a pseudo-random function.',
     limitations:
       'Prefix, suffix and substring search are generally available from MongoDB 9.0 (public preview in 8.2). Aggregate pipelines limited on encrypted fields. Encrypted, queryable fields take more storage and slow queries and writes.',
     pqcRoadmap:
-      'This module’s projection, not a MongoDB statement: ML-KEM-1024 for DEK wrapping in the key management endpoint. Equality tokens use HMAC-SHA-256, which is symmetric. A range query encryption scheme that is compatible with PQC is an open question.',
+      'This module’s projection, not a MongoDB statement: ML-KEM-1024 for DEK wrapping in the key management endpoint. The search tags come from a pseudo-random function, which is symmetric. A range query encryption scheme that is compatible with PQC is an open question.',
   },
   {
     id: 'sqlserver-ae',
@@ -554,7 +554,8 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
   {
     id: 'hipaa-312',
     framework: 'HIPAA § 164.312(a)(2)(iv)',
-    requirement: 'Addressable safeguard: encryption and decryption of ePHI at rest and in transit.',
+    requirement:
+      'Addressable safeguard: encryption and decryption of ePHI. Encryption in transit is a separate addressable safeguard, § 164.312(e)(2)(ii).',
     cryptoStandard:
       'Use AES (NIST SP 800-111); AES-256 is common for new deployments and long confidentiality horizons.',
     deadlineNote:
@@ -583,7 +584,7 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
     deadlineNote:
       'PCI SSC has not mandated PQC; monitoring ANSI X9/ASC X9 quantum-safe standards (X9.146).',
     pqcImplication:
-      'PAN data retained for chargebacks (13 months) has low immediate HNDL risk, but card infrastructure (HSMs, KIFs) has 10-15 year lifecycle. Monitor ANSI X9.146 quantum-safe framework progress and plan DUKPT upgrade.',
+      'PAN data retained for chargebacks (13 months) has low immediate HNDL risk, but card infrastructure (HSMs, KIFs) has 10-15 year lifecycle. Monitor ASC X9 post-quantum work, such as the draft X9.146 standard for post-quantum TLS, and plan DUKPT upgrade.',
   },
   {
     id: 'nsm8-cnsa20',

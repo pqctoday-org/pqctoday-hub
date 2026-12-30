@@ -7,8 +7,8 @@ export const POS_TERMINAL_PROFILES: POSTerminalProfile[] = [
     name: 'Traditional Countertop POS',
     type: 'traditional-pos',
     processorClass: 'ARM Cortex-A7 / A35',
-    ramKB: 512,
-    flashKB: 4096,
+    ramKB: 131_072,
+    flashKB: 262_144,
     tamperResistant: true,
     keySchemes: ['dukpt-3des', 'dukpt-aes', 'mk-sk', 'rsa-key-transport'],
     cryptoChips: ['NXP JCOP4', 'Infineon SLE78', 'Microchip ATECC608B'],
@@ -18,7 +18,7 @@ export const POS_TERMINAL_PROFILES: POSTerminalProfile[] = [
       'EMV offline authentication (RSA certificate chain verification)',
     ],
     pqcConstraints: [
-      'Sufficient RAM (512 KB) for ML-KEM-768 and ML-DSA-44',
+      'Sufficient RAM (128 MB) for ML-KEM-768 and ML-DSA-44',
       'Firmware update via TLS required for PQC support',
       'Tamper-resistant secure element may need hardware refresh for PQC',
     ],
@@ -104,7 +104,7 @@ export const POS_TERMINAL_PROFILES: POSTerminalProfile[] = [
       'Contactless card offline authentication (RSA)',
     ],
     pqcConstraints: [
-      "In this module's reading, 256 KB RAM supports FN-DSA-512 but is tight for ML-KEM-768",
+      "In this module's reading, 256 KB RAM supports FN-DSA-512 and also ML-KEM-768, which needs under 15 KB of stack on a Cortex-M4",
       'Often in remote locations \u2014 firmware updates are complex',
       'Machines stay in service for many years, so replacement is slow',
       'Network connectivity may be intermittent \u2014 offline operation critical',
@@ -116,7 +116,7 @@ export const KEY_INJECTION_CEREMONY: KeyInjectionCeremony = {
   id: 'standard-kif',
   name: 'Illustrative Key Injection Facility (KIF) Scenario: Fictional RSA Remote Key Loading',
   description:
-    'One fictional teaching scenario, not a universal procedure: a secured, audited facility with dual-control, split-knowledge procedures derives a unique initial key for a terminal and delivers it with RSA key transport. Real deployments differ (manual loading, symmetric transport under key blocks, other asymmetric profiles); PCI PIN Security Requirements v3.1 requirement 12-7 allows asymmetric or manual techniques for the initial key and requirement 18-3 requires encrypted symmetric keys to be managed as key blocks (for example TR-31 or TR-34, or AES key wrap per ANSI X9.102), so check the current requirements. In this scenario the RSA key transport of the derived initial key is the quantum-vulnerable point; the BDK stays inside the authorized HSM.',
+    'One fictional teaching scenario, not a universal procedure: a secured, audited facility with dual-control, split-knowledge procedures derives a unique initial key for a terminal and delivers it with RSA key transport. Real deployments differ (manual loading, symmetric transport under key blocks, other asymmetric profiles); PCI PIN Security Requirements v3.1 requirement 12-7 allows asymmetric or manual techniques for the initial key and requirement 18-3 requires encrypted symmetric keys to be managed as key blocks (for example ANSI X9.143, formerly TR-31, or TR-34, or AES key wrap per ANSI X9.102), so check the current requirements. In this scenario the RSA key transport of the derived initial key is the quantum-vulnerable point; the BDK stays inside the authorized HSM.',
   steps: [
     {
       order: 1,
@@ -126,7 +126,7 @@ export const KEY_INJECTION_CEREMONY: KeyInjectionCeremony = {
       cryptoUsed: 'AES-256 key generation and 3DES/AES DUKPT derivation (HSM internal, symmetric)',
       quantumVulnerable: false,
       pqcReplacement:
-        'No change needed \u2014 symmetric key generation and derivation are quantum-safe',
+        'No change needed \u2014 symmetric AES key generation and derivation are quantum-safe; move any 3DES to AES',
     },
     {
       order: 2,
@@ -155,34 +155,36 @@ export const KEY_INJECTION_CEREMONY: KeyInjectionCeremony = {
         'The initial key is stored in the terminal\u2019s tamper-resistant security module, and the BDK is not present on the terminal. All subsequent per-transaction keys are derived on the terminal from the initial key using symmetric DUKPT derivation.',
       cryptoUsed: '3DES/AES DUKPT key derivation (symmetric)',
       quantumVulnerable: false,
-      pqcReplacement: 'No change needed \u2014 symmetric DUKPT derivation is quantum-safe',
+      pqcReplacement:
+        'No change needed \u2014 symmetric AES DUKPT derivation is quantum-safe; move any 3DES to AES',
     },
   ],
 }
 
 export const DUKPT_DERIVATION_TREE = {
   description:
-    'DUKPT (Derived Unique Key Per Transaction) generates a unique symmetric key for every transaction from a Base Derivation Key. The symmetric derivation chain is quantum-safe; in the fictional remote key loading case this module models, only the RSA transport of the terminal\u2019s derived initial key is quantum-vulnerable.',
+    'DUKPT (Derived Unique Key Per Transaction) generates a unique symmetric key for every transaction from a Base Derivation Key. The symmetric derivation chain is quantum-safe when it uses AES; in the fictional remote key loading case this module models, only the RSA transport of the terminal\u2019s derived initial key is quantum-vulnerable.',
   levels: [
     {
       level: 0,
       label: 'Base Derivation Key (BDK)',
       description: 'Master key stored in payment HSM. Never exported in cleartext.',
-      algorithm: 'AES-256 or 3DES (168-bit)',
+      algorithm: 'AES-128, AES-192 or AES-256, or double-length 3DES (112-bit)',
       quantumSafe: true,
     },
     {
       level: 1,
       label: 'Initial PIN Encryption Key (IPEK)',
-      description: 'Derived from BDK + terminal Key Serial Number (KSN). Unique per terminal.',
+      description:
+        'Derived from BDK + terminal Key Serial Number (KSN). Unique per terminal. With AES it is called the Initial Key (IK).',
       algorithm: 'AES-256 / 3DES key derivation',
       quantumSafe: true,
     },
     {
       level: 2,
-      label: 'Future Keys (21 keys in tree)',
+      label: 'Future Keys',
       description:
-        'Binary tree of 21 future keys derived from IPEK. Each transaction consumes one key and derives the next.',
+        'Set of future keys derived from the initial key and indexed by the transaction counter (21 bits with 3DES, 32 bits with AES). Each transaction consumes one key, and new keys are derived as needed.',
       algorithm: 'AES-256 / 3DES key derivation',
       quantumSafe: true,
     },

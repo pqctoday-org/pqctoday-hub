@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { KeyRound, FileSearch, Stamp } from 'lucide-react'
 import { MediaDrmIntroduction } from './components/MediaDrmIntroduction'
@@ -60,6 +61,7 @@ const PARTS: WorkshopPart[] = [
 export const MediaDrmPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="The AACS key ladder, CI Plus content control, the MovieLabs ECP specification, streaming licenses and C2PA Content Credentials: what each published edition says, compared with NIST IR 8547."
     learn={(api) => <MediaDrmIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

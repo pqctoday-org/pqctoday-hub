@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 
 type Match = 'Yes' | 'Partly' | 'No'
@@ -9,7 +10,7 @@ const STATUS_ROWS: { proposal: string; status: string; match: Match; why: string
     proposal: 'Bitcoin: SHRINCS (BIP 363)',
     status: 'Draft',
     match: 'No',
-    why: 'Combines a stateful path with a stateless path. The stateless one uses SLH-DSA with parameters FIPS 205 does not allow.',
+    why: 'Combines a stateful path, where the signer must count its signatures, with a stateless path that needs no count. The stateless one uses SLH-DSA with parameters FIPS 205 does not allow.',
   },
   {
     proposal: 'Ethereum: leanSPHINCS',
@@ -33,7 +34,7 @@ const STATUS_ROWS: { proposal: string; status: string; match: Match; why: string
     proposal: 'Ethereum: ML-DSA (EIP-8051, EIP-8355)',
     status: 'Draft',
     match: 'Yes',
-    why: 'Both accept standard FIPS 204 signatures made with an empty context string. EIP-8051 takes 32-byte messages only.',
+    why: 'Both accept standard FIPS 204 signatures made with an empty context string (an optional short label of up to 255 B that is signed together with the message). EIP-8051 takes 32-byte messages only.',
   },
   {
     proposal: 'Solana: ML-DSA-44 signers (SIMD-0759)',
@@ -138,5 +139,6 @@ export const ChainPqcStatus: React.FC = () => (
       </a>
       .
     </p>
+    <SectionQuestions section="chain-pqc-status" />
   </section>
 )

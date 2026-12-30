@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Shield, Radio, Key, Lock, Server, ArrowRight } from 'lucide-react'
@@ -39,7 +40,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>IMSI sent in cleartext over the air</li>
               <li>IMSI catchers track & intercept users</li>
-              <li>No subscriber identity privacy</li>
+              <li>Temporary identities only; the permanent IMSI itself was never concealed</li>
             </ul>
           </div>
           <div className="py-3 last:pb-0 sm:py-0 sm:px-3 sm:last:pr-0">
@@ -53,7 +54,8 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
                 <InlineTooltip term="ECIES">ECIES</InlineTooltip>-based concealment (Profile A/B)
               </li>
               <li>
-                Mutual authentication (<InlineTooltip term="5G-AKA">5G-AKA</InlineTooltip>)
+                Mutual authentication (<InlineTooltip term="5G-AKA">5G-AKA</InlineTooltip>), already
+                present in 3G and 4G
               </li>
             </ul>
           </div>
@@ -68,6 +70,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             </ul>
           </div>
         </div>
+        <SectionQuestions section="what-is-5g-security" />
       </section>
 
       {/* The Three Pillars */}
@@ -95,8 +98,9 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             <div className="type-block-title text-success mb-1">Authentication (5G-AKA)</div>
             <p className="text-xs text-muted-foreground">
               Mutual authentication ensures both the network and subscriber prove their identity.
-              Uses the <InlineTooltip term="MILENAGE">MILENAGE</InlineTooltip> algorithm (AES-128
-              based) and a 5G-specific key hierarchy.
+              Uses an algorithm set chosen by the operator, such as{' '}
+              <InlineTooltip term="MILENAGE">MILENAGE</InlineTooltip> (AES-128 based) or TUAK, and a
+              5G-specific key hierarchy.
             </p>
           </div>
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20">
@@ -108,6 +112,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             </p>
           </div>
         </div>
+        <SectionQuestions section="three-pillars" />
       </section>
 
       {/* SUCI Protection Schemes */}
@@ -118,7 +123,8 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
         <p className="text-foreground/80 leading-relaxed mb-3">
           3GPP defines multiple protection schemes for SUCI concealment. Profiles A and B use
           different elliptic curves but follow the same ECIES pattern: generate an ephemeral key,
-          derive a shared secret, encrypt the MSIN, and compute a MAC tag.
+          derive a shared secret, encrypt the MSIN (the subscriber&apos;s own part of the IMSI), and
+          compute a MAC tag.
         </p>
         <p className="text-xs text-muted-foreground mb-3">
           Two points sit outside that pattern. First, the null-scheme (protection scheme identifier
@@ -191,6 +197,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           ML-KEM) for SUPI protection, with optional support for hybrid cryptography (for example
           ECIES with ML-KEM).
         </p>
+        <SectionQuestions section="suci" />
       </section>
 
       {/* 5G-AKA Authentication */}
@@ -200,10 +207,11 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
           5G-AKA (Authentication and Key Agreement) provides mutual authentication between the
-          subscriber and the network. At its core is the MILENAGE algorithm, which uses AES-128 to
-          compute five cryptographic functions from the subscriber key (K) and a random challenge
-          (RAND). The message authentication code (f1) also takes a sequence number (SQN) and a
-          management field (AMF):
+          subscriber and the network. At its core is a set of authentication functions that the
+          operator chooses. A common example set is MILENAGE, which uses AES-128. Normal
+          authentication uses five of its seven functions, computed from the subscriber key (K) and
+          a random challenge (RAND). The message authentication code (f1) also takes a sequence
+          number (SQN) and a management field (AMF):
         </p>
         <div className="text-sm space-y-2">
           <div className="flex items-center gap-2">
@@ -216,8 +224,9 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground font-mono text-xs">f2</span>
             <span className="text-foreground/80">
-              <strong className="text-primary">RES</strong> — Subscriber response from f2; the
-              network derives its expected response for 5G-AKA (RES*/XRES*)
+              <strong className="text-primary">RES</strong> — Subscriber response from f2; for
+              5G-AKA the phone (ME) derives RES* from it, and the network derives the expected
+              response XRES*
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -237,20 +246,24 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             <span className="text-muted-foreground font-mono text-xs">f5</span>
             <span className="text-foreground/80">
               <strong className="text-success">AK</strong> — Anonymity Key (conceals the sequence
-              number in AUTN)
+              number in AUTN, the network&apos;s authentication token, because that number could
+              expose the user&apos;s identity and location)
             </span>
           </div>
         </div>
         <p className="text-foreground/80 leading-relaxed mt-3 text-sm">
           CK and IK feed the 5G key hierarchy:{' '}
-          <code className="text-xs bg-muted px-1 rounded">KAUSF</code> {' \u2192 '}
-          <code className="text-xs bg-muted px-1 rounded">KSEAF</code> (the anchor key) {' \u2192 '}
-          <code className="text-xs bg-muted px-1 rounded">KAMF</code>, and from{' '}
-          <code className="text-xs bg-muted px-1 rounded">KAMF</code> the NAS keys{' '}
-          <code className="text-xs bg-muted px-1 rounded">KNASint / KNASenc</code> and the
-          radio-layer key <code className="text-xs bg-muted px-1 rounded">KgNB</code> are each
+          <code className="text-xs bg-muted px-1 rounded">KAUSF</code> (home network key){' '}
+          {' \u2192 '}
+          <code className="text-xs bg-muted px-1 rounded">KSEAF</code> (the anchor key for the
+          serving network) {' \u2192 '}
+          <code className="text-xs bg-muted px-1 rounded">KAMF</code> (key of the serving
+          network&apos;s AMF), and from <code className="text-xs bg-muted px-1 rounded">KAMF</code>{' '}
+          the NAS keys <code className="text-xs bg-muted px-1 rounded">KNASint / KNASenc</code> and
+          the radio-layer key <code className="text-xs bg-muted px-1 rounded">KgNB</code> are each
           derived.
         </p>
+        <SectionQuestions section="aka" />
       </section>
 
       {/* SIM Provisioning & Supply Chain */}
@@ -263,8 +276,8 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           USIM, and delivered to the mobile operator. Disclosure of a subscriber&apos;s K can
           compromise that subscription&apos;s later authentication. The sequence below is an
           illustrative process, not a 3GPP-mandated manufacturing design; GSMA PQ.03 notes that key
-          generation is often performed in an HSM and that MNO–UICC-vendor transport commonly uses
-          TLS.
+          generation is often performed in a hardware security module (HSM) and that transport
+          between the mobile operator (MNO) and the SIM card (UICC) vendor commonly uses TLS.
         </p>
         <div className="text-sm space-y-2">
           <div className="flex items-center gap-2">
@@ -278,8 +291,9 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground font-mono text-xs">2.</span>
             <span className="text-foreground/80">
-              <strong className="text-primary">Compute OPc</strong> — Derived operator key (AES(K,
-              OP) XOR OP), unique per SIM
+              <strong className="text-primary">Compute OPc</strong> — A value derived from K and the
+              operator&apos;s own constant OP (AES(K, OP) XOR OP), unique per SIM, so OP itself need
+              not be stored on the card
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -314,6 +328,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           Target of Evaluation defined in GSMA SGP.25, the protection profile for eUICC software
           that BSI registers as BSI-CC-PP-0100.
         </p>
+        <SectionQuestions section="provisioning" />
       </section>
 
       {/* Post-Quantum Threat to 5G */}
@@ -330,8 +345,9 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           or TUAK — symmetric algorithms that Shor&apos;s algorithm does not break.{' '}
           <InlineTooltip term="Grover's Algorithm">Grover&apos;s algorithm</InlineTooltip> can only
           erode the effective key length of a symmetric cipher. The 128-NEA and 128-NIA ciphering
-          and integrity algorithms used on the air interface are symmetric too, so none of them
-          carries a post-quantum key exchange or signature.
+          and integrity algorithms used on the air interface are symmetric too, so Shor&apos;s
+          algorithm does not break them. They contain no key exchange or signature that would need a
+          post-quantum replacement.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
           <div className="bg-destructive/5 rounded-lg p-3 border border-destructive/20">
@@ -428,10 +444,10 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             the data flow of a hybrid, not evidence that Z stays secret when only one component is
             broken. NIST SP 800-227 (September 2025), Section 4.6.3, notes that a combiner that uses
             only the two shared secrets, K&nbsp;←&nbsp;KDF(K1,&nbsp;K2), does not preserve IND-CCA
-            security whatever the KDF, and encourages combiners that do preserve it, for example one
-            that also hashes the ciphertexts, encapsulation keys and a domain separator. SHA3-256 is
-            applied separately inside the ANSI X9.63 KDF. Pure mode sets Z&nbsp;=&nbsp;Z_kem
-            directly (no combination needed).
+            security (security against active attackers) whatever the KDF, and encourages combiners
+            that do preserve it, for example one that also hashes the ciphertexts, encapsulation
+            keys and a domain separator. SHA3-256 is applied separately inside the ANSI X9.63 KDF.
+            Pure mode sets Z&nbsp;=&nbsp;Z_kem directly (no combination needed).
           </p>
         </div>
         <RoleButton
@@ -441,6 +457,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
         >
           Try It in the Simulator <ArrowRight size={16} />
         </RoleButton>
+        <SectionQuestions section="quantum-threat" />
       </section>
 
       <ReadingCompleteButton />

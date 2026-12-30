@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Map, Clock, Container, Shield, Activity, GitBranch } from 'lucide-react'
 import { Introduction } from './components/Introduction'
@@ -108,6 +109,7 @@ const PARTS: WorkshopPart[] = [
 export const PlatformEngPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Inventory, migrate, and monitor every cryptographic primitive in your software delivery pipeline — CI/CD crypto assets, container signing, IaC defaults, policy enforcement, and posture monitoring with a quantum threat lens."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

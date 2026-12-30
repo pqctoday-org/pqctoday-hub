@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
@@ -36,14 +37,22 @@ import {
 interface CollapsibleSectionProps {
   id: string
   title: string
+  /** Section whose common questions close this part. */
+  questions: string
   defaultOpen?: boolean
   children: React.ReactNode
 }
 
-const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ id, title, children }) => (
+const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
+  id,
+  title,
+  questions,
+  children,
+}) => (
   <section id={id} className="border-b border-border pb-6 scroll-mt-24">
     <h2 className="type-section-title mb-3 text-heading">{title}</h2>
     <div className="space-y-4 px-4 pb-2 pt-2">{children}</div>
+    <SectionQuestions section={questions} />
   </section>
 )
 
@@ -61,6 +70,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* ── Section 1: TEE Fundamentals & Threat Model ──────────────────── */}
       <div data-section-id="tee-fundamentals" className="scroll-mt-20">
         <CollapsibleSection
+          questions="tee-fundamentals"
           id="cc-intro-tee-fundamentals-threat-model"
           title="TEE Fundamentals & Threat Model"
           defaultOpen={true}
@@ -107,8 +117,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                     firmware
                   </li>
                   <li>&bull; Malicious cloud administrator or co-tenant</li>
-                  <li>&bull; Cold boot extraction</li>
-                  <li>&bull; DMA attacks from peripheral devices</li>
+                  <li>&bull; Cold boot extraction (only on TEEs that encrypt memory)</li>
+                  <li>&bull; Direct memory access (DMA) attacks from peripheral devices</li>
                   <li>&bull; Software-level privilege escalation on the host</li>
                 </ul>
               </div>
@@ -126,7 +136,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   <li>&bull; Supply chain attacks on CPU manufacturing</li>
                   <li>&bull; Bugs within the enclave code itself</li>
                   <li>&bull; Denial-of-service (host can starve enclave)</li>
-                  <li>&bull; Physical decapping and FIB probing</li>
+                  <li>
+                    &bull; Opening the chip package and probing its circuits (decapping and focused
+                    ion beam probing)
+                  </li>
                   <li>&bull; Active tampering with the memory bus (varies by platform)</li>
                   <li>
                     &bull; Devices inserted on the memory bus, even ones that only watch (the
@@ -196,11 +209,17 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
 
       {/* ── Section 2: Vendor Architectures ─────────────────────────────── */}
       <div data-section-id="vendor-architectures" className="scroll-mt-20">
-        <CollapsibleSection id="cc-intro-vendor-architectures" title="Vendor Architectures">
+        <CollapsibleSection
+          questions="vendor-architectures"
+          id="cc-intro-vendor-architectures"
+          title="Vendor Architectures"
+        >
           <div className="space-y-4 text-sm text-foreground/80">
             <p>
-              Seven major TEE architectures span the ecosystem, each with distinct isolation scopes,
-              deployment models, and PQC readiness levels.
+              Seven TEE architectures are compared here (one of them, RISC-V Keystone, is no longer
+              maintained), each with distinct isolation scopes, deployment models, and PQC readiness
+              levels. ANNOUNCED means a published vendor plan, MODULE ESTIMATE this lesson&apos;s
+              own estimate, COMMUNITY ONLY possible open-source work, and NONE no announced plan.
             </p>
 
             {/* Vendor cards: 2-col grid for 6, then 1 for the 7th */}
@@ -293,6 +312,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* ── Section 3: Remote Attestation & Trust Chains ─────────────────── */}
       <div data-section-id="attestation" className="scroll-mt-20">
         <CollapsibleSection
+          questions="attestation"
           id="cc-intro-remote-attestation-trust-chains"
           title="Remote Attestation & Trust Chains"
         >
@@ -347,7 +367,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </div>
 
             {/* Attestation flows table */}
-            <h3 className="type-block-title">Attestation Flow Comparison</h3>
+            <h3 className="type-block-title">
+              Attestation Flow Comparison (MODULE ESTIMATE means this lesson&apos;s own estimate,
+              not a vendor commitment)
+            </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
@@ -412,6 +435,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* ── Section 4: Memory Encryption & Data-in-Use Protection ────────── */}
       <div data-section-id="memory-encryption" className="scroll-mt-20">
         <CollapsibleSection
+          questions="memory-encryption"
           id="cc-intro-memory-encryption-data-in-use-protection"
           title="Memory Encryption & Data-in-Use Protection"
         >
@@ -542,6 +566,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* ── Section 5: TEE-HSM Trusted Communication ────────────────────── */}
       <div data-section-id="tee-hsm" className="scroll-mt-20">
         <CollapsibleSection
+          questions="tee-hsm"
           id="cc-intro-tee-hsm-trusted-communication"
           title="TEE-HSM Trusted Communication"
         >
@@ -599,7 +624,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   any key material.
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  In reverse, the TEE checks the HSM&apos;s PKCS#11 or KMIP endpoint certificate
+                  In reverse, the TEE checks the certificate of the HSM&apos;s network endpoint
+                  (KMIP over TLS, or the vendor&apos;s secure channel under its PKCS#11 library)
                   against a pinned CA to prevent man-in-the-middle attacks. This authenticates the
                   endpoint; it is not attestation evidence about the HSM&apos;s state.
                 </p>
@@ -612,7 +638,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
                   <li>TEE generates attestation report with nonce</li>
                   <li>HSM verifies attestation + TCB status</li>
-                  <li>TLS 1.3 session established (channel binding)</li>
+                  <li>
+                    TLS 1.3 session established (channel binding: the attestation evidence is tied
+                    to this session)
+                  </li>
                   <li>HSM generates or unwraps PQC key pair</li>
                   <li>Wrapped key material sent to TEE over TLS</li>
                   <li>
@@ -650,6 +679,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* ── Section 6: Quantum Threats to Confidential Computing ─────────── */}
       <div data-section-id="quantum-threats" className="scroll-mt-20">
         <CollapsibleSection
+          questions="quantum-threats"
           id="cc-intro-quantum-threats-to-confidential-computing"
           title="Quantum Threats to Confidential Computing"
         >
@@ -657,9 +687,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <p>
               Quantum computers threaten multiple layers of the confidential computing stack &mdash;
               from attestation signatures to memory encryption to TEE-HSM communication channels.
-              The severity and migration urgency varies by component. For systems that follow NIST
-              standards, NIST IR 8547 (final, October 2026) deprecates ECDSA after 2030 and
-              disallows it after 2035.
+              The severity and migration urgency varies by component. In the table, HNDL means
+              harvest now, decrypt later: traffic recorded today is decrypted once a quantum
+              computer exists, so it concerns key exchange and not signatures. For systems that
+              follow NIST standards, NIST IR 8547 (final, October 2026) deprecates ECDSA after 2030
+              and disallows it after 2035.
             </p>
 
             {/* Threat severity table */}
@@ -715,7 +747,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 {[
                   {
                     vendor: 'Intel (TDX, from Diamond Rapids)',
-                    year: 'No date',
+                    year: '2027',
                     status: 'announced' as const,
                   },
                   { vendor: 'ARM (CCA)', year: '2028', status: 'module-estimate' as const },

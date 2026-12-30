@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Button } from '@/components/ui/button'
 import { HsmTestMethodologyModal } from './HsmTestMethodologyModal'
@@ -24,8 +24,9 @@ describe('methodology header close control is named and keyboard operable', () =
       await user.click(screen.getByRole('button', { name: 'Open methodology' }))
       const close = screen.getByRole('button', { name: 'Close test methodology' })
       expect(close).toHaveAccessibleName('Close test methodology')
-      await user.tab()
-      expect(close).toHaveFocus()
+      // The dialog places focus on its first control after a short delay. Wait for it:
+      // pressing Tab during that delay moves focus on to the next control.
+      await waitFor(() => expect(close).toHaveFocus())
       await user.keyboard(key)
       expect(
         screen.queryByRole('heading', { name: 'SoftHSMv3 WASM — Test Methodology' })

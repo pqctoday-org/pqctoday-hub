@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Radio, Hash, Globe, Network, Server } from 'lucide-react'
 import { QKDIntroduction } from './components/QKDIntroduction'
@@ -89,6 +90,7 @@ const PARTS: WorkshopPart[] = [
 export const QKDModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Explore QKD fundamentals, BB84 protocol simulation, classical post-processing, global deployments, QKD with classical protocols, and HSM key derivation."
     learn={(api) => <QKDIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

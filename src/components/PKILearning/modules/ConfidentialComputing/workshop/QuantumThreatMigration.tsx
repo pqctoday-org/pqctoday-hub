@@ -417,7 +417,7 @@ export const QuantumThreatMigration: React.FC = () => {
         <p className="type-small text-muted-foreground mb-3">
           The years below are this module&apos;s own planning assumptions for the exercise. They are
           not vendor commitments. Intel plans post-quantum attestation for TDX from the Diamond
-          Rapids Xeon, with no launch date; we found no Arm, AMD or AWS date.
+          Rapids Xeon, slated for 2027; we found no Arm, AMD or AWS date.
         </p>
         <div className="space-y-3">
           {/* Year axis */}

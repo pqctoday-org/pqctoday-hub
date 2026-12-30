@@ -73,7 +73,7 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
       badge: 'PQC',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
-        'Compare with hybrid mode: no X25519 ephemeral key, only ML-KEM encapsulation. Notice AES-256 (vs AES-128 in Profile A/B) and SHA3-256 (vs SHA-256), which is this project’s choice and not a larger security margin.',
+        'Compare with hybrid mode: no X25519 ephemeral key, only ML-KEM encapsulation. Notice AES-256 (vs AES-128 in Profile A/B) and SHA3-256 (vs SHA-256), which are this project’s choices. AES-256 has a longer key than AES-128, while SHA3-256 has the same output length as SHA-256.',
       config: { part: 0, profile: 'C', pqcMode: 'pure' },
     },
     {

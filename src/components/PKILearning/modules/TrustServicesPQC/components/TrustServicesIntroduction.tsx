@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import {
@@ -40,11 +41,12 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
       >
         <p className="text-muted-foreground">
           Under eIDAS, an <strong className="text-foreground">advanced</strong> electronic signature
-          is uniquely linked to its signatory and detects later changes to the data. A{' '}
+          is uniquely linked to its signatory, can identify them, is created with data under their
+          sole control, and detects later changes to the data. A{' '}
           <strong className="text-foreground">qualified</strong> signature adds two things: it is
-          created with a qualified signature creation device, and it rests on a certificate issued
-          by a qualified trust service provider. Only the qualified form carries automatic legal
-          equivalence to a handwritten signature across the Union.
+          created with a qualified signature creation device, and it rests on a qualified
+          certificate issued by a qualified trust service provider. Only the qualified form carries
+          automatic legal equivalence to a handwritten signature across the Union.
         </p>
         <p className="text-muted-foreground">
           That legal equivalence is why this module exists. Once a signature has legal weight, the
@@ -54,8 +56,8 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
         </p>
         <div className="p-4 rounded-lg bg-status-info/10 border border-status-info/30">
           <p className="text-sm text-muted-foreground">
-            <strong className="text-foreground">Scope note.</strong> Wallet activation, PID issuance
-            and the eIDAS 2.0 wallet flows are covered in{' '}
+            <strong className="text-foreground">Scope note.</strong> Wallet activation, person
+            identification data (PID) issuance and the eIDAS 2.0 wallet flows are covered in{' '}
             <Link to="/learn/digital-id" className="text-primary hover:underline">
               Digital ID
             </Link>
@@ -71,6 +73,7 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
             over time, which none of them cover.
           </p>
         </div>
+        <SectionQuestions section="qualified-signatures" />
       </LearnSection>
 
       <LearnSection
@@ -117,6 +120,7 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
             ECCG Agreed Cryptographic Mechanisms 3.0
           </Link>
         </div>
+        <SectionQuestions section="timestamping" />
       </LearnSection>
 
       <LearnSection
@@ -196,6 +200,7 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
           Model a signature&rsquo;s lifetime in the Workshop{' '}
           <ArrowRight size={14} className="ml-1" />
         </Button>
+        <SectionQuestions section="long-term-validation" />
       </LearnSection>
 
       <LearnSection
@@ -306,6 +311,7 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
             </p>
           </div>
         </div>
+        <SectionQuestions section="suites-evolving" />
       </LearnSection>
 
       <LearnSection
@@ -334,7 +340,7 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
         </p>
         <div className="flex flex-wrap gap-3 text-xs">
           <Link to="/library?ref=ETSI-EN-319-411" className="text-primary hover:underline">
-            ETSI EN 319 411-1 (policy requirements for TSPs)
+            ETSI EN 319 411-1 (policy requirements for TSPs that issue certificates)
           </Link>
           <Link to="/library?ref=eIDAS-2-Regulation" className="text-primary hover:underline">
             eIDAS 2.0 (EU 2024/1183)
@@ -355,17 +361,19 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
         <p className="text-sm text-muted-foreground">
           The practical sequence for a TSP is therefore: the suites document gains PQC modes (done —
           first in TS 119 312 V2.1.1, now V2.2.1), the timestamp and policy standards have to follow
-          (EN 319 422 dates from 2016 and defers algorithm choice to the suites document, although
-          for qualified time-stamps Implementing Regulation (EU) 2025/1929 lists a version of EN 319
-          422 in which those clauses are replaced by clauses under which hash and time-stamp
-          signature algorithms shall be compliant with the Agreed Cryptographic Mechanisms endorsed
-          by the European Cybersecurity Certification Group), conformity assessment schemes absorb
-          the change, and only then can a qualified service issue post-quantum signatures under
-          audit. Each step gates the next. One update on the first step: V2.1.1 (June 2026) said it
-          was incomplete for the EU Digital Identity Wallet and for certain other trust services.
-          V2.2.1 (December 2026) extends the suites to cover them, and leaves migration planning and
-          deadlines outside its scope.
+          (EN 319 422 dates from 2016, with a draft V1.2.0 in public enquiry since 21 December 2026,
+          and defers algorithm choice to the suites document, although for qualified time-stamps
+          Implementing Regulation (EU) 2025/1929 lists a version of EN 319 422 in which those
+          clauses are replaced by clauses under which hash and time-stamp signature algorithms shall
+          be compliant with the Agreed Cryptographic Mechanisms endorsed by the European
+          Cybersecurity Certification Group), conformity assessment schemes absorb the change, and
+          only then can a qualified service issue post-quantum signatures under audit. Each step
+          gates the next. One update on the first step: V2.1.1 (June 2026) said it was incomplete
+          for the EU Digital Identity Wallet and for certain other trust services. V2.2.1 (December
+          2026) extends the suites to cover them, and leaves migration planning and deadlines
+          outside its scope.
         </p>
+        <SectionQuestions section="trust-providers" />
       </LearnSection>
 
       <ReadingCompleteButton />

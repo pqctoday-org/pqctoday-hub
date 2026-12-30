@@ -134,8 +134,9 @@ const CloudKeyExchange: React.FC = () => (
       <p className="text-sm text-muted-foreground">
         AWS KMS offers ML-DSA signing keys (ML_DSA_44, ML_DSA_65, ML_DSA_87) and ML-KEM
         key-establishment keys (ML_KEM_512, ML_KEM_768, ML_KEM_1024). AWS added ML-KEM keys to AWS
-        KMS on 26 October 2026; they are not available in the China, Middle East (UAE) and Middle
-        East (Bahrain) Regions. Neither key family can receive imported key material.
+        KMS on 26 October 2026; they are not available in the China Regions. The launch announcement
+        also excluded Middle East (UAE) and Middle East (Bahrain), which the current AWS guide no
+        longer lists, so check your Region. Neither key family can receive imported key material.
       </p>
       <div
         className="overflow-x-auto"

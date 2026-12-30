@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Radio, Satellite, ShieldCheck, Plane, Scale, Rocket } from 'lucide-react'
 import { AerospaceIntroduction } from './components/AerospaceIntroduction'
@@ -108,6 +109,7 @@ const PARTS: WorkshopPart[] = [
 export const AerospacePQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Rad-hardened avionics, satellite link budgets, DO-326A certification, ITAR/EAR export controls, and multi-decade fleet interoperability across ground, airborne, and space segments."
     learn={(api) => <AerospaceIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

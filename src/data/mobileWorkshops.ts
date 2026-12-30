@@ -51,6 +51,8 @@ export const MOBILE_WORKSHOP_READY: ReadonlySet<string> = new Set([
   'talking-about-pqc',
 
   '5g-security',
+  // 2026-12-29: all four steps walked at 390 px (no overflow, no errors, no serious axe finding).
+  'telecom-pqc',
   'aerospace-pqc',
   'ai-security-pqc',
   'api-security-jwt',

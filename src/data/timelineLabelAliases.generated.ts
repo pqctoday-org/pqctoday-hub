@@ -16,6 +16,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
     'Australia:ASD — ACSC Annual Cyber Threat Report 2024–25 — PQC as a National Priority',
     "Australia:ASD — ACSC Annual Cyber Threat Report 2024–25 — Prepare for PQC as one of 4 'Big Moves'",
   ],
+  'australia-asd-asd-act-now-on-post-quantum-cryptography': [
+    'Australia:ASD — ASD: Act Now on Post-Quantum Cryptography',
+  ],
   'australia-asd-asd-full-migration-phase': ['Australia:ASD — ASD Full Migration Phase'],
   'australia-asd-commonwealth-cyber-security-posture-in-2025': [
     'Australia:ASD — Commonwealth Cyber Security Posture in 2025',
@@ -35,7 +38,16 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'australia-asd-migration-planning-phase': ['Australia:ASD — Migration Planning Phase'],
   'australia-asd-pqc-planning-guide-updated': ['Australia:ASD — PQC Planning Guide Updated'],
   'australia-asd-traditional-crypto-prohibited': ['Australia:ASD — Traditional Crypto Prohibited'],
+  'australia-cfr-council-of-financial-regulators-regulated-entities-must-act-now': [
+    'Australia:CFR — Council of Financial Regulators: Regulated Entities Must Act Now',
+  ],
   'australia-disr-national-quantum-strategy': ['Australia:DISR — National Quantum Strategy'],
+  'australia-rba-rba-urges-the-payments-industry-to-prioritise-the-pqc-upgrade': [
+    'Australia:RBA — RBA Urges the Payments Industry to Prioritise the PQC Upgrade',
+  ],
+  'austria-fma-oenb-fma-and-oenb-announce-a-2027-survey-of-cryptographic-risk-management': [
+    'Austria:FMA/OeNB — FMA and OeNB Announce a 2027 Survey of Cryptographic Risk Management',
+  ],
   'bahrain-ncsc-national-quantum-safe-deployment': [
     'Bahrain:NCSC — National Quantum-Safe Deployment',
   ],
@@ -43,7 +55,23 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
     'Israel:BOI — Banking System Preparedness for Quantum Computing Cyber Risks',
     'Israel:Bank of Israel — Banking System Preparedness for Quantum Computing Cyber Risks',
   ],
+  'belgium-bipt-belgium-telecom-operators-roll-out-pqc': [
+    'Belgium:BIPT — Belgium: Telecom Operators Roll Out PQC',
+  ],
+  'belgium-bipt-bipt-sets-a-post-quantum-roadmap-for-telecom-operators': [
+    'Belgium:BIPT — BIPT Sets a Post-Quantum Roadmap for Telecom Operators',
+  ],
+  'belgium-ccb-ccb-calls-for-urgent-action-without-panic': [
+    'Belgium:CCB — CCB Calls for Urgent Action Without Panic',
+  ],
   'bis-bis-paper-158-quantum-roadmap': ['BIS:BIS — Paper 158 Quantum Roadmap'],
+  'brazil-abin-brazil-critical-assets-protected-with-hybrid-protocols': [
+    'Brazil:ABIN — Brazil: Critical Assets Protected With Hybrid Protocols',
+  ],
+  'brazil-abin-brazil-pqc-transition-completed': ['Brazil:ABIN — Brazil: PQC Transition Completed'],
+  'brazil-abin-brazil-publishes-a-pqc-transition-strategy': [
+    'Brazil:ABIN — Brazil Publishes a PQC Transition Strategy',
+  ],
   'brazil-bacen-lift-papers-post-quantum-cryptography-feasibility-study-for-pix': [
     'Brazil:BACEN — LIFT Papers Post-Quantum Cryptography Feasibility Study for Pix',
   ],
@@ -54,11 +82,23 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'bsi-vs-it-umstellungsfristen-fuer-post-quanten-kryptografie': [
     'Germany:BSI — BSI: VS-IT Umstellungsfristen fuer Post-Quanten-Kryptografie vereinbart',
   ],
+  'bulgaria-cert-bulgaria-cert-bulgaria-passes-on-the-nsa-call-to-move-to-pqc': [
+    'Bulgaria:CERT Bulgaria — CERT Bulgaria Passes On the NSA Call to Move to PQC',
+  ],
+  'bulgaria-fsc-bulgarian-financial-supervisor-links-pqc-preparation-to-dora': [
+    'Bulgaria:FSC — Bulgarian Financial Supervisor Links PQC Preparation to DORA',
+  ],
+  'canada-bank-of-canada-bank-of-canada-letter-to-payment-service-providers': [
+    'Canada:Bank of Canada — Bank of Canada Letter to Payment Service Providers',
+  ],
   'canada-btq-technologies-bitcoin-quantum-testnet-launch': [
     'Canada:BTQ Technologies — Bitcoin Quantum Testnet Launch',
   ],
   'canada-cccs-cccs-pqc-migration-roadmap-published': [
     'Canada:CCCS — CCCS PQC Migration Roadmap Published',
+  ],
+  'canada-cccs-cyber-centre-extends-its-2031-and-2035-call-to-all-organizations': [
+    'Canada:CCCS — Cyber Centre Calls on Government and Organizations to Migrate by 2031 and 2035',
   ],
   'canada-cccs-departmental-planning-phase': ['Canada:CCCS — Departmental Planning Phase'],
   'canada-cccs-departmental-pqc-migration-plans-due': [
@@ -79,12 +119,18 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'canada-osfi-guideline-b-13-technology-and-cyber-risk-managem': [
     'Canada:OSFI — Guideline B-13 — Technology and Cyber Risk Management',
   ],
+  'canada-osfi-osfi-expects-institutions-to-accelerate-pqc-migration': [
+    'Canada:OSFI — OSFI Expects Institutions to Accelerate PQC Migration',
+  ],
   'canada-tbs-spin-notice-published': ['Canada:TBS — SPIN Notice Published'],
   'central-bank-of-jordan-quantum-resistant-encryption-roadmap': [
     'Jordan:Central Bank of Jordan — Quantum-Resistant Encryption Roadmap for the Financial Sector',
   ],
   'chile-chile-govt-national-quantum-strategy-launched': [
     'Chile:Chile Govt — National Quantum Strategy Launched',
+  ],
+  'chile-gobierno-digital-chile-adds-post-quantum-protection-to-its-national-login': [
+    'Chile:Gobierno Digital — Chile Adds Post-Quantum Protection to Its National Login',
   ],
   'china-cacr-cacr-pqc-competition-results': ['China:CACR — CACR PQC Competition Results'],
   'china-china-telecom-hybrid-quantum-safe-system-launched': [
@@ -95,6 +141,12 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
     'China:ICCS — NGCC Financial-Sector PQC Migration Phase',
   ],
   'china-iccs-ngcc-program-launched': ['China:ICCS — NGCC Program Launched'],
+  'colombia-crc-colombian-telecom-regulator-says-the-quantum-transition-must-start-now': [
+    'Colombia:CRC — Colombian Telecom Regulator Says the Quantum Transition Must Start Now',
+  ],
+  'croatia-zsis-croatia-publishes-pqc-transition-recommendations': [
+    'Croatia:ZSIS — Croatia Publishes PQC Transition Recommendations',
+  ],
   'czech-republic-czqci-czqci-euroqci-backbone-launched': [
     'Czech Republic:CZQCI — CZQCI EuroQCI Backbone Launched',
     'Czech Republic:CZQCI — CZQCI EuroQCI Test Quantum Backbone Project',
@@ -114,21 +166,58 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'czech-republic-nukib-national-cyber-and-information-security-2': [
     'Czech Republic:NUKIB — National Cyber and Information Security Agency - Letter of Support to the Position Paper on Quantum Key Distribution',
   ],
+  'czech-republic-nukib-nukib-publishes-a-practical-pqc-overview-with-national-dates': [
+    'Czech Republic:NUKIB — NÚKIB Publishes a Practical PQC Overview With Transition Stages',
+  ],
   'de-bsi-germany-quantum-secure-id-card-demonstrator': [
     'Germany:BSI — Germany Quantum-Secure ID Card Demonstrator',
   ],
+  'denmark-finanstilsynet-danish-supervisor-financial-firms-are-moving-too-slowly': [
+    'Denmark:Finanstilsynet — Danish Supervisor: Financial Firms Are Moving Too Slowly',
+  ],
+  'denmark-samsik-denmark-all-systems-migrated': ['Denmark:SAMSIK — Denmark: All Systems Migrated'],
+  'denmark-samsik-denmark-high-priority-systems-migrated': [
+    'Denmark:SAMSIK — Denmark: High-Priority Systems Migrated',
+  ],
+  'denmark-samsik-denmark-publishes-its-national-quantum-safe-roadmap': [
+    'Denmark:SAMSIK — Denmark Publishes Its National Quantum-Safe Roadmap',
+  ],
   'denmark-samsik-quantum-safe-transition-guidance-revised': [
     'Denmark:SAMSIK — Quantum-Safe Transition Guidance Revised',
+  ],
+  'denmark-samsik-samsik-calls-for-the-quantum-safe-transition-to-start-now': [
+    'Denmark:SAMSIK — SAMSIK Calls for the Quantum-Safe Transition to Start Now',
+  ],
+  'denmark-samsik-samsik-publishes-a-short-guide-to-starting-the-pqc-migration': [
+    'Denmark:SAMSIK — SAMSIK Publishes a Short Guide to Starting the PQC Migration',
   ],
   'denmark-transition-to-quantum-safe-cryptography-guidance': [
     'Denmark:SAMSIK — Transition to Quantum-Safe Cryptography',
   ],
   'dhs-post-quantum-cryptography': ['United States:DHS — DHS Post-Quantum Cryptography'],
+  'egypt-mcit-egypt-30-of-designated-systems-migrated': [
+    'Egypt:MCIT — Egypt: 30% of Designated Systems Migrated',
+  ],
+  'egypt-mcit-egypts-quantum-strategy-includes-a-pqc-transition-programme': [
+    'Egypt:MCIT — Egypt’s Quantum Strategy Includes a PQC Transition Programme',
+  ],
   'egypt-mcit-law-151-2020-executive-regulations-issued': [
     'Egypt:MCIT — Law 151/2020 Executive Regulations Issued',
   ],
   'estonia-cybernetica-estonia-pqc-transition-led-by-cybernetica': [
     'Estonia:Cybernetica — Estonia PQC Transition Led by Cybernetica',
+  ],
+  'estonia-ministry-of-justice-and-digital-affairs-estonia-public-bodies-transition-plans-rea': [
+    'Estonia:Ministry of Justice and Digital Affairs — Estonia: Public Bodies’ Transition Plans Ready',
+  ],
+  'estonia-ministry-of-justice-and-digital-affairs-estonia-sets-early-2027-steps-for-all-publ': [
+    'Estonia:Ministry of Justice and Digital Affairs — Estonia Sets Early-2027 Steps for All Public Bodies',
+  ],
+  'estonia-ria-ria-the-move-to-quantum-safe-solutions-must-not-be-delayed': [
+    'Estonia:RIA — RIA: The Move to Quantum-Safe Solutions Must Not Be Delayed',
+  ],
+  'european-union-eba-eba-banks-need-to-start-preparing-for-pqc-now': [
+    'European Union:EBA — EBA: Banks Need to Start Preparing for PQC Now',
   ],
   'european-union-ec-critical-infrastructure-migration': [
     'European Union:EC — Critical Infrastructure Migration',
@@ -158,9 +247,21 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'european-union-ec-quantum-act-proposed-com-2026-965': [
     'European Union:EC — Quantum Act Proposed (COM(2026) 965)',
   ],
+  'european-union-ecb-ecb-plans-a-quantum-readiness-survey-of-banks': [
+    'European Union:ECB — ECB Plans a Quantum Readiness Survey of Banks',
+  ],
+  'european-union-ecb-ecb-supervisor-urges-banks-to-accelerate': [
+    'European Union:ECB — ECB Supervisor Urges Banks to Accelerate',
+  ],
   'european-union-eccg-agreed-cryptographic-algorithms-v2': [
     'European Union:ECCG — Agreed Cryptographic Algorithms v2',
     'European Union:ECCG — Agreed Cryptographic Mechanisms v2',
+  ],
+  'european-union-eccg-agreed-cryptographic-mechanisms-v3': [
+    'European Union:ECCG — Agreed Cryptographic Mechanisms v3',
+  ],
+  'european-union-enisa-enisa-on-the-impact-of-ai-on-post-quantum-cryptography': [
+    'European Union:ENISA — ENISA on the Impact of AI on Post-Quantum Cryptography',
   ],
   'european-union-enisa-enisa-pqc-anticipating-threats': [
     'European Union:ENISA — ENISA PQC Anticipating Threats',
@@ -168,6 +269,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'european-union-enisa-pqc-integration-study': ['European Union:ENISA — PQC Integration Study'],
   'european-union-eu-horizon-qarc-project-execution': [
     'European Union:EU Horizon — QARC Project Execution',
+  ],
+  'european-union-europol-europol-report-on-coordinating-the-financial-sectors-pqc-move': [
+    'European Union:Europol — Europol Report on Coordinating the Financial Sector’s PQC Move',
   ],
   'european-union-europol-qsff-call-to-action': ['European Union:Europol — QSFF Call to Action'],
   'european-union-nis-cg-coordinated-roadmap-v1-1': [
@@ -179,11 +283,26 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'faa-request-for-information-post-quantum-cryptography-suppor': [
     'United States:FAA — FAA Request for Information: Post Quantum Cryptography Support (RFI 697DCK-26-RFI-PQC)',
   ],
+  'finland-traficom-finland-new-cryptographic-requirements-for-classified-data-apply': [
+    'Finland:Traficom — Finland: New Cryptographic Requirements for Classified Data Apply',
+  ],
   'finland-traficom-quantum-safe-encryption-transition-guidance': [
     'Finland:Traficom — Quantum-Safe Encryption Transition Guidance Published',
   ],
+  'finland-traficom-traficom-recommends-speeding-up-the-quantum-safe-transition': [
+    'Finland:Traficom — Traficom Recommends Speeding Up the Quantum-Safe Transition',
+  ],
+  'france-amf-amf-calls-on-financial-firms-to-speed-up-the-pqc-transition': [
+    'France:AMF — AMF Calls on Financial Firms to Speed Up the PQC Transition',
+  ],
   'france-amf-sets-2026-priorities-names-quantum-computing-in-cyber-inspections': [
     'France:AMF — AMF Sets 2026 Priorities, Names Quantum Computing in Cyber Inspections',
+  ],
+  'france-anssi-anssi-advises-384-bit-curves-until-pqc-is-deployed': [
+    'France:ANSSI — ANSSI Advises 384-Bit Curves Until PQC Is Deployed',
+  ],
+  'france-anssi-anssi-opinion-on-ai-advances-and-cryptography': [
+    'France:ANSSI — ANSSI Opinion on AI Advances and Cryptography',
   ],
   'france-anssi-bsi-nlncsa-se-joint-qkd-position-paper': [
     'France:ANSSI/BSI/NLNCSA/SE — Joint QKD Position Paper',
@@ -220,8 +339,14 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'france-anssi-quantum-threat-required-in-qualification-for-ot': [
     'France:ANSSI — ANSSI Qualification Must Address the Quantum Threat for Other Products',
   ],
+  'france-anssi-sensitive-systems-migrated-to-pqc': [
+    'France:ANSSI — Sensitive Systems Migrated to PQC',
+  ],
   'france-anssi-stop-buying-products-without-pqc-from-2030': [
     'France:ANSSI — Stop Buying Products Without PQC (Recommendation)',
+  ],
+  'france-banque-de-france-banque-de-france-urges-the-financial-sector-to-prepare-now': [
+    'France:Banque de France — Banque de France Urges the Financial Sector to Prepare Now',
   ],
   'france-idemia-first-pqc-hardware-accelerator-announced': [
     'France:IDEMIA — First PQC Hardware Accelerator Announced',
@@ -236,6 +361,21 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'g7-g7-ceg-g7-statement-on-quantum-computing': ['G7:G7 CEG — G7 Statement on Quantum Computing'],
   'germany-adva-bsi-approved-400g-pqc-encryptor': [
     'Germany:Adva — BSI-Approved 400G PQC Encryptor',
+  ],
+  'germany-bafin-bafin-all-remaining-financial-systems-migrated': [
+    'Germany:BaFin — BaFin: All Remaining Financial Systems Migrated',
+  ],
+  'germany-bafin-bafin-critical-financial-systems-migrated': [
+    'Germany:BaFin — BaFin: Critical Financial Systems Migrated',
+  ],
+  'germany-bafin-bafin-sets-pqc-migration-expectations-for-financial-firms': [
+    'Germany:BaFin — BaFin Sets PQC Migration Expectations for Financial Firms',
+  ],
+  'germany-bsi-bsi-advises-a-swift-consistent-move-to-quantum-safe-cryptography': [
+    'Germany:BSI — BSI Advises a Swift, Consistent Move to Quantum-Safe Cryptography',
+  ],
+  'germany-bsi-bsi-advises-replacing-256-bit-elliptic-curves': [
+    'Germany:BSI — BSI Advises Replacing 256-Bit Elliptic Curves',
   ],
   'germany-bsi-bsi-tr-02102-1-2026-edition': ['Germany:BSI — BSI TR-02102-1 2026 Edition'],
   'germany-bsi-bundesdruckerei-quantum-secure-id-card-demonstrator': [
@@ -291,6 +431,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'global-fs-isac-fs-isac-pqc-migration-timeline-position-paper-published': [
     'Global:FS-ISAC — FS-ISAC PQC Migration Timeline Position Paper Published',
   ],
+  'global-gsma-gsma-task-force-statement-on-recent-cryptographic-developments': [
+    'Global:GSMA — GSMA Task Force Statement on Recent Cryptographic Developments',
+  ],
   'global-ibm-ibm-heron-r2-processor-available': ['Global:IBM — IBM Heron R2 Processor Available'],
   'global-ibm-ibm-kookaburra-processor-released': [
     'Global:IBM — IBM Kookaburra Processor Released',
@@ -300,6 +443,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   ],
   'global-ibm-ibm-quantum-advantage-target': ['Global:IBM — IBM Quantum Advantage Target'],
   'global-ibm-quantum-safe-explorer-launched': ['Global:IBM — Quantum Safe Explorer Launched'],
+  'global-iosco-iosco-report-on-quantum-computing-and-financial-markets': [
+    'Global:IOSCO — IOSCO Report on Quantum Computing and Financial Markets',
+  ],
   'global-microsoft-core-infrastructure-transition': [
     'Global:Microsoft — Core Infrastructure Transition',
   ],
@@ -328,6 +474,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'global-openssl-openssl-3-5-0-native-pqc-release': [
     'Global:OpenSSL — OpenSSL 3.5.0 Native PQC Release',
   ],
+  'global-pci-ssc-pci-ssc-statement-on-acceptable-cryptography': [
+    'Global:PCI SSC — PCI SSC Statement on Acceptable Cryptography',
+  ],
   'global-pqshield-100th-research-paper-milestone': [
     'Global:PQShield — 100th Research Paper Milestone',
   ],
@@ -353,6 +502,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
     'Malaysia:NACSA — Malaysia Launches National Post-Quantum Cryptography Migration Plan and Quantum Cryptography Sandbox',
   ],
   'gsma-gsma-pq-03-v2-0-guidelines': ['GSMA:GSMA — PQ.03 v2.0 Guidelines'],
+  'hong-kong-digital-policy-office-hong-kong-quantum-safe-liaison-group-holds-its-first-meeti': [
+    'Hong Kong:Digital Policy Office — Hong Kong Quantum-Safe Liaison Group Holds Its First Meeting',
+  ],
   'hong-kong-hkma-financial-sector-pqc-migration-complete': [
     'Hong Kong:HKMA — Financial Sector PQC Migration Complete',
     'Hong Kong:HKMA — HKMA target for full sectoral PQC readiness',
@@ -375,6 +527,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'hong-kong-hkma-hkma-issues-post-quantum-cryptography-pqc-too': [
     'Hong Kong:HKMA — HKMA Issues Post-Quantum Cryptography (PQC) Toolkit Circular',
   ],
+  'hong-kong-hkma-hkma-sets-up-a-quantum-finance-expert-group': [
+    'Hong Kong:HKMA — HKMA Sets Up a Quantum Finance Expert Group',
+  ],
   'hong-kong-hkma-pqc-readiness-assessment-required': [
     'Hong Kong:HKMA — PQC Readiness Assessment Required',
     'Hong Kong:HKMA — Quantum Preparedness Whitepaper and First Quantum Preparedness Index Launched',
@@ -382,9 +537,30 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'hong-kong-legco-critical-infrastructure-cybersecurity-ordinance': [
     'Hong Kong:LegCo — Critical Infrastructure Cybersecurity Ordinance',
   ],
+  'hungary-mnb-mnb-tells-financial-firms-to-prepare-for-post-quantum-security': [
+    'Hungary:MNB — MNB Sees Post-Quantum Preparation Coming to the Fore',
+  ],
+  'hungary-national-assembly-hungarys-cybersecurity-act-includes-post-quantum-encryption-duti': [
+    'Hungary:National Assembly — Hungary’s Cybersecurity Act Includes Post-Quantum Encryption Duties',
+  ],
+  'iceland-cert-is-cert-is-speeding-up-pqc-adoption-is-important': [
+    'Iceland:CERT-IS — CERT-IS: Speeding Up PQC Adoption Is Important',
+  ],
+  'iceland-fjarskiptastofa-icelands-telecoms-regulator-keeps-the-2030-and-2035-dates': [
+    'Iceland:Fjarskiptastofa — Iceland’s Telecoms Regulator Keeps the 2030 and 2035 Dates',
+  ],
+  'india-cca-india-no-new-rsa-2048-or-p-256-signature-certificates': [
+    'India:CCA — India: No New RSA-2048 or P-256 Signature Certificates',
+  ],
+  'india-cca-india-orders-stronger-keys-for-digital-signature-certificates': [
+    'India:CCA — India Orders Stronger Keys for Digital Signature Certificates',
+  ],
   'india-cert-in-bom-guidelines-expanded': [
     'India:CERT-In — BOM Guidelines Expanded',
     'India:CERT-In — BOM Guidelines Version 2.0 Cover QBOM & CBOM',
+  ],
+  'india-cert-in-cert-in-advisory-on-cryptography-in-the-era-of-ai-and-quantum-computing': [
+    'India:CERT-In — CERT-In Advisory on Cryptography in the Era of AI and Quantum Computing',
   ],
   'india-dst-nqm-cii-full-pqc-adoption-deadline': [
     'India:DST/NQM — CII Full PQC Adoption Deadline',
@@ -398,9 +574,18 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'india-dst-nqm-national-quantum-safe-roadmap-published': [
     'India:DST/NQM — National Quantum-Safe Roadmap Published',
   ],
+  'india-niti-aayog-india-publishes-a-quantum-risk-assessment-framework': [
+    'India:NITI Aayog — India Publishes a Quantum Risk Assessment Framework',
+  ],
+  'india-rbi-q-safe-committee-proposes-dates-for-the-financial-sector': [
+    'India:RBI — Q-SAFE Committee Proposes Dates for the Financial Sector',
+  ],
   'india-tec-tec-technical-report-published': ['India:TEC — TEC Technical Report Published'],
   'indonesia-bssn-indonesia-bssn-pqc-migration-initiated': [
     'Indonesia:BSSN — Indonesia BSSN PQC Migration Initiated',
+  ],
+  'indonesia-bssn-indonesia-is-drafting-a-2027-2035-national-pqc-roadmap': [
+    'Indonesia:BSSN — Indonesia Is Drafting a 2027-2035 National PQC Roadmap',
   ],
   'indonesia-bssn-national-pqc-migration-roadmap-task-force': [
     'Indonesia:BSSN — National PQC Migration Roadmap Task Force — Inaugural Meeting',
@@ -452,14 +637,32 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'international-samsung-thales-ml-kem-embedded-secure-element-breakthrough': [
     'International:Samsung/Thales — ML-KEM Embedded Secure Element Breakthrough',
   ],
+  'ireland-ncsc-ireland-ireland-high-risk-systems-migrated': [
+    'Ireland:NCSC Ireland — Ireland: High-Risk Systems Migrated',
+  ],
+  'ireland-ncsc-ireland-ireland-publishes-its-national-pqc-roadmap': [
+    'Ireland:NCSC Ireland — Ireland Publishes Its National PQC Roadmap',
+  ],
+  'ireland-ncsc-ireland-ireland-remaining-transition-completed': [
+    'Ireland:NCSC Ireland — Ireland: Remaining Transition Completed',
+  ],
   'israel-boi-banking-pqc-directive': ['Israel:BOI — Banking PQC Directive'],
   'israel-incd-boi-inventory-planning-phase': ['Israel:INCD/BOI — Inventory & Planning Phase'],
   'israel-incd-government-threat-assessment': ['Israel:INCD — Government Threat Assessment'],
+  'israel-incd-incd-publishes-draft-guidance-on-quantum-and-ai-threats-to-cryptography': [
+    'Israel:INCD — INCD Publishes Draft Guidance on Quantum and AI Threats to Cryptography',
+  ],
   'israel-incd-national-cybersecurity-strategy-2025-2028': [
     'Israel:INCD — National Cybersecurity Strategy 2025-2028',
   ],
   'israel-incd-pqc-readiness-guide-published': ['Israel:INCD — PQC Readiness Guide Published'],
+  'italy-acn-acn-warns-eu-dates-may-have-to-move-earlier': [
+    'Italy:ACN — ACN Warns EU Dates May Have to Move Earlier',
+  ],
   'italy-acn-pqc-guidance-published': ['Italy:ACN — PQC Guidance Published'],
+  'japan-cryptrec-cryptrec-adds-ml-dsa-and-slh-dsa-to-its-ciphers-list': [
+    'Japan:CRYPTREC — CRYPTREC Ciphers List Includes ML-DSA and SLH-DSA',
+  ],
   'japan-cryptrec-cryptrec-adds-ml-kem-to-ciphers-list': [
     'Japan:CRYPTREC — CRYPTREC Adds ML-KEM to Ciphers List',
   ],
@@ -467,6 +670,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'japan-cryptrec-pqc-guideline-gl-2004-2022-2': [
     'Japan:CRYPTREC — Cryptographic Technology Guideline: Post-Quantum Cryptography (March 2023)',
     'Japan:CRYPTREC — PQC Guideline GL-2004-2022',
+  ],
+  'japan-digital-agency-japans-digital-agency-sets-up-a-pqc-task-force': [
+    'Japan:Digital Agency — Japan’s Digital Agency Sets Up a PQC Task Force',
   ],
   'japan-meti-nisc-cybersecurity-industry-policy-package': [
     'Japan:METI/NISC — Cybersecurity Industry Policy Package',
@@ -484,12 +690,42 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
     'Japan:NCO — PQC Migration Target Set for 2035',
     'Japan:NISC — PQC Migration Planning',
   ],
+  'japan-prime-ministers-office-japan-brings-high-priority-government-systems-forward-to-2031': [
+    'Japan:Prime Minister’s Office — Japan Sets 2031 for High-Priority Government Systems',
+  ],
+  'japan-prime-ministers-office-japan-high-priority-government-systems-migrated': [
+    'Japan:Prime Minister’s Office — Japan: High-Priority Government Systems Migrated',
+  ],
   'jordan-cbj-jordan-financial-sector-pqc-roadmap': [
     'Jordan:CBJ — Jordan Financial Sector PQC Roadmap',
   ],
   'kenya-odpc-odpc-guidance-on-data-protection-by-design': [
     'Kenya:ODPC — Data Protection (General) Regulations, 2021 — Data Protection by Design',
     'Kenya:ODPC — ODPC Guidance on Data Protection by Design',
+  ],
+  'latvia-ministry-of-defence-latvia-urges-faster-preparation-for-the-pqc-transition': [
+    'Latvia:Ministry of Defence — Latvia Urges Faster Preparation for the PQC Transition',
+  ],
+  'latvia-national-cyber-security-centre-latvias-cryptography-guidelines-add-post-quantum-dat': [
+    'Latvia:National Cyber Security Centre — Latvia’s Cryptography Guidelines Add Post-Quantum Dates',
+  ],
+  'lithuania-government-of-lithuania-lithuania-covered-systems-use-pqc': [
+    'Lithuania:Government of Lithuania — Lithuania: Covered Systems Use PQC',
+  ],
+  'lithuania-government-of-lithuania-lithuania-cryptographic-inventory-and-pqc-plan-ready': [
+    'Lithuania:Government of Lithuania — Lithuania: Cryptographic Inventory and PQC Plan Ready',
+  ],
+  'lithuania-government-of-lithuania-lithuania-high-risk-systems-use-pqc': [
+    'Lithuania:Government of Lithuania — Lithuania: High-Risk Systems Use PQC',
+  ],
+  'lithuania-government-of-lithuania-lithuania-sets-post-quantum-dates-in-law': [
+    'Lithuania:Government of Lithuania — Lithuania Sets Post-Quantum Dates in Law',
+  ],
+  'luxembourg-government-of-luxembourg-luxembourg-plans-a-national-pqc-roadmap': [
+    'Luxembourg:Government of Luxembourg — Luxembourg Plans a National PQC Roadmap',
+  ],
+  'malaysia-cybersecurity-malaysia-cybersecurity-malaysia-advises-faster-pqc-migration': [
+    'Malaysia:CyberSecurity Malaysia — CyberSecurity Malaysia Advises Faster PQC Migration',
   ],
   'malaysia-nacsa-malaysia-national-pqc-migration': [
     'Malaysia:NACSA — Malaysia National PQC Migration',
@@ -504,6 +740,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'my-pki-consortium-pki-consortium-pqc-conference-2025-conclusions': [
     'Malaysia:PKI Consortium — PKI Consortium PQC Conference 2025 Conclusions',
   ],
+  'nato-nato-nato-communication-networks-strategy-commits-to-pqc': [
+    'NATO:NATO — NATO Communication Networks Strategy Commits to PQC',
+  ],
   'nato-nato-quantum-technologies-strategy': ['NATO:NATO — Quantum Technologies Strategy'],
   'nccoe-migration-to-post-quantum-cryptography': [
     'United States:NIST NCCoE — NCCoE Migration to Post-Quantum Cryptography',
@@ -513,6 +752,15 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   ],
   'netherlands-aivd-pqc-migration-handbook-2nd-edition': [
     'Netherlands:AIVD — PQC Migration Handbook (2nd Edition)',
+  ],
+  'netherlands-dutch-government-dutch-central-government-high-risk-systems-migrated': [
+    'Netherlands:Dutch Government — Dutch Central Government: High-Risk Systems Migrated',
+  ],
+  'netherlands-dutch-government-dutch-quantum-strategy-sets-pqc-dates-for-central-government': [
+    'Netherlands:Dutch Government — Dutch Quantum Strategy Sets PQC Dates for Central Government',
+  ],
+  'netherlands-ncsc-nl-ncsc-nl-urges-organisations-to-start-the-pqc-migration': [
+    'Netherlands:NCSC-NL — NCSC-NL Urges Organisations to Start the PQC Migration',
   ],
   'new-zealand-gcsb-ncsc-nzism-v3-8-updated': ['New Zealand:GCSB/NCSC — NZISM v3.8 Updated'],
   'new-zealand-gcsb-ncsc-nzism-v3-9-published': ['New Zealand:GCSB/NCSC — NZISM v3.9 Published'],
@@ -524,11 +772,38 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
     'New Zealand:GCSB/NCSC — NZISM v3.9 Release',
     'New Zealand:GCSB/NCSC — Transition Phase',
   ],
+  'new-zealand-ncsc-ncsc-new-zealand-prepare-for-post-quantum-cryptography': [
+    'New Zealand:NCSC — NCSC New Zealand: Prepare for Post-Quantum Cryptography',
+  ],
+  'new-zealand-ncsc-new-zealand-government-migration-completed': [
+    'New Zealand:NCSC — New Zealand: Government Migration Completed',
+  ],
+  'new-zealand-ncsc-new-zealand-sets-2035-for-government-migration-nzism-v4-0': [
+    'New Zealand:NCSC — New Zealand Sets 2035 for Government Migration (NZISM v4.0)',
+  ],
   'nigeria-ndpc-ndpa-general-application-directive-2025': [
     'Nigeria:NDPC — NDPA General Application Directive 2025',
   ],
   'nigeria-ndpc-nigeria-data-protection-act-2023-enacted': [
     'Nigeria:NDPC — Nigeria Data Protection Act 2023 Enacted',
+  ],
+  'norway-finanstilsynet-finanstilsynet-quantum-safe-work-must-be-prioritised': [
+    'Norway:Finanstilsynet — Finanstilsynet: Quantum-Safe Work Must Be Prioritised',
+  ],
+  'norway-nsm-norway-high-risk-systems-migrated': [
+    'Norway:NSM — Norway: High-Risk Systems Migrated',
+  ],
+  'norway-nsm-norway-migration-strategies-ready': [
+    'Norway:NSM — Norway: Migration Strategies Ready',
+  ],
+  'norway-nsm-norway-publishes-its-national-quantum-safe-roadmap': [
+    'Norway:NSM — Norway Publishes Its National Quantum-Safe Roadmap',
+  ],
+  'norway-nsm-norway-remaining-systems-migrated': [
+    'Norway:NSM — Norway: Remaining Systems Migrated',
+  ],
+  'norway-nsm-nsm-recommends-an-immediate-start': [
+    'Norway:NSM — NSM Recommends an Immediate Start',
   ],
   'norway-nsm-quantum-migration-guidance': [
     'Norway:NSM — Quantum Migration (Kvantemigrasjon) Guidance',
@@ -536,8 +811,29 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'nsa-post-quantum-cybersecurity-resources': [
     'United States:NSA — NSA Post-Quantum Cybersecurity Resources',
   ],
+  'pakistan-pkcert-pkcert-advisory-on-ai-encryption-and-pqc-readiness': [
+    'Pakistan:PKCERT — PKCERT Advisory on AI, Encryption and PQC Readiness',
+  ],
+  'peru-sgtd-peru-says-a-quantum-safe-transition-plan-will-follow': [
+    'Peru:SGTD — Peru Says a Quantum-Safe Transition Plan Will Follow',
+  ],
+  'philippines-doe-philippine-energy-department-calls-for-pqc-preparation-now': [
+    'Philippines:DOE — Philippine Energy Department Calls for PQC Preparation Now',
+  ],
+  'poland-ministry-of-digital-affairs-poland-pqc-deployed-by-essential-and-important-entities': [
+    'Poland:Ministry of Digital Affairs — Poland: PQC Deployed by Essential and Important Entities',
+  ],
+  'poland-ministry-of-digital-affairs-poland-publishes-its-national-pqc-migration-plan': [
+    'Poland:Ministry of Digital Affairs — Poland Publishes Its National PQC Migration Plan',
+  ],
   'poland-psnc-pionier-q-quantum-network-launched': [
     'Poland:PSNC — PIONIER-Q Quantum Network Launched',
+  ],
+  'portugal-cncs-cncs-alert-on-the-pqc-transition': [
+    'Portugal:CNCS — CNCS Alert on the PQC Transition',
+  ],
+  'portugal-ministry-of-the-presidency-portugal-discusses-bringing-forward-its-pqc-transition': [
+    'Portugal:Ministry of the Presidency — Portugal Discusses Bringing Forward Its PQC Transition Plan',
   ],
   'rbi-india-q-safe-expert-committee-on-quantum-technology-risk': [
     'India:RBI — Q-SAFE Expert Committee on Quantum Technology Risk',
@@ -569,6 +865,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'saudi-arabia-stc-stc-quantum-safe-framework-launched': [
     'Saudi Arabia:STC — STC Quantum-Safe Framework Launched',
   ],
+  'singapore-csa-csa-advisory-accelerate-the-quantum-safe-migration': [
+    'Singapore:CSA — CSA Advisory: Accelerate the Quantum-Safe Migration',
+  ],
   'singapore-csa-govtech-imda-quantum-safe-handbook-and-quantum-readiness-index-rel': [
     'Singapore:CSA/GovTech/IMDA — Draft Quantum-Safe Handbook Released for Public Consultation',
     'Singapore:CSA/GovTech/IMDA — Quantum-Safe Handbook and Quantum Readiness Index Released',
@@ -577,6 +876,15 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
     'Singapore:CSA/GovTech/IMDA — Quantum-Safe Handbook V1 Released',
   ],
   'singapore-csa-mas-financial-sector-planning': ['Singapore:CSA/MAS — Financial Sector Planning'],
+  'singapore-csa-singapore-critical-information-infrastructure-migrated': [
+    'Singapore:CSA — Singapore: Critical Information Infrastructure Migrated',
+  ],
+  'singapore-csa-singapore-other-organisations-migrated': [
+    'Singapore:CSA — Singapore: Other Organisations Migrated',
+  ],
+  'singapore-csa-singapore-sets-its-quantum-safe-migration-timeline': [
+    'Singapore:CSA — Singapore Sets Its Quantum-Safe Migration Timeline',
+  ],
   'singapore-imda-nqsn-launched': ['Singapore:IMDA — NQSN+ Launched'],
   'singapore-mas-bdf-cross-border-pqc-experiment': [
     'Singapore:MAS/BdF — Cross-Border PQC Experiment',
@@ -598,15 +906,54 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'singapore-quantinuum-nqo-helios-quantum-computer-singapore-deployment': [
     'Singapore:Quantinuum/NQO — Helios Quantum Computer Singapore Deployment',
   ],
+  'slovakia-nbu-slovakia-high-risk-use-cases-migrated': [
+    'Slovakia:NBÚ — Slovakia: High-Risk Use Cases Migrated',
+  ],
+  'slovakia-nbu-slovakia-medium-risk-use-cases-migrated': [
+    'Slovakia:NBÚ — Slovakia: Medium-Risk Use Cases Migrated',
+  ],
+  'slovakia-nbu-slovakia-publishes-its-national-pqc-plan-for-2026-2035': [
+    'Slovakia:NBÚ — Slovakia Publishes Its National PQC Plan for 2026-2035',
+  ],
+  'slovenia-ursiv-slovenia-hybrid-pqc-for-the-highest-security-level': [
+    'Slovenia:URSIV — Slovenia: Hybrid PQC for the Highest Security Level',
+  ],
+  'slovenia-ursiv-ursiv-on-ai-quantum-computing-and-cryptography': [
+    'Slovenia:URSIV — URSIV on AI, Quantum Computing and Cryptography',
+  ],
   'south-africa-ir-popia-enforcement-begins': ['South Africa:IR — POPIA Enforcement Begins'],
   'south-africa-sa-quti-sa-quti-quantum-communications-program': [
     'South Africa:SA QuTI — SA QuTI Quantum Communications Program',
   ],
+  'south-korea-fsc-south-korea-plans-a-financial-sector-pqc-roadmap': [
+    'South Korea:FSC — South Korea Plans a Financial-Sector PQC Roadmap',
+  ],
   'south-korea-msit-full-pqc-roadmap-complete': ['South Korea:MSIT — Full PQC Roadmap Complete'],
   'south-korea-msit-k-pqc-master-plan-to-2035': ['South Korea:MSIT — K-PQC Master Plan to 2035'],
+  'south-korea-msit-msit-and-kisa-release-a-draft-pqc-guide-for-the-private-sector': [
+    'South Korea:MSIT — MSIT and KISA Release a Draft PQC Guide for the Private Sector',
+  ],
+  'south-korea-msit-msit-confirms-the-2031-date': [
+    'South Korea:MSIT — MSIT Denies Talks to Move the 2031 Date to 2030',
+  ],
   'south-korea-msit-pilot-transition-phase': ['South Korea:MSIT — Pilot Transition Phase'],
   'south-korea-nis-kisa-kpqc-competition-results': [
     'South Korea:NIS/KISA — KpqC Competition Results',
+  ],
+  'south-korea-nis-south-korea-critical-systems-migrated': [
+    'South Korea:NIS — South Korea: Critical Systems Migrated',
+  ],
+  'south-korea-nis-south-korea-moves-critical-systems-forward-to-2031': [
+    'South Korea:NIS — South Korea Moves Critical Systems Forward to 2031',
+  ],
+  'spain-banco-de-espana-banks-of-spain-and-portugal-launch-qreadyfinance': [
+    'Spain:Banco de España — Banks of Spain and Portugal Launch QReadyFinance',
+  ],
+  'spain-ccn-ccn-launches-a-quantum-resistant-seal': [
+    'Spain:CCN — CCN Launches a Quantum Resistant Seal',
+  ],
+  'spain-ccn-ccn-recent-ai-advances-do-not-change-current-risk-but-reinforce-the-need-to-plan': [
+    'Spain:CCN — CCN: Recent AI Advances Do Not Change Current Risk but Reinforce the Need to Plan',
   ],
   'spain-ccn-ccn-tec-009-post-quantum-transition': [
     'Spain:CCN — CCN-TEC 009 Post-Quantum Transition',
@@ -626,27 +973,54 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'spain-telefonica-telefonica-quantum-centre-of-excellence-opened': [
     'Spain:Telefonica — Telefonica Quantum Centre of Excellence Opened',
   ],
+  'sweden-finansinspektionen-swedish-financial-supervisor-shares-the-call-to-accelerate': [
+    'Sweden:Finansinspektionen — Swedish Financial Supervisor Shares the Call to Accelerate',
+  ],
   'sweden-ncsc-national-recommendations-for-quantum-safe-crypto': [
     'Sweden:NCSC Sweden — National Recommendations for the Transition to Quantum-Safe Cryptography',
   ],
+  'sweden-ncsc-sweden-ncsc-se-accelerate-the-move-to-quantum-safe-cryptography': [
+    'Sweden:NCSC Sweden — NCSC-SE: Accelerate the Move to Quantum-Safe Cryptography',
+  ],
+  'sweden-riksbank-riksbank-backs-the-call-to-move-faster': [
+    'Sweden:Riksbank — Riksbank Backs the Call to Move Faster',
+  ],
+  'switzerland-federal-council-swiss-federal-council-makes-pqc-a-2027-priority': [
+    'Switzerland:Federal Council — Swiss Federal Council Makes PQC a 2027 Priority',
+  ],
   'switzerland-ncsc-quantum-computers-and-post-quantum-cryptogr': [
     'Switzerland:NCSC Switzerland — Quantum Computers and Post-Quantum Cryptography — Technology Brief',
+  ],
+  'taiwan-executive-yuan-taiwan-tells-agencies-to-start-preparing-now': [
+    'Taiwan:Executive Yuan — Taiwan Tells Agencies to Start Preparing Now',
   ],
   'taiwan-moda-five-year-pqc-plan': ['Taiwan:MODA — Five-Year PQC Plan'],
   'taiwan-moda-interim-quantum-safe-milestone': [
     'Taiwan:MODA — Interim Quantum-Safe Milestone',
     'Taiwan:MODA — PQC Migration Guide Published',
   ],
+  'thailand-bot-bank-of-thailand-guidance-on-preparing-for-quantum-risk': [
+    'Thailand:BOT — Bank of Thailand Guidance on Preparing for Quantum Risk',
+  ],
   'thailand-ncsa-quantum-ready-2030-roadmap': [
     'Thailand:NCSA — Migration Strategy',
     'Thailand:NCSA — NCSA PQC Migration Strategy (2024-2035)',
     'Thailand:NCSA — Quantum-Ready 2030 Roadmap',
+  ],
+  'thailand-ncsa-thailand-critical-systems-migrated': [
+    'Thailand:NCSA — Thailand: Critical Systems Migrated',
+  ],
+  'thailand-ncsa-thailand-sets-a-2030-date-for-critical-systems': [
+    'Thailand:NCSA — Thailand’s Draft Plan Sets 2030 for Critical Systems',
   ],
   'uk-ico-quantum-computing-tech-horizons-report': [
     'United Kingdom:ICO — Quantum Computing (Tech Horizons Report)',
   ],
   'united-arab-emirates-adgm-tii-quantum-secure-communications-testbed': [
     'United Arab Emirates:ADGM/TII — Quantum-Secure Communications Testbed',
+  ],
+  'united-arab-emirates-cbuae-uae-central-bank-prepares-the-financial-sector-for-pqc': [
+    'United Arab Emirates:CBUAE — UAE Central Bank Prepares the Financial Sector for PQC',
   ],
   'united-arab-emirates-desc-dubai-pqc-guideline-launched': [
     'United Arab Emirates:DESC — Dubai PQC Guideline Launched',
@@ -664,16 +1038,28 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'united-arab-emirates-uae-csc-uae-crypto-discovery-tool-and-pqc-index': [
     'United Arab Emirates:UAE CSC — UAE Crypto Discovery Tool and PQC Index',
   ],
+  'united-kingdom-bank-of-england-systemic-resilience-council-takes-up-cryptographic-agility': [
+    'United Kingdom:Bank of England — Systemic Resilience Council Takes Up Cryptographic Agility',
+  ],
   'united-kingdom-cmorg-financial-sector-pqc-guidance': [
     'United Kingdom:CMORG — Financial Sector PQC Guidance',
   ],
   'united-kingdom-dsit-cni-perspectives-report': ['United Kingdom:DSIT — CNI Perspectives Report'],
+  'united-kingdom-hm-government-government-wide-pqc-roadmap-due': [
+    'United Kingdom:HM Government — Government-Wide PQC Roadmap Due',
+  ],
+  'united-kingdom-hm-government-national-cyber-action-plan-restates-the-2031-date': [
+    'United Kingdom:HM Government — National Cyber Action Plan Restates the 2031 Date',
+  ],
   'united-kingdom-ncsc-discovery-planning-phase': [
     'United Kingdom:NCSC — Discovery & Planning Phase',
   ],
   'united-kingdom-ncsc-full-pqc-compliance': [
     'United Kingdom:NCSC — Complete migration to PQC',
     'United Kingdom:NCSC — Full PQC Compliance',
+  ],
+  'united-kingdom-ncsc-ncsc-advises-urgent-action-on-pqc-migration': [
+    'United Kingdom:NCSC — NCSC Advises Urgent Action on PQC Migration',
   ],
   'united-kingdom-ncsc-ncsc-full-migration-phase': [
     'United Kingdom:NCSC — NCSC Full Migration Phase',
@@ -747,6 +1133,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'united-states-federal-agencies-key-establishment-migration-deadline-eo-june-22-2': [
     'United States:Federal Agencies — Key-Establishment Migration Deadline (EO June 22 2026)',
   ],
+  'united-states-fsoc-fsoc-2026-annual-report-urges-investment-in-the-pqc-migration': [
+    'United States:FSOC — FSOC 2026 Annual Report Urges Investment in the PQC Migration',
+  ],
   'united-states-google-google-cloud-ml-kem-default-and-chrome-mtc-program': [
     'United States:Google — Google Cloud ML-KEM Default and Chrome MTC Program',
   ],
@@ -803,6 +1192,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   ],
   'united-states-nist-nccoe-pqc-interoperability-testing': [
     'United States:NIST NCCoE — PQC Interoperability Testing',
+  ],
+  'united-states-nist-nist-announces-a-faster-deprecation-timeline-to-come': [
+    'United States:NIST — NIST Announces a Faster Deprecation Timeline to Come',
   ],
   'united-states-nist-nist-cmvp-validation-process-revision-due': [
     'United States:NIST — NIST CMVP Validation Process Revision Due (EO 14412 Sec. 6(b))',
@@ -862,6 +1254,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'united-states-nsa-large-pki-systems-migration': [
     'United States:NSA — Large PKI Systems Migration',
   ],
+  'united-states-nsa-nsa-advisory-immediate-actions-to-push-toward-post-quantum': [
+    'United States:NSA — NSA Advisory: Immediate Actions to Push Toward Post-Quantum',
+  ],
   'united-states-nsa-nss-acquisitions-cnsa-2-0-required': [
     'United States:NSA — NSS Acquisitions CNSA 2.0 Required',
   ],
@@ -881,11 +1276,17 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'united-states-nsa-web-cloud-services-transition': [
     'United States:NSA — Web/Cloud Services Transition',
   ],
+  'united-states-nydfs-nydfs-advisory-on-the-pqc-transition': [
+    'United States:NYDFS — NYDFS Advisory on the PQC Transition',
+  ],
   'united-states-omb-m-23-02-cryptographic-inventory': [
     'United States:OMB — M-23-02 Cryptographic Inventory',
   ],
   'united-states-omb-omb-memorandum-m-26-15-published': [
     'United States:OMB — OMB Memorandum M-26-15 Published',
+  ],
+  'united-states-oncd-nsa-cisa-joint-statement-on-recent-cryptographic-advances': [
+    'United States:ONCD/NSA/CISA — Joint Statement on Recent Cryptographic Advances',
   ],
   'united-states-openssl-openssl-3-6-1-pqc-release': [
     'United States:OpenSSL — OpenSSL 3.6.1 PQC Release',
@@ -921,5 +1322,14 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   ],
   'uruguay-agesic-national-cybersecurity-strategy-2024-2030-commits-to-quantum-resistant-pki': [
     'Uruguay:AGESIC — National Cybersecurity Strategy 2024-2030 Commits to Quantum-Resistant PKI',
+  ],
+  'vietnam-government-cipher-committee-vietnam-approves-its-2026-2035-quantum-resistant-crypt': [
+    'Vietnam:Government Cipher Committee — Vietnam Approves Its 2026-2035 Quantum-Resistant Cryptography Plan',
+  ],
+  'vietnam-government-cipher-committee-vietnam-hybrid-pqc-in-systems-critical-to-national-sec': [
+    'Vietnam:Government Cipher Committee — Vietnam: Hybrid PQC in Systems Critical to National Security',
+  ],
+  'vietnam-government-cipher-committee-vietnam-systems-critical-to-national-security-fully-mi': [
+    'Vietnam:Government Cipher Committee — Vietnam: Systems Critical to National Security Fully Migrated',
   ],
 }

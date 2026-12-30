@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import {
   BookOpen,
@@ -35,19 +36,23 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
         <p className="text-foreground/80 leading-relaxed">
           The European Digital Identity Regulation (
           <InlineTooltip term="eIDAS 2.0">eIDAS 2.0</InlineTooltip>, Regulation EU 2024/1183)
-          entered into force on 20 May 2024 and mandates that all 27 EU member states provide
-          citizens and residents with at least one{' '}
+          entered into force on 20 May 2024 and mandates that all 27 EU member states provide people
+          and organizations with at least one{' '}
           <InlineTooltip term="EUDI Wallet">EUDI Wallet</InlineTooltip> by December 2026. Unlike
-          eIDAS 1.0 where national eID notification was voluntary, eIDAS 2.0 makes digital identity
-          wallets mandatory — creating a pan-European trust framework for identity, attestations,
-          and qualified electronic signatures.
+          eIDAS 1.0 where national eID notification was voluntary, eIDAS 2.0 requires every Member
+          State to offer a digital identity wallet, while using one stays voluntary — creating a
+          pan-European trust framework for identity, attestations, and qualified electronic
+          signatures.
         </p>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
           <div className="py-3 first:pt-0 sm:py-0 sm:px-3 sm:first:pl-0">
             <div className="type-block-title text-primary mb-1">eIDAS 1.0 (2014)</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>National eID notification voluntary</li>
-              <li>5 qualified trust services</li>
+              <li>
+                Qualified trust services in 5 areas: signatures, seals, time stamps, registered
+                delivery and website certificates
+              </li>
               <li>No wallet framework</li>
               <li>Limited cross-border recognition</li>
             </ul>
@@ -56,7 +61,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
             <div className="type-block-title text-success mb-1">eIDAS 2.0 (2024)</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>EUDI Wallet mandatory for all states</li>
-              <li>Attribute attestations (EAA, QEAA)</li>
+              <li>Electronic attestations of attributes (EAA), including qualified ones (QEAA)</li>
               <li>Full cross-border mutual recognition</li>
               <li>Some private services must accept the wallet</li>
             </ul>
@@ -66,7 +71,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>20 May 2024: Regulation entered into force</li>
               <li>Nov 2024: Five implementing regulations adopted (published 4 Dec)</li>
-              <li>Dec 2026: Member States due to provide wallets</li>
+              <li>24 Dec 2026: legal deadline for Member States to provide at least one wallet</li>
               <li>
                 Late 2027: private services that must use strong user authentication accept the
                 wallet when the user asks (micro and small enterprises excepted)
@@ -74,6 +79,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
             </ul>
           </div>
         </div>
+        <SectionQuestions section="eidas" />
       </section>
 
       {/* Credential Formats */}
@@ -115,7 +121,8 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
           </div>
           <div className="pt-4 sm:pt-0 sm:pl-4">
             <div className="type-block-title text-success mb-2">
-              dc+sd-jwt (<InlineTooltip term="SD-JWT">SD-JWT</InlineTooltip> RFC 9901)
+              dc+sd-jwt (<InlineTooltip term="SD-JWT">SD-JWT</InlineTooltip> VC, built on SD-JWT RFC
+              9901)
             </div>
             <ul className="text-xs text-muted-foreground space-y-1.5">
               <li>
@@ -136,6 +143,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
             </ul>
           </div>
         </div>
+        <SectionQuestions section="credential-formats" />
       </section>
 
       {/* Trust Framework */}
@@ -166,8 +174,8 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
                 <InlineTooltip term="QTSP">QTSPs (Qualified Trust Service Providers)</InlineTooltip>
               </span>
               <span className="text-xs text-muted-foreground block">
-                Certified organizations that issue qualified attestations (QEAA) and provide
-                qualified signatures (
+                Certified organizations that issue qualified attestations (QEAA) and provide the
+                qualified certificates and services behind qualified electronic signatures ({' '}
                 <InlineTooltip term="Qualified Electronic Signature">QES</InlineTooltip>).
               </span>
             </div>
@@ -185,6 +193,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
             </div>
           </div>
         </div>
+        <SectionQuestions section="trust-framework" />
       </section>
 
       {/* Privacy & Data Minimization */}
@@ -241,6 +250,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
           such as the issuer signature, the key-binding key and timestamps. The workshop uses sample
           credentials, so repeated presentations of the same credential are linkable by design.
         </p>
+        <SectionQuestions section="privacy" />
       </section>
 
       {/* PQC Readiness */}
@@ -251,11 +261,11 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
         <p className="text-foreground/80 leading-relaxed mb-3">
           The OpenID4VP and OpenID4VCI specifications use classical{' '}
           <InlineTooltip term="ECDSA">ECDSA</InlineTooltip> (for example ECDSA with SHA-256 on a
-          P-256 key) in most of their examples. The eIDAS 2.0 regulation text and the ARF text we
-          checked do not mention quantum computing. The SD-JWT standard (RFC 9901) leaves the choice
-          of signature algorithm to the application, including post-quantum algorithms &ldquo;when
-          they are ready&rdquo;. NIST has standardized{' '}
-          <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> and{' '}
+          P-256 key) in most of their examples. A future large quantum computer could forge such
+          signatures. The eIDAS 2.0 regulation text and the ARF text we checked do not mention
+          quantum computing. The SD-JWT standard (RFC 9901) leaves the choice of signature algorithm
+          to the application, including post-quantum algorithms &ldquo;when they are ready&rdquo;.
+          NIST has standardized <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> and{' '}
           <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> as post-quantum signatures. ETSI TS
           119 312 V2.2.1 says that where protection against quantum attacks is required, ECDSA shall
           not be used alone: it has to be part of a hybrid signature (classical and post-quantum
@@ -293,6 +303,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
           secure elements in phones. Which proof system a credential format uses is left to the
           wallet&apos;s own technical specifications.
         </p>
+        <SectionQuestions section="pqc-readiness" />
       </section>
 
       {/* Large-Scale Pilots */}
@@ -325,7 +336,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
               <div className="p-2 rounded border bg-muted/30 text-center">
                 <div className="font-bold text-foreground">POTENTIAL</div>
                 <div className="text-muted-foreground">
-                  Government, banking, telecoms, mDL, e-signatures, health
+                  Government, banking, telecoms, mobile driving licences (mDL), e-signatures, health
                 </div>
               </div>
             </div>
@@ -346,6 +357,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
             </div>
           </div>
         </div>
+        <SectionQuestions section="large-scale-pilots" />
       </section>
 
       {/* Start CTA */}

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Key, Shield, RefreshCw, Cloud, Terminal, ArrowRight, Lock } from 'lucide-react'
@@ -67,7 +68,8 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
                 },
                 {
                   boundary: 'Asymmetric key transport',
-                  example: 'A DEK encrypted to a public key with RSA-OAEP or ECDH-ES.',
+                  example:
+                    'A DEK encrypted to a public key with RSA-OAEP, or protected by a key agreed with ECDH-ES.',
                   exposure: 'Quantum-vulnerable: a recorded wrapped DEK can be attacked later.',
                   step: 'Replace this step with a post-quantum or hybrid KEM, where your product supports one.',
                 },
@@ -131,7 +133,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
                 },
                 {
                   type: 'TLS Private Keys',
-                  classical: 'PKCS#12 encrypted with 3DES/AES',
+                  classical: 'RSA or ECDSA key pair, often kept in an encrypted PKCS#12 file',
                   pqc: 'ML-DSA key pair + HSM storage',
                   priority: 'Critical',
                   priorityCls: 'text-status-error',
@@ -184,6 +186,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
             records that Vault documents no ML-KEM seal).
           </p>
         </div>
+        <SectionQuestions section="secrets-vs-keys" />
       </LearnSection>
 
       {/* Section 2 */}
@@ -262,14 +265,14 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
                   type: 'TLS Certificates',
                   lifetime: '90 days',
                   exposure:
-                    'Impersonation after a CRQC — recovering the signing key does not decrypt recorded sessions',
+                    'None: recovering the signing key does not decrypt recorded sessions; the risk is impersonation once a CRQC exists',
                   risk: 'Critical',
                   riskCls: 'text-status-error',
                 },
                 {
                   type: 'API Keys',
                   lifetime: '90–365 days',
-                  exposure: 'Delayed — key still valid at CRQC arrival',
+                  exposure: 'Delayed: only if the key still works when a CRQC arrives',
                   risk: 'Critical',
                   riskCls: 'text-status-error',
                 },
@@ -315,6 +318,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
             first operational step before any cryptographic algorithm change.
           </p>
         </div>
+        <SectionQuestions section="hndl-risk" />
       </LearnSection>
 
       {/* Section 3 */}
@@ -327,8 +331,8 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
           <InlineTooltip term="Dynamic Secrets">Dynamic secrets</InlineTooltip> are credentials
           generated on-demand with a Time-To-Live (TTL) and automatically revoked on expiry or lease
           revocation. HashiCorp Vault&apos;s database secrets engine is the canonical example: Vault
-          creates a unique DB user for each requester, with configurable TTL (1h to 24h), then drops
-          the user automatically.
+          creates a unique DB user for each requester, with a configurable TTL (for example 1h to
+          24h), then drops the user automatically.
         </p>
 
         <p>
@@ -359,7 +363,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
             </div>
             <div className="p-2 rounded bg-muted text-foreground type-small font-bold">
               Vault Issues Scoped Token (TTL = 24h) — Auth via an RS256 or ES256 K8s JWT (Kubernetes
-              documents no ML-DSA option)
+              1.38 adds ML-DSA signing behind a feature gate)
             </div>
             <div className="text-muted-foreground text-xs">
               &darr; Token presented to DB secrets engine &darr;
@@ -395,8 +399,10 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
               <code className="bg-muted px-1 rounded border border-border">parameter_set=65</code>{' '}
               (an Enterprise-only transit key type); verifiers must accept the new, larger
               signatures. Vault Enterprise 2.2.0 and later can also change a signing key&apos;s
-              algorithm when it creates a new key version. There is no transit replacement for RSA
-              encryption: Vault documents no ML-KEM key type.
+              algorithm when it creates a new key version, if both key types have the same key
+              usages (for example ecdsa-p256 to ml-dsa). RSA keys also allow encryption, so they
+              need a new ml-dsa key instead. There is no transit replacement for RSA encryption:
+              Vault documents no ML-KEM key type.
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
@@ -412,6 +418,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
             </p>
           </div>
         </div>
+        <SectionQuestions section="automated-rotation" />
       </LearnSection>
 
       {/* Section 4 */}
@@ -447,15 +454,16 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
               details: [
                 'No secrets-manager-native PQC: Secrets Manager encrypts each secret value with an AES-256 data key that AWS KMS generates and encrypts under a symmetric encryption KMS key, and it supports only symmetric encryption KMS keys, so it cannot use an ML-KEM or ML-DSA KMS key',
                 'AWS KMS itself has ML-DSA-44/65/87 signing key specs (documented June 2025) and ML-KEM key specs ML_KEM_512/768/1024 with Encapsulate and Decapsulate operations',
-                'AWS added ML-KEM keys to AWS KMS on 26 October 2026; they are not available in the China, Middle East (UAE) and Middle East (Bahrain) Regions.',
+                'AWS added ML-KEM keys to AWS KMS on 26 October 2026; they are not available in the China Regions. The launch announcement also excluded Middle East (UAE) and Middle East (Bahrain), which the current AWS guide no longer lists, so check your Region.',
                 'AWS KMS imports key material under an RSA wrapping key (RSA_2048, RSA_3072 or RSA_4096), or an SM2 wrapping key in the China Regions, and cannot import key material into ML-DSA or ML-KEM KMS keys.',
                 'AWS SDK for Java 2.x can enable hybrid post-quantum key agreement by calling .postQuantumTlsEnabled(true) when building the AWS Common Runtime HTTP client',
-                'No native dynamic secrets — use Lambda rotation or Vault AWS auth',
+                'No native dynamic secrets — use managed rotation, Lambda rotation or Vault AWS auth',
               ],
               note: 'Keep the distinction explicit: AWS KMS now offers ML-KEM keys for key establishment, but Secrets Manager at-rest encryption still uses AES-256 data keys under symmetric KMS keys, so a secret is not ML-KEM-encrypted at rest. Use hybrid post-quantum TLS for the KMS / Secrets Manager API calls and an ML-KEM KMS key only where your own design needs key establishment. Re-check the AWS KMS documentation and region scope before relying on this.',
             },
             {
-              provider: 'Azure Key Vault (vaults for secrets; Managed HSM for keys)',
+              provider:
+                'Azure Key Vault (vaults for secrets, keys and certificates; Managed HSM for keys only)',
               status: 'No PQC key type documented (checked 23 Dec 2026)',
               statusCls: 'text-status-info bg-status-info/10 border-status-info/30',
               details: [
@@ -470,8 +478,8 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
               status: 'Via Cloud KMS',
               statusCls: 'text-status-info bg-status-info/10 border-status-info/30',
               details: [
-                'No direct PQC — relies on Cloud KMS CMEK for secret encryption',
-                'Cloud KMS PQC: ML-DSA, SLH-DSA and ML-KEM generally available (Google’s 28 July 2026 announcement)',
+                'No direct PQC — relies on Cloud KMS customer-managed encryption keys (CMEK) for secret encryption',
+                'Cloud KMS PQC: ML-DSA, SLH-DSA and ML-KEM generally available (Google’s 29 July 2026 announcement)',
                 'CMEK uses a symmetric AES-256 Cloud KMS key, which is already quantum-resistant; PQC keys cannot be used as CMEK',
                 'No FIPS mode setting of its own: Google says its cloud services rely on underlying FIPS 140–validated cryptographic modules',
               ],
@@ -528,6 +536,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
             </p>
           </div>
         </div>
+        <SectionQuestions section="provider-roadmaps" />
       </LearnSection>
 
       {/* Section 5 */}
@@ -539,7 +548,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
         <p>
           Kubernetes Secrets are base64-encoded, not encrypted — they are stored in etcd as
           plaintext unless encryption-at-rest is explicitly enabled. The CIS Kubernetes Benchmark
-          v1.9 (items 1.2.27 and 1.2.28) recommends{' '}
+          (items 1.2.27 and 1.2.28 in v1.9; the latest version is 2.1.0) recommends{' '}
           <InlineTooltip term="Secrets Manager">secrets encryption</InlineTooltip> in the API server
           configuration. Without it,{' '}
           <InlineTooltip term="Secret Sprawl">secret sprawl</InlineTooltip> into etcd creates a
@@ -601,6 +610,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
             </ul>
           </div>
         </div>
+        <SectionQuestions section="kubernetes-cicd" />
       </LearnSection>
 
       {/* CTA */}

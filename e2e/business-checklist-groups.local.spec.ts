@@ -17,15 +17,17 @@ async function revealGroup(page: Page, label: string) {
       .waitFor({ state: 'visible', timeout: REVEAL_PROBE_MS })
       .then(() => true)
       .catch(() => false)
-  if (await shown()) return
   const accordion = page.locator(
     'main :is(h2, h3, h4) > button[aria-expanded="false"][aria-controls]'
   )
+  const steps = page.locator('ol[data-block="12"] button')
+  // Wait for the tool itself: counted before it renders, both lists are empty and nothing is visited.
+  await expect(group.or(accordion).or(steps).first()).toBeVisible()
+  if (await shown()) return
   for (let i = 0; i < (await accordion.count()); i++) {
     await accordion.nth(i).click()
     if (await shown()) return
   }
-  const steps = page.locator('ol[data-block="12"] button')
   for (let i = 0; i < (await steps.count()); i++) {
     await steps.nth(i).click()
     if (await shown()) return

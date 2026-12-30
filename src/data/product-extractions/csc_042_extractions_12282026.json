@@ -314,5 +314,55 @@
       "backend": "remote",
       "generated_at": "2026-12-28"
     }
+  },
+  {
+    "platform_name": "Nomidio",
+    "category": "Identity & Access Management (IAM)",
+    "product_name": "Nomidio",
+    "product_brief": "Unified Identity and Access Management as a Service offering quantum-ready, passwordless, multi-factor authentication and biometric verification.",
+    "pqc_support": "Partial — press release only: claims quantum-ready identity vault, quantum-ready MFA, and quantum-resistant encryption without naming specific algorithms",
+    "pqc_capability_description": "Marketing page claims Nomidio Identity Cloud is a \"quantum-ready, identity vault\" with \"Quantum-ready, Passwordless, Multi-Factor Authentication\" and \"quantum-resistant encryption\", but no specific PQC algorithms, standards, or technical implementation details are disclosed.",
+    "pqc_migration_priority": "High",
+    "crypto_primitives": "MPC (Quorum multiparty split key cryptography)",
+    "key_management_model": "Multiparty split key cryptography (key fragments held by multiple parties)",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "Cloud-hosted SaaS with MPC (Quorum multiparty split key cryptography)",
+    "infrastructure_layer": "Cloud, Application",
+    "license_type": "Proprietary",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "Unknown",
+    "fips_validated": "Unknown",
+    "primary_platforms": "Cloud (100% SaaS), Mobile (SMS/voice), Chat",
+    "target_industries": "Finance (loan applications, bank-grade), Enterprise (call centers)",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "Unknown",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "Unknown",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "Unknown",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {
+      "PQC Support": "It all starts with the Nomidio Identity Cloud, which is an incredibly secure, quantum-ready, identity vault.",
+      "PQC Capability Description": "Bank-grade, quantum-resistant encryption offers peace of mind against fraud and identity theft.",
+      "Crypto Primitives": "The identity data is secured using our parent company’s patented Quorum multiparty split key cryptography"
+    },
+    "withheld_no_excerpt": [],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-28"
+    }
   }
 ]

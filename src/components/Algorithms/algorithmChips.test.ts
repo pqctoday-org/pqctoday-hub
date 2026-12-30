@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import { tierChip } from './algorithmChips'
+import { pairingNote, tierChip } from './algorithmChips'
 import { loadPQCAlgorithmsData } from '@/data/pqcAlgorithmsData'
 import { algorithmsData } from '@/data/algorithmsData'
 
@@ -28,5 +28,14 @@ describe('tierChip on regional rows', () => {
   it('keeps SM2, a published Chinese standard, and FIPS rows final', () => {
     expect(tierChip('regional', 'CN').word).toBe('Final')
     expect(tierChip('final', 'Global').word).toBe('Final')
+  })
+})
+
+describe('pairingNote', () => {
+  it('marks every Korean pairing as indicative and no other region', () => {
+    for (const t of algorithmsData) {
+      const korean = ['KpqC', 'KR'].includes(t.region)
+      expect(pairingNote(t.region) !== null, `${t.classical} -> ${t.pqc}`).toBe(korean)
+    }
   })
 })

@@ -1123,10 +1123,10 @@ export const STRATEGY_MATRIX: Record<
       {
         order: 2,
         method: 'CI/CD Pipeline Validation',
-        tools: ['pqcscan', 'cosign (experimental ML-DSA)'],
+        tools: ['pqcscan', 'cosign (ML-DSA support planned)'],
         effort: '3-5 days',
         gateCondition:
-          'Artifacts signed and verified with ML-DSA in a test (cosign ML-DSA is experimental: sign-blob with your own key, not container image signing)',
+          'Artifacts signed and verified with ML-DSA in a test (cosign 3.1.7 cannot sign with ML-DSA yet; use another tool, for example OpenSSL 3.5 or later, until it can)',
       },
     ],
     'ot-ics': [

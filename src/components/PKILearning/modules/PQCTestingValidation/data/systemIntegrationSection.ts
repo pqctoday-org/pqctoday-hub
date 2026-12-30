@@ -23,8 +23,7 @@ export const SYSTEM_INTEGRATION_SECTION: SourcedSectionData = {
           text: 'RFC 9954 represents each TLS hybrid key exchange algorithm combination as a NamedGroup in the supported_groups extension, stating that hybrid-aware clients and servers should remain compatible with non-hybrid-aware endpoints and middleboxes during the transition to post-quantum cryptography.',
           sourceId: 'RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3',
           edition: 'RFC 9954 — Hybrid Key Exchange in TLS 1.3, 2026-07',
-          locator:
-            'Abstract; Section 1.4 Goals; Section 3.1 Negotiation (no PDF page markers in source file)',
+          locator: 'Abstract; Section 1.4 Goals; Section 3.1 Negotiation',
         },
         {
           id: 'K0958-03',

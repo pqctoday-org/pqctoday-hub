@@ -105,6 +105,7 @@ const GOLDEN_ROUTE_PATHS = [
   'standards-bodies',
   'stateful-signatures',
   'talking-about-pqc',
+  'telecom-pqc',
   'trust-services-pqc',
   'tls-basics',
   'vendor-risk',

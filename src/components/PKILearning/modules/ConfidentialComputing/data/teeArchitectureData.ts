@@ -11,13 +11,13 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
       'Software Guard Extensions create hardware-isolated enclaves within user-space processes. Code and data inside an enclave are encrypted in memory and inaccessible to the OS, hypervisor, or other processes.',
     isolationMechanism: 'Enclave Page Cache (EPC) with hardware-enforced access control',
     memoryEncryption:
-      'Memory Encryption Engine (MEE) on earlier processors; multi-key total memory encryption on current server Xeons, without the replay-protection tree of the MEE',
+      'Memory Encryption Engine on earlier processors; multi-key total memory encryption on current server Xeons, without the replay-protection tree of the MEE',
     attestationType: 'both',
     attestationRoot: 'Intel DCAP PCK Certificate (ECDSA P-256)',
     maxEnclaveSize:
       '256 MB EPC on pre-third-generation Xeon; hundreds of GB per socket on recent Xeon platforms (Intel, June 2026, EPC by generation)',
     keyManagement:
-      'Sealing key derived from MRSIGNER + MRENCLAVE + CPU SVN via EGETKEY instruction',
+      'Sealing key derived from MRENCLAVE or MRSIGNER (chosen by the key policy) + CPU SVN via EGETKEY instruction',
     sideChannelProtection: ['AEX-Notify (SGX2)', 'LFENCE serialization'],
     deploymentModel: 'both',
     cloudProviders: ['Azure DCsv3/DCdsv3', 'Alibaba Cloud', 'OVHcloud'],
@@ -33,7 +33,7 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
     ],
     limitations: [
       'Legacy pre-3rd-Gen Xeon EPC cap (256 MB) causes paging overhead on large workloads (expanded to hundreds of GB on recent Xeon platforms)',
-      'History of side-channel vulnerabilities (Foreshadow, Plundervolt, ÆPIC)',
+      'History of hardware vulnerabilities (Foreshadow, Plundervolt, ÆPIC)',
       'This module covers Xeon data center deployments only; consumer CPU support is not covered',
       'Complex programming model (must partition code into enclave/non-enclave)',
     ],
@@ -47,21 +47,22 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
     description:
       'Trust Domain Extensions provide VM-level isolation through a Secure Arbitration Mode (SEAM) module. Each Trust Domain (TD) runs as a fully isolated VM with encrypted memory, invisible to the hypervisor.',
     isolationMechanism:
-      'SEAM module mediates all hypervisor-TD interactions; SEPT for address translation',
+      'Intel TDX module in Secure Arbitration Mode (SEAM) mediates all hypervisor-TD interactions; SEPT for address translation',
     memoryEncryption:
       'Total Memory Encryption Multi-Key (TME-MK), AES-XTS per TD (128- or 256-bit key by generation and selection)',
     attestationType: 'remote',
-    attestationRoot: 'Intel TDX Module Quote (ECDSA P-256 via DCAP infrastructure)',
+    attestationRoot:
+      'Intel TDX Quote signed by a quoting enclave (ECDSA P-256 via DCAP infrastructure)',
     maxEnclaveSize: 'Full VM memory (no EPC limitation)',
     keyManagement:
       'Per-TD encryption key managed by TME-MK hardware; sealing via TD Report binding',
     sideChannelProtection: ['Interrupt filtering', 'MSR access control'],
-    deploymentModel: 'cloud',
+    deploymentModel: 'both',
     cloudProviders: ['Azure DCesv5', 'GCP C3 (GA, Sep 2024)', 'Alibaba Cloud g8i'],
     maturityLevel: 'emerging',
     pqcReadiness: 'announced',
     pqcNotes:
-      'Today TDX uses the same ECDSA-based DCAP attestation as SGX. Intel says post-quantum attestation, based on DICE and ML-DSA, will start with the Diamond Rapids Xeon, which has no announced launch date, and that Sapphire, Emerald and Granite Rapids will not be upgraded (Intel staff, Intel Community forum, October and November 2026). TME-MK supports 128- or 256-bit AES-XTS keys depending on processor generation and selection (prefer 256-bit where enumerated). The module expects future CPUs to add ML-KEM-based memory sealing; we found no published Intel plan for it.',
+      'Today TDX uses the same ECDSA-based DCAP attestation as SGX. Intel says post-quantum attestation, based on DICE and ML-DSA, will start with the Diamond Rapids Xeon, and that Sapphire, Emerald and Granite Rapids will not be upgraded (Intel staff, Intel Community forum, October and November 2026). TME-MK supports 128- or 256-bit AES-XTS keys depending on processor generation and selection (prefer 256-bit where enumerated). The module expects future CPUs to add ML-KEM-based memory sealing; we found no published Intel plan for it.',
     strengths: [
       'Full VM isolation — run unmodified OS and applications',
       'No EPC size limitation — full VM memory encrypted',
@@ -69,7 +70,7 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
       'Memory integrity through a TD Owner bit on each cache line and, by default, a MAC',
     ],
     limitations: [
-      'Larger TCB than SGX (includes guest OS and hypervisor shim)',
+      'Larger TCB than SGX (includes guest OS and the Intel TDX module)',
       'Requires 4th Gen+ Xeon Scalable (Sapphire Rapids)',
       'Cloud-only deployment in practice (limited on-prem availability)',
       'Attestation infrastructure still maturing',
@@ -86,13 +87,16 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
     isolationMechanism:
       'Hardware partition via NS-bit on AXI bus; Secure Monitor Call (SMC) interface',
     memoryEncryption:
-      'TrustZone Address Space Controller (TZASC) enforces access; vendor-specific inline encryption',
+      'None defined by TrustZone (the TZASC only controls access; some vendors add inline encryption)',
     attestationType: 'local',
     attestationRoot: 'Platform-specific (OP-TEE + Secure Boot chain, vendor root key)',
     maxEnclaveSize: 'Configurable secure memory region (typically 16–256 MB)',
     keyManagement:
       'Hardware Unique Key (HUK) fused per-chip; derived keys via Secure World key derivation service',
-    sideChannelProtection: ['Speculation barriers (SSBS)', 'Cache partitioning (optional)'],
+    sideChannelProtection: [
+      'Speculative Store Bypass Safe (SSBS) control',
+      'Cache partitioning (optional)',
+    ],
     deploymentModel: 'on-prem',
     cloudProviders: [],
     maturityLevel: 'mature',
@@ -123,13 +127,13 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
     isolationMechanism:
       'Realm Management Extension (RME); Granule Protection Table (GPT) enforces memory isolation',
     memoryEncryption:
-      'Per-Realm keys; the memory-protection mode and key size are implementation-specific, so check the SoC documentation',
+      'Realm memory encryption; separate keys per Realm need the optional Memory Encryption Contexts extension; the memory-protection mode and key size are implementation-specific, so check the SoC documentation',
     attestationType: 'remote',
     attestationRoot:
       'CCA Attestation Token (Platform token + Realm token; signing algorithm not mandated, ECDSA P-384 in Arm examples)',
     maxEnclaveSize: 'Full Realm memory (VM-sized)',
     keyManagement:
-      'Per-Realm memory encryption key generated by RMM; platform attestation key in root of trust',
+      'Per-Realm memory encryption context assigned by the RMM where the platform supports it; platform attestation key in root of trust',
     sideChannelProtection: ['RME hardware isolation', 'Speculation barriers', 'GPT access control'],
     deploymentModel: 'cloud',
     cloudProviders: [
@@ -204,7 +208,8 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
       'Keystone is an open-source TEE framework for RISC-V processors using Physical Memory Protection (PMP) to create isolated enclaves. It provides a customizable security monitor that mediates all enclave-host interactions.',
     isolationMechanism:
       'Physical Memory Protection (PMP) registers configured by Security Monitor (SM)',
-    memoryEncryption: 'Optional — requires RISC-V Crypto Extension or software-based encryption',
+    memoryEncryption:
+      'Optional hardware feature of the platform that needs a Security Monitor plug-in',
     attestationType: 'remote',
     attestationRoot: 'Security Monitor attestation key (Ed25519 or platform-specific)',
     maxEnclaveSize:
@@ -247,7 +252,8 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
     memoryEncryption: 'None documented for enclaves (the Nitro Hypervisor isolates enclave memory)',
     attestationType: 'remote',
     attestationRoot: 'Nitro Attestation Document (ECDSA P-384, signed by AWS Nitro root CA)',
-    maxEnclaveSize: 'Up to parent instance memory minus 512 MB (configurable via allocator)',
+    maxEnclaveSize:
+      'Set in the allocator (512 MiB by default), within the memory of the parent instance',
     keyManagement:
       'AWS KMS integration via attestation-based key policies; enclave-specific key derivation via Nitro attestation document',
     sideChannelProtection: [

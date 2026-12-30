@@ -27,9 +27,9 @@ export const ATTESTATION_FLOWS: AttestationFlow[] = [
       'Intel root CA → PCK certificate (ECDSA P-256) → attestation key (AK) that signs the quote',
     signingAlgorithm: 'ECDSA P-256',
     hashAlgorithm: 'SHA-256',
-    pqcMigrationStatus: 'announced',
+    pqcMigrationStatus: 'none',
     pqcMigrationNotes:
-      'Intel says SGX will not move to post-quantum attestation. For TDX, a new DICE-based attestation with ML-DSA will start with the Diamond Rapids Xeon, which has no announced launch date; Xeons already on sale will not be upgraded (Intel staff, Intel Community forum, October and November 2026).',
+      'Intel says SGX will not move to post-quantum attestation. For TDX, a new DICE-based attestation with ML-DSA will start with the Diamond Rapids Xeon; Xeons already on sale will not be upgraded (Intel staff, Intel Community forum, October and November 2026).',
     steps: [
       {
         id: 'dcap-1',
@@ -483,7 +483,7 @@ export const TEE_HSM_INTEGRATIONS: TEEHSMIntegration[] = [
       'TD sends attestation quote to a key broker → broker verifies via Intel PCS → TLS 1.3 channel → broker calls the HSM through PKCS#11 → wrapped keys are provisioned to the TD',
     migrationComplexity: 'medium',
     notes:
-      "Marvell's LiquidSecurity 2 product brief lists PKCS#11, Java JCA/JCE, Microsoft CNG/KSP and an OpenSSL engine as client APIs, and says the adapter supports post-quantum algorithms in non-FIPS mode. The security policy of CMVP certificate 4703 lists ML-KEM and ML-DSA as non-compliant services. TDX attestation shares DCAP infrastructure with SGX — PQC migration coupled. GCP C3 instances with Intel TDX went generally available in September 2024.",
+      "Marvell's LiquidSecurity 2 product brief lists PKCS#11, Java JCA/JCE, Microsoft CNG/KSP and an OpenSSL engine as client APIs, and says the adapter supports post-quantum algorithms in non-FIPS mode. The security policy of CMVP certificate 4703 lists ML-KEM and ML-DSA as non-compliant services. Marvell's separate certificate 5588 (16 November 2026) approves both for its own validated firmware, so check which firmware your HSM runs. TDX attestation shares DCAP infrastructure with SGX — PQC migration coupled. GCP C3 instances with Intel TDX went generally available in September 2024.",
   },
 ]
 
@@ -503,7 +503,7 @@ export const QUANTUM_THREAT_VECTORS: QuantumThreatVector[] = [
     pqcSolution:
       'ML-DSA-65/87 for attestation key signing. Hybrid ECDSA+ML-DSA during transition period. Certificate chain re-issuance from vendor root CAs.',
     vendorTimeline:
-      'Intel: TDX from Diamond Rapids (no launch date), ARM: 2028 (assumed), AMD: 2028 (assumed), AWS: none announced',
+      'Intel: TDX from Diamond Rapids, ARM: 2028 (assumed), AMD: 2028 (assumed), AWS: none announced',
     hndlExposure: false,
     migrationEffort: 4,
   },
@@ -549,7 +549,7 @@ export const QUANTUM_THREAT_VECTORS: QuantumThreatVector[] = [
     severity: 'critical',
     migrationPriority: 1,
     pqcSolution:
-      'Hybrid ML-KEM-768 + ECDH P-256 for TLS 1.3 key exchange (forward secrecy). Requires PQC-capable TLS stacks on both TEE and HSM sides.',
+      'Hybrid ML-KEM-768 + ECDH P-256 for the TLS key exchange (forward secrecy). Requires PQC-capable TLS stacks on both TEE and HSM sides.',
     vendorTimeline: 'OpenSSL 3.5+ (2025), wolfSSL (available), BoringSSL (available)',
     hndlExposure: true,
     migrationEffort: 3,

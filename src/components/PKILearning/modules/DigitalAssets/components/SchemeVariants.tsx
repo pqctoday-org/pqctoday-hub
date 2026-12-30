@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { SHRINCS_REV, LEAN_SPHINCS_REV, REGISTRY_REV } from '../utils/draftRevisions'
 import { ExternalLink } from 'lucide-react'
@@ -362,5 +363,6 @@ export const SchemeVariants: React.FC = () => (
         </a>
       ))}
     </div>
+    <SectionQuestions section="chain-scheme-variants" />
   </section>
 )

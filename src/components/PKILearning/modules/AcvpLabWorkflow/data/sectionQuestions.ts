@@ -32,7 +32,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question: 'What is an A-prefixed CAVP certificate number like A1234, and what does it prove?',
     answer: [
       'An A-prefixed validation number identifies a NIST Cryptographic Algorithm Validation Program (CAVP) entry on CSRC, which serves as the official validation posting instead of a paper certificate.',
-      'It proves an accredited laboratory tested an algorithm implementation with black-box Automated Cryptographic Validation Test System (ACVTS) vectors and NIST validated the outputs.',
+      'It proves an accredited laboratory tested an algorithm implementation with black-box Automated Cryptographic Validation Test System (ACVTS) vectors and NIST checked the outputs.',
       'The entry records the vendor, implementation name, version number, validation date, algorithm details, and the tested operational environment (the operating system and processor).',
       'It does not prove FIPS 140 cryptographic module compliance, because acquiring algorithm validations alone does not meet module validation requirements.',
     ],

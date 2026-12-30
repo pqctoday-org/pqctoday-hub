@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'media-drm-pqc',
   version: '1.0.0',
   // lastReviewed is left unset: it is written together with the module's review record.
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('MovieLabs-ECP-v1-4'),
@@ -29,6 +29,21 @@ export const content: ModuleContent = {
     getStandard('FIPS 203'),
     getStandard('FIPS 204'),
     getStandard('FIPS 205'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Content-Credentials-C2PA-Technical-Specification-Version-2-5'),
+    getStandard('Google-Security-Blog-A-new-path-for-Kyber-on-the-web'),
+    getStandard('Masking-Kyber-First-and-Higher-Order-Implementations'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST NCCoE SP 1800-38B'),
+    getStandard('NIST PQC FAQ'),
+    getStandard('NIST SP 800-227'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('RFC 4998'),
+    getStandard('RFC-9958'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
   ],
 
   algorithms: [

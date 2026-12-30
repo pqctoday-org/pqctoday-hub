@@ -149,6 +149,11 @@ export const SECTOR_STEPS: Partial<Record<string, Partial<Record<PhaseId, Sector
         to: '/learn/network-security-pqc',
       },
       {
+        moduleId: 'telecom-pqc',
+        label: 'Telecom industry PQC migration',
+        to: '/learn/telecom-pqc',
+      },
+      {
         moduleId: 'api-security-jwt',
         label: 'API & JWT security for telecom network-API exposure (Open Gateway)',
         to: '/learn/api-security-jwt',

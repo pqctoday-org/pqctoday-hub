@@ -69,7 +69,7 @@ const LMS_KAT_SPECS: KatTestSpec[] = [
   {
     id: 'stateful-lms-rfc8554-tc1',
     useCase: 'LMS/HSS signature verification, RFC 8554 Test Case 1',
-    standard: 'IETF RFC 8554 Appendix F',
+    standard: 'IRTF RFC 8554 Appendix F',
     referenceUrl: 'https://www.rfc-editor.org/rfc/rfc8554#appendix-F',
     libraryRefId: 'RFC 8554',
     kind: { type: 'lms-sigver', testCase: 1 },
@@ -77,7 +77,7 @@ const LMS_KAT_SPECS: KatTestSpec[] = [
   {
     id: 'stateful-lms-rfc8554-tc2',
     useCase: 'LMS/HSS signature verification, RFC 8554 Test Case 2',
-    standard: 'IETF RFC 8554 Appendix F',
+    standard: 'IRTF RFC 8554 Appendix F',
     referenceUrl: 'https://www.rfc-editor.org/rfc/rfc8554#appendix-F',
     libraryRefId: 'RFC 8554',
     kind: { type: 'lms-sigver', testCase: 2 },

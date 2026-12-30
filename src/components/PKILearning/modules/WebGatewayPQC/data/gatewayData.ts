@@ -264,7 +264,7 @@ export const TERMINATION_PATTERNS: TerminationPattern[] = [
     id: 'terminate-inspect',
     name: 'Terminate & Inspect',
     description:
-      'Gateway terminates TLS, inspects plaintext, forwards to backend (usually plaintext or separate TLS).',
+      'Gateway terminates TLS, inspects plaintext, forwards to backend (usually in plaintext).',
     gatewayHoldsKey: true,
     wafCanInspect: true,
     certsRequired: 1,
@@ -561,7 +561,7 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     pqcStatus: 'production',
     pqcVersion: '3.17 Enterprise (21 December 2026)',
     algorithms: ['X25519MLKEM768'],
-    fipsStatus: 'No',
+    fipsStatus: 'FIPS 140-3 (OpenSSL FIPS Provider 3.5.9)',
     notes:
       'API gateway built on NGINX. The Kong Gateway Enterprise 3.17.0.0 changelog (21 December 2026) adds post-quantum TLS in FIPS and non-FIPS mode; ssl_curves and proxy_ssl_curves set the groups for each direction.',
   },
@@ -585,7 +585,7 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     algorithms: ['X25519MLKEM768'],
     fipsStatus: 'Not stated',
     notes:
-      'Cloudflare says it enabled post-quantum encryption for all websites and APIs in 2022 (its post names no algorithm), and that over 65% of human traffic to Cloudflare is post-quantum encrypted (Cloudflare blog, 7 April 2026).',
+      'Cloudflare says it enabled post-quantum encryption for all websites and APIs in 2022 (its post names no algorithm), and that 73% of human connections to its network use post-quantum encryption (Cloudflare blog, December 2026).',
   },
   {
     id: 'aws-cloudfront',
@@ -618,7 +618,7 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     algorithms: ['X25519MLKEM768'],
     fipsStatus: 'Not stated',
     notes:
-      'Enterprise WAF under Thales portfolio. Hybrid TLS with X25519 plus ML-KEM-768 for client-to-Imperva connections reached general availability at the start of 2026 (Imperva).',
+      'Enterprise WAF under Thales portfolio. Hybrid TLS with X25519 plus ML-KEM-768 for client-to-Imperva connections reached general availability at the start of 2026, and Imperva-to-origin connections followed on 4 October 2026 (Imperva).',
   },
   {
     id: 'cloudflare-zt',

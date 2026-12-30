@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { GitBranch, MessageSquare, Shield, Network } from 'lucide-react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
@@ -87,6 +88,7 @@ export const MLSIntroduction: React.FC<MLSIntroductionProps> = ({ onNavigateToWo
             </p>
           </div>
         </div>
+        <SectionQuestions section="group-messaging-at-scale" />
       </ReaderSection>
 
       <div className="space-y-6">
@@ -100,6 +102,7 @@ export const MLSIntroduction: React.FC<MLSIntroductionProps> = ({ onNavigateToWo
                 </p>
               ))}
             </div>
+            <SectionQuestions section={SECTION_FOR_CHAPTER.get(ch.id) ?? ch.id} />
           </ReaderSection>
         ))}
       </div>
@@ -137,6 +140,7 @@ export const MLSIntroduction: React.FC<MLSIntroductionProps> = ({ onNavigateToWo
             </tbody>
           </table>
         </div>
+        <SectionQuestions section="ciphersuites-at-a-glance" />
       </ReaderSection>
 
       <div className="flex justify-end">

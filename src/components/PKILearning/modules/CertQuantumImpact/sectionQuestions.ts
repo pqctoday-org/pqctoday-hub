@@ -324,8 +324,9 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
   },
   {
     section: 'what-to-learn',
+    // claims-lint-allow: a fixed identifier, never shown to readers
     id: 'openssl-3-5-releases-have-acvp-validated',
-    question: 'Which OpenSSL 3.5+ releases have ACVP-validated ML-KEM, ML-DSA, and SLH-DSA?',
+    question: 'Which OpenSSL 3.5+ releases have validated ML-KEM, ML-DSA, and SLH-DSA?',
     answer: [
       'OpenSSL FIPS Provider 3.5.9 is the OpenSSL 3.5 series release with validated ML-KEM key encapsulation, ML-DSA lattice signatures, and SLH-DSA hash-based signatures.',
       'The OpenSSL Project lists version 3.5.9 as its FIPS 140-3 validated release in the 3.5 series, holding NIST module certificate 5586.',

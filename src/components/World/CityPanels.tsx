@@ -2044,6 +2044,7 @@ export function Legend({
   roleLabel,
   roleFilter,
   onToggleRoleFilter,
+  startCollapsed = false,
 }: {
   filter: GroupFilter
   setFilter: (f: GroupFilter) => void
@@ -2062,8 +2063,10 @@ export function Legend({
   roleLabel?: string | null
   roleFilter?: boolean
   onToggleRoleFilter?: () => void
+  /** Start closed, where the panel would cover part of the flat map. */
+  startCollapsed?: boolean
 }) {
-  const [userCollapsed, setUserCollapsed] = useState(false)
+  const [userCollapsed, setUserCollapsed] = useState(startCollapsed)
   const collapsed = touring || userCollapsed
   const options: { value: GroupFilter; label: string }[] = [
     { value: 'all', label: 'Everything' },

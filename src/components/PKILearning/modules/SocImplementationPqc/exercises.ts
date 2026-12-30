@@ -15,9 +15,9 @@ export const SOC_QUANTUM_EXERCISES: SocExercise[] = [
   {
     title: 'Tabletop: The Friday Afternoon CVE',
     prompt:
-      'A critical CVE is published at 16:30 on a Friday against the specific liboqs version deployed in your production TLS termination layer. Using the cryptographic posture registry, can the SOC identify all affected systems within 4 hours? Who authorizes emergency patching outside the normal change window? Walk through Playbook 1 (PQC Algorithm Vulnerability Disclosure): the CTI severity-and-scope assessment, the registry query, and the named incident commander and pre-authorized emergency change window.',
+      'A critical CVE is published at 16:30 on a Friday against the specific cryptographic library version deployed in your production TLS termination layer. Using the cryptographic posture registry, can the SOC identify all affected systems within 4 hours? Who authorizes emergency patching outside the normal change window? Walk through Playbook 1 (PQC Algorithm Vulnerability Disclosure): the CTI severity-and-scope assessment, the registry query, and the named incident commander and pre-authorized emergency change window.',
     selfCheck:
-      'Verify your after-action checklist covers: (1) a reproducible query against the cryptographic posture registry returning affected liboqs versions and owners within 4 hours, (2) a CTI triage separating remote exploitation from local/config-gated risk, and (3) a pre-authorized emergency change authority and rollback plan so patching is not blocked until Monday.',
+      'Verify your after-action checklist covers: (1) a reproducible query against the cryptographic posture registry returning affected library versions and owners within 4 hours, (2) a CTI triage separating remote exploitation from local/config-gated risk, and (3) a pre-authorized emergency change authority and rollback plan so patching is not blocked until Monday.',
     step: 2,
     cta: 'Open How to Act (Step 3)',
   },

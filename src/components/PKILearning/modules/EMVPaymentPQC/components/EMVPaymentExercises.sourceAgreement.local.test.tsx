@@ -15,10 +15,10 @@ describe('payment network exercise follows the evidence available to the learner
       </MemoryRouter>
     )
     expect(screen.getByText(/Separate published research and guidance/)).toBeVisible()
-    const answer = screen.getByText(/^Visa: Published near-term plan/)
-    expect(answer).toHaveTextContent('stablecoin scope')
+    const answer = screen.getByText(/^Visa: The client roadmap gives ten phases without dates/)
+    expect(answer).toHaveTextContent('near-term plan for stablecoins')
     expect(answer).toHaveTextContent(
-      'not extend Visa’s stablecoin guidance into a card-network deployment claim'
+      'not treat Visa’s client roadmap or stablecoin guidance as a card-network deployment claim'
     )
     expect(answer).toHaveTextContent('UnionPay has not published its own sequence')
     expect(answer).toHaveTextContent('possible multi-badging')

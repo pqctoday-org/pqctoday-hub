@@ -31,7 +31,7 @@ As-of date: `2026-11-21`
 | `DA-17.8`  | `SLIP-0039`                                                    | LINK                | standard         | Classical Shamir share holders; rebuild-in-one-place risk at recovery                    |
 | `DA-21.1`  | `ICANN-Root-Zone-KSK-DPS-8th-Edition`                          | DELTA               | standard         | Six separated trusted roles; HSM smart cards and safes                                   |
 | `DA-21.1b` | `ICANN-Root-Zone-KSK-DPS-8th-Edition`                          | DELTA               | standard         | Tamper-evident bags for signer hardware and share holders’ credentials                   |
-| `DA-21.2`  | `CABF-TLS-BR-v2-2-9`                                           | DELTA               | standard         | Qualified Auditor witness OR full video recording + auditor report                       |
+| `DA-21.2`  | `CA-Browser-Forum-Baseline-Requirements-for-TLS-Server-Certif` | DELTA               | standard         | Qualified Auditor witness OR full video recording + auditor report                       |
 | `DA-21.3`  | `NIST-SP-800-57-Pt2-R1`                                        | DELTA               | standard         | Split knowledge and dual control across ceremony participants                            |
 | `DA-21.3b` | `NIST SP 800-88`                                               | NEW                 | standard         | Clear, Purge (cryptographic erase), Destroy + verification records                       |
 | `DA-21.4`  | `Root-KSK-Ceremonies`                                          | DELTA               | standard         | Public reference for scripts, signed minutes, hashes, witness records                    |

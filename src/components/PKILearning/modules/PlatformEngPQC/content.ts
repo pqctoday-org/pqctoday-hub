@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'platform-eng-pqc',
   version: '1.0.3',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('FIPS 203'),
@@ -33,6 +33,7 @@ export const content: ModuleContent = {
     // sampler cap was lifted the same day — declaring no longer costs coverage.
     getStandard('FIPS 186-5'),
     getStandard('NSA CNSA 2.0'),
+    getStandard('Joint-Statement-on-Recent-Advances-in-Cryptographic-and-Cybe'),
     // DECLARED 2026-08-23: this module labels a hashing mechanism it describes as conforming to FIPS 180-4
     // (the Secure Hash Standard) and cited nothing for it. Found by
     // audit_module_designation_aliases.py — the literal-id check could not match the
@@ -43,6 +44,20 @@ export const content: ModuleContent = {
     getStandard('RFC-3161-Internet-X-509-Public-Key-Infrastructure-Time-Stamp'),
     getStandard('Sigstore-Post-Quantum-Cryptography-2025'),
     getStandard('OpenSSH-Post-Quantum-Cryptography'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Cloudflare-PQ-Internet-2025'),
+    getStandard('Cryptographic-Algorithm-Plans-and-Recommendations-Let-s-Encr'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST SP 800-207'),
+    getStandard('NIST-FIPS140-3-IG-PQC'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('RFC-10033-Hash-Based-Signatures-State-and-Backup-Management'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('RFC-9958'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
   ],
 
   algorithms: [

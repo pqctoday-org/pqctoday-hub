@@ -92,7 +92,7 @@ export const SECURE_DELIVERY_SECTION: SourcedSectionData = {
         },
         {
           id: 'SSD-09',
-          text: "CISA's ACDI Strategy notes that software packages with embedded cryptography, customized applications, or certain operating systems may not be discoverable by automated tools, so agencies may need to request algorithm and key length details from vendors.",
+          text: "CISA's Automated Cryptography Discovery and Inventory (ACDI) Strategy notes that software packages with embedded cryptography, customized applications, or certain operating systems may not be discoverable by automated tools, so agencies may need to request algorithm and key length details from vendors.",
           sourceId: 'US-CISA-ACDI-Strategy-2024',
           edition:
             'CISA Strategy for Migrating to Automated PQC Discovery and Inventory Tools, 2024-08',
@@ -103,7 +103,7 @@ export const SECURE_DELIVERY_SECTION: SourcedSectionData = {
     {
       heading: 'Inventory reporting and format constraints',
       bridge:
-        'Turning discovery findings into usable inventories also involves formal reporting expectations and inconsistent tool output formats.',
+        'Turning discovery findings into usable inventories also involves formal reporting expectations and inconsistent tool output formats. For US federal agencies, OMB Memorandum M-26-15 (June 2026) adds a migration objective of December 31, 2030.',
       sentences: [
         {
           id: 'SSD-11',
@@ -147,7 +147,8 @@ export const SECURE_DELIVERY_SECTION: SourcedSectionData = {
           id: 'SSD-05',
           text: 'NIST CSWP 39 explains that service mesh and sidecar proxies in cloud-native environments abstract cryptographic operations from application workloads, enabling organizations to update cryptographic libraries, manage key rotation, and introduce new algorithms with minimal disruption to running services.',
           sourceId: 'NIST CSWP 39',
-          edition: 'Considerations for Achieving Crypto Agility: Strategies and Practices, 2025-12',
+          edition:
+            'Considerations for Achieving Crypto Agility: Strategies and Practices, updated edition (upd1), 2026-06',
           locator: 'Section 4.3 (Using Service Mesh in Cloud-Native Environments), PDF page 23',
         },
         {
@@ -161,7 +162,8 @@ export const SECURE_DELIVERY_SECTION: SourcedSectionData = {
           id: 'SSD-18',
           text: 'NIST CSWP 39 says enterprise tools should automate identifying, assessing, characterizing, enforcing, and monitoring cryptography across assets, while a cryptographic policy-informed risk assessment engine continuously measures, monitors, and reports enterprise cryptography.',
           sourceId: 'NIST CSWP 39',
-          edition: 'Considerations for Achieving Crypto Agility: Strategies and Practices, 2025-12',
+          edition:
+            'Considerations for Achieving Crypto Agility: Strategies and Practices, updated edition (upd1), 2026-06',
           locator:
             'Section 5 (Crypto Agility Strategic Plan for Managing Organizations’ Crypto Risks), PDF page 28',
         },
@@ -169,7 +171,8 @@ export const SECURE_DELIVERY_SECTION: SourcedSectionData = {
           id: 'SSD-19',
           text: 'NIST CSWP 39 states that decisions on deprecating a cryptographic algorithm must be synchronized among stakeholders so security policies can be updated quickly and translated into technology-specific, machine-consumable configuration profiles representing a crypto policy.',
           sourceId: 'NIST CSWP 39',
-          edition: 'Considerations for Achieving Crypto Agility: Strategies and Practices, 2025-12',
+          edition:
+            'Considerations for Achieving Crypto Agility: Strategies and Practices, updated edition (upd1), 2026-06',
           locator: 'Section 5.2 (Crypto Security Policy Enforcement), PDF page 30',
         },
       ],

@@ -558,7 +558,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Does a B2B SaaS startup actually need FIPS 140-3 unless selling to FedRAMP or US federal agencies?',
     answer: [
       'No, a commercial business software startup does not legally need FIPS 140-3 validation unless federal rules or specific customer contracts require it.',
-      'NIST makes FIPS 140-3 mandatory only for United States federal agencies and contractors operating federal systems, and high-impact FedRAMP cloud authorizations require active NIST-validated modules.',
+      'NIST makes FIPS 140-3 mandatory only for United States federal agencies and contractors operating federal systems, and high-impact FedRAMP cloud authorizations require modules with an active CMVP validation.',
       'For private and commercial companies, NIST makes FIPS 140-3 optional, though it recommends FIPS-validated cryptography for protecting Controlled Unclassified Information in nonfederal systems.',
     ],
   },

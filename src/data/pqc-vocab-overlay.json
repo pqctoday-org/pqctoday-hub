@@ -56,7 +56,8 @@
         "PT",
         "RO",
         "SI",
-        "SK"
+        "SK",
+        "IS"
       ],
       "rationale": "Standards and guidance addressed to Europe as a whole, the EU and the other European countries; members are the jurisdiction registry's Europe regions."
     },
@@ -84,7 +85,8 @@
         "PH",
         "TH",
         "VN",
-        "KZ"
+        "KZ",
+        "PK"
       ],
       "rationale": "Standards and guidance addressed to the Asia-Pacific region; members are the jurisdiction registry's Asia-Pacific region."
     },

@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'crypto-mgmt-modernization',
   version: '1.1.3',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-27',
+  lastEdited: '2026-12-29',
 
   // ORDERED FOR A READER. It used to be ordered for the SAMPLER, and that constraint is
   // gone: accuracy_spotcheck.py opened four entries by even stride, so which four a
@@ -38,7 +38,7 @@ export const content: ModuleContent = {
     // Ratified TLS BR §6.3.2 carries the per-step effective dates (200 days from
     // 2026-03-15, 100 from 2027-03-15, 47 from 2029-03-15) that the ballot page omits.
     // Cited for the record; unsampled for the size reason above.
-    getStandard('CABF-TLS-BR-v2-2-9'),
+    getStandard('CA-Browser-Forum-Baseline-Requirements-for-TLS-Server-Certif'),
     getStandard('NSA CNSA 2.0'), // Current planning milestones come from FAQ v2.2 (2027/2030/2031).
     getStandard('FIPS 204'), // named, never explained by this module — unsampled by design
     // The ballot page states "398 days to 47 days ... starting in March 2026 and

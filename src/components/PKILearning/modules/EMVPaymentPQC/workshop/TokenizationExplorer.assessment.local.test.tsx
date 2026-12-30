@@ -17,7 +17,7 @@ describe('tokenization sample protection boundaries', () => {
   it.each([
     ['Visa Token Service (VTS)', 6, 0],
     ['Mastercard Digital Enablement Service (MDES)', 6, 0],
-    ['American Express Token Service (EST)', 5, 1],
+    ['American Express Token Service (AETS)', 5, 1],
   ])('shows separate exposure and unknown counts for %s', (tsp, exposed, unknown) => {
     render(<TokenizationExplorer />)
     choose('TSP', tsp)
@@ -35,7 +35,7 @@ describe('tokenization sample protection boundaries', () => {
 
   it('plays the real EST sequence, keeps its unspecified HSM step unassessed, and resets', async () => {
     render(<TokenizationExplorer />)
-    choose('TSP', 'American Express Token Service (EST)')
+    choose('TSP', 'American Express Token Service (AETS)')
     vi.useFakeTimers()
     try {
       fireEvent.click(screen.getByRole('button', { name: 'Play animation' }))

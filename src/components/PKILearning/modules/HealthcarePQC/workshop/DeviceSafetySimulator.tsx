@@ -56,7 +56,7 @@ const FDA_PREMARKET_CHECKLIST = [
     id: 'algorithm-selection',
     label: 'PQC algorithm selection justified',
     detail:
-      'The choice of PQC algorithm (e.g., ML-KEM, ML-DSA, LMS) is justified based on device resource constraints, security level requirements, and NIST FIPS standards.',
+      'The choice of PQC algorithm (e.g., ML-KEM, ML-DSA, LMS) is justified based on device resource constraints, security level requirements, and NIST standards (FIPS 203, FIPS 204 and SP 800-208).',
   },
   {
     id: 'key-management',

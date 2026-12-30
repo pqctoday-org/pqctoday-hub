@@ -65,7 +65,7 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
       badge: 'Signing',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'The Notary Project specifies JWS and COSE signature envelopes, and its listed algorithms are RSA-PSS and ECDSA. RFC 10073 now standardizes Composite ML-DSA for X.509/PKIX, but that does not establish Notation or AWS Signer plugin support. For Cosign, current releases still do not document ML-DSA signing or verification, while the Sigstore algorithm registry marks ML-DSA experimental. Sigstore’s October 2026 proposal targets a separate PQC public instance for mid-2027; this is not current tool support. Docker says the Notary v1 service is scheduled to shut down on December 8, 2026. Check each product’s current documentation before choosing a migration path.',
+        'The Notary Project specifies JWS and COSE signature envelopes, and its listed algorithms are RSA-PSS and ECDSA. RFC 10073 now standardizes Composite ML-DSA for X.509/PKIX, but that does not establish Notation or AWS Signer plugin support. For Cosign, current releases still do not document ML-DSA signing or verification, while the Sigstore algorithm registry marks ML-DSA experimental. Sigstore’s October 2026 proposal targets a separate PQC public instance for mid-2027; this is not current tool support. Docker set December 8, 2026 as the shutdown date of its Notary v1 service, and that date has passed. Check each product’s current documentation before choosing a migration path.',
       config: { step: 2 },
     },
     {

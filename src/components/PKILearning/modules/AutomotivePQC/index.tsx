@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { LayoutGrid, Activity, ShieldCheck, Truck, Key, Calendar } from 'lucide-react'
 import { AutomotivePQCIntroduction } from './components/AutomotivePQCIntroduction'
@@ -108,6 +109,7 @@ const PARTS: WorkshopPart[] = [
 export const AutomotivePQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="V2X PKI migration, sensor data integrity, ISO 26262 safety-crypto intersection, HSM lifecycle management, OTA orchestration, digital car keys, and 15-20 year vehicle crypto-agility."
     learn={(api) => <AutomotivePQCIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

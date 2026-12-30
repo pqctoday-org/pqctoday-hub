@@ -59,7 +59,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-16.3b': {
     id: 'DA-16.3b',
-    text: 'CGGMP21 (IACR ePrint 2021/060) specifies a UC-secure proactive threshold ECDSA protocol with periodic key-share refresh and identifiable aborts so honest parties can detect and attribute protocol-blocking faults.',
+    text: 'CGGMP21 (IACR ePrint 2021/060) specifies a UC-secure (universally composable: still secure when run alongside other protocols) proactive threshold ECDSA protocol with periodic key-share refresh and identifiable aborts so honest parties can detect and attribute protocol-blocking faults.',
     sourceId: 'IACR-ePrint-2021-060-CGGMP21',
     edition: 'IACR ePrint 2021/060 (CGGMP21, updated 2024-10-21)',
     locator: '§1 Introduction & Key-Refresh / Identifiable Abort',
@@ -76,7 +76,7 @@ export const SOURCE_CLAIMS = {
     text: 'RFC 5280 defines X.509 v3 certificate path validation and Certificate Revocation Lists (CRLs) for revoking control-plane certificates such as TLS/mTLS and operator credentials.',
     sourceId: 'RFC 5280',
     edition: 'IETF RFC 5280 (May 2008)',
-    locator: '§5 CRL and CRL Extensions Profile',
+    locator: '§5 CRL and CRL Extensions Profile & §6 Certification Path Validation',
   },
   'DA-16.5b': {
     id: 'DA-16.5b',
@@ -90,14 +90,15 @@ export const SOURCE_CLAIMS = {
     text: 'NIST SP 800-57 Part 1 Rev. 5 (final) defines key-lifecycle states, cryptoperiod selection factors, and guidance for key rotation, backup, archival, and destruction.',
     sourceId: 'NIST-SP-800-57-Pt1-R5',
     edition: 'NIST SP 800-57 Part 1 Rev. 5 (Final, May 2020)',
-    locator: '§5.3.6 Cryptoperiods & §8 Key-Management Phases and Functions',
+    locator:
+      '§5.3 Cryptoperiods, §7 Key States and Transitions & §8 Key-Management Phases and Functions',
   },
   'DA-16.6b': {
     id: 'DA-16.6b',
     text: 'NIST SP 800-57 Part 1 Rev. 6 (Initial Public Draft, December 2025 — draft, not final) updates key-management guidance to add FIPS 203/204/205 post-quantum algorithm categories and transition considerations.',
     sourceId: 'NIST-SP-800-57-Pt1-R6',
     edition: 'NIST SP 800-57 Part 1 Rev. 6 (Draft, 2025-12-05)',
-    locator: '§5.6 Security Strengths & PQC Key Management',
+    locator: '§4.6 Guidelines for Cryptographic Algorithm and Key-Size Selection',
   },
   'DA-16.8a': {
     id: 'DA-16.8a',
@@ -178,14 +179,14 @@ export const SOURCE_CLAIMS = {
   },
   'DA-17.5': {
     id: 'DA-17.5',
-    text: 'Fireblocks’ Recovery Utility documentation (vendor pattern) describes a Recovery Utility that lets customers generate and verify a Recovery Kit, test the recovery procedure, and in a disaster recover workspace private keys and derive wallet keys and addresses — raising the operational question of who can run the kit and whether recovery rebuilds the full key in one place.',
+    text: 'Fireblocks’ Recovery Utility documentation (vendor pattern) describes a Recovery Utility that lets customers generate keys for and verify a Recovery Kit, test the recovery procedure, and in a disaster recover workspace private keys and derive wallet keys and addresses — raising the operational question of who can run the kit and whether recovery rebuilds the full key in one place.',
     sourceId: 'Fireblocks-Recovery-Utility-Key-Recovery-Kit-Disaster-Recove',
     edition: 'Fireblocks Recovery Utility Documentation (Vendor Pattern)',
     locator: 'Key Recovery Kit & Disaster Recovery',
   },
   'DA-17.6': {
     id: 'DA-17.6',
-    text: 'Thales Luna Backup HSM 7 documentation (vendor pattern) illustrates M-of-N multifactor quorum-authenticated HSM backup, and restore to a partition that shares the same cloning domain.',
+    text: 'Thales Luna Backup HSM 7 documentation (vendor pattern) illustrates M-of-N multifactor quorum-authenticated HSM backup, and restore to a partition that shares the same cloning domain (a secret set when the partition is initialized).',
     sourceId: 'Luna-Backup-HSM-7-Connected-to-Luna-HSM-Client-Using-Direct',
     edition: 'Thales Luna Backup HSM 7 Documentation (Vendor Pattern)',
     locator: 'Direct Multifactor Quorum Authentication Backup',
@@ -206,9 +207,9 @@ export const SOURCE_CLAIMS = {
   },
   'DA-21.2': {
     id: 'DA-21.2',
-    text: 'CA/Browser Forum TLS Baseline Requirements v2.2.9 §6.1.1.1 binds publicly trusted TLS CAs: for root CA and externally operated subordinate CA key pairs they SHALL have a key-generation script, a Qualified Auditor witness OR a video recording of the entire generation ceremony, and a Qualified Auditor report. For the root operator’s own subordinate CAs, the script and the witness or video are a SHOULD.',
-    sourceId: 'CABF-TLS-BR-v2-2-9',
-    edition: 'CA/Browser Forum TLS Baseline Requirements v2.2.9',
+    text: 'CA/Browser Forum TLS Baseline Requirements §6.1.1.1 (the same rule in v2.3.2 and in the current v2.3.2) binds publicly trusted TLS CAs: for root CA and externally operated subordinate CA key pairs they SHALL have a key-generation script, a Qualified Auditor witness OR a video recording of the entire generation ceremony, and a Qualified Auditor report. For the root operator’s own subordinate CAs, the script and the witness or video are a SHOULD.',
+    sourceId: 'CA-Browser-Forum-Baseline-Requirements-for-TLS-Server-Certif',
+    edition: 'CA/Browser Forum TLS Baseline Requirements v2.3.2',
     locator: '§6.1.1.1 CA Key Pair Generation',
   },
   'DA-21.1b': {
@@ -250,7 +251,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-21.9': {
     id: 'DA-21.9',
-    text: 'Zero-knowledge trusted-setup ceremonies (such as the Ethereum KZG Ceremony) are a distinct ceremony class whose sole security goal is destroying every participant’s secret ("toxic waste") rather than preserving a usable custody key.',
+    text: 'Zero-knowledge trusted-setup ceremonies (such as the Ethereum KZG Ceremony) are a distinct ceremony class whose goal is to destroy secrets ("toxic waste") rather than preserve a usable custody key; it is secure if at least one participant destroys theirs.',
     sourceId: 'Ethereum-KZG-Ceremony-Specifications-and-Documentation',
     edition: 'Ethereum KZG Ceremony Specifications',
     locator: 'Overview & Security Model (1-of-N Honesty / Secret Destruction)',
@@ -264,7 +265,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-22.2': {
     id: 'DA-22.2',
-    text: 'NIST Cybersecurity Framework (CSF) 2.0 defines the Detect (DE: Continuous Monitoring, Adverse Event Analysis) and Respond (RS: Incident Management, Analysis, Mitigation) functions as a standard vocabulary for custody alerting and playbooks.',
+    text: 'NIST Cybersecurity Framework (CSF) 2.0 defines the Detect (DE: Continuous Monitoring, Adverse Event Analysis) and Respond (RS: Incident Management, Analysis, Reporting and Communication, Mitigation) functions as a standard vocabulary for custody alerting and playbooks.',
     sourceId: 'NIST-CSF-2.0',
     edition: 'NIST CSF 2.0 (CSWP 29, 2024-02-26)',
     locator: 'Detect (DE) & Respond (RS) Functions',
@@ -285,7 +286,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-22.4a': {
     id: 'DA-22.4a',
-    text: 'The ERC-20 standard requires emitting an Approval event on successful allowance updates (including after an EIP-2612 permit is submitted on-chain), whereas EIP-7702 delegations emit no dedicated event log and require inspecting type-4 transaction authorization lists or account code.',
+    text: 'The ERC-20 standard requires an Approval event on every successful approve() call, and EIP-2612 requires one when a permit is submitted on-chain, whereas EIP-7702 delegations emit no dedicated event log and require inspecting type-4 transaction authorization lists or account code.',
     sourceId: 'ERC-20-Token-Standard',
     edition: 'Ethereum ERC-20 (Final, 2015-11-19)',
     locator: 'Events -> Approval',
@@ -306,7 +307,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-23.1a': {
     id: 'DA-23.1a',
-    text: 'OASIS PKCS#11 v3.2 separates Security Officer (CKU_SO) and normal user (CKU_USER) sessions and defines CKA_ALWAYS_AUTHENTICATE so sensitive private keys require a C_Login with CKU_CONTEXT_SPECIFIC immediately after C_SignInit.',
+    text: 'OASIS PKCS#11 v3.2 separates Security Officer (CKU_SO) and normal user (CKU_USER) sessions and defines CKA_ALWAYS_AUTHENTICATE so sensitive private keys require a C_Login with CKU_CONTEXT_SPECIFIC immediately after C_SignInit, so an open session alone is not enough to sign.',
     sourceId: 'PKCS11-V32-OS-OASIS',
     edition: 'OASIS PKCS#11 v3.2 (OASIS Standard, 2026-06-03)',
     locator: '§4.10 Private Key Objects (CKA_ALWAYS_AUTHENTICATE) & §5.6.8 C_Login',
@@ -320,7 +321,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-23.2': {
     id: 'DA-23.2',
-    text: 'NIST SP 800-63B-4 makes authenticator assurance level (AAL) selection contextual: it recognizes synced passkeys as phishing-resistant at AAL2 and requires a non-exportable, hardware-bound cryptographic authenticator at AAL3.',
+    text: 'NIST SP 800-63-4 matches the authenticator assurance level (AAL) to the risk, and SP 800-63B-4 recognizes synced passkeys as phishing-resistant at AAL2 and requires a non-exportable, hardware-bound cryptographic authenticator at AAL3.',
     sourceId: 'NIST-SP-800-63B-4',
     edition: 'NIST SP 800-63B-4 (July 2025)',
     locator: '§2.2 AAL2 & §2.3 AAL3 Authenticator Requirements',
@@ -369,7 +370,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-24.3': {
     id: 'DA-24.3',
-    text: 'ISO 22301:2019 (paid standard; catalogue identity reference) establishes the business continuity management system (BCMS) vocabulary for operational resilience and disaster recovery governance.',
+    text: 'ISO 22301:2019 (paid standard; catalogue identity reference) sets the requirements for a business continuity management system (BCMS): preparing for, responding to and recovering from disruptions.',
     sourceId: 'ISO-22301-2019',
     edition: 'ISO 22301:2019 (Catalogue Reference)',
     locator: 'Scope & BCMS Structure',
@@ -383,7 +384,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-25.1': {
     id: 'DA-25.1',
-    text: 'In OASIS PKCS#11 v3.2, C_DestroyObject destroys a single token object and returns CKR_ACTION_PROHIBITED if CKA_DESTROYABLE is CK_FALSE; it makes no guarantees about prior copies, clones, backups, or physical media.',
+    text: 'In OASIS PKCS#11 v3.2, C_DestroyObject destroys a single object (session or token) and returns CKR_ACTION_PROHIBITED if CKA_DESTROYABLE is CK_FALSE; it makes no guarantees about prior copies, clones, backups, or physical media.',
     sourceId: 'PKCS11-V32-OS-OASIS',
     edition: 'OASIS PKCS#11 v3.2 (OASIS Standard, 2026-06-03)',
     locator: '§5.7.3 C_DestroyObject & CKA_DESTROYABLE',
@@ -392,19 +393,19 @@ export const SOURCE_CLAIMS = {
     id: 'DA-25.2a',
     text: 'The NIST FIPS 140-3 Implementation Guidance quotes the ISO/IEC 19790:2012 rule that a module “shall provide methods to zeroise all unprotected SSPs and key components within the module” (SSP: sensitive security parameter). Use that service before disposal or return, following the vendor’s procedure.',
     sourceId: 'NIST-FIPS140-3-IG-PQC',
-    edition: 'NIST FIPS 140-3 Implementation Guidance (2026-08-19)',
+    edition: 'NIST FIPS 140-3 Implementation Guidance (2026-12-03)',
     locator: 'IG 9.7.A, quoting assertion AS09.28',
   },
   'DA-25.2b': {
     id: 'DA-25.2b',
-    text: 'ISO/IEC 19790:2012 (paid standard; incorporated by reference into FIPS 140-3) specifies cryptographic module security levels and mandatory zeroisation of plaintext sensitive security parameters.',
+    text: 'ISO/IEC 19790:2012 (paid standard; incorporated by reference into FIPS 140-3, although ISO has since published ISO/IEC 19790:2025) specifies cryptographic module security levels and mandatory zeroisation of plaintext sensitive security parameters.',
     sourceId: 'ISO-IEC-19790-2012',
     edition: 'ISO/IEC 19790:2012 (Catalogue Reference)',
     locator: 'Incorporated by FIPS 140-3 — SSP Zeroisation',
   },
   'DA-25.3b': {
     id: 'DA-25.3b',
-    text: 'In OASIS KMIP v2.1, an Active key cannot be destroyed directly; it must be Revoked or Deactivated first (revoking for compromise transitions it to Compromised), after which Pre-Active, Deactivated, or Compromised keys may be Destroyed.',
+    text: 'In OASIS KMIP v2.1, an Active key cannot be destroyed directly; it must be Revoked or Deactivated first (revoking for compromise transitions it to Compromised), after which a Deactivated key, like a Pre-Active one, can move to Destroyed, and a Compromised key to Destroyed Compromised.',
     sourceId: 'KMIP-V2-1-OASIS',
     edition: 'OASIS KMIP Specification v2.1 (2020-12-14)',
     locator: '§6.1.15 Destroy & §4.57 State',

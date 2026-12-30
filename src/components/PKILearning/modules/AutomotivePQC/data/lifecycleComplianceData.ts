@@ -168,7 +168,7 @@ export const AUTOMOTIVE_HSM_TIERS: AutomotiveHSMTier[] = [
       'Vendor hardware security profile (SHE-class module): the profile, scope and version come from the SoC vendor, so check its datasheet and certificates',
     fipsLevel: 'N/A (automotive-grade, not FIPS)',
     pqcSupport: 'Limited — depends on SoC vendor (NXP S32G, Infineon AURIX TC4x)',
-    typicalVendors: ['NXP S32G (HSE)', 'Infineon AURIX TC4x (HSM)', 'Renesas R-Car (ICUMHA)'],
+    typicalVendors: ['NXP S32G (HSE)', 'Infineon AURIX TC4x (CSRM/CSS)', 'Renesas R-Car (ICUMHA)'],
     keyTypes: [
       'OTA verification key',
       'Inter-ECU auth keys',
@@ -358,7 +358,7 @@ export const AUTOMOTIVE_COMPLIANCE_MILESTONES: AutomotiveComplianceMilestone[] =
     year: 2035,
     quarter: 'Q4',
     description:
-      'An interim summary (November 2025) by the inter-ministerial council on PQC use in government agencies aims, in principle, to migrate to PQC by 2035. It covers government systems and is not a vehicle rule.',
+      'An interim summary (November 2025) by the inter-ministerial council on PQC use in government agencies aims, in principle, to migrate to PQC by 2035. On 25 December 2026 the prime minister asked for high-priority government systems to migrate by 2031. This covers government systems and is not a vehicle rule.',
     pqcRelevance: 'informational',
     confidence: 'published',
     affectedSystems: ['Government systems'],

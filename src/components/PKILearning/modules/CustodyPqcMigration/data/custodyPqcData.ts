@@ -33,7 +33,7 @@ export const THRESHOLD_COMPARISON_ROWS: ThresholdComparisonRow[] = [
     example: 'CMP (ePrint 2020/492) / CGGMP21 (ePrint 2021/060)',
     maturity: 'research',
     verifierCompatibility: 'Standard ECDSA verifier (quantum-vulnerable; Paillier internal)',
-    rounds: '3–4 rounds (presigning + 1 online)',
+    rounds: '4 rounds (3 presigning + 1 online)',
     partyModel: 'Dishonest majority (t-of-n)',
     signatureSize: '64–65 B',
     claimId: 'DA-6.3a',
@@ -60,7 +60,7 @@ export const THRESHOLD_COMPARISON_ROWS: ThresholdComparisonRow[] = [
   },
   {
     family: 'Threshold-Friendly Lattice Variant (non-FIPS-204)',
-    example: 'Threshold Raccoon / TRaccoon / Hermine / Ringtail',
+    example: 'Threshold Raccoon (TRaccoon) / TRaccoon-IA / Hermine / Ringtail',
     maturity: 'research',
     verifierCompatibility: 'Requires new chain / verifier algorithm (not FIPS 204)',
     rounds: '2–3 rounds (no rejection-sampling restarts)',
@@ -440,7 +440,7 @@ export const PLANNER_COMPONENTS: PlannerComponent[] = [
   },
   {
     id: 'eth-precompile-track',
-    name: 'Ethereum PQ precompile tracking (EIP-8051/8052/8355/8141)',
+    name: 'Ethereum PQ precompile and account tracking (EIP-8051/8052/8355 and EIP-8141)',
     correctPlane: 'chain',
     correctPhase: 'P2',
     isHndl: false,
@@ -699,7 +699,7 @@ export const HW_CLAIM_CARDS: HwClaimCard[] = [
     id: 'samsung-s3sse2a-cert',
     productLabel: 'Samsung S3SSE2A Embedded Secure Element (Thales / ANSSI)',
     statement:
-      'Press release announces PQ-capable secure element without naming algorithms; ANSSI report ANSSI-CC-2024/26-R01 lists an ML-DSA library outside certified services.',
+      'Press release announces PQ-capable secure element without naming algorithms; ANSSI report ANSSI-CC-2024/26-R01 covers an optional ML-DSA library, so check whether a given chip includes it.',
     correctPart: 'device-integrity',
     correctMaturity: 'vendor-announced',
     explanation:

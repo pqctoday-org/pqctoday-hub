@@ -29,6 +29,55 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.260.0] - 2026-12-29
+
+The last 22 lessons gain a checked Q&A tab with corrected facts, posters and videos, the Timeline and Compliance pages carry the official statements of late 2026, national algorithms follow their latest official documents, Migrate lists eight more products, and the City gets a picture map for phones and slower computers.
+
+### Added
+
+- **New lesson: Telecom Industry PQC** [view:/learn] [persona:architect] [persona:ops] [persona:grc] [persona:researcher]: how operators plan a rolling post-quantum migration, following GSMA guidance. It covers roaming partners, links from base stations to the core, the core network, remote SIM management, vendor evidence and planning, with four activities, exercises, posters, questions and answers, and quiz questions. Subscriber privacy and SIM keys stay in the 5G Security lesson. A 12-minute video goes with it. The lesson is marked as work in progress.
+- **GSMA's 4G and 5G roaming guide in the Library** [view:/library] [persona:architect] [persona:ops] [persona:grc]: added GSMA PQ.05, two GSMA statements from 2026 and an ENISA note on AI and post-quantum cryptography, each linked to the new lesson.
+- **Q&A tabs on the last 22 lessons** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: 601 more questions with checked answers, covering quantum key distribution, confidential computing, secrets, databases, web gateways, testing, stateful signatures, platform engineering, security operations, digital identity, trust services, secure messaging, media protection, digital assets, three custody lessons, payments, healthcare, automotive, aerospace and 5G.
+- **44 more sources in the Library** [view:/library] [persona:researcher] [persona:architect] [persona:grc] [persona:ops]: added documents behind the new answers, including the messaging security architecture (RFC 9750), ETSI signature standards, a 3GPP study on post-quantum 5G, Solana's post-quantum plan, Japan's new cipher list, the SEC's custody proposal and telecom migration guides from ATIS.
+- **138 official statements added to the Timeline** [view:/timeline] [persona:grc] [persona:executive] [persona:architect]: they come from 53 countries, territories and international groups, with most statements from October to December 2026. Each entry says whether a date changed, stayed the same or was not given. South Korea now targets 2031 for critical systems instead of 2035, and Japan asks high-priority government systems to migrate by 2031. Lithuania has set legal dates in 2027, 2031 and 2036.
+- **Older Timeline entries link to the newer ones** [view:/timeline] [persona:grc] [persona:researcher]: an entry that a later statement changes now shows "Updated by" with a link, and the newer entry links back.
+- **7 more national frameworks in Compliance** [view:/compliance] [persona:grc] [persona:executive]: BaFin's notice for German financial firms, Denmark's roadmap, Slovakia's national plan, Brazil's transition strategy, Lithuania's government resolution, Hungary's Cybersecurity Act and the Belgian telecom regulator's roadmap.
+- **8 more products in Migrate** [view:/migrate] [persona:architect] [persona:ops] [persona:developer]: added QApp PQC SDK, QApp PQ VPN, Post-Quantum tunnr, PQChat, Nomidio, Codebat Sign, Codebat Vault and SecureMachines Pingala. Where only a vendor's marketing page supports a post-quantum claim, the entry says so.
+- **134 more product links in Migrate** [view:/migrate] [persona:architect] [persona:ops] [persona:developer]: 76 products gain a link to their product brief and 58 to their user manual.
+- **A flat map when the 3D City runs slowly** [view:/world] [persona:curious] [persona:executive]: on a computer that struggles with the 3D view, the City offers a picture of itself with every place named, the same places and stories, and a way back to 3D.
+- **The City map on phones is now a picture of the City** [view:/world] [persona:curious] [persona:executive]: the Map tab shows the real streets and buildings with their names instead of dots. Drag to look around, pinch to zoom, and tap a place or a machine to open it.
+
+### Changed
+
+- **Visa's post-quantum readiness score is now 3** [view:/learn] [persona:executive] [persona:architect] [persona:grc]: the payments lesson now counts Visa's published ten-step roadmap for its clients, which gives concrete steps but no dates.
+- **The Assistant recognises questions from the last 22 lessons** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: it can now offer their checked answers.
+
+### Fixed
+
+- **Maker and licence of hbs-lms corrected** [view:/migrate] [persona:developer]: its Migrate entry now names the right maker and licence.
+- **Dead product links replaced in Migrate** [view:/migrate] [persona:architect] [persona:ops] [persona:developer]: 53 products and three vendors now link to pages that open.
+- **Marvell LiquidSecurity 2 now shows its post-quantum certificate** [view:/migrate] [view:/learn] [persona:architect] [persona:cert-engineer]: its Migrate entry and two lessons name FIPS 140-3 certificate #5588, which approves ML-KEM and ML-DSA for that certificate's firmware.
+- **GSMA documents carry their right names** [view:/library] [view:/compliance] [view:/learn] [persona:architect] [persona:ops] [persona:grc]: entries that named NG.116 or FS.50 now name the document or page they open.
+- **No GSMA migration deadline** [view:/compliance] [persona:grc] [persona:executive] [persona:ops]: the 2026-2028 deadline had no source, so the entry now says that GSMA has set none.
+- **The site's own cryptography inventory leaves out retired products** [view:/migrate] [persona:ops] [persona:cert-engineer]: products no longer in the catalog are no longer listed in the downloadable inventory.
+- **Custody rules that are about to change are named** [view:/learn] [persona:grc] [persona:executive]: the Custody Governance lesson now covers the SEC's October 2026 proposal, which is not yet a rule, and Japan's July 2026 act, which moves crypto-asset trading rules to another law.
+- **Links from algorithms to products repaired** [view:/algorithms] [view:/migrate] [persona:developer] [persona:researcher]: links to the code of NTRU+, AIMer, HAETAE, Aigis, pqcrypto and hbs-lms open the right page again.
+- **Lesson facts brought up to December 2026** [view:/learn] [persona:architect] [persona:ops] [persona:developer] [persona:grc]: corrected facts that had changed or were wrong, including Solana's February 2027 post-quantum target, the AWS regions that offer ML-KEM keys, and dates from NIST's final transition plan.
+- **National dates corrected across the site** [view:/learn] [view:/compliance] [view:/timeline] [persona:grc] [persona:executive]: 14 Compliance entries, the country comparison table, four lessons, the FAQ and two quiz questions now follow the newest official dates, including those of South Korea, Japan, Norway, Ireland, New Zealand and Czechia.
+- **13 lesson posters corrected** [view:/learn] [persona:curious] [persona:architect] [persona:ops] [persona:developer]: posters in 11 lessons, including quantum key distribution, digital assets, payments and web gateways, now match the lesson text.
+- **Certification wording made exact** [view:/learn] [persona:cert-engineer] [persona:grc] [persona:architect]: answers in seven lessons now say that modules are validated under the CMVP program, instead of calling them certified or validated by NIST.
+- **AWS key regions corrected in Migrate and the quiz** [view:/migrate] [view:/learn] [persona:architect] [persona:ops]: AWS KMS offers ML-KEM keys everywhere except the China Regions.
+- **22 lesson videos corrected** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: the videos of the last 22 lessons have a cleaner narration without cut-off words, and 17 of them now give the corrected facts.
+- **The City shows its colors again** [view:/world] [persona:curious] [persona:executive]: the light was too strong, so sand, lawns and pale roofs all looked plain white. The open land around the City is now a soft green.
+- **Places open with one click while a service is open** [view:/world] [persona:curious] [persona:executive]: in the City, clicking another place or machine could close the open service without opening the new one.
+
+### Data
+
+- **National algorithm lists brought up to date** [view:/algorithms] [persona:architect] [persona:grc]: Japan, the EU certification group (ECCG), ETSI and Italy now follow their 2026 documents, including Japan's first listed post-quantum signatures. End dates for Germany, France and Korea now show only what their documents say, and Spain's entries now include FrodoKEM.
+- **Australia's approved algorithms rechecked** [view:/algorithms] [persona:architect] [persona:grc]: the entries now follow the December 2026 edition of the national security manual.
+- **Korean algorithms match their final specifications** [view:/algorithms] [persona:developer] [persona:researcher]: sizes for SMAUG-T, NTRU+, HAETAE and AIMer are corrected, NTRU+-864 replaces a parameter set that does not exist, and pairings with classical key sizes are marked as indicative.
+- **Chinese Aigis entries corrected** [view:/algorithms] [persona:researcher]: names and sizes now match the authors' own implementation, and security levels the authors do not state are no longer shown.
+
 ## [4.259.0] - 2026-12-28
 
 Twenty-two more lessons gain a checked Q&A tab, every Q&A tab is now grouped by what you want to know, 22 lesson videos are remade, Migrate lists 104 more products, and outdated facts in lessons, product records and eight technical posters are corrected to December 2026.

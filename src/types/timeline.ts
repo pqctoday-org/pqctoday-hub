@@ -87,6 +87,8 @@ export interface TimelineEvent {
   // CSV `library_refs` (strict keys into the Library's reference_id) and
   // `related_standards` (free-text standard labels), ";"-delimited.
   libraryRefs?: string[]
+  /** event_ids of newer timeline records that update this one (CSV `updated_by`). */
+  updatedBy?: string[]
   relatedStandards?: string[]
   // CSV `industries` and `module_ids` (Learn module slugs), ";"-delimited.
   industries?: string[]

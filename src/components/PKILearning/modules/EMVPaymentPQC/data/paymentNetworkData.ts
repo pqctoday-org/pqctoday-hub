@@ -53,17 +53,22 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
     },
     pqcPosture: 'published-guidance',
     pqcStance:
-      'Published guidance only: Visa Research lists quantum-safe payments as a focus area, and its stablecoin guidance calls for cryptographic inventory, agile key management, standards coordination and non-production testing. No card-network rollout commitment has been published.',
+      'Published guidance only: Visa says that where it still uses asymmetric encryption it is moving to quantum-resistant alternatives, and it has published a practical roadmap for its clients. Its stablecoin guidance calls for cryptographic inventory, agile key management, standards coordination and non-production testing. No card-network rollout commitment has been published.',
     pqcInitiatives: [
       'Visa Research lists quantum-safe payments as a Quantum Security focus area',
-      'The guidance calls for cryptographic inventory, algorithm evaluation, agile key management, standards coordination and non-production testing',
+      'A ten-step client roadmap runs from naming a program owner and building a cryptographic inventory to hybrid pilots and full adoption',
+      'The stablecoin guidance calls for cryptographic inventory, algorithm evaluation, agile key management, standards coordination and non-production testing',
       'Visa is an equal owner of EMVCo, whose Security Working Group is assessing quantum risk to EMV Chip',
     ],
     pqcTimeline:
-      'Published near-term plan (stablecoin scope): inventory vulnerable cryptography, prepare agile key management, join standards work and test in non-production. No public Visa card-network rollout sequence or commitment was found.',
+      'The client roadmap gives ten phases without dates. Published near-term plan for stablecoins: inventory vulnerable cryptography, prepare agile key management, join standards work and test in non-production. No public Visa card-network rollout sequence or commitment was found.',
     evidenceBasis:
-      'Direct Visa publications plus EMVCo documents. The module does not extend Visa’s stablecoin guidance into a card-network deployment claim.',
+      'Direct Visa publications plus EMVCo documents. The module does not treat Visa’s client roadmap or stablecoin guidance as a card-network deployment claim.',
     officialSources: [
+      {
+        label: 'Visa — A practical path from inventory to post-quantum (2026)',
+        url: 'https://corporate.visa.com/content/dam/VCOM/corporate/visa-perspectives/security-and-trust/documents/a-practical-path-from-inventory-to-post-quantum.pdf',
+      },
       {
         label: 'Visa — Preparing stablecoins for the quantum era (2026)',
         url: 'https://global-corporate.review.visa.com/en/sites/visa-perspectives/trends-insights/stablecoins-post-quantum-cryptography-threats.html',
@@ -77,7 +82,7 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
       scale: 5,
       offlineExposure: null,
       tokenization: null,
-      pqcReadiness: 2,
+      pqcReadiness: 3,
       regulatoryPressure: null,
       legacyBurden: null,
     },
@@ -89,7 +94,7 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
       tokenization:
         'Not scored: the page names a token platform but gives no figure or source for its reach.',
       pqcReadiness:
-        'Score 2: published guidance with concrete steps, but it is scoped to stablecoins and no card-network plan is public, which sits between anchors 1 and 3.',
+        'Score 3: Visa’s ten-step post-quantum roadmap for its payment clients gives concrete steps, and no dated card-network rollout is public.',
       regulatoryPressure:
         'Not scored: no network-specific regulatory evidence is shown on this page.',
       legacyBurden:
@@ -257,7 +262,7 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
       },
     },
     offlineAuthSupported: true,
-    tokenizationPlatform: 'American Express Token Service (EST)',
+    tokenizationPlatform: 'American Express Token Service (AETS)',
     emvcoMember: true,
     currentCrypto: {
       offlineAuth: ['RSA, up to 1984 bits (CDA)'],
@@ -265,7 +270,7 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
       keyManagement: ['RSA-2048 key transport'],
       ecommerce: [
         'TLS 1.2/1.3 ((EC)DHE key exchange, RSA/ECDSA certificate signatures)',
-        'SafeKey 2.0 (3DS-based)',
+        'SafeKey 2.x (3DS-based)',
       ],
     },
     pqcPosture: 'readiness-program',
@@ -430,7 +435,7 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
       },
     },
     offlineAuthSupported: true,
-    tokenizationPlatform: 'Discover Network Token Service',
+    tokenizationPlatform: 'Discover Digital Exchange (DDX) tokenization',
     emvcoMember: true,
     currentCrypto: {
       offlineAuth: ['RSA, up to 1984 bits (DDA primarily)'],

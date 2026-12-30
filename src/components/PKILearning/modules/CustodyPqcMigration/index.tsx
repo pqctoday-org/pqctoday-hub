@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { ShieldAlert, Route, KeyRound, Cpu } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
@@ -79,6 +80,7 @@ const PARTS: WorkshopPart[] = [
 export const CustodyPqcMigrationModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="What a quantum attacker changes for digital-asset custody and how to migrate — HSM/MPC/enclave quantum deltas, PQ threshold MPC research, SLIP-39 seed backups, hardware wallet claims, PQ smart accounts, and phased migration."
     learn={(api) => (
       <CustodyPqcIntroduction onNavigateToWorkshop={(step) => api.goToWorkshop(step)} />

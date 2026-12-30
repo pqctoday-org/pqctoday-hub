@@ -28,6 +28,8 @@ export interface SourceClaim {
     | 'assurance-standard'
     | 'market-practice-broker'
     | 'technical-research'
+    | 'proposed-rule'
+    | 'enacted-change'
 }
 
 export interface AnalysisClaim {
@@ -197,6 +199,14 @@ export const SOURCE_CLAIMS = {
     locator: 'Clarification on bank custody & sub-custodian outsourcing',
     force: 'permissibility-context',
   },
+  'DA-18.9e': {
+    id: 'DA-18.9e',
+    text: 'On 1 October 2026 the SEC proposed changes to the custody rules for registered investment advisers and regulated funds. The proposal would let State trust companies hold crypto assets for them. It is not a rule in force: comments were due by 7 December 2026. If it is adopted, staff views that are inconsistent with it would be superseded, and the SEC lists the September 2025 no-action letter among the staff statements on this topic.',
+    sourceId: 'SEC-Proposed-Crypto-Custody-Rules-2026',
+    edition: '91 FR 63870, proposed rule (6 October 2026)',
+    locator: 'Summary; Dates; section II.K (Existing Staff No-Action Letters)',
+    force: 'proposed-rule',
+  },
   'DA-18.10a': {
     id: 'DA-18.10a',
     text: 'Japan’s Payment Services Act (Act No. 59 of 2009, as amended) establishes registration, information security, and user-property management obligations for Cryptoasset Exchange Service Providers, requiring customer crypto-assets to be managed separately from proprietary assets using reliable methods specified by Cabinet Office Order.',
@@ -212,6 +222,14 @@ export const SOURCE_CLAIMS = {
     edition: 'Japan Cabinet Office Order No. 7 of 2017 (English translation as amended 2021)',
     locator: 'Cold-wallet management, hot-wallet matching & audit provisions',
     force: 'binding-statute',
+  },
+  'DA-18.10c': {
+    id: 'DA-18.10c',
+    text: 'On 15 July 2026 Japan passed an act that removes the crypto-asset trading rules from the Payment Services Act and regulates that trading under the Financial Instruments and Exchange Act. That part of the act starts on a date set by cabinet order, within one year of promulgation. Check which act applies on the date you need before relying on the Payment Services Act provisions in this lesson.',
+    sourceId: 'Japan-FIEA-PSA-Amendment-Act-2026',
+    edition: 'Outline of the bill, in Japanese (submitted 10 April 2026, passed 15 July 2026)',
+    locator: 'Parts 1, 2 and 3 (effective dates)',
+    force: 'enacted-change',
   },
   'DA-18.11a': {
     id: 'DA-18.11a',
@@ -297,7 +315,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-19.4a': {
     id: 'DA-19.4a',
-    text: 'Aon’s Financial Services Group brief (2025, market-practice broker commentary) reviews the February 2025 Bybit multisignature cold-wallet breach and notes that Cyber, Tech E&O, Hot and Cold Wallet Crime and Cold Storage Specie policies can help organizations improve their risk controls during underwriting — broker commentary, not a regulatory mandate.',
+    text: 'Aon’s Financial Services Group brief (2025, market-practice broker commentary) reviews the February 2025 Bybit multisignature cold-wallet breach and notes that Cyber, technology errors and omissions (Tech E&O), Hot and Cold Wallet Crime and Cold Storage Specie policies can help organizations improve their risk controls during underwriting — broker commentary, not a regulatory mandate.',
     sourceId: 'Aon-Recent-Digital-Asset-Breach-2024',
     edition: 'Aon Financial Services Group Brief (2025, broker document)',
     locator: 'Crime & specie underwriting considerations',
@@ -313,7 +331,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-19.5a': {
     id: 'DA-19.5a',
-    text: 'AICPA SOC 1 engagements report on internal controls at a service organization relevant to user entities’ internal control over financial reporting (ICFR); a Type II report covers operating effectiveness over a stated period, with system boundaries and control objectives scoped by the service organization.',
+    text: 'AICPA SOC 1 engagements report on internal controls at a service organization relevant to user entities’ internal control over financial reporting (ICFR); a Type I report covers the design of controls as of one date, while a Type II report also covers operating effectiveness over a stated period, with system boundaries and control objectives scoped by the service organization.',
     sourceId: 'AICPA-SOC-1-ICFR',
     edition: 'AICPA & CIMA SOC 1 Overview',
     locator: 'SOC 1 ICFR scope & Type 1 / Type 2 distinction',
@@ -353,7 +371,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-19.8': {
     id: 'DA-19.8',
-    text: 'Commission Delegated Regulation (EU) 2025/1190 (DORA TLPT RTS) sets the criteria under Article 2 for competent authorities to identify which financial entities must perform Threat-Led Penetration Testing (TLPT) based on impact, systemic character, and ICT-risk assessment, distinguishing CASPs from entity classes presumptively required to run TLPT under paragraph 2 (see also Recital 3).',
+    text: 'Commission Delegated Regulation (EU) 2025/1190 (DORA TLPT RTS) sets the criteria under Article 2 for TLPT authorities to identify which financial entities must perform Threat-Led Penetration Testing (TLPT) based on impact, systemic character, and ICT risk profile, distinguishing CASPs from entity classes presumptively required to run TLPT under paragraph 2 (see also Recital 3).',
     sourceId: 'EU-DORA-TLPT-RTS-2025-1190',
     edition:
       'Commission Delegated Regulation (EU) 2025/1190 (OJ 18 June 2025; in force 8 July 2025)',
@@ -386,7 +404,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.14-pq-mas': {
     id: 'DA-18.14-pq-mas',
-    text: 'MAS Advisory on Addressing Cybersecurity Risks Associated with Quantum Computing (February 2024) addresses quantum risk governance for Singapore financial institutions, separate from MAS PS-G03 custody rules (see Custody PQC Migration, optional further reading).',
+    text: 'MAS Advisory on Addressing Cybersecurity Risks Associated with Quantum Computing (February 2024) addresses quantum risk governance for Singapore financial institutions, and a November 2026 consultation proposes milestones and completion timelines; both are separate from MAS PS-G03 custody rules (see Custody PQC Migration, optional further reading).',
     sourceId: 'SG-MAS-Quantum-Advisory-2024',
     edition: 'MAS Quantum Advisory (20 February 2024)',
     locator: 'Quantum risk management expectations (cross-ref Custody PQC Migration)',
@@ -394,7 +412,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.14-pq-hkma': {
     id: 'DA-18.14-pq-hkma',
-    text: 'HKMA Fintech Promotion Blueprint (February 2026) introduces a Quantum Preparedness Index for Hong Kong banks, distinct from SFC VATP custody rules (see Custody PQC Migration, optional further reading).',
+    text: 'HKMA Fintech Promotion Blueprint (February 2026) announced a Quantum Preparedness Index for Hong Kong banks, first published in July 2026, distinct from SFC VATP custody rules (see Custody PQC Migration, optional further reading).',
     sourceId: 'HKMA-Fintech-Blueprint-2026',
     edition: 'HKMA Fintech Promotion Blueprint (3 February 2026)',
     locator: 'Quantum Preparedness Index (cross-ref Custody PQC Migration)',
@@ -408,7 +426,7 @@ export const ANALYSIS_CLAIMS = {
   'DA-18.14': {
     id: 'DA-18.14',
     kind: 'NEGATIVE',
-    text: 'Across the held custody regulations and standards (DA-18.1 through DA-18.13 and DA-18.17), texts are largely algorithm-neutral — they rarely mandate specific curves, MPC versus HSM, or post-quantum migration — but several are NOT architecture-neutral: explicit cold-storage shares (SFC §10.6: 98% “should”; Singapore PS-G03 §3.4.4: at least 90% “should”; Japan Cabinet Office Order: at most 5% managed otherwise, binding), wallet segregation / statutory trusts (MiCA Art. 75, NYDFS §200.9 & Sept 2025 guidance, Singapore PSR Regs. 18B–18C, Swiss DEBA Art. 242a), and SFC Circular 25EC44 cold-wallet requirements (air-gapped key generation and safeguarding, and no smart contracts on public blockchains in cold wallet implementations) constrain custody architecture.',
+    text: 'Across the custody regulations and standards cited in this lesson, texts are largely algorithm-neutral — they rarely mandate specific curves, MPC versus HSM, or post-quantum migration — but several are NOT architecture-neutral: explicit cold-storage shares (SFC §10.6: 98% “should”; Singapore PS-G03 §3.4.4: at least 90% “should”; Japan Cabinet Office Order: at most 5% managed otherwise, binding), wallet segregation / statutory trusts (MiCA Art. 75, NYDFS §200.9 & Sept 2025 guidance, Singapore PSR Regs. 18B–18C, Swiss DEBA Art. 242a), and SFC Circular 25EC44 cold-wallet requirements (air-gapped key generation and safeguarding, and no smart contracts on public blockchains in cold wallet implementations) constrain custody architecture.',
     premiseIds: [
       'DA-18.1',
       'DA-18.2b',
@@ -428,7 +446,7 @@ export const ANALYSIS_CLAIMS = {
   'DA-19.11': {
     id: 'DA-19.11',
     kind: 'ANALYSIS',
-    text: 'A clean SOC 1, SOC 2, ISAE 3402, ISAE 3000 (Revised), or proof-of-reserves report does not prevent custody compromise: assurance reports evaluate controls over a service-organization-chosen scope and historical period (or a single snapshot), and insurance transfers post-incident financial loss rather than shrinking the cryptographic signing attack surface.',
+    text: 'A clean SOC 1, SOC 2, ISAE 3402, ISAE 3000 (Revised), or proof-of-reserves report does not prevent custody compromise: assurance reports evaluate controls over a service-organization-chosen scope and historical period, a proof-of-reserves report is a single snapshot that gives no assurance on controls, and insurance transfers post-incident financial loss rather than shrinking the cryptographic signing attack surface.',
     premiseIds: ['DA-19.4a', 'DA-19.4b', 'DA-19.5a', 'DA-19.5b', 'DA-19.5c', 'DA-18.16', 'DA-19.6'],
     g1Authorities:
       'Assurance scope depends on management’s system description; verify whether frontend transaction builders, signing-service APIs, upgrade keys, and recovery quorums were actually inside the tested boundary.',
@@ -440,7 +458,7 @@ export const ANALYSIS_CLAIMS = {
     text: 'Q1 (Where is policy checked?): Strong pattern — policy is evaluated inside the signing boundary (HSM/enclave/co-signer) before signing. Acceptable alternatives — enough indispensable threshold/multisig signers enforce it independently, or an on-chain verifier enforces it. Residual risk — a host broker sitting in front of a policy-free signer can be bypassed if compromised.',
     premiseIds: ['Custody Key Threats & Controls', 'DA-18.2b'],
     g1Authorities:
-      'Authority check: Who can modify the policy-engine code, firmware, or configuration, and what quorum gates that change?',
+      'Who can modify the policy-engine code, firmware, or configuration, and what quorum gates that change?',
     asOfDate: '2026-11-21',
   },
   'DA-20.2': {
@@ -449,7 +467,7 @@ export const ANALYSIS_CLAIMS = {
     text: 'Q2 (Full transaction or hash only?): Strong pattern — the signing boundary parses the full transaction it signs, or verifies a decoded form cryptographically bound to the raw transaction bytes. Acceptable alternatives — independent verifier devices decode the raw calldata before co-signing. Residual risk — blind-signing a 32 B digest allows UI/proxy substitution.',
     premiseIds: ['Custody Key Threats & Controls', 'DA-20.2-erc7730'],
     g1Authorities:
-      'Authority check: Who controls the transaction parser, ABI metadata, and clear-signing descriptor registry (e.g., ERC-7730 registry trust)?',
+      'Who controls the transaction parser, ABI metadata, and clear-signing descriptor registry (e.g., ERC-7730 registry trust)?',
     asOfDate: '2026-11-21',
   },
   'DA-20.3': {
@@ -458,7 +476,7 @@ export const ANALYSIS_CLAIMS = {
     text: 'Q3 (Policy-change governance): Strong pattern — policy changes require at least the same or a higher quorum than spending, enforced inside the signing boundary with a time delay and out-of-band alerting (Custody Key Lifecycle Operations). Residual risk — a single admin or vendor support role that can lower thresholds or add allowlist entries collapses spending controls.',
     premiseIds: ['Custody Key Threats & Controls', 'Custody Key Lifecycle Operations'],
     g1Authorities:
-      'Authority check: Can a contract-upgrade key, smart-account module, vendor master key, or admin role bypass the policy-change quorum?',
+      'Can a contract-upgrade key, smart-account module, vendor master key, or admin role bypass the policy-change quorum?',
     asOfDate: '2026-11-21',
   },
   'DA-20.4': {
@@ -467,7 +485,7 @@ export const ANALYSIS_CLAIMS = {
     text: 'Q4 (Attested approver hardware & trusted display): Strong pattern — approver keys live in attested hardware checked by the signing boundary or an independent verifier, with approvals cryptographically bound to decoded transaction content and revocable cleanly (Custody Key Lifecycle Operations). Residual risk — device attestation alone proves neither display correctness nor that the approval matches the decoded content.',
     premiseIds: ['Custody Key Threats & Controls', 'Custody Key Lifecycle Operations'],
     g1Authorities:
-      'Authority check: Can a single operator, IT admin, or vendor enroll a new approver device or substitute attestation root certificates?',
+      'Can a single operator, IT admin, or vendor enroll a new approver device or substitute attestation root certificates?',
     asOfDate: '2026-11-21',
   },
   'DA-20.5': {
@@ -476,7 +494,7 @@ export const ANALYSIS_CLAIMS = {
     text: 'Q5 (State, replay, and expiry): Strong pattern — approvals carry fresh nonces and short expiries, with replay counters and rate limits held inside the signing boundary, in correctly bound on-chain state, or in distributed consensus state (Custody Key Lifecycle Operations); no long-lived pre-signed transactions. Residual risk — a stateless HSM cannot hold durable monotonic counters without authenticated external state, and host-stored state can be rolled back.',
     premiseIds: ['Custody Key Threats & Controls', 'Custody Key Lifecycle Operations'],
     g1Authorities:
-      'Authority check: Who can reset replay counters, restore a VM snapshot to roll back rate-limit state, or extend approval expiry?',
+      'Who can reset replay counters, restore a VM snapshot to roll back rate-limit state, or extend approval expiry?',
     asOfDate: '2026-11-21',
   },
   'DA-20.6': {
@@ -485,7 +503,7 @@ export const ANALYSIS_CLAIMS = {
     text: 'Q6 (Recovery, rotation, and time locks): Strong pattern — time locks and veto windows are enforced inside the signing boundary or on-chain; recovery uses an independently satisfiable trigger (Custody Key Lifecycle Operations); key rotation does not bypass the signing quorum (Custody Key Lifecycle Operations). Residual risk — an opaque recovery backdoor or unmonitored guardian set undermines day-to-day quorum controls.',
     premiseIds: ['Custody Key Lifecycle Operations'],
     g1Authorities:
-      'Authority check: Who holds recovery shares, guardian keys, and upgrade authority, and could a subset collude to bypass the operational quorum?',
+      'Who holds recovery shares, guardian keys, and upgrade authority, and could a subset collude to bypass the operational quorum?',
     asOfDate: '2026-11-21',
   },
 } as const satisfies Record<string, AnalysisClaim>

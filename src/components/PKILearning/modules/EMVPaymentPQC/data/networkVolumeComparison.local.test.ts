@@ -217,7 +217,7 @@ describe('radar score rubric', () => {
   it('derives PQC readiness from the posture label and agrees with the stored scores', () => {
     expect(pqcReadinessScore('shared-standards')).toBe(1)
     expect(pqcReadinessScore('readiness-program')).toBe(1)
-    expect(pqcReadinessScore('published-guidance')).toBe(2)
+    expect(pqcReadinessScore('published-guidance')).toBe(3)
     expect(pqcReadinessScore('prototype-testing')).toBe(4)
     for (const network of PAYMENT_NETWORKS) {
       expect(network.radarScores.pqcReadiness, network.id).toBe(

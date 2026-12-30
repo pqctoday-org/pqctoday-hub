@@ -13,14 +13,14 @@ const GENERATOR = path.join(ROOT, 'scripts/generate-cbom.ts')
 
 const PRODUCT_HEADER =
   'product_id,software_name,category_name,infrastructure_layer,pqc_support,' +
-  'pqc_capability_description,fips_validated,latest_version,vendor_name_original'
+  'pqc_capability_description,fips_validated,latest_version,vendor_name_original,status'
 
 const dirs: string[] = []
 afterEach(() => {
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true })
 })
 
-function generate(rows: Array<[id: string, name: string, pqcSupport: string]>) {
+function generate(rows: Array<[id: string, name: string, pqcSupport: string, status?: string]>) {
   const cwd = mkdtempSync(path.join(tmpdir(), 'cbom-'))
   dirs.push(cwd)
   const data = path.join(cwd, 'src/data')
@@ -31,7 +31,8 @@ function generate(rows: Array<[id: string, name: string, pqcSupport: string]>) {
     csv(
       PRODUCT_HEADER,
       rows.map(
-        ([id, name, support]) => `${id},${name},Networking,Network,"${support}",,No,1.0,Vendor`
+        ([id, name, support, status = 'active']) =>
+          `${id},${name},Networking,Network,"${support}",,No,1.0,Vendor,${status}`
       )
     )
   )
@@ -82,5 +83,15 @@ describe('generate-cbom inclusion', () => {
     ])
     expect(code, log).toBe(0)
     expect(names).toEqual(['Yes row', 'Planned row', 'Pending row'])
+  })
+
+  it('leaves out products retired from the catalogue', () => {
+    const { code, log, names } = generate([
+      ['p1', 'Active row', 'Yes (ML-KEM)'],
+      ['p2', 'Retired row', 'Yes (ML-KEM)', 'deprecated'],
+      ['p3', 'Row without a status', 'Yes (ML-KEM)', ''],
+    ])
+    expect(code, log).toBe(0)
+    expect(names).toEqual(['Active row', 'Row without a status'])
   })
 })

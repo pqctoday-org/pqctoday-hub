@@ -111,7 +111,7 @@ describe('independent status assertions', () => {
     expect(
       getAlgorithmStatusAssertions('SLH-DSA-SHA2-128s').find((a) => a.authority === 'ANSSI')?.value
     ).toContain('Exempt')
-    expect(getAlgorithmStatusAssertions('Aigis-enc-L1')[0].evidenceState).toBe('needs-review')
+    expect(getAlgorithmStatusAssertions('Aigis-enc-2')[0].evidenceState).toBe('needs-review')
   })
 })
 

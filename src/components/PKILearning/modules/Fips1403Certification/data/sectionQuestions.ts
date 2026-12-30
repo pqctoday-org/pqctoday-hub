@@ -237,7 +237,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'FIPS 140-3 provides independent verification of cryptographic modules, yet its manual validation process can freeze teams on older code and delay updates.',
       'Accredited laboratories test modules against NIST requirements covering approved algorithms, self-tests that check runtime correctness, and sensitive security parameter management such as protecting keys.',
       'NIST notes that manual validation timelines are often incompatible with industry release cycles and risk continued backlogs during software updates and post-quantum migration.',
-      'Canonical also states that NIST-certified modules are frozen in time at submission and may contain unpatched vulnerabilities while waiting for new certification cycles.',
+      'Canonical also states that validated modules are frozen in time at submission and may contain unpatched vulnerabilities while waiting for new certification cycles.',
     ],
   },
   {
@@ -272,7 +272,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'Windows Server 2022 includes FIPS 140-3 validated modules in the operating system, whereas Ubuntu and Red Hat tie validated packages and updates to subscriptions.',
       'Microsoft lists completed FIPS 140-3 validations for Windows Server 2022 Standard and Datacenter editions, and states that recent updates run required algorithm self-tests automatically.',
-      'Canonical states that NIST-certified FIPS 140-3 modules for Ubuntu 22.04 LTS, along with the security-patched fips-updates package stream, are included through an Ubuntu Pro subscription.',
+      'Canonical states that validated FIPS 140-3 modules for Ubuntu 22.04 LTS, along with the security-patched fips-updates package stream, are included through an Ubuntu Pro subscription.',
       'Red Hat states that Red Hat Enterprise Linux 9 and 10 are FIPS 140-3 only releases, delivered under Red Hat Enterprise Linux subscriptions.',
     ],
   },

@@ -423,7 +423,7 @@ export const ENTERPRISE_SCENARIO = {
       rotationFeature:
         'Automatic rotation covers symmetric encryption KMS keys only (yearly by default, custom period allowed, plus on-demand rotation). ML-DSA and ML-KEM keys are rotated by creating a new key and moving the alias',
       pqcCapability:
-        'ML-DSA signing GA; ML-KEM key specs since 26 Oct 2026 (not in the China, Middle East (UAE) and Middle East (Bahrain) Regions); hybrid TLS for API transit',
+        'ML-DSA signing GA; ML-KEM key specs since 26 Oct 2026 (not in the China Regions); hybrid TLS for API transit',
     },
     {
       id: 'gcp-kms',

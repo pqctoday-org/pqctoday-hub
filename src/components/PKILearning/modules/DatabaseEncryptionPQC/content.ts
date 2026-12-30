@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'database-encryption-pqc',
   version: '1.0.1',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('FIPS 203'),
@@ -41,6 +41,19 @@ export const content: ModuleContent = {
     // round 9 wave 4 (2026-09-19): cited for the figures the accuracy record found unmapped
     getStandard('Key-Management-Interoperability-Protocol-Specification-Versi'), // m-database-encryption-pqc: KMIP 2.0
     getStandard('The-Applied-Quantum-PQC-Migration-Framework-Universal-Versio'), // m-database-encryption-pqc: §5.6
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('EO-2026-06-22-Securing-the-Nation'),
+    getStandard('IETF RFC 5649'),
+    getStandard('NIST IR 8105'),
+    getStandard('NIST IR 8547'),
+    getStandard('NIST PQC FAQ'),
+    getStandard('NIST-FIPS140-3-IG-PQC'),
+    getStandard('OMB-M-26-15'),
+    getStandard('RFC 9180'),
+    getStandard('RFC 9629'),
+    getStandard('RFC-10024'),
+    getStandard('RFC-9936'),
+    getStandard('draft-becker-cnsa2-smime-profile'),
   ],
 
   algorithms: [

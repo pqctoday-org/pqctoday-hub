@@ -368,7 +368,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
     name: 'Mobile Payment (Tokenized)',
     mode: 'mobile-pay',
     description:
-      'Apple Pay, Google Pay, or Samsung Pay: the phone presents a payment token (not the real PAN) via NFC. The token is detokenized at the network level. Uses device-bound cryptographic keys in a Secure Element.',
+      'Apple Pay, Google Pay, or Samsung Pay: the phone presents a payment token (not the real PAN) via NFC. The token is detokenized at the network level. Uses device-bound cryptographic keys in a Secure Element, or credentials used through host card emulation (HCE).',
     totalLatencyMs: 550,
     quantumVulnerableSteps: 2,
     steps: [
@@ -408,7 +408,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         fromActor: 'mobile-wallet',
         toActor: 'terminal',
         description:
-          'Phone transmits token + cryptogram to POS terminal over NFC (ISO 14443 / ISO 18092). Same interface as contactless card.',
+          'Phone transmits token + cryptogram to POS terminal over NFC (ISO 14443). Same interface as contactless card.',
         cryptoUsed: [],
         quantumVulnerable: false,
         dataSize: '~256 B',

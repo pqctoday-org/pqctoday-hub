@@ -131,10 +131,10 @@ export const EXPORT_DESTINATIONS: ExportDestination[] = [
     id: 'uae',
     country: 'United Arab Emirates',
     alliance: 'US partner (limited)',
-    sovereignMandates: ['NESA (National Electronic Security Authority) approval'],
+    sovereignMandates: ['SIA (Signals Intelligence Agency, formerly NESA) approval'],
     licenseEase: 'restricted',
     notes:
-      'Significant F-35 exclusion. Other US defense exports proceed under standard ITAR licensing. NESA evaluates all imported crypto independently.',
+      'Significant F-35 exclusion. Other US defense exports proceed under standard ITAR licensing. The SIA evaluates all imported crypto independently.',
   },
   {
     id: 'embargo-generic',

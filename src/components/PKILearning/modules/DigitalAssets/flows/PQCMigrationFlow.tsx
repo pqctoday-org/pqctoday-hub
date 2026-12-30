@@ -720,21 +720,24 @@ const SolanaHardProblem: React.FC = () => (
 
     {/* Announced plan */}
     <div className="glass-panel p-4 border-l-4 border-l-success">
-      <h4 className="type-block-title mb-2">Solana&apos;s Announced Plan (3 December 2026)</h4>
+      <h4 className="type-block-title mb-2">
+        Solana&apos;s Announced Plan (updated 17 December 2026)
+      </h4>
       <p className="text-sm text-muted-foreground leading-relaxed">
-        The Solana Foundation has announced a target of 31 March 2027 for holders to be able to
-        secure their assets on mainnet with post-quantum cryptography, and the end of 2027 for
-        post-quantum consensus. Core developers are pursuing two changes:
+        The Solana Foundation has announced a target of February 2027, moved up from 31 March, for
+        holders to be able to secure their assets on mainnet with post-quantum signatures and for a
+        first layer of post-quantum consensus safety (SIMD-0772). Quantumglow, the full consensus
+        upgrade, is planned for the end of 2027. Core developers are pursuing two changes:
       </p>
       <ul className="text-xs text-muted-foreground space-y-2 mt-3">
         <li className="flex items-start gap-1.5">
           <ArrowRight size={12} className="text-primary mt-0.5 shrink-0" />
           <span>
-            <strong className="text-foreground">Recovery keys</strong>: a new native program
-            (planned for the first quarter of 2027) where users pre-register backup keys under
-            several post-quantum signature schemes. If one scheme breaks, the network stops
-            accepting it and moves to a key the user still holds. Exchanges and custodians are asked
-            to plan backup-key registration for the accounts they manage.
+            <strong className="text-foreground">Recovery keys</strong>: a new native program (on the
+            plan for December 2026) where users pre-register backup keys under several post-quantum
+            signature schemes. If one scheme breaks, the network stops accepting it and moves to a
+            key the user still holds. Exchanges and custodians are asked to plan backup-key
+            registration for the accounts they manage.
           </span>
         </li>
         <li className="flex items-start gap-1.5">
@@ -978,9 +981,10 @@ const SolanaHardProblem: React.FC = () => (
               precompile EIPs drafts. The Ethereum Foundation plan targets the first half of 2027.
             </td>
             <td className="p-3 text-status-warning">
-              Solana Foundation plan (December 2026): recovery keys by 31 March 2027, SIMD-0579, and
-              Quantumglow consensus by the end of 2027. SIMD-0759 (ML-DSA-44 addresses) has the
-              status Idea. SIMD-0461 (Falcon syscall) closed in June 2026.
+              Solana Foundation plan (December 2026): ML-DSA-44 signatures and a first layer of
+              consensus safety by February 2027, a registry for recovery keys (planned for December
+              2026), SIMD-0579, and Quantumglow consensus by the end of 2027. SIMD-0759 (ML-DSA-44
+              addresses) has the status Idea. SIMD-0461 (Falcon syscall) closed in June 2026.
             </td>
           </tr>
           <tr>

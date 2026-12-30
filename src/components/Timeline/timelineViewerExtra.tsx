@@ -22,6 +22,8 @@ import {
   MANDATE_SPEC,
   TimelineComplianceLinks,
   TimelineDocumentLinks,
+  TimelineSuccessionLinks,
+  hasTimelineSuccession,
   TimelineLearnModuleLinks,
   TimelineRevisionAccess,
 } from './TimelineRecordFacts'
@@ -139,6 +141,7 @@ export function timelineViewerExtra(rec: KnowledgeRecord): ViewerExtra | undefin
     if (ms) viewerChips.push({ family: 'category', word: ms.label, tone: ms.tone })
   }
   const hasLinks =
+    hasTimelineSuccession(e) ||
     timelineLibraryLinks(e).length > 0 ||
     (e.moduleIds?.length ?? 0) > 0 ||
     (e.complianceRefs?.length ?? 0) > 0
@@ -148,6 +151,7 @@ export function timelineViewerExtra(rec: KnowledgeRecord): ViewerExtra | undefin
     sourceAndTrust: evidenceRow(e, true) ?? undefined,
     detail: hasLinks ? (
       <div className="flex flex-col gap-4">
+        <TimelineSuccessionLinks event={e} />
         <TimelineDocumentLinks event={e} />
         <TimelineLearnModuleLinks event={e} />
         <TimelineComplianceLinks event={e} />

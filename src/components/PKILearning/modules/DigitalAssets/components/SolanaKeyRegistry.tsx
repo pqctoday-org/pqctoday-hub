@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { ExternalLink } from 'lucide-react'
 import { REGISTRY_REV } from '../utils/draftRevisions'
@@ -156,7 +157,8 @@ export const SolanaKeyRegistry: React.FC = () => (
       </div>
       <p className="text-xs text-muted-foreground mt-2">
         SIMD-0742 (Draft) would raise the limit to 8,192 B. SLH-DSA-SHA2-128s would then leave only
-        135 B, so the hash-based backup key needs a larger limit still.
+        135 B, so the hash-based backup key needs a larger limit still. A newer draft, SIMD-0791,
+        proposes 12,288 B.
       </p>
     </div>
 
@@ -173,9 +175,9 @@ export const SolanaKeyRegistry: React.FC = () => (
           keys need their own backup.
         </li>
         <li>
-          <strong className="text-foreground">Program-derived addresses:</strong> they cannot
-          register. Each stays under the program that derives it, so protection depends on the
-          wallets whose authority that program checks.
+          <strong className="text-foreground">Program-derived addresses:</strong> they have no
+          private key, so they cannot register. Each stays under the program that derives it, so
+          protection depends on the wallets whose authority that program checks.
         </li>
       </ul>
     </div>
@@ -194,7 +196,7 @@ export const SolanaKeyRegistry: React.FC = () => (
         </li>
         <li>
           <strong className="text-foreground">Ed25519-PoKoS:</strong> prove ownership after a break,
-          for keys that came from a seed phrase.
+          for any key whose 32 B secret seed the owner still has.
         </li>
       </ul>
     </div>
@@ -212,5 +214,6 @@ export const SolanaKeyRegistry: React.FC = () => (
         </a>
       ))}
     </div>
+    <SectionQuestions section="solana-key-registry" />
   </section>
 )

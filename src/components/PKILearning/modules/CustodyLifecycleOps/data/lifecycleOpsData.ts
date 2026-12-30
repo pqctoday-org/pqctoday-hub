@@ -448,7 +448,7 @@ export const W12_SCRIPT_STEPS: CeremonyScriptStep[] = [
     isDefect: false,
     controlName: 'Independent Witness',
     explanation:
-      'Not a defect: an independent auditor witnesses the generation and signs the report. For comparison, the rule for public TLS root CAs (CA/B Forum TLS BR v2.2.9 §6.1.1.1) accepts a Qualified Auditor witness OR a video of the whole generation, plus an auditor report. It does not bind a custody ceremony, which follows its own policy.',
+      'Not a defect: an independent auditor witnesses the generation and signs the report. For comparison, the rule for public TLS root CAs (CA/B Forum TLS BR v2.3.2 §6.1.1.1) accepts a Qualified Auditor witness OR a video of the whole generation, plus an auditor report. It does not bind a custody ceremony, which follows its own policy.',
     claimId: 'DA-21.2',
   },
   {
@@ -554,7 +554,7 @@ export const W14_EVENTS: W14AlertEvent[] = [
     stage: 'pre-signing',
     expectedSeverity: 'critical',
     expectedResponse: 'auto-pause',
-    caseStudyMatch: 'Governance keys taken over in advance (Bybit / Drift pattern)',
+    caseStudyMatch: 'Governance control taken over in advance (Drift pattern)',
     whatResponseCanChange:
       'Pre-signing stage: automatic pause blocks the allowlist update and any dependent withdrawals before a signature is produced.',
     claimId: 'DA-22.2',
@@ -1145,7 +1145,7 @@ export const TAKEAWAYS_MATRIX: LifecycleTakeawayRow[] = [
   {
     stage: '5e. Rotation & Revocation',
     control:
-      'Pre-planned sweeps for EOA/UTXO, on-chain Safe rotation, explicit allowance/EIP-7702 revocation, CRL/OCSP & ERC-8176 for control plane',
+      'Pre-planned sweeps for EOA/UTXO, on-chain Safe rotation, explicit allowance/EIP-7702 revocation, CRL/OCSP for control-plane certificates, ERC-8176 revocation for clear-signing descriptors',
     evidence:
       'Sweep tx hashes, zero-allowance / zero-delegation tx receipts, CRL/OCSP & policy rotation logs',
     residualRisk:

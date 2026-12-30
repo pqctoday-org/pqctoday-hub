@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'pqc-candidates',
   version: '1.0.2',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-27',
+  lastEdited: '2026-12-29',
 
   standards: [
     // ORDERED FOR THE SAMPLER, and this module is the clearest case for why.

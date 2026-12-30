@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import {
@@ -226,6 +227,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
             </ReaderSubsection>
           ))}
         </SubsectionSteps>
+        <SectionQuestions section="evaluation-questions" />
       </section>
 
       {/* Section 6b: Regulatory Requirements & Control Map */}
@@ -300,6 +302,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <ClaimLine id="DA-18.10a" chip="JP · Payment Services Act" />
               <ClaimLine id="DA-18.10b" chip="JP · Cabinet Office Order" />
+              <ClaimLine id="DA-18.10c" chip="JP · 2026 change of act" />
               <ClaimLine id="DA-18.11a" chip="CH · DEBA Art. 242a" />
               <ClaimLine id="DA-18.11b" chip="CH · Banking Act" />
               <ClaimLine id="DA-18.11c" chip="CH · FINMA 08/2023 (Staking)" />
@@ -327,7 +330,8 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
               </div>
               <p className="text-xs text-muted-foreground">
                 SEC Staff Accounting Bulletins (SAB 121 / SAB 122) and OCC Interpretive Letters
-                (1170 / 1184) are <strong>excluded from W11’s key-management control cells</strong>{' '}
+                (1170 / 1184) are{' '}
+                <strong>excluded from the key-management cells of the control mapper (W11)</strong>{' '}
                 because they address financial-statement accounting or national-bank legal authority
                 — not HSM, MPC, quorum, or key-lifecycle rules.
               </p>
@@ -340,6 +344,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
                   />
                 ))}
               </div>
+              <ClaimLine id="DA-18.9e" chip="Not yet a rule · SEC custody proposal" />
             </div>
           </ReaderSubsection>
 
@@ -385,6 +390,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
             </RoleButton>
           </div>
         </SubsectionSteps>
+        <SectionQuestions section="regulatory-requirements" />
       </section>
 
       {/* Section 6c: Insurance, Audit & Proof of Reserves */}
@@ -486,6 +492,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
             </div>
           </ReaderSubsection>
         </SubsectionSteps>
+        <SectionQuestions section="insurance-and-audit" />
       </section>
 
       {/* Section 9C: Takeaways Matrix */}
@@ -518,6 +525,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
             </ReaderSubsection>
           ))}
         </SubsectionSteps>
+        <SectionQuestions section="takeaways" />
       </section>
     </div>
   )

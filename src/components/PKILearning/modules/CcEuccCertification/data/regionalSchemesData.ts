@@ -439,8 +439,14 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
         text: 'KCMVP module validation mandatory for listed product types used by state and public bodies.',
       },
     ],
-    pqc: 'The KpqC competition selected four Korean PQC algorithms (January 2025). A national migration year is not confirmed by an official source.',
-    sources: [{ label: 'KpqC results', libraryId: 'KpqC-Competition-Results' }],
+    pqc: 'The KpqC competition selected four Korean PQC algorithms (January 2025). The National Intelligence Service said in November 2026 that the target for critical systems had been brought forward from 2035 to 2031.',
+    sources: [
+      { label: 'KpqC results', libraryId: 'KpqC-Competition-Results' },
+      {
+        label: 'National Intelligence Service, 16 November 2026',
+        url: 'https://www.nis.go.kr/common/download.do?seq=CC0749BE2562AC001D184E5E85E08434',
+      },
+    ],
   },
   {
     id: 'au-aisep',

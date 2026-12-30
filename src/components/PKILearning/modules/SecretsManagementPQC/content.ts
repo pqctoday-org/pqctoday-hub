@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'secrets-management-pqc',
   version: '1.0.1',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
   // Added 2026-08-22: relatedStandards asserts a date or version for this document,
   // so nothing could check the claim without it (the Final revision the prose names). The list stays short enough
   // that accuracy_spotcheck.py's four-document stride still opens every entry.
@@ -58,6 +58,27 @@ export const content: ModuleContent = {
     getStandard('NIST-SP-800-132'),
     // round 9 wave 4 (2026-09-19): cited for the figures the accuracy record found unmapped
     getStandard('AWS-KMS-adds-support-for-post-quantum-ML-DSA-digital-signatu'), // m-secrets-management-pqc: June 2025
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Cloudflare-PQ-Internet-2025'),
+    getStandard('Commercial-National-Security-Algorithm-CNSA-Suite-2-0-Profil'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST IR 8547'),
+    getStandard('NIST SP 800-66'),
+    getStandard('NIST-IR-8214'),
+    getStandard('NIST-SP-800-38F-Recommendation-for-Block-Cipher-Modes-of-Ope'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('PCI-SSC-Issues-Statement-on-Acceptable-Cryptography'),
+    getStandard('RFC 9629'),
+    getStandard('RFC-10024'),
+    getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('RFC-9958'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('draft-becker-cnsa2-smime-profile'),
+    getStandard('draft-becker-cnsa2-tls-profile-07'),
   ],
 
   algorithms: [

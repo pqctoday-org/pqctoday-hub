@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, ShieldAlert, Layers, Cpu, KeyRound, Route, Eye, Table2 } from 'lucide-react'
@@ -129,6 +130,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             <ClaimLine id="DA-3.17" chip="Attested TLS" />
           </div>
         </div>
+        <SectionQuestions section="quantum-limits" />
       </section>
 
       {/* Section 8: evolution */}
@@ -183,6 +185,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             <ClaimLine id="DA-7.3c" chip="Ethereum" />
           </div>
         </div>
+        <SectionQuestions section="evolution" />
       </section>
 
       {/* Section 8b: pq-mpc-research */}
@@ -242,6 +245,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           <ClaimLine id="DA-9.7" chip="NIST MPTS 2026" />
           <ClaimLine id="DA-9.9" chip="Custody Alternative" />
         </div>
+        <SectionQuestions section="pq-mpc-research" />
       </section>
 
       {/* Section 5c: shamir-seeds */}
@@ -297,6 +301,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             FIPS 203/204 behavior.
           </p>
         </ReadingNote>
+        <SectionQuestions section="shamir-seeds" />
       </section>
 
       {/* Section 5d: pq-hardware-wallets */}
@@ -345,6 +350,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             ))}
           </ul>
         </ReadingNote>
+        <SectionQuestions section="pq-hardware-wallets" />
       </section>
 
       {/* Section 8d: pq-smart-accounts */}
@@ -396,7 +402,8 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             Solana&apos;s planned key registry (public code, unaudited demo as of December 2026)
             lets a wallet register several backup keys. If the network later switches to those keys
             after a quantum break, any one of them could spend alone. Registering one key per MPC
-            party would turn a threshold wallet into a 1-of-n wallet.
+            party would turn a threshold wallet into a 1-of-n wallet. Solana&apos;s 17 December 2026
+            plan targets February 2027 for ML-DSA-44 signatures on the network.
           </p>
           <p>
             The{' '}
@@ -423,6 +430,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             or enclave) — Custody Key Threats &amp; Controls’ signing-authority rules still apply.
           </p>
         </ReadingNote>
+        <SectionQuestions section="pq-smart-accounts" />
       </section>
 
       {/* Section 8c: custody-migration-path */}
@@ -482,7 +490,8 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           <li>
             <strong>Phase 3 — MPC &amp; Threshold:</strong> Keep classical threshold for L1 output
             wrapped in Phase 1 PQ channels/backups; evaluate separated ML-DSA member auth or
-            smart-account multisig until NIST IR 8214C / threshold standards mature.
+            smart-account multisig until threshold standards mature (NIST IR 8214C is only the call
+            for such schemes).
           </li>
           <li>
             <strong>Phase 4 — Crypto Agility &amp; Evidence:</strong> Keep algorithm choice in
@@ -506,6 +515,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           <ClaimLine id="DA-11.12b" chip="Negative · DORA" />
           <ClaimLine id="DA-11.9" chip="Worked Example · Vendor Roadmap" />
         </div>
+        <SectionQuestions section="custody-migration-path" />
       </section>
 
       {/* Section 7b: quantum-views-of-module-A */}
@@ -564,7 +574,8 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
               <Link to="/learn/stateful-signatures" className="text-primary hover:underline">
                 Stateful Signatures
               </Link>
-              ) must never be restored twice (RFC 10033).
+              ) must never be restored twice, because signing again with a one-time key that was
+              already used allows forgeries (RFC 10033).
             </p>
           </div>
           <div className="border-t border-border pt-4 space-y-1.5">
@@ -602,6 +613,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           <ClaimLine id="DA-21.8a" chip="Stateful Backup Limit" />
           <ClaimLine id="DA-21.8b" chip="LMS Statefulness" />
         </div>
+        <SectionQuestions section="quantum-views-of-module-A" />
       </section>
 
       {/* Section 9B: takeaways */}
@@ -634,6 +646,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             </tbody>
           </table>
         </div>
+        <SectionQuestions section="takeaways" />
       </section>
     </div>
   )

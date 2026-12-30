@@ -71,7 +71,7 @@ export const MIGRATION_CHECKLIST: MigrationChecklistItem[] = [
     phase: 'Phase 3: Algorithm Migration',
     title: 'Enable PQC Encryption for Kubernetes etcd',
     description:
-      'Configure Kubernetes KMS provider with ML-KEM-backed master key for etcd encryption-at-rest. Kubernetes Secrets stored in etcd are base64 only by default — enabling encryption is critical. CIS Kubernetes Benchmark v1.9 items 1.2.27 and 1.2.28 recommend it.',
+      'Configure a Kubernetes KMS provider for etcd encryption at rest, and ask its maker whether the master key can be wrapped with ML-KEM; we have not verified a plugin that does this. Kubernetes Secrets stored in etcd are base64 only by default — enabling encryption is critical. The CIS Kubernetes Benchmark recommends it (items 1.2.27 and 1.2.28 in v1.9; the latest version is 2.1.0).',
     priority: 'medium-term',
     effort: 'medium',
   },

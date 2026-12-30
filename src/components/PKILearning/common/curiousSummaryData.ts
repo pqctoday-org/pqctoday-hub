@@ -115,6 +115,7 @@ const DIR_TO_MODULE_ID: Record<string, string> = {
   SocImplementationPqc: 'soc-implementation-pqc',
   SkillsTeamStructurePqc: 'skills-team-structure',
   EnergyUtilitiesPqc: 'energy-utilities-pqc',
+  TelecomPqc: 'telecom-pqc',
   PqcImplementationSecurity: 'pqc-implementation-security',
   PqcGrc: 'pqc-grc',
   GovernmentDefensePQC: 'government-defense-pqc',

@@ -49,7 +49,7 @@ export const AVIONICS_PROTOCOLS: AvionicsProtocol[] = [
     name: 'ADS-B',
     description:
       'Automatic Dependent Surveillance-Broadcast. Unauthenticated 112-bit position broadcasts on 1090 MHz. No encryption by design. Required in much controlled airspace.',
-    maxPayloadBytes: 14,
+    maxPayloadBytes: 7,
     dataRateKbps: 1000,
     linkType: '1090 MHz broadcast',
     currentCrypto: 'None (unauthenticated)',
@@ -69,7 +69,7 @@ export const AVIONICS_PROTOCOLS: AvionicsProtocol[] = [
     id: 'arinc-429',
     name: 'ARINC 429',
     description:
-      'Legacy avionics data bus. Unidirectional 32-bit words at 100 kbps. Found in most aircraft built before 2010. No native security.',
+      'Legacy avionics data bus. Unidirectional 32-bit (4 B) words, of which 19 bits carry data, at up to 100 kbps. Found in most aircraft built before 2010. No native security.',
     maxPayloadBytes: 4,
     dataRateKbps: 100,
     linkType: 'Twisted pair (serial)',
@@ -117,7 +117,7 @@ export const AVIONICS_PROTOCOLS: AvionicsProtocol[] = [
     linkType: 'Twisted pair (shared bus)',
     currentCrypto: 'Type 1 (classified)',
     bidirectional: true,
-    standardRef: 'MIL-STD-1553B',
+    standardRef: 'MIL-STD-1553C',
     pqcOverhead: {
       mlkem768Bytes: 1088,
       mldsa65Bytes: 3309,
@@ -133,7 +133,7 @@ export const AVIONICS_PROTOCOLS: AvionicsProtocol[] = [
     name: 'Link 16',
     description:
       'Tactical data link for NATO forces. TDMA-based, frequency-hopping, 238 kbps per net. Carries situational awareness, targeting, and command data.',
-    maxPayloadBytes: 75,
+    maxPayloadBytes: 105,
     dataRateKbps: 238,
     linkType: 'UHF (960-1215 MHz, frequency-hopping)',
     currentCrypto: 'Classified message and transmission security (details not public)',

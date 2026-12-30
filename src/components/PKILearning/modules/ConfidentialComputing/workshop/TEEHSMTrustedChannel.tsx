@@ -560,7 +560,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
           step: 3,
           purpose: 'kek',
           title: 'KEK from ML-KEM Secret (HKDF) Wraps Provisioning Key',
-          pkcs11Call: `C_CreateObject(CKK_GENERIC_SECRET) → derivable handle\nC_DeriveKey(CKM_HKDF, info="tee-hsm-kek-v1") → 32 B KEK\nC_GenerateKey(CKM_AES_KEY_GEN, 256) → prov key\nC_WrapKey(CKM_AES_KEY_WRAP) → ${wrappedKey.length} B`,
+          pkcs11Call: `C_CreateObject(CKK_GENERIC_SECRET) → derivable handle\nC_DeriveKey(CKM_HKDF_DERIVE, info="tee-hsm-kek-v1") → 32 B KEK\nC_GenerateKey(CKM_AES_KEY_GEN, 256) → prov key\nC_WrapKey(CKM_AES_KEY_WRAP) → ${wrappedKey.length} B`,
           detail: `shared secret = ${sharedSecretBytes.length} B → HKDF → KEK = 32 B · wrapped blob = ${wrappedKey.length} B`,
           note: 'The receiver derives the KEK from the recovered ML-KEM shared secret. This browser sample reads shared-secret and HKDF output bytes into JavaScript for the derivation and import steps.',
         })
@@ -696,7 +696,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
           step: 5,
           purpose: 'application',
           title: 'Enclave: Verify + Decap + Re-derive KEK + Unwrap',
-          pkcs11Call: `C_MessageVerifyInit(CKM_ML_DSA) → C_VerifyMessage → ${verifyOk ? '✓ PASS' : '✗ FAIL'}\nC_DecapsulateKey(CKM_ML_KEM) → shared secret = ${recoveredSecretBytes.length} B\nC_DeriveKey(CKM_HKDF) → KEK (same derivation)\nC_UnwrapKey(CKM_AES_KEY_WRAP) → prov key handle`,
+          pkcs11Call: `C_MessageVerifyInit(CKM_ML_DSA) → C_VerifyMessage → ${verifyOk ? '✓ PASS' : '✗ FAIL'}\nC_DecapsulateKey(CKM_ML_KEM) → shared secret = ${recoveredSecretBytes.length} B\nC_DeriveKey(CKM_HKDF_DERIVE) → KEK (same derivation)\nC_UnwrapKey(CKM_AES_KEY_WRAP) → prov key handle`,
           // eslint-disable-next-line security/detect-object-injection
           detail: `sig verify = ${verifyOk ? 'PASS ✓' : 'FAIL ✗'} · channel binding (simulated) = ${binding.passed ? 'PASS ✓' : 'FAIL ✗'} · recovered secret match = ${recoveredSecretBytes.every((b, i) => b === sharedSecretBytes[i]) ? 'YES ✓' : 'NO ✗'} · prov key handle = 0x${recoveredProvHandle.toString(16)}`,
           note: 'The sample receiver verified the statement with its expected signing key, checked freshness and channel binding, derived the KEK and unwrapped the provisioning key. Both roles run in the same browser and the sample uses extractable secrets during derivation.',
@@ -825,7 +825,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
           step: 4,
           purpose: 'attestation',
           title: 'Channel Statement Signed (ECDSA P-256, sample key)',
-          pkcs11Call: `C_MessageSignInit(CKM_ECDSA) + C_SignMessage("${teeReport.slice(0, 35)}…")`,
+          pkcs11Call: `C_SignInit(CKM_ECDSA_SHA256) + C_Sign("${teeReport.slice(0, 35)}…")`,
           detail: `message = "${teeReport.slice(0, 50)}…" · signature ≈ ${sigBytes.length} B`,
           note: 'Sample statement over a single-use challenge and the SHA-256 of the wrapped blob, signed with a key generated in this session. It is not an SGX, TDX or SEV-SNP quote and proves nothing about real hardware. Real vendor reports carry an ECDSA signature too (AMD SEV-SNP: P-384). In PQC mode this uses ML-DSA-65 (3,309 B signature per FIPS 204 Table 2, about 3.3 KB, vs ~72 B here).',
         })

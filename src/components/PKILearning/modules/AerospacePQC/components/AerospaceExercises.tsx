@@ -74,7 +74,7 @@ export const AerospaceExercises: React.FC<ExercisesProps> = ({
       badge: 'Fleet',
       badgeColor: 'bg-status-error/20 text-status-error border-status-error/50',
       observe:
-        'The sample contains 8,600 aircraft: 4,500 in its gateway-only planning case and 4,100 in its native/retrofit planning cases. At 30% deployment within the capable group, 1,230 aircraft are counted as deployed: 14% of the total, with 86% other sample aircraft. These are aircraft counts, not percentages of messages or protected links. Evaluate actual endpoint capabilities, routes and observed negotiations with production tools before estimating traffic protection; a ground gateway does not protect an unchanged aircraft-to-ground hop.',
+        'The sample contains 10,150 aircraft: 4,500 in its gateway-only planning case and 5,650 in its native/retrofit planning cases. At 30% deployment within the capable group, 1,695 aircraft are counted as deployed: 17% of the total, with 83% other sample aircraft. These are aircraft counts, not percentages of messages or protected links. Evaluate actual endpoint capabilities, routes and observed negotiations with production tools before estimating traffic protection; a ground gateway does not protect an unchanged aircraft-to-ground hop.',
       config: { step: 3 },
     },
     {

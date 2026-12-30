@@ -89,7 +89,7 @@ const ROLE_EXERCISES: RoleExercise[] = [
     icon: <Code2 size={18} className="text-primary" />,
     checklist: [
       'Correct the TLS enforcement assumption: no AWS KMS key policy condition can require post-quantum TLS — configure the client SDK/TLS stack and verify via CloudTrail tlsDetails.keyExchange.',
-      'Account for regional exclusions (ML-KEM unavailable in China, Middle East UAE, and Middle East Bahrain) and handle the 32 B plaintext shared secret returned by AWS KMS Decapsulate securely in application memory.',
+      'Account for regional exclusions (ML-KEM keys are not available in the China Regions; check the AWS guide for yours) and handle the 32 B plaintext shared secret returned by AWS KMS Decapsulate securely in application memory.',
       'Do not claim quantum-safe BYOK on AWS KMS or Azure Key Vault: AWS import wrapping is RSA-only (or SM2 in China) and Azure uses CKM_RSA_AES_KEY_WRAP under an RSA-HSM KEK.',
       'Note that Google Cloud KMS HPKE quantum-safe import (RFC 9180) is generally available and covers software-protected keys only.',
     ],

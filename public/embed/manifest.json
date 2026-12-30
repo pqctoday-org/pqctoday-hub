@@ -587,6 +587,12 @@
         "title": "Web Crypto & PQC",
         "difficulty": "intermediate",
         "duration": "45 min"
+      },
+      {
+        "id": "telecom-pqc",
+        "title": "Telecom Industry PQC",
+        "difficulty": "intermediate",
+        "duration": "60 min"
       }
     ],
     "playgroundTools": [

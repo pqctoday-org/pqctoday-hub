@@ -711,7 +711,7 @@ export const HOSPITAL_LAYERS: HospitalLayerConfig[] = [
     level: 2,
     name: 'Clinical Workstations & EHR',
     description:
-      'Physician/nurse workstations running EHR software (Epic, Cerner, MEDITECH). Internal network but with cloud EHR connectivity.',
+      'Physician/nurse workstations running EHR software (Epic, Oracle Health, formerly Cerner, and MEDITECH). Internal network but with cloud EHR connectivity.',
     typicalEndpoints: 500,
     dataSensitivity: 'critical',
     internetFacing: false,

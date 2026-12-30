@@ -112,8 +112,9 @@ const { pubHandle, privHandle } = hsm_generateECKeyPair(
                 <strong>HNFL attack point.</strong> Once this public key appears on-chain it becomes
                 a permanent target — a future quantum computer running <CryptoTerm term="shors" />{' '}
                 can derive the private key and forge any signature. Addresses that have never spent
-                funds (public key not yet revealed) are safer, but re-use or spending exposes the
-                key irreversibly. See <CryptoTerm term="hnfl" />.
+                funds (public key not yet revealed, unlike Taproot addresses, which always show one)
+                are safer, but re-use or spending exposes the key irreversibly. See{' '}
+                <CryptoTerm term="hnfl" />.
               </span>
             </span>
             <CryptoTermsNote terms={['secp256k1', 'shors', 'hnfl']} />
@@ -250,7 +251,7 @@ const address = base58check.encode([0x00, ...ripemd160(sha256(pubKeyBytes))])`,
           },
           {
             label: 'Inputs',
-            value: '~180 B each',
+            value: '~148 B each',
             description:
               'Previous transaction hash (32 B) + output index (4 B) + script length + scriptSig + sequence (4 B)',
           },
@@ -274,11 +275,11 @@ const address = base58check.encode([0x00, ...ripemd160(sha256(pubKeyBytes))])`,
             label: 'Fee',
             value: '0.0001 BTC (10,000 sat)',
             description:
-              'Miner fee = total inputs − total outputs. Here: the UTXO being spent must cover the recipient amount plus change plus this fee. Unaccounted satoshis are implicitly claimed by the miner who includes the transaction in a block. Note: this demo uses a simplified fixed fee. Real wallets use a sat/vbyte fee rate (feerate) — the fee is feerate × transaction weight in virtual bytes (vbytes), and the appropriate rate is chosen based on current mempool congestion.',
+              'Miner fee = total inputs − total outputs. Here: the UTXO being spent must cover the recipient amount plus change plus this fee. Unaccounted satoshis are implicitly claimed by the miner who includes the transaction in a block. Note: this demo uses a simplified fixed fee. Real wallets use a sat/vbyte fee rate (feerate) — the fee is feerate × transaction size in virtual bytes (vbytes), and the appropriate rate is chosen based on current mempool congestion.',
           },
           {
             label: 'Total Size',
-            value: '~250 B',
+            value: '~226 B',
             description: 'Typical P2PKH transaction with 1 input, 2 outputs',
           },
         ],
@@ -319,7 +320,8 @@ const address = base58check.encode([0x00, ...ripemd160(sha256(pubKeyBytes))])`,
           {
             label: 'Version',
             value: '1',
-            description: 'Transaction version number (4 B). Currently version 1 or 2.',
+            description:
+              'Transaction version number (4 B). Versions 1, 2 and 3 are standard today.',
           },
           {
             label: 'Input Count',
@@ -330,13 +332,13 @@ const address = base58check.encode([0x00, ...ripemd160(sha256(pubKeyBytes))])`,
             label: 'Inputs',
             value: '[{ txid: "...", vout: 0, ... }]',
             description:
-              "List of inputs referencing previous unspent outputs (UTXOs). Each txid is the double-SHA256 of the referenced previous transaction's raw serialized bytes — SHA256(SHA256(rawPrevTx)). In this demo the txid is a placeholder.",
+              "List of inputs referencing previous unspent outputs (UTXOs). Each txid is the double-SHA256 of the referenced previous transaction's serialized bytes, without any SegWit witness data — SHA256(SHA256(rawPrevTx)). In this demo the txid is a placeholder.",
           },
           {
             label: 'Sequence',
             value: '0xFFFFFFFF',
             description:
-              'Per-input field (4 B LE). 0xFFFFFFFF means the input opts out of RBF (Replace-By-Fee) and relative locktime. Wallets that signal RBF use 0xFFFFFFFD, allowing fee bumping before confirmation.',
+              'Per-input field (4 B LE). 0xFFFFFFFF turns off relative locktime and does not signal RBF (Replace-By-Fee); 0xFFFFFFFD signals it. Since Bitcoin Core 28, nodes accept a higher-fee replacement by default either way.',
           },
           {
             label: 'Output Count',

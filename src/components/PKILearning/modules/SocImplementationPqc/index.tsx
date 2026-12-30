@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
+import { SECTION_QUESTIONS } from './sectionQuestions'
 import { useState, type FC } from 'react'
 import { AlertTriangle, ArrowRight, BookOpen, Rocket, Radar, ClipboardCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -334,6 +335,7 @@ function ExercisesTab({ onNavigateToWorkshop }: { onNavigateToWorkshop: (step?: 
 export const SocImplementationPqcModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description={
       <>
         Build the SOC&rsquo;s quantum security capability &mdash; five detection use cases,

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
+import { withQaTab, type ModuleManifest } from '@/components/PKILearning/manifest/types'
 
 /**
  * The id stays `emv-payment-pqc` even though the module now covers banking and
@@ -93,6 +93,7 @@ const manifest: ModuleManifest = {
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.EMVPaymentPQCModule })),
+  tabs: withQaTab(),
 }
 
 export default manifest

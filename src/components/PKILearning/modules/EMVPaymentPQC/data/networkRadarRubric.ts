@@ -93,7 +93,7 @@ export const RADAR_RUBRIC: readonly RadarRubricEntry[] = [
         'Network-specific published guidance with concrete steps, or publicly described prototype tests, without a committed rollout.',
       five: 'A committed, dated production rollout is public.',
     },
-    rule: 'From the network’s posture label: shared standards work only is 1; an internal readiness program only is 1; published guidance only is 2 (Visa’s guidance is scoped to stablecoins, with no card-network plan); publicly described prototypes together with published guidance, with no committed rollout, is 4, one step above anchor 3 for having both.',
+    rule: 'From the network’s posture label: shared standards work only is 1; an internal readiness program only is 1; published guidance with concrete steps is 3 (Visa’s guidance covers payment clients and stablecoins, with no dated card-network rollout); publicly described prototypes together with published guidance, with no committed rollout, is 4, one step above anchor 3 for having both.',
     evidenceToCheck:
       'The posture, official stance and public evidence shown on each network’s card.',
   },
@@ -155,7 +155,7 @@ export function pqcReadinessScore(posture: PQCPosture): number {
     case 'readiness-program':
       return 1
     case 'published-guidance':
-      return 2
+      return 3
     case 'prototype-testing':
       return 4
   }

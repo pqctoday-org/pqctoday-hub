@@ -105,7 +105,7 @@ export const RAD_HARD_PROCESSORS: RadHardProcessor[] = [
       xmss: true,
     },
     notes:
-      'Latest BAE rad-hard processor. Quad-core allows dedicated crypto partition. 2 GB RAM supports full PQC library stack. GPU-class compared to RAD750.',
+      'BAE rad-hard processor. Quad-core allows dedicated crypto partition. 2 GB RAM supports full PQC library stack. GPU-class compared to RAD750.',
   },
   {
     id: 'gr740',

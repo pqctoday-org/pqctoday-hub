@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Map, Database, RefreshCw, Cloud, GitBranch } from 'lucide-react'
 import { SecretsManagementIntroduction } from './components/SecretsManagementIntroduction'
@@ -90,6 +91,7 @@ export const PARTS: WorkshopPart[] = [
 export const SecretsManagementPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Master PQC migration for secrets managers: classify secrets by risk, compare Vault transit operations with an application-side ML-KEM envelope, design rotation policies, and integrate into CI/CD pipelines."
     learn={(api) => <SecretsManagementIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

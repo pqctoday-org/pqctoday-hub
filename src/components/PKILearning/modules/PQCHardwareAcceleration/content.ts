@@ -17,7 +17,7 @@ export const content: ModuleContent = {
   version: '1.1.2',
   // No lastReviewed yet — this new module's claims have not been independently
   // reviewed via record_module_review.py (moduleReviewHonesty.test.ts).
-  lastEdited: '2026-12-27',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('FIPS 202'),

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React, { useState } from 'react'
 import {
   Layers,
@@ -112,8 +113,8 @@ const DataAtRestStrategyChooser: React.FC = () => {
       <p>
         Not all data-at-rest needs the same treatment. Describe the dataset and this chooser
         recommends a migration strategy. It simplifies a framework with five strategies: re-encrypt,
-        key-wrap, crypto-shred, delete, and accept and monitor. If you may delete the data outright,
-        do that.
+        key-wrap, crypto-shred (destroy the keys so the data can no longer be read), delete, and
+        accept and monitor. If you may delete the data outright, do that.
       </p>
 
       <div className="space-y-3 p-4 rounded-lg bg-muted/40 border border-border">
@@ -220,7 +221,8 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
               access. The database engine decrypts data transparently on read.
             </p>
             <div className="mt-2 text-xs bg-background rounded p-3 border border-border font-mono">
-              Threat covered: stolen backup tapes, cloud storage breach, decommissioned disks
+              Threat covered: stolen backup tapes, cloud storage files copied without the keys,
+              decommissioned disks
               <br />
               Threat NOT covered: DBA with SELECT privilege, memory scraping, SQL injection
             </div>
@@ -236,7 +238,9 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
               <InlineTooltip term="Always Encrypted">Always Encrypted</InlineTooltip> (SQL Server),
               the Column Master Key (CMK) lives in Azure Key Vault or an HSM &mdash; the database
               engine never sees the plaintext CMK, only the Column Encryption Key (CEK) wrapped by
-              it. A DBA querying the column sees only ciphertext.
+              it. A DBA without access to those keys sees only ciphertext. Where the database server
+              itself holds the keys, as in Oracle TDE column encryption, column encryption does not
+              hide the data from a DBA who is authorized to query it.
             </p>
           </div>
 
@@ -262,10 +266,10 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
               (MongoDB FLE 2.0, SQL Server{' '}
               <InlineTooltip term="Always Encrypted">Always Encrypted</InlineTooltip> with secure
               enclaves) allows specific query types (equality, range) to execute on encrypted data
-              without full decryption. MongoDB uses HMAC-SHA-256 equality tokens and structured
-              encryption over fully randomized ciphertext for range queries. SQL Server uses secure
-              enclaves (VBS; Azure SQL Database also offers Intel SGX until 31 October 2027) to
-              execute queries on plaintext inside a trusted execution environment.
+              without full decryption. MongoDB uses structured encryption over fully randomized
+              ciphertext for both equality and range queries. SQL Server uses secure enclaves
+              (virtualization-based security, VBS; Azure SQL Database also offers Intel SGX until 31
+              October 2027) to execute queries on plaintext inside a trusted execution environment.
             </p>
           </div>
         </div>
@@ -289,8 +293,8 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
             <li>
               &bull; <strong>SQL Server TDE:</strong> a certificate or an asymmetric key in an
               external key module. Both use RSA, so a large quantum computer could break this layer.
-              Azure SQL Database can also use an AES key in Azure Key Vault, which Microsoft
-              recommends for new protectors.
+              Azure SQL Database can also use an AES key in Azure Key Vault Premium or Managed HSM.
+              Microsoft recommends AES-256 for new protectors.
             </li>
             <li>
               &bull; <strong>SQL Server Always Encrypted:</strong> an RSA column master key
@@ -319,6 +323,7 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
             cryptography on the connections to the database and the key manager.
           </p>
         </div>
+        <SectionQuestions section="encryption-layers" />
       </LearnSection>
 
       {/* Section 2 */}
@@ -336,7 +341,7 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-status-error/5 rounded-lg p-4 border border-status-error/20">
             <div className="text-xs font-bold text-status-error mb-2">
-              Provider-Managed (Weakest)
+              Provider-Managed (Least Customer Control)
             </div>
             <p className="text-xs text-muted-foreground">
               The provider manages the keys for this example. Customers still need to confirm the
@@ -377,7 +382,8 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
           <div className="text-xs font-bold text-foreground mb-2">PQC BYOK Migration Path</div>
           <div className="space-y-2 text-center font-mono text-xs">
             <div className="p-2 rounded bg-muted border border-border text-foreground">
-              Cloud KMS provides ML-KEM public key (ek); Customer generates 256-bit CMK on-prem
+              Cloud KMS provides ML-KEM public encapsulation key (ek); Customer generates 256-bit
+              customer master key (CMK) on-prem
             </div>
             <div className="text-muted-foreground">&darr;</div>
             <div className="p-2 rounded bg-primary/10 border border-primary/20 text-primary">
@@ -407,6 +413,7 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
           ML-KEM-1024 can move its key wrapping to ML-KEM once that HSM is upgraded and the database
           or key manager integration accepts it.
         </p>
+        <SectionQuestions section="byok-hyok" />
       </LearnSection>
 
       {/* Section 3 */}
@@ -440,14 +447,15 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
               <li>
                 &bull; SQL Server:{' '}
                 <code className="bg-muted px-1 rounded">
-                  ALTER DATABASE ENCRYPTION KEY REGENERATE
+                  ALTER DATABASE ENCRYPTION KEY REGENERATE WITH ALGORITHM = AES_256
                 </code>
               </li>
               <li>
                 &bull; MongoDB Enterprise KMIP master-key rotation:{' '}
                 <code className="bg-muted px-1 rounded">security.kmip.rotateMasterKey</code>{' '}
-                re-encrypts the internal keystore; database keys stay unchanged. For client-side
-                encrypted fields,{' '}
+                re-encrypts the internal keystore; database keys stay unchanged. The mongod process
+                exits when the rotation completes and must be restarted, so rotate a replica set one
+                member at a time. For client-side encrypted fields,{' '}
                 <code className="bg-muted px-1 rounded">KeyVault.rewrapManyDataKey</code> re-wraps
                 data keys under a new customer master key.
               </li>
@@ -469,7 +477,11 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
                 &bull; PostgreSQL pg_tde: converting existing tables rewrites them under an
                 exclusive lock
               </li>
-              <li>&bull; MySQL InnoDB: requires ALTER TABLE for each encrypted table</li>
+              <li>
+                &bull; MySQL InnoDB: encrypting existing file-per-table tables needs ALTER TABLE for
+                each one and rebuilds it; rotating the master key (ALTER INSTANCE ROTATE INNODB
+                MASTER KEY) re-encrypts only the tablespace keys and supports concurrent DML
+              </li>
               <li>
                 &bull; Sample assumption: a maintenance window of 2&ndash;8 hours for a 1TB database
               </li>
@@ -555,6 +567,7 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
           does not inherently change the data cipher, but performance and metadata effects depend on
           the implementation; measure them with the target database and workload.
         </p>
+        <SectionQuestions section="online-migration" />
       </LearnSection>
 
       {/* Section 4 */}
@@ -579,17 +592,17 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
               MongoDB FLE 2.0: Queryable Encryption Indexes
             </div>
             <p className="text-xs text-muted-foreground">
-              For equality queries, FLE 2.0 stores an HMAC-SHA-256 token of the plaintext alongside
-              the ciphertext. The server compares tokens without seeing plaintext. For range
+              For equality queries, Queryable Encryption (FLE 2.0) stores cryptographic search tags
+              in the document beside fully randomized ciphertext, so equal values do not produce
+              equal stored values. The server matches the tags without seeing plaintext. For range
               queries, a structured encryption scheme over fully randomized ciphertext is used for
               the index &mdash; the server matches encrypted index tokens without learning plaintext
               order.
             </p>
             <div className="mt-2 type-code bg-background rounded p-2 border border-border font-mono text-muted-foreground">
-              PQC Impact: HMAC-SHA-256 is quantum-safe. Range indexes use symmetric primitives
-              (quantum-safe). How data keys are wrapped depends on the KMS provider; an RSA wrap
-              needs a replacement such as ML-KEM-1024 (this module&apos;s projection, not a MongoDB
-              statement).
+              PQC Impact: the search tags and range indexes use symmetric primitives (quantum-safe).
+              How data keys are wrapped depends on the KMS provider; an RSA wrap needs a replacement
+              such as ML-KEM-1024 (this module&apos;s projection, not a MongoDB statement).
             </div>
           </div>
 
@@ -599,11 +612,11 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
               with Enclaves
             </div>
             <p className="text-xs text-muted-foreground">
-              Secure enclaves (VBS; also Intel SGX in Azure SQL Database) execute a defined set of
-              operations on plaintext decrypted inside the enclave: comparisons, range queries, LIKE
-              pattern matching, DISTINCT, joins and, in SQL Server 2022 and Azure SQL, ORDER BY and
-              GROUP BY on randomized-encryption columns. The database engine never sees plaintext
-              outside the enclave boundary.
+              Secure enclaves (VBS; also Intel SGX in Azure SQL Database until 31 October 2027)
+              execute a defined set of operations on plaintext decrypted inside the enclave:
+              comparisons, range queries, LIKE pattern matching, DISTINCT, joins and, in SQL Server
+              2022 and Azure SQL, ORDER BY and GROUP BY on randomized-encryption columns. The
+              database engine never sees plaintext outside the enclave boundary.
             </p>
           </div>
 
@@ -614,14 +627,15 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
             </div>
             <p className="text-xs text-muted-foreground">
               In this module's reading, equality queries are straightforward to make PQC-safe:
-              HMAC-SHA-256 tokens are quantum-safe, and DEK wrapping upgrades are independent. Range
-              queries also rest on symmetric primitives, but structured encryption range schemes
-              (MongoDB uses fully randomized ciphertext, not order-preserving encryption) are not
-              standardized. This module cites no standard or date for PQC-compatible queryable
-              encryption.
+              search tags and tokens built from symmetric functions are quantum-safe, and DEK
+              wrapping upgrades are independent. Range queries also rest on symmetric primitives,
+              but structured encryption range schemes (MongoDB uses fully randomized ciphertext, not
+              order-preserving encryption) are not standardized. This module cites no standard or
+              date for PQC-compatible queryable encryption.
             </p>
           </div>
         </div>
+        <SectionQuestions section="queryable-pqc" />
       </LearnSection>
 
       {/* Section 5 */}
@@ -653,7 +667,7 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
               framework: 'HIPAA § 164.312',
               requirement: 'Encryption and decryption of ePHI at rest.',
               pqcNote:
-                'Prioritize ePHI datasets whose confidentiality requirements extend for decades; retention periods vary by record type and jurisdiction. HIPAA’s Security Rule requires a risk analysis and treats encryption as an addressable implementation specification, not a named PQC algorithm mandate. Apply federal NSS requirements only where the system is in scope.',
+                'Prioritize ePHI datasets whose confidentiality requirements extend for decades; retention periods vary by record type and jurisdiction. HIPAA’s Security Rule requires a risk analysis and treats encryption as an addressable implementation specification, which means you must assess whether it is reasonable and appropriate, not that it is optional. It names no PQC algorithm. Apply federal NSS requirements only where the system is in scope.',
               color: 'border-status-warning/30 bg-status-warning/5',
               labelColor: 'text-status-warning',
             },
@@ -701,15 +715,16 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
           <p className="text-xs text-muted-foreground">
             Exposure depends on how long the data must stay confidential, not on how long it is
             retained: a database with RSA-2048 wrapped DEKs and records that must stay confidential
-            for 15 years has up to 15 years of exposure. If a CRQC arrives in 2030, data collected
-            today could be decrypted by 2030 via harvested ciphertext. Using{' '}
-            <InlineTooltip term="BYOK">BYOK</InlineTooltip> or{' '}
+            for 15 years has up to 15 years of exposure. If a cryptographically relevant quantum
+            computer (CRQC) arrives in 2030, data collected today could be decrypted by 2030 via
+            harvested ciphertext. Using <InlineTooltip term="BYOK">BYOK</InlineTooltip> or{' '}
             <InlineTooltip term="HYOK">HYOK</InlineTooltip> with ML-KEM wrapping protects keys
             wrapped from now on; ciphertext and old key envelopes that an adversary has already
             taken remain exposed, and re-encrypting the data protects only the copies the adversary
             has not yet taken.
           </p>
         </div>
+        <SectionQuestions section="compliance" />
       </LearnSection>
 
       {/* Data-at-Rest Strategy Chooser (Applied Quantum §5.6) */}
@@ -719,6 +734,7 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
         title="Lab: Data-at-Rest Strategy Chooser"
       >
         <DataAtRestStrategyChooser />
+        <SectionQuestions section="data-at-rest-strategy-chooser" />
       </LearnSection>
 
       {/* CTA */}

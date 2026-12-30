@@ -12,7 +12,7 @@ export const content: ModuleContent = {
   moduleId: 'aerospace-pqc',
   version: '1.0.2',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('FIPS 203'),
@@ -30,6 +30,23 @@ export const content: ModuleContent = {
     getStandard('IACR-2024-046-Aviation-Quantum-Secure'), // CPDLC research proposal
     getStandard('GSMA-PQ-07-Post-Quantum-Cryptography-for-Non-Terrestrial-Net'), // GSMA PQ.07
     getStandard('NSA CNSA 2.0 FAQ'), // CNSA 2.0 FAQ v2.2: NSS dates, NIAP/CMVP
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('Advancing-the-Security-of-LDACS'),
+    getStandard('AegisSat-security-of-FPGA-satellite-platforms'),
+    getStandard('Easy-Access-Rules-for-Information-Security-Regulations-EU-20'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST IR 8547'),
+    getStandard('NIST SP 800-82 Rev. 3'),
+    getStandard('NIST-SP-800-193'),
+    getStandard('RFC 8879'),
+    getStandard('RFC-10033-Hash-Based-Signatures-State-and-Backup-Management'),
+    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
+    getStandard('RFC-6928'),
+    getStandard('RFC-9763'),
+    getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
+    getStandard('RFC-9955-Hybrid-Signature-Spectrums'),
+    getStandard('RFC-9958'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
   ],
 
   algorithms: [

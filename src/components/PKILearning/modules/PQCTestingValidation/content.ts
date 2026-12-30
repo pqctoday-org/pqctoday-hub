@@ -18,7 +18,7 @@ export const content: ModuleContent = {
   moduleId: 'pqc-testing-validation',
   version: '1.0.4',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('FIPS 186-5'),
@@ -70,6 +70,15 @@ export const content: ModuleContent = {
     getStandard('RFC-10024'),
     getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
     getStandard('NIST IR 8547'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('Cloudflare-PQ-Internet-2025'),
+    getStandard('NIST NCCoE SP 1800-38B'),
+    getStandard('NIST-Cryptographic-Module-Validation-Program-program-page'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('RFC 5280'),
+    getStandard('RFC 9370'),
+    getStandard('RFC-7383'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
   ],
 
   algorithms: [

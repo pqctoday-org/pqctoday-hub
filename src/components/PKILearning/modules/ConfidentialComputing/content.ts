@@ -11,7 +11,7 @@ export const content: ModuleContent = {
   moduleId: 'confidential-computing',
   version: '1.0.0',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('FIPS 203'),
@@ -59,6 +59,22 @@ export const content: ModuleContent = {
     getStandard('PKCS11-V32-OS-OASIS'),
     // Release 4.202 trust-hardware changes: the Library rows the new statements come from.
     ...citedStandards('confidential-computing'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('3-Degrees-of-Confidential-Computing'),
+    getStandard('A-Comprehensive-Benchmark-Suite-for-Intel-SGX'),
+    getStandard('Confidential-Computing-Consortium-A-Technical-Analysis-of-Co'),
+    getStandard('Intel-TDX-Demystified-A-Top-Down-Approach'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST IR 8547'),
+    getStandard('NIST SP 800-208'),
+    getStandard('NIST-FIPS140-3-IG-PQC'),
+    getStandard('RFC 9334'),
+    getStandard('RFC 9711'),
+    getStandard('RFC-10024'),
+    getStandard('RFC-9397-Trusted-Execution-Environment-Provisioning-TEEP-Arc'),
+    getStandard('RFC-9958'),
+    getStandard('Research-Directions-for-Verifiable-Crypto-Physically-Secure'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
   ],
 
   algorithms: [

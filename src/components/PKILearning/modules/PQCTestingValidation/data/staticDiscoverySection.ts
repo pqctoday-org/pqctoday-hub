@@ -29,7 +29,7 @@ export const STATIC_DISCOVERY_SECTION: SourcedSectionData = {
         },
         {
           id: 'S0882-02',
-          text: 'NIST NCCoE SP 1800-38B describes scanning to detect vulnerable code in source code, files, and databases, normalizing static analysis tool output in SARIF as a standard format to streamline sharing results.',
+          text: 'NIST NCCoE SP 1800-38B describes scanning to detect vulnerable code in source code, files, and databases, normalizing static analysis tool output in SARIF (Static Analysis Results Interchange Format) as a standard format to streamline sharing results.',
           sourceId: 'NIST NCCoE SP 1800-38B',
           edition:
             'NIST SP 1800-38B (Preliminary Draft), Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
@@ -52,7 +52,7 @@ export const STATIC_DISCOVERY_SECTION: SourcedSectionData = {
       sentences: [
         {
           id: 'S0882-06',
-          text: "CISA's discovery and inventory strategy says that ACDI tools, individually or in combination, provide network, file system, database system, and software package discovery, enabling discovery of encryption for data-in-transit and data-at-rest.",
+          text: "CISA's discovery and inventory strategy says that automated cryptography discovery and inventory (ACDI) tools, individually or in combination, provide network, file system, database system, and software package discovery, enabling discovery of encryption for data-in-transit and data-at-rest.",
           sourceId: 'US-CISA-ACDI-Strategy-2024',
           edition:
             'CISA Strategy for Migrating to Automated PQC Discovery and Inventory Tools, 2024-08',

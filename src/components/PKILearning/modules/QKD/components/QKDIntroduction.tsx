@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
@@ -28,10 +29,11 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           hardness assumptions. Unlike{' '}
           <InlineTooltip term="Post-Quantum Cryptography">PQC</InlineTooltip>, which relies on
           computationally hard problems, QKD derives its security from the{' '}
-          <InlineTooltip term="No-Cloning Theorem">no-cloning theorem</InlineTooltip> and the
-          principle that measuring a quantum state inevitably disturbs it — providing{' '}
-          <strong>information-theoretic security</strong>. That guarantee is for the key exchange,
-          in theory. It carries over to the data only with one-time-pad encryption; if the QKD key
+          <InlineTooltip term="No-Cloning Theorem">no-cloning theorem</InlineTooltip> (an unknown
+          quantum state cannot be copied) and the principle that measuring a quantum state
+          inevitably disturbs it. This gives <strong>information-theoretic security</strong>. That
+          guarantee is for the key exchange, in theory. It carries over to the data only with
+          one-time-pad encryption (a random key as long as the message, used once); if the QKD key
           is used with AES, the data has only the computational security of AES.
         </p>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -40,7 +42,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>Security from mathematical hardness</li>
               <li>Runs on standard networks</li>
-              <li>Broken by quantum computers (Shor)</li>
+              <li>Broken by large quantum computers running Shor&apos;s algorithm</li>
             </ul>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -60,6 +62,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
             </ul>
           </div>
         </div>
+        <SectionQuestions section="what-is-qkd" />
       </ReaderSection>
 
       {/* Section 2: BB84 Protocol */}
@@ -69,9 +72,10 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
           <InlineTooltip term="BB84">BB84</InlineTooltip>, proposed by Bennett and Brassard in 1984,
-          was the first QKD protocol. It uses single photons encoded in two conjugate bases to
-          establish a shared secret key between two parties (Alice and Bob). An eavesdropper (Eve)
-          who measures the photons causes errors that Alice and Bob can detect.
+          was the first QKD protocol. It uses single photons encoded in two conjugate bases (two
+          ways to prepare and measure a photon, where measuring in the wrong one gives a random
+          result) to establish a shared secret key between two parties (Alice and Bob). An
+          eavesdropper (Eve) who measures the photons causes errors that Alice and Bob can detect.
         </p>
         <div className="space-y-3">
           <div className="flex items-start gap-3">
@@ -109,8 +113,8 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
               <p className="text-xs text-muted-foreground">
                 Alice and Bob publicly compare which basis they used for each position (without
                 revealing the bit values). They keep only the positions where both used the same
-                basis — the <InlineTooltip term="Sifted Key">sifted key</InlineTooltip> (~50% of
-                transmitted bits).
+                basis — the <InlineTooltip term="Sifted Key">sifted key</InlineTooltip> (~50% of the
+                bits that Bob detects).
               </p>
             </div>
           </div>
@@ -137,6 +141,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           and privacy amplification shortens the key to cut what an eavesdropper might know about
           it.
         </p>
+        <SectionQuestions section="bb84" />
       </section>
 
       {/* Section 3: State of the Art */}
@@ -181,8 +186,10 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
               </tr>
               <tr className="border-b border-border/50">
                 <td className="p-2 font-medium">Fiber (trusted nodes)</td>
-                <td className="p-2">&gt;2,000 km</td>
-                <td className="p-2">Limited by node processing</td>
+                <td className="p-2">
+                  &gt;2,000 km on one route; network of &gt;10,000 km in China (2025)
+                </td>
+                <td className="p-2">Limited by the slowest link in the chain</td>
                 <td className="p-2">
                   <span className="text-xs px-2 py-0.5 rounded-full bg-success/10 text-success border border-success/20">
                     Deployed
@@ -191,8 +198,8 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
               </tr>
               <tr className="border-b border-border/50">
                 <td className="p-2 font-medium">Satellite</td>
-                <td className="p-2">7,600 km (2017)</td>
-                <td className="p-2">~1 to 48 kbps (LEO passes)</td>
+                <td className="p-2">12,900 km (2025)</td>
+                <td className="p-2">~1 to 48 kbps (only during short passes in low Earth orbit)</td>
                 <td className="p-2">
                   <span className="text-xs px-2 py-0.5 rounded-full bg-warning/10 text-warning border border-warning/20">
                     Demonstrated
@@ -216,6 +223,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           Notable milestones: Micius satellite (China, 2016), Beijing-Shanghai 2,000 km backbone
           (2017), BT/Toshiba commercial metro network (UK, 2022).
         </p>
+        <SectionQuestions section="state-of-the-art" />
       </ReaderSection>
 
       {/* Section 4: Satellite QKD */}
@@ -258,7 +266,10 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
                 Satellite distributes <InlineTooltip term="Entanglement">entangled</InlineTooltip>{' '}
                 photon pairs to two ground stations
               </li>
-              <li>No key material ever exists on the satellite itself</li>
+              <li>
+                The key arises only when the two stations measure their photons, so no key material
+                ever exists on the satellite itself
+              </li>
               <li>Eliminates the trusted-node vulnerability entirely</li>
               <li>Demonstrated by Micius over 1,120 km (2020)</li>
               <li>More technically demanding; requires high-fidelity photon sources</li>
@@ -292,13 +303,11 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
               <tr className="border-b border-border/50">
                 <td className="p-2 font-medium">Micius (QUESS)</td>
                 <td className="p-2">China</td>
-                <td className="p-2 text-xs">CAS / USTC</td>{' '}
+                <td className="p-2 text-xs">CAS / USTC</td>
                 <td className="p-2">
-                  {' '}
                   <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
-                    {' '}
-                    Ended, January 2026{' '}
-                  </span>{' '}
+                    Ended, January 2026
+                  </span>
                 </td>
                 <td className="p-2 text-xs hidden sm:table-cell">
                   First satellite QKD; intercontinental key exchange (2017)
@@ -377,6 +386,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           Explore all satellite and terrestrial deployments interactively in the Workshop tab (Part
           3: Global Deployments).
         </p>
+        <SectionQuestions section="satellite-qkd" />
       </ReaderSection>
 
       {/* Section 5: Limitations & Agency Positions */}
@@ -410,7 +420,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
                 through it
               </li>
               <li>
-                <strong>Cost:</strong> dedicated fiber, single-photon sources and detectors,
+                <strong>Cost:</strong> often dedicated fiber, single-photon sources and detectors,
                 specialized hardware
               </li>
               <li>
@@ -469,6 +479,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
             </div>
           </div>
         </div>
+        <SectionQuestions section="limitations-nist-position" />
       </ReaderSection>
 
       {/* Section 6: QKD + Classical KEM */}
@@ -479,9 +490,10 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
         <p className="text-foreground/80 leading-relaxed mb-4">
           In practice, QKD is most valuable when combined with{' '}
           <InlineTooltip term="Post-Quantum Cryptography">PQC</InlineTooltip> key encapsulation
-          mechanisms. A hybrid approach uses both a QKD-derived key and an{' '}
-          <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip> shared secret, combining them via HKDF
-          so that security holds even if one source is compromised.
+          mechanisms. A hybrid approach uses both a QKD-derived key and a shared secret from{' '}
+          <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip> (the NIST post-quantum key
+          encapsulation standard), mixing them with HKDF (a hash-based key derivation function) so
+          that security holds even if one source is compromised.
         </p>
         <div className="space-y-1.5">
           <div className="text-sm font-bold text-foreground mb-3">
@@ -508,6 +520,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
             remains unbroken — defense in depth.
           </p>
         </div>
+        <SectionQuestions section="integration" />
       </section>
 
       {/* Section 7: QKD + HSM */}
@@ -518,7 +531,8 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
         <p className="text-foreground/80 leading-relaxed mb-4">
           Hardware Security Modules (HSMs) play a critical role in QKD deployments by providing
           tamper-resistant storage for QKD-derived keys and managing the key lifecycle. The
-          integration follows standard PKCS#11 patterns.
+          integration follows standard patterns of PKCS#11, the common programming interface for
+          HSMs.
         </p>
         <div className="space-y-2">
           <div className="flex items-start gap-3">
@@ -535,8 +549,9 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
               2
             </div>
             <p className="text-sm text-foreground/80">
-              <strong>HSM Import:</strong> QKD-derived key material is imported into the HSM via
-              secure key injection (C_UnwrapKey or C_CreateObject).
+              <strong>HSM Import:</strong> QKD-derived key material is imported into the HSM,
+              ideally encrypted under a wrapping key (C_UnwrapKey). C_CreateObject also works, but
+              the application then hands over the key in the clear.
             </p>
           </div>
           <div className="flex items-start gap-3">
@@ -565,6 +580,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           </Link>
           .
         </p>
+        <SectionQuestions section="hsm-derivation" />
       </section>
 
       {/* Section 8: Telecom & Government Adoption */}
@@ -576,7 +592,8 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           QKD is being adopted primarily by governments and telecom operators who need the highest
           levels of communication security. China leads with the world&apos;s largest QKD
           infrastructure, while Europe is building a pan-continental network through the{' '}
-          <InlineTooltip term="EuroQCI">EuroQCI</InlineTooltip> initiative.
+          <InlineTooltip term="EuroQCI">EuroQCI</InlineTooltip> (European Quantum Communication
+          Infrastructure) initiative.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
           <div className="text-center space-y-1.5">
@@ -590,13 +607,14 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           <div className="text-center space-y-1.5">
             <div className="type-stat">2,000 km</div>
             <div className="text-xs text-muted-foreground">
-              Beijing–Shanghai QKD Backbone (China)
+              Beijing to Shanghai QKD backbone (China), through trusted relay nodes
             </div>
           </div>
         </div>
         <p className="text-sm text-muted-foreground">
           Explore the full interactive deployment database in the Workshop tab.
         </p>
+        <SectionQuestions section="deployment" />
       </section>
 
       {/* CTA */}

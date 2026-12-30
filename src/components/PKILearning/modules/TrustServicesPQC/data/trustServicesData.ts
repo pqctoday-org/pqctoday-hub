@@ -90,7 +90,7 @@ export const HYBRID_RULE = {
   requirement:
     'Where a hybrid scheme is used, it shall combine a classical signature algorithm and a post-quantum signature algorithm. Both component signatures shall be independently valid; rejection of either component shall cause the overall signature verification to fail.',
   contrast:
-    'The same algorithms, two authorities, different defaults. ETSI recommends hybrid pairs and says ML-DSA should not be used alone to create signatures, while SLH-DSA may be; NSA will not require NSS developers to use hybrid certified products for security purposes, although product availability and interoperability requirements may lead to adopting hybrid solutions in specific cases. Neither is wrong — they are protecting different things over different lifetimes. Which one applies depends on where you operate and whom you serve, not on the cryptography.',
+    'The same algorithms, two authorities, different defaults. ETSI recommends hybrid pairs and says ML-DSA should not be used alone to create signatures, while SLH-DSA may be; NSA will not require developers for US National Security Systems (NSS) to use hybrid certified products for security purposes, although product availability and interoperability requirements may lead to adopting hybrid solutions in specific cases. Neither is wrong — they are protecting different things over different lifetimes. Which one applies depends on where you operate and whom you serve, not on the cryptography.',
 }
 
 export interface HybridSuite {
@@ -129,7 +129,7 @@ export const HYBRID_SUITES: HybridSuite[] = [
  * table of agreed signature schemes.
  */
 export const AGREED_MECHANISMS =
-  'The Agreed Cryptographic Mechanisms, version 3.0 (December 2026), list ML-DSA, SLH-DSA, LMS and XMSS as recommended. ML-DSA should not be used alone: combine it with a classical signature, and accept only if all signatures are correct. SLH-DSA (security levels 3 and 5), LMS and XMSS may be used alone, and LMS and XMSS need careful state management. RSA, ECDSA and EdDSA are listed as admissible, but must not be used alone where protection against quantum computers is required. RSA keys below 3000 bits are not agreed, although a country may set its own deadline for authentication uses.'
+  'The Agreed Cryptographic Mechanisms, version 3.0 (December 2026), list ML-DSA, SLH-DSA, LMS and XMSS as recommended. ML-DSA should not be used alone: combine it with a classical signature, and accept only if all signatures are correct. SLH-DSA (security levels 3 and 5), LMS and XMSS may be used alone, and LMS and XMSS need careful state management, because using a one-time key twice allows forgeries. RSA, ECDSA and EdDSA are listed as admissible, but must not be used alone where protection against quantum computers is required. RSA keys below 3000 bits are not agreed, although for keys above 1900 bits a country may set its own deadline for authentication uses.'
 
 /**
  * Why timestamping is the quiet hinge of the whole problem. RFC 3161 defines
@@ -142,7 +142,8 @@ export const AGREED_MECHANISMS =
  * and validation-policy changes.
  */
 export const TIMESTAMP_FACTS = {
-  protocol: 'RFC 3161 (August 2001, Standards Track), updated by RFC 5816 for ESSCertIDv2.',
+  protocol:
+    'RFC 3161 (August 2001, Standards Track), updated by RFC 5816 for ESSCertIDv2, which lets a time-stamp identify the signer certificate with a hash other than SHA-1.',
   profile:
     'ETSI EN 319 422 V1.1.1 (March 2016) profiles RFC 3161 and RFC 5816 for European qualified timestamps. It names no algorithm itself — it defers to ETSI TS 119 312.',
   whyItMatters:
@@ -150,7 +151,7 @@ export const TIMESTAMP_FACTS = {
   agilityPoint:
     'RFC 3161 defines the time-stamp token as a CMS SignedData structure (RFC 3161 Sec. 2.4.2). In CMS the signature algorithm identifier is carried in the SignerInfo (RFC 5652 Sec. 5.3), and the signer’s certificate supplies the public key that has to match it, so the token format does not need redesigning for a new signature algorithm. That is not the whole migration: the TSA needs a certified key and certificate for the new algorithm, and TSA software, HSMs and every verifier must support it and be tested for interoperability, alongside the trust-list and validation-policy changes that make the algorithm acceptable.',
   updateDue:
-    'Implementing Regulation (EU) 2025/1929 (September 2025) applies V1.1.1 to qualified time-stamps, and TS 119 312 V2.1.1 (June 2026) still cited that 2016 edition. For qualified time-stamps the Regulation’s version of the profile replaces its algorithm clauses with clauses under which hash and time-stamp signature algorithms shall be compliant with the Agreed Cryptographic Mechanisms endorsed by the European Cybersecurity Certification Group, rather than the TS 119 312 clauses the profile points to.',
+    'Implementing Regulation (EU) 2025/1929 (September 2025) applies V1.1.1 to qualified time-stamps, and TS 119 312 V2.1.1 (June 2026) still cited that 2016 edition, while V2.2.1 (December 2026) cites RFC 3161 and RFC 5816 directly. For qualified time-stamps the Regulation’s version of the profile replaces its algorithm clauses with clauses under which hash and time-stamp signature algorithms shall be compliant with the Agreed Cryptographic Mechanisms endorsed by the European Cybersecurity Certification Group, rather than the TS 119 312 clauses the profile points to.',
 }
 
 export interface LtvStage {
@@ -186,7 +187,7 @@ export const LTV_STAGES: LtvStage[] = [
     id: 'revocation-data',
     label: 'Revocation data ages out',
     horizon: '3–10 years',
-    risk: 'CRLs and OCSP responses are no longer retrievable, so a verifier cannot establish that the certificate was good at signing time.',
+    risk: 'Certificate revocation lists (CRLs) and online status answers (OCSP responses) are no longer retrievable, so a verifier cannot establish that the certificate was good at signing time.',
     action:
       'Preserve the certificate chain and the status evidence required by the validation policy.',
   },
@@ -194,7 +195,7 @@ export const LTV_STAGES: LtvStage[] = [
     id: 'algorithm-weakens',
     label: 'Signing algorithm weakens',
     horizon: '5–20 years',
-    risk: 'The original algorithm is deprecated or broken. A CRQC breaks RSA and ECDSA outright.',
+    risk: 'The original algorithm is deprecated or broken. A cryptographically relevant quantum computer (CRQC) breaks RSA and ECDSA outright.',
     action:
       'Keep the validated evidence protected by trusted archive timestamps. Renew before an existing protection becomes unacceptable and cover the original records again if the archive hash needs replacing.',
   },

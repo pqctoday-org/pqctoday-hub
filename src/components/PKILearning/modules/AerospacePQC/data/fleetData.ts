@@ -26,7 +26,7 @@ export const AIRCRAFT_TYPES: AircraftType[] = [
     avionicsBus: 'ARINC 429 / ARINC 664 (partial)',
     commCapabilities: ['acars', 'cpdlc'],
     pqcUpgradeFeasibility: 'retrofit',
-    fleetSizeEstimate: 1200,
+    fleetSizeEstimate: 2500,
     notes:
       'Mixed bus architecture. AFDX used for some subsystems. CPDLC capability via SATCOM. Retrofit PQC possible for AFDX-connected systems.',
   },
@@ -40,7 +40,7 @@ export const AIRCRAFT_TYPES: AircraftType[] = [
     avionicsBus: 'ARINC 429 / ARINC 664 (partial)',
     commCapabilities: ['acars', 'cpdlc'],
     pqcUpgradeFeasibility: 'retrofit',
-    fleetSizeEstimate: 3500,
+    fleetSizeEstimate: 4900,
     notes:
       'Best-selling narrowbody. AFDX used for newer avionics suites. ACARS and CPDLC via dual-path VHF and SATCOM.',
   },
@@ -54,7 +54,7 @@ export const AIRCRAFT_TYPES: AircraftType[] = [
     avionicsBus: 'ARINC 664 (native)',
     commCapabilities: ['acars', 'cpdlc', 'arinc-664'],
     pqcUpgradeFeasibility: 'native',
-    fleetSizeEstimate: 600,
+    fleetSizeEstimate: 750,
     notes:
       'Full AFDX architecture. IMA (Integrated Modular Avionics) with ARINC 653 partitioning. Best candidate for native PQC integration.',
   },
@@ -68,7 +68,7 @@ export const AIRCRAFT_TYPES: AircraftType[] = [
     avionicsBus: 'ARINC 664 (native)',
     commCapabilities: ['acars', 'cpdlc', 'arinc-664'],
     pqcUpgradeFeasibility: 'native',
-    fleetSizeEstimate: 1100,
+    fleetSizeEstimate: 1300,
     notes:
       'Common Core System (CCS) architecture with AFDX backbone. Open IMA platform supports software-defined avionics. Strong PQC candidate.',
   },
@@ -82,7 +82,7 @@ export const AIRCRAFT_TYPES: AircraftType[] = [
     avionicsBus: 'ARINC 429',
     commCapabilities: ['acars'],
     pqcUpgradeFeasibility: 'gateway-only',
-    fleetSizeEstimate: 700,
+    fleetSizeEstimate: 840,
     notes:
       'Regional jet workhorse. ARINC 429 avionics with limited upgrade budget. ACARS-only comms. Gateway-mediated PQC is the only viable path.',
   },
@@ -91,12 +91,12 @@ export const AIRCRAFT_TYPES: AircraftType[] = [
     name: 'F-35 Lightning II',
     manufacturer: 'Lockheed Martin',
     generation: 'next-gen',
-    firstDeliveryYear: 2015,
+    firstDeliveryYear: 2011,
     expectedRetirementYear: 2070,
     avionicsBus: 'Fibre Channel / MIL-STD-1553 (legacy interfaces)',
     commCapabilities: ['link-16', 'mil-std-1553'],
     pqcUpgradeFeasibility: 'retrofit',
-    fleetSizeEstimate: 950,
+    fleetSizeEstimate: 1420,
     notes:
       'Mission systems use high-bandwidth Fibre Channel. Legacy 1553 interfaces for weapon stores and external pods. Type 1 crypto via embedded COMSEC. Service life extends to 2070+.',
   },

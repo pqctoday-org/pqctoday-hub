@@ -213,22 +213,28 @@ export function catalogProductsHeading(productIds: readonly string[]): string {
  */
 const TIMELINE_COUNTRIES = new Set([
   'Australia',
+  'Austria',
+  'Belgium',
   'Brazil',
   'Canada',
   'China',
   'Czech Republic',
   'Denmark',
+  'Estonia',
   'European Union',
   'Finland',
   'France',
   'Germany',
   'Hong Kong',
   'India',
+  'Ireland',
   'Israel',
   'Italy',
   'Japan',
   'Netherlands',
+  'New Zealand',
   'Norway',
+  'Portugal',
   'Singapore',
   'South Korea',
   'Spain',
@@ -241,7 +247,7 @@ const TIMELINE_COUNTRIES = new Set([
 
 /**
  * The /timeline country for a leader's "Events from …" link, or null when the
- * Timeline has no events for it (blank, or a country such as Ireland with no
+ * Timeline has no events for it (blank, or a country such as Argentina with no
  * Timeline rows). A dual-country value uses its first part that has events.
  */
 export function leaderTimelineCountry(country: string): string | null {

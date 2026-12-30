@@ -47,7 +47,7 @@ export const EVALUATION_QUESTIONS: readonly EvaluationQuestion[] = [
     number: 'Q2',
     title: 'Does the signer see the full transaction or only a hash?',
     question:
-      'Can the signing boundary decode the full transaction calldata and recipient, or does it blind-sign a 32 B digest supplied by a browser or backend?',
+      'Can the signing boundary decode the full transaction calldata and recipient, or does it blind-sign a 32 B digest (a hash that does not show what the transaction does) supplied by a browser or backend?',
     strongPattern:
       'The signing boundary parses the full raw transaction it signs, or verifies a decoded form cryptographically bound to the exact bytes being signed.',
     acceptableAlternatives:
@@ -90,7 +90,7 @@ export const EVALUATION_QUESTIONS: readonly EvaluationQuestion[] = [
     acceptableAlternatives:
       'Independent hardware security keys plus out-of-band transaction verification on a separate device where full trusted-display hardware is not deployed.',
     residualRisk:
-      'Device attestation alone proves neither display correctness nor that the signed approval matches the decoded content shown to the human.',
+      'Device attestation only shows that the key sits in genuine hardware. It proves neither display correctness nor that the signed approval matches the decoded content shown to the human.',
     g1Check:
       'Can a single operator, IT admin, or vendor enroll a new approver device or substitute attestation root certificates?',
     analysisClaimId: 'DA-20.4',
@@ -314,7 +314,7 @@ export interface RegulatoryCell {
     | 'must / SFC minimum standard'
     | 'should / guidance'
     | 'policy / voluntary'
-    | 'shall / binding (PSN05); should / guidance (TRM)'
+    | 'must / binding (FSM-N13); should / guidance (TRM)'
     | 'not stated'
   text: string
 }
@@ -370,7 +370,7 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       },
       'client-segregation': {
         claimId: 'DA-18.1',
-        citation: 'MiCA (EU) 2023/1114 Art. 75(7) & Art. 70',
+        citation: 'MiCA (EU) 2023/1114 Art. 75(2), 75(7) & Art. 70',
         bindingVerb: 'shall / binding',
         text: 'CASPs providing custody shall segregate clients’ crypto-assets operationally and legally from their own holdings and maintain a register of positions.',
       },
@@ -417,7 +417,7 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       },
       'audit-logging-ceremonies': {
         claimId: 'DA-18.8a',
-        citation: 'MiCA RTS (EU) 2025/305 & DORA Arts. 10–11',
+        citation: 'MiCA RTS (EU) 2025/305 & DORA Arts. 10, 11 and 17',
         bindingVerb: 'shall / binding',
         text: 'Requires anomaly detection, logging, and documented custody operational procedures in authorization filings; specific key-ceremony scripts are not prescribed.',
       },
@@ -489,9 +489,10 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
         text: 'Expects secure, geographically separated backups of seeds/keys and operational resilience procedures.',
       },
       'rotation-revocation': {
-        notStated: true,
-        bindingVerb: 'not stated',
-        text: 'Not stated as a fixed rotation interval in the cited SFC texts.',
+        claimId: 'DA-18.3',
+        citation: 'SFC VATP Guidelines §10.8(b)',
+        bindingVerb: 'should / guidance',
+        text: 'Not stated as a fixed rotation interval in the cited SFC texts, but §10.8(b) expects the immediate revocation of a signatory’s access as required.',
       },
       'key-destruction': {
         claimId: 'DA-18.3',
@@ -783,9 +784,9 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       },
       'incident-testing': {
         claimId: 'DA-18.6',
-        citation: 'MAS Notice PSN05, paragraph 7; MAS TRM Guidelines',
-        bindingVerb: 'shall / binding (PSN05); should / guidance (TRM)',
-        text: 'PSN05: notify MAS as soon as possible, and no later than 1 hour after discovering a relevant incident. TRM: expects periodic vulnerability assessments and penetration testing.',
+        citation: 'MAS Notice FSM-N13, paragraph 7; MAS TRM Guidelines',
+        bindingVerb: 'must / binding (FSM-N13); should / guidance (TRM)',
+        text: 'FSM-N13: notify MAS as soon as possible, and no later than 1 hour after discovering a relevant incident. TRM: expects periodic vulnerability assessments and penetration testing.',
       },
     },
   },
@@ -1128,7 +1129,7 @@ export const INSURER_AUDITOR_MATRIX: Record<ControlId, MarketPracticeCell> = {
     auditorTests: {
       claimId: 'DA-19.5c',
       sourceLabel: 'SOC 2 / CCSS v9.0 (scope-dependent)',
-      text: 'Tests key-generation and storage controls ONLY if included in the service organization’s system description and Trust Services Criteria scope.',
+      text: 'SOC 2 tests key-generation and storage controls ONLY if included in the service organization’s system description and Trust Services Criteria scope; CCSS v9.0 covers both directly (aspects 1.01 and 1.03).',
     },
     evidenceExample:
       'Witnessed key-ceremony log, HSM/MPC architecture boundary diagram, CMVP/module inventory.',

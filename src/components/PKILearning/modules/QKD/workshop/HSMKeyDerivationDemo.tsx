@@ -506,8 +506,9 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
                 optional salt (extract phase), then context info (expand phase)
               </div>
               <div>
-                <span className="font-semibold text-foreground">Output:</span> Arbitrary-length OKM;
-                each caller context produces independent key material
+                <span className="font-semibold text-foreground">Output:</span> OKM of a chosen
+                length, up to 255 hash outputs; each caller context produces independent key
+                material
               </div>
               <div>
                 <span className="font-semibold text-foreground">Use when:</span> TLS 1.3 key
@@ -665,7 +666,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
             <div className="bg-background rounded p-3 border border-border text-xs font-mono space-y-1">
               <div className="text-muted-foreground">Mechanism: CKM_SP800_108_COUNTER_KDF</div>
               <div>PRF: CKM_SHA256_HMAC (HMAC-SHA-256)</div>
-              <div>KI: &lt;imported_qkd_key_handle&gt;</div>
+              <div>K_IN: &lt;imported_qkd_key_handle&gt;</div>
               <div>Label: &quot;session-key-v1&quot;</div>
               <div>Context: 16 session-ID bytes, displayed in hex</div>
               <div>L: 256 bits, encoded as a 32-bit big-endian integer</div>
@@ -675,7 +676,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
                 SP 800-108 Rev. 1 Counter-Mode formula (§4.1)
               </div>
               <code className="text-xs font-mono text-foreground">
-                K(i) = PRF(KI, [i]₂ ‖ Label ‖ 0x00 ‖ Context ‖ [L]₂)
+                K(i) = PRF(K_IN, [i]₂ ‖ Label ‖ 0x00 ‖ Context ‖ [L]₂)
               </code>
               <p className="type-small text-muted-foreground mt-2">
                 SP 800-108 Rev. 1 defines three PRF-based KDF modes: <strong>Counter Mode</strong>{' '}
@@ -713,12 +714,13 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
             </p>
             <p>
               Counter-Mode KDF (SP 800-108) addresses this by deriving additional keying material
-              from an existing key: <code>K(i) = PRF(KI, [i] ‖ Label ‖ 0x00 ‖ Context ‖ [L])</code>.
-              Different <strong>Label</strong> values (&quot;session-key-v1&quot;,
-              &quot;mac-key-v1&quot;) produce cryptographically independent sub-keys from the same
-              master secret. The <strong>Context</strong> field (session ID below) carries
-              per-session data. SP 800-56C Rev 2 defines Context as &quot;a bit string of
-              context-specific data&quot;, a subcomponent of the FixedInfo.
+              from an existing key:{' '}
+              <code>K(i) = PRF(K_IN, [i] ‖ Label ‖ 0x00 ‖ Context ‖ [L])</code>. Different{' '}
+              <strong>Label</strong> values (&quot;session-key-v1&quot;, &quot;mac-key-v1&quot;)
+              produce cryptographically independent sub-keys from the same master secret. The{' '}
+              <strong>Context</strong> field (session ID below) carries per-session data. SP 800-56C
+              Rev 2 defines Context as &quot;a bit string of context-specific data&quot;, a
+              subcomponent of the FixedInfo.
             </p>
             <p>
               <strong>Choosing L:</strong> L is the requested length of the derived keying material

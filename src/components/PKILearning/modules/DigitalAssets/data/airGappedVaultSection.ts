@@ -13,7 +13,7 @@ export const AIR_GAPPED_VAULT_SECTION: SourcedSectionData = {
       sentences: [
         {
           id: 'S0929-04',
-          text: 'Under CCSS v9.0, key material is isolated from other operating systems and application processes, such as through hardware security modules or trusted execution environments, to avoid unauthorized access or leakage.',
+          text: 'Under CCSS v9.0, the CryptoCurrency Security Standard, key material is isolated from other operating systems and application processes, such as through hardware security modules or trusted execution environments, to avoid unauthorized access or leakage.',
           sourceId: 'CCSS-v9-0',
           edition: 'CCSS v9.0 Table - CryptoCurrency Certification Consortium (C4), 2024-12',
           locator:
@@ -100,7 +100,7 @@ export const AIR_GAPPED_VAULT_SECTION: SourcedSectionData = {
           text: "The Wathiqa Internet-Draft notes that a post-quantum adversary breaking RSA can forge classical beacon pulse signatures used for offline checks, so implementations should keep an independent copy or archive of the chain to verify records beyond the beacon's RSA keys.",
           sourceId: 'Post-Quantum-Evidence-Records-with-Algorithm-Agility-Wathiqa',
           edition:
-            'Post-Quantum Evidence Records with Algorithm Agility (Wathiqa Profile), 2026-09',
+            'Post-Quantum Evidence Records with Algorithm Agility (Wathiqa Profile), 2026-10',
           locator: 'Section 8 (Security considerations)',
         },
         {
@@ -108,7 +108,7 @@ export const AIR_GAPPED_VAULT_SECTION: SourcedSectionData = {
           text: 'The Wathiqa Internet-Draft explains that preserving signature proofs for decades faces the risk of a quantum computer breaking the signature algorithm, so records are extended under fresh primitives before the old one breaks, with each extension cryptographically bound to its predecessor.',
           sourceId: 'Post-Quantum-Evidence-Records-with-Algorithm-Agility-Wathiqa',
           edition:
-            'Post-Quantum Evidence Records with Algorithm Agility (Wathiqa Profile), 2026-09',
+            'Post-Quantum Evidence Records with Algorithm Agility (Wathiqa Profile), 2026-10',
           locator: 'Section 1 (Introduction)',
         },
       ],

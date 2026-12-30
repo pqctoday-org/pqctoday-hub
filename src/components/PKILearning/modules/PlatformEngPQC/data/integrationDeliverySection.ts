@@ -24,7 +24,7 @@ export const INTEGRATION_DELIVERY_SECTION: SourcedSectionData = {
         },
         {
           id: 'K1371-12',
-          text: 'According to NIST SP 800-204D, higher-level CI and CD driver tools invoke a sequence of function-specific tools for code checkouts, compilation, code commits, and security testing such as SAST, DAST, and SCA.',
+          text: 'According to NIST SP 800-204D, higher-level CI and CD driver tools invoke a sequence of function-specific tools for code checkouts, compilation, code commits, and security testing such as static analysis (SAST), dynamic analysis (DAST), and software composition analysis (SCA).',
           sourceId: 'NIST-SP-800-204D',
           edition:
             'Strategies for the Integration of Software Supply Chain Security in DevSecOps CI/CD Pipelines, 2024-02',
@@ -110,14 +110,15 @@ export const INTEGRATION_DELIVERY_SECTION: SourcedSectionData = {
           text: 'The Secrets Management OWASP Cheat Sheet states that CI/CD service accounts must operate with least privilege, scoped strictly to required secrets or deployment targets, and authenticate pipelines using OIDC workload identity federation where supported.',
           sourceId: 'Secrets-Management-OWASP-Cheat-Sheet-Series',
           edition: 'Secrets Management - OWASP Cheat Sheet Series',
-          locator: 'Section 3.3 Authentication and authorization of CI/CD tooling',
+          locator: 'Section 3 Continuous Integration (CI) and Continuous Deployment (CD)',
         },
         {
           id: 'K1371-04',
           text: 'The Secrets Management OWASP Cheat Sheet recommends avoiding passing application runtime secrets through the CI/CD pipeline, instead having the deployed service retrieve its own secrets directly from the secrets manager at runtime.',
           sourceId: 'Secrets-Management-OWASP-Cheat-Sheet-Series',
           edition: 'Secrets Management - OWASP Cheat Sheet Series',
-          locator: 'Section 3.2.3 Not touched by CI/CD at all',
+          locator:
+            'Section 3 Continuous Integration (CI) and Continuous Deployment (CD), on application runtime secrets',
         },
         {
           id: 'K1371-16',

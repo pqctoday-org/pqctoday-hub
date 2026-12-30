@@ -327,7 +327,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'NIST advises buyers checking FIPS 140 claims to request the module validation certificate number, which links to its underlying algorithm validation certificates.',
       'Before module submission, approved post-quantum algorithms in FIPS 203, FIPS 204, and FIPS 205 must pass Cryptographic Algorithm Validation Program (CAVP) testing through an accredited laboratory.',
       'An independent accredited laboratory tests the full module against FIPS 140-3 requirements and submits the report for Cryptographic Module Validation Program (CMVP) review.',
-      'Buyers can check the CMVP certificate on NIST Validated Modules and verify linked CAVP algorithm certificates, which also appear in the module security policy.',
+      'Buyers can check the CMVP certificate in the CMVP list of validated modules and verify linked CAVP algorithm certificates, which also appear in the module security policy.',
     ],
   },
   {

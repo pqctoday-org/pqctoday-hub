@@ -89,7 +89,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'NIST-IR-8214C-NIST-First-Call-for-Multi-Party-Threshold-Sche',
     edition: 'NIST IR 8214C (Final, January 2026)',
     locator: '§1 Purpose & Submission Phases',
-    maturity: 'standard',
+    maturity: 'guidance',
     lm045Overlap: 'NEW',
     asOfDate: '2026-11-20',
     isNegativeOrAnalysis: true,
@@ -145,7 +145,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'NIST IR 8547',
     edition: 'NIST IR 8547 (Final, October 2026)',
     locator: 'Transition Timeline & Risk Prioritization',
-    maturity: 'standard',
+    maturity: 'guidance',
     lm045Overlap: 'DELTA',
   },
   'DA-3.16a': {
@@ -154,7 +154,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'RFC 9334',
     edition: 'IETF RFC 9334 (Informational, January 2023)',
     locator: '§3 Architectural Overview & Roles',
-    maturity: 'standard',
+    maturity: 'published',
     lm045Overlap: 'NEW',
   },
   'DA-3.16b': {
@@ -222,7 +222,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-7.3a': {
     id: 'DA-7.3a',
-    text: 'Bitcoin BIP-360 (Draft) proposes Pay-to-Merkle-Root (P2MR), a soft-fork output type removing the vulnerable Taproot key-path spend; mechanics are covered in Digital Assets, PQC Defense part 2.',
+    text: 'Bitcoin BIP-360 (Draft) proposes Pay-to-Merkle-Root (P2MR), a soft-fork output type removing the vulnerable Taproot key-path spend but adding no post-quantum signature; mechanics are covered in Digital Assets, PQC Defense part 2.',
     sourceId: 'Bitcoin-BIP360-P2QRH',
     edition: 'Bitcoin BIP-360 (Draft, v0.13.0)',
     locator: 'Abstract & Specification',
@@ -249,7 +249,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-7.4': {
     id: 'DA-7.4',
-    text: 'IETF RFC 10024 standardizes post-quantum/traditional (PQ/T) hybrid key agreement mechanisms for TLS 1.3, enabling authenticated, transcript-bound hybrid channels today.',
+    text: 'IETF RFC 10024 standardizes post-quantum/traditional (PQ/T) hybrid key agreement mechanisms for TLS 1.3, enabling hybrid key exchange today. The certificates that authenticate each side are a separate change.',
     sourceId: 'RFC-10024',
     edition: 'IETF RFC 10024 (Proposed Standard, August 2026)',
     locator: '§1 Introduction & Hybrid Key Shares',
@@ -333,7 +333,7 @@ export const SOURCE_CLAIMS = {
     id: 'DA-7.6b',
     text: 'W3C WebAuthn Level 3 accepts registered COSE algorithm identifiers, but hardware FIDO2/CTAP authenticator PQ deployment is not yet established as standard across commercial devices as of 20 November 2026.',
     sourceId: 'W3C WebAuthn',
-    edition: 'W3C WebAuthn Level 3 (May 2026)',
+    edition: 'W3C WebAuthn Level 3 (W3C Recommendation, August 2026)',
     locator: 'COSEAlgorithmIdentifier Registry Usage',
     maturity: 'standard',
     lm045Overlap: 'NEW',
@@ -396,7 +396,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-9.4b': {
     id: 'DA-9.4b',
-    text: 'TRaccoon (ePrint 2025/849, CRYPTO 2025) adds efficient identifiable aborts to lattice threshold signing; chains or verifiers would need to adopt a new non-FIPS-204 verification algorithm.',
+    text: 'TRaccoon-IA (ePrint 2025/849, CRYPTO 2025) adds efficient identifiable aborts to lattice threshold signing; chains or verifiers would need to adopt a new non-FIPS-204 verification algorithm.',
     sourceId: 'IACR-ePrint-2025-849-TRaccoon',
     edition: 'IACR ePrint 2025/849 (2025-05-13)',
     locator: 'Abstract & Identifiable Aborts',
@@ -643,7 +643,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-14.5b': {
     id: 'DA-14.5b',
-    text: 'ANSSI certification report ANSSI-CC-2024/26-R01 for Samsung S3SSE2A lists an ML-DSA library in documentation outside the evaluated certified cryptographic services, illustrating why cert scope must be read closely.',
+    text: 'ANSSI certification report ANSSI-CC-2024/26-R01 for Samsung S3SSE2A covers an optional ML-DSA library (ML-DSA-44 and ML-DSA-65) that belongs to the evaluated product, so check whether a given chip includes that option.',
     sourceId: 'ANSSI-CC-2024-26-R01-S3SSE2A-Certification-Report',
     edition: 'ANSSI-CC-2024/26-R01 (2025-10-01)',
     locator: 'Scope & Documentation List',
@@ -710,7 +710,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-15.8a': {
     id: 'DA-15.8a',
-    text: 'Algorand’s post-quantum roadmap outlines native Falcon accounts, cryptographic agility, and hybrid/multisig account evolution as a chain-level contrast to EVM smart-account verification.',
+    text: 'Algorand launched native Falcon-1024 accounts on mainnet in 2026, and its roadmap adds cryptographic agility and hybrid/multisig accounts, a chain-level contrast to EVM smart-account verification.',
     sourceId: 'Algorand-Post-Quantum-Cryptography-Roadmap',
     edition: 'Algorand Foundation PQC Roadmap (2026-06-18)',
     locator: 'Native Falcon Accounts & Roadmap',
@@ -739,7 +739,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-15.11': {
     id: 'DA-15.11',
-    text: 'EIP-7851 (Draft) proposes letting EIP-7702 delegated accounts update their delegation from contract code and permanently disable the old secp256k1 key for transactions and delegation changes. Contracts that check its signatures themselves, such as token permit functions, would still accept them.',
+    text: 'EIP-7851 (Draft) proposes letting EIP-7702 delegated accounts update their delegation from contract code and permanently disable the old secp256k1 key for transactions and delegation changes. Contracts that check its signatures themselves, such as token permit functions, would still accept them. A companion draft, EIP-8151, would make ecrecover reject the old key of such accounts.',
     sourceId: 'Ethereum-EIP7851',
     edition: 'Ethereum EIP-7851 (Draft, 2024-12-27)',
     locator: 'Abstract & Security Considerations',
@@ -777,11 +777,11 @@ export const SOURCE_CLAIMS = {
   },
   'DA-11.2': {
     id: 'DA-11.2',
-    text: 'NIST CSWP 39 defines crypto-agility practices: treating algorithm choice as configuration rather than hardcoded logic so custody stacks can swap primitives cleanly.',
+    text: 'The NIST white paper CSWP 39 (updated June 2026) describes crypto-agility practices: treating algorithm choice as configuration rather than hardcoded logic so custody stacks can swap primitives cleanly.',
     sourceId: 'NIST CSWP 39',
     edition: 'NIST CSWP 39-upd1 (Final, 2025-12-19; includes updates as of 2026-06-29)',
     locator: 'Crypto-Agility Design Principles',
-    maturity: 'standard',
+    maturity: 'guidance',
     lm045Overlap: 'NEW',
   },
   'DA-11.3a': {
@@ -804,7 +804,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-11.4': {
     id: 'DA-11.4',
-    text: 'MAS’s 2024 quantum advisory urges financial institutions to keep an inventory of cryptographic assets, identify the critical ones to migrate first, and work with IT vendors on quantum-resistant solutions.',
+    text: 'MAS’s 2024 quantum advisory urges financial institutions to keep an inventory of cryptographic assets, identify the critical ones to migrate first, and work with IT vendors on quantum-resistant solutions. In November 2026 MAS also consulted on a circular with indicative milestones and completion timelines.',
     sourceId: 'SG-MAS-Quantum-Advisory-2024',
     edition: 'MAS Advisory (2024-02-20)',
     locator: 'Recommended Actions for Financial Institutions',
@@ -813,11 +813,11 @@ export const SOURCE_CLAIMS = {
   },
   'DA-11.5': {
     id: 'DA-11.5',
-    text: 'HKMA’s Fintech 2030 Blueprint (February 2026) says the HKMA plans a Quantum Preparedness Index to assess how mature the banking sector is in adopting PQC.',
+    text: 'Under its Fintech Promotion Blueprint (February 2026), the HKMA launched a Quantum Preparedness Index in July 2026 to assess how mature the banking sector is in adopting PQC. The first score was 2.3 out of 10.',
     sourceId: 'HKMA-FINTECH-BLUEPRINT-2026',
     edition: 'HKMA Fintech Promotion Blueprint (2026-02-03)',
     locator: 'Quantum Preparedness Pillar',
-    maturity: 'standard',
+    maturity: 'guidance',
     lm045Overlap: 'NEW',
   },
   'DA-11.6': {
@@ -826,7 +826,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'BIS-Paper-158',
     edition: 'BIS Paper 158 (July 2025)',
     locator: 'Financial System Migration Roadmap',
-    maturity: 'standard',
+    maturity: 'guidance',
     lm045Overlap: 'NEW',
   },
   'DA-11.7': {
@@ -835,7 +835,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'ASC-X9-PQC-Readiness-2025',
     edition: 'ASC X9 Readiness Assessment (2025-08-05)',
     locator: 'Scope of the needs assessment',
-    maturity: 'standard',
+    maturity: 'guidance',
     lm045Overlap: 'NEW',
   },
   'DA-11.8': {
@@ -844,7 +844,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'CISA-Quantum-Readiness-Roadmap',
     edition: 'CISA/NSA/NIST Quantum-Readiness (2023-08-21)',
     locator: 'Discovery & Vendor Engagement Steps',
-    maturity: 'standard',
+    maturity: 'guidance',
     lm045Overlap: 'NEW',
   },
   'DA-11.9': {
@@ -867,7 +867,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-11.10b': {
     id: 'DA-11.10b',
-    text: 'Fukuda (2025) analyzes signature-size, throughput, and fee trade-offs when migrating major blockchains to post-quantum signatures.',
+    text: 'Fukuda et al. (2025) analyze signature-size, throughput, and fee trade-offs when migrating major blockchains to post-quantum signatures.',
     sourceId: 'ref-fukuda-grand-challenge',
     edition: 'Fukuda (2025)',
     locator: 'Blockchain PQC Migration Cost Analysis',
@@ -920,7 +920,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'RFC-10033-Hash-Based-Signatures-State-and-Backup-Management',
     edition: 'IETF RFC 10033 (Informational, September 2026)',
     locator: 'State & Backup Management Guidance',
-    maturity: 'standard',
+    maturity: 'published',
     lm045Overlap: 'NEW',
   },
   'DA-21.8b': {
