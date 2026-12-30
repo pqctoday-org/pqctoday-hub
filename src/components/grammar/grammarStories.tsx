@@ -10,6 +10,12 @@ import * as React from 'react'
 import { MemoryRouter, useInRouterContext } from 'react-router'
 import {
   AccordionGroup,
+  ClaimScopeLadder,
+  DecisionGateTree,
+  ProportionalByteBar,
+  ProtocolSequenceDiagram,
+  ScopedSwimlaneTimeline,
+  TrustBoundaryMap,
   WorkshopSchematicView,
   CardGrid,
   ChartPanel,
@@ -1353,6 +1359,104 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
           },
         ]}
       />
+    ),
+  },
+  {
+    id: 'learn-infographics',
+    covers: [
+      'ProtocolSequenceDiagram',
+      'TrustBoundaryMap',
+      'ProportionalByteBar',
+      'ScopedSwimlaneTimeline',
+      'DecisionGateTree',
+      'ClaimScopeLadder',
+    ],
+    render: () => (
+      <div className="flex flex-col gap-6">
+        <ProtocolSequenceDiagram
+          title="Sample handshake sequence"
+          actors={[
+            { id: 'c', label: 'Client', tone: 'info' },
+            { id: 's', label: 'Server', tone: 'neutral' },
+          ]}
+          messages={[
+            { id: 'm1', from: 'c', to: 's', label: 'ClientHello', bytes: '1,216 B' },
+            { id: 'm2', from: 's', to: 'c', label: 'Finished', encrypted: true },
+          ]}
+        />
+        <TrustBoundaryMap
+          title="Sample boundary map"
+          zones={[
+            {
+              id: 'u',
+              label: 'Host',
+              kind: 'untrusted',
+              nodes: [{ id: 'n1', label: 'API Client', detail: 'Calls HSM over PKCS#11.' }],
+            },
+            {
+              id: 'p',
+              label: 'HSM',
+              kind: 'protected',
+              nodes: [{ id: 'n2', label: 'Signing Key', tone: 'ok' }],
+            },
+          ]}
+        />
+        <ProportionalByteBar
+          title="Sample byte comparison"
+          rows={[
+            {
+              id: 'r1',
+              label: 'ML-DSA-44',
+              segments: [
+                { id: 'pk', label: 'Public key', bytes: 1312, tone: 'info' },
+                { id: 'sig', label: 'Signature', bytes: 2420, tone: 'high' },
+              ],
+            },
+          ]}
+        />
+        <ScopedSwimlaneTimeline
+          title="Sample mandate clocks"
+          yearFrom={2026}
+          yearTo={2035}
+          todayYear={2026.9}
+          lanes={[
+            {
+              id: 'l1',
+              label: 'CNSA 2.0',
+              scopeBadge: 'US NSS only',
+              scopeTone: 'critical',
+              milestones: [{ id: 'ms1', year: 2027, label: 'New acquisitions' }],
+            },
+          ]}
+        />
+        <DecisionGateTree
+          title="Sample legal-force test"
+          gates={[{ id: 'g1', number: 1, question: 'Binding instrument?' }]}
+          scenarios={[
+            {
+              id: 'sc1',
+              label: 'Guideline',
+              answers: [{ gateId: 'g1', answer: 'Recommendation', tone: 'info' }],
+              verdict: 'Voluntary',
+              verdictTone: 'info',
+              explanation: 'No statute or contract incorporates it.',
+            },
+          ]}
+        />
+        <ClaimScopeLadder
+          title="Sample claim ladder"
+          rungs={[
+            {
+              id: 'cavp',
+              rungNumber: 1,
+              label: 'CAVP Algorithm Tested',
+              tone: 'warn',
+              proves: 'Algorithm passed vectors.',
+              doesNotProve: 'Module boundary not validated.',
+            },
+          ]}
+        />
+      </div>
     ),
   },
 ]
