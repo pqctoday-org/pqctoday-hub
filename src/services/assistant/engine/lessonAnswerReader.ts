@@ -105,36 +105,69 @@ export class LessonAnswers {
     }
   }
 
-  ranked(question: string, names: readonly string[] = []): LessonAnswer[] {
-    const toks = [...new Set(this.folder.tokens(question, true))]
+  private scoreItem(
+    x: Item,
+    toks: readonly string[],
+    own: ReadonlySet<string>,
+    total: number,
+    act: Act,
+    vec: Float32Array | null,
+    frame: QuestionFrame,
+    names: readonly string[]
+  ): LessonAnswer {
     const w = (t: string) => this.weightOf(t)
     const sum = (s: Iterable<string>, keep: (t: string) => boolean) => {
       let n = 0
       for (const t of s) if (keep(t)) n += w(t)
       return n
     }
-    const total = sum(toks, () => true)
+    const parts: Parts = {
+      asks: sum(toks, (t) => x.asks.has(t)) / total,
+      held: sum(toks, (t) => x.asks.has(t) || x.says.has(t) || x.about.has(t)) / total,
+      focus: sum(x.asks, (t) => own.has(t)) / Math.max(1e-9, sum(x.asks, () => true)),
+      alike: vec && x.vec ? vec.reduce((a, v, i) => a + v * x.vec![i], 0) : 0,
+      fitsAct: act === x.act || !(PRECISE.has(act) || PRECISE.has(x.act)) || within(x, act),
+      same:
+        sameQuestion(frame, x.frame, x.covers, w) &&
+        !missingNames(names, frame, x.covers).some((n) => !x.frame.things.has(n)),
+      names: names.filter((t) => !x.asks.has(t) && !x.says.has(t)),
+    }
+    const score = 0.3 * parts.asks + 0.25 * parts.held + 0.2 * parts.focus + 0.25 * parts.alike
+    return { id: x.id, value: x.value, asked: x.question, parts, score }
+  }
+
+  evaluate(
+    question: string,
+    names: readonly string[],
+    targetId: string,
+    targetQuestion: string
+  ): LessonAnswer | null {
+    const toks = [...new Set(this.folder.tokens(question, true))]
+    const total = toks.reduce((n, t) => n + this.weightOf(t), 0)
+    if (!total) return null
+    const own = new Set(toks)
+    const act = actOf(question)
+    const vec = this.meaning(question)
+    const frame = frameOf(question, this.folder)
+    let best: LessonAnswer | null = null
+    for (const x of this.items) {
+      if (x.id !== targetId || x.question !== targetQuestion) continue
+      const cand = this.scoreItem(x, toks, own, total, act, vec, frame, names)
+      if (!best || cand.score > best.score) best = cand
+    }
+    return best
+  }
+
+  ranked(question: string, names: readonly string[] = []): LessonAnswer[] {
+    const toks = [...new Set(this.folder.tokens(question, true))]
+    const total = toks.reduce((n, t) => n + this.weightOf(t), 0)
     if (!total) return []
     const own = new Set(toks)
     const act = actOf(question)
     const vec = this.meaning(question)
     const frame = frameOf(question, this.folder)
     return this.items
-      .map((x) => {
-        const parts: Parts = {
-          asks: sum(toks, (t) => x.asks.has(t)) / total,
-          held: sum(toks, (t) => x.asks.has(t) || x.says.has(t) || x.about.has(t)) / total,
-          focus: sum(x.asks, (t) => own.has(t)) / Math.max(1e-9, sum(x.asks, () => true)),
-          alike: vec && x.vec ? vec.reduce((a, v, i) => a + v * x.vec![i], 0) : 0,
-          fitsAct: act === x.act || !(PRECISE.has(act) || PRECISE.has(x.act)) || within(x, act),
-          same: 
-            sameQuestion(frame, x.frame, x.covers, w) &&
-            !missingNames(names, frame, x.covers).some((n) => !x.frame.things.has(n)),
-          names: names.filter((t) => !x.asks.has(t) && !x.says.has(t)),
-        }
-        const score = 0.3 * parts.asks + 0.25 * parts.held + 0.2 * parts.focus + 0.25 * parts.alike
-        return { id: x.id, value: x.value, asked: x.question, parts, score }
-      })
+      .map((x) => this.scoreItem(x, toks, own, total, act, vec, frame, names))
       .sort((a, b) => b.score - a.score)
   }
 
