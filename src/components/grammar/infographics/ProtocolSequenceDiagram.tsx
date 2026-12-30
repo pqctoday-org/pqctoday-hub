@@ -123,9 +123,9 @@ export function ProtocolSequenceDiagram({
             rows={tableRows}
           />
         ) : (
-          <div className="overflow-x-auto rounded-[6px] border border-border bg-muted/20 p-4">
+          <div className="rounded-[6px] border border-border bg-muted/20 p-3 sm:p-4">
             <div
-              className="min-w-[420px]"
+              className="w-full"
               role="group"
               aria-label={`${frame.title}${activeVariant ? ` — ${activeVariant.label}` : ''}`}
             >

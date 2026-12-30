@@ -14,6 +14,7 @@
  * Security Policies' own tables.
  */
 import { useEffect, useState, type ReactNode } from 'react'
+import { FipsAttackBoundaryMap } from '../FipsAttackBoundaryMap'
 import { Link } from 'react-router'
 import {
   AlertTriangle,
@@ -752,6 +753,8 @@ export const FipsAttackEvidence = () => (
       protection or must pass environmental failure testing, and at Level 4 it must have the
       protection (IG 7.4.A).
     </p>
+
+    <FipsAttackBoundaryMap />
 
     <p>
       <strong className="text-foreground">
