@@ -31,11 +31,11 @@ first time (don't ship dev-speak and reformat later):
 
 ## [4.261.0] - 2026-12-30
 
-Text across the site is restored to its intended readable sizes, the Assistant finds answers far more reliably across older and newer lessons without letting industry-specific lessons crowd out general questions, three flagship Learn modules gain interactive code-based diagrams, the phone Critical Threats Tour reuses the 2D picture map, and remaining AWS KMS region notes and dead product links are fixed.
+Text across the site is restored to its intended readable sizes, the Assistant finds answers far more reliably across older and newer lessons without letting industry-specific lessons crowd out general questions, 14 Essential Learn modules gain interactive code-based diagrams, the phone Critical Threats Tour reuses the 2D picture map, and remaining AWS KMS region notes and dead product links are fixed.
 
 ### Added
 
-- **Interactive code-based diagrams in three flagship lessons** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: PQC 101 now includes a Harvest Now Decrypt Later vs Forge Later timeline diagram, AI Crypto Attacks adds an interactive 5-layer attack surface and evidence map, and VPN & IPsec PQC adds a switchable Classical / Pure ML-KEM / Hybrid IKEv2 sequence diagram. Each diagram appears inline in its Learn section, mirrors onto the Visual tab, and offers a Show as table view.
+- **Interactive code-based diagrams in 14 Essential Learn modules** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: added accessible, responsive diagrams with Show as table views across PQC 101, Quantum Threats, AI Crypto Attacks, VPN & IPsec PQC, SSH PQC, TLS Basics, SLH-DSA, Crypto Agility, KMS PQC, OS PQC, Executive Quantum Impact, Talking About PQC, Vendor Risk, and Standards Bodies. Each diagram sits inline in its Learn section and mirrors onto the module's Visual tab where it summarizes the core mental model.
 - **Phone Critical Threats Tour now uses the 2D picture map** [view:/world] [persona:curious] [persona:executive] [persona:grc]: stepping through the tour on a phone now pans smoothly across the illustrated 2D City map with a dashed route and stop markers instead of a bare dot strip.
 
 ### Changed
