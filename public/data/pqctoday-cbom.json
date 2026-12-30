@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:b8cf8796-49db-4568-82df-32667a209b93",
+  "serialNumber": "urn:uuid:e90b024f-7869-4423-9fda-5f70aef60044",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-29T00:00:00.000Z",
+    "timestamp": "2026-12-30T00:00:00.000Z",
     "tools": [
       {
         "name": "pqctoday-hub",
@@ -86,10 +86,6 @@
       },
       "description": "DoMobile Ver.5 (Jan 2026) integrates 01 Quantum IronCAP PQC using FIPS 203 (ML-KEM). First in Japan.",
       "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://www.hitachi-solutions-create.co.jp/domobile/"
-        },
         {
           "type": "website",
           "url": "https://www.01com.com/news-media/hitachi-solutions-create-introduces-worlds-first-remote-access-system"
@@ -15535,7 +15531,7 @@
       "externalReferences": [
         {
           "type": "website",
-          "url": "https://www.proofpoint.com/us/products/aegis"
+          "url": "https://www.proofpoint.com/sites/default/files/solution-briefs/pfpt-us-sb-cybersecurity-for-pub-servants.pdf"
         }
       ],
       "properties": [
@@ -35759,44 +35755,6 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "6ef9a195cbc5dfd1",
-      "name": "Q2",
-      "manufacturer": {
-        "name": "Q2 Holdings, Inc."
-      },
-      "cryptoProperties": {
-        "assetType": "related-crypto-material"
-      },
-      "externalReferences": [],
-      "properties": [
-        {
-          "name": "pqctoday:product_id",
-          "value": "Q2"
-        },
-        {
-          "name": "pqctoday:category",
-          "value": "Digital Wallets and Payment Applications"
-        },
-        {
-          "name": "pqctoday:layer",
-          "value": "AppServers"
-        },
-        {
-          "name": "pqctoday:fips_validated",
-          "value": "false"
-        },
-        {
-          "name": "pqctoday:algorithm_source",
-          "value": "capability_description"
-        },
-        {
-          "name": "pqctoday:confidence_score",
-          "value": "0"
-        }
-      ]
-    },
-    {
-      "type": "cryptographic-asset",
       "bom-ref": "8a39859ebf4fe22a",
       "name": "Ignition",
       "manufacturer": {
@@ -36051,44 +36009,6 @@
         {
           "name": "pqctoday:fips_validated",
           "value": "FIPS 140-2 level 3 cryptographic module for key generation (v2 certification chains); INMETRO-certified module"
-        },
-        {
-          "name": "pqctoday:algorithm_source",
-          "value": "capability_description"
-        },
-        {
-          "name": "pqctoday:confidence_score",
-          "value": "0"
-        }
-      ]
-    },
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "d27562306265e11e",
-      "name": "Serpro",
-      "manufacturer": {
-        "name": "Serviço Federal de Processamento de Dados (SERPRO)"
-      },
-      "cryptoProperties": {
-        "assetType": "related-crypto-material"
-      },
-      "externalReferences": [],
-      "properties": [
-        {
-          "name": "pqctoday:product_id",
-          "value": "Serpro"
-        },
-        {
-          "name": "pqctoday:category",
-          "value": "Public Key Infrastructure (PKI) Software"
-        },
-        {
-          "name": "pqctoday:layer",
-          "value": "Security Stack"
-        },
-        {
-          "name": "pqctoday:fips_validated",
-          "value": "false"
         },
         {
           "name": "pqctoday:algorithm_source",
