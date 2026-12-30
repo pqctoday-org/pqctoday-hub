@@ -2,6 +2,7 @@
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
+import { Ikev2PqcSequenceVisual } from './Ikev2PqcSequenceVisual'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import {
   Shield,
@@ -187,37 +188,7 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
             <strong>IKE_AUTH</strong> proves who each side is and sets up the first IPsec tunnel,
             called a Child SA.
           </p>
-          <div className="overflow-x-auto">
-            <div className="bg-muted/50 rounded-lg p-4 border border-border min-w-[300px]">
-              <div className="space-y-3 text-center">
-                <div className="grid grid-cols-3 gap-2 items-center">
-                  <div className="text-right text-xs font-bold text-primary">Initiator</div>
-                  <div className="text-xs text-muted-foreground">
-                    &mdash; first exchanges &mdash;
-                  </div>
-                  <div className="text-left text-xs font-bold text-secondary">Responder</div>
-                </div>
-                <div className="grid grid-cols-3 gap-2 items-center">
-                  <div className="p-2 rounded bg-primary/10 text-primary text-xs font-bold">
-                    SA, KE, Ni &rarr;
-                  </div>
-                  <div className="text-xs text-muted-foreground">IKE_SA_INIT</div>
-                  <div className="p-2 rounded bg-secondary/10 text-secondary text-xs font-bold">
-                    &larr; SA, KE, Nr
-                  </div>
-                </div>
-                <div className="grid grid-cols-3 gap-2 items-center">
-                  <div className="p-2 rounded bg-primary/10 text-primary text-xs font-bold">
-                    SK&#123;IDi, AUTH&#125; &rarr;
-                  </div>
-                  <div className="text-xs text-muted-foreground">IKE_AUTH</div>
-                  <div className="p-2 rounded bg-secondary/10 text-secondary text-xs font-bold">
-                    &larr; SK&#123;IDr, AUTH&#125;
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <Ikev2PqcSequenceVisual />
           <p className="text-xs text-muted-foreground">
             The KE payload carries{' '}
             <InlineTooltip term="Diffie-Hellman">Diffie-Hellman</InlineTooltip> public values. Both
