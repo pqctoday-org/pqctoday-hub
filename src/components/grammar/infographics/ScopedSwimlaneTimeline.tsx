@@ -6,10 +6,10 @@
  */
 import * as React from 'react'
 import { cn } from '@/lib/utils'
-import { PlainTable, type BlockBase } from '../blocks'
+import { BlockFrame } from '../BlockFrame'
+import { PlainTable, TableToggle, type BlockBase } from '../blocks'
 import { TONE_CLASS } from '../Chip'
 import type { ChipTone } from '../chipRegistry'
-import { InfographicFrame } from './InfographicFrame'
 
 export interface ScopedTimelineMilestone {
   id: string
@@ -43,6 +43,7 @@ export interface ScopedSwimlaneTimelineProps extends BlockBase {
   todayYear?: number
   lanes: readonly ScopedTimelineLane[]
   moscaOverlay?: MoscaOverlaySpec
+  defaultSelectedId?: string | null
   source?: string
   note?: React.ReactNode
 }
@@ -71,8 +72,7 @@ function layoutLaneMilestones(
   for (const m of sorted) {
     const pct = clampPct(m.year, yearFrom, yearTo)
     const textLen = `${m.year} · ${m.label}`.length
-    // Conservative % width estimate for ~520–760px rail so adjacent pills never collide.
-    const widthPct = Math.min(46, Math.max(18, textLen * 1.35 + 4))
+    const widthPct = Math.min(40, Math.max(14, textLen * 1.05 + 3))
 
     let align: 'left' | 'center' | 'right' = 'center'
     let startPct = pct - widthPct / 2
@@ -93,7 +93,7 @@ function layoutLaneMilestones(
       assignedRow = rowEnds.length
       rowEnds.push(endPct)
     } else {
-      rowEnds[assignedRow] = endPct
+      rowEnds.splice(assignedRow, 1, endPct)
     }
 
     items.push({ milestone: m, pct, align, row: assignedRow })
@@ -108,12 +108,13 @@ export function ScopedSwimlaneTimeline({
   todayYear,
   lanes,
   moscaOverlay,
+  defaultSelectedId = null,
   source,
   note,
   ...frame
 }: ScopedSwimlaneTimelineProps) {
   const [asTable, setAsTable] = React.useState(false)
-  const [selectedId, setSelectedId] = React.useState<string | null>(null)
+  const [selectedId, setSelectedId] = React.useState<string | null>(defaultSelectedId)
 
   const allMilestones = React.useMemo(
     () =>
@@ -146,15 +147,24 @@ export function ScopedSwimlaneTimeline({
     milestone.detail ?? '—',
   ])
 
+  const moscaHasOverlap = moscaOverlay
+    ? moscaOverlay.captureYear + moscaOverlay.migrationYears + moscaOverlay.confidentialityYears >
+      moscaOverlay.crqcWindowStart
+    : false
+
   return (
-    <InfographicFrame
-      frame={frame}
-      asTable={asTable}
-      onToggleTable={() => setAsTable((v) => !v)}
-      isEmpty={lanes.length === 0}
-      defaultEmptyThing="timeline lanes"
-      infographicId="scoped-swimlane-timeline"
+    <BlockFrame
+      {...frame}
+      aside={
+        <div className="flex flex-wrap items-center gap-2">
+          {frame.aside}
+          <TableToggle on={asTable} onToggle={() => setAsTable((v) => !v)} />
+        </div>
+      }
+      status={frame.status ?? (lanes.length === 0 ? 'empty' : 'ready')}
+      emptyThing={frame.emptyThing ?? 'timeline lanes'}
     >
+      <div className="flex flex-col gap-3" data-infographic="scoped-swimlane-timeline">
         {asTable ? (
           <PlainTable
             columns={['Track', 'Scope (Who Is Bound)', 'Year', 'Milestone', 'Detail']}
@@ -163,16 +173,38 @@ export function ScopedSwimlaneTimeline({
         ) : (
           <div className="overflow-x-auto rounded-[6px] border border-border bg-muted/20 p-4">
             <div className="min-w-[520px] space-y-4" role="group" aria-label={frame.title}>
-              {/* Year axis */}
-              <div className="grid grid-cols-[170px_1fr] items-center gap-3 border-b border-border pb-2">
-                <span className="type-eyebrow text-muted-foreground">Track &amp; Scope</span>
-                <div className="relative h-5">
+              {/* Year axis with separated upper Today band */}
+              <div className="grid grid-cols-[170px_1fr] items-end gap-3 border-b border-border pb-2">
+                <span className="type-eyebrow pb-0.5 text-muted-foreground">Track &amp; Scope</span>
+                <div className="relative h-9">
+                  {todayPct !== null && (
+                    <>
+                      <span
+                        style={{ left: `${todayPct}%` }}
+                        className={cn(
+                          'absolute top-0 rounded-[4px] bg-primary px-1.5 py-0.5 type-chip text-primary-foreground whitespace-nowrap',
+                          todayPct < 8
+                            ? 'translate-x-0'
+                            : todayPct > 92
+                              ? '-translate-x-full'
+                              : '-translate-x-1/2'
+                        )}
+                      >
+                        Today
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        style={{ left: `${todayPct}%` }}
+                        className="pointer-events-none absolute top-[20px] bottom-0 w-px border-l border-dashed border-primary/70"
+                      />
+                    </>
+                  )}
                   {ticks.map((y, idx) => (
                     <span
                       key={y}
                       style={{ left: `${clampPct(y, yearFrom, yearTo)}%` }}
                       className={cn(
-                        'absolute font-mono text-[11px] font-semibold text-muted-foreground',
+                        'absolute bottom-0 type-code font-semibold tabular-nums text-muted-foreground',
                         idx === 0
                           ? 'translate-x-0'
                           : idx === ticks.length - 1
@@ -183,14 +215,6 @@ export function ScopedSwimlaneTimeline({
                       {y}
                     </span>
                   ))}
-                  {todayPct !== null && (
-                    <span
-                      style={{ left: `${todayPct}%` }}
-                      className="absolute -top-0.5 -translate-x-1/2 rounded bg-primary px-1 text-[9px] font-bold text-primary-foreground"
-                    >
-                      Today
-                    </span>
-                  )}
                 </div>
               </div>
 
@@ -202,18 +226,20 @@ export function ScopedSwimlaneTimeline({
                     yearFrom,
                     yearTo
                   )
+                  const railY = 11
+                  const firstRowTop = 20
                   const rowHeight = 36
-                  const trackHeight = Math.max(44, rowCount * rowHeight + 8)
+                  const trackHeight = Math.max(54, firstRowTop + rowCount * rowHeight + 4)
                   return (
                     <div
                       key={lane.id}
                       className="grid grid-cols-[170px_1fr] items-center gap-3 py-3 first:pt-1 last:pb-1"
                     >
                       <div className="min-w-0 space-y-1">
-                        <div className="text-xs font-bold text-foreground">{lane.label}</div>
+                        <div className="type-small font-bold text-foreground">{lane.label}</div>
                         <span
                           className={cn(
-                            'inline-block rounded border px-1.5 py-0.5 text-[10px] font-bold',
+                            'inline-block rounded-[4px] border px-1.5 py-0.5 type-chip',
                             lane.scopeTone
                               ? TONE_CLASS[lane.scopeTone]
                               : 'border-border bg-card text-muted-foreground'
@@ -225,7 +251,7 @@ export function ScopedSwimlaneTimeline({
 
                       <div className="relative" style={{ minHeight: `${trackHeight}px` }}>
                         <div
-                          className="absolute left-0 right-0 top-[21px] h-[2px] bg-border"
+                          className="absolute left-0 right-0 top-[10px] h-[2px] bg-border"
                           aria-hidden="true"
                         />
                         {todayPct !== null && (
@@ -238,16 +264,22 @@ export function ScopedSwimlaneTimeline({
 
                         {items.map(({ milestone: m, pct, align, row }) => {
                           const isSelected = selectedId === m.id
-                          const topPx = row * rowHeight + 8
+                          const topPx = firstRowTop + row * rowHeight
+                          const showStem = row > 0 || align !== 'center'
                           return (
                             <React.Fragment key={m.id}>
-                              {row > 0 && (
+                              <span
+                                aria-hidden="true"
+                                style={{ left: `${pct}%`, top: `${railY - 4}px` }}
+                                className="pointer-events-none absolute z-10 h-2 w-2 -translate-x-1/2 rounded-full border-2 border-background bg-primary"
+                              />
+                              {showStem && (
                                 <span
                                   aria-hidden="true"
                                   style={{
                                     left: `${pct}%`,
-                                    top: '21px',
-                                    height: `${topPx - 21}px`,
+                                    top: `${railY}px`,
+                                    height: `${topPx - railY}px`,
                                   }}
                                   className="pointer-events-none absolute w-px border-l border-dashed border-border"
                                 />
@@ -258,10 +290,9 @@ export function ScopedSwimlaneTimeline({
                                 style={{ left: `${pct}%`, top: `${topPx}px` }}
                                 aria-pressed={isSelected}
                                 aria-label={`${lane.label} (${lane.scopeBadge}), ${m.year}: ${m.label}`}
-                                title={`${m.year}: ${m.label}`}
                                 onClick={() => setSelectedId(isSelected ? null : m.id)}
                                 className={cn(
-                                  'absolute min-h-[28px] max-md:min-h-touch rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold whitespace-nowrap transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                                  'absolute min-h-[28px] max-md:min-h-touch cursor-pointer rounded-full border px-2.5 py-0.5 type-chip tabular-nums whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
                                   align === 'left'
                                     ? 'translate-x-0'
                                     : align === 'right'
@@ -269,8 +300,9 @@ export function ScopedSwimlaneTimeline({
                                       : '-translate-x-1/2',
                                   m.tone
                                     ? TONE_CLASS[m.tone]
-                                    : 'border-primary bg-card text-foreground',
-                                  isSelected && 'scale-105 ring-2 ring-ring'
+                                    : 'border-primary bg-card text-foreground hover:bg-muted/60',
+                                  isSelected &&
+                                    'border-highlight-border ring-2 ring-ring shadow-[inset_3px_0_0_hsl(var(--highlight-border))]'
                                 )}
                               >
                                 {m.year} · {m.label}
@@ -284,75 +316,114 @@ export function ScopedSwimlaneTimeline({
                 })}
               </div>
 
-              {/* Optional Mosca X + Y vs Z bar */}
+              {/* Optional Mosca X + Y vs Z two-row aligned bar track */}
               {moscaOverlay && (
                 <div className="border-t border-border pt-3">
                   <div className="grid grid-cols-[170px_1fr] items-center gap-3">
-                    <div>
-                      <div className="text-xs font-bold text-foreground">{moscaOverlay.label}</div>
-                      <div className="text-[11px] text-muted-foreground">
+                    <div className="min-w-0 space-y-1">
+                      <div className="type-small font-bold text-foreground">
+                        {moscaOverlay.label}
+                      </div>
+                      <div className="type-code text-muted-foreground">
                         Y={moscaOverlay.migrationYears}y + X={moscaOverlay.confidentialityYears}y
                       </div>
+                      {moscaHasOverlap && (
+                        <span
+                          className={cn(
+                            'inline-block rounded-[4px] border px-1.5 py-0.5 type-chip',
+                            TONE_CLASS.critical
+                          )}
+                        >
+                          Exposure overlap (X+Y &gt; Z)
+                        </span>
+                      )}
                     </div>
-                    <div className="relative h-7 rounded-[4px] bg-muted/60">
-                      {/* Migration Y */}
-                      <div
-                        style={{
-                          left: `${clampPct(moscaOverlay.captureYear, yearFrom, yearTo)}%`,
-                          width: `${Math.max(
-                            2,
-                            clampPct(
-                              moscaOverlay.captureYear + moscaOverlay.migrationYears,
-                              yearFrom,
-                              yearTo
-                            ) - clampPct(moscaOverlay.captureYear, yearFrom, yearTo)
-                          )}%`,
-                        }}
-                        className="absolute top-1 bottom-1 flex items-center justify-center rounded-l bg-chip-info-bg border border-chip-info-border text-[10px] font-bold text-chip-info-fg overflow-hidden"
-                      >
-                        Y (migrate)
-                      </div>
-                      {/* Confidentiality X */}
-                      <div
-                        style={{
-                          left: `${clampPct(
-                            moscaOverlay.captureYear + moscaOverlay.migrationYears,
-                            yearFrom,
-                            yearTo
-                          )}%`,
-                          width: `${Math.max(
-                            2,
-                            clampPct(
-                              moscaOverlay.captureYear +
-                                moscaOverlay.migrationYears +
-                                moscaOverlay.confidentialityYears,
-                              yearFrom,
-                              yearTo
-                            ) -
+
+                    <div className="space-y-1.5">
+                      {/* Row 1: Y (migrate) + X (secret shelf-life) */}
+                      <div className="relative h-6 rounded-[4px] bg-muted/60">
+                        {todayPct !== null && (
+                          <div
+                            aria-hidden="true"
+                            style={{ left: `${todayPct}%` }}
+                            className="pointer-events-none absolute top-0 bottom-0 border-l border-dashed border-primary/70"
+                          />
+                        )}
+                        <div
+                          style={{
+                            left: `${clampPct(moscaOverlay.captureYear, yearFrom, yearTo)}%`,
+                            width: `${Math.max(
+                              4,
                               clampPct(
                                 moscaOverlay.captureYear + moscaOverlay.migrationYears,
                                 yearFrom,
                                 yearTo
-                              )
-                          )}%`,
-                        }}
-                        className="absolute top-1 bottom-1 flex items-center justify-center rounded-r bg-chip-warn-bg border border-chip-warn-border text-[10px] font-bold text-chip-warn-fg overflow-hidden"
-                      >
-                        X (secret shelf-life)
+                              ) - clampPct(moscaOverlay.captureYear, yearFrom, yearTo)
+                            )}%`,
+                          }}
+                          className={cn(
+                            'absolute inset-y-0 flex items-center justify-center overflow-hidden rounded-l-[4px] border px-1.5 type-chip truncate',
+                            TONE_CLASS.info
+                          )}
+                        >
+                          Y (migrate)
+                        </div>
+                        <div
+                          style={{
+                            left: `${clampPct(
+                              moscaOverlay.captureYear + moscaOverlay.migrationYears,
+                              yearFrom,
+                              yearTo
+                            )}%`,
+                            width: `${Math.max(
+                              4,
+                              clampPct(
+                                moscaOverlay.captureYear +
+                                  moscaOverlay.migrationYears +
+                                  moscaOverlay.confidentialityYears,
+                                yearFrom,
+                                yearTo
+                              ) -
+                                clampPct(
+                                  moscaOverlay.captureYear + moscaOverlay.migrationYears,
+                                  yearFrom,
+                                  yearTo
+                                )
+                            )}%`,
+                          }}
+                          className={cn(
+                            'absolute inset-y-0 flex items-center justify-center overflow-hidden rounded-r-[4px] border px-1.5 type-chip truncate',
+                            TONE_CLASS.warn
+                          )}
+                        >
+                          X (secret shelf-life)
+                        </div>
                       </div>
-                      {/* Uncertain CRQC window Z */}
-                      <div
-                        style={{
-                          left: `${clampPct(moscaOverlay.crqcWindowStart, yearFrom, yearTo)}%`,
-                          width: `${Math.max(
-                            2,
-                            clampPct(moscaOverlay.crqcWindowEnd, yearFrom, yearTo) -
-                              clampPct(moscaOverlay.crqcWindowStart, yearFrom, yearTo)
-                          )}%`,
-                        }}
-                        title={`Uncertain CRQC planning window (${moscaOverlay.crqcWindowStart}–${moscaOverlay.crqcWindowEnd})`}
-                        className="pointer-events-none absolute top-0 bottom-0 border-x-2 border-dashed border-chip-critical-border bg-chip-critical-bg/35"
-                      />
+
+                      {/* Row 2: Z · CRQC window */}
+                      <div className="relative h-6 rounded-[4px] bg-muted/40">
+                        {todayPct !== null && (
+                          <div
+                            aria-hidden="true"
+                            style={{ left: `${todayPct}%` }}
+                            className="pointer-events-none absolute top-0 bottom-0 border-l border-dashed border-primary/70"
+                          />
+                        )}
+                        <div
+                          style={{
+                            left: `${clampPct(moscaOverlay.crqcWindowStart, yearFrom, yearTo)}%`,
+                            width: `${Math.max(
+                              8,
+                              clampPct(moscaOverlay.crqcWindowEnd, yearFrom, yearTo) -
+                                clampPct(moscaOverlay.crqcWindowStart, yearFrom, yearTo)
+                            )}%`,
+                          }}
+                          className="absolute inset-y-0 flex items-center justify-center overflow-hidden rounded-[4px] border border-dashed border-chip-critical-border bg-chip-critical-bg/60 px-1.5 type-chip text-chip-critical-fg truncate"
+                        >
+                          Z · CRQC window ({moscaOverlay.crqcWindowStart}–
+                          {moscaOverlay.crqcWindowEnd})
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -364,7 +435,7 @@ export function ScopedSwimlaneTimeline({
         {!asTable && selectedEntry && (
           <div
             role="status"
-            className="border-l-2 border-primary pl-3 py-1 type-small text-muted-foreground"
+            className="rounded-[6px] border border-border border-l-[3px] border-l-primary bg-muted/30 px-3.5 py-2.5 type-small text-muted-foreground"
           >
             <span className="font-semibold text-foreground">
               {selectedEntry.laneLabel} ({selectedEntry.scopeBadge}) —{' '}
@@ -375,7 +446,8 @@ export function ScopedSwimlaneTimeline({
         )}
 
         {note && <p className="type-small text-muted-foreground">{note}</p>}
-        {source && <p className="text-[11px] text-muted-foreground">Source: {source}</p>}
-    </InfographicFrame>
+        {source && <p className="type-small text-muted-foreground">Source: {source}</p>}
+      </div>
+    </BlockFrame>
   )
 }
