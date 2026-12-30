@@ -19,6 +19,8 @@ export interface StoredQuestion {
 }
 /** Below this the stored question shares too little with what was asked: of 81 such options 2 answered it. */
 const MIN_SCORE = 0.4
+/** Slightly lower floor when an on-topic question shares a named Hub standard, algorithm or term with the stored question. */
+const ENTITY_MIN_SCORE = 0.37
 const MOST = 5
 
 const PARTS =
@@ -81,7 +83,11 @@ export class QuestionOptions {
     return this.byQuestion.get(key(question)) ?? null
   }
 
-  closest(question: string, limit = MOST): (StoredQuestion & { score: number })[] {
+  closest(
+    question: string,
+    limit = MOST,
+    entityTokens: ReadonlySet<string> = new Set()
+  ): (StoredQuestion & { score: number })[] {
     const whole = question.trim()
     const parts = whole
       .split(PARTS)
@@ -95,10 +101,21 @@ export class QuestionOptions {
     for (let i = 0; i < 25; i++)
       for (const list of lists) {
         const x = list[i]
-        if (!x || out.length >= limit || x.score < MIN_SCORE || key(x.asked) === own) continue
+        if (!x || out.length >= limit || key(x.asked) === own) continue
+        const floor =
+          entityTokens.size > 0 && this.sharesNamedEntity(x.asked, entityTokens)
+            ? ENTITY_MIN_SCORE
+            : MIN_SCORE
+        if (x.score < floor) continue
         if (!out.some((o) => o.value === x.value || this.alike(o.asked, x.asked))) out.push(x)
       }
     return out.map((x) => ({ id: x.id, question: x.asked, answer: x.value, score: x.score }))
+  }
+
+  private sharesNamedEntity(asked: string, entityTokens: ReadonlySet<string>): boolean {
+    const toks = new Set(this.folder.tokens(asked, true))
+    for (const t of entityTokens) if (toks.has(t)) return true
+    return false
   }
 
   /** Two wordings of one question. */

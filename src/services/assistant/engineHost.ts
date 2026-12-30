@@ -506,11 +506,12 @@ export async function answerOnThisThread(
   const loaded = await ensureLoaded()
   const persona: PersonaId | null =
     ctx.persona && loaded.roles.has(ctx.persona) ? ctx.persona : null
+  const activePageTag = loaded.pageTag(ctx.page)
   const raw = loaded.answerer.ask(
     question,
     persona,
     null,
-    loaded.pageTag(ctx.page),
+    activePageTag,
     ctx.objective ?? null
   ) as Raw
   const intent = raw.intent as AssistantIntent
@@ -595,7 +596,7 @@ export async function answerOnThisThread(
   // (a question about the site itself asks for a page of it, not for a lesson's question)
   const meant =
     specialHit || intent === 'site' || notStatable(question)
-      ? { hit: null, offer: [], unsure: new Set<string>() }
+      ? { hit: null, offer: [], pills: [], unsure: new Set<string>() }
       : loaded.hub.meant(question)
   // shared words alone do not make a question the same where a table knows better; the same kind, subject and object do
   const lesson =
@@ -605,17 +606,23 @@ export async function answerOnThisThread(
   // the closest questions the Hub can answer: offered with an answer, and instead of one
   // (when a record was last checked is the Hub's own upkeep, not something its statements tell)
   const asksUpkeep = /\blast\s+(?:verified|updated|reviewed|checked|refreshed)\b/i.test(question)
+  const entityToks = had.length > 0 ? loaded.hub.namedEntityTokens(namedTags) : new Set<string>()
   const wordOptions =
     asksUpkeep && !had.length
       ? []
       : loaded.hub
           .questions()
-          .closest(question)
+          .closest(question, 5, entityToks)
           // where the engine found nothing, only a clearly close question shows that the Hub covers the subject
           .filter((o) => had.length > 0 || o.score >= ALONE_MIN)
-  const options = [
+  const strictWordOptions = wordOptions.filter((o) => o.score >= 0.4)
+  const strictOptions = [
     ...meant.offer.map((o) => ({ ...o, score: 1 })),
-    ...wordOptions.filter((o) => !meant.offer.some((m) => m.question === o.question)),
+    ...strictWordOptions.filter((o) => !meant.offer.some((m) => m.question === o.question)),
+  ].slice(0, 5)
+  const pillOptions = [
+    ...meant.pills.map((o) => ({ ...o, score: 1 })),
+    ...wordOptions.filter((o) => !meant.pills.some((m) => m.question === o.question)),
   ].slice(0, 5)
   // Decline non-crypto out-of-scope or Hub-revision-log questions whenever the core engine and specialised readers returned zero matches!
   if (
@@ -747,6 +754,9 @@ ${meant.hit.answer}`,
         value: storedHit.answer,
       }
     : (taught ?? chosen)
+  const plainDefinition = !storedHit && !meant.hit && found?.field === 'definition'
+  // a plain glossary definition ("What is 3GPP?") keeps strict options so tangential lesson pills do not displace the term's own Learn rows
+  const options = plainDefinition ? strictOptions : pillOptions
   // the question whose answer is already shown is not offered again
   const offered = options.filter((o) => !found || !found.value.includes(o.answer))
   // a withdrawn text is still listed, as what its record says and not as the answer
@@ -785,8 +795,9 @@ ${meant.hit.answer}`,
   })
   const priorityLinks = new Set<string>()
   // the questions the visitor most likely means bring the resources stored with them, whether or not an answer is shown
-  const meantQuestions = [storedHit, meant.hit, ...meant.offer].flatMap((q) => q ?? [])
-  const plainDefinition = !storedHit && !meant.hit && found?.field === 'definition'
+  const meantQuestions = [storedHit, meant.hit, ...(plainDefinition ? [] : meant.offer)].flatMap(
+    (q) => q ?? []
+  )
   // people, lessons and pages are answered by the rows found for them: a question that is only offered does not lead there
   const rowsLead = plainDefinition || (!storedHit && !meant.hit && effectiveRowsAnswer)
   for (const id of new Set(meantQuestions.slice(0, WITH_SOURCES).flatMap((q) => q.sources ?? []))) {

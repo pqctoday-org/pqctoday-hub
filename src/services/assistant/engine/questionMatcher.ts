@@ -117,3 +117,16 @@ export const isSure = (asked: string, stored: string, score: number): boolean =>
 /** The stored questions worth offering: likely enough, and not far less likely than that none fits. */
 export const offers = (r: QuestionReading, most = 3): QuestionMatch[] =>
   r.ranked.slice(0, most).filter((x) => x.score >= OFFER && x.score >= 0.25 * r.none)
+/**
+ * Stored questions worth showing as follow-up pills without altering resource priority or out-of-scope declines:
+ * rescues top-2 sibling matches that split probability mass when total matched mass (1 - none) is at least 0.25,
+ * and caps weaker third guesses (< 0.18) so word-matched options keep room in the 5-item list.
+ */
+export const pillOffers = (r: QuestionReading): QuestionMatch[] => {
+  const top = r.ranked[0]?.score ?? 0
+  return r.ranked.slice(0, 3).filter((x, i) => {
+    if (i === 2 && x.score < 0.18) return false
+    if (x.score >= OFFER && x.score >= 0.25 * r.none) return true
+    return i < 2 && x.score >= 0.045 && 1 - r.none >= 0.25 && x.score >= 0.35 * top
+  })
+}

@@ -5,7 +5,7 @@ import type { AssistantComparison } from '../contract'
 import { actOf, clean, Folder, lead, sentences, substance, type Act } from './hubText'
 import { HybridNeedMatcher, type NeedVectorData } from './needMatcher'
 import { LessonAnswers, type LessonAnswer } from './lessonAnswerReader'
-import { isSure, offers, QuestionMatcher, type QuestionMatcherData } from './questionMatcher'
+import { isSure, offers, pillOffers, QuestionMatcher, type QuestionMatcherData } from './questionMatcher'
 import { asQuestion, asShown, QuestionOptions, type StoredQuestion } from './questionOptions'
 import { Statements, type Statement } from './statementReader'
 
@@ -753,26 +753,102 @@ export class HubAnswers {
     ))
   }
   /**
+   * Folded tokens of specific named Hub records (standards, algorithms, glossary terms) in a question,
+   * excluding broad generic umbrella records such as "Post-Quantum Cryptography".
+   */
+  namedEntityTokens(namedIds: readonly string[]): Set<string> {
+    const out = new Set<string>()
+    for (const id of namedIds) {
+      if (id === 'GL:post-quantum-cryptography') continue
+      const rec = this.byId.get(id)
+      if (!rec) continue
+      const head = rec.label.replace(/\s*\([^)]*\)\s*$/, '').trim()
+      for (const t of this.folder.tokens(head, true)) {
+        if (!FRAME.has(t) && t !== 'pqc' && t !== 'quantum') out.add(t)
+      }
+    }
+    return out
+  }
+  /**
+   * Whether a direct lesson answer from an industry-track module (`facets.track === 'TRK:industries'`) fits the visitor's scope:
+   * a general cross-industry question ("how do I decide which data to protect first?") must not be answered directly by an
+   * industry-specific lesson unless the visitor named that industry, or named a specific entity/standard
+   * that the stored question itself asks about. (Never depends on `ctx.page`, preserving page-context answer invariance.)
+   */
+  private fitsIndustryScope(
+    question: string,
+    recordId: string,
+    storedQuestion: string
+  ): boolean {
+    const modId = recordId.split(/[#/]/)[0]
+    const mod = this.byId.get(modId)
+    if (mod?.facets?.track !== 'TRK:industries') return true
+    const nonSector = new Set(
+      this.folder.tokens(
+        'pqc post quantum cryptography cryptographic industry industries security migration learn systems system services service keys key long term controls threats lifecycle operations ops governance assurance digital assets trust signatures software supply chain',
+        true
+      )
+    )
+    const sectorToks = this.folder
+      .tokens(`${mod.label} ${(mod.link ?? '').replace(/\//g, ' ')}`, true)
+      .filter((t) => !nonSector.has(t))
+    if (!sectorToks.length) return true
+    const qToks = new Set(this.folder.tokens(question, true))
+    if (sectorToks.some((t) => qToks.has(t))) return true
+    // If both the visitor and the stored question name the same specific entity or standard (e.g. CNSA 2.0, HIPAA, eSIM), allow it
+    const qSpecific = new Set([
+      ...this.namesIn(question),
+      ...this.folder.tokens(question, true).filter((t) => /\d/.test(t) && t.length > 1),
+    ])
+    if (qSpecific.size > 0) {
+      const sToks = new Set(this.folder.tokens(storedQuestion, true))
+      for (const n of qSpecific) if (sToks.has(n)) return true
+    }
+    return false
+  }
+  /**
    * The stored question of a lesson that the visitor means, by the table made for it: its answer only when the table is
    * very sure, and else the questions worth offering.
    */
-  meant(question: string): { hit: StoredQuestion | null; offer: StoredQuestion[]; unsure: Set<string> } {
+  meant(question: string): {
+    hit: StoredQuestion | null
+    offer: StoredQuestion[]
+    pills: StoredQuestion[]
+    unsure: Set<string>
+  } {
     const r = this.matcher?.read(question)
     const of = (id: string) => this.lessonQuestions.get(id)
-    if (!r) return { hit: null, offer: [], unsure: new Set() }
+    if (!r) {
+      return {
+        hit: null,
+        offer: [],
+        pills: [],
+        unsure: new Set([...this.lessonQuestions.values()].map((q) => q.question)),
+      }
+    }
     const best = of(r.ranked[0].id)
-    const hit = best && isSure(question, best.question, r.ranked[0].score) ? best : null
+    const rawHit = best && isSure(question, best.question, r.ranked[0].score) ? best : null
+    const hit =
+      rawHit && this.fitsIndustryScope(question, rawHit.id, rawHit.question)
+        ? rawHit
+        : null
     return {
       hit,
       offer: offers(r).flatMap((x) => of(x.id) ?? []),
-      // questions the table knows and is not sure of
-      unsure: new Set(r.ranked.flatMap((x) => of(x.id) ?? []).filter((q) => q !== hit).map((q) => q.question)),
+      pills: pillOffers(r).flatMap((x) => of(x.id) ?? []),
+      // every stored lesson question not established as `hit` (including any not yet in the table) cannot bypass via loose word overlap
+      unsure: new Set(
+        [...this.lessonQuestions.values()].filter((q) => q !== hit).map((q) => q.question)
+      ),
     }
   }
   /** What the lessons say to this question in their own sentences; read at the first question that needs them. */
   lessonAnswer(question: string): { answer: LessonAnswer | null; near: LessonAnswer[] } {
     // a name, or a word with a figure in it, must be in the answer
-    const names = uniq([...this.namesIn(question), ...this.folder.tokens(question, true).filter((t) => /\d/.test(t) && t.length > 1)])
+    const names = uniq([
+      ...this.namesIn(question),
+      ...this.folder.tokens(question, true).filter((t) => /\d/.test(t) && t.length > 1),
+    ])
     this.lessons ??= new LessonAnswers(
       this.text,
       (id) => {
@@ -783,7 +859,14 @@ export class HubAnswers {
       (t) => this.idf(t),
       (text) => this.hybrid?.meaning(text) ?? null
     )
-    return this.lessons.read(question, names)
+    const res = this.lessons.read(question, names)
+    if (
+      res.answer &&
+      !this.fitsIndustryScope(question, res.answer.id, res.answer.asked)
+    ) {
+      return { ...res, answer: null }
+    }
+    return res
   }
   /** The statements of the Hub closest to a question; the index is built at the first question that needs it. */
   closestStatements(question: string, limit = 5): Statement[] {
