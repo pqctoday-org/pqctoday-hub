@@ -52,7 +52,7 @@ interface VariantOption {
 interface InfographicVariantPickerProps {
   label: string
   variants: readonly VariantOption[]
-  activeVariant: VariantOption | null
+  activeVariant: VariantOption | null | undefined
   onSelect: (id: string) => void
 }
 
