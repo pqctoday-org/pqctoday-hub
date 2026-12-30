@@ -2,6 +2,7 @@
 import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import type { FC, ReactNode } from 'react'
 import { Link } from 'react-router'
+import { FipsClaimScopeLadder } from '@/components/PKILearning/common/FipsClaimScopeLadder'
 import {
   Clock,
   CalendarCheck,
@@ -206,6 +207,7 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           “Certified” is a word that is easily stretched. In the US and Canada, three things about
           FIPS testing are easy to confuse:
         </p>
+        <FipsClaimScopeLadder />
         <ul className="list-disc pl-5 space-y-2">
           <li>
             <strong>

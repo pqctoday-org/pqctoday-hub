@@ -14,6 +14,8 @@ import type { GridSelection } from './components/CoverageGrid'
 import type { ScenarioAnswer } from './components/ScenarioChallenge'
 import { StandardsBodiesExercises } from './StandardsBodiesExercises'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
+import { LegalForceDecisionVisual } from './components/LegalForceDecisionVisual'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -129,6 +131,7 @@ export const StandardsBodiesModule: FC = () => (
     questions={SECTION_QUESTIONS}
     description="Understand who creates PQC standards, who certifies products, and who mandates compliance — worldwide and by region."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<LegalForceDecisionVisual />} />}
     exercises={(api) => <StandardsBodiesExercises onNavigateToWorkshop={api.goToWorkshop} />}
     workshopParts={PARTS}
     renderWorkshopStep={(index, configKey) => (

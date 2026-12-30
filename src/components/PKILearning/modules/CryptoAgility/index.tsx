@@ -9,6 +9,8 @@ import { CBOMScanner } from './workshop/CBOMScanner'
 import { MigrationPlanningExercise } from './workshop/MigrationPlanningExercise'
 import { AgilityReadinessAssessment } from './workshop/AgilityReadinessAssessment'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
+import { AgilityPatternsVisual } from './components/AgilityPatternsVisual'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -78,6 +80,7 @@ export const CryptoAgilityModule: FC = () => (
     title="Crypto Agility & Architecture Patterns"
     description="Design systems that can rapidly swap cryptographic algorithms — the key to PQC migration readiness."
     learn={(api) => <CryptoAgilityIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<AgilityPatternsVisual />} />}
     exercises={(api) => (
       <CryptoAgilityExercises
         onNavigateToWorkshop={api.goToWorkshop}

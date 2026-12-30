@@ -6,6 +6,7 @@ import { Link } from 'react-router'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Repeat, Layers, FileSearch, Route, Building2, ArrowRight } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
+import { AgilityPatternsVisual } from './AgilityPatternsVisual'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { SourcedSectionPanel } from '@/components/PKILearning/common/SourcedSection'
 import { SYSTEMS_ENGINEERING_SECTION } from '../data/systemsEngineeringSection'
@@ -99,6 +100,8 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
             Crypto agility isn't just about code — it's an architectural decision. Organizations
             typically use one or more of these three macro-patterns to achieve agility:
           </p>
+
+          <AgilityPatternsVisual />
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
             {/* Pattern 1: Provider Model */}

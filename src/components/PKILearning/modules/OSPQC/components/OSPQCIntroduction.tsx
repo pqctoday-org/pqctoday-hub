@@ -2,6 +2,7 @@
 import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
+import { OsFipsPqcGateVisual } from './OsFipsPqcGateVisual'
 import { Monitor, Settings, Key, Package, Shield, ArrowRight } from 'lucide-react'
 import {
   OS_VENDORS,
@@ -411,6 +412,8 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
           industries (government, finance, healthcare) face a temporary conflict between FIPS
           compliance and PQC deployment.
         </p>
+
+        <OsFipsPqcGateVisual />
 
         <div className="bg-muted/50 rounded-lg p-4 border border-border">
           <div className="text-sm font-bold text-foreground mb-3">

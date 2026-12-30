@@ -4,6 +4,8 @@ import type { FC } from 'react'
 import { ArrowRight, MessageSquareWarning, MessagesSquare } from 'lucide-react'
 import { Expander, RoleButton } from '@/components/grammar'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
+import { FipsClaimScopeLadder } from '@/components/PKILearning/common/FipsClaimScopeLadder'
 import { Introduction } from './components/Introduction'
 import { ChoiceDrill } from './workshop/ChoiceDrill'
 import { CLAIMS, QUESTIONS } from './data'
@@ -73,6 +75,7 @@ export const TalkingAboutPQCModule: FC = () => (
     questions={SECTION_QUESTIONS}
     description="What is true today, which dates are real, what a certificate proves, and which words to avoid — for anyone who has to talk about post-quantum cryptography at work."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<FipsClaimScopeLadder />} />}
     exercises={(api) => (
       <div className="space-y-3">
         <p className="text-sm text-muted-foreground">

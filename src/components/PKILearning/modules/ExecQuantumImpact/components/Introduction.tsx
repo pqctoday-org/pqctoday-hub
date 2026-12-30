@@ -9,6 +9,7 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { RoleButton, TagChip } from '@/components/grammar'
 import { EXEC_SERVICE_CHECKLISTS, EXEC_SERVICE_VS_ASSET_SUMMARY } from '../data'
+import { ExecMandateClocksVisual } from './ExecMandateClocksVisual'
 
 export const FictionalBadge: React.FC<{ label?: string }> = ({
   label = 'Fictional educational sample',
@@ -100,6 +101,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             post-quantum standards in August 2024, and regulatory bodies worldwide are already
             setting compliance deadlines:
           </p>
+          <ExecMandateClocksVisual />
           <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
             <p className="text-sm text-foreground/90">
               PQC Today summary: migration takes years, while long-lived encrypted data may be

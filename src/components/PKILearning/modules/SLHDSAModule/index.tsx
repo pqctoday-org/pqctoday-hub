@@ -7,6 +7,8 @@ import { SLHDSAExercises } from './components/SLHDSAExercises'
 import { SLHDSALiveDemo } from '../StatefulSignatures/workshop/SLHDSALiveDemo'
 import { SLHDSAComparison } from './workshop/SLHDSAComparison'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
+import { SlhDsaSignatureSizeVisual } from './components/SlhDsaSignatureSizeVisual'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -85,6 +87,7 @@ export const SLHDSAModule: FC = () => (
       </>
     }
     learn={(api) => <SLHDSAIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<SlhDsaSignatureSizeVisual />} />}
     exercises={(api) => (
       <SLHDSAExercises
         onNavigateToWorkshop={api.goToWorkshop}
