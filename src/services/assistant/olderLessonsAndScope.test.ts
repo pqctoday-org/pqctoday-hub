@@ -110,5 +110,14 @@ describe('2-rule suggestion fusion, entity floor, and industry-scope guard', () 
       )
       expect('direct' in cnsa && cnsa.direct).toBeTruthy()
     }, 60_000)
+
+    it('does not backfill priorityModulePills on off-topic / not-a-fact queries', async () => {
+      const res = await answerOnThisThread(
+        'Who will win the Nobel Prize for post-quantum lattices?',
+        { page: '/learn' }
+      )
+      expect(res.state).toBe('not-a-fact')
+      expect('questions' in res ? (res.questions?.length ?? 0) : 0).toBe(0)
+    }, 60_000)
   })
 })
