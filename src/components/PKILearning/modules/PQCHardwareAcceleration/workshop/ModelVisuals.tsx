@@ -60,7 +60,7 @@ const ScalarVisual: React.FC = () => (
           rx={4}
           className="fill-foreground/10 stroke-foreground/60"
         />
-        <text x={35} y={134} textAnchor="middle" className="fill-foreground text-[9px] font-bold">
+        <text x={35} y={134} textAnchor="middle" className="fill-foreground type-small font-bold">
           ALU
         </text>
         <line
@@ -145,7 +145,7 @@ const SimdVisual: React.FC = () => {
             <text
               x={110 + r.lanes * 22 + 6}
               y={r.y + 12}
-              className="fill-muted-foreground text-[9px]"
+              className="fill-muted-foreground type-small"
             >
               {r.bits}-bit → {r.lanes} lanes
             </text>
@@ -199,7 +199,7 @@ const IsaVisual: React.FC = () => {
               x={131 + i * 26}
               y={31}
               textAnchor="middle"
-              className="fill-muted-foreground text-[7px]"
+              className="fill-muted-foreground type-small"
             >
               {labels[i % labels.length]}
             </text>
@@ -220,7 +220,7 @@ const IsaVisual: React.FC = () => {
           animate={{ scale: 1, opacity: 1 }}
           transition={{ delay: 1.6 }}
         />
-        <text x={150} y={80} textAnchor="middle" className="fill-foreground text-[9px] font-bold">
+        <text x={150} y={80} textAnchor="middle" className="fill-foreground type-small font-bold">
           SHA256H
         </text>
         <line x1={20} y1={105} x2={580} y2={105} className="stroke-border" />
@@ -235,7 +235,7 @@ const IsaVisual: React.FC = () => {
         <text x={176} y={173} className="fill-foreground text-[10px]">
           SHA-512 — no instruction on A53/A55 — 121.6–142.7 MB/s
         </text>
-        <text x={20} y={198} className="fill-muted-foreground text-[9px]">
+        <text x={20} y={198} className="fill-muted-foreground type-small">
           In pure software SHA-512 is usually the faster of the two on a 64-bit core; the dedicated
           instruction flips the order.
         </text>
@@ -274,10 +274,10 @@ const GpuVisual: React.FC = () => {
               rx={4}
               className="fill-warning/20 stroke-warning"
             />
-            <text x={55} y={row.y + 45} textAnchor="middle" className="fill-foreground text-[9px]">
+            <text x={55} y={row.y + 45} textAnchor="middle" className="fill-foreground type-small">
               launch +
             </text>
-            <text x={55} y={row.y + 57} textAnchor="middle" className="fill-foreground text-[9px]">
+            <text x={55} y={row.y + 57} textAnchor="middle" className="fill-foreground type-small">
               copy setup
             </text>
             {cells.map((i) => {
@@ -304,7 +304,7 @@ const GpuVisual: React.FC = () => {
               x={590}
               y={row.y + 94}
               textAnchor="end"
-              className="fill-muted-foreground text-[9px]"
+              className="fill-muted-foreground type-small"
             >
               {row.label === '1 signature'
                 ? 'One operation can contain cooperating parallel work'
@@ -351,7 +351,7 @@ const FpgaVisual: React.FC = () => {
                   x={x + p.w / 2}
                   y={y + 14}
                   textAnchor="middle"
-                  className="fill-foreground text-[8px]"
+                  className="fill-foreground type-small"
                 >
                   {p.label}
                 </text>
@@ -373,7 +373,7 @@ const FpgaVisual: React.FC = () => {
         The fabric is fast — but data must travel CPU → fabric → CPU, and the CPU keeps its share
       </Title>
       <svg viewBox="0 0 600 190" className="w-full h-48" role="img" aria-label="FPGA offload">
-        <text x={20} y={20} className="fill-muted-foreground text-[9px]">
+        <text x={20} y={20} className="fill-muted-foreground type-small">
           One signature, not to scale: ARM work · transfer · fabric work
         </text>
         {bar(
@@ -403,11 +403,11 @@ const FpgaVisual: React.FC = () => {
           Amdahl’s law: if the fabric only takes over part of each operation, the rest caps the
           gain.
         </text>
-        <text x={20} y={163} className="fill-muted-foreground text-[9px]">
+        <text x={20} y={163} className="fill-muted-foreground type-small">
           ML-DSA keeps key decoding, ExpandA, copying and PKCS#11 on the ARM cores for every
           signature.
         </text>
-        <text x={20} y={179} className="fill-muted-foreground text-[9px]">
+        <text x={20} y={179} className="fill-muted-foreground type-small">
           SLH-DSA is almost pure hashing, so nearly the whole operation moves into the fabric.
         </text>
       </svg>
@@ -438,7 +438,7 @@ const AsicVisual: React.FC = () => {
               rx={4}
               className="fill-muted/50 stroke-muted-foreground/60"
             />
-            <text x={55} y={39 + c * 42} textAnchor="middle" className="fill-foreground text-[9px]">
+            <text x={55} y={39 + c * 42} textAnchor="middle" className="fill-foreground type-small">
               CPU core {c + 1}
             </text>
             <motion.line
@@ -462,10 +462,10 @@ const AsicVisual: React.FC = () => {
           rx={4}
           className="fill-warning/15 stroke-warning"
         />
-        <text x={280} y={98} textAnchor="middle" className="fill-foreground text-[9px] font-bold">
+        <text x={280} y={98} textAnchor="middle" className="fill-foreground type-small font-bold">
           bus +
         </text>
-        <text x={280} y={110} textAnchor="middle" className="fill-foreground text-[9px] font-bold">
+        <text x={280} y={110} textAnchor="middle" className="fill-foreground type-small font-bold">
           queue
         </text>
         <line x1={310} y1={100} x2={350} y2={100} className="stroke-warning" strokeWidth={2} />
@@ -481,14 +481,14 @@ const AsicVisual: React.FC = () => {
         <text x={415} y={72} textAnchor="middle" className="fill-foreground text-[10px] font-bold">
           PQC engine
         </text>
-        <text x={415} y={88} textAnchor="middle" className="fill-muted-foreground text-[9px]">
+        <text x={415} y={88} textAnchor="middle" className="fill-muted-foreground type-small">
           fixed circuits
         </text>
         <text
           x={415}
           y={101}
           textAnchor="middle"
-          className="fill-muted-foreground text-[9px]"
+          className="fill-muted-foreground type-small"
           data-testid="asic-parameters-label"
         >
           <tspan x={415}>parameters fixed unless </tspan>
@@ -499,25 +499,25 @@ const AsicVisual: React.FC = () => {
             is writable
           </tspan>
         </text>
-        <text x={415} y={139} textAnchor="middle" className="fill-muted-foreground text-[9px]">
+        <text x={415} y={139} textAnchor="middle" className="fill-muted-foreground type-small">
           fixed clock
         </text>
-        <text x={500} y={80} className="fill-foreground text-[9px]">
+        <text x={500} y={80} className="fill-foreground type-small">
           ✓ low power
         </text>
-        <text x={500} y={96} className="fill-foreground text-[9px]">
+        <text x={500} y={96} className="fill-foreground type-small">
           ✓ high clock
         </text>
-        <text x={500} y={112} className="fill-foreground text-[9px]">
+        <text x={500} y={112} className="fill-foreground type-small">
           – side-channel
         </text>
-        <text x={512} y={124} className="fill-foreground text-[9px]">
+        <text x={512} y={124} className="fill-foreground type-small">
           depends on design
         </text>
-        <text x={500} y={140} className="fill-destructive text-[9px]">
+        <text x={500} y={140} className="fill-destructive type-small">
           ✗ hard to patch
         </text>
-        <text x={20} y={192} className="fill-muted-foreground text-[9px]">
+        <text x={20} y={192} className="fill-muted-foreground type-small">
           Every core that wants a signature waits its turn for the single engine — the same sharing
           problem as an FPGA.
         </text>
@@ -557,10 +557,10 @@ const NpuVisual: React.FC = () => {
             className="fill-destructive/10 stroke-destructive/40"
           />
         ))}
-        <text x={20} y={20} className="fill-muted-foreground text-[9px]">
+        <text x={20} y={20} className="fill-muted-foreground type-small">
           Illustrated tensor path: int8 × int8 → accumulate
         </text>
-        <text x={20} y={135} className="fill-muted-foreground text-[9px]">
+        <text x={20} y={135} className="fill-muted-foreground type-small">
           fed a pre-compiled neural-network graph
         </text>
         {[
@@ -607,11 +607,11 @@ const NpuVisual: React.FC = () => {
             >
               {r.ok ? '✓' : '?'}
             </text>
-            <text x={316} y={r.y + 12} className="fill-foreground text-[9px]">
+            <text x={316} y={r.y + 12} className="fill-foreground type-small">
               {r.text.length > 50 ? r.text.slice(0, r.text.lastIndexOf(' ', 50)) : r.text}
             </text>
             {r.text.length > 50 && (
-              <text x={316} y={r.y + 24} className="fill-foreground text-[9px]">
+              <text x={316} y={r.y + 24} className="fill-foreground type-small">
                 {r.text.slice(r.text.lastIndexOf(' ', 50) + 1)}
               </text>
             )}

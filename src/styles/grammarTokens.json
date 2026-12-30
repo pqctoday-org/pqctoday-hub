@@ -1,5 +1,20 @@
 {
   "source": "hub-ux-grammar-tokens-11262026.json (chip tones) and §5 of hub-ux-grammar-tokens-11262026.md (type scale). Page title is not here: O4 is built on another branch.",
+  "typography": {
+    "rootPx": 14,
+    "browserDefaultPx": 16,
+    "note": "Root font-size is emitted as rootPx/browserDefaultPx in % (87.5%) on html so browser font-size preferences scale the whole site, and every rem token divides by rootPx (14) so computed px matches the spec.",
+    "fontFamilies": {
+      "sans": "'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, Arial, sans-serif",
+      "display": "'Inter', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, Arial, sans-serif",
+      "editorial": "'Newsreader', 'Georgia', 'Iowan Old Style', serif",
+      "mono": "ui-monospace, SFMono-Regular, Menlo, monospace"
+    },
+    "pageTitle": {
+      "phone": 20,
+      "md": 26
+    }
+  },
   "chipTones": [
     {
       "tone": "critical",

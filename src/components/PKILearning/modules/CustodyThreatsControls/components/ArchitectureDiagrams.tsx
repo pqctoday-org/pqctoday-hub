@@ -98,7 +98,7 @@ export const ControlBoundaryDiagram: React.FC = () => {
         >
           1. Clear Parser
         </text>
-        <text x="300" y="82" textAnchor="middle" className="fill-muted-foreground text-[9px]">
+        <text x="300" y="82" textAnchor="middle" className="fill-muted-foreground type-small">
           Decodes payload
         </text>
 
@@ -111,7 +111,7 @@ export const ControlBoundaryDiagram: React.FC = () => {
         >
           2. Policy Gate
         </text>
-        <text x="405" y="82" textAnchor="middle" className="fill-muted-foreground text-[9px]">
+        <text x="405" y="82" textAnchor="middle" className="fill-muted-foreground type-small">
           Caps / Allowlist
         </text>
 
@@ -124,7 +124,7 @@ export const ControlBoundaryDiagram: React.FC = () => {
         >
           3. Quorum Check
         </text>
-        <text x="510" y="82" textAnchor="middle" className="fill-muted-foreground text-[9px]">
+        <text x="510" y="82" textAnchor="middle" className="fill-muted-foreground type-small">
           t-of-n + TTL + Nonce
         </text>
 
@@ -137,7 +137,7 @@ export const ControlBoundaryDiagram: React.FC = () => {
         >
           4. Non-Exportable Key / MPC Share
         </text>
-        <text x="405" y="135" textAnchor="middle" className="fill-muted-foreground text-[9px]">
+        <text x="405" y="135" textAnchor="middle" className="fill-muted-foreground type-small">
           Signs only if gates 1–3 pass
         </text>
 
@@ -155,10 +155,10 @@ export const ControlBoundaryDiagram: React.FC = () => {
         >
           Blockchain
         </text>
-        <text x="662" y="94" textAnchor="middle" className="fill-muted-foreground text-[9px]">
+        <text x="662" y="94" textAnchor="middle" className="fill-muted-foreground type-small">
           On-chain guard /
         </text>
-        <text x="662" y="106" textAnchor="middle" className="fill-muted-foreground text-[9px]">
+        <text x="662" y="106" textAnchor="middle" className="fill-muted-foreground type-small">
           Timelock
         </text>
       </svg>
@@ -246,7 +246,7 @@ export const MpcHsmVariantDiagram: React.FC = () => {
                   ? 'HSMs: DKG + wrapped share backups'
                   : 'On-chain Safe.sol + MPC + HSM'}
         </text>
-        <text x="123" y="84" textAnchor="middle" className="fill-muted-foreground text-[9px]">
+        <text x="123" y="84" textAnchor="middle" className="fill-muted-foreground type-small">
           {v.id === 'a'
             ? 'Protects disk backups only'
             : v.id === 'b'
@@ -287,7 +287,7 @@ export const MpcHsmVariantDiagram: React.FC = () => {
                   ? 'Active HSMs; recovery offline'
                   : 'Off-chain MPC/HSM + EVM Contract'}
         </text>
-        <text x="371" y="86" textAnchor="middle" className="fill-muted-foreground text-[9px]">
+        <text x="371" y="86" textAnchor="middle" className="fill-muted-foreground type-small">
           {v.id === 'a' ? 'Weakest MPC+HSM variant' : 'Check per-party policy & FIPS scope'}
         </text>
 
@@ -309,7 +309,7 @@ export const MpcHsmVariantDiagram: React.FC = () => {
                   ? 'HSM quorum for recovery'
                   : 'Both off-chain & Safe.sol'}
         </text>
-        <text x="607" y="86" textAnchor="middle" className="fill-muted-foreground text-[9px]">
+        <text x="607" y="86" textAnchor="middle" className="fill-muted-foreground type-small">
           Never trust a shared orchestrator alone
         </text>
       </svg>

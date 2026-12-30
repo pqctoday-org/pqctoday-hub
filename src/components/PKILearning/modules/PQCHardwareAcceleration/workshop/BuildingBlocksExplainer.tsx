@@ -141,7 +141,7 @@ const MontgomeryVisual: React.FC = () => {
               x={s.x + 60}
               y={28}
               textAnchor="middle"
-              className="fill-muted-foreground text-[9px]"
+              className="fill-muted-foreground type-small"
             >
               {s.top}
             </text>
@@ -166,7 +166,7 @@ const MontgomeryVisual: React.FC = () => {
               x={s.x + 60}
               y={112}
               textAnchor="middle"
-              className="fill-muted-foreground text-[9px]"
+              className="fill-muted-foreground type-small"
             >
               {s.note}
             </text>
@@ -181,7 +181,7 @@ const MontgomeryVisual: React.FC = () => {
           Result: 50 = 4321 × 100⁻¹ mod 97. The extra “÷100” is kept consistent by working in
           “Montgomery form”.
         </text>
-        <text x={300} y={165} textAnchor="middle" className="fill-muted-foreground text-[9px]">
+        <text x={300} y={165} textAnchor="middle" className="fill-muted-foreground type-small">
           In ML-DSA the same idea runs in binary with R = 2³², so “drop the zeros” is a 32-bit
           shift.
         </text>
@@ -237,10 +237,10 @@ const NttVisual: React.FC = () => {
             className="fill-destructive/40"
           />
         ))}
-        <text x={20} y={150} className="fill-muted-foreground text-[9px]">
+        <text x={20} y={150} className="fill-muted-foreground type-small">
           8 × 8 = 64 products
         </text>
-        <text x={20} y={163} className="fill-muted-foreground text-[9px]">
+        <text x={20} y={163} className="fill-muted-foreground type-small">
           (256 terms: 65,536)
         </text>
         <text x={150} y={20} className="fill-foreground text-[10px] font-bold">
@@ -271,10 +271,10 @@ const NttVisual: React.FC = () => {
         <text x={150} y={205} className="fill-foreground text-[10px]">
           each layer: n/2 butterflies (a, b) → (a + ζb, a − ζb) mod q
         </text>
-        <text x={150} y={222} className="fill-muted-foreground text-[9px]">
+        <text x={150} y={222} className="fill-muted-foreground type-small">
           256 terms: 8 layers × 128 butterflies per transform
         </text>
-        <text x={150} y={236} className="fill-muted-foreground text-[9px]">
+        <text x={150} y={236} className="fill-muted-foreground type-small">
           forward + pointwise + inverse ≈ 3,300 multiplications instead of 65,536
         </text>
       </svg>
@@ -316,7 +316,7 @@ const KeccakVisual: React.FC = () => {
             />
           )
         })}
-        <text x={20} y={210} className="fill-muted-foreground text-[9px]">
+        <text x={20} y={210} className="fill-muted-foreground type-small">
           each tile = one 64-bit lane
         </text>
         {steps.map((s, i) => (
@@ -333,20 +333,20 @@ const KeccakVisual: React.FC = () => {
             <text x={236} y={38 + i * 36} className="fill-foreground text-[10px] font-bold">
               {s.name}
             </text>
-            <text x={236} y={51 + i * 36} className="fill-muted-foreground text-[9px]">
+            <text x={236} y={51 + i * 36} className="fill-muted-foreground type-small">
               {s.what}
             </text>
             <text
               x={590}
               y={45 + i * 36}
               textAnchor="end"
-              className="fill-secondary text-[9px] font-mono"
+              className="fill-secondary type-small font-mono"
             >
               {s.instr}
             </text>
           </g>
         ))}
-        <text x={590} y={22} textAnchor="end" className="fill-muted-foreground text-[9px]">
+        <text x={590} y={22} textAnchor="end" className="fill-muted-foreground type-small">
           Arm SHA-3 instruction
         </text>
       </svg>
@@ -376,7 +376,7 @@ const Sponge: React.FC<{ rate: number; capacity: number; outBlocks: number; outL
             rx={3}
             className="fill-secondary/30 stroke-secondary"
           />
-          <text x={50 + b * 90} y={24} textAnchor="middle" className="fill-foreground text-[9px]">
+          <text x={50 + b * 90} y={24} textAnchor="middle" className="fill-foreground type-small">
             msg {b + 1}
           </text>
           <line x1={50 + b * 90} y1={30} x2={50 + b * 90} y2={48} className="stroke-secondary" />
@@ -412,7 +412,7 @@ const Sponge: React.FC<{ rate: number; capacity: number; outBlocks: number; outL
                 x={90 + s * 90}
                 y={99}
                 textAnchor="middle"
-                className="fill-foreground text-[8px] font-bold"
+                className="fill-foreground type-small font-bold"
               >
                 f
               </text>
@@ -420,16 +420,16 @@ const Sponge: React.FC<{ rate: number; capacity: number; outBlocks: number; outL
           )}
         </g>
       ))}
-      <text x={20} y={155} className="fill-primary text-[9px]">
+      <text x={20} y={155} className="fill-primary type-small">
         rate r = {rate} bits (the cup)
       </text>
-      <text x={20} y={168} className="fill-muted-foreground text-[9px]">
+      <text x={20} y={168} className="fill-muted-foreground type-small">
         capacity c = {capacity} bits (sealed — never output)
       </text>
-      <text x={20} y={182} className="fill-muted-foreground text-[9px]">
+      <text x={20} y={182} className="fill-muted-foreground type-small">
         f = Keccak-f[1600], 24 rounds
       </text>
-      <text x={350} y={45} className="fill-foreground text-[9px] font-bold">
+      <text x={350} y={45} className="fill-foreground type-small font-bold">
         squeeze
       </text>
       {Array.from({ length: outBlocks }, (_, o) => (

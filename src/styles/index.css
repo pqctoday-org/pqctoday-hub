@@ -150,13 +150,9 @@
   --color-embed-table-row: var(--embed-table-row-bg, var(--color-background));
   --color-embed-text: var(--embed-text-color, var(--color-foreground));
 
-  /* Swiss sans + editorial italic serif hierarchy. Helvetica Neue / Inter is the upright sans
-     for controls, body and titles; Georgia / Newsreader Italic is for one major question or takeaway. */
-  --font-family-sans:
-    'Helvetica Neue', 'Inter', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
-  --font-sans: 'Helvetica Neue', 'Inter', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
-  --font-display: 'Helvetica Neue', 'Inter', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
-  --font-editorial: 'Georgia', 'Newsreader', 'Iowan Old Style', serif;
+  /* Font families (--font-sans, --font-display, --font-editorial, --font-mono) and
+     Tailwind text-xs / text-sm scale overrides are generated in grammar-tokens.css
+     from src/styles/grammarTokens.json. */
 
   /* Z-index scale — centralised stacking order */
   --z-index-wip-badge: 51;
@@ -992,8 +988,8 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-family-sans);
-    /* The boards' base text: 14 px on a 1.45 line. Parts that set their own size are unaffected. */
-    font-size: 14px;
+    /* Root font-size (87.5% = 14px at 16px browser default) is set on html in grammar-tokens.css
+       so user browser font-size settings scale proportionally without compounding on body. */
     line-height: 1.45;
     height: auto;
     width: 100%;
@@ -1064,10 +1060,10 @@
     display: block;
   }
 
-  /* Page title (H1): 20px bold on phones, 26px bold from 768px up, upright Swiss sans in solid ink. */
+  /* Page title (H1): 20px bold on phones, 26px bold from 768px up, via grammar rem tokens. */
   .page-title {
     font-family: var(--font-display);
-    font-size: 20px;
+    font-size: var(--text-page-title-phone);
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -1076,7 +1072,7 @@
 
   @media (min-width: 768px) {
     .page-title {
-      font-size: 26px;
+      font-size: var(--text-page-title-md);
     }
   }
 

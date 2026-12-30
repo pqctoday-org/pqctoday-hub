@@ -569,7 +569,7 @@ export const FpgaLimitsLab: React.FC = () => {
                           x={x + (b.w - 6) / 2}
                           y={row.y + 28}
                           textAnchor="middle"
-                          className="fill-foreground text-[9px]"
+                          className="fill-foreground type-small"
                         >
                           {b.t}
                         </text>

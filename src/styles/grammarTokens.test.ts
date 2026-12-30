@@ -74,6 +74,10 @@ describe('grammar chip tones', () => {
 
 describe('grammar type styles', () => {
   const css = readFileSync(resolve(__dirname, 'grammar-tokens.css'), 'utf8')
+  const indexCss = readFileSync(resolve(__dirname, 'index.css'), 'utf8')
+  const rootPercentMatch = css.match(/html\s*\{\s*font-size:\s*([\d.]+)%;/)
+  const rootPxAt16 = rootPercentMatch ? (16 * Number(rootPercentMatch[1])) / 100 : 0
+
   it('has one named class per style, and no page title (that is O4, built elsewhere)', () => {
     for (const name of Object.keys(spec.typeStyles)) expect(css).toContain(`.type-${name} {`)
     expect(css).not.toContain('.page-title')
@@ -81,6 +85,41 @@ describe('grammar type styles', () => {
   it('keeps small text at 12 px or more and form fields at 16 px on a phone', () => {
     expect(spec.typeStyles.small.phone).toBeGreaterThanOrEqual(12)
     expect(spec.typeStyles.field.phone).toBe(16)
+  })
+  it('sets root font-size in % on html (never fixed px in index.css) so browser zoom works', () => {
+    expect(rootPercentMatch).not.toBeNull()
+    expect(Number(rootPercentMatch?.[1])).toBeCloseTo(87.5, 2)
+    expect(rootPxAt16).toBeCloseTo(spec.typography.rootPx, 2)
+    const htmlBodyBlock = indexCss.match(/html,\s*body\s*\{([^}]*)\}/)?.[1] ?? ''
+    expect(htmlBodyBlock).not.toMatch(/font-size\s*:/)
+  })
+  it('draws every grammar type style at its specified px size (phone and desktop)', () => {
+    for (const [name, s] of Object.entries(spec.typeStyles)) {
+      const baseRule = css.match(new RegExp(`\\.type-${name}\\s*\\{([^}]*)\\}`))?.[1] ?? ''
+      const phoneRem = Number(baseRule.match(/font-size:\s*([\d.]+)rem;/)?.[1] ?? '0')
+      expect(phoneRem * rootPxAt16, `.type-${name} phone`).toBeCloseTo(s.phone, 1)
+
+      if (s.md !== s.phone) {
+        const mdMatch = css.match(
+          new RegExp(
+            `@media\\s*\\(min-width:\\s*48em\\)\\s*\\{\\s*\\.type-${name}\\s*\\{\\s*font-size:\\s*([\\d.]+)rem;`
+          )
+        )
+        const mdRem = Number(mdMatch?.[1] ?? '0')
+        expect(mdRem * rootPxAt16, `.type-${name} md`).toBeCloseTo(s.md, 1)
+      }
+    }
+  })
+  it('aligns Tailwind text-xs (12 px) and text-sm (14 px) with the 87.5% root', () => {
+    const xsRem = Number(css.match(/--text-xs:\s*([\d.]+)rem;/)?.[1] ?? '0')
+    const smRem = Number(css.match(/--text-sm:\s*([\d.]+)rem;/)?.[1] ?? '0')
+    expect(xsRem * rootPxAt16).toBeCloseTo(spec.typeStyles.small.md, 1)
+    expect(smRem * rootPxAt16).toBeCloseTo(spec.typeStyles.body.md, 1)
+  })
+  it('puts self-hosted Inter and Newsreader first in the grammar font stacks', () => {
+    expect(css).toMatch(/--font-sans:\s*'Inter',/)
+    expect(css).toMatch(/--font-display:\s*'Inter',/)
+    expect(css).toMatch(/--font-editorial:\s*'Newsreader',/)
   })
 })
 
