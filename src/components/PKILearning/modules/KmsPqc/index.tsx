@@ -13,6 +13,8 @@ import { KmsMigrationRunbook } from './workshop/KmsMigrationRunbook'
 import { AwsKmsPolicyLab } from './workshop/AwsKmsPolicyLab'
 import { CloudKmsKeyExchange } from './workshop/CloudKmsKeyExchange'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
+import { KmipArchitectureVisual } from './components/KmipArchitectureVisual'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -126,6 +128,7 @@ export const KmsPqcModule: FC = () => (
     questions={SECTION_QUESTIONS}
     description="Master PQC key management patterns: envelope encryption with ML-KEM, hybrid key wrapping, and cross-provider KMS strategies."
     learn={(api) => <KmsPqcIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<KmipArchitectureVisual />} />}
     exercises={(api) => (
       <KmsPqcExercises
         onNavigateToWorkshop={api.goToWorkshop}

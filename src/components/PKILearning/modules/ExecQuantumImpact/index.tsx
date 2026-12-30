@@ -9,6 +9,8 @@ import { EXEC_GUIDE_DATA } from './data'
 import { EXEC_QUANTUM_EXERCISES } from './exercises'
 import { RoleWhyItMatters, RoleWhatToLearn, RoleHowToAct } from '../../common/roleGuide'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
+import { ExecMandateClocksVisual } from './components/ExecMandateClocksVisual'
 import { useModuleStore } from '@/store/useModuleStore'
 import manifest from './manifest'
 import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
@@ -257,6 +259,7 @@ export const ExecQuantumImpactModule: FC = () => (
     questions={SECTION_QUESTIONS}
     description="Understand the quantum threat from an executive and governance perspective — why it matters, what to learn, and how to act."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<ExecMandateClocksVisual />} />}
     exercises={(api) => <ExercisesTab onGoToWorkshop={api.goToWorkshop} />}
     workshopParts={PARTS}
     renderWorkshopStep={(index, configKey) => {

@@ -6,6 +6,7 @@ import { ReaderSection, ReaderSubsection } from '@/components/PKILearning/common
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Atom, Calculator, Search, Clock, Shield, PenLine, ArrowRight } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
+import { HndlVsHnflDiagram } from '../../Module1-Introduction/HndlVsHnflDiagram'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { CRQC_ESTIMATES, getCrqcForecast } from '../data/quantumConstants'
 import { EstimateClaims } from '@/components/common/EstimateClaims'
@@ -369,38 +370,14 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
           <InlineTooltip term="HNDL">Harvest Now, Decrypt Later (HNDL)</InlineTooltip>
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
-          A time-sensitive quantum risk for long-lived secrets is recorded encrypted traffic that
-          used vulnerable public-key key establishment and could later be decrypted if an attacker
-          recovers the session secrets. This attack is called{' '}
-          <strong>Harvest Now, Decrypt Later (HNDL)</strong>, also known as &quot;Store Now, Decrypt
-          Later&quot; or &quot;retrospective decryption.&quot;
+          A time-sensitive quantum risk for long-lived secrets is recorded encrypted traffic whose
+          key establishment is quantum-vulnerable: an adversary can store those captures today and,
+          once a CRQC recovers the session secrets, decrypt data protected only by that session.
+          This attack is called <strong>Harvest Now, Decrypt Later (HNDL)</strong>, also known as
+          &quot;Store Now, Decrypt Later&quot; or &quot;retrospective decryption.&quot;
         </p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-          <div className="bg-destructive/5 rounded-lg p-3 border border-destructive/20 text-center">
-            <div className="text-2xl mb-1">📡</div>
-            <div className="text-sm font-bold text-status-error mb-1">Phase 1: Harvest</div>
-            <p className="text-xs text-muted-foreground">
-              Adversaries record selected encrypted sessions today (for example, VPN or TLS) when
-              their key establishment is quantum-vulnerable.
-            </p>
-          </div>
-          <div className="bg-warning/5 rounded-lg p-3 border border-warning/20 text-center">
-            <div className="text-2xl mb-1">💾</div>
-            <div className="text-sm font-bold text-warning mb-1">Phase 2: Store</div>
-            <p className="text-xs text-muted-foreground">
-              Data is archived — storage is cheap. Adversaries wait for quantum capability.
-            </p>
-          </div>
-          <div className="bg-primary/5 rounded-lg p-3 border border-primary/20 text-center">
-            <div className="text-2xl mb-1">🔓</div>
-            <div className="text-sm font-bold text-primary mb-1">Phase 3: Decrypt</div>
-            <p className="text-xs text-muted-foreground">
-              If Shor&apos;s algorithm can recover the recorded session&apos;s classical key
-              establishment secret, the attacker can derive its traffic keys and decrypt data
-              protected only by that session. This does not cover every encrypted archive or
-              sessions with effective post-quantum key establishment.
-            </p>
-          </div>
+        <div className="mb-4">
+          <HndlVsHnflDiagram />
         </div>
         <div className="p-3">
           <p className="text-xs text-muted-foreground">

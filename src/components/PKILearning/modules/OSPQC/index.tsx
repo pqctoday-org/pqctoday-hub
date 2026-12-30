@@ -10,6 +10,8 @@ import { SSHHostKeyMigrator } from './workshop/SSHHostKeyMigrator'
 import { PackageSigningMigrator } from './workshop/PackageSigningMigrator'
 import { FIPSCompatibilityChecker } from './workshop/FIPSCompatibilityChecker'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
+import { OsFipsPqcGateVisual } from './components/OsFipsPqcGateVisual'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -97,6 +99,7 @@ export const OSPQCModule: FC = () => (
     title="OS & Platform Crypto PQC"
     description="Migrate OS-level cryptography to post-quantum algorithms: system TLS policies, SSH host keys, package signing, and FIPS mode compatibility."
     learn={(api) => <OSPQCIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<OsFipsPqcGateVisual />} />}
     exercises={(api) => (
       <OSPQCExercises
         onNavigateToWorkshop={api.goToWorkshop}
