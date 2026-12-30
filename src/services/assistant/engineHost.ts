@@ -590,14 +590,45 @@ export async function answerOnThisThread(
     /\b(?:what\s+changed\s+in|changelog|release\s+notes?|version\s+4\.\d+|v?4\.\d{3})\b/i
   const CRYPTO_QUERY_RE =
     /\b(?:known[- ]answer|kats?|acvp|pqc|post-quantum|quantum|ml-kem|ml-dsa|slh-dsa|fn-dsa|kyber|dilithium|sphincs|falcon|hqc|mceliece|sike|frodo|bike|lms|xmss|sntrup\w*|mlkem\w*|rsa|ecc|ecdsa|ecdh|ed25519|x25519|diffie-hellman|aes|sha-\d+|sha3|tls|ssh|openssh|ipsec|ikev2|wireguard|jwt|x\.?509|pki|certificates?|signatures?|ciphertexts?|encrypt\w*|decrypt\w*|cryptograph\w*|cbom|hsms?|tpm|kms|fips|cnsa|nist|anssi|bsi|dora|nis2|clienthello|middlebox\w*|mtu|lattice\w*|lwe|mlwe|qkd|qrng|shor|grover|hndl|hashes|hashing|esv|eucc|cspn|cmvp|mip|iut|cve-\d{4}-\d+)\b/i
+  // Page-context-invariant top Learn module IDs (up to 3) so section-guided retrieval and consensus never depend on ctx.page
+  const invariantRaw =
+    activePageTag === null
+      ? raw
+      : (loaded.answerer.ask(question, persona, null, null, ctx.objective ?? null) as Raw)
+  const priorityModules = new Set<string>()
+  const invariantLearn = (invariantRaw.groups ?? []).find((g: Raw) => g.name === 'Learn')
+  if (invariantLearn) {
+    for (const r of [...(invariantLearn.rows ?? []), ...(invariantLearn.more ?? [])]) {
+      const modId = String(r.tag ?? '').split(/[#/]/)[0]
+      if (/^LM-\d+$/.test(modId)) {
+        priorityModules.add(modId)
+        if (priorityModules.size >= 3) break
+      }
+    }
+  }
+  if (priorityModules.size < 3) {
+    for (const src of loaded.hub.sources(question, 6)) {
+      const modId = src.id.split(/[#/]/)[0]
+      if (/^LM-\d+$/.test(modId)) {
+        priorityModules.add(modId)
+        if (priorityModules.size >= 3) break
+      }
+    }
+  }
   // what the lessons say to this question in their own sentences
   const byWords = specialHit || notStatable(question) ? null : loaded.hub.lessonAnswer(question)
   // the lesson question the visitor means, however they put it, by the table made for the lessons that have one
   // (a question about the site itself asks for a page of it, not for a lesson's question)
   const meant =
-    specialHit || intent === 'site' || notStatable(question)
-      ? { hit: null, offer: [], pills: [], unsure: new Set<string>() }
-      : loaded.hub.meant(question)
+    specialHit || intent === 'site' || notStatable(question) || offSubject(question)
+      ? {
+          hit: null,
+          offer: [],
+          pills: [],
+          matcherTopQuestions: new Set<string>(),
+          unsure: new Set<string>(),
+        }
+      : loaded.hub.meant(question, priorityModules)
   // shared words alone do not make a question the same where a table knows better; the same kind, subject and object do
   const lesson =
     byWords?.answer && !byWords.answer.parts.same && meant.unsure.has(byWords.answer.asked)
@@ -612,18 +643,75 @@ export async function answerOnThisThread(
       ? []
       : loaded.hub
           .questions()
-          .closest(question, 5, entityToks)
+          .closest(question, 10, entityToks, priorityModules)
           // where the engine found nothing, only a clearly close question shows that the Hub covers the subject
           .filter((o) => had.length > 0 || o.score >= ALONE_MIN)
-  const strictWordOptions = wordOptions.filter((o) => o.score >= 0.4)
+  const strictWordOptions = wordOptions.filter((o) => o.rawScore >= 0.4)
+  // For plain glossary definitions ("What is 3GPP?"), word-matched questions about the term itself lead so
+  // tangential lesson-matcher offers do not displace the term's own Learn rows.
   const strictOptions = [
-    ...meant.offer.map((o) => ({ ...o, score: 1 })),
-    ...strictWordOptions.filter((o) => !meant.offer.some((m) => m.question === o.question)),
+    ...strictWordOptions,
+    ...meant.offer
+      .filter((m) => !strictWordOptions.some((o) => o.question === m.question))
+      .map((o) => ({ ...o, score: 1, rawScore: 1 })),
   ].slice(0, 5)
-  const pillOptions = [
-    ...meant.pills.map((o) => ({ ...o, score: 1 })),
-    ...wordOptions.filter((o) => !meant.pills.some((m) => m.question === o.question)),
-  ].slice(0, 5)
+  // Joint pill fusion: consensus hits supported by BOTH QuestionMatcher top-10 and wordOptions top-10 lead,
+  // followed by strong meant.pills (capped to 2 only when wordOptions has >= 3 strong matches, else up to 4) and wordOptions up to 5
+  const strongWordCount = wordOptions.filter((o) => o.score >= 0.4).length
+  const matcherPillCap = strongWordCount >= 3 ? 2 : 4
+  const pillSeen = new Set<string>()
+  const pillOptions: { id: string; question: string; answer: string; score: number }[] = []
+  const pushPill = (o: { id: string; question: string; answer: string; score: number }) => {
+    if (pillOptions.length >= 5 || pillSeen.has(o.question)) return false
+    pillSeen.add(o.question)
+    pillOptions.push(o)
+    return true
+  }
+  const meantPillSet = new Set(meant.pills.map((m) => m.question))
+  // Tier 1: supported by both QuestionMatcher top-10 and wordOptions top-10
+  const consensusPills = wordOptions
+    .filter((o) => meant.matcherTopQuestions.has(o.question))
+    .sort(
+      (a, b) =>
+        Number(meantPillSet.has(b.question)) - Number(meantPillSet.has(a.question)) ||
+        b.score - a.score
+    )
+  for (const o of consensusPills) pushPill(o)
+  // Tier 2: preserve all strict QuestionMatcher top-3 offers ahead of lower-rawScore wordOptions (< 0.48)
+  for (const o of meant.offer.slice(0, 3)) {
+    if (pillOptions.length >= 5) break
+    pushPill({ ...o, score: 1 })
+  }
+  // Tier 3: remaining strong meant.pills (sub-clauses & section rescues) up to matcherPillCap
+  let matcherAdded = pillOptions.filter((o) => meantPillSet.has(o.question)).length
+  for (const o of meant.pills) {
+    if (matcherAdded >= matcherPillCap || pillOptions.length >= 5) break
+    if (pushPill({ ...o, score: 1 })) matcherAdded++
+  }
+  // Tier 4: remaining wordOptions
+  for (const o of wordOptions) {
+    if (pillOptions.length >= 5) break
+    pushPill(o)
+  }
+  // Tier 5: backfill any remaining meant.pills if fewer than 5 pills total
+  for (const o of meant.pills) {
+    if (pillOptions.length >= 5) break
+    pushPill({ ...o, score: 1 })
+  }
+  // Tier 6: eliminate 0-pill / sparse dead ends via ctx.page-invariant priorityModules backfill up to 4 pills
+  if (
+    had.length > 0 &&
+    !asksUpkeep &&
+    !notStatable(question) &&
+    !offSubject(question) &&
+    pillOptions.length < 4 &&
+    priorityModules.size > 0
+  ) {
+    for (const o of loaded.hub.priorityModulePills(question, priorityModules, 4)) {
+      if (pillOptions.length >= 4) break
+      pushPill(o)
+    }
+  }
   // Decline non-crypto out-of-scope or Hub-revision-log questions whenever the core engine and specialised readers returned zero matches!
   if (
     (offSubject(question) && !specialHit && !storedHit) ||

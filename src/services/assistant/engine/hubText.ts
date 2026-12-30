@@ -89,6 +89,25 @@ export function clean(text: string): string {
     .replace(/n't\b/g, ' not')
     .replace(/'s\b/g, '')
     .replace(SUBJECT, ' pqc ')
+    .replace(
+      /\bx25519[-_]?ml[-_]?kem[-_]?768\b|\bml[-_]?kem[-_]?768[-_]?x25519(?:[-_]?sha256)?\b/g,
+      ' x25519mlkem768 x25519 mlkem 768 '
+    )
+    .replace(
+      /\b(?:secp256r1|p-?256)[-_]?ml[-_]?kem[-_]?768\b/g,
+      ' secp256r1mlkem768 secp256r1 p256 mlkem 768 '
+    )
+    .replace(
+      /\b(?:secp384r1|p-?384)[-_]?ml[-_]?kem[-_]?1024\b/g,
+      ' secp384r1mlkem1024 secp384r1 p384 mlkem 1024 '
+    )
+    .replace(/\bsntrup761[-_]?x25519(?:[-_]?sha512)?\b/g, ' sntrup761x25519 sntrup 761 x25519 ')
+    .replace(/\bml[-_]?dsa[-_]?65[-_]?ed25519\b/g, ' mldsa65ed25519 mldsa 65 ed25519 ')
+    .replace(/\bs\/mime\b/g, ' smime ')
+    .replace(/\be-?sims?\b/g, ' esim ')
+    .replace(/\be-?uiccs?\b/g, ' euicc ')
+    .replace(/\bwi-?fi\b/g, ' wifi ')
+    .replace(/\bx\.509\b/g, ' x509 ')
     .replace(/\b([a-z]{2,3})-([a-z]{3,4})\b(?=$|[^a-z])/g, '$1$2')
     .replace(/\b([a-z]{2,})-?(\d{3,})\b/g, '$1 $2')
     .replace(/(\d)\.(\d)/g, '$1_$2')
@@ -173,7 +192,21 @@ export function actOf(question: string): Act {
   const q = question.toLowerCase().trim()
   if (/\bhow (?:many|much)\b|\bwhat (?:size|number)\b|\bhow (?:big|large|powerful)\b/.test(q)) return 'howmany'
   if (/\bdifferences?\b|\bvs\.?\b|\bversus\b|\bcompare[ds]?\b|\bbetter than\b|\bor\b.*\bwhich\b|\bwhich\b.*\bor\b/.test(q)) return 'compare'
-  if (/\bwhen\b|\bhow (?:soon|long|close|far)\b|\bwhat year\b|\bdeadlines?\b|\bby what date\b|\btimeline\b/.test(q)) return 'when'
+  const conditionalWhen =
+    /\bwhen (?:does|do|is|are|should|would|can)\b[^?]*\b(?:make(?:s)? (?:more )?sense|better|appropriate|prefer\w*|worth|choose|use)\b/.test(
+      q
+    )
+  if (
+    /\bhow (?:soon|long|close|far)\b|\bwhat year\b|\bdeadlines?\b|\bby what (?:date|year)\b|\btimelines?\b|\b(?:until|by|since) when\b/.test(
+      q
+    ) ||
+    (!conditionalWhen &&
+      (/^(?:so |but |and |ok |about )?when (?:is|are|was|were|will|would|did|do|does|can|should|must)\b/.test(
+        q
+      ) ||
+        /(?:[?;:—–]|,\s+and)\s*when (?:will|did|is|are|do|does|should|must)\b/.test(q)))
+  )
+    return 'when'
   if (/\bwhy\b|\bwhat makes\b|\breasons?\b/.test(q)) return 'why'
   if (/\bwho\b/.test(q)) return 'who'
   if (/\bhow (?:do|can|should|would|could|might) (?:i|we|you|my|our|an?|the|organi[sz]ations?|compan|business|enterprise|bank|team|small)|\bhow to\b|\bsteps?\b|\bwhere (?:do|should|to|can)\b.*\b(?:start|begin)\b|\bget started\b|\bchecklist\b/.test(q)) return 'howto'

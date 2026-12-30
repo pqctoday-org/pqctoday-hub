@@ -21,10 +21,12 @@ export interface StoredQuestion {
 const MIN_SCORE = 0.4
 /** Slightly lower floor when an on-topic question shares a named Hub standard, algorithm or term with the stored question. */
 const ENTITY_MIN_SCORE = 0.37
+/** Slightly lower floor when a stored question belongs to a priority Learn module with strong answer overlap. */
+const PRIORITY_MIN_SCORE = 0.33
 const MOST = 5
 
 const PARTS =
-  /\?\s+|;\s+|\s+-+\s+|,\s+(?:and|or)\s+|,\s+(?=(?:what|how|do|does|is|are|can|should)\b)|\s+and\s+(?=(?:what|how|who|which|when|where|why|do|does|is|are|can|should)\b)/i
+  /\?\s+|;\s+|\s*(?:—|–)\s*|\s+-+\s+|,\s+(?:and|or)\s+|,\s+(?=(?:what|how|do|does|is|are|can|should)\b)|\s+and\s+(?=(?:what|how|who|which|when|where|why|do|does|is|are|can|should)\b)/i
 const ASKS =
   /^(?:what|which|who|when|where|why|how|is|are|was|were|does|do|did|can|could|should|will|would|must|has|have)\b/i
 const key = (q: string) =>
@@ -86,27 +88,95 @@ export class QuestionOptions {
   closest(
     question: string,
     limit = MOST,
-    entityTokens: ReadonlySet<string> = new Set()
-  ): (StoredQuestion & { score: number })[] {
+    entityTokens: ReadonlySet<string> = new Set(),
+    priorityModules: ReadonlySet<string> = new Set()
+  ): (StoredQuestion & { score: number; rawScore: number })[] {
     const whole = question.trim()
     const parts = whole
       .split(PARTS)
       .map((p) => p.trim())
       .filter((p) => this.folder.tokens(p, true).length >= 2)
-    const lists = (parts.length > 1 ? [whole, ...parts] : [whole]).map((p) =>
-      this.ranker.ranked(p).slice(0, 25)
-    )
+    const lists = (parts.length > 1 ? [whole, ...parts] : [whole]).map((p) => {
+      const multiTerm = this.folder.tokens(p, true).length >= 2
+      return this.ranker
+        .ranked(p)
+        .slice(0, 40)
+        .map((x) => {
+          const modId = x.id.split(/[#/]/)[0]
+          const noMissing = x.parts.names.length === 0
+          const inPriority =
+            multiTerm &&
+            noMissing &&
+            priorityModules.size > 0 &&
+            priorityModules.has(modId) &&
+            x.parts.held >= 0.45
+          const bonus =
+            (inPriority ? 0.07 : 0) +
+            (multiTerm && noMissing && x.parts.held >= 0.72 ? 0.04 : 0)
+          return { x, inPriority, adjScore: Math.min(1, x.score + bonus) }
+        })
+        .sort((a, b) => b.adjScore - a.adjScore)
+    })
     const own = key(whole)
+    const out: { item: LessonAnswer; score: number; rawScore: number }[] = []
+    for (let i = 0; i < 40; i++)
+      for (const list of lists) {
+        const entry = list[i]
+        if (!entry || out.length >= limit) continue
+        const { x, inPriority, adjScore } = entry
+        if (key(x.asked) === own) continue
+        if (inPriority) {
+          if (x.score < PRIORITY_MIN_SCORE) continue
+        } else {
+          const floor =
+            entityTokens.size > 0 && this.sharesNamedEntity(x.asked, entityTokens)
+              ? ENTITY_MIN_SCORE
+              : MIN_SCORE
+          if (adjScore < floor) continue
+        }
+        if (!out.some((o) => o.item.value === x.value || this.alike(o.item.asked, x.asked)))
+          out.push({ item: x, score: adjScore, rawScore: x.score })
+      }
+    return out.map(({ item: x, score, rawScore }) => ({
+      id: x.id,
+      question: x.asked,
+      answer: x.value,
+      score,
+      rawScore,
+    }))
+  }
+
+  /** Backfills closest stored questions restricted to `modules` when general options returned fewer than 4 pills. */
+  closestInModules(
+    question: string,
+    modules: ReadonlySet<string>,
+    limit = 3,
+    names: readonly string[] = []
+  ): (StoredQuestion & { score: number })[] {
+    if (!modules.size) return []
+    const whole = question.trim()
+    const own = key(whole)
+    const parts = whole
+      .split(PARTS)
+      .map((p) => p.trim())
+      .filter((p) => this.folder.tokens(p, true).length >= 2)
+    const lists = (parts.length > 1 ? [whole, ...parts] : [whole]).map((p) =>
+      this.ranker
+        .ranked(p, names)
+        .filter(
+          (x) =>
+            modules.has(x.id.split(/[#/]/)[0]) &&
+            x.parts.names.length === 0 &&
+            x.parts.held >= 0.24 &&
+            x.score >= 0.2
+        )
+        .slice(0, limit * 2)
+    )
     const out: LessonAnswer[] = []
-    for (let i = 0; i < 25; i++)
+    for (let i = 0; i < limit * 2; i++)
       for (const list of lists) {
         const x = list[i]
         if (!x || out.length >= limit || key(x.asked) === own) continue
-        const floor =
-          entityTokens.size > 0 && this.sharesNamedEntity(x.asked, entityTokens)
-            ? ENTITY_MIN_SCORE
-            : MIN_SCORE
-        if (x.score < floor) continue
         if (!out.some((o) => o.value === x.value || this.alike(o.asked, x.asked))) out.push(x)
       }
     return out.map((x) => ({ id: x.id, question: x.asked, answer: x.value, score: x.score }))

@@ -37,14 +37,39 @@ export interface QuestionReading {
 
 const ASKS =
   /^(?:what|which|who|when|where|why|how|is|are|do|does|did|can|could|should|will|would|any|anyone)\b/i
-/** People tell their situation and then ask. The question is read as a whole and by each sentence that asks. */
-export function readingsOf(question: string): string[] {
+const CLAUSE_SPLIT =
+  /\s*(?:—|--|–)\s*|:\s+(?=(?:what|which|who|when|where|why|how|is|are|do|does|did|can|could|should|will|would)\b)|,?\s+\band\s+(?=(?:what|which|who|when|where|why|how|is|are|do|does|did|can|could|should|will|would)\b)/i
+const tokenCount = (s: string) => (s.match(/[a-z0-9]+/gi) ?? []).length
+/** Sentence-level readings only: used for primary class selection so an em-dash or sub-clause fragment never strips subject context. */
+function sentenceReadingsOf(question: string): string[] {
   const parts = question
     .split(/(?<=[.?!;])\s+|\n+/)
     .map((p) => p.trim())
     .filter(Boolean)
   const asks = parts.length > 1 ? parts.filter((p) => p.endsWith('?') || ASKS.test(p)) : []
   return [...new Set([question, ...asks])]
+}
+
+/** People tell their situation and then ask, or ask two questions in one. Read as a whole, by asking sentence, and by sub-clause. */
+export function readingsOf(question: string): string[] {
+  const parts = question
+    .split(/(?<=[.?!;])\s+|\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+  const asks = parts.length > 1 ? parts.filter((p) => p.endsWith('?') || ASKS.test(p)) : []
+  const clauses: string[] = []
+  for (const part of parts) {
+    const sub = part
+      .split(CLAUSE_SPLIT)
+      .map((p) => p.replace(/^and\s+/i, '').trim())
+      .filter(Boolean)
+    if (sub.length > 1) {
+      for (const c of sub) {
+        if (tokenCount(c) >= 3 && (c.endsWith('?') || ASKS.test(c))) clauses.push(c)
+      }
+    }
+  }
+  return [...new Set([question, ...asks, ...clauses])]
 }
 
 /** From here the stored answer is given as the answer: of 8 such answers all were right, below it some were not. */
@@ -90,10 +115,37 @@ export class QuestionMatcher {
     return { score: sum, none: sum[width - 1] }
   }
 
+  private toReading({ score, none }: { score: Float64Array; none: number }): QuestionReading {
+    return {
+      ranked: this.data.classes
+        .map((id, c) => ({ id, score: score[c] }))
+        .sort((a, b) => b.score - a.score),
+      none,
+    }
+  }
+
+  readAll(question: string): { primary: QuestionReading; clauses: QuestionReading[] } {
+    const primaryTexts = new Set(sentenceReadingsOf(question))
+    const allTexts = readingsOf(question)
+    const raw = allTexts.map((text, i) => {
+      const r = this.one(text)
+      const by = Math.max(...r.score.subarray(0, -1)) - r.none - (i ? 0.05 : 0)
+      return { text, r, by }
+    })
+    let bestIdx = 0
+    for (let i = 1; i < raw.length; i++) {
+      if (primaryTexts.has(raw[i].text) && raw[i].by > raw[bestIdx].by) bestIdx = i
+    }
+    return {
+      primary: this.toReading(raw[bestIdx].r),
+      clauses: raw.filter((_, i) => i !== bestIdx).map((x) => this.toReading(x.r)),
+    }
+  }
+
   read(question: string): QuestionReading {
     let best: { score: Float64Array; none: number } | null = null
     let lead = -Infinity
-    readingsOf(question).forEach((text, i) => {
+    sentenceReadingsOf(question).forEach((text, i) => {
       const r = this.one(text)
       const by = Math.max(...r.score.subarray(0, -1)) - r.none - (i ? 0.05 : 0)
       if (by > lead) {
@@ -101,13 +153,7 @@ export class QuestionMatcher {
         best = r
       }
     })
-    const { score, none } = best!
-    return {
-      ranked: this.data.classes
-        .map((id, c) => ({ id, score: score[c] }))
-        .sort((a, b) => b.score - a.score),
-      none,
-    }
+    return this.toReading(best!)
   }
 }
 

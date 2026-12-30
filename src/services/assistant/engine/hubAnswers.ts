@@ -3,9 +3,20 @@ import type { KnowledgeCore, KnowledgeRecord } from '@/services/knowledge/knowle
 import type { KnowledgeTextFile } from '@/services/knowledge/knowledgeText'
 import type { AssistantComparison } from '../contract'
 import { actOf, clean, Folder, lead, sentences, substance, type Act } from './hubText'
+import { notStatable } from './answerFit'
 import { HybridNeedMatcher, type NeedVectorData } from './needMatcher'
 import { LessonAnswers, type LessonAnswer } from './lessonAnswerReader'
-import { isSure, offers, pillOffers, QuestionMatcher, type QuestionMatcherData } from './questionMatcher'
+import { onlyExplains, sameSort } from './questionFrame'
+import {
+  isSure,
+  offers,
+  pillOffers,
+  QuestionMatcher,
+  readingsOf,
+  type QuestionMatch,
+  type QuestionMatcherData,
+  type QuestionReading,
+} from './questionMatcher'
 import { asQuestion, asShown, QuestionOptions, type StoredQuestion } from './questionOptions'
 import { Statements, type Statement } from './statementReader'
 
@@ -806,39 +817,239 @@ export class HubAnswers {
     }
     return false
   }
+  private ensureLessons(): LessonAnswers {
+    return (this.lessons ??= new LessonAnswers(
+      this.text,
+      (id) => {
+        const r = this.byId.get(id)
+        return r ? `${this.byId.get(id.split('/')[0])?.label ?? ''} ${r.label}` : null
+      },
+      this.folder,
+      (t) => this.idf(t),
+      (text) => this.hybrid?.meaning(text) ?? null
+    ))
+  }
+  private verifyLessonCandidate(question: string, best: StoredQuestion): LessonAnswer | null {
+    const q = this.read(question)
+    if (!q) return null
+    const modLabel = this.byId.get(best.id.split(/[#/]/)[0])?.label ?? ''
+    const secLabel = this.byId.get(best.id)?.label ?? ''
+    const targetText = `${best.question} ${(best.asks ?? []).join(' ')} ${best.answer} ${modLabel} ${secLabel}`
+    const targetToks = new Set(this.folder.tokens(targetText, true))
+    for (const t of [...targetToks]) {
+      const group = ENTITY_ALIASES.get(t)
+      if (group) for (const alias of group) targetToks.add(alias)
+    }
+    const matchedNamed = this.namedIn(
+      q,
+      [...this.algorithms, ...this.families, ...this.protocols, ...this.products, ...this.rules],
+      1
+    )
+    for (const n of matchedNamed) {
+      const reqToks = n.toks.filter(
+        (t) => !FRAME.has(t) && !GENERIC_ENTITY_WORDS.has(t) && t.length > 1
+      )
+      if (reqToks.length > 0 && !reqToks.some((t) => targetToks.has(t))) return null
+    }
+    // Any explicit ALL-CAPS technical acronym in the question (e.g. AI, TEE, HSM, QRNG, EST, ACVP) must appear in the target
+    for (const m of question.matchAll(/\b[A-Z]{2,}[0-9]*\b/g)) {
+      const acroToks = this.folder
+        .tokens(m[0], true)
+        .filter((t) => t.length > 1 && !GENERIC_ACRONYMS.has(t))
+      if (acroToks.length > 0 && !acroToks.some((t) => targetToks.has(t))) return null
+    }
+    const lessons = this.ensureLessons()
+    const clauses = [
+      question,
+      ...readingsOf(question).filter(
+        (c) => c !== question && this.folder.tokens(c, true).length >= 2
+      ),
+    ]
+    let bestCand: LessonAnswer | null = null
+    for (const clause of clauses) {
+      const cand = lessons.evaluate(clause, [], best.id, best.question)
+      if (!cand) continue
+      if (!bestCand || cand.score > bestCand.score) bestCand = cand
+    }
+    return bestCand
+  }
+  /** Backfills stored questions restricted to priority Learn modules when fewer than 4 pills were surfaced. */
+  priorityModulePills(
+    question: string,
+    priorityModules: ReadonlySet<string>,
+    limit = 3
+  ): (StoredQuestion & { score: number })[] {
+    const names = uniq([
+      ...this.namesIn(question),
+      ...this.folder.tokens(question, true).filter((t) => /\d/.test(t) && t.length > 1),
+    ])
+    return this.questions().closestInModules(question, priorityModules, limit, names)
+  }
   /**
-   * The stored question of a lesson that the visitor means, by the table made for it: its answer only when the table is
-   * very sure, and else the questions worth offering.
+   * The stored question of a lesson that the visitor means, by the table made for it: its answer when the table is very sure
+   * or reaches dual-model consensus with `LessonAnswers`, and else the questions worth offering across clauses and priority
+   * modules.
    */
-  meant(question: string): {
+  meant(
+    question: string,
+    priorityModules: ReadonlySet<string> = new Set()
+  ): {
     hit: StoredQuestion | null
     offer: StoredQuestion[]
     pills: StoredQuestion[]
+    matcherTopQuestions: Set<string>
     unsure: Set<string>
   } {
-    const r = this.matcher?.read(question)
+    const readings = this.matcher?.readAll(question)
     const of = (id: string) => this.lessonQuestions.get(id)
-    if (!r) {
+    if (!readings) {
       return {
         hit: null,
         offer: [],
         pills: [],
+        matcherTopQuestions: new Set<string>(),
         unsure: new Set([...this.lessonQuestions.values()].map((q) => q.question)),
       }
     }
+    const { primary: r, clauses } = readings
     const best = of(r.ranked[0].id)
-    const rawHit = best && isSure(question, best.question, r.ranked[0].score) ? best : null
+    let rawHit = best && isSure(question, best.question, r.ranked[0].score) ? best : null
+
+    const multiQuestion = isMultiQuestion(question)
+    const isVs = /\bvs\.?\b|\bversus\b/i.test(question)
+    const tryConsensus = (rd: QuestionReading): StoredQuestion | null => {
+      const top = of(rd.ranked[0].id)
+      if (!top) return null
+      if (
+        !sameSort(question, top.question) ||
+        (actOf(question) === 'which' && actOf(top.question) === 'yesno') ||
+        onlyExplains(question, top.question) ||
+        !this.fitsIndustryScope(question, top.id, top.question)
+      ) {
+        return null
+      }
+      const p1 = rd.ranked[0].score
+      const p2 = rd.ranked[1]?.score ?? 0
+      const modId = top.id.split(/[#/]/)[0]
+      const nonNone = Math.max(1e-6, 1 - rd.none)
+      const dominant =
+        p1 >= 1.55 * p2 &&
+        ((p1 >= 0.18 && p1 >= 0.35 * rd.none) ||
+          (priorityModules.has(modId) && p1 >= 0.1 && p1 / nonNone >= 0.32 && rd.none <= 0.88))
+      if (!dominant) return null
+      const cand = this.verifyLessonCandidate(question, top)
+      const targetText = `${top.question} ${(top.asks ?? []).join(' ')} ${top.answer}`
+      if (
+        cand &&
+        !hasVariantConflict(question, targetText) &&
+        (!isVs || cand.parts.held >= 0.5) &&
+        cand.parts.held >= 0.44 &&
+        cand.parts.alike >= 0.43 &&
+        (cand.parts.asks >= 0.26 || cand.parts.focus >= 0.28 || p1 >= 0.45)
+      ) {
+        return top
+      }
+      return null
+    }
+
+    // Dual-Model Consensus: when standalone isSure (>= 0.84) does not fire, accept when all independent guards pass
+    if (!rawHit && !multiQuestion && !notStatable(question)) {
+      rawHit = tryConsensus(r)
+      // When a declarative setup sentence precedes the asking sentence, also allow consensus on the asking sentence reading
+      if (!rawHit && clauses.length > 0 && !INTERROGATIVE_START_RE.test(question.trim())) {
+        rawHit = tryConsensus(clauses[0])
+      }
+    }
+
     const hit =
       rawHit && this.fitsIndustryScope(question, rawHit.id, rawHit.question)
         ? rawHit
         : null
+
+    // High-precision LessonAnswers direct consensus in priorityModules when QuestionMatcher `none` is high (> 0.70)
+    let lessonConsensusAsked: string | null = null
+    if (!hit && !multiQuestion && !notStatable(question) && r.none > 0.7 && priorityModules.size > 0) {
+      const la = this.lessonAnswer(question).answer
+      if (
+        la &&
+        priorityModules.has(la.id.split(/[#/]/)[0]) &&
+        this.fitsIndustryScope(question, la.id, la.asked) &&
+        sameSort(question, la.asked) &&
+        !(actOf(question) === 'which' && actOf(la.asked) === 'yesno') &&
+        !onlyExplains(question, la.asked) &&
+        !hasVariantConflict(question, `${la.asked} ${la.value}`) &&
+        la.parts.names.length === 0 &&
+        la.parts.held >= 0.6 &&
+        la.parts.focus >= 0.42 &&
+        la.parts.alike >= 0.52
+      ) {
+        lessonConsensusAsked = la.asked
+      }
+    }
+
+    // Build pills across primary + secondary sub-clauses + section-guided conditional rescue + 3rd/4th slots for low-wordOptions fill
+    const seenPillIds = new Set<string>()
+    const pillList: StoredQuestion[] = []
+    const addPill = (m: QuestionMatch) => {
+      if (seenPillIds.has(m.id)) return
+      const sq = of(m.id)
+      if (!sq) return
+      seenPillIds.add(m.id)
+      pillList.push(sq)
+    }
+    for (const m of pillOffers(r)) addPill(m)
+    for (const cl of clauses) {
+      for (const m of pillOffers(cl).slice(0, 2)) addPill(m)
+    }
+    if (priorityModules.size > 0) {
+      const nonNone = Math.max(1e-6, 1 - r.none)
+      let rescued = 0
+      for (const x of r.ranked.slice(0, 8)) {
+        if (rescued >= 3) break
+        const sq = of(x.id)
+        if (!sq) continue
+        const modId = sq.id.split(/[#/]/)[0]
+        if (priorityModules.has(modId) && x.score / nonNone >= 0.035) {
+          if (!seenPillIds.has(x.id)) {
+            addPill(x)
+            rescued++
+          }
+        }
+      }
+    }
+    // Additional primary offers (slots 3-4) so engineHost can fill up to 4 matcher pills when wordOptions has < 3 strong hits
+    const topScore = r.ranked[0]?.score ?? 0
+    for (const x of r.ranked.slice(0, 4)) {
+      if (
+        (x.score >= 0.08 && x.score >= 0.25 * r.none) ||
+        (x.score >= 0.045 && 1 - r.none >= 0.25 && x.score >= 0.25 * topScore)
+      ) {
+        addPill(x)
+      }
+    }
+
+    const matcherTopQuestions = new Set<string>()
+    for (const x of r.ranked.slice(0, 10)) {
+      const sq = of(x.id)
+      if (sq) matcherTopQuestions.add(sq.question)
+    }
+    for (const cl of clauses) {
+      for (const x of cl.ranked.slice(0, 5)) {
+        const sq = of(x.id)
+        if (sq) matcherTopQuestions.add(sq.question)
+      }
+    }
+
     return {
       hit,
       offer: offers(r).flatMap((x) => of(x.id) ?? []),
-      pills: pillOffers(r).flatMap((x) => of(x.id) ?? []),
-      // every stored lesson question not established as `hit` (including any not yet in the table) cannot bypass via loose word overlap
+      pills: pillList,
+      matcherTopQuestions,
+      // every stored lesson question not established as `hit` or priority-module lesson consensus cannot bypass via loose word overlap
       unsure: new Set(
-        [...this.lessonQuestions.values()].filter((q) => q !== hit).map((q) => q.question)
+        [...this.lessonQuestions.values()]
+          .filter((q) => q !== hit && q.question !== lessonConsensusAsked)
+          .map((q) => q.question)
       ),
     }
   }
@@ -849,17 +1060,7 @@ export class HubAnswers {
       ...this.namesIn(question),
       ...this.folder.tokens(question, true).filter((t) => /\d/.test(t) && t.length > 1),
     ])
-    this.lessons ??= new LessonAnswers(
-      this.text,
-      (id) => {
-        const r = this.byId.get(id)
-        return r ? `${this.byId.get(id.split('/')[0])?.label ?? ''} ${r.label}` : null
-      },
-      this.folder,
-      (t) => this.idf(t),
-      (text) => this.hybrid?.meaning(text) ?? null
-    )
-    const res = this.lessons.read(question, names)
+    const res = this.ensureLessons().read(question, names)
     if (
       res.answer &&
       !this.fitsIndustryScope(question, res.answer.id, res.answer.asked)
@@ -1480,6 +1681,8 @@ export class HubAnswers {
     const d = this.quantum
     if (!d) return null
     const asksWhen = q.act === 'when' || /\b(?:by|before|in|within) (?:20\d\d|\d+ years)\b/.test(q.low) || /\b(?:soon|imminent)\b/.test(q.low) || /^\s*will\b/.test(q.low)
+    const explicitTime = /\b(?:when will|what year|how soon|how many years|by 20\d\d|before 20\d\d|in 20\d\d|within \d+ years|q-?day|imminent)\b/.test(q.low)
+    if (!explicitTime && /^\s*(?:is|are|was|were|does|do|did|can|could|should|has|have|how|why|which)\b/.test(q.low)) return null
     const machine = /\bquantum computers?\b|\bquantum computing\b|\bq-?day\b|\bcrqc\b|\bquantum (?:attack|threat)/.test(q.low)
     if (!asksWhen || !machine || !(this.aboutBreaking(q) || /\bexpected\b|\bexist|\bavailable\b|\bhappen|\bcoming\b|\bhere\b|\breal\b|\baway\b/.test(q.low))) return null
     if (/\bdeadline|\bmigrat|\bwhy\b|\bwhat\s+happens\b|\bhow (?:do|does|should|can|will)\b/.test(q.low) || q.set.has('bitcoin')) return null
@@ -1494,6 +1697,115 @@ export class HubAnswers {
       reader: 'timing',
     }
   }
+}
+
+const INTERROGATIVE_START_RE =
+  /^(?:what|which|who|when|where|why|how|is|are|do|does|did|can|could|should|will|would|must)\b/i
+const BINARY_OR_RE = /^or\s+(?:is|are|do|does|can|should|will)\b/i
+const MULTI_SPLIT_RE =
+  /(?<=[.?!;])\s+|\n+|\s*(?:—|--|–)\s*|:\s+|,\s+(?=(?:and|or)\s+)|\s+(?=and\s+(?:what|which|who|when|where|why|how|is|are|do|does|did|can|could|should|will|would|must)\b)/i
+
+/** True when a query asks two distinct interrogative sub-questions (not a setup sentence + 1 question or an "A, or is B?" binary choice). */
+function isMultiQuestion(question: string): boolean {
+  const parts = question
+    .split(MULTI_SPLIT_RE)
+    .map((p) => p.trim())
+    .filter(Boolean)
+  let count = 0
+  for (let i = 0; i < parts.length; i++) {
+    const raw = parts[i]
+    if (i > 0 && BINARY_OR_RE.test(raw)) continue
+    const cleaned = raw.replace(/^and\s+/i, '').trim()
+    const words = cleaned.split(/\s+/).filter(Boolean)
+    if (words.length >= 4 && INTERROGATIVE_START_RE.test(cleaned)) count++
+  }
+  return count >= 2
+}
+
+/** Well-known domain aliases treated as equivalent during consensus entity verification. */
+const ENTITY_ALIAS_GROUPS: readonly (readonly string[])[] = [
+  ['acvp', 'cavp'],
+  ['kyber', 'mlkem'],
+  ['dilithium', 'mldsa'],
+  ['sphincs', 'slhdsa'],
+  ['falcon', 'fndsa'],
+  ['ssh', 'openssh'],
+  ['x509', 'certif'],
+]
+const ENTITY_ALIASES = new Map<string, readonly string[]>(
+  ENTITY_ALIAS_GROUPS.flatMap((group) => group.map((w) => [w, group] as const))
+)
+const GENERIC_ENTITY_WORDS = new Set([
+  'pqc',
+  'quantum',
+  'crypto',
+  'standard',
+  'guidanc',
+  'framework',
+  'system',
+  'network',
+])
+const GENERIC_ACRONYMS = new Set([
+  'pqc',
+  'pq',
+  'rfc',
+  'sp',
+  'tr',
+  'it',
+  'us',
+  'eu',
+  'uk',
+  'ok',
+  'id',
+  'ip',
+  'os',
+  'ui',
+  'qa',
+  'faq',
+  'pdf',
+  'url',
+  'api',
+  'cli',
+  'sdk',
+  'ci',
+  'cd',
+  'http',
+  'https',
+  'ram',
+  'cpu',
+])
+
+/** Versioned or parameterized technical identifiers whose numeric variant must not conflict between visitor and stored answer. */
+const VARIANT_RE =
+  /\b(ml-?kem|ml-?dsa|slh-?dsa|fn-?dsa|rsa|aes|sha|ecdsa|ecdh|fips\s*140|sp\s*800|fips|sp|rfc|tls|dtls|ssh|ikev?|pkcs#?|kmip|cnsa|nis|iso|sgp|pq|tr|secp|p|ed|x|nist\s*level|level|version|v)[-.\s#]?(\d+(?:[._-]\d+)*[a-z]?)\b/gi
+
+function extractVariants(text: string): Map<string, Set<string>> {
+  const map = new Map<string, Set<string>>()
+  for (const m of text.toLowerCase().matchAll(VARIANT_RE)) {
+    const prefix = m[1].replace(/[-.\s#]+/g, '')
+    const variant = m[2].replace(/[-.]+/g, '_')
+    if (prefix === 'p' && !/^(?:256|384|521|192|224)$/.test(variant)) continue
+    if (prefix === 'x' && !/^(?:25519|448|509)$/.test(variant)) continue
+    if (prefix === 'v' && !/^[1-4](?:_\d+)?$/.test(variant)) continue
+    const set = map.get(prefix) ?? new Set<string>()
+    set.add(variant)
+    map.set(prefix, set)
+  }
+  return map
+}
+
+function hasVariantConflict(question: string, targetText: string): boolean {
+  const qVars = extractVariants(question)
+  if (!qVars.size) return false
+  const tVars = extractVariants(targetText)
+  for (const [prefix, qSet] of qVars) {
+    const tSet = tVars.get(prefix)
+    if (!tSet) continue
+    for (const v of qSet) {
+      if (!tSet.has(v)) return true
+    }
+  }
+  return false
 }
 
 /** A lesson question that only makes sense inside its lesson or exercise. */
