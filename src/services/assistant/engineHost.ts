@@ -701,6 +701,8 @@ export async function answerOnThisThread(
   // Tier 6: eliminate 0-pill / sparse dead ends via ctx.page-invariant priorityModules backfill up to 4 pills
   if (
     had.length > 0 &&
+    !outside &&
+    intent !== 'not_fact' &&
     !asksUpkeep &&
     !notStatable(question) &&
     !offSubject(question) &&
