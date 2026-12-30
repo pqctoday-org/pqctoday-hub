@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
+import { Sp80090PipelineMap } from './Sp80090PipelineMap'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import {
@@ -136,27 +137,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           </div>
         </div>
         {/* Flow diagram */}
-        <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-          <div className="bg-muted/50 rounded-lg px-3 py-2 border border-border text-center">
-            <div className="font-bold text-foreground">Entropy Source</div>
-            <div className="text-muted-foreground">(90B)</div>
-          </div>
-          <ArrowRight size={14} className="text-muted-foreground shrink-0" />
-          <div className="bg-muted/50 rounded-lg px-3 py-2 border border-border text-center">
-            <div className="font-bold text-foreground">Conditioning</div>
-            <div className="text-muted-foreground">Optional, inside 90B (e.g. HMAC or hash)</div>
-          </div>
-          <ArrowRight size={14} className="text-muted-foreground shrink-0" />
-          <div className="bg-muted/50 rounded-lg px-3 py-2 border border-border text-center">
-            <div className="font-bold text-foreground">DRBG</div>
-            <div className="text-muted-foreground">(90A)</div>
-          </div>
-          <ArrowRight size={14} className="text-muted-foreground shrink-0" />
-          <div className="bg-primary/10 rounded-lg px-3 py-2 border border-primary/30 text-center">
-            <div className="font-bold text-primary">Random Output</div>
-            <div className="text-muted-foreground">RBG construction (90C)</div>
-          </div>
-        </div>
+        <Sp80090PipelineMap />
         <SectionQuestions section="nist-sp-800-90-family" />
       </section>
 
