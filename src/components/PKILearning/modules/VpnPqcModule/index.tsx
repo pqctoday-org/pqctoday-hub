@@ -8,6 +8,8 @@ import { ProtocolComparisonTable } from '@/components/PKILearning/common/protoco
 import type { IKEv2Mode } from '@/components/PKILearning/common/protocolHandshakes/ikev2Constants'
 import type { VpnPreset } from '@/components/Playground/hsm/vpn/presets'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
+import { Ikev2PqcSequenceVisual } from './components/Ikev2PqcSequenceVisual'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -47,6 +49,7 @@ export const VpnPqcModule: FC = () => (
     title="VPN/IPsec PQC"
     description="Explore post-quantum key exchange in the IKEv2 and WireGuard protocols."
     learn={(api) => <VpnIntroduction onNavigateToSimulate={() => api.goToWorkshop()} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<Ikev2PqcSequenceVisual />} />}
     exercises={(api) => (
       <>
         <VpnExercises
