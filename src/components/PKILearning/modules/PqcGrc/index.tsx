@@ -3,6 +3,8 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { BarChart3, GitMerge } from 'lucide-react'
 import { Introduction } from './components/Introduction'
+import { GrcSocHandoffMap } from './components/GrcSocHandoffMap'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { KriCascadeBuilder } from './components/KriCascadeBuilder'
 import { ExceptionRegisterTriage } from './components/ExceptionRegisterTriage'
 import { PqcGrcExercises } from './PqcGrcExercises'
@@ -48,6 +50,7 @@ export const PqcGrcModule: FC = () => (
     questions={SECTION_QUESTIONS}
     description="Make the post-quantum migration governable, measurable, and auditable: the KRI cascade, risk appetite, regulatory horizon, and the GRC-SOC handoff."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<GrcSocHandoffMap />} />}
     exercises={(api) => <PqcGrcExercises onNavigateToWorkshop={api.goToWorkshop} />}
     workshopParts={PARTS}
     renderWorkshopStep={(index) => {

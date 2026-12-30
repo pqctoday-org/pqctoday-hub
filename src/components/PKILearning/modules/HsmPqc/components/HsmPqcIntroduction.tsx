@@ -36,6 +36,7 @@ import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
 import { HARDWARE_MAINTENANCE_SECTION } from '../data/hardwareMaintenanceSection'
 import { RoleButton } from '@/components/grammar'
+import { HsmBoundaryArchitectureVisual } from './HsmBoundaryArchitectureVisual'
 
 interface HsmPqcIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -136,30 +137,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
           </div>
 
           {/* Architecture Diagram */}
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h3 className="type-block-title mb-3">HSM Integration Architecture</h3>
-            <div className="flex flex-col items-center gap-2 text-xs font-mono text-foreground">
-              <div className="bg-primary/10 border border-primary/30 rounded px-4 py-2 text-center">
-                Application (TLS Server, CA, Key Manager)
-              </div>
-              <ArrowRight size={14} className="text-muted-foreground rotate-90" />
-              <div className="bg-primary/10 border border-primary/30 rounded px-4 py-2 text-center">
-                PKCS#11 API (v3.2 with PQC mechanisms)
-              </div>
-              <ArrowRight size={14} className="text-muted-foreground rotate-90" />
-              <div className="bg-primary/10 border border-primary/30 rounded px-4 py-2 text-center">
-                Provider Library (vendor-specific)
-              </div>
-              <ArrowRight size={14} className="text-muted-foreground rotate-90" />
-              <div className="bg-primary/10 border border-primary/30 rounded px-4 py-2 text-center">
-                HSM Firmware (PQC algorithm engine)
-              </div>
-              <ArrowRight size={14} className="text-muted-foreground rotate-90" />
-              <div className="bg-success/10 border border-success/30 rounded px-4 py-2 text-center font-bold">
-                Hardware Crypto Accelerator + DRBG + Tamper Protection
-              </div>
-            </div>
-          </div>
+          <HsmBoundaryArchitectureVisual />
 
           {/* On-prem vs Cloud side by side */}
           <h3 className="type-block-title">On-Prem vs Cloud HSM</h3>

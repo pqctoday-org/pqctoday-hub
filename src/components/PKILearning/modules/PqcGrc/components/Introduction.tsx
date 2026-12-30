@@ -28,6 +28,7 @@ import {
   type KriLevel,
 } from '../data/grcData'
 import { RoleButton } from '@/components/grammar'
+import { GrcSocHandoffMap } from './GrcSocHandoffMap'
 
 const LEVEL_ORDER: KriLevel[] = ['board', 'ciso', 'operational']
 
@@ -246,6 +247,7 @@ const Step3HandoffAndVendors: React.FC = () => (
           other; designing these data flows is a governance decision for the setup stage of the
           migration program (Phase 0).
         </p>
+        <GrcSocHandoffMap />
         <div className="space-y-2">
           {GRC_SOC_OUTPUTS.map((o) => (
             <div key={o.id} className="flex items-start gap-3 bg-muted/50 rounded-lg p-3">
