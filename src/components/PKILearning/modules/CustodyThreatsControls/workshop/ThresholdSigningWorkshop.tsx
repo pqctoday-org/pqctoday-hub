@@ -205,10 +205,10 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
               >
                 Untrusted Host RAM
               </text>
-              <text x="99" y="68" textAnchor="middle" className="fill-muted-foreground text-[9px]">
+              <text x="99" y="68" textAnchor="middle" className="fill-muted-foreground type-small">
                 Sees tx request + commitment
               </text>
-              <text x="99" y="84" textAnchor="middle" className="fill-muted-foreground text-[9px]">
+              <text x="99" y="84" textAnchor="middle" className="fill-muted-foreground type-small">
                 No plaintext s_i or (d_i, e_i)
               </text>
 
@@ -248,7 +248,7 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
               >
                 In-HSM Local Policy Engine
               </text>
-              <text x="346" y="82" textAnchor="middle" className="fill-muted-foreground text-[9px]">
+              <text x="346" y="82" textAnchor="middle" className="fill-muted-foreground type-small">
                 Evaluates cap &amp; allowlist
               </text>
               <rect
@@ -267,7 +267,7 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
               >
                 Share s_i + Nonces (d_i, e_i)
               </text>
-              <text x="551" y="82" textAnchor="middle" className="fill-muted-foreground text-[9px]">
+              <text x="551" y="82" textAnchor="middle" className="fill-muted-foreground type-small">
                 Check FIPS 140-3 IG 2.3.D / 10.3.F
               </text>
             </svg>

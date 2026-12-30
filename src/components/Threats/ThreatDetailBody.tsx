@@ -57,7 +57,7 @@ import { classChipProps, severityChipProps } from './threatGrammar'
 /** An at-risk / PQC field, or an honest "not yet specified" when blank. */
 const SpecifiedOrNot = ({ value }: { value: string }) =>
   value.trim() ? (
-    <p className="type-body font-mono text-foreground/80 break-words">{value}</p>
+    <p className="type-body text-foreground/80 break-words">{value}</p>
   ) : (
     <p className="type-body italic text-muted-foreground">{NOT_YET_SPECIFIED}</p>
   )

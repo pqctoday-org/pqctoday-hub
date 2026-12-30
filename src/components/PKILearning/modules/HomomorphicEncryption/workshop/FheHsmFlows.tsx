@@ -1401,7 +1401,7 @@ const SequenceDiagram: React.FC<{
                 x={x}
                 y={HEAD_Y + 29}
                 textAnchor="middle"
-                className="fill-muted-foreground text-[9px]"
+                className="fill-muted-foreground type-small"
               >
                 {c.sub}
               </text>
@@ -1410,7 +1410,7 @@ const SequenceDiagram: React.FC<{
         })}
 
         {/* What each lane holds right now: the key map, merged into the flow */}
-        <text x={6} y={HOLD_Y + 9} className="fill-foreground text-[9px] font-bold">
+        <text x={6} y={HOLD_Y + 9} className="fill-foreground type-small font-bold">
           {`Holding at step ${step + 1}`}
         </text>
         <text
@@ -1439,7 +1439,7 @@ const SequenceDiagram: React.FC<{
                   className={HOLD_STATUS[h.status].svg}
                   strokeWidth={h.isNew ? 1.6 : 0.8}
                 />
-                <text x={x + 4} y={y + 9} className="fill-foreground text-[8px]">
+                <text x={x + 4} y={y + 9} className="fill-foreground type-small">
                   {h.isNew ? '● ' : ''}
                   {h.short}
                   {h.status === 'exposed'
@@ -1468,7 +1468,7 @@ const SequenceDiagram: React.FC<{
                 className="stroke-border"
                 strokeDasharray="2 3"
               />
-              <text x={6} y={y} className={`${FILL[PHASE_TONE[p]]} type-eyebrow text-[9px]`}>
+              <text x={6} y={y} className={`${FILL[PHASE_TONE[p]]} type-eyebrow`}>
                 {`${phaseNo}. ${PHASE_LABELS[p]}`}
               </text>
             </g>
@@ -1516,7 +1516,7 @@ const SequenceDiagram: React.FC<{
                   {label}
                 </text>
                 {onCipher && (
-                  <text x={x} y={y + 19} textAnchor="middle" className="fill-warning text-[8px]">
+                  <text x={x} y={y + 19} textAnchor="middle" className="fill-warning type-small">
                     on encrypted data · never sees plaintext
                   </text>
                 )}
@@ -1552,7 +1552,7 @@ const SequenceDiagram: React.FC<{
                 {s.label}
               </text>
               {linkText && (
-                <text x={mid} y={y + 11} textAnchor="middle" className={`${FILL[tone]} text-[8px]`}>
+                <text x={mid} y={y + 11} textAnchor="middle" className={`${FILL[tone]} type-small`}>
                   {linkText}
                 </text>
               )}
@@ -1572,7 +1572,7 @@ const SequenceDiagram: React.FC<{
                     x={third + (third > x1 ? -6 : 6)}
                     y={y + 4}
                     textAnchor={third > x1 ? 'end' : 'start'}
-                    className="fill-warning text-[8px] font-semibold"
+                    className="fill-warning type-small font-semibold"
                   >
                     also to third party (policy)
                   </text>
@@ -1609,7 +1609,7 @@ const SequenceDiagram: React.FC<{
               x={h.x + COL_W / 2}
               y={HEAD_Y + 29}
               textAnchor="middle"
-              className="fill-muted-foreground text-[9px]"
+              className="fill-muted-foreground type-small"
             >
               {h.sub}
             </text>
@@ -1672,7 +1672,7 @@ const SequenceDiagram: React.FC<{
                     className={col.fill}
                     width={(COL_W * col.level) / 4}
                   />
-                  <text x={col.x} y={y + 7} className="fill-foreground text-[9px] font-medium">
+                  <text x={col.x} y={y + 7} className="fill-foreground type-small font-medium">
                     {col.text}
                   </text>
                 </g>
@@ -1693,7 +1693,7 @@ const StepNumber: React.FC<{ x: number; y: number; n: number; tone: Tone }> = ({
 }) => (
   <g>
     <circle cx={x} cy={y} r={7} className={`fill-card ${STROKE[tone]}`} strokeWidth={1} />
-    <text x={x} y={y + 3} textAnchor="middle" className={`${FILL[tone]} text-[8px] font-bold`}>
+    <text x={x} y={y + 3} textAnchor="middle" className={`${FILL[tone]} type-small font-bold`}>
       {n}
     </text>
   </g>

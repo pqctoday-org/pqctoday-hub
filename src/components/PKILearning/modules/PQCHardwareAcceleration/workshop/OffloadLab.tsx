@@ -210,7 +210,7 @@ export const OffloadLab: React.FC = () => {
                 x={60}
                 y={31 + i * 32}
                 textAnchor="middle"
-                className="fill-foreground text-[9px]"
+                className="fill-foreground type-small"
               >
                 thread {i + 1}
               </text>
@@ -223,7 +223,7 @@ export const OffloadLab: React.FC = () => {
                 strokeDasharray={i === 0 ? '0' : '4 3'}
               />
               {i > 0 && (
-                <text x={186} y={31 + i * 32} className="fill-destructive text-[9px]">
+                <text x={186} y={31 + i * 32} className="fill-destructive type-small">
                   engine busy → falls back to ARM (~30× slower)
                 </text>
               )}
@@ -246,13 +246,13 @@ export const OffloadLab: React.FC = () => {
           >
             FPGA hashsig engine
           </text>
-          <text x={365} y={82} textAnchor="middle" className="fill-muted-foreground text-[9px]">
+          <text x={365} y={82} textAnchor="middle" className="fill-muted-foreground type-small">
             (only one)
           </text>
           <text x={450} y={60} className="fill-foreground text-[11px] font-bold">
             {engineRate} sign/s total
           </text>
-          <text x={450} y={78} className="fill-muted-foreground text-[9px]">
+          <text x={450} y={78} className="fill-muted-foreground type-small">
             {threads === 1
               ? 'p50 69 ms per signature'
               : `p99 rises to ${FPGA_HASHSIG.concurrency.p99s} s`}

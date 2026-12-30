@@ -182,7 +182,7 @@ const MpcithVisual: React.FC = () => {
           </defs>
 
           {/* Top labels */}
-          <text x={50} y={18} textAnchor="middle" className="fill-muted-foreground text-[9px]">
+          <text x={50} y={18} textAnchor="middle" className="fill-muted-foreground type-small">
             public: pk, message m
           </text>
 
@@ -272,11 +272,11 @@ const MpcithVisual: React.FC = () => {
               x={310}
               y={42}
               textAnchor="middle"
-              className="fill-destructive text-[9px] font-bold"
+              className="fill-destructive type-small font-bold"
             >
               FS challenge
             </text>
-            <text x={310} y={210} textAnchor="middle" className="fill-destructive text-[9px]">
+            <text x={310} y={210} textAnchor="middle" className="fill-destructive type-small">
               picks 1 to hide
             </text>
           </g>
@@ -307,7 +307,7 @@ const MpcithVisual: React.FC = () => {
                       x={385}
                       y={y + 18}
                       textAnchor="middle"
-                      className="fill-destructive text-[9px] font-bold"
+                      className="fill-destructive type-small font-bold"
                     >
                       HIDDEN
                     </text>
@@ -345,10 +345,10 @@ const MpcithVisual: React.FC = () => {
             >
               Verifier
             </text>
-            <text x={490} y={120} textAnchor="middle" className="fill-muted-foreground text-[9px]">
+            <text x={490} y={120} textAnchor="middle" className="fill-muted-foreground type-small">
               replays the
             </text>
-            <text x={490} y={132} textAnchor="middle" className="fill-muted-foreground text-[9px]">
+            <text x={490} y={132} textAnchor="middle" className="fill-muted-foreground type-small">
               revealed 3
             </text>
             <text
@@ -456,7 +456,7 @@ const MultivariateVisual: React.FC = () => (
         {/* Axes */}
         <line x1={50} y1={180} x2={270} y2={180} className="stroke-foreground/40" strokeWidth={1} />
         <line x1={50} y1={180} x2={50} y2={70} className="stroke-foreground/40" strokeWidth={1} />
-        <text x={160} y={195} textAnchor="middle" className="fill-muted-foreground text-[9px]">
+        <text x={160} y={195} textAnchor="middle" className="fill-muted-foreground type-small">
           vinegar variables x₁ … x_v
         </text>
         <text
@@ -464,7 +464,7 @@ const MultivariateVisual: React.FC = () => (
           y={125}
           textAnchor="middle"
           transform="rotate(-90, 40, 125)"
-          className="fill-muted-foreground text-[9px]"
+          className="fill-muted-foreground type-small"
         >
           oil variables x_{'{v+1}'} … x_n
         </text>
@@ -484,10 +484,10 @@ const MultivariateVisual: React.FC = () => (
             opacity={0.2}
             strokeLinecap="round"
           />
-          <text x={195} y={100} className="fill-warning text-[9px] font-bold">
+          <text x={195} y={100} className="fill-warning type-small font-bold">
             oil subspace
           </text>
-          <text x={195} y={112} className="fill-muted-foreground text-[8px] italic">
+          <text x={195} y={112} className="fill-muted-foreground type-small italic">
             (secret)
           </text>
           <LockGlyph cx={245} cy={80} size={11} tone="text-status-warning" />
@@ -506,11 +506,11 @@ const MultivariateVisual: React.FC = () => (
             x={140}
             y={172}
             textAnchor="middle"
-            className="fill-foreground text-[9px] font-bold"
+            className="fill-foreground type-small font-bold"
           >
             v
           </text>
-          <text x={140} y={210} textAnchor="middle" className="fill-muted-foreground text-[8px]">
+          <text x={140} y={210} textAnchor="middle" className="fill-muted-foreground type-small">
             random vinegar
           </text>
         </g>
@@ -526,10 +526,10 @@ const MultivariateVisual: React.FC = () => (
             strokeWidth={2}
             markerEnd="url(#arrow-mv)"
           />
-          <text x={322} y={108} textAnchor="middle" className="fill-warning text-[9px] font-bold">
+          <text x={322} y={108} textAnchor="middle" className="fill-warning type-small font-bold">
             substitute v
           </text>
-          <text x={322} y={130} textAnchor="middle" className="fill-muted-foreground text-[8px]">
+          <text x={322} y={130} textAnchor="middle" className="fill-muted-foreground type-small">
             → linear in oil
           </text>
         </g>
@@ -553,16 +553,16 @@ const MultivariateVisual: React.FC = () => (
           >
             Sign
           </text>
-          <text x={365} y={84} className="fill-foreground text-[9px]">
+          <text x={365} y={84} className="fill-foreground type-small">
             1. Pick random vinegar v ∈ F<tspan dy={-2}>v</tspan>
           </text>
-          <text x={365} y={104} className="fill-foreground text-[9px]">
+          <text x={365} y={104} className="fill-foreground type-small">
             2. P(v, ·) becomes LINEAR in oil
           </text>
-          <text x={365} y={124} className="fill-foreground text-[9px]">
+          <text x={365} y={124} className="fill-foreground type-small">
             3. Solve L · o = y − P(v, 0)
           </text>
-          <text x={365} y={144} className="fill-warning text-[9px] font-bold">
+          <text x={365} y={144} className="fill-warning type-small font-bold">
             4. σ = (v, o)
           </text>
           {/* σ box (family color) */}
@@ -661,7 +661,7 @@ const IsogenyVisual: React.FC = () => {
             x={270}
             y={16}
             textAnchor="middle"
-            className="fill-muted-foreground text-[9px] italic"
+            className="fill-muted-foreground type-small italic"
           >
             toy graph shown — the real supersingular isogeny graph has about p/12 ≈ 2³²² nodes
           </text>
@@ -724,7 +724,7 @@ const IsogenyVisual: React.FC = () => {
                   x={n.x}
                   y={n.y + 4}
                   textAnchor="middle"
-                  className="fill-foreground text-[9px] font-bold"
+                  className="fill-foreground type-small font-bold"
                 >
                   {n.label}
                 </text>
@@ -767,7 +767,7 @@ const IsogenyVisual: React.FC = () => {
             >
               σ (200 B)
             </text>
-            <text x={502} y={112} textAnchor="middle" className="fill-muted-foreground text-[8px]">
+            <text x={502} y={112} textAnchor="middle" className="fill-muted-foreground type-small">
               φ compactly
             </text>
           </g>
@@ -831,11 +831,11 @@ const LatticeVisual: React.FC = () => {
             x={170}
             y={124}
             textAnchor="middle"
-            className="fill-foreground text-[9px] font-bold"
+            className="fill-foreground type-small font-bold"
           >
             t
           </text>
-          <text x={170} y={142} textAnchor="middle" className="fill-muted-foreground text-[8px]">
+          <text x={170} y={142} textAnchor="middle" className="fill-muted-foreground type-small">
             H(m)
           </text>
 
@@ -863,11 +863,11 @@ const LatticeVisual: React.FC = () => {
             x={130}
             y={200}
             textAnchor="middle"
-            className="fill-muted-foreground text-[9px] italic"
+            className="fill-muted-foreground type-small italic"
           >
             σ = short coset vector
           </text>
-          <text x={130} y={213} textAnchor="middle" className="fill-muted-foreground text-[8px]">
+          <text x={130} y={213} textAnchor="middle" className="fill-muted-foreground type-small">
             B<tspan dy={-2}>T</tspan>
             <tspan dy={2}>B = Q (public Gram)</tspan>
           </text>
@@ -899,10 +899,10 @@ const LatticeVisual: React.FC = () => {
           />
           {/* Float sample tick */}
           <line x1={435} y1={70} x2={435} y2={110} className="stroke-warning" strokeWidth={1.5} />
-          <text x={435} y={62} textAnchor="middle" className="fill-warning text-[8px] font-mono">
+          <text x={435} y={62} textAnchor="middle" className="fill-warning type-small font-mono">
             z ∈ ℤ
           </text>
-          <text x={435} y={128} textAnchor="middle" className="fill-muted-foreground text-[8px]">
+          <text x={435} y={128} textAnchor="middle" className="fill-muted-foreground type-small">
             integer z, drawn with 53-bit floating-point arithmetic
           </text>
 
@@ -928,22 +928,22 @@ const LatticeVisual: React.FC = () => {
                   x={x}
                   y={213}
                   textAnchor="middle"
-                  className="fill-muted-foreground text-[8px] font-mono"
+                  className="fill-muted-foreground type-small font-mono"
                 >
                   {i - 3}
                 </text>
               </g>
             )
           })}
-          <text x={435} y={178} textAnchor="middle" className="fill-muted-foreground text-[8px]">
+          <text x={435} y={178} textAnchor="middle" className="fill-muted-foreground type-small">
             coset 2ℤ+1 (odd integers) · weights fall off around 0
           </text>
           {/* Randomly drawn integer from the coset */}
           <circle cx={448} cy={195} r={5} className="fill-primary stroke-primary" strokeWidth={2} />
-          <text x={502} y={195} textAnchor="middle" className="fill-primary text-[8px] font-mono">
+          <text x={502} y={195} textAnchor="middle" className="fill-primary type-small font-mono">
             x = 1 (random draw)
           </text>
-          <text x={435} y={233} textAnchor="middle" className="fill-muted-foreground text-[8px]">
+          <text x={435} y={233} textAnchor="middle" className="fill-muted-foreground type-small">
             precomputed integer tables, no floating point
           </text>
         </svg>
