@@ -52,6 +52,56 @@ function clampPct(year: number, from: number, to: number): number {
   return Math.max(0, Math.min(100, ((year - from) / (to - from)) * 100))
 }
 
+interface PositionedMilestone {
+  milestone: ScopedTimelineMilestone
+  pct: number
+  align: 'left' | 'center' | 'right'
+  row: number
+}
+
+function layoutLaneMilestones(
+  milestones: readonly ScopedTimelineMilestone[],
+  yearFrom: number,
+  yearTo: number
+): { items: PositionedMilestone[]; rowCount: number } {
+  const sorted = [...milestones].sort((a, b) => a.year - b.year)
+  const rowEnds: number[] = []
+  const items: PositionedMilestone[] = []
+
+  for (const m of sorted) {
+    const pct = clampPct(m.year, yearFrom, yearTo)
+    const textLen = `${m.year} · ${m.label}`.length
+    // Conservative % width estimate for ~520–760px rail so adjacent pills never collide.
+    const widthPct = Math.min(46, Math.max(18, textLen * 1.35 + 4))
+
+    let align: 'left' | 'center' | 'right' = 'center'
+    let startPct = pct - widthPct / 2
+    let endPct = pct + widthPct / 2
+
+    if (startPct < 0) {
+      align = 'left'
+      startPct = pct
+      endPct = pct + widthPct
+    } else if (endPct > 100) {
+      align = 'right'
+      startPct = pct - widthPct
+      endPct = pct
+    }
+
+    let assignedRow = rowEnds.findIndex((prevEnd) => startPct >= prevEnd + 2.5)
+    if (assignedRow === -1) {
+      assignedRow = rowEnds.length
+      rowEnds.push(endPct)
+    } else {
+      rowEnds[assignedRow] = endPct
+    }
+
+    items.push({ milestone: m, pct, align, row: assignedRow })
+  }
+
+  return { items, rowCount: Math.max(1, rowEnds.length) }
+}
+
 export function ScopedSwimlaneTimeline({
   yearFrom,
   yearTo,
@@ -121,11 +171,18 @@ export function ScopedSwimlaneTimeline({
               <div className="grid grid-cols-[170px_1fr] items-center gap-3 border-b border-border pb-2">
                 <span className="type-eyebrow text-muted-foreground">Track &amp; Scope</span>
                 <div className="relative h-5">
-                  {ticks.map((y) => (
+                  {ticks.map((y, idx) => (
                     <span
                       key={y}
                       style={{ left: `${clampPct(y, yearFrom, yearTo)}%` }}
-                      className="absolute -translate-x-1/2 font-mono text-[11px] font-semibold text-muted-foreground"
+                      className={cn(
+                        'absolute font-mono text-[11px] font-semibold text-muted-foreground',
+                        idx === 0
+                          ? 'translate-x-0'
+                          : idx === ticks.length - 1
+                            ? '-translate-x-full'
+                            : '-translate-x-1/2'
+                      )}
                     >
                       {y}
                     </span>
@@ -143,63 +200,92 @@ export function ScopedSwimlaneTimeline({
 
               {/* Lanes */}
               <div className="divide-y divide-border">
-                {lanes.map((lane) => (
-                  <div
-                    key={lane.id}
-                    className="grid grid-cols-[170px_1fr] items-center gap-3 py-3 first:pt-1 last:pb-1"
-                  >
-                    <div className="min-w-0 space-y-1">
-                      <div className="text-xs font-bold text-foreground">{lane.label}</div>
-                      <span
-                        className={cn(
-                          'inline-block rounded border px-1.5 py-0.5 text-[10px] font-bold',
-                          lane.scopeTone
-                            ? TONE_CLASS[lane.scopeTone]
-                            : 'border-border bg-card text-muted-foreground'
-                        )}
-                      >
-                        {lane.scopeBadge}
-                      </span>
-                    </div>
+                {lanes.map((lane) => {
+                  const { items, rowCount } = layoutLaneMilestones(
+                    lane.milestones,
+                    yearFrom,
+                    yearTo
+                  )
+                  const rowHeight = 36
+                  const trackHeight = Math.max(44, rowCount * rowHeight + 8)
+                  return (
+                    <div
+                      key={lane.id}
+                      className="grid grid-cols-[170px_1fr] items-center gap-3 py-3 first:pt-1 last:pb-1"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <div className="text-xs font-bold text-foreground">{lane.label}</div>
+                        <span
+                          className={cn(
+                            'inline-block rounded border px-1.5 py-0.5 text-[10px] font-bold',
+                            lane.scopeTone
+                              ? TONE_CLASS[lane.scopeTone]
+                              : 'border-border bg-card text-muted-foreground'
+                          )}
+                        >
+                          {lane.scopeBadge}
+                        </span>
+                      </div>
 
-                    <div className="relative min-h-[44px] flex items-center">
-                      <div className="h-[2px] w-full bg-border" aria-hidden="true" />
-                      {todayPct !== null && (
+                      <div className="relative" style={{ minHeight: `${trackHeight}px` }}>
                         <div
+                          className="absolute left-0 right-0 top-[21px] h-[2px] bg-border"
                           aria-hidden="true"
-                          style={{ left: `${todayPct}%` }}
-                          className="pointer-events-none absolute top-0 bottom-0 border-l border-dashed border-primary/70"
                         />
-                      )}
+                        {todayPct !== null && (
+                          <div
+                            aria-hidden="true"
+                            style={{ left: `${todayPct}%` }}
+                            className="pointer-events-none absolute top-0 bottom-0 border-l border-dashed border-primary/70"
+                          />
+                        )}
 
-                      {lane.milestones.map((m) => {
-                        const pct = clampPct(m.year, yearFrom, yearTo)
-                        const isSelected = selectedId === m.id
-                        return (
-                          // eslint-disable-next-line no-restricted-syntax -- interactive milestone marker
-                          <button
-                            key={m.id}
-                            type="button"
-                            style={{ left: `${pct}%` }}
-                            aria-pressed={isSelected}
-                            aria-label={`${lane.label} (${lane.scopeBadge}), ${m.year}: ${m.label}`}
-                            title={`${m.year}: ${m.label}`}
-                            onClick={() => setSelectedId(isSelected ? null : m.id)}
-                            className={cn(
-                              'absolute top-1/2 -translate-x-1/2 -translate-y-1/2 min-h-[28px] max-md:min-h-touch rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold whitespace-nowrap transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
-                              m.tone
-                                ? TONE_CLASS[m.tone]
-                                : 'border-primary bg-card text-foreground',
-                              isSelected && 'scale-105 ring-2 ring-ring'
-                            )}
-                          >
-                            {m.year} · {m.label}
-                          </button>
-                        )
-                      })}
+                        {items.map(({ milestone: m, pct, align, row }) => {
+                          const isSelected = selectedId === m.id
+                          const topPx = row * rowHeight + 8
+                          return (
+                            <React.Fragment key={m.id}>
+                              {row > 0 && (
+                                <span
+                                  aria-hidden="true"
+                                  style={{
+                                    left: `${pct}%`,
+                                    top: '21px',
+                                    height: `${topPx - 21}px`,
+                                  }}
+                                  className="pointer-events-none absolute w-px border-l border-dashed border-border"
+                                />
+                              )}
+                              {/* eslint-disable-next-line no-restricted-syntax -- interactive milestone marker */}
+                              <button
+                                type="button"
+                                style={{ left: `${pct}%`, top: `${topPx}px` }}
+                                aria-pressed={isSelected}
+                                aria-label={`${lane.label} (${lane.scopeBadge}), ${m.year}: ${m.label}`}
+                                title={`${m.year}: ${m.label}`}
+                                onClick={() => setSelectedId(isSelected ? null : m.id)}
+                                className={cn(
+                                  'absolute min-h-[28px] max-md:min-h-touch rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold whitespace-nowrap transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                                  align === 'left'
+                                    ? 'translate-x-0'
+                                    : align === 'right'
+                                      ? '-translate-x-full'
+                                      : '-translate-x-1/2',
+                                  m.tone
+                                    ? TONE_CLASS[m.tone]
+                                    : 'border-primary bg-card text-foreground',
+                                  isSelected && 'scale-105 ring-2 ring-ring'
+                                )}
+                              >
+                                {m.year} · {m.label}
+                              </button>
+                            </React.Fragment>
+                          )
+                        })}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
 
               {/* Optional Mosca X + Y vs Z bar */}
