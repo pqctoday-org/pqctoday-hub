@@ -132,13 +132,15 @@ export function MobileWorldTour({
             const isVisited = done || i < index
             const label = nameOf(s.buildingId)
             return (
-              <button
+              <Button
                 key={s.buildingId}
                 type="button"
+                variant="ghost"
+                size="icon"
                 aria-label={`Jump to stop ${i + 1}: ${label}`}
                 aria-current={isCurrent ? 'step' : undefined}
                 onClick={() => setIndex(i)}
-                className="inline-flex h-6 w-6 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-primary"
+                className="h-6 w-6 min-h-0 min-w-0 rounded-full p-0"
               >
                 <span
                   aria-hidden
@@ -150,7 +152,7 @@ export function MobileWorldTour({
                         : 'h-2.5 w-2.5 border-primary bg-card'
                   }`}
                 />
-              </button>
+              </Button>
             )
           })}
         </div>
