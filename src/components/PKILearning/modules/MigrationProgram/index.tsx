@@ -4,6 +4,8 @@ import { useState } from 'react'
 import type { FC } from 'react'
 import { Map, MessageSquare, Target, BookOpen } from 'lucide-react'
 import { Introduction } from './components/Introduction'
+import { TwoTrackProgramTimelineVisual } from './components/TwoTrackProgramTimelineVisual'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { RoadmapBuilder } from './components/RoadmapBuilder'
 import { StakeholderCommsPlanner } from './components/StakeholderCommsPlanner'
 import { KPITrackerTemplate } from './components/KPITrackerTemplate'
@@ -84,6 +86,9 @@ export const MigrationProgramModule: FC = () => {
       title="Migration Program Management"
       description="Plan, execute, and track enterprise-wide PQC migration programs with structured frameworks and stakeholder alignment."
       learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
+      visual={
+        <ModuleVisualTab moduleId={manifest.id} diagram={<TwoTrackProgramTimelineVisual />} />
+      }
       exercises={(api) => <MigrationProgramExercises onNavigateToWorkshop={api.goToWorkshop} />}
       workshopParts={PARTS}
       onReset={() => setRoadmapOutput(null)}

@@ -4,6 +4,8 @@ import { useState } from 'react'
 import type { FC } from 'react'
 import { BarChart3, Calculator, ShieldAlert, Presentation, TrendingDown } from 'lucide-react'
 import { Introduction } from './components/Introduction'
+import { BusinessCaseRiskGate } from './components/BusinessCaseRiskGate'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { CostModelExplorer } from './components/CostModelExplorer'
 import { ROICalculator } from './components/ROICalculator'
 import { BreachScenarioSimulator } from './components/BreachScenarioSimulator'
@@ -104,6 +106,7 @@ export const PQCBusinessCaseModule: FC = () => {
       title="Building the PQC Business Case"
       description="Quantify costs, model ROI, and build compelling investment cases for post-quantum cryptography migration."
       learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
+      visual={<ModuleVisualTab moduleId={manifest.id} diagram={<BusinessCaseRiskGate />} />}
       exercises={(api) => <PQCBusinessCaseExercises onNavigateToWorkshop={api.goToWorkshop} />}
       workshopParts={PARTS}
       onReset={() => {

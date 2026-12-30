@@ -28,6 +28,7 @@ import { STORED_DATA_SECTION } from '../data/storedDataSection'
 import { CIA_PRINCIPLES_SECTION } from '../data/ciaPrinciplesSection'
 import { CYBER_RESILIENCY_SECTION } from '../data/cyberResiliencySection'
 import { TagChip } from '@/components/grammar'
+import { HndlConfidentialityWindowVisual } from './HndlConfidentialityWindowVisual'
 
 interface DataAssetIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -203,6 +204,8 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
         <div className="bg-muted/50 rounded-lg p-4 border border-primary/20 font-mono text-sm text-center">
           HNDL_risk_year = CRQC_arrival ({ESTIMATED_CRQC_YEAR}) − confidentiality_years
         </div>
+
+        <HndlConfidentialityWindowVisual />
 
         <p>
           The record-retention period describes how long the organization keeps a copy. The

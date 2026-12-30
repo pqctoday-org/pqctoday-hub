@@ -3,6 +3,8 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import { useCallback, useState, type FC } from 'react'
 import { Users, FileText, BarChart3, GitBranch } from 'lucide-react'
 import { Introduction } from './components/Introduction'
+import { GovernanceOperatingModelMap } from './components/GovernanceOperatingModelMap'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { RACIBuilder, type MatrixState } from './components/RACIBuilder'
 import { PolicyTemplateGenerator } from './components/PolicyTemplateGenerator'
 import { KPIDashboardBuilder } from './components/KPIDashboardBuilder'
@@ -88,6 +90,7 @@ export const PQCGovernanceModule: FC = () => {
       questions={SECTION_QUESTIONS}
       description="Establish governance frameworks, define roles, and create policies that guide your organization's PQC transition."
       learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
+      visual={<ModuleVisualTab moduleId={manifest.id} diagram={<GovernanceOperatingModelMap />} />}
       exercises={(api) => <PQCGovernanceExercises onNavigateToWorkshop={api.goToWorkshop} />}
       workshopParts={PARTS}
       onReset={() => {
