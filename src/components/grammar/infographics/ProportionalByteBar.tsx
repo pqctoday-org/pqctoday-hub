@@ -6,10 +6,10 @@
  */
 import * as React from 'react'
 import { cn } from '@/lib/utils'
-import { BlockFrame } from '../BlockFrame'
-import { PlainTable, TableToggle, type BlockBase } from '../blocks'
+import { PlainTable, type BlockBase } from '../blocks'
 import { TONE_CLASS } from '../Chip'
 import type { ChipTone } from '../chipRegistry'
+import { InfographicFrame } from './InfographicFrame'
 
 export interface ByteBarSegment {
   id: string
@@ -83,18 +83,14 @@ export function ProportionalByteBar({
   const refPct = referenceLine ? Math.min(100, (referenceLine.value / maxVal) * 100) : null
 
   return (
-    <BlockFrame
-      {...frame}
-      aside={
-        <div className="flex flex-wrap items-center gap-2">
-          {frame.aside}
-          <TableToggle on={asTable} onToggle={() => setAsTable((v) => !v)} />
-        </div>
-      }
-      status={frame.status ?? (rows.length === 0 ? 'empty' : 'ready')}
-      emptyThing={frame.emptyThing ?? 'size comparisons'}
+    <InfographicFrame
+      frame={frame}
+      asTable={asTable}
+      onToggleTable={() => setAsTable((v) => !v)}
+      isEmpty={rows.length === 0}
+      defaultEmptyThing="size comparisons"
+      infographicId="proportional-byte-bar"
     >
-      <div className="flex flex-col gap-3" data-infographic="proportional-byte-bar">
         {asTable ? (
           <PlainTable
             columns={['Configuration', `Total (${unit})`, 'Component Breakdown', 'Note']}
@@ -222,7 +218,6 @@ export function ProportionalByteBar({
 
         {note && <p className="type-small text-muted-foreground">{note}</p>}
         {source && <p className="text-[11px] text-muted-foreground">Source: {source}</p>}
-      </div>
-    </BlockFrame>
+    </InfographicFrame>
   )
 }

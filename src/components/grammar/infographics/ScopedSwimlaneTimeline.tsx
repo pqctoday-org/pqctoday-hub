@@ -6,10 +6,10 @@
  */
 import * as React from 'react'
 import { cn } from '@/lib/utils'
-import { BlockFrame } from '../BlockFrame'
-import { PlainTable, TableToggle, type BlockBase } from '../blocks'
+import { PlainTable, type BlockBase } from '../blocks'
 import { TONE_CLASS } from '../Chip'
 import type { ChipTone } from '../chipRegistry'
+import { InfographicFrame } from './InfographicFrame'
 
 export interface ScopedTimelineMilestone {
   id: string
@@ -97,18 +97,14 @@ export function ScopedSwimlaneTimeline({
   ])
 
   return (
-    <BlockFrame
-      {...frame}
-      aside={
-        <div className="flex flex-wrap items-center gap-2">
-          {frame.aside}
-          <TableToggle on={asTable} onToggle={() => setAsTable((v) => !v)} />
-        </div>
-      }
-      status={frame.status ?? (lanes.length === 0 ? 'empty' : 'ready')}
-      emptyThing={frame.emptyThing ?? 'timeline lanes'}
+    <InfographicFrame
+      frame={frame}
+      asTable={asTable}
+      onToggleTable={() => setAsTable((v) => !v)}
+      isEmpty={lanes.length === 0}
+      defaultEmptyThing="timeline lanes"
+      infographicId="scoped-swimlane-timeline"
     >
-      <div className="flex flex-col gap-3" data-infographic="scoped-swimlane-timeline">
         {asTable ? (
           <PlainTable
             columns={['Track', 'Scope (Who Is Bound)', 'Year', 'Milestone', 'Detail']}
@@ -294,7 +290,6 @@ export function ScopedSwimlaneTimeline({
 
         {note && <p className="type-small text-muted-foreground">{note}</p>}
         {source && <p className="text-[11px] text-muted-foreground">Source: {source}</p>}
-      </div>
-    </BlockFrame>
+    </InfographicFrame>
   )
 }

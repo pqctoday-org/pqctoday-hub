@@ -8,11 +8,10 @@
 import * as React from 'react'
 import { AlertTriangle, Lock, Unlock } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { BlockFrame } from '../BlockFrame'
-import { PlainTable, TableToggle, type BlockBase } from '../blocks'
+import { PlainTable, type BlockBase } from '../blocks'
 import { TONE_CLASS } from '../Chip'
-import { ChoiceChips } from '../ChoiceChips'
 import type { ChipTone } from '../chipRegistry'
+import { InfographicFrame, InfographicVariantPicker } from './InfographicFrame'
 
 export interface ProtocolSequenceActor {
   id: string
@@ -98,34 +97,25 @@ export function ProtocolSequenceDiagram({
   })
 
   return (
-    <BlockFrame
-      {...frame}
-      aside={
-        <div className="flex flex-wrap items-center gap-2">
-          {frame.aside}
-          <TableToggle on={asTable} onToggle={() => setAsTable((v) => !v)} />
-        </div>
-      }
-      status={frame.status ?? (activeMessages.length === 0 ? 'empty' : 'ready')}
-      emptyThing={frame.emptyThing ?? 'sequence messages'}
+    <InfographicFrame
+      frame={frame}
+      asTable={asTable}
+      onToggleTable={() => setAsTable((v) => !v)}
+      isEmpty={activeMessages.length === 0}
+      defaultEmptyThing="sequence messages"
+      infographicId="protocol-sequence"
     >
-      <div className="flex flex-col gap-3" data-infographic="protocol-sequence">
-        {variants && variants.length > 1 && (
-          <div className="flex flex-col gap-1.5">
-            <ChoiceChips
-              label={variantLabel}
-              value={activeVariant?.id ?? ''}
-              onChange={(next) => {
-                setVariantId(next)
-                setSelectedMsgId(null)
-              }}
-              options={variants.map((v) => ({ value: v.id, label: v.label }))}
-            />
-            {activeVariant?.summary && (
-              <p className="type-small text-muted-foreground">{activeVariant.summary}</p>
-            )}
-          </div>
-        )}
+      {variants && (
+        <InfographicVariantPicker
+          label={variantLabel}
+          variants={variants}
+          activeVariant={activeVariant}
+          onSelect={(next) => {
+            setVariantId(next)
+            setSelectedMsgId(null)
+          }}
+        />
+      )}
 
         {asTable ? (
           <PlainTable
@@ -303,7 +293,6 @@ export function ProtocolSequenceDiagram({
 
         {note && <p className="type-small text-muted-foreground">{note}</p>}
         {source && <p className="text-[11px] text-muted-foreground">Source: {source}</p>}
-      </div>
-    </BlockFrame>
+    </InfographicFrame>
   )
 }

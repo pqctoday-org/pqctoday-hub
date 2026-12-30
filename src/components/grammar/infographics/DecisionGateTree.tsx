@@ -7,11 +7,11 @@
 import * as React from 'react'
 import { ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { BlockFrame } from '../BlockFrame'
-import { PlainTable, TableToggle, type BlockBase } from '../blocks'
+import { PlainTable, type BlockBase } from '../blocks'
 import { TONE_CLASS } from '../Chip'
 import { ChoiceChips } from '../ChoiceChips'
 import type { ChipTone } from '../chipRegistry'
+import { InfographicFrame } from './InfographicFrame'
 
 export interface DecisionGate {
   id: string
@@ -68,18 +68,14 @@ export function DecisionGateTree({
   })
 
   return (
-    <BlockFrame
-      {...frame}
-      aside={
-        <div className="flex flex-wrap items-center gap-2">
-          {frame.aside}
-          <TableToggle on={asTable} onToggle={() => setAsTable((v) => !v)} />
-        </div>
-      }
-      status={frame.status ?? (scenarios.length === 0 ? 'empty' : 'ready')}
-      emptyThing={frame.emptyThing ?? 'decision scenarios'}
+    <InfographicFrame
+      frame={frame}
+      asTable={asTable}
+      onToggleTable={() => setAsTable((v) => !v)}
+      isEmpty={scenarios.length === 0}
+      defaultEmptyThing="decision scenarios"
+      infographicId="decision-gate-tree"
     >
-      <div className="flex flex-col gap-3" data-infographic="decision-gate-tree">
         {!asTable && scenarios.length > 1 && (
           <ChoiceChips
             label={scenarioLabel}
@@ -152,7 +148,6 @@ export function DecisionGateTree({
 
         {note && <p className="type-small text-muted-foreground">{note}</p>}
         {source && <p className="text-[11px] text-muted-foreground">Source: {source}</p>}
-      </div>
-    </BlockFrame>
+    </InfographicFrame>
   )
 }
