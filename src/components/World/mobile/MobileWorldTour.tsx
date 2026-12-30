@@ -1,24 +1,29 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Phone Critical Threats Tour: a compact 2D route mini-map strip above a step-by-step card deck
-// covering every Critical attack record along smoothRoute (cityTour.ts).
-import { useMemo, useState } from 'react'
+// Phone Critical Threats Tour: reuses the 2D CityPictureMap with a route overlay above a
+// step-by-step card deck covering every Critical attack record along smoothRoute (cityTour.ts).
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ChevronLeft, ChevronRight, Images } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { THREAT_RECORD_TYPE_LABELS, getThreatRecordType } from '@/data/threatRecordTypes'
 import { canonicalThreatIndustry } from '@/data/threatRowRules'
 import type { CityBuilding } from '../cityBuildings'
+import { CityPictureMap } from '../CityPictureMap'
 import { placePicture } from '../cityPlaces'
 import type { CityStory } from '../cityStories'
 import { threatHeadline, threatsUrl } from '../cityThreats'
 import { THREAT_STORY, storyById, type TourStop } from '../cityTour'
-import { projectCityPoint } from './MobileCityMap'
+import type { BreakMode } from '../worldCrypto'
+
+const EMPTY_EXPOSURE = new Map<string, number>()
 
 interface MobileWorldTourProps {
   stops: TourStop[]
   buildings: CityBuilding[]
   nameOf: (id: string) => string
   leftOut: number
+  exposure?: Map<string, number>
+  mode?: BreakMode
   index?: number
   onChangeIndex?: (next: number) => void
   onInspectBuilding: (id: string) => void
@@ -26,14 +31,13 @@ interface MobileWorldTourProps {
   onGoToMap: () => void
 }
 
-const MINI_W = 340
-const MINI_H = 84
-
 export function MobileWorldTour({
   stops,
   buildings,
   nameOf,
   leftOut,
+  exposure = EMPTY_EXPOSURE,
+  mode = 'quantum',
   index: controlledIndex,
   onChangeIndex,
   onInspectBuilding,
@@ -48,24 +52,27 @@ export function MobileWorldTour({
     else setLocalIndex(resolved)
   }
 
+  const flyToRef = useRef<((x: number, z: number) => void) | null>(null)
+  const cameraActionRef = useRef<{ reset: () => void; zoom: (factor: number) => void } | null>(null)
+
   const byId = useMemo(() => new Map(buildings.map((b) => [b.id, b])), [buildings])
+  const stopIndexByBuilding = useMemo(
+    () => new Map(stops.map((s, i) => [s.buildingId, i])),
+    [stops]
+  )
+  const tourBuildingIds = useMemo(() => stops.map((s) => s.buildingId), [stops])
   const done = index >= stops.length
   const stop = done ? undefined : stops[index]
   const building = stop ? byId.get(stop.buildingId) : undefined
   const pic = building ? placePicture(building.id) : undefined
 
-  const routePoints = useMemo(
-    () =>
-      stops.map((s) => {
-        const b = byId.get(s.buildingId)
-        return b ? projectCityPoint(b.x, b.z, MINI_W, MINI_H) : ([MINI_W / 2, MINI_H / 2] as const)
-      }),
-    [stops, byId]
-  )
-
-  const pathD = routePoints
-    .map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`)
-    .join(' ')
+  useEffect(() => {
+    if (building) {
+      flyToRef.current?.(building.x, building.z)
+    } else if (done) {
+      cameraActionRef.current?.reset()
+    }
+  }, [building, done])
 
   const totalAttacks = useMemo(() => stops.reduce((n, s) => n + s.threats.length, 0), [stops])
   const totalUnderway = useMemo(() => stops.reduce((n, s) => n + s.underway.length, 0), [stops])
@@ -80,7 +87,7 @@ export function MobileWorldTour({
 
   return (
     <div className="space-y-3 p-3 pb-24" data-mobile-world-tour>
-      {/* Compact 2D route mini-map strip with interactive stop dots */}
+      {/* 2D CityPictureMap with tour route overlay + interactive stop jump strip */}
       <section className="rounded-2xl border border-border bg-card p-3">
         <div className="mb-1.5 flex items-center justify-between text-xs">
           <span className="font-bold text-foreground">Critical Threats Tour</span>
@@ -88,57 +95,65 @@ export function MobileWorldTour({
             {done ? 'Tour complete' : `Stop ${index + 1} of ${stops.length}`}
           </span>
         </div>
-        <svg
+        <div
           role="img"
           aria-label="Route progress through the city"
-          viewBox={`0 0 ${MINI_W} ${MINI_H}`}
-          className="h-[84px] w-full rounded-xl border border-border bg-background"
+          className="relative h-[188px] w-full overflow-hidden rounded-xl border border-border bg-background"
         >
-          <path
-            d={pathD}
-            fill="none"
-            className="stroke-primary"
-            strokeWidth={2}
-            strokeDasharray="4 3"
-            opacity={0.65}
+          <CityPictureMap
+            phone
+            showMachines={false}
+            buildings={buildings}
+            links={[]}
+            exposure={exposure}
+            mode={mode}
+            selectedId={stop?.buildingId ?? null}
+            isFaded={(b) => !stopIndexByBuilding.has(b.id)}
+            onSelectBuilding={(id) => {
+              const stopIdx = stopIndexByBuilding.get(id)
+              if (stopIdx !== undefined) setIndex(stopIdx)
+              else onInspectBuilding(id)
+            }}
+            onSelectMachine={() => {}}
+            flyToRef={flyToRef}
+            cameraActionRef={cameraActionRef}
+            tourRoute={{
+              buildingIds: tourBuildingIds,
+              activeIndex: done ? stops.length : index,
+            }}
           />
-          {routePoints.map(([cx, cy], i) => {
+        </div>
+        <div
+          className="mt-2 flex flex-wrap items-center justify-center gap-1.5"
+          aria-label="Tour stops"
+        >
+          {stops.map((s, i) => {
             const isCurrent = !done && i === index
             const isVisited = done || i < index
-            const label = nameOf(stops[i].buildingId)
+            const label = nameOf(s.buildingId)
             return (
-              <g
-                key={stops[i].buildingId}
-                role="button"
-                tabIndex={0}
+              <button
+                key={s.buildingId}
+                type="button"
                 aria-label={`Jump to stop ${i + 1}: ${label}`}
-                className="cursor-pointer"
+                aria-current={isCurrent ? 'step' : undefined}
                 onClick={() => setIndex(i)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    setIndex(i)
-                  }
-                }}
+                className="inline-flex h-6 w-6 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-primary"
               >
-                <circle cx={cx} cy={cy} r={14} fill="transparent" />
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={isCurrent ? 6.5 : 4}
-                  className={
+                <span
+                  aria-hidden
+                  className={`block rounded-full border-2 transition-transform ${
                     isCurrent
-                      ? 'fill-primary stroke-foreground'
+                      ? 'h-3 w-3 border-foreground bg-primary'
                       : isVisited
-                        ? 'fill-status-success stroke-primary'
-                        : 'fill-card stroke-primary'
-                  }
-                  strokeWidth={2}
+                        ? 'h-2.5 w-2.5 border-primary bg-status-success'
+                        : 'h-2.5 w-2.5 border-primary bg-card'
+                  }`}
                 />
-              </g>
+              </button>
             )
           })}
-        </svg>
+        </div>
       </section>
 
       {done ? (

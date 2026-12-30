@@ -288,6 +288,8 @@ export function MobileWorldView() {
             buildings={ALL_BUILDINGS}
             nameOf={nameOf}
             leftOut={facts.tourLeftOut}
+            exposure={facts.exposure}
+            mode={mode}
             index={tourIndex}
             onChangeIndex={setTourIndex}
             onInspectBuilding={handleOpenBuilding}

@@ -37,6 +37,8 @@ interface Props {
   /** On a phone: no controls lie over the map, and it can zoom out until the names no longer fit. */
   phone?: boolean
   showMachines?: boolean
+  /** Optional Critical Threats Tour route overlay (ordered building IDs + active stop index). */
+  tourRoute?: { buildingIds: string[]; activeIndex: number }
 }
 
 /** The part of the picture that must fit on the screen, and the room the controls need around it. */
@@ -101,6 +103,7 @@ export function CityPictureMap({
   cameraActionRef,
   phone = false,
   showMachines = true,
+  tourRoute,
 }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 0, h: 0 })
@@ -305,6 +308,51 @@ export function CityPictureMap({
               />
             )
           })}
+          {tourRoute && tourRoute.buildingIds.length > 0 && (() => {
+            const pts = tourRoute.buildingIds
+              .map((id) => byId.get(id))
+              .filter((b): b is CityBuilding => Boolean(b))
+              .map((b) => {
+                const [px, py] = onPicture(b.x, 4, b.z)
+                return [px * 100, py * 100 * ratio] as const
+              })
+            if (pts.length === 0) return null
+            const d = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(2)} ${y.toFixed(2)}`).join(' ')
+            return (
+              <g data-tour-route>
+                <path
+                  d={d}
+                  fill="none"
+                  vectorEffect="non-scaling-stroke"
+                  strokeWidth={2.5}
+                  strokeDasharray="6 4"
+                  opacity={0.85}
+                  className="stroke-primary"
+                />
+                {pts.map(([cx, cy], i) => {
+                  const isCurrent = i === tourRoute.activeIndex
+                  const isVisited = i < tourRoute.activeIndex
+                  return (
+                    <circle
+                      key={tourRoute.buildingIds[i]}
+                      cx={cx}
+                      cy={cy}
+                      r={isCurrent ? 1.05 : 0.65}
+                      vectorEffect="non-scaling-stroke"
+                      strokeWidth={2}
+                      className={
+                        isCurrent
+                          ? 'fill-primary stroke-foreground'
+                          : isVisited
+                            ? 'fill-status-success stroke-primary'
+                            : 'fill-card stroke-primary'
+                      }
+                    />
+                  )
+                })}
+              </g>
+            )
+          })()}
         </svg>
 
         {buildings.map((b) => {
