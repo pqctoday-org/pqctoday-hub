@@ -17,6 +17,8 @@ import {
   cityPieces,
   type Piece,
 } from './cityLayout'
+import { PAINT } from './cityPalette'
+import { FRONTAGE } from './cityPeople.data'
 
 /** The crossings with zebra stripes: Congress Avenue and the streets either side of it. */
 export const MAIN_CROSSINGS = {
@@ -29,6 +31,11 @@ export const LOW_DETAIL_HIDES: ReadonlySet<string> = new Set([
   'bench',
   'bollard',
   'bus-shelter',
+  'cafe-table',
+  'cycle-rack',
+  'litter-bin',
+  'picnic-table',
+  'planter',
   'traffic-light',
 ])
 
@@ -102,12 +109,42 @@ function benches(parks: Piece[]): Piece[] {
   })
 }
 
+/** On the paved edges of each park: tables to eat at, somewhere to leave a bicycle, and a bin. */
+const PARK_EDGE: readonly (readonly [model: string, x: number, z: number, turn: number])[] = [
+  ['picnic-table', -2.5, 5, 0],
+  ['picnic-table', 1.9, 4.9, 0.3],
+  ['litter-bin', 0, 4.4, 0],
+  ['cycle-rack', -2.6, -4.8, 0],
+  ['cafe-table', 0.8, -5.1, 0.5],
+  ['cafe-table', 3, -4.9, 1.4],
+]
+function parkEdges(parks: Piece[]): Piece[] {
+  return parks.flatMap((park, i) =>
+    PARK_EDGE.map(([model, dx, dz, turn]) => ({
+      model,
+      x: park.x + dx,
+      z: park.z + dz,
+      y: KERB,
+      turn: turn * (1 + (i % 3)),
+      ...(model === 'cafe-table' && { paint: PAINT.parasols[i % PAINT.parasols.length] }),
+    }))
+  )
+}
+
+/** Planters and bins along the pavements in front of the places that open. */
+function frontages(): Piece[] {
+  return FRONTAGE.map(([model, x, z]) => ({ model, x, z, y: KERB, turn: 0 }))
+}
+
 export function cityFurniture(): Piece[] {
+  const parks = cityPieces().filter((p) => p.model === 'park')
   return [
     ...signals(),
     ...shelters(),
     ...bollards(),
-    ...benches(cityPieces().filter((p) => p.model === 'park')),
+    ...benches(parks),
+    ...parkEdges(parks),
+    ...frontages(),
   ]
 }
 

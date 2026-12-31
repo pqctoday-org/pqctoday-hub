@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
-import { cityPieces } from './cityLayout'
+import { ROAD_MODELS, cityPieces } from './cityLayout'
 import {
   buildRoadGraph,
   createRoadVehicle,
@@ -9,6 +9,37 @@ import {
   vehiclesOverlap,
   type RoadVehicle,
 } from './cityTraffic'
+
+/** Half the length and half the width of each road vehicle as the City draws it, and its top speed. */
+const SIZE: Record<string, [length: number, width: number, speed: number]> = {
+  bus: [3.8, 1.05, 4.2],
+  lorry: [2.85, 1, 4.2],
+  van: [2.1, 0.98, 5.5],
+  robocab: [1.8, 0.9, 5.5],
+  car: [1.87, 0.9, 5.5],
+}
+const sizeOf = (model: string) => SIZE[model] ?? SIZE.car
+
+/** Drives the fleet and says how often two vehicles met, and the longest any of them stood still. */
+function drive(vehicles: RoadVehicle[], frames: number) {
+  separateInitialOverlaps(vehicles)
+  const still = new Int32Array(vehicles.length)
+  let overlaps = 0
+  let longestStop = 0
+  let longestStep = 0
+  for (let f = 0; f < frames; f++) {
+    const before = vehicles.map((v) => [v.x, v.z] as const)
+    stepRoadTraffic(vehicles, 1 / 60)
+    vehicles.forEach((v, i) => {
+      const step = Math.hypot(v.x - before[i][0], v.z - before[i][1])
+      longestStep = Math.max(longestStep, step)
+      still[i] = step < 0.001 ? still[i] + 1 : 0
+      longestStop = Math.max(longestStop, still[i])
+      for (let j = i + 1; j < vehicles.length; j++) if (vehiclesOverlap(v, vehicles[j])) overlaps++
+    })
+  }
+  return { overlaps, longestStop, longestStep }
+}
 
 describe('cityTraffic graph turning and collision avoidance', () => {
   it('turns vehicles smoothly at city edges instead of teleporting or vanishing', () => {
@@ -46,11 +77,11 @@ describe('cityTraffic graph turning and collision avoidance', () => {
 
   it('keeps the full City road fleet overlap-free, continuous, and deadlock-free over 15,000 frames', () => {
     const graph = buildRoadGraph()
-    const roadModels = new Set(['car-a', 'car-b', 'car-c', 'robocab', 'bus'])
+    const roadModels = ROAD_MODELS
     const vehicles: RoadVehicle[] = []
 
     cityPieces()
-      .filter((p) => roadModels.has(p.model))
+      .filter((p) => roadModels.has(p.model) && !p.parked)
       .forEach((p, i) => {
         const isBus = p.model === 'bus'
         const maxSpeed = isBus ? 4.2 : 5.5 + (i % 4) * 0.9
@@ -100,4 +131,50 @@ describe('cityTraffic graph turning and collision avoidance', () => {
       expect(maxStoppedFrames[i], `vehicle ${i} got stuck`).toBeLessThan(900)
     }
   })
+  it('never lets two vehicles touch, wherever a mixed fleet of buses, lorries and cars starts', () => {
+    const fleet = ['bus', 'bus', 'bus', 'lorry', 'lorry', 'van', 'van', ...Array(14).fill('car-a')]
+    for (let seed = 1; seed <= 8; seed++) {
+      let state = seed * 7919
+      const chance = () => (state = (state * 48271) % 2147483647) / 2147483647
+      const graph = buildRoadGraph()
+      const nodes = [...graph.nodes.values()]
+      const vehicles = fleet.flatMap((model, i) => {
+        const a = nodes[Math.floor(chance() * nodes.length)]
+        const b = a.neighbors[Math.floor(chance() * a.neighbors.length)]
+        const t = 0.3 + 0.4 * chance()
+        const [length, width, speed] = sizeOf(model)
+        const v = createRoadVehicle(
+          graph,
+          a.x + (b.x - a.x) * t,
+          a.z + (b.z - a.z) * t,
+          Math.atan2(a.z - b.z, b.x - a.x),
+          length,
+          width,
+          speed + chance(),
+          i
+        )
+        return v ? [v] : []
+      })
+      expect(vehicles.length).toBeGreaterThan(15)
+      const { overlaps, longestStop } = drive(vehicles, 6000)
+      expect(overlaps, `start ${seed}`).toBe(0)
+      expect(longestStop, `start ${seed}`).toBeLessThan(900)
+    }
+  }, 60_000)
+
+  it('drives the City’s own fleet at its true sizes without a touch', () => {
+    const graph = buildRoadGraph()
+    const vehicles = cityPieces()
+      .filter((p) => ROAD_MODELS.has(p.model) && !p.parked)
+      .flatMap((p, i) => {
+        const [length, width, speed] = sizeOf(p.model)
+        return (
+          createRoadVehicle(graph, p.x, p.z, p.turn, length, width, speed + (i % 4) * 0.9, i) ?? []
+        )
+      })
+    const { overlaps, longestStop, longestStep } = drive(vehicles, 15000)
+    expect({ overlaps }).toEqual({ overlaps: 0 })
+    expect(longestStop).toBeLessThan(900)
+    expect(longestStep).toBeLessThan(0.3)
+  }, 60_000)
 })

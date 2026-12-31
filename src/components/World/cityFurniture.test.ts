@@ -3,7 +3,16 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { LAMP_HEAD, LOW_DETAIL_HIDES, cityFurniture, cityLampPositions } from './cityFurniture'
-import { BRIDGE_XS, KERB, KIT_SCALE, ROAD, cityLots, cityPieces, cityStreets } from './cityLayout'
+import {
+  BRIDGE_XS,
+  KERB,
+  KIT_SCALE,
+  ROAD,
+  ROAD_MODELS,
+  cityLots,
+  cityPieces,
+  cityStreets,
+} from './cityLayout'
 import {
   buildRoadGraph,
   createRoadVehicle,
@@ -33,6 +42,18 @@ const REACH: Record<string, number> = {
   'bus-shelter': 1.5,
   bollard: 0.15,
   bench: 0.75,
+  planter: 0.55,
+  'litter-bin': 0.15,
+  'picnic-table': 0.75,
+  'cafe-table': 0.75,
+  'cycle-rack': 0.75,
+}
+/** Half the length and width of the road vehicles. */
+const HALF: Record<string, [number, number]> = {
+  bus: [3.8, 1.05],
+  lorry: [2.85, 1],
+  van: [2.1, 0.98],
+  car: [1.87, 0.9],
 }
 const furniture = cityFurniture()
 const pieces = cityPieces()
@@ -65,9 +86,9 @@ describe('street furniture', () => {
   it('is never touched by the traffic, corners included', () => {
     const graph = buildRoadGraph()
     const vehicles = pieces
-      .filter((p) => /^(car-[abc]|bus|robocab)$/.test(p.model))
+      .filter((p) => ROAD_MODELS.has(p.model) && !p.parked)
       .map((p, i) =>
-        createRoadVehicle(graph, p.x, p.z, p.turn, p.model === 'bus' ? 3 : 1.8, 0.87, 6, i)
+        createRoadVehicle(graph, p.x, p.z, p.turn, ...(HALF[p.model] ?? HALF.car), 6, i)
       )
       .filter((v) => v !== null)
     separateInitialOverlaps(vehicles)

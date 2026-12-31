@@ -103,6 +103,42 @@ export const SKY = {
   eveningHills: '#574f74',
 } as const
 
+/** Vehicle paint. Most cars in a city are white, silver, grey or black; the rest bring some colour. */
+export const PAINT = {
+  cars: [
+    '#e9eaea',
+    '#c4c9cc',
+    '#7d868c',
+    '#2e3439',
+    '#f1f0ec',
+    '#3f6f9f',
+    '#a5433b',
+    '#59707e',
+    '#4d7a63',
+    '#c9b48e',
+  ],
+  vans: ['#f0f0ec', '#f0f0ec', '#3e6f96', '#d9a233', '#c4c9cc'],
+  lorries: ['#a5433b', '#3f6f9f', '#4b7f6a', '#d07a34'],
+  taxi: '#e0b03c',
+  bus: '#2f7f77',
+  airliners: ['#3f78a8', '#b8693e', '#2f7f72', '#7e4a5a', '#d9a233'],
+  boats: ['#f4f2ea', '#2f4a5e', '#a5433b', '#5f8f9f'],
+  buoys: ['#c2473b', '#3f8a5f'],
+  parasols: ['#c2574b', '#3f7f78', '#d9a233'],
+} as const
+
+/** Fields and markings on the ground. */
+export const FIELD = {
+  pitch: '#a9cf94',
+  pitchStripe: '#b9dba4',
+  wheat: '#dccb8c',
+  wheatRow: '#cdb877',
+  crop: '#9dbf7e',
+  cropRow: '#8a7a5c',
+  line: NEAR_WHITE,
+  bay: '#e3b23c',
+} as const
+
 /** Lights: a cool pale sky, sunlight bounced off warm ground, and a slightly warm late-morning sun. */
 export const LIGHT_COLOR = {
   sky: NEAR_WHITE,
