@@ -17,8 +17,9 @@
  * density hides, even though the sub-element groupings and toolbar chrome
  * reserved for 'advanced' aren't essential to that task.
  *
- * `experienceLevel` (curious / basics / expert) overrides the persona default
- * when set: curious → basic, basics → intermediate, expert → advanced.
+ * `experienceLevel` (curious / basics / expert) decides only while no role is
+ * chosen: curious → basic, basics → intermediate, expert → advanced. The persona
+ * store guarantees it: a level is never stored beside a role.
  */
 import type { PersonaId } from '@/data/learningPersonas'
 import type { ExperienceLevel } from '@/store/usePersonaStore'

@@ -26,6 +26,14 @@ export function defaultTierForPersona(personaId: PersonaId | null): NiceProficie
   return PERSONA_DEFAULT_TIER[personaId] ?? 'awareness'
 }
 
+/** The level that may be stored beside this role: none once a role is chosen. */
+export function levelBesideRole(
+  persona: PersonaId | null,
+  level: ExperienceLevel | null
+): ExperienceLevel | null {
+  return persona ? null : level
+}
+
 interface PersonaState {
   selectedPersona: PersonaId | null
   hasSeenPersonaPicker: boolean
@@ -43,6 +51,11 @@ interface PersonaState {
   selectedIndustry: string | null
   selectedIndustries: string[]
   suppressSuggestion: boolean
+  /**
+   * How much the visitor says they know. It counts only while no role is chosen: a chosen role
+   * decides what the pages show, so this is always null beside a role (see `setPersona`,
+   * `setExperienceLevel` and `merge`). Pages can read it without checking the role.
+   */
   experienceLevel: ExperienceLevel | null
   viewAccess: ViewAccess
   /** NICE proficiency tier — overrides persona default when user manually selects */
@@ -78,6 +91,7 @@ interface PersonaState {
   setRegion: (region: Region | null) => void
   setIndustry: (industry: string | null) => void
   setIndustries: (industries: string[]) => void
+  /** Does nothing while a role is chosen. */
   setExperienceLevel: (level: ExperienceLevel | null) => void
   setViewAccess: (access: ViewAccess) => void
   setNiceTier: (tier: NiceProficiencyTier) => void
@@ -116,6 +130,7 @@ export const usePersonaStore = create<PersonaState>()(
           selectedPersona: persona,
           hasSeenPersonaPicker: persona !== null,
           suppressSuggestion: true,
+          experienceLevel: levelBesideRole(persona, state.experienceLevel),
           // Curious starts in preview; all others are fully unlocked
           viewAccess: persona === 'curious' ? 'preview' : 'unlocked',
           // Reset tier to persona default unless user already overrode it
@@ -137,7 +152,8 @@ export const usePersonaStore = create<PersonaState>()(
       setIndustries: (industries) =>
         set({ selectedIndustries: industries, selectedIndustry: industries[0] ?? null }),
 
-      setExperienceLevel: (level) => set({ experienceLevel: level }),
+      setExperienceLevel: (level) =>
+        set((state) => (state.selectedPersona ? state : { experienceLevel: level })),
 
       setViewAccess: (access) => set({ viewAccess: access }),
 
@@ -266,6 +282,8 @@ export const usePersonaStore = create<PersonaState>()(
           merged.selectedPersona = null
           merged.hasSeenPersonaPicker = false
         }
+        // A level stored beside a role, from before a role cleared it, is dropped.
+        merged.experienceLevel = levelBesideRole(merged.selectedPersona, merged.experienceLevel)
         return merged
       },
       onRehydrateStorage: () => (_state, error) => {
