@@ -37,7 +37,7 @@ export const SshPqcSequenceVisual: FC = () => (
             rfcRef: 'RFC 10042',
             sublabel: 'Client sends hybrid encapsulation key + ephemeral X25519 public key.',
             detail:
-              'SSH runs over TCP, so the ~3.3 KB hybrid key exchange requires no protocol-level fragmentation workarounds.',
+              'SSH runs over TCP, so the ~3.2 KiB hybrid key exchange requires no protocol-level fragmentation workarounds.',
           },
           {
             id: 's3',

@@ -33,7 +33,7 @@ export const TlsHttpsAuthBudgetVisual: FC = () => (
       {
         id: 'mldsa44',
         label: 'Full ML-DSA-44 Chain (Leaf + 1 Intermediate)',
-        badge: '~9.9 KB auth data',
+        badge: '~9.7 KiB auth data',
         badgeTone: 'high',
         sublabel: 'High-entropy lattice keys and signatures compress poorly under RFC 8879.',
         segments: [

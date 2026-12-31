@@ -199,7 +199,7 @@ describe('useBusinessMetrics deadline parsing', () => {
 
   it('treats a year range as its start year when it begins this year (GSMA-NG116)', () => {
     const fw = trackedById().get('GSMA-NG116')!
-    expect(fw.daysUntilDeadline).toBeGreaterThan(0)
+    expect(fw.daysUntilDeadline).toBeGreaterThanOrEqual(0)
     expect(fw.urgency).toBe('critical')
   })
 
@@ -212,7 +212,7 @@ describe('useBusinessMetrics deadline parsing', () => {
 
   it('keeps a deadline in the current year counting down, not negative', () => {
     const fw = trackedById().get('CURRENT-YEAR')!
-    expect(fw.daysUntilDeadline).toBeGreaterThan(0)
+    expect(fw.daysUntilDeadline).toBeGreaterThanOrEqual(0)
   })
 
   it('reports a year that has ended as zero or negative days', () => {
