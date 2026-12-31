@@ -93,20 +93,45 @@ describe('a story’s header and source', () => {
     openStory(story('drone_link_ai'))
     expect(screen.getByText('Research demonstration')).toBeInTheDocument()
     expect(screen.queryByTestId('story-reported-case')).toBeNull()
-    expect(
-      within(screen.getByTestId('story-threats-link')).getByRole('link', { name: 'AI-AERO-002' })
-    ).toBeInTheDocument()
+    expect(within(screen.getByTestId('story-threats-link')).getByRole('link')).toHaveAttribute(
+      'href',
+      expect.stringContaining('AI-AERO-002')
+    )
   })
 
   it('links the second source when there is one', () => {
     const { unmount } = openStory(story('airport-q'))
-    expect(screen.getByRole('link', { name: 'second source' })).toHaveAttribute(
-      'href',
-      story('airport-q').citedSource!.alsoUrl
-    )
+    const { title, url, alsoTitle, alsoUrl } = story('airport-q').citedSource!
+    expect(screen.getByRole('link', { name: title })).toHaveAttribute('href', url)
+    expect(screen.getByRole('link', { name: alsoTitle })).toHaveAttribute('href', alsoUrl)
     unmount()
     openStory(story('port-q'))
-    expect(screen.queryByRole('link', { name: 'second source' })).toBeNull()
+    expect(screen.queryByRole('link', { name: alsoTitle })).toBeNull()
+  })
+
+  it('names every link of every story by a title, never by a record id', () => {
+    // "AUTO-003", "US-CISA-PQC-OT-2024", "arXiv-2603-28728": no space, dashes, and a digit or a second dash.
+    const looksLikeAnId = /^(?=.*-)(?=.*\d|.*-.*-)[A-Za-z0-9][\w.-]*$/
+    for (const id of ['AUTO-003', 'US-CISA-PQC-OT-2024', 'FBI-IC3-PSA241203-Criminals-Use'])
+      expect(id).toMatch(looksLikeAnId)
+    for (const s of CITY_STORIES) {
+      const { container, unmount } = openStory(s)
+      const source = [...container.querySelectorAll('p')].find((p) =>
+        p.textContent?.startsWith('Source: ')
+      )
+      expect(source, s.id).toBeDefined()
+      const links = [...container.querySelectorAll('a')].map((a) => a.textContent?.trim() ?? '')
+      expect(links.length, s.id).toBeGreaterThan(0)
+      for (const text of links) {
+        expect(text, s.id).not.toBe('')
+        expect(text, s.id).not.toMatch(looksLikeAnId)
+        expect(text, s.id).not.toMatch(
+          /primary publication|second source|technical source document|search the library|since withdrawn|^a threat record$/i
+        )
+      }
+      if (s.recordId) expect(source, s.id).not.toHaveTextContent(s.recordId)
+      unmount()
+    }
   })
 })
 
@@ -256,7 +281,7 @@ describe('a story’s check question', () => {
   })
 
   it('is left out for a story without one', () => {
-    openStory(story('cloud_backup'))
+    openStory({ ...story('cloud_backup'), id: 'no-such-story' })
     lastStep()
     expect(screen.queryByRole('region', { name: 'Check yourself' })).toBeNull()
   })
