@@ -163,3 +163,62 @@ test('on a phone, a story link opens the story, and the tabs work with the arrow
   await page.reload()
   await expect(page.getByText(/^Stop 3 of/i).first()).toBeVisible()
 })
+
+test('on a phone, every tour stop starts with its map in view and nothing over the header', async ({
+  page,
+}) => {
+  test.setTimeout(120_000)
+  await page.goto('/world?level=city')
+  await page.getByRole('tab', { name: 'Tour' }).tap()
+  const map = page.locator('[data-mobile-world-tour] [data-city-picture-map]')
+  await expect(map).toBeVisible()
+  const total = await page.getByRole('button', { name: /^Jump to stop / }).count()
+  expect(total).toBeGreaterThan(5)
+  const header = page.getByRole('tablist', { name: 'World views' })
+
+  for (let stop = 1; stop <= total; stop++) {
+    await expect(page.getByText(`Stop ${stop} of ${total}`).first()).toBeVisible()
+    // The whole map is below the header and above the bottom of the screen.
+    await expect
+      .poll(async () => {
+        const [m, h] = [await map.boundingBox(), await header.boundingBox()]
+        return !!m && !!h && m.y >= h.y + h.height && m.y + m.height <= 844
+      })
+      .toBe(true)
+    // Scrolled until the stop's own marker is behind the header, the header is still what a finger
+    // or an eye finds at every point of itself.
+    const covered = await header.evaluate((el) => {
+      const bar = el.parentElement!
+      const root = document.querySelector('[data-mobile-world-tour] [data-city-picture-map]')!
+      let scroller: Element | null = root
+      while (
+        scroller &&
+        !(
+          scroller.scrollHeight > scroller.clientHeight + 40 &&
+          /auto|scroll/.test(getComputedStyle(scroller).overflowY)
+        )
+      )
+        scroller = scroller.parentElement
+      const from = (scroller ?? document.scrollingElement)!
+      const over: string[] = []
+      let passed = 0
+      for (let down = 40; down <= 320; down += 40) {
+        from.scrollTop = down
+        const box = bar.getBoundingClientRect()
+        for (const pin of root.querySelectorAll('[data-map-building]')) {
+          const p = pin.getBoundingClientRect()
+          const [x, y] = [p.left + p.width / 2, p.top + p.height / 2]
+          if (x <= box.left || x >= box.right || y <= box.top || y >= box.bottom) continue
+          passed++
+          const at = document.elementFromPoint(x, y)
+          if (!at || !bar.contains(at)) over.push(pin.getAttribute('data-map-building') ?? '')
+        }
+      }
+      return { passed, over: [...new Set(over)] }
+    })
+    expect(covered.passed, `stop ${stop}`).toBeGreaterThan(0)
+    expect(covered.over, `stop ${stop}`).toEqual([])
+    await page.getByRole('button', { name: /^(Next stop|Finish tour)$/ }).tap()
+  }
+  await expect(page.getByRole('heading', { name: /critical stops visited/ })).toBeFocused()
+})
