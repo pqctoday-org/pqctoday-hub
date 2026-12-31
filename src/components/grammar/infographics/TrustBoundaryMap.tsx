@@ -6,13 +6,12 @@
  * includes a "Show as table" accessibility fallback.
  */
 import * as React from 'react'
-import { ArrowRight, ChevronRight, Shield } from 'lucide-react'
+import { ArrowRight, Shield } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { PlainTable, type BlockBase } from '../blocks'
 import { TONE_CLASS, ToneDot } from '../Chip'
-import { ChoiceChips } from '../ChoiceChips'
 import type { ChipTone } from '../chipRegistry'
-import { InfographicFrame } from './InfographicFrame'
+import { InfographicFrame, InfographicInspectChevron } from './InfographicFrame'
 
 export type TrustZoneKind = 'untrusted' | 'boundary' | 'protected' | 'external'
 
@@ -112,7 +111,6 @@ export function TrustBoundaryMap({
   note,
   ...frame
 }: TrustBoundaryMapProps) {
-  const variantLabelId = React.useId()
   const [asTable, setAsTable] = React.useState(false)
   const [variantId, setVariantId] = React.useState(defaultVariantId ?? variants?.[0]?.id ?? '')
   const [selectedNodeId, setSelectedNodeId] = React.useState<string | null>(defaultSelectedNodeId)
@@ -163,6 +161,20 @@ export function TrustBoundaryMap({
     node.risk ?? '—',
   ])
 
+  const variantStrip =
+    variants && variants.length > 1
+      ? {
+          label: variantLabel,
+          value: activeVariant?.id ?? '',
+          onChange: (next: string) => {
+            setVariantId(next)
+            setSelectedNodeId(null)
+          },
+          summary: activeVariant?.summary,
+          options: variants.map((v) => ({ value: v.id, label: v.label })),
+        }
+      : undefined
+
   return (
     <InfographicFrame
       {...frame}
@@ -171,29 +183,10 @@ export function TrustBoundaryMap({
       onToggleTable={() => setAsTable((v) => !v)}
       isEmpty={activeZones.length === 0}
       defaultEmptyThing="architecture zones"
+      variantStrip={variantStrip}
       note={note}
       source={source}
     >
-      {variants && variants.length > 1 && (
-        <div className="flex flex-col gap-1.5">
-          <span id={variantLabelId} className="type-eyebrow text-muted-foreground">
-            {variantLabel}
-          </span>
-          <ChoiceChips
-            labelledBy={variantLabelId}
-            value={activeVariant?.id ?? ''}
-            onChange={(next) => {
-              setVariantId(next)
-              setSelectedNodeId(null)
-            }}
-            options={variants.map((v) => ({ value: v.id, label: v.label }))}
-          />
-          {activeVariant?.summary && (
-            <p className="type-small text-muted-foreground">{activeVariant.summary}</p>
-          )}
-        </div>
-      )}
-
       {asTable ? (
         <PlainTable
           columns={['Zone', 'Component', 'Role / Detail', 'Risk / Limit']}
@@ -271,14 +264,7 @@ export function TrustBoundaryMap({
                             )}
                           </div>
                           {interactive && (
-                            <ChevronRight
-                              size={14}
-                              aria-hidden="true"
-                              className={cn(
-                                'mt-0.5 shrink-0 transition-transform',
-                                isSelected ? 'rotate-90 text-primary' : 'text-muted-foreground'
-                              )}
-                            />
+                            <InfographicInspectChevron selected={isSelected} className="mt-0.5" />
                           )}
                         </div>
                       )

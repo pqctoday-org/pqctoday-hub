@@ -34,7 +34,7 @@ export function CategoryBadge({ category, label, className }: CategoryBadgeProps
   return (
     <span
       className={cn(
-        'type-chip inline-flex items-center rounded-[4px] border px-2 py-0.5 font-medium',
+        'type-small inline-flex items-center rounded-[4px] border px-2 py-0.5 font-medium',
         categoryClasses[category],
         className
       )}

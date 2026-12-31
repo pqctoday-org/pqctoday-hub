@@ -78,7 +78,7 @@ export const FipsStatusBadge: React.FC<FipsStatusBadgeProps> = ({
   return (
     <span
       className={clsx(
-        'type-chip inline-flex items-center px-1.5 py-0.5 rounded-[4px]',
+        'type-small inline-flex items-center px-1.5 py-0.5 rounded-[4px]',
         TONE[state],
         className
       )}

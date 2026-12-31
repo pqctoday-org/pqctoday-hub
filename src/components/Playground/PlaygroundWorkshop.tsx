@@ -779,7 +779,7 @@ export const PlaygroundWorkshop = () => {
         <div className="flex flex-wrap items-center gap-1.5">
           {howItRuns && <HowItRunsChip word={howItRuns} />}
           {!tool.sandbox && unmet.length > 0 && (
-            <span title={`Needs ${unmet.map((r) => REQUIREMENT_LABELS[r]).join(' and ')}`}>
+            <span aria-label={`Needs ${unmet.map((r) => REQUIREMENT_LABELS[r]).join(' and ')}`}>
               <Chip family="category" word="Needs a desktop" />
             </span>
           )}

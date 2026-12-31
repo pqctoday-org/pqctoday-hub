@@ -171,7 +171,7 @@ function OpRow({
               {lessonRefs.map((l) => (
                 <span
                   key={l.id}
-                  className="type-chip rounded-[4px] border border-primary/30 bg-primary/5 px-2 py-0.5 font-medium text-primary"
+                  className="type-small rounded-[4px] border border-primary/30 bg-primary/5 px-2 py-0.5 font-medium text-primary"
                 >
                   part of Lesson {l.n}
                 </span>

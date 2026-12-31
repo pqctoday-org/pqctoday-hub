@@ -5,12 +5,12 @@
  * Clearly separates what each rung proves from what it does NOT prove, with "Show as table".
  */
 import * as React from 'react'
-import { Check, ChevronRight, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { PlainTable, type BlockBase } from '../blocks'
 import { TONE_CLASS } from '../Chip'
 import type { ChipTone } from '../chipRegistry'
-import { InfographicFrame } from './InfographicFrame'
+import { InfographicFrame, InfographicInspectChevron } from './InfographicFrame'
 
 export interface ClaimLadderRung {
   id: string
@@ -141,14 +141,7 @@ export function ClaimScopeLadder({
                             </span>
                           )}
                         </div>
-                        <ChevronRight
-                          size={14}
-                          aria-hidden="true"
-                          className={cn(
-                            'shrink-0 transition-transform',
-                            isSelected ? 'rotate-90 text-primary' : 'text-muted-foreground'
-                          )}
-                        />
+                        <InfographicInspectChevron selected={isSelected} />
                       </div>
                     </button>
                   </li>

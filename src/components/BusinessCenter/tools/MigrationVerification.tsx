@@ -544,7 +544,7 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
                   />
                   <span
                     role="status"
-                    className={`type-chip min-w-0 rounded-[4px] border px-2 py-0.5 font-semibold ${
+                    className={`type-small min-w-0 rounded-[4px] border px-2 py-0.5 font-semibold ${
                       done
                         ? 'border-status-success/40 bg-status-success/10 text-status-success'
                         : 'border-status-warning/40 bg-status-warning/10 text-status-warning'

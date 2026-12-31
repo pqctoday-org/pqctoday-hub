@@ -235,7 +235,7 @@ function ZoomablePicture({
           <img src={src} alt={alt} width={960} height={640} className={imgClassName} />
           <span
             aria-hidden
-            className="type-chip pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-[4px] border border-border bg-card/90 px-2 py-0.5 font-medium text-fg2 opacity-85 shadow-sm transition-opacity group-hover:opacity-100"
+            className="type-small pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-[4px] border border-border bg-card/90 px-2 py-0.5 font-medium text-fg2 opacity-85 shadow-sm transition-opacity group-hover:opacity-100"
           >
             <Maximize2 className="h-3 w-3" />
             Zoom
@@ -1514,20 +1514,19 @@ export function UseCaseCard({
       {stories.length > 0 && (
         <div className="mb-3 grid gap-2">
           {stories.map((s) => (
-            <Button
+            <RoleButton
               key={s.id}
-              variant={
+              emphasis={
                 stories.length === 1 || (s.kind === 'ai') === (mode === 'ai')
-                  ? 'gradient'
-                  : 'outline'
+                  ? 'primary'
+                  : 'secondary'
               }
-              type="button"
               className="h-auto w-full gap-2 whitespace-normal"
               onClick={() => openStory(s)}
             >
               <Images className="h-4 w-4 shrink-0" aria-hidden /> See what happens
               {stories.length > 1 && `: ${STORY_KIND_LABEL[s.kind]}`}
-            </Button>
+            </RoleButton>
           ))}
         </div>
       )}

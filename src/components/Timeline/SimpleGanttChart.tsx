@@ -579,7 +579,7 @@ export const SimpleGanttChart = ({
                     <span
                       data-testid="milestone-count"
                       aria-label={`${starting.length} milestones in ${year}`}
-                      className="type-chip absolute -top-2.5 -right-3 inline-flex min-w-[1.25rem] items-center justify-center rounded-[4px] bg-primary px-1 font-bold leading-tight text-primary-foreground shadow-sm"
+                      className="type-small absolute -top-2.5 -right-3 inline-flex min-w-[1.25rem] items-center justify-center rounded-[4px] bg-primary px-1 font-bold leading-tight text-primary-foreground shadow-sm"
                     >
                       {starting.length}
                     </span>

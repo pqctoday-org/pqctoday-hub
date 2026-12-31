@@ -915,7 +915,7 @@ export function PolicyGraphView({
                   <Icon size={13} />
                   {rt.label}
                   {rt.badge ? (
-                    <span className="type-chip rounded-[4px] bg-destructive px-1.5 font-bold text-destructive-foreground">
+                    <span className="type-small rounded-[4px] bg-destructive px-1.5 font-bold text-destructive-foreground">
                       {rt.badge}
                     </span>
                   ) : null}

@@ -506,7 +506,7 @@ export const RefreshCycleAlignment: React.FC<{ hideHeader?: boolean }> = ({
                     placeholder="e.g. 2027"
                   />
                   <span
-                    className={`type-chip mt-1 inline-block rounded-[4px] border px-1.5 py-0.5 font-semibold ${badge.cls}`}
+                    className={`type-small mt-1 inline-block rounded-[4px] border px-1.5 py-0.5 font-semibold ${badge.cls}`}
                   >
                     {badge.label}
                   </span>

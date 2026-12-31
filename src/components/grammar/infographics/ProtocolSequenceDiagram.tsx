@@ -6,13 +6,12 @@
  * message details, and a "Show as table" accessibility fallback.
  */
 import * as React from 'react'
-import { AlertTriangle, ChevronRight, Lock, Unlock } from 'lucide-react'
+import { AlertTriangle, Lock, Unlock } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { PlainTable, type BlockBase } from '../blocks'
 import { TONE_CLASS } from '../Chip'
-import { ChoiceChips } from '../ChoiceChips'
 import type { ChipTone } from '../chipRegistry'
-import { InfographicFrame } from './InfographicFrame'
+import { InfographicFrame, InfographicInspectChevron } from './InfographicFrame'
 
 export interface ProtocolSequenceActor {
   id: string
@@ -70,6 +69,45 @@ export interface ProtocolSequenceDiagramProps extends BlockBase {
   note?: React.ReactNode
 }
 
+function SequenceArrowGlyph({
+  direction,
+  barFill,
+  leftArrowBorder,
+  rightArrowBorder,
+}: {
+  direction: 'left' | 'right' | 'self'
+  barFill: string
+  leftArrowBorder: string
+  rightArrowBorder: string
+}) {
+  if (direction === 'left') {
+    return (
+      <>
+        <span
+          className={cn(
+            'h-0 w-0 shrink-0 border-y-[4px] border-r-[7px] border-y-transparent',
+            leftArrowBorder
+          )}
+        />
+        <div className={cn('h-[2px] flex-1', barFill)} />
+        <span className={cn('h-2 w-2 shrink-0 rounded-full', barFill)} />
+      </>
+    )
+  }
+  return (
+    <>
+      <span className={cn('h-2 w-2 shrink-0 rounded-full', barFill)} />
+      <div className={cn('h-[2px] flex-1', barFill)} />
+      <span
+        className={cn(
+          'h-0 w-0 shrink-0 border-y-[4px] border-l-[7px] border-y-transparent',
+          rightArrowBorder
+        )}
+      />
+    </>
+  )
+}
+
 export function ProtocolSequenceDiagram({
   actors,
   messages,
@@ -81,7 +119,6 @@ export function ProtocolSequenceDiagram({
   note,
   ...frame
 }: ProtocolSequenceDiagramProps) {
-  const variantLabelId = React.useId()
   const [asTable, setAsTable] = React.useState(false)
   const [variantId, setVariantId] = React.useState(defaultVariantId ?? variants?.[0]?.id ?? '')
   const [selectedMsgId, setSelectedMsgId] = React.useState<string | null>(defaultSelectedMsgId)
@@ -115,44 +152,38 @@ export function ProtocolSequenceDiagram({
       onToggleTable={() => setAsTable((v) => !v)}
       isEmpty={activeMessages.length === 0}
       defaultEmptyThing="sequence messages"
+      variantStrip={
+        variants && variants.length > 1
+          ? {
+              label: variantLabel,
+              value: activeVariant?.id ?? '',
+              onChange: (next) => {
+                setVariantId(next)
+                setSelectedMsgId(null)
+              },
+              summary: activeVariant?.summary,
+              options: variants.map((v) => ({
+                value: v.id,
+                label: v.label,
+                marker: v.badge ? (
+                  <span
+                    className={cn(
+                      'ml-1.5 inline-flex items-center rounded-[4px] border px-1.5 py-0.5 type-chip',
+                      v.badgeTone
+                        ? TONE_CLASS[v.badgeTone]
+                        : 'border-border bg-muted/50 text-muted-foreground'
+                    )}
+                  >
+                    {v.badge}
+                  </span>
+                ) : undefined,
+              })),
+            }
+          : undefined
+      }
       note={note}
       source={source}
     >
-      {variants && variants.length > 1 && (
-        <div className="flex flex-col gap-1.5">
-          <span id={variantLabelId} className="type-eyebrow text-muted-foreground">
-            {variantLabel}
-          </span>
-          <ChoiceChips
-            labelledBy={variantLabelId}
-            value={activeVariant?.id ?? ''}
-            onChange={(next) => {
-              setVariantId(next)
-              setSelectedMsgId(null)
-            }}
-            options={variants.map((v) => ({
-              value: v.id,
-              label: v.label,
-              marker: v.badge ? (
-                <span
-                  className={cn(
-                    'ml-1.5 inline-flex items-center rounded-[4px] border px-1.5 py-0.5 type-chip',
-                    v.badgeTone
-                      ? TONE_CLASS[v.badgeTone]
-                      : 'border-border bg-muted/50 text-muted-foreground'
-                  )}
-                >
-                  {v.badge}
-                </span>
-              ) : undefined,
-            }))}
-          />
-          {activeVariant?.summary && (
-            <p className="type-small text-muted-foreground">{activeVariant.summary}</p>
-          )}
-        </div>
-      )}
-
       {asTable ? (
         <PlainTable
           columns={['#', 'Direction', 'Message', 'Size', 'Protection', 'Notes']}
@@ -289,14 +320,7 @@ export function ProtocolSequenceDiagram({
                           </span>
                         </div>
                         {interactive && (
-                          <ChevronRight
-                            size={14}
-                            aria-hidden="true"
-                            className={cn(
-                              'mt-0.5 shrink-0 transition-transform',
-                              isSelected ? 'rotate-90 text-primary' : 'text-muted-foreground'
-                            )}
-                          />
+                          <InfographicInspectChevron selected={isSelected} className="mt-0.5" />
                         )}
                       </div>
 
@@ -305,29 +329,12 @@ export function ProtocolSequenceDiagram({
                         className="relative my-0.5 flex items-center sm:hidden"
                         aria-hidden="true"
                       >
-                        {direction === 'left' ? (
-                          <>
-                            <span
-                              className={cn(
-                                'h-0 w-0 shrink-0 border-y-[4px] border-r-[7px] border-y-transparent',
-                                leftArrowBorder
-                              )}
-                            />
-                            <div className={cn('h-[2px] flex-1', barFill)} />
-                            <span className={cn('h-2 w-2 shrink-0 rounded-full', barFill)} />
-                          </>
-                        ) : (
-                          <>
-                            <span className={cn('h-2 w-2 shrink-0 rounded-full', barFill)} />
-                            <div className={cn('h-[2px] flex-1', barFill)} />
-                            <span
-                              className={cn(
-                                'h-0 w-0 shrink-0 border-y-[4px] border-l-[7px] border-y-transparent',
-                                rightArrowBorder
-                              )}
-                            />
-                          </>
-                        )}
+                        <SequenceArrowGlyph
+                          direction={direction}
+                          barFill={barFill}
+                          leftArrowBorder={leftArrowBorder}
+                          rightArrowBorder={rightArrowBorder}
+                        />
                       </div>
 
                       {/* Desktop lifeline-aligned directional arrow bar */}
@@ -360,29 +367,12 @@ export function ProtocolSequenceDiagram({
                             style={{ left: `${startColPct}%`, width: `${spanPct}%` }}
                             className="absolute top-1/2 flex -translate-y-1/2 items-center"
                           >
-                            {direction === 'left' ? (
-                              <>
-                                <span
-                                  className={cn(
-                                    'h-0 w-0 shrink-0 border-y-[4px] border-r-[7px] border-y-transparent',
-                                    leftArrowBorder
-                                  )}
-                                />
-                                <div className={cn('h-[2px] flex-1', barFill)} />
-                                <span className={cn('h-2 w-2 shrink-0 rounded-full', barFill)} />
-                              </>
-                            ) : (
-                              <>
-                                <span className={cn('h-2 w-2 shrink-0 rounded-full', barFill)} />
-                                <div className={cn('h-[2px] flex-1', barFill)} />
-                                <span
-                                  className={cn(
-                                    'h-0 w-0 shrink-0 border-y-[4px] border-l-[7px] border-y-transparent',
-                                    rightArrowBorder
-                                  )}
-                                />
-                              </>
-                            )}
+                            <SequenceArrowGlyph
+                              direction={direction}
+                              barFill={barFill}
+                              leftArrowBorder={leftArrowBorder}
+                              rightArrowBorder={rightArrowBorder}
+                            />
                           </div>
                         )}
                       </div>

@@ -9,7 +9,6 @@ import { ArrowDown, ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { PlainTable, type BlockBase } from '../blocks'
 import { TONE_CLASS } from '../Chip'
-import { ChoiceChips } from '../ChoiceChips'
 import type { ChipTone } from '../chipRegistry'
 import { InfographicFrame } from './InfographicFrame'
 
@@ -52,7 +51,6 @@ export function DecisionGateTree({
   note,
   ...frame
 }: DecisionGateTreeProps) {
-  const scenarioLabelId = React.useId()
   const [asTable, setAsTable] = React.useState(false)
   const [scenarioId, setScenarioId] = React.useState(defaultScenarioId ?? scenarios[0]?.id ?? '')
 
@@ -76,23 +74,19 @@ export function DecisionGateTree({
       onToggleTable={() => setAsTable((v) => !v)}
       isEmpty={scenarios.length === 0}
       defaultEmptyThing="decision scenarios"
+      variantStrip={
+        !asTable && scenarios.length > 1
+          ? {
+              label: scenarioLabel,
+              value: activeScenario?.id ?? '',
+              onChange: setScenarioId,
+              options: scenarios.map((s) => ({ value: s.id, label: s.label })),
+            }
+          : undefined
+      }
       note={note}
       source={source}
     >
-      {!asTable && scenarios.length > 1 && (
-        <div className="flex flex-col gap-1.5">
-          <span id={scenarioLabelId} className="type-eyebrow text-muted-foreground">
-            {scenarioLabel}
-          </span>
-          <ChoiceChips
-            labelledBy={scenarioLabelId}
-            value={activeScenario?.id ?? ''}
-            onChange={setScenarioId}
-            options={scenarios.map((s) => ({ value: s.id, label: s.label }))}
-          />
-        </div>
-      )}
-
       {asTable ? (
         <PlainTable columns={tableColumns} rows={tableRows} />
       ) : activeScenario ? (

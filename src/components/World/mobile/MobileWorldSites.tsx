@@ -639,11 +639,11 @@ export function MobileWorldSites({
                       <p className="text-xs text-fg2">{layerData.building.name}</p>
                     </div>
                     {mode === 'quantum' && layerData.exposed > 0 ? (
-                      <span className="type-chip inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-chip-critical-border bg-chip-critical-bg px-2 py-0.5 font-bold text-chip-critical-fg">
+                      <span className="type-small inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-chip-critical-border bg-chip-critical-bg px-2 py-0.5 font-bold text-chip-critical-fg">
                         {layerData.exposed}/{layerData.total} exposed
                       </span>
                     ) : (
-                      <span className="type-chip inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-chip-ok-border bg-chip-ok-bg px-2 py-0.5 font-bold text-chip-ok-fg">
+                      <span className="type-small inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-chip-ok-border bg-chip-ok-bg px-2 py-0.5 font-bold text-chip-ok-fg">
                         <ShieldCheck className="h-3 w-3" aria-hidden />
                         {layerData.migrated}/{layerData.total} PQC
                       </span>

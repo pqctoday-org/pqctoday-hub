@@ -355,7 +355,7 @@ export const EmbedLayout = () => {
       ) : isNarrowSidebar ? (
         // Narrow sidebar: each word on its own line, centered
         <span
-          className="type-chip font-bold text-center leading-tight"
+          className="type-small font-bold text-center leading-tight"
           style={navFg ? { color: navFg } : undefined}
         >
           {brandParts.map((part, i) => (

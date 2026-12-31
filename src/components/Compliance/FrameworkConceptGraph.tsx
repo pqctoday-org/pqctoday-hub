@@ -137,7 +137,7 @@ function ConceptNode({ data }: NodeProps) {
     >
       <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
       <div style={{ fontWeight: d.isCenter ? 600 : 500, wordBreak: 'break-word' }}>{d.label}</div>
-      <div className="type-chip mt-0.5 opacity-70">{kindOf(d)}</div>
+      <div className="type-small mt-0.5 opacity-70">{kindOf(d)}</div>
       {d.primaryUrl ? (
         <a
           href={d.primaryUrl}

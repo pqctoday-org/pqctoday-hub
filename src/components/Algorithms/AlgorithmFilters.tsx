@@ -349,7 +349,7 @@ export function AlgorithmFilters({
           {roleDefaults.map(({ key, label }) => (
             <span
               key={key}
-              className="type-chip inline-flex items-center gap-1 rounded-[4px] border border-primary/30 bg-muted px-2.5 py-1 text-foreground"
+              className="type-small inline-flex items-center gap-1 rounded-[4px] border border-primary/30 bg-muted px-2.5 py-1 text-foreground"
             >
               Role default: {label}
               <Button

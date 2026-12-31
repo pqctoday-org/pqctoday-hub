@@ -104,7 +104,7 @@ export const ComplianceImpactSection = ({
                           : meta.description
                       }
                       className={clsx(
-                        'type-chip font-bold px-2 py-0.5 rounded-[4px]',
+                        'type-small font-bold px-2 py-0.5 rounded-[4px]',
                         BINDING_CHIP_CLASS[chip]
                       )}
                     >
@@ -114,7 +114,7 @@ export const ComplianceImpactSection = ({
                 })()}
               <span
                 className={clsx(
-                  'type-chip font-bold px-2 py-0.5 rounded-[4px]',
+                  'type-small font-bold px-2 py-0.5 rounded-[4px]',
                   c.requiresPQC === true
                     ? 'bg-warning/10 text-warning'
                     : c.requiresPQC === null

@@ -38,7 +38,7 @@ export function MobileBadge({ count, tone = 'danger', className, testId }: Mobil
     <span
       data-testid={testId}
       className={cn(
-        'type-chip absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-[4px] px-1 font-bold',
+        'type-small absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-[4px] px-1 font-bold leading-none',
         toneClass,
         className
       )}

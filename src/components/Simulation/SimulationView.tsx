@@ -1947,12 +1947,7 @@ export function SimulationView() {
         detail: `${standing} · ${MATURITY_LEVEL_NAMES[dlv]}${owner ? ' · you' : ''}`,
         extra:
           fp.parallelWith && fp.parallelWith.length > 0 ? (
-            <span
-              className="type-chip shrink-0 rounded-[4px] bg-secondary/15 px-1.5 py-0.5 font-mono font-bold text-secondary"
-              title={`Runs ${fp.cadence} with ${fp.parallelWith
-                .map((id) => FRAMEWORK_PHASES[id].name)
-                .join(', ')} — work them together, not strictly in sequence.`}
-            >
+            <span className="shrink-0 rounded-[4px] bg-secondary/15 px-1.5 py-0.5 font-mono text-sim-micro font-bold text-secondary">
               {fp.cadence === 'iterative' ? '⇄' : '∥'}{' '}
               {fp.parallelWith.map((id) => FRAMEWORK_PHASES[id].number).join(',')}
             </span>
@@ -3826,7 +3821,7 @@ export function SimulationView() {
                   href={FRAMEWORK_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  title={`${FRAMEWORK_NAME} ${FRAMEWORK_VERSION} — ${FRAMEWORK_AUTHOR} (${FRAMEWORK_LICENSE})`}
+                  aria-label={`${FRAMEWORK_NAME} ${FRAMEWORK_VERSION} — ${FRAMEWORK_AUTHOR} (${FRAMEWORK_LICENSE})`}
                   className="underline decoration-dotted underline-offset-2 hover:text-muted-foreground"
                 >
                   {FRAMEWORK_VERSION} ↗
@@ -4106,7 +4101,8 @@ export function SimulationView() {
               </span>
             </div>
             <div
-              title={`Illustrative game funds — ${availableBudgetM} available`}
+              title="Illustrative game funds"
+              aria-label={`Illustrative game funds — ${availableBudgetM} available (earned ${budgetSecured}, spent ${spentBudgetM}, target ${budgetTarget})`}
               className="flex flex-col gap-px px-2.5 py-1.5 text-left"
             >
               <span className="type-eyebrow font-mono text-sim-micro font-bold text-muted-foreground">
@@ -4137,7 +4133,6 @@ export function SimulationView() {
                 type="button"
                 onClick={() => autoRunPlayer.start({ mode: autoRunPlayer.resumeMode })}
                 disabled={autoRunPlayer.running}
-                title="Resume the migration run from where you left off (it picks up at the first step you haven’t completed). Use Reset run to start over from the beginning."
                 className="h-auto rounded-md bg-primary px-3 py-1.5 font-mono text-sim-chip font-bold text-background disabled:opacity-40"
               >
                 ▶ Resume
@@ -4158,7 +4153,6 @@ export function SimulationView() {
               type="button"
               onClick={() => setPlayModalOpen(true)}
               disabled={autoRunPlayer.running}
-              title="Choose how to play the simulation — Executive Overview, Full Migration Journey, or a single phase, each with an optional deep-dive."
               className="h-auto rounded-md bg-primary px-3 py-1.5 font-mono text-sim-chip font-bold text-background disabled:opacity-40"
             >
               ▶ Play
@@ -4777,7 +4771,7 @@ export function SimulationView() {
                   <div className="flex min-h-0 flex-col overflow-auto rounded-xl border border-border bg-card p-3">
                     <div className="mb-2 flex items-center justify-between">
                       <Eyebrow>Phase journey</Eyebrow>
-                      <span className="type-chip rounded-[4px] bg-muted px-2 py-0.5 font-mono font-bold text-muted-foreground">
+                      <span className="rounded-[4px] bg-muted px-2 py-0.5 font-mono text-sim-chip font-bold text-muted-foreground">
                         0 → 7 → ◆
                       </span>
                     </div>
@@ -4801,7 +4795,7 @@ export function SimulationView() {
                 <div className="flex min-h-0 flex-col rounded-xl border border-border bg-card p-5">
                   <div className="mb-1 flex flex-wrap items-center gap-2.5">
                     <span
-                      className={`type-chip rounded-[4px] px-2 py-0.5 font-mono font-bold ${
+                      className={`rounded-[4px] px-2 py-0.5 font-mono text-sim-micro font-bold ${
                         phaseCleared ? 'bg-success/15 text-success' : 'bg-primary/15 text-primary'
                       }`}
                     >
@@ -4816,7 +4810,7 @@ export function SimulationView() {
                       // W2c: be honest that an AI-delegated phase wasn't learned by the
                       // player — the maturity credit is real, the understanding isn't.
                       <>
-                        <span className="type-chip rounded-[4px] bg-warning/15 px-2 py-0.5 font-mono font-bold text-warning">
+                        <span className="rounded-[4px] bg-warning/15 px-2 py-0.5 font-mono text-sim-chip font-bold text-warning">
                           RUN BY AI · UNVERIFIED
                         </span>
                         <Expander compact title="What this means">
@@ -4912,10 +4906,7 @@ export function SimulationView() {
                               return (
                                 <span
                                   key={r.id}
-                                  // FTE is the one datum the Team-card merge dropped from
-                                  // view; kept here on hover (2026-08-02 gap analysis) so
-                                  // the staffing figure isn't lost outright.
-                                  title={`${r.label} — ${r.typicalFte} FTE · ${you ? 'your seat' : 'run by your AI team'}`}
+                                  aria-label={`${r.label} — ${r.typicalFte} FTE (${you ? 'your seat' : 'run by your AI team'})`}
                                   className="flex items-center gap-1.5 rounded-full border border-border bg-muted/40 py-0.5 pl-0.5 pr-2"
                                 >
                                   <span
@@ -5265,7 +5256,7 @@ export function SimulationView() {
                                           {earned ? 'passed ✓' : `${done}/${total} checks`}
                                         </span>
                                         {goal && (
-                                          <span className="type-chip shrink-0 rounded-[4px] bg-warning/15 px-2 py-0.5 font-mono font-bold text-warning">
+                                          <span className="shrink-0 rounded-[4px] bg-warning/15 px-2 py-0.5 font-mono text-sim-chip font-bold text-warning">
                                             GOAL
                                           </span>
                                         )}
@@ -5854,7 +5845,7 @@ export function SimulationView() {
                                     </span>
                                   </span>
                                   <span
-                                    className={`type-chip rounded-[4px] px-1.5 py-0.5 font-bold ${
+                                    className={`rounded-[4px] px-1.5 py-0.5 text-sim-micro font-bold ${
                                       readinessTrend.delta > 0
                                         ? 'bg-success/15 text-success'
                                         : 'bg-muted text-muted-foreground'
@@ -6282,7 +6273,7 @@ export function SimulationView() {
                                                 {track.label.split('—')[0].trim()}
                                               </span>
                                               {lead && (
-                                                <span className="type-chip shrink-0 rounded-[4px] bg-secondary/20 px-1.5 py-0.5 font-mono font-bold text-secondary">
+                                                <span className="shrink-0 rounded-[4px] bg-secondary/20 px-1.5 py-0.5 font-mono text-sim-chip font-bold text-secondary">
                                                   lead
                                                 </span>
                                               )}

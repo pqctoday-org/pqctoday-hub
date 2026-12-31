@@ -123,7 +123,7 @@ export function PolicyTimeline({
                       b.oneSided ? 'rounded-r-none' : ''
                     }`}
                     style={{ left: `${left}%`, width: `${width}%` }}
-                    title={`${b.rule.effectiveFrom ?? b.rule.after ?? 'always'} → ${b.rule.effectiveUntil ?? (b.oneSided ? 'onward' : 'always')}`}
+                    aria-label={`${b.rule.effectiveFrom ?? b.rule.after ?? 'always'} to ${b.rule.effectiveUntil ?? (b.oneSided ? 'onward' : 'always')}`}
                   />
                   {b.oneSided && (
                     <span

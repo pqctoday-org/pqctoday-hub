@@ -3921,7 +3921,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
         {sabError ? (
-          <span className="type-chip inline-flex items-center gap-1.5 rounded-[4px] bg-status-error/10 px-2.5 py-0.5 font-semibold tracking-wide text-status-error">
+          <span className="type-small inline-flex items-center gap-1.5 rounded-[4px] bg-status-error/10 px-2.5 py-0.5 font-semibold tracking-wide text-status-error">
             <span className="h-1.5 w-1.5 rounded-full bg-status-error" />
             {/SharedArrayBuffer/i.test(sabError)
               ? 'SharedArrayBuffer unavailable — requires a Chromium-based browser with cross-origin isolation'
@@ -3930,7 +3930,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({
         ) : ssState === 'UNINITIALIZED' ? (
           <span
             data-testid="vpn-engine-status"
-            className="type-chip inline-flex items-center gap-1.5 rounded-[4px] bg-muted px-2.5 py-0.5 font-semibold tracking-wide text-muted-foreground"
+            className="type-small inline-flex items-center gap-1.5 rounded-[4px] bg-muted px-2.5 py-0.5 font-semibold tracking-wide text-muted-foreground"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground" />
             Ready: click Generate Certs or Run IKEv2 exchange
@@ -3938,7 +3938,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({
         ) : ssState === 'LOADING' ? (
           <span
             data-testid="vpn-engine-status"
-            className="type-chip inline-flex items-center gap-1.5 rounded-[4px] bg-muted px-2.5 py-0.5 font-semibold tracking-wide text-muted-foreground"
+            className="type-small inline-flex items-center gap-1.5 rounded-[4px] bg-muted px-2.5 py-0.5 font-semibold tracking-wide text-muted-foreground"
           >
             <Loader2 size={10} className="animate-spin" />
             Compiling strongSwan WASM ({loadElapsedSec}s) — can take up to ~2 minutes on first load…
@@ -3947,7 +3947,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({
           <>
             <span
               data-testid="vpn-engine-status"
-              className="type-chip inline-flex items-center gap-1.5 rounded-[4px] bg-status-error/10 px-2.5 py-0.5 font-semibold tracking-wide text-status-error"
+              className="type-small inline-flex items-center gap-1.5 rounded-[4px] bg-status-error/10 px-2.5 py-0.5 font-semibold tracking-wide text-status-error"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-status-error" />
               strongSwan WASM failed to start
@@ -3965,12 +3965,12 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({
             )}
           </>
         ) : ssState === 'RUNNING' ? (
-          <span className="type-chip inline-flex items-center gap-1.5 rounded-[4px] bg-status-success/10 px-2.5 py-0.5 font-semibold tracking-wide text-status-success">
+          <span className="type-small inline-flex items-center gap-1.5 rounded-[4px] bg-status-success/10 px-2.5 py-0.5 font-semibold tracking-wide text-status-success">
             <span className="h-1.5 w-1.5 rounded-full bg-status-success" />
             Daemon running
           </span>
         ) : (
-          <span className="type-chip inline-flex items-center gap-1.5 rounded-[4px] bg-status-success/10 px-2.5 py-0.5 font-semibold tracking-wide text-status-success">
+          <span className="type-small inline-flex items-center gap-1.5 rounded-[4px] bg-status-success/10 px-2.5 py-0.5 font-semibold tracking-wide text-status-success">
             <span className="h-1.5 w-1.5 rounded-full bg-status-success" />
             strongSwan WASM ready
           </span>

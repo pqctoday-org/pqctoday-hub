@@ -102,6 +102,17 @@ function layoutLaneMilestones(
   return { items, rowCount: Math.max(1, rowEnds.length) }
 }
 
+function TodayGuideLine({ pct }: { pct: number | null }) {
+  if (pct === null) return null
+  return (
+    <div
+      aria-hidden="true"
+      style={{ left: `${pct}%` }}
+      className="pointer-events-none absolute top-0 bottom-0 border-l border-dashed border-primary/70"
+    />
+  )
+}
+
 export function ScopedSwimlaneTimeline({
   yearFrom,
   yearTo,
@@ -248,13 +259,7 @@ export function ScopedSwimlaneTimeline({
                         className="absolute left-0 right-0 top-[10px] h-[2px] bg-border"
                         aria-hidden="true"
                       />
-                      {todayPct !== null && (
-                        <div
-                          aria-hidden="true"
-                          style={{ left: `${todayPct}%` }}
-                          className="pointer-events-none absolute top-0 bottom-0 border-l border-dashed border-primary/70"
-                        />
-                      )}
+                      <TodayGuideLine pct={todayPct} />
 
                       {items.map(({ milestone: m, pct, align, row }) => {
                         const isSelected = selectedId === m.id
@@ -334,13 +339,7 @@ export function ScopedSwimlaneTimeline({
                   <div className="space-y-1.5">
                     {/* Row 1: Y (migrate) + X (secret shelf-life) */}
                     <div className="relative h-6 rounded-[4px] bg-muted/60">
-                      {todayPct !== null && (
-                        <div
-                          aria-hidden="true"
-                          style={{ left: `${todayPct}%` }}
-                          className="pointer-events-none absolute top-0 bottom-0 border-l border-dashed border-primary/70"
-                        />
-                      )}
+                      <TodayGuideLine pct={todayPct} />
                       <div
                         style={{
                           left: `${clampPct(moscaOverlay.captureYear, yearFrom, yearTo)}%`,
@@ -394,13 +393,7 @@ export function ScopedSwimlaneTimeline({
 
                     {/* Row 2: Z · CRQC window */}
                     <div className="relative h-6 rounded-[4px] bg-muted/40">
-                      {todayPct !== null && (
-                        <div
-                          aria-hidden="true"
-                          style={{ left: `${todayPct}%` }}
-                          className="pointer-events-none absolute top-0 bottom-0 border-l border-dashed border-primary/70"
-                        />
-                      )}
+                      <TodayGuideLine pct={todayPct} />
                       <div
                         style={{
                           left: `${clampPct(moscaOverlay.crqcWindowStart, yearFrom, yearTo)}%`,

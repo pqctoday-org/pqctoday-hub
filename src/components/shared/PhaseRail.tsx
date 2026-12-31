@@ -311,7 +311,7 @@ export function PhaseRail() {
 
       {yourViewLabel && !collapsed && (
         <div className="px-2 pt-2">
-          <span className="type-chip inline-block rounded-[4px] bg-primary/10 px-2 py-0.5 font-medium text-primary">
+          <span className="type-small inline-block rounded-[4px] bg-primary/10 px-2 py-0.5 font-medium text-primary">
             your view: {yourViewLabel}
           </span>
         </div>
