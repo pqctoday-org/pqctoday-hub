@@ -15,7 +15,7 @@ import {
 import { CITY_STORIES, storiesForBuilding, storiesForUseCase, type CityStory } from './cityStories'
 import { buildingThreats } from './cityThreats'
 import { isQuantumExposed, type BreakMode } from './worldCrypto'
-import { readingCardArea } from './worldCardLayout'
+import { freeCityArea, readingCardArea } from './worldCardLayout'
 
 vi.mock('@/utils/analytics', () => ({ logWorldRoomOpened: vi.fn() }))
 
@@ -118,6 +118,15 @@ describe('the explainers', () => {
     expect(readingCardArea(false)).toContain('right-3')
     for (const open of [true, false]) expect(readingCardArea(open)).toContain('left-[4.75rem]')
   })
+
+  it('leave the same free part of the City as the 3D view frames a building in', () => {
+    const view = { width: 1220, height: 850 }
+    expect(freeCityArea('none', view)).toEqual({ left: 76, top: 64, width: 1132, height: 774 })
+    expect(freeCityArea('building', view).width).toBe(1220 - 76 - 390 - 24)
+    expect(freeCityArea('story', view).width).toBe(1220 - 76 - 560 - 24)
+    // A narrower view gives the story less, never under 380px.
+    expect(freeCityArea('story', { width: 700, height: 850 }, 768).width).toBe(700 - 76 - 380 - 24)
+  })
 })
 
 describe('the building summary', () => {
@@ -149,13 +158,18 @@ describe('the building summary', () => {
 
   it('shows the quantum bar in quantum mode, and counts AI stories in AI mode instead', () => {
     const { unmount } = panel('quantum')
-    expect(screen.getByLabelText('Service PQC readiness breakdown')).toBeInTheDocument()
-    expect(screen.getAllByText(/quantum-exposed/).length).toBeGreaterThan(0)
+    expect(document.querySelector('[data-service-bar]')).not.toBeNull()
+    expect(document.querySelector('[data-service-counts]')).toHaveTextContent(
+      /^8 services: up to 7 rely on public keys a quantum computer could break; 1 of those 7 is already testing a post-quantum replacement; 1 lists no such keys\.$/
+    )
     unmount()
     panel('ai')
-    expect(screen.queryByLabelText('Service PQC readiness breakdown')).toBeNull()
-    expect(screen.queryByText(/quantum-exposed/)).toBeNull()
-    expect(screen.getByText(/1 AI-assisted attack story/)).toBeInTheDocument()
+    expect(document.querySelector('[data-service-bar]')).toBeNull()
+    expect(document.querySelector('[data-service-counts]')).toBeNull()
+    expect(document.querySelector('[data-world-building]')).not.toHaveTextContent(
+      /quantum computer could break/
+    )
+    expect(screen.getByText('1 AI story, from reported attacks.')).toBeInTheDocument()
   })
 
   it('records the visit and counts the questions answered there', () => {

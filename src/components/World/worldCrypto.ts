@@ -33,10 +33,60 @@ export const QUANTUM_FOCUS_OPTIONS: readonly {
   { id: 'pqc', label: 'Already PQC', shortLabel: 'Already PQC' },
 ]
 
-/** How exposed a place is, said rather than coloured: "3 of 7 services quantum-exposed". */
+/** How exposed a place is, said rather than coloured: "Up to 3 of 7 services exposed". */
 export function exposureInWords(cases: readonly IndustryUseCase[]): string {
   if (cases.length === 0) return 'The PQC team: eight roles'
-  return `${cases.filter(isQuantumExposed).length} of ${cases.length} ${cases.length === 1 ? 'service' : 'services'} quantum-exposed`
+  const exposed = cases.filter(isQuantumExposed).length
+  return `${exposed > 0 ? 'Up to ' : ''}${exposed} of ${cases.length} ${cases.length === 1 ? 'service' : 'services'} exposed to a quantum computer`
+}
+
+export interface ServiceCounts {
+  total: number
+  /** Rely on public keys a quantum computer could break; the two parts below add up to it. */
+  exposed: number
+  exposedInPilot: number
+  /** Post-quantum cryptography is in production. */
+  moved: number
+  /** Neither: the record lists no such key. */
+  other: number
+}
+
+/** A building's services in parts that add up: exposed + moved + other = total. */
+export function serviceCounts(cases: readonly IndustryUseCase[]): ServiceCounts {
+  const exposedCases = cases.filter(isQuantumExposed)
+  const moved = cases.filter((u) => u.migrationStatus === 'production').length
+  return {
+    total: cases.length,
+    exposed: exposedCases.length,
+    exposedInPilot: exposedCases.filter((u) => u.migrationStatus === 'pilot').length,
+    moved,
+    other: cases.length - exposedCases.length - moved,
+  }
+}
+
+/** Why a count of exposed services is the most it can be. */
+export const COUNT_IS_UPPER_LIMIT =
+  'An upper limit: a service is counted when its published record lists such a key, even where some products have already changed.'
+
+/** The counts as sentences: "9 services: all 9 rely on ...; 1 of those 9 is testing ...". */
+export function serviceCountsInWords(cases: readonly IndustryUseCase[]): string {
+  const { total, exposed, exposedInPilot, moved, other } = serviceCounts(cases)
+  const rely = (n: number) => (n === 1 ? 'relies' : 'rely')
+  const parts: string[] = []
+  if (exposed > 0) {
+    const all = exposed === total
+    parts.push(
+      `${all ? (total === 1 ? 'it' : `all ${total}`) : `up to ${exposed}`} ${rely(exposed)} on public keys a quantum computer could break`
+    )
+    if (exposedInPilot > 0)
+      parts.push(
+        `${exposedInPilot} of those ${exposed} ${exposedInPilot === 1 ? 'is' : 'are'} already testing a post-quantum replacement`
+      )
+  }
+  if (moved > 0)
+    parts.push(`${moved} already ${moved === 1 ? 'uses' : 'use'} post-quantum cryptography`)
+  if (other > 0) parts.push(`${other} ${other === 1 ? 'lists' : 'list'} no such keys`)
+  return `${total} ${total === 1 ? 'service' : 'services'}: ${parts.join('; ')}.`
 }
 
 export function hasConfidentialityExposure(cases: readonly IndustryUseCase[]): boolean {

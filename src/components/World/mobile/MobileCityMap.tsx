@@ -6,6 +6,7 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { ChoiceChips } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { CITY_GROUPS, type CityBuilding, type CityGroup } from '../cityBuildings'
+import { aiStoryBuildingIds } from '../cityAiStories'
 import { CityPictureMap } from '../CityPictureMap'
 import type { MachineLink } from '../cityLayout'
 import type { CityLink } from '../cityLinks'
@@ -152,7 +153,10 @@ export function MobileCityMap({
             exposure={exposure}
             mode={mode}
             selectedId={selectedId}
-            isFaded={(b) => !visibleIds.has(b.id)}
+            // In AI mode the places with an AI-assisted attack story stand out.
+            isFaded={(b) =>
+              !visibleIds.has(b.id) || (mode === 'ai' && !aiStoryBuildingIds().has(b.id))
+            }
             onSelectBuilding={onSelectBuilding}
             onSelectMachine={onSelectMachine}
             flyToRef={flyToRef}
@@ -162,7 +166,10 @@ export function MobileCityMap({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-card px-3 py-2 text-xs text-fg2">
-          <span>Drag or pinch · tap a place or a machine</span>
+          <span>
+            Drag or pinch · tap a place or a machine
+            {mode === 'ai' && ' · faded places have no AI story yet'}
+          </span>
           <FilterDropdown
             className="min-w-[11rem]"
             noContainer

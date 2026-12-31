@@ -46,7 +46,8 @@ import {
   type CityChoice,
 } from './citySpeed'
 import { buildWorldSearchIndex, type WorldSearchEntry } from './worldSearch'
-import { readingCardArea } from './worldCardLayout'
+import type { AddressStep } from './useWorldAddress'
+import { readingArea, readingCardArea, type SidePanel } from './worldCardLayout'
 
 import {
   AIRPORT_ROAD_X,
@@ -186,7 +187,7 @@ interface Props {
   /** A threat record to highlight inside that building on arrival (e.g. from Threats). */
   highlightThreatId?: string | null
   /** Told when the open building changes, so the address can name it. */
-  onSelectBuilding?: (id: string | null) => void
+  onSelectBuilding?: (id: string | null, step?: AddressStep) => void
   /** Told when the open service card changes, so the address can name ?usecase=. */
   onSelectUseCase?: (id: string | null) => void
   /** Told when a story opens or closes, so the address can name ?story=. */
@@ -287,6 +288,7 @@ export function CityView({
   // The address can change while the city stays open (browser Back or Forward, the City button):
   // open the building it names. A change the city reported itself is already shown.
   const reportedRef = useRef(initialBuildingId)
+  const tourEndRef = useRef(false)
   const reportedUseCaseRef = useRef(initialUseCaseId)
   const reportedStoryRef = useRef(initialStoryId)
   useFollowAddress(initialBuildingId, selectedId, setSelectedId)
@@ -306,7 +308,10 @@ export function CityView({
   useEffect(() => {
     if (selectedId === reportedRef.current) return
     reportedRef.current = selectedId
-    onSelectBuilding?.(selectedId)
+    // The tour's end closes the last building but is a step of its own: Back returns to that stop.
+    const step = tourEndRef.current ? 'open' : undefined
+    tourEndRef.current = false
+    onSelectBuilding?.(selectedId, step)
   }, [selectedId, onSelectBuilding])
   useEffect(() => {
     if (useCaseId === reportedUseCaseRef.current) return
@@ -2087,6 +2092,7 @@ export function CityView({
     if (i === null) return
     const stop = tourStops[i]
     if (!stop) {
+      tourEndRef.current = selectedId !== null
       setSelectedId(null)
       flyToRef.current?.(4, 4)
       return
@@ -2106,6 +2112,7 @@ export function CityView({
 
   const hoverBuilding = hover ? ALL_BUILDINGS.find((b) => b.id === hover.id) : undefined
   const selected = selectedId ? ALL_BUILDINGS.find((b) => b.id === selectedId) : undefined
+  const sidePanel: SidePanel = story ? 'story' : selected ? 'building' : 'none'
   const openCase = useCaseId ? useCases.get(useCaseId) : undefined
   const stop = tour !== null ? tourStops[tour] : undefined
   // One card at a time: an explainer or the first-visit card takes the place of the tour card.
@@ -2170,12 +2177,9 @@ export function CityView({
   const selectedRolePrompt = selected
     ? roleDecisionForBuilding(
         selectedPersona,
-        selected.name,
         casesOf(selected),
         facts.threats.get(selected.id),
-        facts.links.filter((l) => l.to === selected.id).length,
-        casesOf(selected).filter(isQuantumExposed).length,
-        selected.id
+        facts.links.filter((l) => l.to === selected.id).length
       )
     : null
 
@@ -2255,8 +2259,8 @@ export function CityView({
           data-testid="city-context-banner"
           data-building-open={selected ? 'true' : 'false'}
           className={
-            selected
-              ? 'pointer-events-none absolute left-[4.75rem] right-[calc(min(390px,92vw)+1.5rem)] top-16 z-30 flex flex-col items-center gap-1.5'
+            sidePanel !== 'none'
+              ? `pointer-events-none absolute top-16 z-30 flex flex-col items-center gap-1.5 ${readingArea(sidePanel)}`
               : 'pointer-events-none absolute left-1/2 top-16 z-30 flex max-w-[min(740px,92vw)] -translate-x-1/2 flex-col items-center gap-1.5'
           }
         >
@@ -2290,9 +2294,9 @@ export function CityView({
                   <span className="font-semibold text-heading">
                     See what cryptography protects daily life:
                   </span>{' '}
-                  {facts.summary.exposedServices} of {facts.summary.totalServices} services rely on
-                  quantum-vulnerable public keys ({facts.summary.productionPqcServices} already
-                  post-quantum).
+                  up to {facts.summary.exposedServices} of {facts.summary.totalServices} services
+                  rely on public keys a quantum computer could break;{' '}
+                  {facts.summary.productionPqcServices} already use post-quantum cryptography.
                 </span>
                 {onHowItWorks && (
                   <Button
@@ -2320,7 +2324,7 @@ export function CityView({
               <>
                 <span>
                   <span className="font-semibold text-status-error">
-                    {facts.summary.exposedServices} of {facts.summary.totalServices} services
+                    Up to {facts.summary.exposedServices} of {facts.summary.totalServices} services
                     exposed
                   </span>{' '}
                   · {facts.summary.hndlBuildings} places face Decrypt Later ·{' '}
@@ -2527,6 +2531,7 @@ export function CityView({
       />
       {selected && (
         <BuildingPanel
+          storyOpen={!!story}
           building={selected}
           cases={casesOf(selected)}
           broken={isQuantumExposed}
@@ -2573,7 +2578,7 @@ export function CityView({
       )}
       {tour !== null && !cardOpen && (
         <TourCard
-          panelOpen={!!selected}
+          panelOpen={sidePanel}
           stop={stop}
           index={tour}
           total={tourStops.length}
@@ -2590,10 +2595,11 @@ export function CityView({
         />
       )}
       {placesShown && (
-        <div className={readingCardArea(!!selected)}>
+        <div className={readingCardArea(sidePanel)}>
           <CityPlacesList
             buildings={ALL_BUILDINGS}
             casesOf={casesOf}
+            mode={mode}
             selectedId={selectedId}
             onSelect={(id) => goToBuilding(id)}
             onClose={() => setPlacesOpen(false)}
@@ -2601,7 +2607,7 @@ export function CityView({
         </div>
       )}
       {explainer && mode !== 'normal' && (
-        <div className={readingCardArea(!!selected)}>
+        <div className={readingCardArea(sidePanel)}>
           {mode === 'quantum' ? (
             <QuantumExplainer onClose={closeExplainer} onAboutWorld={aboutWorld} hidden={!!story} />
           ) : (

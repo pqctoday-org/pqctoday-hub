@@ -470,7 +470,7 @@ export const CITY_BUILDINGS: CityBuilding[] = [
   },
   {
     id: 'water-treatment-plant-dam',
-    name: 'Water treatment plant & dam',
+    name: 'Water utility',
     models: ['water-plant'],
     size: 14,
     group: 'support',

@@ -7,17 +7,21 @@ import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { CITY_GROUPS, GROUP_SWATCH, type CityBuilding } from './cityBuildings'
 import { useReadingPanel } from './useReadingPanel'
 import { READING_CARD } from './worldCardLayout'
-import { exposureInWords } from './worldCrypto'
+import { aiStoriesInWords } from './cityAiStories'
+import { exposureInWords, type BreakMode } from './worldCrypto'
 
 export function CityPlacesList({
   buildings,
   casesOf,
+  mode = 'normal',
   selectedId,
   onSelect,
   onClose,
 }: {
   buildings: readonly CityBuilding[]
   casesOf: (b: CityBuilding) => IndustryUseCase[]
+  /** In AI mode the list says what each place's AI stories rest on, not its quantum counts. */
+  mode?: BreakMode
   selectedId: string | null
   onSelect: (id: string) => void
   onClose: () => void
@@ -74,7 +78,9 @@ export function CityPlacesList({
                   >
                     <span className="font-semibold text-foreground">{b.name}</span>{' '}
                     <span className="text-xs font-normal text-fg2">
-                      {exposureInWords(casesOf(b))}
+                      {mode === 'ai' && casesOf(b).length > 0
+                        ? aiStoriesInWords(b)
+                        : exposureInWords(casesOf(b))}
                     </span>
                   </Button>
                 </li>
