@@ -45,6 +45,7 @@ import {
 } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
+import { threatMatchesClass } from '@/components/Threats/threatClassification'
 import { aiAttacksHref } from '@/components/Threats/threatsUrlParams'
 import { AI_ATTACK_RECORDS, aiAttacksForStory } from '@/data/aiAttackRecords'
 import { AI_DOCUMENTS } from '@/data/aiReferencesData'
@@ -674,9 +675,7 @@ function OtherRecords({
 }
 
 function matchesThreatFocus(t: ThreatData, focus: QuantumFocus): boolean {
-  if (focus === 'hndl') return t.threatClass === 'hndl' || t.threatClass === 'both'
-  if (focus === 'hnfl') return t.threatClass === 'hnfl' || t.threatClass === 'both'
-  return true
+  return focus === 'hndl' || focus === 'hnfl' ? threatMatchesClass(t, focus) : true
 }
 
 function ThreatsSection({
