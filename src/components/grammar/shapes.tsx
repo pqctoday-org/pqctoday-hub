@@ -199,6 +199,8 @@ export interface ListPageProps {
   inlinePreviewToggle?: boolean
   /** A keyboard link to the main block, shown on focus: the filters before it can be fifty stops. */
   skipToMain?: string
+  /** From 1,280 px, make room for the open record at the right, so it never covers the filters or the list. */
+  reserveViewer?: boolean
   /** The main block: `RecordList`, `DataTable`, `CardGrid` or a chart and its list. Its tools sit in its heading's `aside`. */
   main: React.ReactNode
   /** R-Next (ladder level 3): `NextAction` following the main answer. */
@@ -208,6 +210,45 @@ export interface ListPageProps {
   /** The one record viewer (`RecordViewer` or a filler of it). */
   viewer?: React.ReactNode
   className?: string
+}
+
+/**
+ * How far the open record reaches over the page, in px (0 with none open, or below 1,280 px where it
+ * covers the list on purpose). Measured: the page is centred, so it depends on the window and the menu.
+ */
+function useViewerRoom(ref: React.RefObject<HTMLElement | null>, on: boolean): number {
+  const [room, setRoom] = React.useState(0)
+  React.useEffect(() => {
+    const root = ref.current
+    if (!on || !root || typeof ResizeObserver === 'undefined') {
+      setRoom(0)
+      return
+    }
+    const measure = () => {
+      const viewer = root.querySelector<HTMLElement>(':scope > [data-record-viewer]')
+      const over =
+        viewer && window.innerWidth >= 1280
+          ? root.getBoundingClientRect().right - viewer.getBoundingClientRect().left + 16
+          : 0
+      setRoom(Math.max(0, Math.round(over)))
+    }
+    const children = new MutationObserver(measure)
+    children.observe(root, { childList: true })
+    // The side menu narrows when a record opens, which moves the page without resizing it.
+    const sizes = new ResizeObserver(measure)
+    sizes.observe(root)
+    if (root.parentElement) sizes.observe(root.parentElement)
+    window.addEventListener('resize', measure)
+    document.addEventListener('transitionend', measure)
+    measure()
+    return () => {
+      children.disconnect()
+      sizes.disconnect()
+      window.removeEventListener('resize', measure)
+      document.removeEventListener('transitionend', measure)
+    }
+  }, [ref, on])
+  return room
 }
 
 export function ListPage({
@@ -225,6 +266,7 @@ export function ListPage({
   stickyFacets = false,
   inlinePreviewToggle = false,
   skipToMain,
+  reserveViewer = false,
   main,
   nextAction,
   sections,
@@ -236,6 +278,7 @@ export function ListPage({
   const phone = useIsMobileShell()
   const [splitPreview, setSplitPreview] = React.useState(false)
   const mainRef = React.useRef<HTMLDivElement>(null)
+  const roomForViewer = useViewerRoom(ref, reserveViewer && !splitPreview && !phone)
   const inForce = phone ? withRoleNarrowing(activeFilters, roleNarrowing) : activeFilters
   const previewToggle =
     viewer !== undefined && !phone ? (
@@ -258,7 +301,7 @@ export function ListPage({
               : 'border-border bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground'
           )}
         >
-          <span>Split Preview</span>
+          <span>Open records beside the list</span>
         </button>
       </div>
     ) : null
@@ -334,6 +377,7 @@ export function ListPage({
   return (
     <div
       ref={ref}
+      style={roomForViewer > 0 ? { paddingRight: roomForViewer } : undefined}
       data-page-shape="list"
       className={cn('flex flex-col gap-2 max-md:gap-1.5', className)}
     >

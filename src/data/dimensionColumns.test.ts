@@ -55,10 +55,8 @@ describe('threat country and product industries columns (UX grammar D9)', () => 
   })
 
   it('the viewer facts follow the loaded data', () => {
-    const live = threatsData.some((t) => t.country)
-    expect(threatCountryFacts({ country: undefined })).toEqual(
-      live ? [{ key: 'country', value: NOT_MAPPED }] : []
-    )
+    // Most threats belong to no one country: a blank one is left out, never shown as missing.
+    expect(threatCountryFacts({ country: undefined })).toEqual([])
     expect(threatCountryFacts({ country: 'Japan' })).toEqual([{ key: 'country', value: 'Japan' }])
     const liveP = softwareData.some((p) => p.industries?.length)
     expect(productIndustryFacts({})).toEqual(
