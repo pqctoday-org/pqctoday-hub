@@ -77,7 +77,6 @@ import { placePicture, roomPicture } from './cityPlaces'
 import {
   ATTACK_KIND_TEXT,
   isAttack,
-  threatHeadline,
   threatsUrl,
   useCaseThreats,
   type BuildingThreats,
@@ -164,7 +163,7 @@ import {
 
 const eyebrow = 'type-eyebrow mb-1'
 
-const THREAT_TITLE = new Map(threatsData.map((t) => [t.threatId, threatHeadline(t)]))
+const THREAT_TITLE = new Map(threatsData.map((t) => [t.threatId, publishedTitle(t)]))
 const THREAT_ID_SET = new Set(THREAT_TITLE.keys())
 
 /** What an illustrated scene is, for the first time a visitor meets one. */
@@ -621,7 +620,7 @@ function ThreatItem({
         to={threatsUrl(industry, t.threatId)}
         className="font-semibold text-primary hover:underline"
       >
-        {threatHeadline(t)}
+        {publishedTitle(t)}
       </Link>
       <div className="mt-1 flex flex-wrap items-center gap-1 text-xs">
         <SeverityBadge criticality={t.criticality} />
@@ -679,7 +678,7 @@ function OtherRecords({
           }`}
         >
           <Link to={threatsUrl(industry, t.threatId)} className="text-primary hover:underline">
-            {threatHeadline(t)}
+            {publishedTitle(t)}
           </Link>
           <span className="text-xs text-fg2">
             {' '}
@@ -2311,7 +2310,7 @@ export function StoryViewer({
             />
           ) : step.phase !== 'attacker' ? null : (
             <div className="flex aspect-[3/1] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted p-4 text-center">
-              <p className={eyebrow}>Who gains</p>
+              <p className={eyebrow}>Who gains{!fromRealCase && ', in our example'}</p>
               <p className="type-section-title">{story.gain?.actor ?? 'The attacker'}</p>
             </div>
           )}

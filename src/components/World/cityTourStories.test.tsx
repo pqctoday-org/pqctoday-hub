@@ -8,8 +8,9 @@ import { ALL_BUILDINGS } from './cityBuildings'
 import { TourCard } from './CityPanels'
 import { storiesInBuilding } from './cityProgress'
 import type { CityStory } from './cityStories'
-import { buildingThreats, threatHeadline } from './cityThreats'
+import { buildingThreats } from './cityThreats'
 import { THREAT_STORY, criticalTour, untoldThreats } from './cityTour'
+import { tourSentence, tourTitle } from './cityTourText'
 
 vi.mock('@/utils/analytics', () => ({ logWorldRoomOpened: vi.fn() }))
 
@@ -54,6 +55,18 @@ describe('the stops of the Critical threats tour', () => {
       const buttons = screen.getAllByRole('button', { name: /See what happens/ })
       buttons.forEach((b) => fireEvent.click(b))
       for (const s of opened) expect(here, s.id).toContain(s.id)
+      // Each attack is said in plain words first; its published title comes after them. The City's own
+      // name for the attack stands wherever that title says it by its initials.
+      expect(document.body).not.toHaveTextContent(/HNDL|HNFL/)
+      const records = document.querySelectorAll('[data-tour-published]')
+      expect(records.length).toBe(stop.threats.length + stop.underway.length)
+      for (const t of stop.threats) {
+        const said = document.body.textContent!
+        const [title, sentence] = [said.indexOf(tourTitle(t)), said.indexOf(tourSentence(t)!)]
+        expect(title, t.threatId).toBeGreaterThanOrEqual(0)
+        expect(sentence, t.threatId).toBeGreaterThan(title)
+        expect(tourTitle(t), t.threatId).not.toMatch(/\b(OT|RPKI|C-ITS|DRM|PAN|eMRTD)\b/)
+      }
       // An attack without its own story is named as such, and another story is offered beside it.
       const untold = untoldThreats(stop)
       const related = document.querySelector('[data-tour-related-story]')
@@ -63,7 +76,7 @@ describe('the stops of the Critical threats tour', () => {
       )
       expect(buttons).toHaveLength(told.length + (related ? 1 : 0))
       if (related && untold.length < stop.threats.length)
-        for (const t of untold) expect(related).toHaveTextContent(threatHeadline(t))
+        for (const t of untold) expect(related).toHaveTextContent(tourTitle(t))
     }
   )
 })

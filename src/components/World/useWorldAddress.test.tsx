@@ -131,18 +131,21 @@ describe('the World address in the browser history', () => {
     w.unmount()
   })
 
-  it('rewrites the step for a mode, a filter and a phone tab', async () => {
+  it('rewrites the step for a mode and a filter', async () => {
     const w = await open('/world?level=city&building=bank')
     await w.run(() => w.world().setMode('quantum'))
     await w.run(() => w.world().setQuantumFocus('hndl'))
-    await w.run(() => w.world().setPhonePlace({ tab: 'tour', stop: 3 }))
     expect(w.steps()).toBe(0)
-    expect(Object.fromEntries(query())).toMatchObject({
-      mode: 'quantum',
-      focus: 'hndl',
-      tab: 'tour',
-      stop: '3',
-    })
+    expect(Object.fromEntries(query())).toMatchObject({ mode: 'quantum', focus: 'hndl' })
+    w.unmount()
+  })
+
+  it('adds a step for a phone tab and for a tour stop, so Back goes to the one before', async () => {
+    const w = await open('/world?level=city')
+    await w.run(() => w.world().setPhonePlace({ tab: 'tour', stop: 1 }))
+    await w.run(() => w.world().setPhonePlace({ tab: 'tour', stop: 2 }))
+    expect(w.steps()).toBe(2)
+    expect(query().get('stop')).toBe('2')
     w.unmount()
   })
 
