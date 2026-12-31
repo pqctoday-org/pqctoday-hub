@@ -12,7 +12,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     buildingId: 'power-plant-substation',
     recordId: 'US-CISA-PQC-OT-2024',
     cause:
-      'A future quantum computer recovers the private key behind ECDSA, letting the attacker forge a grid control approval.',
+      'A future quantum computer recovers the private key behind a grid operator’s ECDSA signature, letting the attacker forge control commands.',
     gain: {
       actor: 'Saboteur',
       gain: 'They control grid equipment and can damage it or put people at risk.',
@@ -20,8 +20,8 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     steps: [
       {
         phase: 'normal',
-        title: 'The neighborhood has power',
-        text: 'Homes and streetlights are lit during normal service.',
+        title: 'Commands reach the substation',
+        text: 'Homes and streetlights have power. The substation carries out a control command only when it can check who sent it.',
         image: 'power-normal.webp',
       },
       {
@@ -33,19 +33,19 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'attacker',
         title: 'The attacker controls the substation',
-        text: 'The attacker takes effective control of substation equipment through forged messages.',
+        text: 'The attacker sends command after command with a forged signature and takes control of the equipment.',
         image: 'power-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'Equipment and people are at risk',
-        text: "With that control, the attacker can damage the systems it runs or threaten people's safety.",
+        text: 'With that control, the attacker can switch off power, damage equipment and put people in danger.',
         image: 'power-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Operators separate the control network from the rest, use quantum-resistant algorithms where appropriate, and plan the change into equipment upgrade cycles.',
+        text: 'Commands are signed with a post-quantum signature such as ML-DSA. Grid equipment stays in use for decades, so until it is replaced the operator keeps the control network apart from all other networks.',
         role: 'ops',
         lesson: 'ot-pqc',
         image: 'power-fix.webp',
@@ -57,7 +57,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'The company treasury signs a payment nobody approved',
     kind: 'quantum',
     useCaseId: 'crypto-tx-signing',
-    recordId: 'INCD-Alert-1855-PQC-2025',
+    recordId: 'FRB-FEDS-2025093-Blockchain-PQC',
     cause:
       "A future quantum computer recovers a wallet's private key from its exposed public key, letting the attacker sign a transfer nobody approved.",
     gain: {
@@ -68,7 +68,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'The wallet shows its balance',
-        text: 'The company keeps funds in its treasury wallet.',
+        text: 'The company keeps funds in its Bitcoin wallet.',
         image: 'bitcoin-normal.webp',
       },
       {
@@ -86,13 +86,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'The wallet balance is drained',
-        text: 'The unauthorised transfer is confirmed. Any other wallet whose public key has been exposed is open to the same theft.',
+        text: 'The unauthorized transfer is confirmed. Any other wallet whose public key can be seen is open to the same theft.',
         image: 'bitcoin-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Proposals add quantum-resistant signatures alongside existing wallet schemes and avoid address-reuse key exposure while consensus migration is planned.',
+        text: 'The company moves its funds to addresses that do not show their public key, and does not use an address twice. That limits the danger. Full protection needs post-quantum signatures, which Bitcoin does not have yet.',
         role: 'architect',
         lesson: 'digital-assets',
         image: 'bitcoin-fix.webp',
@@ -115,13 +115,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'The controllers run signed software',
-        text: "The utility's substation controllers run the maker's signed software, and power flows.",
+        text: 'The utility’s substation controllers run software signed by their maker, and power flows.',
         image: 'scada-normal.webp',
       },
       {
         phase: 'breach',
         title: 'Unreleased software is accepted',
-        text: 'Substation controllers accept software that the maker never released.',
+        text: 'Controllers accept software that the maker never released, because its forged signature checks out.',
         image: 'scada-breach.webp',
       },
       {
@@ -139,7 +139,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The maker signs controller software with a quantum-resistant algorithm added beside the existing one.',
+        text: 'The maker adds a quantum-resistant signature, such as ML-DSA, beside today’s signature on controller software. Controllers that cannot learn to check the new signature have to be replaced or kept apart from other networks.',
         role: 'developer',
         lesson: 'ot-pqc',
         image: 'scada-fix.webp',
@@ -153,7 +153,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     useCaseId: 'energy-ami',
     recordId: 'Mapping-Quantum-Threats-An-Engineering-Inventory-of-Cryptogr',
     cause:
-      "A future quantum computer recovers the private key behind ECDSA, letting the attacker forge a smart meter's identity and readings.",
+      'A future quantum computer recovers the private key that signs the meters’ certificates, letting the attacker forge a smart meter’s identity.',
     gain: {
       actor: 'Fraudster',
       gain: 'They feed false data into the utility.',
@@ -162,7 +162,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'The meter reading is accepted',
-        text: 'The utility accepts a reading from the authenticated smart meter and bills from it.',
+        text: 'A smart meter sends its reading to the utility. The meter proves which meter it is with a digital certificate, and the utility bills from the reading.',
         image: 'ami-normal.webp',
       },
       {
@@ -174,19 +174,19 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'attacker',
         title: 'The attacker poses as meters',
-        text: "With forged certificates, the attacker poses as meters and sends false readings into the utility's system.",
+        text: 'With forged certificates, the attacker poses as meters and sends false readings into the utility’s system.',
         image: 'ami-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'The meter data cannot be trusted',
-        text: 'The operator can no longer trust its meter data.',
+        text: 'The utility can no longer trust its meter data. This applies to meters that prove who they are with certificates. Many meters use a shared secret key instead, which this attack does not break.',
         image: 'ami-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Utilities issue post-quantum device certificates and verify meter authentication against updated trust anchors.',
+        text: 'Meters get post-quantum certificates, for example signed with ML-DSA, and the utility’s systems learn to check them. We found no metering standard that specifies this yet.',
         role: 'ops',
         lesson: 'energy-utilities-pqc',
         image: 'ami-fix.webp',
@@ -241,13 +241,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       'A future quantum computer recovers the private key behind RSA, letting the attacker sign unapproved bedside-monitor firmware.',
     gain: {
       actor: 'Saboteur',
-      gain: "They can put their firmware on every device that trusts the maker's key.",
+      gain: 'They can put their own firmware on every device that trusts the maker’s key.',
     },
     steps: [
       {
         phase: 'normal',
         title: 'The approved firmware checks out',
-        text: 'A service laptop checks the approved firmware image for the bedside monitor.',
+        text: 'A bedside monitor takes new firmware, the software inside the device, only when the maker’s signature on it is valid.',
         image: 'medical_device-normal.webp',
       },
       {
@@ -265,13 +265,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'The monitors cannot be trusted',
-        text: "Bedside monitors that trust the maker's key can no longer be trusted.",
+        text: 'Hospital staff can no longer rely on any monitor that trusts the maker’s key, and each one has to be checked.',
         image: 'medical_device-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Monitor firmware is signed with ML-DSA or LMS.',
+        text: 'The maker signs monitor firmware with a post-quantum signature such as ML-DSA or LMS.',
         role: 'cert-engineer',
         lesson: 'healthcare-pqc',
         image: 'medical_device-fix.webp',
@@ -287,19 +287,19 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     cause:
       'A future quantum computer recovers the private key behind ECDSA, letting the attacker forge a signed vehicle firmware update.',
     gain: {
-      actor: 'Insider',
+      actor: 'Attacker',
       gain: 'They put their own software into the control units of vehicles that trust the key.',
     },
     steps: [
       {
         phase: 'normal',
-        title: 'The approved update checks out',
-        text: 'The update monitor shows the approved firmware and verified startup for the parked vehicle.',
+        title: 'The genuine update checks out',
+        text: 'My car takes a software update only when the maker’s signature on it is valid.',
         image: 'vehicle_update-normal.webp',
       },
       {
         phase: 'breach',
-        title: 'An unreleased update is accepted',
+        title: 'A false update is accepted',
         text: 'Cars accept a software update that the maker never released.',
         image: 'vehicle_update-breach.webp',
       },
@@ -318,7 +318,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Vehicle firmware is signed with ML-DSA or LMS.',
+        text: 'The maker signs vehicle software with a post-quantum signature such as ML-DSA or LMS. We know of no vehicle standard that has settled the choice.',
         role: 'cert-engineer',
         lesson: 'automotive-pqc',
         image: 'vehicle_update-fix.webp',
@@ -341,13 +341,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'The sensors accept an approved update',
-        text: 'The warehouse sensors accept an authenticated manifest and its corresponding approved image. Their readings reach the console.',
+        text: 'Sensors in a warehouse accept a software update only when its description and its content carry the maker’s signature.',
         image: 'iot_firmware-normal.webp',
       },
       {
         phase: 'breach',
         title: 'Unreleased firmware is accepted',
-        text: 'Sensors of this make accept a firmware package that the maker never released.',
+        text: 'Sensors of this make accept an update that the maker never released.',
         image: 'iot_firmware-breach.webp',
       },
       {
@@ -365,7 +365,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Sensor firmware is signed with ML-DSA or LMS.',
+        text: 'The maker signs sensor updates with ML-DSA or LMS, two post-quantum signatures.',
         role: 'cert-engineer',
         lesson: 'iot-pqc',
         image: 'iot_firmware-fix.webp',
@@ -379,7 +379,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     useCaseId: 'id-national-eid',
     recordId: 'Mapping-Quantum-Threats-An-Engineering-Inventory-of-Cryptogr',
     cause:
-      'A future quantum computer recovers the private key behind RSA, letting the attacker forge a valid electronic identity credential.',
+      'A future quantum computer recovers the RSA or ECDSA private key of the card issuer, letting the attacker forge a valid electronic identity card.',
     gain: {
       actor: 'Fraudster',
       gain: 'They pass as other people wherever the card is trusted, for identity fraud and to get round entry restrictions.',
@@ -388,7 +388,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'The identity card is verified',
-        text: 'The public-service counter recognizes the authentic eID card and lets the request proceed.',
+        text: 'At a public service desk, a reader checks the issuer’s signature on the chip of my identity card, and my request goes ahead.',
         image: 'national_eid-normal.webp',
       },
       {
@@ -412,7 +412,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Identity cards move to ML-DSA signatures and ML-KEM key exchange.',
+        text: 'Issuers sign identity cards with ML-DSA and protect the exchange with the card reader with ML-KEM. No national identity card standard that we know of specifies this yet.',
         role: 'architect',
         lesson: 'digital-id',
         image: 'national_eid-fix.webp',
@@ -426,16 +426,16 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     useCaseId: 'leg-qes',
     recordId: 'Mapping-Quantum-Threats-An-Engineering-Inventory-of-Cryptogr',
     cause:
-      'A future quantum computer recovers the private key behind RSA, letting the attacker forge a binding signature on an altered contract.',
+      'A future quantum computer recovers the private key behind an RSA signature, letting the attacker forge a binding signature on an altered contract.',
     gain: {
-      actor: 'Insider',
-      gain: 'They change contracts, invoices or rulings so that they still look authentic.',
+      actor: 'Forger',
+      gain: 'They change contracts, invoices or court rulings that still look authentic.',
     },
     steps: [
       {
         phase: 'normal',
-        title: 'The signature and terms match',
-        text: 'The signing desk verifies the signer and the agreed contract terms.',
+        title: 'The signature matches the contract',
+        text: 'A contract is signed digitally. Anyone can check who signed it and that nothing was changed since.',
         image: 'qualified_signature-normal.webp',
       },
       {
@@ -452,14 +452,14 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       },
       {
         phase: 'impact',
-        title: 'Documents resting on it can be altered',
-        text: 'Any document that rests on that signature can be tampered with while still appearing authentic.',
+        title: 'Signed documents lose their value as proof',
+        text: 'Any document that rests on that key can be changed and still look authentic.',
         image: 'qualified_signature-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Binding signatures move to ML-DSA or stateless hash-based SLH-DSA (while stateful LMS/XMSS remains confined to hardware-tracked module signing).',
+        text: 'New documents are signed with ML-DSA or SLH-DSA, two post-quantum signatures.',
         role: 'grc',
         lesson: 'trust-services-pqc',
         image: 'qualified_signature-fix.webp',
@@ -482,19 +482,19 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'The referral travels protected',
-        text: 'The clinic sends a protected referral to the hospital over an authenticated exchange.',
+        text: 'A clinic refers a patient to a hospital and sends the patient’s records over an encrypted connection.',
         image: 'ehr_exchange-normal.webp',
       },
       {
         phase: 'breach',
         title: 'Old records become readable',
-        text: 'Patient records recorded in transit years ago become readable.',
+        text: 'Patient records that were recorded on their way years ago become readable.',
         image: 'ehr_exchange-breach.webp',
       },
       {
         phase: 'attacker',
         title: 'The recorded traffic is opened',
-        text: 'The group works through the traffic it captured and opens referrals and records, still private after all those years.',
+        text: 'The attacker works through the traffic they kept and opens referrals and records, still private after all those years.',
         image: 'ehr_exchange-attacker.webp',
       },
       {
@@ -506,7 +506,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The exchange moves to ML-KEM key exchange.',
+        text: 'The clinic and the hospital move their connection to ML-KEM key exchange. This protects what is sent from then on.',
         role: 'ops',
         lesson: 'healthcare-pqc',
         image: 'ehr_exchange-fix.webp',
@@ -518,18 +518,18 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'Years of backups are opened',
     kind: 'quantum',
     useCaseId: 'cloud-backup',
-    recordId: 'CLOUD-001',
+    recordId: 'CSA-PQC-Key-Management',
     cause:
       'A future quantum computer recovers the private key from a recorded backup transfer, letting the attacker decrypt the captured archive.',
     gain: {
-      actor: 'Criminal group',
+      actor: 'An attacker who kept the recordings',
       gain: 'They hold private records taken from the backups.',
     },
     steps: [
       {
         phase: 'normal',
         title: 'The backup reaches the offsite vault',
-        text: 'An authenticated backup transfer carries a sealed archive to offsite recovery storage.',
+        text: 'A company sends its backup over the internet to a second storage site. The transfer is encrypted.',
         image: 'cloud_backup-normal.webp',
       },
       {
@@ -541,7 +541,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'attacker',
         title: 'The stored archives are opened',
-        text: 'The group works through its stored copies, recovering the keys transfer by transfer, and opens the archives inside.',
+        text: 'The attacker works through the stored copies, recovering the keys transfer by transfer, and opens the archives inside.',
         image: 'cloud_backup-attacker.webp',
       },
       {
@@ -553,7 +553,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Backup transfers upgrade to hybrid post-quantum TLS in transit and ML-KEM key encapsulation for archive keys at rest, with AES-256 for the payload.',
+        text: 'Backup transfers use a post-quantum key exchange beside today’s one. The keys that lock stored archives are wrapped again with ML-KEM, and the archives themselves use AES-256.',
         role: 'ops',
         lesson: 'kms-pqc',
         image: 'cloud_backup-fix.webp',
@@ -565,24 +565,24 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'Years of bank records become readable',
     kind: 'quantum',
     useCaseId: 'fin-archives',
-    recordId: 'APRA-McCarthy-Hockey-AFIA-Risk-Summit-2026-Remarks',
+    recordId: 'UK-BoE-PRA-FCA-Quantum-Effective-Practices-2026',
     cause:
       'A future quantum computer recovers the keys of recorded transfers, letting the attacker decrypt years of customer records.',
     gain: {
-      actor: 'State intelligence service',
+      actor: 'An attacker who kept the recordings',
       gain: 'They hold years of sensitive financial and personal information.',
     },
     steps: [
       {
         phase: 'normal',
         title: 'The records go to the archive',
-        text: 'A protected transfer carries long-lived customer records to the archive.',
+        text: 'A bank sends old customer records to its archive. The records are encrypted on the way, and they stay sensitive for many years.',
         image: 'bank_archive-normal.webp',
       },
       {
         phase: 'breach',
         title: 'Recorded transfers become readable',
-        text: 'Customer records from archive transfers recorded long ago become readable, and they are still sensitive.',
+        text: 'Customer records from transfers recorded long ago become readable, and they are still sensitive.',
         image: 'bank_archive-breach.webp',
       },
       {
@@ -600,7 +600,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Archive transfers move to ML-KEM key exchange.',
+        text: 'Banks move the connections that carry records to the archive to ML-KEM key exchange, and start with the records that must stay secret longest.',
         role: 'architect',
         lesson: 'tls-basics',
         image: 'bank_archive-fix.webp',
@@ -614,16 +614,16 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     useCaseId: 'id-emrtd-passport',
     recordId: 'ICAO-TAG-TRIP-5-WP-18',
     cause:
-      'A future quantum computer recovers the ECDSA signing private key, letting the attacker forge a passport chip record that passes the automated gate.',
+      'A future quantum computer recovers the RSA or ECDSA signing key of the passport issuer, letting the attacker forge a passport chip that passes the automated gate.',
     gain: {
-      actor: 'State intelligence service',
-      gain: 'They move people across borders under false identities.',
+      actor: 'Forger',
+      gain: 'They let people cross borders under false identities.',
     },
     steps: [
       {
         phase: 'normal',
         title: 'The passport is verified',
-        text: 'The e-gate verifies the issuing signature and the document can proceed through the automated lane.',
+        text: 'An automated border gate checks the issuing country’s signature on the chip of a passport, and the traveler goes through.',
         image: 'passport_gate-normal.webp',
       },
       {
@@ -635,7 +635,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'attacker',
         title: 'The group signs passport chips',
-        text: "With the issuer's signing key, the group signs passport chips that automated gates anywhere accept.",
+        text: 'With the issuer’s signing key, the attacker signs passport chips that border checks elsewhere accept as genuine.',
         image: 'passport_gate-attacker.webp',
       },
       {
@@ -647,7 +647,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Passport signing moves to post-quantum signatures such as ML-DSA or SLH-DSA.',
+        text: 'Countries sign passports with a post-quantum signature such as ML-DSA or SLH-DSA. The UN aviation agency that sets the passport rules (ICAO) has not chosen one yet.',
         role: 'architect',
         lesson: 'digital-id',
         image: 'passport_gate-fix.webp',
@@ -664,19 +664,19 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       'A future quantum computer recovers the RSA private key used for offline card checks, letting the attacker make a counterfeit chip card.',
     gain: {
       actor: 'Fraudster',
-      gain: 'They take goods and services with counterfeit cards wherever cards are checked offline.',
+      gain: 'They take goods and rides wherever cards are checked offline.',
     },
     steps: [
       {
         phase: 'normal',
-        title: 'The card passes the local check',
-        text: 'The chip card passes the local authenticity check. The sale still has a separate authorization decision.',
+        title: 'The card is checked without a connection',
+        text: 'Some terminals, on a bus for example, check a card without asking the bank. The chip proves it is genuine with an RSA signature.',
         image: 'emv_card-normal.webp',
       },
       {
         phase: 'breach',
         title: 'A counterfeit card passes',
-        text: 'A counterfeit card passes the offline check undetected.',
+        text: 'A counterfeit card passes that check, and the terminal notices nothing.',
         image: 'emv_card-breach.webp',
       },
       {
@@ -694,7 +694,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Card issuers and payment networks move offline card authentication to post-quantum signatures and plan terminal updates ahead of card replacement.',
+        text: 'The surest protection is to check each card online with its bank. Cards that must work offline would need a post-quantum signature such as ML-DSA.',
         role: 'architect',
         lesson: 'emv-payment-pqc',
         image: 'emv_card-fix.webp',
@@ -735,13 +735,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'The warning system has to be set aside',
-        text: "Cars can no longer trust each other's messages or the road side's, so the whole warning system has to be set aside.",
+        text: 'Cars can no longer trust messages from each other or from the roadside. Trust returns only when every part of the system has moved to quantum-safe keys.',
         image: 'v2x-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Road messages move from ECDSA to a quantum-safe signature of equal strength; which one is not yet settled.',
+        text: 'Road messages move from ECDSA to a quantum-safe signature. Which one is not settled: ML-DSA has been proposed, but a European study finds its signatures too large for the radio channel.',
         role: 'architect',
         lesson: 'automotive-pqc',
         image: 'v2x-fix.webp',
@@ -764,7 +764,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'The address is verified',
-        text: 'People everywhere reach their bank at its real address after the resolver checks the signed DNS records.',
+        text: 'The internet’s address book, DNS, turns a bank’s name into its network address. The answer is signed, so nobody can change it unnoticed.',
         image: 'dnssec-normal.webp',
       },
       {
@@ -782,13 +782,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'Customers reach the attacker',
-        text: 'People who believe they are at their bank are connected to the attacker instead, and the signature check does not warn them.',
+        text: 'Customers are sent to the attacker’s address, and the signature check on the answer does not warn them. The bank’s website certificate is a separate check, which the attacker would still have to get past.',
         image: 'dnssec-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The domain is signed with a post-quantum signature such as ML-DSA or SLH-DSA, beside the traditional one during the change.',
+        text: 'The bank’s domain is signed with a post-quantum signature, for a time beside the traditional one. ML-DSA and SLH-DSA are among the candidates. Their large size is still a problem for DNS, and no choice is final.',
         role: 'ops',
         lesson: 'dnssec-pqc',
         image: 'dnssec-fix.webp',
@@ -797,45 +797,45 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
   },
   {
     id: 'cloud_kms',
-    title: "One broken wrapping key opens a tenant's data",
+    title: 'One broken wrapping key opens a company’s cloud data',
     kind: 'quantum',
     useCaseId: 'cloud-kms',
     recordId: 'CSA-PQ-Key-Management-Root-2026',
     cause:
       'A future quantum computer recovers the RSA private key used for key wrapping, letting the attacker unwrap a captured encryption key.',
     gain: {
-      actor: 'State intelligence service',
+      actor: 'An attacker who kept the recordings',
       gain: 'They reach the keys below and the data they protect.',
     },
     steps: [
       {
         phase: 'normal',
         title: 'The tenant submits a sealed key',
-        text: 'The tenant submits sealed key material for an authorized import.',
+        text: 'A company brings its own data key to a cloud service. To keep it secret on the way, it locks the key inside another key, called a wrapping key.',
         image: 'cloud_kms-normal.webp',
       },
       {
         phase: 'breach',
         title: 'A captured key can be unwrapped',
-        text: 'A wrapped encryption key captured earlier can now be unwrapped, unlocking any captured data it protects.',
+        text: 'A locked data key that was captured earlier can now be opened, and so can any captured data it protects.',
         image: 'cloud_kms-breach.webp',
       },
       {
         phase: 'attacker',
         title: 'The wrapping key is recovered',
-        text: "Analysts recover the wrapping key from a previously captured cloud import and extract the tenant's own key.",
+        text: 'The attacker recovers the wrapping key from a recording and takes out the company’s own data key. To capture it in the first place, they would also have to get past the encrypted connection to the cloud.',
         image: 'cloud_kms-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'The data below it is open',
-        text: 'Everything encrypted under the keys below it is open.',
+        text: 'Everything encrypted under the opened keys can be read.',
         image: 'cloud_kms-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Key imports use ML-KEM for key exchange, with ML-DSA for signatures.',
+        text: 'Data keys are locked with ML-KEM instead of RSA. The key at the top of the chain moves first, because it protects all the others.',
         role: 'architect',
         lesson: 'kms-pqc',
         image: 'cloud_kms-fix.webp',
@@ -849,7 +849,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     useCaseId: 'cross-email',
     recordId: 'NIST IR 8547',
     cause:
-      "A future quantum computer recovers the recipient's RSA private key from their public key, letting the attacker decrypt a captured email and its attachment.",
+      'A future quantum computer recovers the recipient’s RSA private key from their public key, letting the attacker decrypt email captured years earlier.',
     gain: {
       actor: 'Competitor',
       gain: 'They read the confidential mail protected by that key.',
@@ -857,8 +857,8 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     steps: [
       {
         phase: 'normal',
-        title: 'The email travels protected',
-        text: 'The recipient recognizes the verified sender and the attachment is protected in transit.',
+        title: 'The email travels encrypted',
+        text: 'An email and its attachment are encrypted so that only the recipient can open them.',
         image: 'secure_mail-normal.webp',
       },
       {
@@ -870,19 +870,19 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'attacker',
         title: 'The attacker opens stored mail',
-        text: 'The attacker keeps the encrypted mail captured earlier and, with the key, opens it.',
+        text: 'The attacker captured the encrypted mail years ago and kept it. With the recovered key, they open it.',
         image: 'secure_mail-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'Years of mail are exposed',
-        text: 'Confidential messages and attachments sent earlier are exposed.',
+        text: 'The key opens every captured message that was encrypted to this recipient, however old it is.',
         image: 'secure_mail-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Email uses ML-KEM for key exchange and ML-DSA for signatures.',
+        text: 'Email programs move to ML-KEM for the keys that encrypt each message, and to ML-DSA for signatures. That protects new mail. It cannot protect mail that was already captured.',
         role: 'ops',
         lesson: 'email-signing',
         image: 'secure_mail-fix.webp',
@@ -905,7 +905,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'The signed release checks out',
-        text: 'The distribution team verifies the signed software and the recorded release evidence.',
+        text: 'A computer installs a new version of a program only when the software publisher’s signature on it is valid.',
         image: 'signed_code-normal.webp',
       },
       {
@@ -917,7 +917,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'attacker',
         title: 'The group signs a tampered build',
-        text: 'The group signs a tampered build with the recovered key, so update systems everywhere treat it as an official release and install it on their own.',
+        text: 'The group signs an altered program with the recovered key, so update systems everywhere treat it as an official release and install it on their own.',
         image: 'signed_code-attacker.webp',
       },
       {
@@ -945,14 +945,14 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     cause:
       "A future quantum computer recovers the maker's signing key, letting the attacker forge firmware that the security chip accepts.",
     gain: {
-      actor: 'Competitor',
-      gain: 'They control the firmware of security chips that take the update.',
+      actor: 'Attacker',
+      gain: 'They control the firmware of the security chips that take the update.',
     },
     steps: [
       {
         phase: 'normal',
         title: 'The chip takes signed updates',
-        text: 'The security chip in my laptop takes firmware updates signed by its maker.',
+        text: 'The security chip in my laptop keeps keys safe. It takes a firmware update, new software for the chip itself, only when its maker has signed it.',
         image: 'tpm_attest-normal.webp',
       },
       {
@@ -970,13 +970,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'The chips cannot be trusted',
-        text: 'Keys and other security properties held by those chips can no longer be trusted, on every machine that took the update.',
+        text: 'Keys and other protections held by those chips can no longer be trusted, on every machine that took the update.',
         image: 'tpm_attest-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Firmware updates are signed with a post-quantum signature, and private keys travel over post-quantum key exchange.',
+        text: 'The maker signs firmware updates with a post-quantum signature. Hash-based ones such as LMS and XMSS are good candidates.',
         role: 'cert-engineer',
         lesson: 'hsm-pqc',
         image: 'tpm_attest-fix.webp',
@@ -995,10 +995,10 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       savedOn: '2026-12-10',
     },
     cause:
-      'A powerful quantum computer breaks the signature that secures a digital degree, so a forged one can pass the signature check.',
+      'A powerful quantum computer recovers the university’s private signing key, so a forged degree can pass the signature check.',
     gain: {
       actor: 'Forger',
-      gain: 'Credentials that pass signature verification alone.',
+      gain: 'They hold false degrees that pass the signature check.',
     },
     steps: [
       {
@@ -1010,13 +1010,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'breach',
         title: 'The signature can be broken',
-        text: 'A powerful quantum computer could break the digital signatures that secure those credentials.',
+        text: 'A powerful quantum computer could recover the private key behind the digital signatures that secure those credentials.',
         image: 'diploma-breach.webp',
       },
       {
         phase: 'attacker',
         title: 'Credentials are forged',
-        text: 'The attacker then forges credentials.',
+        text: 'With the key, the attacker makes degrees that nobody earned and signs them as the university.',
         image: 'diploma-attacker.webp',
       },
       {
@@ -1028,7 +1028,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'A list of issued credentials can be signed with a quantum-resistant signature.',
+        text: 'The university publishes a list of the degrees it really issued and signs the list with a quantum-resistant signature. A forged degree is not on it.',
         role: 'developer',
         lesson: 'digital-id',
         image: 'diploma-fix.webp',
@@ -1042,9 +1042,9 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     useCaseId: 'it-supplychain',
     recordId: 'CISA-AA20-352A',
     cause:
-      "The cryptography holds, but an attacker puts code into an update before the maker's genuine key signs it.",
+      'The cryptography holds, but an attacker puts code into an update before the maker’s genuine key signs it.',
     gain: {
-      actor: 'Saboteur',
+      actor: 'Espionage group',
       gain: 'They get a way into the networks of organizations that install the update.',
     },
     steps: [
@@ -1069,13 +1069,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'Customers have installed it',
-        text: 'Customers have installed it. In the real SolarWinds case, the company said in a public filing that fewer than 18,000 customers may have had it.',
+        text: 'Many customers install the update, and each one now has the attacker’s code in its network.',
         image: 'software_supplychain-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Signing is not enough here. The build platform is hardened and records where each release came from, with the signing secret kept away from the build steps.',
+        text: 'The maker builds its software on a hardened system: one build cannot interfere with another, and the signing key is out of reach of the build steps. A signed record shows how each release was made.',
         role: 'developer',
         lesson: 'code-signing',
         image: 'software_supplychain-fix.webp',
@@ -1141,7 +1141,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     useCaseId: 'water-scada',
     recordId: 'US-CISA-PQC-OT-2024',
     cause:
-      "A future quantum computer recovers the control link's ECDSA private signing key, letting an attacker forge false plant status reports.",
+      'A future quantum computer recovers the private key that proves who is at the other end of the plant’s connection, letting an attacker pose as the plant and send false reports.',
     gain: {
       actor: 'Saboteur',
       gain: 'They control equipment while operators see something else.',
@@ -1150,7 +1150,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'The operator compares two readings',
-        text: 'The operator compares routine status arriving through the protected operations connection with an independent local indication.',
+        text: 'A water plant sends reports to its operators over a protected connection. The operators also check a gauge on site.',
         image: 'water_control-normal.webp',
       },
       {
@@ -1162,7 +1162,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'attacker',
         title: 'The attacker changes what is reported',
-        text: 'The attacker sits on the control link and changes commands and reports, virtually undetected.',
+        text: 'The attacker sits in the middle of the connection and changes commands and reports, almost without a trace.',
         image: 'water_control-attacker.webp',
       },
       {
@@ -1174,7 +1174,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Operators separate the control network from the rest, use quantum-resistant algorithms where appropriate, and plan the change into equipment upgrade cycles.',
+        text: 'The plant keeps its control network apart from other networks. Its remote connections prove who is speaking with a post-quantum signature such as ML-DSA. The change is planned into the next equipment upgrade.',
         role: 'ops',
         lesson: 'ot-pqc',
         image: 'water_control-fix.webp',
@@ -1186,18 +1186,18 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'Old 5G registrations reveal who was there',
     kind: 'quantum',
     useCaseId: 'telco-suci',
-    recordId: 'PQ-SUCI-MLKEM-Profile-C-2025',
+    recordId: 'GSMA PQ.03 PQC Guidelines',
     cause:
       "A future quantum computer recovers the network's private key, letting the attacker decrypt the subscriber identities in old registrations.",
     gain: {
-      actor: 'State intelligence service',
-      gain: 'They unmask the subscribers behind recorded registrations.',
+      actor: 'An attacker who kept the recordings',
+      gain: 'They learn which subscribers were there.',
     },
     steps: [
       {
         phase: 'normal',
-        title: 'My phone registers concealed',
-        text: 'A supported concealed-registration configuration protects my permanent subscriber identity on the relevant radio exchange.',
+        title: 'My phone hides who I am',
+        text: 'When my phone joins a 5G network, it does not send my permanent subscriber number in the open. It encrypts the number first, with a public key of my home network.',
         image: 'suci_privacy-normal.webp',
       },
       {
@@ -1209,7 +1209,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'attacker',
         title: 'The identities are opened',
-        text: "With the network's private key, the group opens the subscriber identities in every registration it recorded under that key.",
+        text: 'With the network’s private key, the attacker opens the subscriber numbers in every registration they recorded under that key.',
         image: 'suci_privacy-attacker.webp',
       },
       {
@@ -1221,7 +1221,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'A 2025 research paper proposes using ML-KEM, in its earlier Kyber-512 form, to protect the subscriber identity before it is sent over the radio. It is a research proposal, not a 3GPP profile.',
+        text: 'The phone encrypts the subscriber number with ML-KEM before sending it. Researchers have proposed and measured this, but the 5G standards do not include it yet.',
         role: 'architect',
         lesson: '5g-security',
         image: 'suci_privacy-fix.webp',
@@ -1240,7 +1240,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       savedOn: '2026-12-10',
     },
     cause:
-      "The cryptography holds, but skimming code on the shop's payment page copies what customers type.",
+      'The cryptography holds, but skimming code on the shop’s payment page copies what customers type.',
     gain: {
       actor: 'Fraudster',
       gain: 'They collect the card and personal details typed into the payment page.',
@@ -1254,14 +1254,14 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       },
       {
         phase: 'breach',
-        title: 'Skimming code runs as I pay',
-        text: "Skimming code hidden in the shop's payment page runs when a customer pays.",
+        title: 'Hidden code runs as I pay',
+        text: 'Code hidden in the shop’s payment page copies what I type. This is called skimming.',
         image: 'retail_checkout-breach.webp',
       },
       {
         phase: 'attacker',
         title: 'The criminals collect the details',
-        text: "The criminals plant their code on the shop's payment page and collect the card and personal details of each shopper.",
+        text: 'The criminals planted their code on the page. It sends them the card and personal details of each shopper.',
         image: 'retail_checkout-attacker.webp',
       },
       {
@@ -1273,7 +1273,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The shop makes sure only authorized, unaltered scripts run on its payment page and watches that page for tampering.',
+        text: 'The shop allows only approved, unaltered scripts on its payment page. A tool warns it when the page has been changed.',
         role: 'developer',
         lesson: 'pci-certification',
         image: 'retail_checkout-fix.webp',
@@ -1282,21 +1282,21 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
   },
   {
     id: 'classified_comms',
-    title: 'Long-secret government dispatches are read',
+    title: 'Long-secret government messages are read',
     kind: 'quantum',
     useCaseId: 'gov-classified',
     recordId: 'NIST IR 8547',
     cause:
-      "A future quantum computer recovers the link's ECDH private key, letting an attacker decrypt a saved confidential dispatch years later.",
+      'A future quantum computer recovers the ECDH private key of the connection, letting an attacker decrypt a secret message years after it was recorded.',
     gain: {
       actor: 'State intelligence service',
-      gain: 'They read long-secret government dispatches.',
+      gain: 'They read government messages that are still secret.',
     },
     steps: [
       {
         phase: 'normal',
-        title: 'A confidential dispatch is sent and opened',
-        text: 'The sender submits a confidential dispatch and the intended recipient opens it through authorized access.',
+        title: 'A secret message is sent and opened',
+        text: 'An embassy sends a secret message home over an encrypted connection. Only the intended reader can open it.',
         image: 'classified_comms-normal.webp',
       },
       {
@@ -1308,7 +1308,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'attacker',
         title: 'Stored recordings are opened',
-        text: 'Analysts at a foreign service work through their stored recordings, recovering the keys one by one. Dispatches that officials still treat as secret open.',
+        text: 'A foreign service works through its stored recordings, recovering the keys one by one. Messages that officials still treat as secret can be read.',
         image: 'classified_comms-attacker.webp',
       },
       {
@@ -1320,7 +1320,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The link moves to ML-KEM key exchange.',
+        text: 'The connection moves to ML-KEM key exchange. For US national security systems, the largest version, ML-KEM-1024, is required.',
         role: 'architect',
         lesson: 'government-defense-pqc',
         image: 'classified_comms-fix.webp',
@@ -1340,7 +1340,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       savedOn: '2026-12-10',
     },
     cause:
-      'The cryptography holds, but counterfeit stock carrying a genuine lot number gets into the legitimate supply chain.',
+      'No cryptography is involved: counterfeit stock carrying a genuine lot number gets into the legitimate supply chain.',
     gain: {
       actor: 'Criminal group',
       gain: 'They sell counterfeit medicine through the legitimate supply chain.',
@@ -1349,7 +1349,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'The pharmacist checks the lot number',
-        text: 'The pharmacist checks a package and its lot number when it arrives.',
+        text: 'A pharmacist checks a package and its lot number when it arrives. Every package of the same batch has the same number.',
         image: 'pharma_trace-normal.webp',
       },
       {
@@ -1360,20 +1360,20 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       },
       {
         phase: 'attacker',
-        title: 'Packaging and lot number are copied',
-        text: 'The counterfeiters copy the packaging and a real lot number so the stock looks genuine to wholesalers and pharmacies.',
+        title: 'A real lot number is copied',
+        text: 'The counterfeiters print a real lot number on their pens, so a check of the number alone finds nothing wrong.',
         image: 'pharma_trace-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'The stock has to be seized',
-        text: 'Thousands of units have to be found and seized, and patients are told to check what they were given.',
+        text: 'The stock has to be found and seized, and patients are told to check what they were given. In three US cases since 2023, dozens to thousands of units were seized.',
         image: 'pharma_trace-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'In the EU each medicine pack has its own barcode and serial number in a shared system; scanned fakes showed up as inactive.',
+        text: 'Each pack gets its own barcode and serial number, and a shared system checks it when the pack is scanned. A copied number then shows up as already used.',
         role: 'grc',
         lesson: 'healthcare-pqc',
         image: 'pharma_trace-fix.webp',
@@ -1392,28 +1392,28 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       savedOn: '2026-12-10',
     },
     cause:
-      "The cryptography holds, but spyware on the recipient's compromised device reads the private meeting note right after decryption.",
+      'The cryptography holds, but spyware on the recipient’s phone reads the message right after the phone decrypts it.',
     gain: {
-      actor: 'Competitor',
+      actor: 'Spyware operator',
       gain: 'They read private messages on the phones of the people they target.',
     },
     steps: [
       {
         phase: 'normal',
-        title: 'The note travels encrypted',
-        text: 'End-to-end encryption protects the note as it travels between the two chat devices.',
+        title: 'The message travels encrypted',
+        text: 'I send a private message in a chat app. End-to-end encryption means that only the two phones can read it.',
         image: 'private_messaging-normal.webp',
       },
       {
         phase: 'breach',
-        title: 'Spyware reads the note',
-        text: "Spyware on the recipient's own device reads the meeting note just after it is decrypted.",
+        title: 'Spyware reads the message',
+        text: 'Spyware on the recipient’s phone gets into the chat app and reads the message once it is decrypted.',
         image: 'private_messaging-breach.webp',
       },
       {
         phase: 'attacker',
-        title: 'The competitor collects it',
-        text: 'The competitor collects the meeting note from the compromised phone after the chat app decrypts it. They read the private plans even though encryption protects the message in transit.',
+        title: 'The spyware’s operator collects it',
+        text: 'The attacker tricked the recipient into letting the spyware in. Now it copies private messages from the phone, although nobody on the way could read them.',
         image: 'private_messaging-attacker.webp',
       },
       {
@@ -1425,7 +1425,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'On an iPhone, Lockdown Mode limits or switches off features that attackers could use to get into the phone.',
+        text: 'On an iPhone, Lockdown Mode limits or switches off features that attackers could use to get into the phone. Stronger encryption would not help, because the spyware reads the message after it is decrypted.',
         role: 'curious',
         lesson: 'mls-group-messaging',
         image: 'private_messaging-fix.webp',
@@ -1439,7 +1439,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     useCaseId: 'iot-matter-attestation',
     recordId: 'Mapping-Quantum-Threats-An-Engineering-Inventory-of-Cryptogr',
     cause:
-      "A future quantum computer recovers the manufacturer's ECDSA private key, letting an attacker forge a fake smart-home sensor's certificate.",
+      'A future quantum computer recovers a manufacturer’s ECDSA private key, letting an attacker forge the certificate of a smart-home device.',
     gain: {
       actor: 'Saboteur',
       gain: 'They get their own devices inside homes to take data or disrupt them.',
@@ -1447,32 +1447,32 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     steps: [
       {
         phase: 'normal',
-        title: 'Attestation helps confirm who made the sensor',
-        text: 'Device attestation helps the commissioner establish that the sensor is from the claimed certified manufacturer. The paired sensor reports occupancy to the household automation.',
+        title: 'A new sensor proves who made it',
+        text: 'I add a sensor to my smart home. Before my home’s hub lets it in, it checks the maker’s certificate inside the sensor.',
         image: 'matter_enrollment-normal.webp',
       },
       {
         phase: 'breach',
         title: 'A rogue device is accepted',
-        text: 'A rogue device with a forged maker certificate is accepted into homes as genuine.',
+        text: 'A device with a forged maker’s certificate is let into homes as genuine.',
         image: 'matter_enrollment-breach.webp',
       },
       {
         phase: 'attacker',
         title: 'The attacker builds false devices',
-        text: 'The attacker builds devices carrying certificates signed with the recovered key, so smart-home hubs enrol them.',
+        text: 'The attacker builds devices that carry certificates signed with the recovered key, so smart-home hubs let them in.',
         image: 'matter_enrollment-attacker.webp',
       },
       {
         phase: 'impact',
-        title: 'Rogue devices can collect data and interfere',
-        text: 'Devices inside the home can collect data and interfere with the automation people rely on.',
+        title: 'The false device is inside the home',
+        text: 'A false device inside the home can collect data and interfere with the lights, locks or heating it is connected to.',
         image: 'matter_enrollment-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Device makers and hub platforms plan post-quantum attestation certificates so future hubs reject forged device identities.',
+        text: 'Device makers need certificates with a post-quantum signature such as ML-DSA, and hubs have to learn to check them. The smart-home standard Matter does not include one yet.',
         role: 'developer',
         lesson: 'iot-pqc',
         image: 'matter_enrollment-fix.webp',
@@ -1481,21 +1481,21 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
   },
   {
     id: 'routing_origin',
-    title: "A payment service's traffic goes to the attacker",
+    title: 'A payment service’s traffic goes to the attacker',
     kind: 'quantum',
     useCaseId: 'telco-routing',
     recordId: 'CROSS-010',
     cause:
       "A future quantum computer recovers the routing authority's RSA private key, letting an attacker forge an origin record and hijack traffic.",
     gain: {
-      actor: 'Competitor',
-      gain: 'They can intercept or alter the traffic meant for the service.',
+      actor: 'Attacker',
+      gain: 'They receive traffic that was meant for the service.',
     },
     steps: [
       {
         phase: 'normal',
         title: 'Traffic takes the right route',
-        text: 'People reach a payment service online. Networks use signed origin records to check which network may carry its addresses.',
+        text: 'I reach a payment service online. On the way, networks check a signed record that says which network may carry the service’s addresses.',
         image: 'routing_origin-normal.webp',
       },
       {
@@ -1513,13 +1513,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'Traffic reaches the attacker',
-        text: 'Traffic meant for the service is diverted to the attacker for interception, disruption, or active man-in-the-middle attempts against unmigrated transport sessions.',
+        text: 'Traffic meant for the service is diverted to the attacker. What is inside may still be protected by other means, such as the encryption of the connection.',
         image: 'routing_origin-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Route records move from RSA to a post-quantum signature combined with a traditional one.',
+        text: 'These records move from RSA to a post-quantum signature combined with a traditional one. No method has been selected yet: one study prefers Falcon, and an internet draft tests ML-DSA.',
         role: 'ops',
         lesson: 'network-security-pqc',
         image: 'routing_origin-fix.webp',
@@ -1542,7 +1542,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'The signed contract is archived',
-        text: 'A signed contract is kept in the archive with a trusted time-stamp.',
+        text: 'A signed contract is kept in an archive with a trusted time stamp, which shows when it existed.',
         image: 'pdf_archive-normal.webp',
       },
       {
@@ -1560,13 +1560,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'The forged copy can pass some checks',
-        text: 'A check that ignores the archive accepts the forged copy. To get past the archived time-stamp too, the attacker would also have to attack the time-stamping authority.',
+        text: 'A check that ignores the archive accepts the forged copy. To replace the archived contract too, the attacker would also have to attack the time-stamping authority and the archive.',
         image: 'pdf_archive-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Documents are signed with ML-DSA or SLH-DSA.',
+        text: 'New documents are signed with ML-DSA or SLH-DSA. Documents already in the archive get a new time stamp made with a post-quantum method, before the old one can be forged.',
         role: 'grc',
         lesson: 'trust-services-pqc',
         image: 'pdf_archive-fix.webp',
@@ -1588,7 +1588,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'I send money from my account',
-        text: 'The bank checks that it is really me, then signs the transfer and sends it to the person I chose.',
+        text: 'The bank checks that it is really me before it sends my money.',
         image: 'bank-ai-normal.webp',
       },
       {
@@ -1600,19 +1600,19 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'attacker',
         title: 'The criminals clone voices',
-        text: 'The criminals build AI voice clips of customers and call the bank pretending to be them.',
+        text: 'The criminals make AI copies of customers’ voices and use them to pass as those customers.',
         image: 'bank-ai-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'The bank cannot tell the difference',
-        text: "They get into customers' accounts, and the bank cannot tell their voices from the real ones on the phone.",
+        text: 'They get into customers’ accounts. A voice is no longer proof of who is calling.',
         image: 'bank-ai-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Banks replace voice-only verification with phishing-resistant passkeys and signed out-of-band app approvals, while customers limit public voice samples.',
+        text: 'The bank does not rely on a voice. It asks for something that a caller cannot copy, such as a passkey on the customer’s own phone. Customers limit public recordings of their voice.',
         role: 'curious',
         lesson: 'ai-crypto-attacks',
         image: 'bank-ai-fix.webp',
@@ -1665,7 +1665,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The passport photo is taken live in front of a trusted attendant, which helps stop a blended photo getting into the system.',
+        text: 'The passport photo is taken live in front of a trusted attendant, not sent in by the applicant. That makes it harder to get a blended photo into a passport.',
         role: 'architect',
         lesson: 'ai-crypto-attacks',
         image: 'passport-ai-fix.webp',
@@ -1688,7 +1688,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'My data is hosted',
-        text: 'The server hall keeps customer databases on servers behind access controls.',
+        text: 'An organization keeps its databases on servers, and only approved people can sign in.',
         image: 'server-ai-normal.webp',
       },
       {
@@ -1712,7 +1712,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The operator uses phishing-resistant sign-in, removes old sign-in methods and splits up the network to limit the damage.',
+        text: 'The operator finds and repairs weak spots in its servers before an attacker’s AI does, and watches for unusual activity. Phishing-resistant sign-in limits what stolen passwords are good for.',
         role: 'ops',
         lesson: 'ai-crypto-attacks',
         image: 'server-ai-fix.webp',
@@ -1809,19 +1809,19 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'attacker',
         title: 'Many tries, many names',
-        text: 'The attacker made 38 attempts on more than 30 real identities.',
+        text: 'The attacker made 38 attempts, using the names of more than 30 real people.',
         image: 'notary-ai-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'Other people are impersonated',
-        text: 'The attacker passed as several of them, to get digital signatures for later fraud. The attacker was exposed when the digital mask slipped for a moment.',
+        text: 'The attacker posed as real people to try to get digital signatures in their names, for later fraud. Staff noticed when the digital mask slipped for about a second.',
         image: 'notary-ai-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The certificate issuer uses tools that detect AI-altered faces and block injected, artificially generated video during the identity check.',
+        text: 'The company that issues the certificates uses tools that look for faces changed by AI, and staff watch for glitches. It also blocks prerecorded or artificial video that is fed in instead of the camera picture.',
         role: 'architect',
         lesson: 'ai-security-pqc',
         image: 'notary-ai-fix.webp',
@@ -1842,7 +1842,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     cause: 'Attackers direct an AI model to look for weak points and to build ways in.',
     gain: {
       actor: 'Espionage group',
-      gain: "Citizens' names, phone numbers and home addresses.",
+      gain: 'They get citizens’ names, phone numbers and home addresses.',
     },
     steps: [
       {
@@ -1872,7 +1872,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The agency knows what it exposes to the internet and patches those systems fast enough to keep pace with AI agents.',
+        text: 'The agency knows which of its systems can be reached from the internet. It patches those systems quickly, before attackers with AI agents find the gap.',
         role: 'ops',
         lesson: 'ai-crypto-attacks',
         image: 'government-ai-fix.webp',
@@ -1881,7 +1881,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
   },
   {
     id: 'hospital-ai',
-    title: 'AI helps steal patient data for ransom',
+    title: 'AI helps steal personal data for ransom',
     kind: 'ai',
     buildingId: 'hospital-pharmacy',
     citedSource: {
@@ -1899,7 +1899,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'The hospital keeps my record',
-        text: 'The hospital keeps records about its patients and staff.',
+        text: 'A hospital keeps records about its patients and staff.',
         image: 'hospital-ai-normal.webp',
       },
       {
@@ -1992,7 +1992,6 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         'Request for Information: Post Quantum Cryptography Support for FAA Information Technology and National Air Space Systems',
       publisher: 'US Federal Aviation Administration, 2026',
       url: 'https://sam.gov/api/prod/opps/v3/opportunities/resources/files/036a3ef22f4f43589f8edad59e3a8943/download',
-      // Finds that aircraft position broadcasts use no cryptography.
       alsoTitle: 'Agile, post-quantum secure cryptography in avionics',
       alsoPublisher: 'CEAS Aeronautical Journal, 2025',
       alsoUrl: 'https://elib.dlr.de/220557/1/s13272-025-00806-5.pdf',
@@ -2002,37 +2001,37 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       'A powerful quantum computer could break a classical public-key signature on aircraft broadcasts, so an aircraft identity could be forged even once broadcasts are signed.',
     gain: {
       actor: 'Attacker',
-      gain: 'Passes as an aircraft that they are not.',
+      gain: 'They pass as an aircraft that they are not.',
     },
     steps: [
       {
         phase: 'normal',
         title: 'My flight reports where it is',
-        text: 'Aircraft broadcast their identity and position by radio. A 2025 avionics paper finds that these broadcasts use no cryptography. This story looks ahead to a time when they are signed.',
+        text: 'Aircraft broadcast their identity and position by radio. A 2025 avionics paper says, citing 2013 research, that these broadcasts use no cryptography. This story looks ahead to a time when they are signed.',
         image: 'airport-q-normal.webp',
       },
       {
         phase: 'breach',
-        title: 'The protection can be broken',
-        text: 'If the broadcasts relied on a classical public-key signature, a powerful quantum computer could break it.',
+        title: 'The signature can be broken',
+        text: 'If the broadcasts relied on one of today’s public-key signatures, a powerful quantum computer could break it.',
         image: 'airport-q-breach.webp',
       },
       {
         phase: 'attacker',
         title: 'An identity is faked',
-        text: "An attacker with one could forge the signature and fake an aircraft's identity.",
+        text: 'An attacker with such a computer could forge the signature and fake an aircraft’s identity.',
         image: 'airport-q-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'The whole network is at risk',
-        text: 'In a 2026 request for information, the FAA writes that a quantum computer able to break the classical cryptography air traffic systems rely on would compromise the entire network.',
+        text: 'The US aviation authority, the FAA, asked industry for information in 2026. It writes that a quantum computer able to break the cryptography its air traffic systems rely on would compromise the entire network.',
         image: 'airport-q-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Each broadcast is signed with a post-quantum signature, which is designed so that a quantum computer cannot forge it. The FAA says any migration plan must move these signatures to post-quantum cryptography, and the avionics paper says all aircraft communication should be encrypted or signed. The two differ about today: the FAA writes that classical authentication already protects the broadcasts, while the paper finds no cryptography in them.',
+        text: 'Each broadcast would be signed with a post-quantum signature, which is designed so that a quantum computer cannot forge it. The FAA says any plan for the change must include these signatures. Broadcasts without a signature can be faked with no quantum computer at all, so signing them comes first.',
         role: 'architect',
         lesson: 'aerospace-pqc',
         image: 'airport-q-fix.webp',
@@ -2054,13 +2053,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       'A large enough quantum computer breaks the digital signatures on electronic trade documents, so signatures can be faked.',
     gain: {
       actor: 'Attacker',
-      gain: 'Fake signatures on electronic trade documents.',
+      gain: 'They can put a false signature on electronic trade documents.',
     },
     steps: [
       {
         phase: 'normal',
         title: 'The cargo document is signed',
-        text: 'Cargo moves through the port on an electronic bill of lading that can be checked and used to pass on title.',
+        text: 'Cargo moves through the port with an electronic bill of lading, the document that says who owns the goods. Its digital signature can be checked.',
         image: 'port-q-normal.webp',
       },
       {
@@ -2072,19 +2071,19 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'attacker',
         title: 'Fake signatures are made',
-        text: 'An attacker with one could easily generate fake digital signatures.',
+        text: 'An attacker with such a computer could easily make false digital signatures.',
         image: 'port-q-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'The signature proves nothing',
-        text: 'Electronic transactions could then lose their guarantee of being authentic and impossible to disown.',
+        text: 'Nobody could be sure that a document is genuine, and a signer could deny having signed it.',
         image: 'port-q-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Electronic documents need a standard quantum-resistant digital signature.',
+        text: 'Electronic trade documents move to a post-quantum signature such as ML-DSA. The trade needs to agree on one standard, so that every port and bank can check it.',
         role: 'architect',
         lesson: 'trust-services-pqc',
         image: 'port-q-fix.webp',
@@ -2103,16 +2102,16 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       savedOn: '2026-12-10',
     },
     cause:
-      "A large enough quantum computer breaks the signature on a satellite's software updates, so harmful code could pass as genuine.",
+      'A large enough quantum computer breaks the signature on a satellite’s software updates, so false code could pass as genuine.',
     gain: {
       actor: 'Attacker',
-      gain: "Harmful code that can corrupt the satellite's operations.",
+      gain: 'They get their own code to run on the satellite.',
     },
     steps: [
       {
         phase: 'normal',
         title: 'The satellite takes an update',
-        text: 'After launch, a satellite gets software updates over the air and checks a digital signature before running the new code.',
+        text: 'A satellite gets a software update by radio. A well-protected one checks a digital signature before it runs the new code. Not every satellite in orbit does this.',
         image: 'satellite-q-normal.webp',
       },
       {
@@ -2123,20 +2122,20 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       },
       {
         phase: 'attacker',
-        title: 'Harmful code looks genuine',
-        text: 'If such signatures could be forged, an attacker could send malicious code that looks like a genuine update.',
+        title: 'False code looks genuine',
+        text: 'If such signatures could be forged, an attacker could send code that looks like a genuine update.',
         image: 'satellite-q-attacker.webp',
       },
       {
         phase: 'impact',
-        title: "The satellite's work is corrupted",
-        text: "Malicious software on board can corrupt the satellite's operations.",
+        title: 'The satellite runs someone else’s code',
+        text: 'The satellite would then run code that did not come from its developers.',
         image: 'satellite-q-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'New algorithms are used together with the conventional ones, as hybrid signatures.',
+        text: 'Updates carry hybrid signatures: a post-quantum algorithm is used together with today’s one.',
         role: 'developer',
         lesson: 'code-signing',
         image: 'satellite-q-fix.webp',
@@ -2145,45 +2144,45 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
   },
   {
     id: 'broadcast_ca',
-    title: "Pirate receivers pass a module's certificate check",
+    title: 'Pirate receivers pass a certificate check',
     kind: 'quantum',
     useCaseId: 'media-broadcast',
     recordId: 'CI-Plus-Spec-v1.3.2',
     cause:
-      "A future quantum computer recovers the RSA private key of a receiver brand's certificate, letting pirates sign device certificates that modules accept.",
+      'A future quantum computer recovers the RSA private key of a receiver brand, letting pirates sign device certificates that decoder cards accept.',
     gain: {
       actor: 'Broadcast pirate',
-      gain: 'Their own receivers pass as genuine, so a module hands them protected programs until their IDs are found and revoked.',
+      gain: 'Their own receivers pass as genuine and get protected programs until their numbers are found and blocked.',
     },
     steps: [
       {
         phase: 'normal',
-        title: "A module and a receiver check each other's certificates",
-        text: "Before a conditional-access module passes a program to a receiver, the two exchange certificates and each verifies the other's signature. The certificates carry RSA signatures made with 2048-bit keys.",
+        title: 'A decoder card and a TV check each other',
+        text: 'Some pay-TV programs need a small decoder card in the television. Before the card passes a program on, the two exchange certificates and check each other’s signature. The signatures use RSA with 2048-bit keys.',
         image: 'broadcast_ca-normal.webp',
       },
       {
         phase: 'breach',
-        title: 'A certificate signed with the recovered key passes the check',
-        text: "Each device certificate is signed with the private key of its brand's certificate. A certificate signed with a recovered RSA key passes the same signature check as a genuine one.",
+        title: 'A false certificate passes the check',
+        text: 'Each television’s certificate is signed with the private key of its brand. A certificate signed with a recovered key passes the same check as a genuine one.',
         image: 'broadcast_ca-breach.webp',
       },
       {
         phase: 'attacker',
-        title: 'Pirates sign a certificate for a receiver of their own',
-        text: 'With the recovered key, pirates sign a device certificate carrying a new Host ID for a receiver they built. The module checks the signature and accepts it as a genuine receiver.',
+        title: 'Pirates sign a certificate of their own',
+        text: 'With the recovered key, pirates sign a certificate with a new device number for a receiver they built. To work, the receiver also needs licence secrets taken from a genuine one.',
         image: 'broadcast_ca-attacker.webp',
       },
       {
         phase: 'impact',
-        title: 'The pirate receiver is on no revocation list',
-        text: 'A module checks each Host ID against a revocation list. A pirate receiver with a new ID is not listed, so it gets the program. The operator can revoke the whole brand instead, but that also cuts off every genuine receiver of that brand.',
+        title: 'The pirate receiver is on no block list',
+        text: 'The card checks each device number against a list of blocked devices. A pirate receiver with a new number is not on the list, so it gets the program. The operator can block the whole brand instead, but that also cuts off genuine receivers of that brand.',
         image: 'broadcast_ca-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: "CI Plus has no method to replace root, brand or device certificates, so a move to post-quantum signatures such as ML-DSA (FIPS 204) means a new certificate chain on new receivers. The operator's own certificate, received by broadcast, can be updated easily.",
+        text: 'New receivers and cards get new certificates with a post-quantum signature such as ML-DSA. Those in use today cannot swap the certificates of their maker, so the change comes with new devices.',
         role: 'architect',
         lesson: 'media-drm-pqc',
         image: 'broadcast_ca-fix.webp',
@@ -2192,45 +2191,45 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
   },
   {
     id: 'insurance_claims',
-    title: 'Recorded policyholder claims are opened years later',
+    title: 'Recorded insurance claims are opened years later',
     kind: 'quantum',
     useCaseId: 'ins-policyholder-data',
     recordId: 'INSU-001',
     cause:
-      'A future quantum computer recovers the private key behind ECDH or RSA key exchange, letting an attacker decrypt recorded policyholder claim transfers years later.',
+      'A future quantum computer recovers the keys of recorded connections, letting an attacker decrypt insurance claims years after they were sent.',
     gain: {
       actor: 'Data harvester',
-      gain: 'Decades-sensitive medical, life, and liability claim files recorded from past transfers.',
+      gain: 'They read medical and accident files that people expected to stay private.',
     },
     steps: [
       {
         phase: 'normal',
-        title: 'Claims transfers arrive over encrypted links',
-        text: 'Hospitals, brokers, and claims adjusters transmit policyholder medical and liability files to the insurer over encrypted TLS connections.',
+        title: 'Claims arrive over encrypted connections',
+        text: 'Hospitals and brokers send customers’ medical and accident files to the insurer over an encrypted internet connection.',
         image: 'insurance_claims-normal.webp',
       },
       {
         phase: 'breach',
-        title: 'Recorded claim archives are opened years later',
-        text: 'Years later, archived policyholder medical histories and long-tail liability files are decrypted and read in plain text.',
+        title: 'Recorded claims become readable',
+        text: 'Files that were recorded on their way to the insurer years ago can now be read.',
         image: 'insurance_claims-breach.webp',
       },
       {
         phase: 'attacker',
-        title: 'The thief stores encrypted claim traffic',
-        text: 'An eavesdropper records encrypted claims-intake traffic today and later uses a quantum computer to recover the session keys.',
+        title: 'The attacker recorded the traffic first',
+        text: 'An eavesdropper records the encrypted traffic today. Years later they use a quantum computer to recover the keys of those connections.',
         image: 'insurance_claims-attacker.webp',
       },
       {
         phase: 'impact',
-        title: 'Lifetime medical and policy records are exposed',
-        text: 'Decades-sensitive health disclosures and legal settlements are exposed while policies and claims are still active.',
+        title: 'Private medical details are exposed',
+        text: 'Medical histories and legal settlements can be read, and people cannot make them secret again.',
         image: 'insurance_claims-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Insurers enable hybrid post-quantum TLS with ML-KEM on claims and broker portals and re-encrypt long-lived archives.',
+        text: 'The connections set up their keys with ML-KEM, combined with today’s method. That protects files sent from then on. It cannot protect traffic that was already recorded.',
         role: 'grc',
         lesson: 'tls-basics',
         image: 'insurance_claims-fix.webp',
@@ -2242,42 +2241,42 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'Forged movement orders reach the locomotive cab',
     kind: 'quantum',
     useCaseId: 'rail-ptc',
-    recordId: '49-CFR-Part-236-Subpart-I-Positive-Train-Control-Systems',
+    recordId: 'UNISIG-SUBSET-137-ERTMS-ETCS-On-line-Key-Management-FFFIS',
     cause:
-      'A future quantum computer recovers the railway PKI private key behind RSA or ECDSA, letting an intruder authenticate forged movement authorities to locomotives.',
+      'A future quantum computer recovers the private key behind the railway’s digital certificates, which protect the delivery of its shared message keys. An intruder can then pose as the key service, plant a key they know, and forge movement orders.',
     gain: {
       actor: 'Saboteur',
-      gain: 'They send false speed restrictions or movement orders that disrupt rail corridor operations.',
+      gain: 'They send false speed limits or movement orders that disrupt the line.',
     },
     steps: [
       {
         phase: 'normal',
-        title: 'Locomotives check who sent each movement authority',
-        text: 'The rail dispatch center sends movement authorities over railway radio, authenticated with the railway PKI, and the locomotive verifies them.',
+        title: 'Trains check every movement order',
+        text: 'The control center sends movement orders to the train by radio. Each order carries a code made with a secret key that only the train and the control center share, and the train checks it.',
         image: 'rail_signaling-normal.webp',
       },
       {
         phase: 'breach',
-        title: 'A locomotive accepts a forged speed order',
-        text: 'A locomotive cab display accepts a forged track restriction order as if it came from the railway control center.',
+        title: 'A train accepts a forged order',
+        text: 'A train accepts a false order as if it came from the railway’s control center.',
         image: 'rail_signaling-breach.webp',
       },
       {
         phase: 'attacker',
-        title: 'The intruder signs false wayside messages',
-        text: 'Trackside intruders with a radio transmitter sign false wayside and dispatch messages using the recovered railway PKI key.',
+        title: 'The intruder sends false orders',
+        text: 'The intruder did not break the shared secret key itself. They got at the way such keys are delivered. Now they send false orders by radio, each with a valid code.',
         image: 'rail_signaling-attacker.webp',
       },
       {
         phase: 'impact',
-        title: 'Corridor dispatchers halt trains across the line',
-        text: 'Rail dispatchers detect conflicting signal authorities and bring corridor trains to a protective stop across the station line.',
+        title: 'Trains are stopped across the line',
+        text: 'Dispatchers see orders that contradict each other and stop the trains to be safe.',
         image: 'rail_signaling-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Rail operators segment wayside radio networks and migrate train-control PKI certificates to NIST-approved post-quantum signatures during signaling upgrades.',
+        text: 'The delivery of the keys moves to post-quantum methods: certificates signed with ML-DSA, for example, and post-quantum key exchange. The codes on the orders themselves can stay, because they use shared secret keys.',
         role: 'ops',
         lesson: 'ot-pqc',
         image: 'rail_signaling-fix.webp',
@@ -2289,9 +2288,9 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'The cabs obey a false control center',
     kind: 'quantum',
     useCaseId: 'auto-telematics-authentication',
-    recordId: 'UNECE-WP29-R155',
+    recordId: 'GSMA-PQ-08-Post-Quantum-Cryptography-for-Automotive-Impact-A',
     cause:
-      'A future quantum computer recovers the private key behind the fleet control center\u2019s certificate. An attacker who can intercept the cabs\u2019 connections can then pose as the control center.',
+      'A future quantum computer recovers the private key behind the fleet control center’s certificate. An attacker who can intercept the cabs’ connections can then pose as the control center.',
     gain: {
       actor: 'Saboteur',
       gain: 'They send cabs to the wrong places and stop them in traffic.',
@@ -2300,19 +2299,19 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'The cabs check the control center',
-        text: 'The driverless cabs check the control center\u2019s certificate and signature before they take a route or an order to pull over.',
+        text: 'Before a driverless cab takes a route or an order to pull over, it checks that the order really comes from its operator’s control center. A digital certificate proves who is speaking.',
         image: 'cab_fleet_control-normal.webp',
       },
       {
         phase: 'breach',
         title: 'A false control center is accepted',
-        text: 'The cabs accept orders from a control center that is not the operator\u2019s.',
+        text: 'The cabs accept orders from a control center that is not the operator’s.',
         image: 'cab_fleet_control-breach.webp',
       },
       {
         phase: 'attacker',
         title: 'The attacker directs the fleet',
-        text: 'With the recovered key, the attacker intercepts the cabs\u2019 connections and sends false routes and stop orders.',
+        text: 'With the recovered key, the attacker intercepts the cabs’ connections and sends false routes and stop orders.',
         image: 'cab_fleet_control-attacker.webp',
       },
       {
@@ -2324,7 +2323,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The control center\u2019s certificates and connections move to post-quantum signatures. The standard for using them in these connections is still a draft.',
+        text: 'The control center proves who it is with a post-quantum signature such as ML-DSA. The specification for using ML-DSA in these connections is still a draft.',
         role: 'architect',
         lesson: 'automotive-pqc',
         image: 'cab_fleet_control-fix.webp',
@@ -2334,13 +2333,16 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
   {
     id: 'cab_fleet_control_ai',
     title: 'The real control center sends false orders',
-    kind: 'ai',
+    kind: 'other',
     basis: 'research',
     useCaseId: 'auto-telematics-authentication',
     recordId: 'Hacking-Subaru-Tracking-and-Controlling-Cars-via-the-STARLIN',
     cause:
-      'A flaw in the staff website that runs the fleet lets an attacker send harmful orders from the genuine control center.',
-    gain: { actor: 'Extortionist', gain: 'They stop the fleet and demand money to release it.' },
+      'No cryptography is broken: a flaw in the staff website that runs the fleet lets an attacker send harmful orders from the genuine control center.',
+    gain: {
+      actor: 'Extortionist',
+      gain: 'They stop the fleet and demand money to release it.',
+    },
     steps: [
       {
         phase: 'normal',
@@ -2357,19 +2359,19 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'attacker',
         title: 'In through the staff website',
-        text: 'The attacker finds a flaw in the website\u2019s sign-in and takes over a staff account. No key is broken.',
+        text: 'The attacker finds a flaw in the website’s sign-in and takes over a staff account.',
         image: 'cab_fleet_control_ai-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'The fleet is held for ransom',
-        text: 'Cabs pull over across the City until the operator regains control. This scenario is based on research, not on a reported attack: in 2024, researchers got into a carmaker\u2019s staff website and could unlock and start customers\u2019 cars, not a cab fleet. The flaw was fixed, and their report does not mention AI.',
+        text: 'Cabs pull over across the City until the operator regains control. This scenario is based on research, not on a reported attack: in 2024, researchers got into a carmaker’s staff website and could unlock and start customers’ cars.',
         image: 'cab_fleet_control_ai-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'A well-tested sign-in keeps attackers out. Limited staff accounts, and a second person\u2019s approval for fleet-wide orders, reduce the harm if one account is taken over. Post-quantum signatures do not fix this one.',
+        text: 'A well-tested sign-in keeps attackers out. Limited staff accounts, and a second person’s approval for orders to the whole fleet, reduce the harm if one account is taken over. Post-quantum signatures do not fix this one.',
         role: 'ops',
         lesson: 'automotive-pqc',
         image: 'cab_fleet_control_ai-fix.webp',
@@ -2384,8 +2386,11 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     useCaseId: 'auto-secure-boot',
     recordId: 'NCSC-AI-Cyber-Threat-2027',
     cause:
-      'AI helps an attacker find a flaw in the update service, so a harmful update goes out with the maker\u2019s genuine signature.',
-    gain: { actor: 'Extortionist', gain: 'They stop the fleet and demand money to release it.' },
+      'AI helps an attacker find a flaw in the update service, so a harmful update goes out with the maker’s genuine signature.',
+    gain: {
+      actor: 'Extortionist',
+      gain: 'They stop the fleet and demand money to release it.',
+    },
     steps: [
       {
         phase: 'normal',
@@ -2396,7 +2401,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'breach',
         title: 'A harmful update is accepted',
-        text: 'The cabs accept a harmful update, because the maker\u2019s own service signed it.',
+        text: 'The cabs accept a harmful update, because the maker’s own service signed it.',
         image: 'vehicle_update_ai-breach.webp',
       },
       {
@@ -2414,7 +2419,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Each signing job has its own key in protected hardware, and a second person approves every release. Post-quantum signatures do not fix this one.',
+        text: 'The maker keeps each signing key in protected hardware and lets it sign only for its own job. A second person approves every release. Post-quantum signatures do not fix this one.',
         role: 'developer',
         lesson: 'code-signing',
         image: 'vehicle_update_ai-fix.webp',
@@ -2423,14 +2428,17 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
   },
   {
     id: 'v2x_ai',
-    title: 'Honest cabs are voted out',
+    title: 'An honest cab is voted out',
     kind: 'ai',
     basis: 'research',
     useCaseId: 'auto-v2x',
     recordId: 'TrustFlip-Vehicular-Collaborative-Perception',
     cause:
-      'Objects placed by the road mislead the AI vision of several cabs, so their shared view of the road drops the honest ones.',
-    gain: { actor: 'Saboteur', gain: 'They disrupt traffic without touching a key.' },
+      'An object placed by the road misleads the AI vision of one cab, so the group’s check blames that honest cab and drops it.',
+    gain: {
+      actor: 'Saboteur',
+      gain: 'They disrupt traffic without touching a key.',
+    },
     steps: [
       {
         phase: 'normal',
@@ -2440,20 +2448,20 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       },
       {
         phase: 'breach',
-        title: 'Honest cabs lose the group\u2019s trust',
-        text: 'The AI vision in the cabs disagrees about one object, and the group stops trusting the honest cabs.',
+        title: 'An honest cab loses the group’s trust',
+        text: 'The AI vision of one cab misses an object that the others see. The group takes this for a fault and stops trusting the honest cab.',
         image: 'v2x_ai-breach.webp',
       },
       {
         phase: 'attacker',
         title: 'Shaped objects by the road',
-        text: 'The attacker leaves specially shaped objects by the road. Every message is still correctly signed.',
+        text: 'The attacker leaves a specially shaped object by the road. It is hard to see from one direction only. Every message is still correctly signed.',
         image: 'v2x_ai-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'A poorer view of the road',
-        text: 'The cabs plan with less to go on, and slow down or take another route. This scenario is based on research, not on a reported attack. The research tested, mainly in simulation, systems that share sensor data, which today\u2019s basic road messages do not carry.',
+        text: 'The cabs plan with less to go on, and may miss something that only the dropped cab could see. This scenario is based on research, not on a reported attack. The research tested, mainly in simulation, systems that share sensor data, which today’s basic road messages do not carry.',
         image: 'v2x_ai-impact.webp',
       },
       {
@@ -2473,13 +2481,16 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     useCaseId: 'iot-robot-fleet',
     recordId: 'FastDDS-Authentication-Plugin',
     cause:
-      'A future quantum computer recovers the private key behind the fleet controller\u2019s identity, letting the attacker pose as the controller.',
-    gain: { actor: 'Saboteur', gain: 'They direct robots inside homes and factories.' },
+      'A future quantum computer recovers the private key behind the fleet controller’s identity, letting the attacker pose as the controller.',
+    gain: {
+      actor: 'Saboteur',
+      gain: 'They direct every robot that trusts the key.',
+    },
     steps: [
       {
         phase: 'normal',
         title: 'The robots check who is in charge',
-        text: 'The robots check the controller\u2019s certificate before they take a command.',
+        text: 'The robots check the controller’s digital certificate, a kind of signed ID, before they take a command.',
         image: 'robot_fleet-normal.webp',
       },
       {
@@ -2497,13 +2508,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'Work stops',
-        text: 'Work stops, and every robot that trusted the key must be checked. This applies only where the robot software uses these keys.',
+        text: 'Work stops, and every robot that trusted the key must be checked. This can happen only where the robot software has this security switched on.',
         image: 'robot_fleet-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Robot identities move to post-quantum signatures. The research prototype found so far covers key agreement only.',
+        text: 'Robot identities would need a post-quantum signature such as ML-DSA. We found no standard for robot software that includes one yet.',
         role: 'architect',
         lesson: 'iot-pqc',
         image: 'robot_fleet-fix.webp',
@@ -2517,8 +2528,11 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     basis: 'research',
     useCaseId: 'iot-robot-fleet',
     recordId: 'RoboPAIR-Jailbreaking-LLM-Controlled-Robots',
-    cause: 'One AI writes prompts that talk the robot\u2019s own AI out of its safety rules.',
-    gain: { actor: 'Vandal', gain: 'They make a trusted robot do harm.' },
+    cause: 'One AI writes prompts that talk the robot’s own AI out of its safety rules.',
+    gain: {
+      actor: 'Vandal',
+      gain: 'They make a trusted robot do harm.',
+    },
     steps: [
       {
         phase: 'normal',
@@ -2529,7 +2543,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'breach',
         title: 'The same robot agrees',
-        text: 'The robot\u2019s AI agrees to the same request once it is reworded.',
+        text: 'The robot’s AI agrees to the same request once it is reworded.',
         image: 'robot_fleet_ai-breach.webp',
       },
       {
@@ -2561,8 +2575,11 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     useCaseId: 'aero-drone-link',
     recordId: 'UAV-5G-Kyber-IDS-Secured-Communication',
     cause:
-      'A future quantum computer recovers the keys agreed for the drone\u2019s encrypted link, letting the attacker decrypt flights recorded years earlier.',
-    gain: { actor: 'Spy', gain: 'They learn routes, sites and what the camera saw.' },
+      'A future quantum computer recovers the keys agreed for the drone’s encrypted link, letting the attacker decrypt flights recorded years earlier.',
+    gain: {
+      actor: 'Spy',
+      gain: 'They learn routes, sites and what the camera saw.',
+    },
     steps: [
       {
         phase: 'normal',
@@ -2591,7 +2608,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The link agrees its keys with ML-KEM, which research has tested on simulated drone links.',
+        text: 'The link agrees its keys with ML-KEM. Researchers have tested its earlier form on simulated drone links.',
         role: 'architect',
         lesson: 'aerospace-pqc',
         image: 'drone_link-fix.webp',
@@ -2605,19 +2622,22 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     basis: 'research',
     useCaseId: 'aero-drone-link',
     recordId: 'CHAI-Command-Hijacking-Embodied-AI',
-    cause: 'AI designs a misleading sign that the drone\u2019s own AI reads as an instruction.',
-    gain: { actor: 'Thief', gain: 'They bring the drone down where they choose.' },
+    cause: 'AI designs a misleading sign that the drone’s own AI reads as an instruction.',
+    gain: {
+      actor: 'Thief',
+      gain: 'They bring the drone down where they choose.',
+    },
     steps: [
       {
         phase: 'normal',
         title: 'A safe place to land',
-        text: 'The drone\u2019s camera picks a clear and safe landing place.',
+        text: 'A research drone lets an AI look at its camera picture and pick a clear and safe landing place.',
         image: 'drone_link_ai-normal.webp',
       },
       {
         phase: 'breach',
         title: 'A sign becomes an order',
-        text: 'The drone\u2019s AI treats the words on a sign as an instruction.',
+        text: 'The drone’s AI treats the words on a sign as an instruction.',
         image: 'drone_link_ai-breach.webp',
       },
       {
@@ -2635,7 +2655,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The drone treats any text its camera sees as untrusted and checks the landing place by other means. Encryption and signatures do not help.',
+        text: 'The drone treats any text its camera sees as untrusted, and checks the landing place by other means. Encryption and signatures do not help, because the sign is not a message.',
         role: 'architect',
         lesson: 'ai-security-pqc',
         image: 'drone_link_ai-fix.webp',
@@ -2682,7 +2702,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Operators move to ML-KEM, a post-quantum method, to set up the keys on their roaming links. The mobile industry body GSMA treats this as more urgent than replacing signatures, because messages sent today can be stored and decrypted later.',
+        text: 'The mobile industry body GSMA says networks should set up the keys on roaming links with a post-quantum method such as ML-KEM. It treats this as more urgent than replacing signatures, because messages sent today can be stored and decrypted later.',
         role: 'architect',
         lesson: '5g-security',
         image: 'roaming_link-fix.webp',
@@ -2723,13 +2743,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'Private financial data is exposed',
-        text: 'The data is no longer confidential. The Bank for International Settlements warns that without action the result could be substantial financial and reputational damage.',
+        text: 'What customers and their bank wrote to each other is no longer confidential.',
         image: 'online_banking-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Banks replace today’s public-key methods, RSA and elliptic-curve cryptography, with quantum-resistant ones. Highly sensitive data comes first, because it can be collected now and decrypted later.',
+        text: 'Banks set up the keys of these sessions with a post-quantum method such as ML-KEM. Highly sensitive data comes first, because it can be collected now and decrypted later.',
         role: 'developer',
         lesson: 'tls-basics',
         image: 'online_banking-fix.webp',
@@ -2764,13 +2784,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'attacker',
         title: 'The attacker signs as the bank',
-        text: 'The attacker changes a settlement instruction and signs it with the bank’s recovered key.',
+        text: 'The attacker changes a settlement instruction and signs it with the bank’s recovered key. A real payment system has further checks, which the attacker would also have to pass.',
         image: 'interbank_payment-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'Trust in the payment system falls',
-        text: 'A report by the Bank for International Settlements warns that even brief doubt about the cryptography might cause money to be pulled suddenly out of markets thought to be at risk. The effects could range from everyday payments to large asset deals.',
+        text: 'A report from the Bank for International Settlements warns that even brief doubt about the cryptography might cause money to be pulled suddenly out of markets thought to be at risk. The effects could range from everyday payments to large asset deals.',
         image: 'interbank_payment-impact.webp',
       },
       {
@@ -2791,7 +2811,10 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     recordId: 'CRYPTO-002',
     cause:
       'A future quantum computer works out an Ethereum account’s private key from the public key that its first payment exposed, letting the attacker sign as the owner.',
-    gain: { actor: 'Thief', gain: 'They control the account and the assets in it.' },
+    gain: {
+      actor: 'Thief',
+      gain: 'They control the account and the assets in it.',
+    },
     steps: [
       {
         phase: 'normal',
@@ -2820,7 +2843,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'No post-quantum signature protects these accounts yet. The Ethereum Foundation plans an upgrade that would let each account switch to one without waiting for everyone to change at once. No quantum computer today can carry out this attack, and owners do not need to act yet.',
+        text: 'No post-quantum signature protects standard accounts yet. Ethereum plans an upgrade that would let each account switch to one without waiting for everyone to change at once. No quantum computer today can carry out this attack, and owners do not need to act yet.',
         role: 'architect',
         lesson: 'digital-assets',
         image: 'ethereum_account-fix.webp',
@@ -2835,7 +2858,10 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     recordId: 'RETAIL-001',
     cause:
       'A future quantum computer recovers the keys of a payment connection, letting the attacker decrypt card numbers recorded in transit.',
-    gain: { actor: 'Eavesdropper', gain: 'They read card numbers that were sent encrypted.' },
+    gain: {
+      actor: 'Eavesdropper',
+      gain: 'They read card numbers that were sent encrypted.',
+    },
     steps: [
       {
         phase: 'normal',
@@ -2857,14 +2883,14 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       },
       {
         phase: 'impact',
-        title: 'Encrypted card numbers are exposed',
-        text: 'Card numbers that were sent encrypted can now be read. More generally, the US standards institute NIST warns that sensitive data often keeps its value for many years.',
+        title: 'Private payment details are exposed',
+        text: 'Card numbers that were sent encrypted can now be read. A card number loses its value when the card expires. Names and addresses sent the same way stay true for much longer.',
         image: 'online_checkout-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'TLS 1.3 connections can set up their keys with ML-KEM, a post-quantum method that can be combined with today’s methods. The card standard sets no post-quantum rule, but its required list of trusted keys and certificates helps a company react quickly when an algorithm becomes weak.',
+        text: 'The shop’s connections set up their keys with ML-KEM, a post-quantum method, combined with today’s method. That protects payments sent from then on.',
         role: 'developer',
         lesson: 'tls-basics',
         image: 'online_checkout-fix.webp',

@@ -2,27 +2,29 @@
 // What a story says its source says, held to the wording of that source.
 import { describe, expect, it } from 'vitest'
 import { CITY_STORIES, storyById } from './cityStories'
+import { storyRecord } from './cityRecords'
+import { STORY_SOURCES, sourcesOfStory } from './cityStorySources'
 
 const step = (id: string, phase: string) =>
   storyById(id)?.steps.find((s) => s.phase === phase)?.text ?? ''
 
 /** What protects a story that no post-quantum method fixes, in the words of its fix step. */
 const PROTECTION_NAMED: Readonly<Record<string, RegExp>> = {
-  software_supplychain: /build platform is hardened/,
+  software_supplychain: /on a hardened system/,
   instant_payment: /payment controls/,
-  retail_checkout: /authorized, unaltered scripts/,
+  retail_checkout: /only approved, unaltered scripts/,
   pharma_trace: /barcode and serial number/,
   private_messaging: /Lockdown Mode/,
-  'bank-ai': /phishing-resistant passkeys/,
+  'bank-ai': /passkey/,
   'passport-ai': /photo is taken live in front of a trusted attendant/,
-  'server-ai': /phishing-resistant sign-in/,
+  'server-ai': /[Pp]hishing-resistant sign-in/,
   'telecom-ai': /checks who its customers are/,
-  'notary-ai': /tools that detect AI-altered faces/,
-  'government-ai': /patches those systems/,
-  'hospital-ai': /phishing-resistant sign-in/,
+  'notary-ai': /tools that look for faces changed by AI/,
+  'government-ai': /patches those systems quickly/,
+  'hospital-ai': /[Pp]hishing-resistant sign-in/,
   'software-ai': /least access it needs/,
   cab_fleet_control_ai: /second person’s approval/,
-  vehicle_update_ai: /own key in protected hardware/,
+  vehicle_update_ai: /signing key in protected hardware/,
   v2x_ai: /sets aside what it is unsure of/,
   robot_fleet_ai: /Hard limits on movement/,
   drone_link_ai: /checks the landing place by other means/,
@@ -66,14 +68,63 @@ describe('what a story says its source says', () => {
     // "ADS-B … employs no cryptography"; "all aircraft communication should be encrypted or signed".
     const fix = step('airport-q', 'fix')
     expect(fix.split('. ')[0]).toMatch(/signed with a post-quantum signature/)
-    expect(fix).toMatch(/The FAA says .* and the avionics paper says/)
-    expect(fix).toMatch(
-      /the FAA writes that classical authentication .*paper finds no cryptography/
+    expect(fix).toMatch(/The FAA says any plan for the change must include these signatures/)
+    // The paper reports 2013 research; it did not find this itself.
+    expect(step('airport-q', 'normal')).toMatch(/paper says, citing 2013 research/)
+    const says = STORY_SOURCES['airport-q'].sources[0].says
+    expect(says.normal).toMatch(
+      /the FAA writes that the broadcasts already have classical .*paper says they use no crypt/
     )
+    expect(says.fix).toMatch(/avionics paper says all aircraft communication should be encrypted/)
   })
 
   it('says plainly that Ethereum accounts have no post-quantum protection yet', () => {
     // ethereum.org, quantum resistance page: EIP-8141 is planned; "there is nothing you need to do".
     expect(step('ethereum_account', 'fix')).toMatch(/^No post-quantum signature protects .* yet\./)
+  })
+})
+
+describe('the sources of every story', () => {
+  const looksLikeAnId = /^(?=.*-)(?=.*\d|.*-.*-)[A-Za-z0-9][\w.-]*$/
+
+  it('say of each step what a document says, that it retells it, or that it is our own', () => {
+    const ids = new Set(CITY_STORIES.map((s) => s.id))
+    for (const id of Object.keys(STORY_SOURCES)) expect(ids.has(id), id).toBe(true)
+    for (const s of CITY_STORIES) {
+      const { sources, retells = [] } = sourcesOfStory(s.id)
+      const covered = new Set([...retells, ...sources.flatMap((x) => Object.keys(x.says))])
+      expect(covered.size, `${s.id} has no step its source covers`).toBeGreaterThan(0)
+      for (const phase of covered)
+        expect(
+          s.steps.some((x) => x.phase === phase),
+          `${s.id} ${phase}`
+        ).toBe(true)
+      for (const x of sources)
+        for (const said of Object.values(x.says)) expect(said, s.id).toMatch(/^[A-Z“].{20,}[.”]$/)
+    }
+  })
+
+  it('are real records, named by title and publisher, with a page to open', () => {
+    for (const s of CITY_STORIES) {
+      const own = s.recordId ? [s.recordId] : []
+      const further = sourcesOfStory(s.id).sources.flatMap((x) => (x.recordId ? [x.recordId] : []))
+      expect(new Set([...own, ...further]).size, `${s.id} names a source twice`).toBe(
+        own.length + further.length
+      )
+      for (const ref of [...own, ...further]) {
+        const record = storyRecord(ref)
+        expect(record.title, `${s.id} ${ref}`).not.toBe(ref)
+        expect(record.title, `${s.id} ${ref}`).not.toMatch(looksLikeAnId)
+        // A Threats record names its document instead, title and publisher in one line.
+        expect(record.publisher ?? record.document?.title, `${s.id} ${ref}`).toBeTruthy()
+        expect(record.href, `${s.id} ${ref}`).toMatch(/^\/(library|threats|ai)/)
+      }
+      if (s.citedSource) expect(s.citedSource.title, s.id).not.toMatch(/^Primary publication$/i)
+    }
+  })
+
+  it('say so when our Library has not checked a document yet', () => {
+    expect(storyRecord('TRAKS-ERTMS-Key-Management-ACSAC-2017').unverified).toBe(true)
+    expect(storyRecord('NIST IR 8547').unverified).toBe(false)
   })
 })

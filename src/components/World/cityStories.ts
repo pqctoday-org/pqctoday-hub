@@ -70,7 +70,7 @@ export const STORY_KIND_LABEL: Record<StoryKind, string> = {
 export const STORY_KIND_HINT: Record<StoryKind, string> = {
   quantum: 'A future quantum computer recovers a private key from its public key.',
   ai: 'An attacker uses AI to get past the checks, or fools the AI inside a machine.',
-  other: 'The cryptography holds; something around it fails.',
+  other: 'No cryptography is broken; something around it fails.',
 }
 
 /** The label of a story that has a `basis`, beside its kind. */
@@ -102,7 +102,7 @@ export function quantumAttackOf(cause: string): QuantumAttack {
   return /\b(decrypt|unwrap)/i.test(cause) ? 'decryptLater' : 'forgeLater'
 }
 
-/** A use case's stories: at most one of an AI attack and one of any other kind, in the order told. */
+/** A use case's stories: at most one of each kind, in the order told. */
 export function storiesForUseCase(id: string): CityStory[] {
   return CITY_STORIES.filter((s) => s.useCaseId === id)
 }

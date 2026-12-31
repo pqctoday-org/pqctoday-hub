@@ -15,6 +15,10 @@ export interface NamedRecord {
   href: string
   /** Where the site keeps the record: "in the Library". */
   place: string
+  /** Our Library has not checked this record against the document yet: said beside its name. */
+  unverified?: boolean
+  /** For a Threats record: the document it rests on, by its own name, where it is published. */
+  document?: { title: string; url: string }
 }
 
 const LIBRARY = new Map<string, LibraryItem>()
@@ -26,15 +30,25 @@ libraryData.forEach(addItem)
 const THREATS = new Map(threatsData.map((t) => [t.threatId, t]))
 const AI_DOCS = new Map(AI_DOCUMENTS.map((d) => [d.referenceId, d]))
 
+/** Who published a document whose Library record does not say yet, read from the document itself. */
+const PUBLISHER_FROM_DOCUMENT: Readonly<Record<string, string>> = {
+  'INCD-Alert-1855-PQC-2025': 'Israel National Cyber Directorate',
+  'CISA-Insight-PQC-Critical-Infrastructure-2022':
+    'US Cybersecurity and Infrastructure Security Agency',
+  'ETSI-TR-119-476': 'ETSI',
+  'TRAKS-ERTMS-Key-Management-ACSAC-2017': 'University of Birmingham',
+}
+
 /** A document the Library holds, or undefined: nothing is named that the Library does not name. */
 export function libraryRecord(ref: string): NamedRecord | undefined {
   const item = LIBRARY.get(resolveLibraryRef(ref) ?? ref)
   if (!item?.documentTitle) return undefined
   return {
     title: item.documentTitle,
-    publisher: item.authorsOrOrganization || undefined,
+    publisher: item.authorsOrOrganization || PUBLISHER_FROM_DOCUMENT[item.referenceId],
     href: libraryHref(ref),
     place: 'in the Library',
+    unverified: /^unverified/i.test(item.documentStatus),
   }
 }
 
@@ -54,7 +68,13 @@ export function publisherInWords(publisher: string): string {
 export function storyRecord(recordId: string): NamedRecord {
   const href = `/threats?open=${encodeURIComponent(recordId)}`
   const threat = THREATS.get(recordId)
-  if (threat) return { title: threatHeadline(threat), href, place: 'on the Threats page' }
+  if (threat)
+    return {
+      title: threatHeadline(threat),
+      href,
+      place: 'on the Threats page',
+      document: { title: threat.mainSource, url: threat.sourceUrl },
+    }
   // A record retired since keeps its address: the Threats page says what happened to it.
   if (retiredThreats.has(recordId))
     return { title: 'A record since withdrawn', href, place: 'on the Threats page' }

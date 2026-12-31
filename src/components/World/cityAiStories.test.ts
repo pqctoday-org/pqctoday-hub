@@ -25,7 +25,7 @@ describe('AI mode', () => {
     expect(aiStoryBasis(story('power'))).toBeUndefined()
     expect(aiStoriesInWords(building('bank'))).toBe('1 AI story, from reported attacks')
     expect(aiStoriesInWords(building('street-car'))).toBe(
-      '3 AI stories: 2 from research, 1 from a forecast'
+      '2 AI stories: 1 from research, 1 from a forecast'
     )
     expect(aiStoriesInWords(building('cinema-broadcaster'))).toBe(
       'No AI story yet, only an example scene'
