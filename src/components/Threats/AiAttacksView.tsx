@@ -28,7 +28,7 @@ import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
-import { AI_ATTACK_BASIS_LABEL } from './aiAttackLabels'
+import { AI_ATTACK_BASIS_LABEL, DEVELOPING_LABEL, aiAttackSourceLabel } from './aiAttackLabels'
 import { getIndustryIcon } from './threatsHelper'
 import { ThreatSideSwitch } from './ThreatSideSwitch'
 import { aiAttacksHref } from './threatsUrlParams'
@@ -45,10 +45,11 @@ const COLUMNS: DataColumn<AiAttackRecord>[] = [
       <span className="flex flex-col gap-0.5">
         <span className="type-body font-semibold break-words">{r.title}</span>
         <code className="type-code text-muted-foreground">{r.id}</code>
+        {r.developing && <span className="type-small text-status-warning">{DEVELOPING_LABEL}</span>}
       </span>
     ),
     phone: 'title',
-    phoneText: (r) => r.title,
+    phoneText: (r) => (r.developing ? `${r.title} (${DEVELOPING_LABEL.toLowerCase()})` : r.title),
     className: 'min-w-[190px]',
   },
   {
@@ -60,8 +61,6 @@ const COLUMNS: DataColumn<AiAttackRecord>[] = [
         {r.industry}
       </span>
     ),
-    phone: 'meta',
-    phoneText: (r) => r.industry,
     className: 'min-w-[110px]',
   },
   {
@@ -74,8 +73,20 @@ const COLUMNS: DataColumn<AiAttackRecord>[] = [
     key: 'basis',
     header: 'Basis',
     render: (r) => <Chip family="category" word={AI_ATTACK_BASIS_LABEL[r.basis]} />,
+  },
+  {
+    key: 'source',
+    header: 'Reported by',
+    render: (r) => (
+      <Chip
+        family="category"
+        tone={r.sourceKind === 'vendor' ? 'warn' : undefined}
+        word={aiAttackSourceLabel(r)}
+      />
+    ),
+    // The only detail on a phone card: a second one would be cut off.
     phone: 'meta',
-    phoneText: (r) => AI_ATTACK_BASIS_LABEL[r.basis],
+    phoneText: aiAttackSourceLabel,
   },
   { key: 'date', header: 'Date', phoneText: (r) => r.date },
   {
@@ -241,7 +252,9 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
             </div>
           ) : (
             <>
-              <p className="type-small text-muted-foreground">{threatsAiCopy.severity}</p>
+              <p className="type-small text-muted-foreground">
+                {threatsAiCopy.coverage} {threatsAiCopy.severity}
+              </p>
               <DataTable
                 title="AI attacks"
                 hideTitle={false}

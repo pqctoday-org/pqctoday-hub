@@ -10,7 +10,7 @@ import { worldStoryHref } from '@/components/World/worldHref'
 import type { AiAttackRecord } from '@/data/aiAttackRecords'
 import { AI_DOCUMENTS } from '@/data/aiReferencesData'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
-import { AI_ATTACK_BASIS_LABEL } from './aiAttackLabels'
+import { AI_ATTACK_BASIS_LABEL, DEVELOPING_LABEL, aiAttackSourceLabel } from './aiAttackLabels'
 import { aiAttacksHref } from './threatsUrlParams'
 
 const LINK =
@@ -68,6 +68,8 @@ export function AiAttackViewer({
         { key: 'industry', value: r.industry },
         { key: 'date', label: 'Date', value: r.date },
         { key: 'basis', label: 'Basis', value: AI_ATTACK_BASIS_LABEL[r.basis] },
+        { key: 'source-kind', label: 'Reported by', value: aiAttackSourceLabel(r) },
+        ...(r.developing ? [{ key: 'developing', label: 'Note', value: DEVELOPING_LABEL }] : []),
         { key: 'impact', label: 'Impact', value: r.impact, full: true },
       ],
       detail: <WorldLinks record={r} />,

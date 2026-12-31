@@ -100,9 +100,9 @@ for (const scheme of ['light', 'dark'] as const) {
     test('Threats: an old ?id= link opens the viewer and is rewritten to ?open=', async ({
       page,
     }) => {
-      await page.goto('/threats?id=FIN-001&criticality=High')
+      await page.goto('/threats?id=AUS-FIN-002&criticality=High')
       await expect(page.locator('aside[data-record-viewer]')).toBeVisible({ timeout: 30_000 })
-      await expect.poll(() => new URL(page.url()).search).toMatch(/open=FIN-001/)
+      await expect.poll(() => new URL(page.url()).search).toMatch(/open=AUS-FIN-002/)
       expect(new URL(page.url()).searchParams.has('id')).toBe(false)
     })
 

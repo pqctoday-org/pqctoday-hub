@@ -138,10 +138,18 @@ describe('transition guide labels', () => {
   it('labels the KpqC winners as the January 2025 final selection', () => {
     expect(algorithmsData.some((r) => r.status === 'KpqC Round 2')).toBe(false)
     const kr = algorithmsData.filter((r) => r.status === KPQC_FINAL)
-    expect(kr.length).toBe(12)
-    for (const row of kr) {
+    // Four rows name the winning family; the other twelve name one parameter set each.
+    const families = kr.filter((r) => /\(KpqC [^)]+\)$/.test(r.pqc))
+    const parameterSets = kr.filter((r) => !families.includes(r))
+    expect(families.length).toBe(4)
+    expect(parameterSets.length).toBe(12)
+    for (const row of kr) expect(row.statusTier, row.pqc).toBe('regional')
+    for (const row of families) {
+      expect(row.standardizationDate, row.pqc).toContain('KpqC Final Winner')
+      expect(row.statusUrl, row.pqc).toBe('https://www.kpqc.or.kr')
+    }
+    for (const row of parameterSets) {
       expect(row.standardizationDate, row.pqc).toBe(KPQC_FINAL)
-      expect(row.statusTier, row.pqc).toBe('regional')
       expect(row.statusUrl, row.pqc).toBe('https://www.kpqc.or.kr/competition_02.html')
     }
   })
@@ -290,6 +298,16 @@ describe('renamed additional-signature rows keep their history', () => {
     }
   })
 
+  // NIST IR 8610: CROSS and LESS did not move to the third round.
+  const notAdvanced = {
+    Status: 'Did not advance to Round 3 (May 2026)',
+    status_url: 'https://csrc.nist.gov/pubs/ir/8610/final',
+  }
+  const laterOutcome: Record<string, Record<string, string>> = {
+    CROSS: notAdvanced,
+    LESS: notAdvanced,
+  }
+
   it('keeps replacement identity and history while stating the current after-year policy', () => {
     const active = rows.filter((r) => !r.status || r.status === 'active')
     for (const old of deprecated) {
@@ -316,6 +334,9 @@ describe('renamed additional-signature rows keep their history', () => {
           expect(fresh[0][col], `${stem} current policy label`).toBe(
             'After 2030 (Deprecated) / After 2035 (Disallowed)'
           )
+        } else if (col in (laterOutcome[stem] ?? {})) {
+          // The retired row keeps what it said; the live row states the later outcome.
+          expect(fresh[0][col], `${stem} ${col}`).toBe(laterOutcome[stem][col])
         } else {
           expect(fresh[0][col], `${stem} ${col}`).toBe(old[col])
         }

@@ -376,7 +376,7 @@ export const pageManuals: Record<PageId, PageManual> = {
     sections: [
       {
         heading: 'Quantum and AI Sides',
-        body: 'The switch beside the page title chooses the side. Quantum lists what an attacker with a cryptographically relevant quantum computer could do. AI is for attacks in which AI helps the attacker succeed without breaking the mathematics of cryptography; it lists a record only once its source has been reviewed, and says so while none is published. ?side=ai opens the AI side directly.',
+        body: 'The switch beside the page title chooses the side. Quantum lists what an attacker with a cryptographically relevant quantum computer could do. AI is for attacks in which AI helps the attacker succeed without breaking the mathematics of cryptography; each record names who reports the case, links to its saved source, and marks a research demonstration as such. ?side=ai opens the AI side directly.',
       },
       {
         heading: 'Threat Scenarios and Background Records',

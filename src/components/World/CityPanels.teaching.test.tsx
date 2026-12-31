@@ -80,6 +80,24 @@ describe('a story’s header and source', () => {
     expect(screen.getByText(/An attacker uses AI/)).toBeInTheDocument()
   })
 
+  it('names and links the reported case behind an AI story, and none behind a research one', () => {
+    const { unmount } = openStory(story('server-ai'))
+    const line = screen.getByTestId('story-reported-case')
+    expect(line).toHaveTextContent('Based on a reported case: AI agents reportedly do most')
+    expect(within(line).getByRole('link')).toHaveAttribute(
+      'href',
+      '/threats?side=ai&open=AI-CROS-002'
+    )
+    expect(screen.queryByTestId('story-threats-link')).toBeNull()
+    unmount()
+    openStory(story('drone_link_ai'))
+    expect(screen.getByText('Research demonstration')).toBeInTheDocument()
+    expect(screen.queryByTestId('story-reported-case')).toBeNull()
+    expect(
+      within(screen.getByTestId('story-threats-link')).getByRole('link', { name: 'AI-AERO-002' })
+    ).toBeInTheDocument()
+  })
+
   it('links the second source when there is one', () => {
     const { unmount } = openStory(story('airport-q'))
     expect(screen.getByRole('link', { name: 'second source' })).toHaveAttribute(

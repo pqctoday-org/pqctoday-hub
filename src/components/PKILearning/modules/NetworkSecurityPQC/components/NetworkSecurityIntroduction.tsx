@@ -20,6 +20,10 @@ import {
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
 import { NETWORK_OPERATIONS_SECTION } from '../data/networkOperationsSection'
 import { CONTINGENCY_RECOVERY_SECTION } from '../data/contingencyRecoverySection'
+import {
+  NetworkInspectionBoundaryVisual,
+  NetworkServerFlightByteBar,
+} from './NetworkSecurityVisuals'
 
 interface CollapsibleSectionProps {
   /** Kept for the call sites; the closed-section row has no icon slot. */
@@ -97,6 +101,8 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
               </p>
             </div>
           </div>
+
+          <NetworkServerFlightByteBar />
 
           <div className="border-t border-border pt-4">
             <div className="text-sm font-bold text-foreground mb-3">Key Operational Impacts</div>
@@ -213,6 +219,8 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             X25519MLKEM768, a session can settle on classical key exchange without the user
             noticing, or the connection is dropped. Check the negotiated group on both sides.
           </p>
+
+          <NetworkInspectionBoundaryVisual />
 
           <div className="space-y-3">
             {INSPECTION_CHALLENGES.map((challenge) => (

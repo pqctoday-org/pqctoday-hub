@@ -10,7 +10,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'Forged commands take over substation equipment',
     kind: 'quantum',
     buildingId: 'power-plant-substation',
-    recordId: 'CROS-002',
+    recordId: 'US-CISA-PQC-OT-2024',
     cause:
       'A future quantum computer recovers the private key behind ECDSA, letting the attacker forge a grid control approval.',
     gain: {
@@ -57,7 +57,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'The company treasury signs a payment nobody approved',
     kind: 'quantum',
     useCaseId: 'crypto-tx-signing',
-    recordId: 'CROS-008',
+    recordId: 'INCD-Alert-1855-PQC-2025',
     cause:
       "A future quantum computer recovers a wallet's private key from its exposed public key, letting the attacker sign a transfer nobody approved.",
     gain: {
@@ -104,7 +104,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'False controller software reaches the substations',
     kind: 'quantum',
     useCaseId: 'energy-scada',
-    recordId: 'CROS-008',
+    recordId: 'INCD-Alert-1855-PQC-2025',
     cause:
       "A future quantum computer recovers the maker's private key, letting the attacker forge software that substation controllers accept.",
     gain: {
@@ -236,7 +236,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: "Bedside monitors accept an attacker's firmware",
     kind: 'quantum',
     useCaseId: 'hlth-devices',
-    recordId: 'CROS-008',
+    recordId: 'INCD-Alert-1855-PQC-2025',
     cause:
       'A future quantum computer recovers the private key behind RSA, letting the attacker sign unapproved bedside-monitor firmware.',
     gain: {
@@ -330,7 +330,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'Every sensor of one make takes false firmware',
     kind: 'quantum',
     useCaseId: 'iot-firmware',
-    recordId: 'CROS-008',
+    recordId: 'INCD-Alert-1855-PQC-2025',
     cause:
       'A future quantum computer recovers the private key behind ECDSA, letting the attacker sign an unauthorized sensor firmware package.',
     gain: {
@@ -894,7 +894,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: "A publisher's signature installs the attacker's software everywhere",
     kind: 'quantum',
     useCaseId: 'cross-code-signing',
-    recordId: 'CROS-008',
+    recordId: 'INCD-Alert-1855-PQC-2025',
     cause:
       'A future quantum computer recovers the RSA private key of a software publisher, letting the attacker sign a fake release.',
     gain: {
@@ -989,6 +989,8 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     kind: 'quantum',
     useCaseId: 'edu-credentials',
     citedSource: {
+      title: 'Verifiable Credential Forgery Defense v1.0',
+      publisher: 'W3C draft specification',
       url: 'https://w3c.github.io/vc-forgery-defense/',
       savedOn: '2026-12-10',
     },
@@ -1086,6 +1088,8 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     kind: 'other',
     useCaseId: 'fin-instant-payments',
     citedSource: {
+      title: 'Bangladesh Bank Cyber Heist: Incident Analysis',
+      publisher: 'Georgia Institute of Technology',
       url: 'https://repository.gatech.edu/server/api/core/bitstreams/df3d1c19-47be-4738-a855-9c049b709d52/content',
       savedOn: '2026-12-10',
     },
@@ -1135,7 +1139,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'False reports hide what the water plant is doing',
     kind: 'quantum',
     useCaseId: 'water-scada',
-    recordId: 'CROS-002',
+    recordId: 'US-CISA-PQC-OT-2024',
     cause:
       "A future quantum computer recovers the control link's ECDSA private signing key, letting an attacker forge false plant status reports.",
     gain: {
@@ -1230,6 +1234,8 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     kind: 'other',
     useCaseId: 'retail-checkout',
     citedSource: {
+      title: 'E-Skimming',
+      publisher: 'CISA, the US cybersecurity agency',
       url: 'https://niccs.cisa.gov/sites/default/files/documents/pdf/ncsam_eskimming_508.pdf?trackDocs=ncsam_eskimming_508.pdf',
       savedOn: '2026-12-10',
     },
@@ -1327,6 +1333,9 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     kind: 'other',
     useCaseId: 'hlth-supply',
     citedSource: {
+      title:
+        'FDA warns consumers not to use counterfeit Ozempic (semaglutide) found in U.S. drug supply chain',
+      publisher: 'US Food and Drug Administration',
       url: 'https://www.fda.gov/drugs/drug-alerts-and-statements/fda-warns-consumers-not-use-counterfeit-ozempic-semaglutide-found-us-drug-supply-chain',
       savedOn: '2026-12-10',
     },
@@ -1377,6 +1386,8 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     kind: 'other',
     useCaseId: 'cross-secure-messaging',
     citedSource: {
+      title: 'Spyware Allows Cyber Threat Actors to Target Users of Messaging Applications',
+      publisher: 'CISA, the US cybersecurity agency',
       url: 'https://www.cisa.gov/news-events/alerts/2025/11/24/spyware-allows-cyber-threat-actors-target-users-messaging-applications',
       savedOn: '2026-12-10',
     },
@@ -1614,6 +1625,9 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     kind: 'ai',
     buildingId: 'passport-office-border-gate',
     citedSource: {
+      title:
+        'Risks and Mitigation Strategies for Adversarial Artificial Intelligence Threats: A DHS S&T Study',
+      publisher: 'US Department of Homeland Security',
       url: 'https://www.dhs.gov/sites/default/files/2023-12/23_1222_st_risks_mitigation_strategies.pdf',
       savedOn: '2026-12-10',
     },
@@ -1667,7 +1681,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     cause:
       'AI finds and exploits weaknesses in servers, letting the attacker take their databases.',
     gain: {
-      actor: 'Criminal group',
+      actor: 'Espionage group',
       gain: "They take private data from the organization's servers.",
     },
     steps: [
@@ -1711,7 +1725,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     kind: 'ai',
     buildingId: 'telecom-mast-exchange',
     citedSource: {
+      title:
+        'FCC settles case against provider that transmitted spoofed AI-generated robocalls for election interference in New Hampshire',
+      publisher: 'US Federal Communications Commission, August 2024',
       url: 'https://docs.fcc.gov/public/attachments/DOC-404951A1.pdf',
+      alsoTitle:
+        'FCC proposes $2 million fine against carrier for caller ID authentication failures that resulted in thousands of illegal deepfake AI voice robocalls',
+      alsoPublisher: 'US Federal Communications Commission, May 2024',
       alsoUrl: 'https://docs.fcc.gov/public/attachments/DOC-402765A1.pdf',
       savedOn: '2026-12-10',
     },
@@ -1761,6 +1781,9 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     kind: 'ai',
     buildingId: 'notary-law-office',
     citedSource: {
+      title:
+        'La Policía Nacional detiene a un ciberdelincuente que utilizaba una técnica pionera mediante IA para obtener certificados de firma electrónica',
+      publisher: 'Ministry of the Interior of Spain, in Spanish',
       url: 'https://www.interior.gob.es/opencms/es/detalle/articulo/La-Policia-Nacional-detiene-a-un-ciberdelincuente-que-utilizaba-una-tecnica-pionera-mediante-IA-para-obtener-certificados-de-firma-electronica/',
       savedOn: '2026-12-10',
     },
@@ -1811,6 +1834,8 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     kind: 'ai',
     buildingId: 'government-defence-building',
     citedSource: {
+      title: 'Detecting and countering misuse of AI: September 2026',
+      publisher: 'Anthropic',
       url: 'https://www.anthropic.com/threat-intelligence-report-september-2026',
       savedOn: '2026-12-10',
     },
@@ -1860,6 +1885,8 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     kind: 'ai',
     buildingId: 'hospital-pharmacy',
     citedSource: {
+      title: 'Detecting and countering misuse of AI: August 2025',
+      publisher: 'Anthropic',
       url: 'https://www.anthropic.com/news/detecting-countering-misuse-aug-2025',
       savedOn: '2026-12-10',
     },
@@ -1909,6 +1936,8 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     kind: 'ai',
     buildingId: 'software-company',
     citedSource: {
+      title: 'Detecting and countering misuse of AI: September 2026',
+      publisher: 'Anthropic',
       url: 'https://www.anthropic.com/threat-intelligence-report-september-2026',
       savedOn: '2026-12-10',
     },
@@ -1959,8 +1988,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     kind: 'quantum',
     buildingId: 'airport',
     citedSource: {
+      title:
+        'Request for Information: Post Quantum Cryptography Support for FAA Information Technology and National Air Space Systems',
+      publisher: 'US Federal Aviation Administration, 2026',
       url: 'https://sam.gov/api/prod/opps/v3/opportunities/resources/files/036a3ef22f4f43589f8edad59e3a8943/download',
       // Finds that aircraft position broadcasts use no cryptography.
+      alsoTitle: 'Agile, post-quantum secure cryptography in avionics',
+      alsoPublisher: 'CEAS Aeronautical Journal, 2025',
       alsoUrl: 'https://elib.dlr.de/220557/1/s13272-025-00806-5.pdf',
       savedOn: '2026-12-10',
     },
@@ -1974,7 +2008,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'My flight reports where it is',
-        text: 'Aircraft broadcast their identity and position by radio. Today these broadcasts carry no signature. This story looks ahead to a time when they are signed.',
+        text: 'Aircraft broadcast their identity and position by radio. A 2025 avionics paper finds that these broadcasts use no cryptography. This story looks ahead to a time when they are signed.',
         image: 'airport-q-normal.webp',
       },
       {
@@ -1998,7 +2032,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The FAA says any plan for the move to post-quantum cryptography must cover the signature for broadcast authentication. It describes the broadcasts as already authenticated, while the aviation research the Hub cites finds no cryptography in them today.',
+        text: 'Each broadcast is signed with a post-quantum signature, which is designed so that a quantum computer cannot forge it. The FAA says any migration plan must move these signatures to post-quantum cryptography, and the avionics paper says all aircraft communication should be encrypted or signed. The two differ about today: the FAA writes that classical authentication already protects the broadcasts, while the paper finds no cryptography in them.',
         role: 'architect',
         lesson: 'aerospace-pqc',
         image: 'airport-q-fix.webp',
@@ -2011,6 +2045,8 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     kind: 'quantum',
     buildingId: 'container-port',
     citedSource: {
+      title: 'Post-Quantum Digital Signatures in Transport Documents',
+      publisher: 'IEEE, 2022',
       url: 'https://ieeexplore.ieee.org/document/9965491/',
       savedOn: '2026-12-10',
     },
@@ -2061,6 +2097,8 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     kind: 'quantum',
     buildingId: 'launch-site',
     citedSource: {
+      title: 'A Preliminary Study of PQC Implementations for Satellite Communication Networks',
+      publisher: 'Irdeto, hosted by the European Space Agency',
       url: 'https://indico.esa.int/event/528/attachments/5988/10187/A_Preliminary_Study_of_PQC_Implementations_for_Satellite_Communication_Networks.pdf',
       savedOn: '2026-12-10',
     },
@@ -2644,7 +2682,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Operators move to ML-KEM, a post-quantum method, to set up the keys on their roaming links. Industry guidance makes this the top priority, because messages sent today can be stored and decrypted later.',
+        text: 'Operators move to ML-KEM, a post-quantum method, to set up the keys on their roaming links. The mobile industry body GSMA treats this as more urgent than replacing signatures, because messages sent today can be stored and decrypted later.',
         role: 'architect',
         lesson: '5g-security',
         image: 'roaming_link-fix.webp',
@@ -2782,7 +2820,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'A planned Ethereum upgrade would let each account switch to a post-quantum signature without waiting for everyone to change at once. No quantum computer today can carry out this attack, and owners do not need to act yet.',
+        text: 'No post-quantum signature protects these accounts yet. The Ethereum Foundation plans an upgrade that would let each account switch to one without waiting for everyone to change at once. No quantum computer today can carry out this attack, and owners do not need to act yet.',
         role: 'architect',
         lesson: 'digital-assets',
         image: 'ethereum_account-fix.webp',
@@ -2873,7 +2911,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Time-stamping services move to post-quantum signatures. The European standards body ETSI recommends two of them, LMS and XMSS, for time-stamping. Existing time stamps that must stay trustworthy for a long time are stamped again with a newer method before the old algorithm is broken.',
+        text: 'Time-stamping services move to post-quantum signatures. For signing time stamps, the European standards body ETSI lists three hash-based signatures: SLH-DSA, XMSS and LMS. Existing time stamps that must stay trustworthy for a long time are stamped again with a newer method before the old algorithm is broken.',
         role: 'ops',
         lesson: 'trust-services-pqc',
         image: 'backdated_timestamp-fix.webp',

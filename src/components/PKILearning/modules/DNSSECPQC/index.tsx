@@ -4,10 +4,12 @@ import type { FC } from 'react'
 import { Ruler, GitCompareArrows, ListChecks } from 'lucide-react'
 import { DNSSECIntroduction } from './components/DNSSECIntroduction'
 import { DNSSECExercises, type SimulationConfig } from './components/DNSSECExercises'
+import { DnssecSignatureSizeVisual } from './components/DNSSECVisuals'
 import { SignatureSizeExplorer } from './simulate/SignatureSizeExplorer'
 import { ValidationChainWalkthrough } from './simulate/ValidationChainWalkthrough'
 import { DeploymentRoadmapTracker } from './simulate/DeploymentRoadmapTracker'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -63,6 +65,7 @@ export const DNSSECPQCModule: FC = () => (
     questions={SECTION_QUESTIONS}
     title="DNSSEC & Post-Quantum Signatures"
     description="How DNS Security Extensions are moving to post-quantum signatures, grounded in Cloudflare's real 2026-09-10 deployment."
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<DnssecSignatureSizeVisual />} />}
     learn={(api) => <DNSSECIntroduction onNavigateToSimulate={() => api.goToWorkshop()} />}
     exercises={(api) => (
       <DNSSECExercises

@@ -4,12 +4,16 @@
 // same records the City shows: the Industry Landscape use cases of that building and its room.
 import { CRYPTO_MECHANISMS, type MechanismKind } from '@/data/cryptoMechanisms'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
+import { worldLayers } from '@/data/worldSourcesData'
 import { ALL_BUILDINGS } from './cityBuildings'
 import { CITY_ROOMS, type RoomOutcome } from './cityRooms'
 import { GLOBE_LAYER_OUTCOMES, type GlobeOutcome } from './globeLayerOutcomes'
 import { buildingThreats, threatHeadline, threatsUrl } from './cityThreats'
 import { isQuantumBroken, isQuantumExposed } from './worldCrypto'
 import { landscapeHref, nextSteps } from './worldNext'
+
+/** The place the Globe's first-visit card opens as its example: the euro area's large-value payment system. */
+export const GLOBE_EXAMPLE_SITE = 'banking-payments-t2-eurosystem-frankfurt-germany'
 
 interface LayerLink {
   building: string
@@ -299,6 +303,21 @@ export function exposureLevel(
   return share >= 2 / 3 ? 'high' : share >= 1 / 3 ? 'medium' : 'low'
 }
 
+const LAYER_LABEL = new Map(worldLayers.map((l) => [l.layerId, l.label]))
+
+/** What this kind of site is, and why it matters for the move to post-quantum cryptography. */
+function whyItMatters(layer: string, exposed: number, total: number, noRing?: boolean): string {
+  const kind = `Kind of site: ${LAYER_LABEL.get(layer) ?? layer}.`
+  if (noRing) return kind
+  if (!exposed)
+    return `${kind} ${total === 1 ? 'The service' : `None of the ${total} services`} recorded for it ${total === 1 ? 'does not rely' : 'relies'} on public-key cryptography that a quantum computer could break.`
+  const rely =
+    total === 1
+      ? 'The service recorded for it relies'
+      : `${exposed < total ? `${exposed} of the ${total}` : total === 2 ? 'Both' : `All ${total}`} services recorded for it ${exposed === 1 ? 'relies' : 'rely'}`
+  return `${kind} Why it matters: ${rely.charAt(0).toLowerCase()}${rely.slice(1)} on public-key cryptography that a large quantum computer could break, and ${exposed === 1 ? 'needs' : 'need'} a post-quantum replacement.`
+}
+
 /** What protects each kind of Globe site, from the Industry Landscape and the City's rooms. */
 export function globeCrypto(useCases: IndustryUseCase[]): Record<string, GlobeLayerCrypto> {
   const byId = new Map(useCases.map((u) => [u.useCaseId, u]))
@@ -350,7 +369,9 @@ export function globeCrypto(useCases: IndustryUseCase[]): Record<string, GlobeLa
           exposed: isQuantumExposed(u),
         }
       }),
-      note: link.note,
+      note: [whyItMatters(layer, exposed.length, cases.length, link.noRing), link.note]
+        .filter(Boolean)
+        .join(' '),
       total: cases.length,
       exposed: exposed.length,
       migrated: cases.filter((u) => u.migrationStatus === 'production').length,

@@ -3,8 +3,7 @@ import React, { useState } from 'react'
 import { getAlgorithm } from '@/data/algorithmProperties'
 import { Button } from '@/components/ui/button'
 import { TagChip } from '@/components/grammar'
-
-const DNS_UDP_LIMIT_BYTES = 1232
+import { DNS_UDP_LIMIT_BYTES } from '../data/dnssecConstants'
 
 interface SizeRow {
   id: string
