@@ -65,12 +65,6 @@ export const everyPlace = (size: Size, inset: Insets) => fitPart(PLACES, size, i
 export const wholeIsland = (size: Size, inset: Insets) => fitPart(ISLAND, size, inset)
 export const phoneIsland = (size: Size, inset: Insets) => fitPart(PHONE_ISLAND, size, inset)
 
-/** The height the whole island takes on a phone of this width. */
-export const phoneIslandHeight = (width: number) =>
-  (width / (PHONE_ISLAND.x1 - PHONE_ISLAND.x0)) *
-  PICTURE_RATIO *
-  (PHONE_ISLAND.y1 - PHONE_ISLAND.y0)
-
 /** Names of one word or two, for a map too small for the longer ones. */
 const SHORT_NAMES: Readonly<Record<string, string>> = {
   'digital-asset-exchange-custody-vault': 'Digital assets',
