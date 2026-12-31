@@ -40,7 +40,13 @@ import {
 } from './worldCrypto'
 import { personaBuildingIds, roleDecisionForBuilding } from './worldPersona'
 import { CityPictureMap } from './CityPictureMap'
-import { createSpeedCheck, readCityChoice, saveCityChoice, type CityChoice } from './citySpeed'
+import {
+  CITY_QUALITY,
+  createQualityCheck,
+  readCityChoice,
+  saveCityChoice,
+  type CityChoice,
+} from './citySpeed'
 import { buildWorldSearchIndex, type WorldSearchEntry } from './worldSearch'
 
 import {
@@ -319,10 +325,10 @@ export function CityView({
       setWebglFallback(true)
     }
     renderer.domElement.addEventListener('webglcontextlost', onContextLost, false)
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, CITY_QUALITY.full.pixelRatio))
     renderer.setSize(mount.clientWidth, mount.clientHeight)
     renderer.shadowMap.enabled = true
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    renderer.shadowMap.type = THREE.PCFShadowMap
     mount.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
@@ -369,7 +375,7 @@ export function CityView({
     sun.castShadow = true
     sun.shadow.bias = -0.0004
     sun.shadow.normalBias = 0.06
-    sun.shadow.mapSize.set(4096, 4096)
+    sun.shadow.mapSize.set(CITY_QUALITY.full.shadowMap, CITY_QUALITY.full.shadowMap)
     Object.assign(sun.shadow.camera, { left: -165, right: 165, top: 145, bottom: -145, far: 430 })
     scene.add(sun)
 
@@ -1320,7 +1326,8 @@ export function CityView({
       from: THREE.Vector3
       to: THREE.Vector3
       offsetFrom: THREE.Vector3
-      start: number
+      /** Set by the first frame drawn after take-off. */
+      start: number | null
       ms: number
       lift: number
     } | null = null
@@ -1339,7 +1346,7 @@ export function CityView({
         from: controls.target.clone(),
         to,
         offsetFrom: camera.position.clone().sub(controls.target),
-        start: performance.now(),
+        start: null,
         ms: Math.min(2000, 900 + hop * 9),
         lift: Math.min(0.3, hop / 250),
       }
@@ -1367,13 +1374,33 @@ export function CityView({
     const scratchM = new THREE.Matrix4()
     const scratchOut = new THREE.Matrix4()
     let lastTickNow = trainStart
-    const checkSpeed = createSpeedCheck()
-    const tick = (now: number) => {
+    const checkQuality = createQualityCheck()
+    const reduceDetail = () => {
+      const { pixelRatio, shadowMap } = CITY_QUALITY.reduced
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, pixelRatio))
+      sun.shadow.mapSize.set(shadowMap, shadowMap)
+      // The next frame makes a new shadow map at the new size.
+      sun.shadow.map?.depthTexture?.dispose()
+      sun.shadow.map?.dispose()
+      sun.shadow.map = null
+    }
+    // Time spent not drawing, taken off the clock so everything carries on from where it stopped.
+    let pausedMs = 0
+    let resumed = false
+    const tick = (frameTime: number) => {
       frame = requestAnimationFrame(tick)
-      if (checkSpeed(now, loading > 0 || document.hidden) === 'slow') setSlow(true)
+      if (resumed) {
+        resumed = false
+        pausedMs = frameTime - lastTickNow
+        checkQuality(frameTime, true)
+      }
+      const now = frameTime - pausedMs
+      const speed = checkQuality(frameTime, loading > 0)
+      if (speed === 'reduce') reduceDetail()
+      else if (speed === 'slow') setSlow(true)
       const dt = Math.min(0.05, Math.max(0, (now - lastTickNow) / 1000))
       lastTickNow = now
-      if (!reducedMotion && !document.hidden) {
+      if (!reducedMotion) {
         const elapsedSec = (now - trainStart) / 1000
         // Slowly rotate the sun so architectural shadows and glass reflections sweep across the City.
         const sunAngle = elapsedSec * 0.07 + 0.64
@@ -1507,6 +1534,7 @@ export function CityView({
         }
       }
       if (flight) {
+        flight.start ??= now
         const k = Math.min(1, (now - flight.start) / flight.ms)
         const e = k * k * (3 - 2 * k)
         controls.target.lerpVectors(flight.from, flight.to, e)
@@ -1609,9 +1637,37 @@ export function CityView({
     }
     frame = requestAnimationFrame(tick)
 
+    // Nothing is drawn while nobody can see it: the tab is hidden, the City is scrolled out of view,
+    // or an enlarged picture fills the screen. A side panel leaves the City in view, so it keeps moving.
+    let onScreen = true
+    let drawing = true
+    const updateDrawing = () => {
+      const seen =
+        onScreen && !document.hidden && !document.querySelector('body > [data-image-lightbox]')
+      if (seen === drawing) return
+      drawing = seen
+      cancelAnimationFrame(frame)
+      if (!seen) return
+      resumed = true
+      frame = requestAnimationFrame(tick)
+    }
+    const viewObserver = new IntersectionObserver((entries) => {
+      onScreen = entries[entries.length - 1].isIntersecting
+      updateDrawing()
+    })
+    viewObserver.observe(mount)
+    // An enlarged picture is added straight to the page body.
+    const pictureObserver = new MutationObserver(updateDrawing)
+    pictureObserver.observe(document.body, { childList: true })
+    document.addEventListener('visibilitychange', updateDrawing)
+    updateDrawing()
+
     return () => {
       alive = false
       cancelAnimationFrame(frame)
+      viewObserver.disconnect()
+      pictureObserver.disconnect()
+      document.removeEventListener('visibilitychange', updateDrawing)
       ro.disconnect()
       renderer.domElement.removeEventListener('pointermove', onMove)
       renderer.domElement.removeEventListener('pointerdown', onDown)
