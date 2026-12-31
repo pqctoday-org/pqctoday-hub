@@ -115,3 +115,81 @@ export function groundFootprint(root: THREE.Object3D, reach: number): Footprint 
     d: box.max.z - box.min.z,
   }
 }
+
+/**
+ * A plain vertical sky, wrapped round the whole scene: `horizon` at eye level rising to `zenith`, and
+ * `below` under the horizon.
+ */
+export function createSky(horizon: string, zenith: string, below: string): THREE.DataTexture {
+  const rows = 256
+  // Twice as wide as high, the shape three.js expects of a sky it makes reflections from.
+  const wide = rows * 2
+  const data = new Uint8Array(rows * wide * 4)
+  const [mid, top, low] = [horizon, zenith, below].map((c) => new THREE.Color(c))
+  const at = new THREE.Color()
+  const rgb = { r: 0, g: 0, b: 0 }
+  for (let j = 0; j < rows; j++) {
+    // From -1 straight down to 1 straight up; most of the change is close to the horizon.
+    const up = ((j + 0.5) / rows) * 2 - 1
+    if (up >= 0) at.lerpColors(mid, top, 1 - Math.pow(1 - up, 2.2))
+    else at.lerpColors(mid, low, smooth(0, 0.25, -up))
+    at.getRGB(rgb, THREE.SRGBColorSpace)
+    const pixel = [rgb.r, rgb.g, rgb.b, 1].map((v) => Math.round(v * 255))
+    for (let i = 0; i < wide; i++) data.set(pixel, (j * wide + i) * 4)
+  }
+  const sky = new THREE.DataTexture(data, wide, rows)
+  sky.mapping = THREE.EquirectangularReflectionMapping
+  sky.colorSpace = THREE.SRGBColorSpace
+  sky.magFilter = THREE.LinearFilter
+  sky.minFilter = THREE.LinearFilter
+  sky.needsUpdate = true
+  return sky
+}
+
+/** Many small waves of different length and heading, so the tile shows no pattern of its own. */
+const WAVES = Array.from({ length: 28 }, (_, i) => {
+  const heading = i * 2.399 + 0.4
+  const length = 4 + ((i * 7) % 28) * 0.5
+  // Whole numbers of waves across the tile, so its edges meet.
+  const a = Math.round(Math.cos(heading) * length)
+  const b = Math.round(Math.sin(heading) * length)
+  return { a, b, size: 1 / Math.max(1, Math.hypot(a, b)), at: i * 1.7 }
+})
+
+/** The height of the calm water surface at a point of its repeating tile (0 to 1 each way). */
+export function rippleHeight(u: number, v: number): number {
+  return WAVES.reduce(
+    (h, { a, b, size, at }) => h + size * Math.sin(2 * Math.PI * (a * u + b * v) + at),
+    0
+  )
+}
+
+/** Small ripples as a repeating normal map. Moving its offset makes the water drift. */
+export function createRipples(): THREE.DataTexture {
+  const side = 256
+  const data = new Uint8Array(side * side * 4)
+  const step = 1 / side
+  const n = new THREE.Vector3()
+  for (let j = 0; j < side; j++)
+    for (let i = 0; i < side; i++) {
+      const u = i * step
+      const v = j * step
+      n.set(
+        (rippleHeight(u - step, v) - rippleHeight(u + step, v)) * 6,
+        (rippleHeight(u, v - step) - rippleHeight(u, v + step)) * 6,
+        1
+      ).normalize()
+      data.set(
+        [n.x, n.y, n.z, 1].map((c) => Math.round((c * 0.5 + 0.5) * 255)),
+        (j * side + i) * 4
+      )
+    }
+  const map = new THREE.DataTexture(data, side, side)
+  map.wrapS = map.wrapT = THREE.RepeatWrapping
+  map.magFilter = THREE.LinearFilter
+  map.minFilter = THREE.LinearMipmapLinearFilter
+  map.generateMipmaps = true
+  map.anisotropy = 8
+  map.needsUpdate = true
+  return map
+}

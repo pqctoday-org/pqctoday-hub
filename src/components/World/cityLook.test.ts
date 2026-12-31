@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
-import { createSoftShadows, groundFootprint, softShadowAt } from './cityLook'
+import {
+  createSky,
+  createSoftShadows,
+  groundFootprint,
+  rippleHeight,
+  softShadowAt,
+} from './cityLook'
 
 describe('soft shadows', () => {
   it('are dark in the middle and gone at the edge of their square', () => {
@@ -40,5 +46,26 @@ describe('ground footprint', () => {
     const model = new THREE.Group().add(base, roof)
     expect(groundFootprint(model, 0.6)).toEqual({ x: 3, z: -1, w: 4, d: 2 })
     expect(groundFootprint(new THREE.Group(), 0.6)).toBeNull()
+  })
+})
+
+describe('sky and water', () => {
+  it('goes from below the horizon to the zenith, with the horizon colour at eye level', () => {
+    const sky = createSky('#dde9ee', '#8db8d6', '#c9d0d3')
+    const { data, width, height } = sky.image as { data: Uint8Array; width: number; height: number }
+    expect(width).toBe(height * 2)
+    const row = (j: number) => [...data.slice(j * width * 4, j * width * 4 + 3)]
+    const near = (got: number[], want: number[]) =>
+      got.forEach((v, i) => expect(Math.abs(v - want[i])).toBeLessThan(4))
+    near(row(0), [0xc9, 0xd0, 0xd3])
+    near(row(height / 2), [0xdd, 0xe9, 0xee])
+    near(row(height - 1), [0x8d, 0xb8, 0xd6])
+  })
+
+  it('repeats its ripples without a seam', () => {
+    for (const v of [0, 0.3, 0.77]) {
+      expect(rippleHeight(0, v)).toBeCloseTo(rippleHeight(1, v), 6)
+      expect(rippleHeight(v, 0)).toBeCloseTo(rippleHeight(v, 1), 6)
+    }
   })
 })

@@ -78,7 +78,7 @@ import {
   deckSlope,
   type MachineLink,
 } from './cityLayout'
-import { createSoftShadows, groundFootprint } from './cityLook'
+import { createRipples, createSky, createSoftShadows, groundFootprint } from './cityLook'
 import { LIMB_SWING, walkPose } from './robotWalk'
 import {
   buildRoadGraph,
@@ -395,6 +395,10 @@ export function CityView({
     scene.environment = envTarget.texture
     // Sun, sky and reflections together stay below full brightness, or pale colours turn plain white.
     scene.environmentIntensity = 0.15
+    // The water reflects a plain sky of its own, or the low setting above would leave it dull.
+    const skyLight = createSky(PALETTE.sky, PALETTE.zenith, PALETTE.kerb)
+    const skyEnvTarget = pmrem.fromEquirectangular(skyLight)
+    skyLight.dispose()
     pmrem.dispose()
 
     scene.add(new THREE.HemisphereLight(LIGHT_COLOR.sky, LIGHT_COLOR.ground, 0.95))
@@ -437,7 +441,19 @@ export function CityView({
     }
     // Continuous ocean water plane surrounding the sculpted island coastline.
     const WATER_Y = -0.2
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), paint(PALETTE.water))
+    const SEA_SIZE = 900
+    const RIPPLE_SIZE = 45
+    const ripples = createRipples()
+    ripples.repeat.setScalar(SEA_SIZE / RIPPLE_SIZE)
+    const seaMat = new THREE.MeshStandardMaterial({
+      color: PALETTE.water,
+      roughness: 0.2,
+      envMap: skyEnvTarget.texture,
+      envMapIntensity: 0.9,
+      normalMap: ripples,
+      normalScale: new THREE.Vector2(0.11, 0.11),
+    })
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(SEA_SIZE, SEA_SIZE), seaMat)
     sea.rotation.x = -Math.PI / 2
     sea.position.set(10, WATER_Y, 4)
     sea.receiveShadow = true
@@ -1549,6 +1565,7 @@ export function CityView({
       lastTickNow = now
       if (!reducedMotion) {
         const elapsedSec = (now - trainStart) / 1000
+        ripples.offset.set(elapsedSec * 0.008, elapsedSec * 0.005)
         stepRoadTraffic(roadVehicles, dt)
         for (const s of spinners) s.rotation.y += 0.01
         // Smooth shuttle along the railway with a gentle stop beside the train station.
@@ -1840,7 +1857,9 @@ export function CityView({
           for (const mat of Array.isArray(mesh.material) ? mesh.material : [mesh.material])
             mat.dispose()
         })
+      ripples.dispose()
       envTarget.dispose()
+      skyEnvTarget.dispose()
       renderer.dispose()
       renderer.forceContextLoss()
       renderer.domElement.remove()

@@ -8,7 +8,9 @@ const LINK_VIOLET = '#8a75ae'
 
 /** The scene: ground, roads, water, rail, and the Protected / Quantum tints. */
 export const PALETTE = {
+  /** The sky at the horizon, and straight up. */
   sky: '#dde9ee',
+  zenith: '#9abed6',
   /** The open land around the City. */
   ground: '#c2d4b0',
   road: '#8f9ba6',
@@ -17,7 +19,8 @@ export const PALETTE = {
   lawn: '#cfe3c6',
   yard: '#d9d6cc',
   island: '#d8dcc8',
-  water: '#a8c9da',
+  /** The water itself; the sky it reflects makes it lighter. */
+  water: '#92b2be',
   /** The sea as it looks in the flat map picture, to carry on around its edges. */
   pictureSea: '#adcedf',
   rail: '#b9aea0',
