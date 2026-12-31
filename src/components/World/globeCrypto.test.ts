@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { CRYPTO_MECHANISMS } from '@/data/cryptoMechanisms'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
@@ -37,6 +39,23 @@ describe('the Globe link to cryptography', () => {
           `${layer} picks ${p}`
         ).toBe(true)
     }
+  })
+
+  it('says what each kind of site is, and why it matters for the move to post-quantum', () => {
+    for (const [layer, info] of Object.entries(crypto)) {
+      expect(info.note, layer).toMatch(/^Kind of site: [A-Z]/)
+      expect(info.note, layer).not.toContain(`Kind of site: ${layer}.`)
+      if (info.exposed && !GLOBE_LAYER_LINKS[layer].noRing)
+        expect(info.note, layer).toMatch(/Why it matters: .* need(s)? a post-quantum replacement\./)
+    }
+    for (const info of Object.values(crypto)) expect(info.note).not.toMatch(/all 2 |the 1 /i)
+    expect(crypto.ai.note).toMatch(new RegExp(`${crypto.ai.exposed} of the ${crypto.ai.total} `))
+  })
+
+  it('ships a Globe page whose card names the break in the quantum view, not the protection', () => {
+    const page = readFileSync(resolve(process.cwd(), 'public/world/globe.html'), 'utf-8')
+    expect(page).toContain('What a quantum computer could break')
+    expect(page).not.toMatch(/\} more services in the City/)
   })
 
   it('counts exposure from the use cases, never more than there are', () => {

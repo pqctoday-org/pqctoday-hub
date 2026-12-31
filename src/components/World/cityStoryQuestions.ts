@@ -691,7 +691,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
       "An attacker with one could forge the signature and fake an aircraft's identity.",
       'If the broadcasts relied on a classical public-key signature, a powerful quantum computer could break it.',
     ],
-    storyTextHash: 'aad0581d',
+    storyTextHash: 'd2fd8784',
   },
   'port-q': {
     prompt: 'What could electronic trade documents lose if their signatures can be faked?',
@@ -926,7 +926,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
       'Subscriber profiles, call data and session keys are exposed.',
       'A quantum computer recovers the keys for that link, and the messages become readable.',
     ],
-    storyTextHash: 'a45e5d85',
+    storyTextHash: '3fb9d213',
   },
   online_banking: {
     prompt:
@@ -976,7 +976,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
       'Before my first payment, others see only my address.',
       'Sending that payment puts my public key on the blockchain for anyone to see.',
     ],
-    storyTextHash: 'a5cbb36f',
+    storyTextHash: '310e57f1',
   },
   online_checkout: {
     prompt: 'How does the attacker manage to read card numbers that were sent encrypted?',

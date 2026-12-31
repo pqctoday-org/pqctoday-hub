@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation } from 'react-router'
+import { shownWorldSites } from '@/data/worldSourcesData'
 import { useWorldIntroStore } from '@/store/useWorldIntroStore'
 import { isPlainWorldVisit } from './useWorldIntro'
+import { GLOBE_EXAMPLE_SITE } from './globeCrypto'
 import { WorldView } from './WorldView'
 
 const screenSize = vi.hoisted(() => ({ desktop: true }))
@@ -18,10 +20,12 @@ vi.mock('@/utils/analytics', () => ({
   logWorldGlobeSiteOpened: vi.fn(),
 }))
 
+const Address = () => <output data-testid="address">{useLocation().search}</output>
 const renderWorld = (entry = '/world') =>
   render(
     <MemoryRouter initialEntries={[entry]}>
       <WorldView />
+      <Address />
     </MemoryRouter>
   )
 const card = () => screen.queryByRole('complementary', { name: 'How the World works' })
@@ -83,6 +87,30 @@ describe('the first-visit card on desktop', () => {
       await screen.findByRole('region', { name: 'Critical threats tour' }, { timeout: 5000 })
     ).toHaveTextContent(/stop 1 of/i)
     expect(card()).toBeNull()
+  })
+
+  it('gives the Globe its own words and opens a real place from it', async () => {
+    renderWorld('/world?level=globe')
+    expect(card()).toHaveTextContent('Select a marker to see what cryptography protects')
+    expect(screen.queryByRole('button', { name: 'Select a building' })).toBeNull()
+    expect(shownWorldSites.some((s) => s.legacyId === GLOBE_EXAMPLE_SITE)).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Show me an example place' }))
+    await waitFor(() => expect(card()).toBeNull())
+    expect(screen.getByTestId('address')).toHaveTextContent(`site=${GLOBE_EXAMPLE_SITE}`)
+  })
+
+  it('says what the Globe shows, and what to do in each mode', () => {
+    useWorldIntroStore.setState({ hasSeenWorldIntro: true })
+    for (const [q, says] of [
+      ['', 'what cryptography protects'],
+      ['&mode=quantum', 'what a quantum computer could break'],
+      ['&mode=ai', 'how an attacker could use AI'],
+    ]) {
+      const { unmount } = renderWorld(`/world?level=globe${q}`)
+      const line = screen.getByText('The Globe shows real places that digital life depends on.')
+      expect(line.parentElement).toHaveTextContent(says)
+      unmount()
+    }
   })
 
   it('stays away when the link already opens something', () => {

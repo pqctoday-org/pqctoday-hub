@@ -14,4 +14,22 @@ describe('what a story says its source says', () => {
     for (const name of ['SLH-DSA', 'XMSS', 'LMS']) expect(fix).toContain(name)
     expect(fix).not.toMatch(/ML-DSA|two of them/)
   })
+
+  it('names the protection in the airport story, then who says what about today', () => {
+    // FAA RFI 697DCK-26-RFI-PQC, "Automatic Dependent Surveillance-Broadcast": a transition plan
+    // "must include a strategy for migrating the digital signature mechanism"; "its identity and
+    // integrity are protected using classical authentication schemes". The avionics paper, section 1:
+    // "ADS-B … employs no cryptography"; "all aircraft communication should be encrypted or signed".
+    const fix = step('airport-q', 'fix')
+    expect(fix.split('. ')[0]).toMatch(/signed with a post-quantum signature/)
+    expect(fix).toMatch(/The FAA says .* and the avionics paper says/)
+    expect(fix).toMatch(
+      /the FAA writes that classical authentication .*paper finds no cryptography/
+    )
+  })
+
+  it('says plainly that Ethereum accounts have no post-quantum protection yet', () => {
+    // ethereum.org, quantum resistance page: EIP-8141 is planned; "there is nothing you need to do".
+    expect(step('ethereum_account', 'fix')).toMatch(/^No post-quantum signature protects .* yet\./)
+  })
 })
