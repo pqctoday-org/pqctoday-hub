@@ -87,14 +87,18 @@ describe('personalization explanation follows the existing role and unknown-answ
 
   it.each([
     ['grc', 'expert', false],
-    ['grc', 'curious', true],
+    // A chosen role leaves no level behind, so only the executive rule still fills in.
+    ['grc', 'curious', false],
+    ['developer', 'curious', false],
+    [null, 'curious', true],
     ['executive', 'expert', true],
   ] as const)(
     'observes existing %s/%s unanswered-crypto preselection',
     (persona, experience, expected) => {
       act(() => {
-        usePersonaStore.getState().setPersona(persona)
+        usePersonaStore.getState().setPersona(null)
         usePersonaStore.getState().setExperienceLevel(experience)
+        usePersonaStore.getState().setPersona(persona)
         useAssessmentStore.getState().setStep(2)
       })
       const { result } = renderHook(

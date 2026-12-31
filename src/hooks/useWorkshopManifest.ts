@@ -96,13 +96,16 @@ export function useWorkshopManifest(region: WorkshopRegion | null): UseWorkshopM
 
   // Compute matched + active entries.
   const matchedEntry: WorkshopFlowManifestEntry | null =
-    manifest && role && proficiency && industry && region
-      ? resolveFromManifest(manifest, {
-          role,
-          proficiency,
-          industry,
-          region,
-        } as ResolvedFlowContext)
+    manifest && role && industry && region
+      ? proficiency
+        ? resolveFromManifest(manifest, {
+            role,
+            proficiency,
+            industry,
+            region,
+          } as ResolvedFlowContext)
+        : // A chosen role has no level beside it: its own workshop matches at any level.
+          (findAllCompatible(manifest, { role, industry, region })[0] ?? null)
       : (manifest?.flows.find((f) => f.isGenericFallback) ?? null)
 
   const overrideEntry: WorkshopFlowManifestEntry | null =

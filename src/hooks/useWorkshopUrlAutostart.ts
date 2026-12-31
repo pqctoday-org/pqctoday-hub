@@ -23,7 +23,6 @@ export function useWorkshopUrlAutostart(): void {
   const fired = useRef(false)
 
   const setPersona = usePersonaStore((s) => s.setPersona)
-  const setExperienceLevel = usePersonaStore((s) => s.setExperienceLevel)
   const setIndustry = usePersonaStore((s) => s.setIndustry)
   const startVideo = useWorkshopStore((s) => s.startVideo)
   const openPanel = useRightPanelStore((s) => s.open)
@@ -62,7 +61,9 @@ export function useWorkshopUrlAutostart(): void {
     if (!snapshot) return
 
     setPersona(snapshot.persona)
-    setExperienceLevel(snapshot.proficiency)
+    // The recorder's link names a role and a level together, to pick the steps it films. A visitor's
+    // level never stands beside a role, so it is set here directly, for this visit only.
+    usePersonaStore.setState({ experienceLevel: snapshot.proficiency })
     setIndustry(snapshot.industry)
 
     let cancelled = false
@@ -95,5 +96,5 @@ export function useWorkshopUrlAutostart(): void {
     return () => {
       cancelled = true
     }
-  }, [snapshot, setPersona, setExperienceLevel, setIndustry, startVideo, openPanel])
+  }, [snapshot, setPersona, setIndustry, startVideo, openPanel])
 }
