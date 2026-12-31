@@ -810,7 +810,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     steps: [
       {
         phase: 'normal',
-        title: 'The tenant submits a sealed key',
+        title: 'The company sends a sealed key',
         text: 'A company brings its own data key to a cloud service. To keep it secret on the way, it locks the key inside another key, called a wrapping key, made for this one delivery.',
         image: 'cloud_kms-normal.webp',
       },

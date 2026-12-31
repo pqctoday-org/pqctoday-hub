@@ -775,7 +775,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         says: {
           normal:
-            'The US agency CISA says industrial control systems may use public-key methods to prove who a device is and to check signatures. Many do not: that they do in this substation is our example.',
+            'The US agency CISA says industrial control systems may use public-key methods to prove who a device is and to check signatures. Many do not. That this substation does is our example.',
           attacker:
             'CISA says attackers with a quantum computer could manipulate important messages between devices.',
           impact:

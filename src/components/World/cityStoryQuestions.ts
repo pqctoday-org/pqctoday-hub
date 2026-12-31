@@ -552,7 +552,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       'A locked data key that was captured earlier can now be opened, and so can any captured data it protects.',
     ],
-    storyTextHash: 'ad21fc19',
+    storyTextHash: '4c3c1be4',
   },
   secure_mail: {
     prompt: 'Which key lets the attacker read the captured email?',
