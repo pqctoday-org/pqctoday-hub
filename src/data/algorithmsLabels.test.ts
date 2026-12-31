@@ -298,6 +298,16 @@ describe('renamed additional-signature rows keep their history', () => {
     }
   })
 
+  // NIST IR 8610: CROSS and LESS did not move to the third round.
+  const notAdvanced = {
+    Status: 'Did not advance to Round 3 (May 2026)',
+    status_url: 'https://csrc.nist.gov/pubs/ir/8610/final',
+  }
+  const laterOutcome: Record<string, Record<string, string>> = {
+    CROSS: notAdvanced,
+    LESS: notAdvanced,
+  }
+
   it('keeps replacement identity and history while stating the current after-year policy', () => {
     const active = rows.filter((r) => !r.status || r.status === 'active')
     for (const old of deprecated) {
@@ -324,6 +334,9 @@ describe('renamed additional-signature rows keep their history', () => {
           expect(fresh[0][col], `${stem} current policy label`).toBe(
             'After 2030 (Deprecated) / After 2035 (Disallowed)'
           )
+        } else if (col in (laterOutcome[stem] ?? {})) {
+          // The retired row keeps what it said; the live row states the later outcome.
+          expect(fresh[0][col], `${stem} ${col}`).toBe(laterOutcome[stem][col])
         } else {
           expect(fresh[0][col], `${stem} ${col}`).toBe(old[col])
         }
