@@ -31,7 +31,12 @@ import {
 import { logWorldBuildingOpened, logWorldStoryOpened } from '@/utils/analytics'
 import { hasUnlistedProtocols } from './cityLinks'
 import { aiStoryBuildingIds } from './cityAiStories'
-import { focusCountsInWords, focusCountsShort, isAttackFocus } from './quantumFocusLevels'
+import {
+  FOCUS_KEY,
+  focusCountsInWords,
+  focusCountsShort,
+  isAttackFocus,
+} from './quantumFocusLevels'
 import { storiesForBuilding, storiesForUseCase, storyById, type CityStory } from './cityStories'
 import { globeLayersOf } from './globeCrypto'
 import { useCityFacts } from './useCityFacts'
@@ -419,10 +424,8 @@ export function CityView({
   onTourRef.current = tour !== null
   const modeBeforeTour = useRef<BreakMode | null>(null)
   const tourView = useRef({ on: false, wasDone: false })
-  // The address takes one change at a time: the view waits until the address names the open place.
-  const settled = initialBuildingId === selectedId
+  // Together with the place that opens or closes, so that both are one step of the browser's history.
   useEffect(() => {
-    if (!settled) return
     const view = tourView.current
     if (touring && !view.on) {
       if (mode !== 'quantum') {
@@ -434,7 +437,7 @@ export function CityView({
     tourView.current = { on: touring, wasDone: tourDone }
     // Only the start and the end of the tour change the view.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [touring, tourDone, settled])
+  }, [touring, tourDone])
   const linkedIds = useMemo(() => {
     if (tourDone) return new Set(tourStops.map((s) => s.buildingId))
     if (showLinks) return new Set(CITY_BUILDINGS.map((b) => b.id))
@@ -564,6 +567,8 @@ export function CityView({
 
     // Land, river, streets with lane markings, and the railway out to the port. Every flat slab shares
     // one box shape, and all slabs of one colour are one draw call.
+    /** With reduced motion nothing else moves the drones' shadows when the sun changes place. */
+    let shadeStillPieces = () => {}
     const evening = createEvening({
       reflections: pmrem,
       scene,
@@ -571,7 +576,10 @@ export function CityView({
       skyLight,
       waterSky: skyEnvTarget,
       glassSky: glassEnvTarget,
-      redrawShadows,
+      redrawShadows: () => {
+        redrawShadows()
+        shadeStillPieces()
+      },
     })
     eveningRef.current = evening
     const surfaces = createSurfaces(`${MODEL_DIR}surfaces.webp`, evening.extend)
@@ -1427,6 +1435,11 @@ export function CityView({
       meshes: { inst: THREE.InstancedMesh; world: THREE.Matrix4; swing?: number; spin?: number }[]
     }
     const movingVehicles: MovingInstanced[] = []
+    shadeStillPieces = () => {
+      if (!reducedMotion) return
+      for (const { kind, shade, pieces } of movingVehicles)
+        if (kind === 'fly') pieces.forEach((p, i) => shade?.(i, p.x, p.y, p.z, p.turn, 0))
+    }
     const roadGraph = buildRoadGraph()
     const roadVehicles: RoadVehicle[] = []
     const riverMinZ = RIVER_MIN_Z + 10
@@ -2257,6 +2270,11 @@ export function CityView({
           links={pictureLinks}
           exposure={facts.exposure}
           mode={mode}
+          focusLevels={
+            mode === 'quantum' && isAttackFocus(quantumFocus)
+              ? { focus: quantumFocus, sets: facts.focusLevels[quantumFocus] }
+              : undefined
+          }
           selectedId={selectedId}
           isFaded={(b) =>
             (filter !== 'all' && b.group !== filter && b.group !== 'shared') ||
@@ -2299,7 +2317,8 @@ export function CityView({
                 <span
                   key={b.id}
                   data-city-name={b.id}
-                  className={`invisible absolute left-0 top-0 w-min rounded-md border bg-card px-1 text-center text-xs font-semibold leading-tight text-foreground data-[far]:w-max data-[far]:whitespace-nowrap data-[far]:rounded-sm data-[far]:border-transparent data-[far]:bg-card/80 data-[far]:px-0.5 data-[far]:text-[10px] data-[far]:leading-none ${GROUP_BORDER[b.group]}`}
+                  // Without transitions, so that a name's size can be measured as soon as it changes.
+                  className={`invisible absolute left-0 top-0 w-min transition-none rounded-md border bg-card px-1 text-center text-xs font-semibold leading-tight text-foreground data-[far]:w-max data-[far]:whitespace-nowrap data-[far]:rounded-sm data-[far]:border-transparent data-[far]:bg-card/80 data-[far]:px-0.5 data-[far]:text-[10px] data-[far]:leading-none ${GROUP_BORDER[b.group]}`}
                 >
                   {mapName(b.name)}
                 </span>
@@ -2502,12 +2521,9 @@ export function CityView({
                         facts.focusLevels[quantumFocus],
                         CITY_BUILDINGS.length
                       )}
-                      {!flatMap && (
-                        <span className="block" data-focus-legend>
-                          In the City: strong colour and a ring = named scenario; pale, no ring =
-                          exposed only.
-                        </span>
-                      )}
+                      <span className="block" data-focus-legend>
+                        In the City: {FOCUS_KEY.scenario}; {FOCUS_KEY.exposed}.
+                      </span>
                     </span>
                   ) : (
                     <span>

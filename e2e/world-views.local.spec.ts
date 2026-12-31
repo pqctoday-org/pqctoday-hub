@@ -243,6 +243,20 @@ for (const width of [1440, 1024])
         return { most: shown.length >= 16, clashes: clashes.length }
       })
     await expect.poll(names, { timeout: 30_000 }).toEqual({ most: true, clashes: 0 })
+    // Without the card there is room for every name.
+    await page.keyboard.press('Escape')
+    await expect(page.locator('[data-world-intro]')).toHaveCount(0)
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() =>
+            [...document.querySelectorAll<HTMLElement>('[data-city-name]')]
+              .filter((el) => el.style.visibility !== 'visible')
+              .map((el) => el.dataset.cityName)
+          ),
+        { timeout: 30_000 }
+      )
+      .toEqual([])
   })
 
 test('Back goes from a story to its building, to the City, then to the page before', async ({

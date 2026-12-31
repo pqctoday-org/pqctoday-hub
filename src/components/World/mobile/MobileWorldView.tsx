@@ -337,6 +337,11 @@ export function MobileWorldView() {
             links={facts.links}
             exposure={facts.exposure}
             mode={mode}
+            focusLevels={
+              mode === 'quantum' && isAttackFocus(quantumFocus)
+                ? { focus: quantumFocus, sets: facts.focusLevels[quantumFocus] }
+                : undefined
+            }
             selectedId={activeBuildingId}
             highlightIds={highlightIds}
             onSelectBuilding={handleOpenBuilding}

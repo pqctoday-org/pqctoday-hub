@@ -117,6 +117,16 @@ describe('MobileWorldView (phone World UX)', () => {
     ).toBeInTheDocument()
   })
 
+  it('draws the two levels of a quantum filter on the Map, with the key in words', async () => {
+    renderMobileWorld('/world?level=city&mode=quantum&focus=hndl&tab=map')
+    await screen.findByRole('tablist', { name: 'World views' })
+    for (const level of ['scenario', 'exposed'])
+      expect(document.querySelectorAll(`[data-map-level="${level}"]`).length).toBeGreaterThan(0)
+    expect(document.querySelector('[data-focus-legend]')).toHaveTextContent(
+      'strong colour and a ring = named scenario; pale, no ring = exposed only'
+    )
+  })
+
   it('hides a machine when its building is filtered out', async () => {
     renderMobileWorld('/world')
     await screen.findByRole('tablist', { name: 'World views' })

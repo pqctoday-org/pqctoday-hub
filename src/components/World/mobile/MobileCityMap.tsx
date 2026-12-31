@@ -10,6 +10,7 @@ import { aiStoryBuildingIds } from '../cityAiStories'
 import { CityPictureMap } from '../CityPictureMap'
 import type { MachineLink } from '../cityLayout'
 import type { CityLink } from '../cityLinks'
+import { FOCUS_KEY, type QuantumAttackFocus, type QuantumFocusSets } from '../quantumFocusLevels'
 import type { BreakMode } from '../worldCrypto'
 
 type MapFilter = 'all' | CityGroup
@@ -19,6 +20,7 @@ interface MobileCityMapProps {
   links: CityLink[]
   exposure: Map<string, number>
   mode: BreakMode
+  focusLevels?: { focus: QuantumAttackFocus; sets: QuantumFocusSets }
   selectedId: string | null
   highlightIds?: ReadonlySet<string> | null
   onSelectBuilding: (id: string) => void
@@ -44,6 +46,7 @@ export function MobileCityMap({
   links,
   exposure,
   mode,
+  focusLevels,
   selectedId,
   highlightIds = null,
   onSelectBuilding,
@@ -144,6 +147,12 @@ export function MobileCityMap({
         </div>
       </div>
 
+      {focusLevels && (
+        <p className="text-xs text-fg2" data-focus-legend>
+          On the map: {FOCUS_KEY.scenario}; {FOCUS_KEY.exposed}.
+        </p>
+      )}
+
       <div className="overflow-hidden rounded-2xl border border-border bg-card">
         <div className="relative h-[56dvh] min-h-[320px]">
           <CityPictureMap
@@ -152,6 +161,7 @@ export function MobileCityMap({
             links={visibleLinks}
             exposure={exposure}
             mode={mode}
+            focusLevels={focusLevels}
             selectedId={selectedId}
             // In AI mode the places with an AI-assisted attack story stand out.
             isFaded={(b) =>

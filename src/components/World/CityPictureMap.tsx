@@ -17,8 +17,16 @@ import { Button } from '@/components/ui/button'
 import type { CityBuilding } from './cityBuildings'
 import type { MachineLink } from './cityLayout'
 import type { CityLink } from './cityLinks'
+import { FOCUS_PAD_COLOR } from './cityPalette'
 import { CITY_PICTURE, mapName, onPicture } from './cityPicture'
 import { MAP_MACHINES } from './mapMachines'
+import {
+  FOCUS_LEVEL_LABEL,
+  FOCUS_NAME,
+  type QuantumAttackFocus,
+  type QuantumFocusLevel,
+  type QuantumFocusSets,
+} from './quantumFocusLevels'
 import type { BreakMode } from './worldCrypto'
 
 interface Props {
@@ -27,6 +35,8 @@ interface Props {
   links: CityLink[]
   exposure: Map<string, number>
   mode: BreakMode
+  /** Decrypt later or Forge later is chosen: the places at its two levels, drawn as in 3D. */
+  focusLevels?: { focus: QuantumAttackFocus; sets: QuantumFocusSets }
   selectedId: string | null
   isFaded: (b: CityBuilding) => boolean
   onSelectBuilding: (id: string) => void
@@ -45,6 +55,8 @@ interface Props {
 /** The part of the picture that must fit on the screen, and the room the controls need around it. */
 const FIT = { x0: 0.18, x1: 0.89, y0: 0.13, y1: 0.87 }
 const INSET = { top: 112, side: 12, bottom: 12 }
+/** The quantum view has its filters over the map as well. */
+const TOP_WITH_FILTERS = 262
 const MAX_WIDTH = 4500
 /** A phone starts in the middle of town, where all four machine buttons are in view. */
 const PHONE_START = onPicture(10, 0, 20)
@@ -60,25 +72,25 @@ interface View {
 const ratio = CITY_PICTURE.height / CITY_PICTURE.width
 
 /** Below this the names would cover each other, so a smaller window shows part of the City to drag. */
-const MIN_WIDTH = 1300
+const MIN_WIDTH = 1460
 
-function fitView(sw: number, sh: number): View {
+function fitView(sw: number, sh: number, insetTop: number): View {
   const w = Math.max(
     MIN_WIDTH,
     Math.min(
       (sw - INSET.side * 2) / (FIT.x1 - FIT.x0),
-      (sh - INSET.top - INSET.bottom) / ((FIT.y1 - FIT.y0) * ratio)
+      (sh - insetTop - INSET.bottom) / ((FIT.y1 - FIT.y0) * ratio)
     )
   )
   const h = w * ratio
-  const shift = (INSET.top - INSET.bottom) / 2 / h
+  const shift = (insetTop - INSET.bottom) / 2 / h
   // When the City is taller than the window, its top stays clear of the controls.
-  const cy = Math.min((FIT.y0 + FIT.y1) / 2 - shift, FIT.y0 + (sh / 2 - INSET.top) / h)
+  const cy = Math.min((FIT.y0 + FIT.y1) / 2 - shift, FIT.y0 + (sh / 2 - insetTop) / h)
   return { w, cx: (FIT.x0 + FIT.x1) / 2, cy }
 }
 
-/** The distance between two neighbouring places, as a part of the picture's width. */
-const NEXT_DOOR = onPicture(30, 0, -34)[0] - onPicture(10, 0, -34)[0]
+/** The distance between two neighbouring places in a row, as a part of the picture's width. */
+const nextDoor = (z: number) => onPicture(30, 0, z)[0] - onPicture(10, 0, z)[0]
 
 /** The whole City across a phone. */
 const phoneWhole = (sw: number): View => ({
@@ -88,6 +100,18 @@ const phoneWhole = (sw: number): View => ({
 })
 const phoneStart: View = { w: MIN_WIDTH, cx: PHONE_START[0], cy: PHONE_START[1] }
 
+/** The ground a place stands on, as parts of the picture. */
+function plotOf(b: CityBuilding) {
+  const half = b.size / 2 + 0.5
+  const [x0, yTop] = onPicture(b.x - half, 0, b.z - half)
+  const [x1] = onPicture(b.x + half, 0, b.z - half)
+  const [px, yEnd] = onPicture(b.x, 0, b.z + Math.min(half, 7))
+  return { x0, x1, px, yTop, yEnd }
+}
+
+const levelIn = (sets: QuantumFocusSets, id: string): QuantumFocusLevel | null =>
+  sets.scenario.has(id) ? 'scenario' : sets.exposed.has(id) ? 'exposed' : null
+
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
 export function CityPictureMap({
@@ -95,6 +119,7 @@ export function CityPictureMap({
   links,
   exposure,
   mode,
+  focusLevels,
   selectedId,
   isFaded,
   onSelectBuilding,
@@ -128,7 +153,8 @@ export function CityPictureMap({
   }, [])
 
   const sw = Math.max(size.w, 320)
-  const fit = phone ? phoneStart : fitView(sw, Math.max(size.h, 320))
+  const insetTop = mode === 'quantum' ? TOP_WITH_FILTERS : INSET.top
+  const fit = phone ? phoneStart : fitView(sw, Math.max(size.h, 320), insetTop)
   const minW = phone ? phoneWhole(sw).w : fit.w
   const view = moved ?? fit
   /** Too far out to read names or tap a single place: dots only, and a tap zooms in. */
@@ -142,8 +168,8 @@ export function CityPictureMap({
         if (w > minW) return { ...v, w }
         return phone ? phoneWhole(sw) : null
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `fit` follows from the size alone
-    [size.w, size.h, phone]
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `fit` follows from these alone
+    [size.w, size.h, phone, insetTop]
   )
 
   const latest = useRef({ fit, size })
@@ -192,7 +218,7 @@ export function CityPictureMap({
   const reveal = (px: number, py: number) => {
     const x = left + px * w
     const y = top + py * h
-    if (x < 60 || x > size.w - 60 || y < (phone ? 40 : INSET.top) || y > size.h - 60)
+    if (x < 60 || x > size.w - 60 || y < (phone ? 40 : insetTop) || y > size.h - 60)
       setMoved({ w, cx: px, cy: py })
   }
   const grip = () => {
@@ -215,6 +241,11 @@ export function CityPictureMap({
     if (far) setTimeout(() => (justDragged.current = false), 0)
   }
   const byId = new Map(buildings.map((b) => [b.id, b]))
+  const focusColor = focusLevels && FOCUS_PAD_COLOR[focusLevels.focus]
+  const tint = (other: string, share: number, color: string | undefined = focusColor) =>
+    `color-mix(in srgb, ${color} ${share}%, ${other})`
+  const levelOf = (b: CityBuilding) =>
+    !focusLevels || (b.id !== selectedId && isFaded(b)) ? null : levelIn(focusLevels.sets, b.id)
 
   return (
     <div
@@ -361,14 +392,47 @@ export function CityPictureMap({
             })()}
         </svg>
 
+        {/* Under all the names, so that no name is covered. */}
+        {!overview &&
+          buildings.map((b) => {
+            const level = b.id === selectedId ? null : levelOf(b)
+            if (!level) return null
+            const { x0, x1, yTop, yEnd } = plotOf(b)
+            return (
+              <span
+                key={b.id}
+                data-map-plot={level}
+                className="pointer-events-none absolute rounded-lg"
+                style={{
+                  left: `${x0 * 100}%`,
+                  top: `${yTop * 100}%`,
+                  width: `${(x1 - x0) * 100}%`,
+                  height: `${(yEnd - yTop) * 100}%`,
+                  ...(level === 'scenario'
+                    ? {
+                        border: `4px solid ${focusColor}`,
+                        backgroundColor: tint('transparent', 40),
+                      }
+                    : { backgroundColor: tint('transparent', 45, tint('white', 45)) }),
+                }}
+                aria-hidden
+              />
+            )
+          })}
+
         {buildings.map((b) => {
-          const half = b.size / 2 + 0.5
-          const [x0, yTop] = onPicture(b.x - half, 0, b.z - half)
-          const [x1] = onPicture(b.x + half, 0, b.z - half)
-          const [px, yEnd] = onPicture(b.x, 0, b.z + Math.min(half, 7))
+          const { x0, x1, px, yTop, yEnd } = plotOf(b)
           const selected = b.id === selectedId
           const faded = !selected && isFaded(b)
-          const exposed = mode === 'quantum' && (exposure.get(b.id) ?? 0) > 0
+          const level = levelOf(b)
+          const strong = level === 'scenario'
+          // Under a filter with levels, those take the place of the plain mark for exposure.
+          const exposed = !focusLevels && mode === 'quantum' && (exposure.get(b.id) ?? 0) > 0
+          const said = exposed
+            ? ', exposed to a quantum computer'
+            : level && focusLevels
+              ? `, ${FOCUS_NAME[focusLevels.focus]}: ${FOCUS_LEVEL_LABEL[level]}`
+              : ''
           const border = exposed
             ? 'border-destructive'
             : b.group === 'life'
@@ -382,7 +446,8 @@ export function CityPictureMap({
               type="button"
               variant="ghost"
               data-map-building={b.id}
-              aria-label={`Inspect ${b.name}${exposed ? ', exposed to a quantum computer' : ''}`}
+              data-map-level={level ?? undefined}
+              aria-label={`Inspect ${b.name}${said}`}
               aria-pressed={selected}
               className={`group absolute flex h-auto min-h-0 min-w-touch gap-0 whitespace-normal p-0 hover:bg-transparent -translate-x-1/2 cursor-pointer flex-col items-center rounded-lg focus-visible:outline-none ${
                 faded ? 'opacity-40' : ''
@@ -413,7 +478,15 @@ export function CityPictureMap({
                 }`}
                 style={{ height: (yEnd - yTop) * h }}
               />
-              {overview ? (
+              {overview && level ? (
+                <span
+                  className={`-mt-3 rounded-full border-2 ${strong ? 'h-3.5 w-3.5 border-foreground' : 'h-2.5 w-2.5 border-transparent'}`}
+                  style={{
+                    backgroundColor: strong ? focusColor : tint('white', 45),
+                  }}
+                  aria-hidden
+                />
+              ) : overview ? (
                 // Exposed places are a shield, the others a dot: the colour is not the only sign.
                 exposed ? (
                   <ShieldX
@@ -429,10 +502,13 @@ export function CityPictureMap({
                 )
               ) : (
                 <span
-                  className={`-mt-2 w-max rounded-md border-2 bg-card px-1 text-center text-xs font-semibold leading-tight text-foreground group-focus-visible:ring-2 group-focus-visible:ring-primary ${border} ${
-                    selected ? 'ring-2 ring-primary' : ''
-                  }`}
-                  style={{ maxWidth: clamp(w * NEXT_DOOR, 72, 92) }}
+                  className={`-mt-2 w-max rounded-md border-2 bg-card px-0.5 text-center text-xs tracking-tight leading-tight text-foreground group-focus-visible:ring-2 group-focus-visible:ring-primary ${border} ${
+                    level === 'exposed' ? 'font-normal' : 'font-semibold'
+                  } ${selected ? 'ring-2 ring-primary' : ''}`}
+                  style={{
+                    maxWidth: clamp(w * nextDoor(b.z) - 1, 72, 92),
+                    ...(level && { borderColor: strong ? focusColor : 'transparent' }),
+                  }}
                 >
                   {exposed && (
                     <ShieldX
