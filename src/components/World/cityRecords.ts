@@ -2,9 +2,8 @@
 // A record of the site by its own title and publisher, for the City's source lines and links.
 // A record's id is what the address needs; a reader is shown the document's name instead.
 import { libraryHref, resolveLibraryRef } from '@/components/Algorithms/libraryRef'
-import { AI_DOCUMENTS } from '@/data/aiReferencesData'
 import { libraryData, type LibraryItem } from '@/data/libraryData'
-import { collectionLink } from '@/data/referenceCollections'
+import { findCollectionReference, type ReferenceCollection } from '@/data/referenceCollections'
 import { retiredThreats, threatsData } from '@/data/threatsData'
 import { threatHeadline } from './cityThreats'
 
@@ -24,7 +23,11 @@ const addItem = (item: LibraryItem): void => {
 }
 libraryData.forEach(addItem)
 const THREATS = new Map(threatsData.map((t) => [t.threatId, t]))
-const AI_DOCS = new Map(AI_DOCUMENTS.map((d) => [d.referenceId, d]))
+const COLLECTION_PLACE: Record<ReferenceCollection, string> = {
+  ai: 'in the AI library',
+  quantum: 'among the quantum references',
+  migrate: 'in the product catalog',
+}
 
 /** A document the Library holds, or undefined: nothing is named that the Library does not name. */
 export function libraryRecord(ref: string): NamedRecord | undefined {
@@ -35,6 +38,19 @@ export function libraryRecord(ref: string): NamedRecord | undefined {
     publisher: item.authorsOrOrganization || undefined,
     href: libraryHref(ref),
     place: 'in the Library',
+  }
+}
+
+/** A cited document wherever the site keeps it: many moved from the Library to the AI, quantum or product pages. */
+export function documentRecord(ref: string): NamedRecord | undefined {
+  const moved = findCollectionReference(ref)
+  if (!moved) return libraryRecord(ref)
+  return {
+    title: moved.title,
+    publisher: moved.publisher || undefined,
+    href: moved.pageLink,
+     
+    place: COLLECTION_PLACE[moved.collection],
   }
 }
 
@@ -58,16 +74,8 @@ export function storyRecord(recordId: string): NamedRecord {
   // A record retired since keeps its address: the Threats page says what happened to it.
   if (retiredThreats.has(recordId))
     return { title: 'A record since withdrawn', href, place: 'on the Threats page' }
-  const doc = AI_DOCS.get(recordId)
-  if (doc)
-    return {
-      title: doc.title,
-      publisher: doc.publisher || undefined,
-      href: collectionLink('ai', recordId),
-      place: 'in the AI library',
-    }
   return (
-    libraryRecord(recordId) ?? {
+    documentRecord(recordId) ?? {
       title: 'Search the Library for this document',
       href: libraryHref(recordId),
       place: 'in the Library',

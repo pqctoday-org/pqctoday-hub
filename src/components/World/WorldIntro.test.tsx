@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import { shownWorldSites } from '@/data/worldSourcesData'
 import { useWorldIntroStore } from '@/store/useWorldIntroStore'
@@ -162,6 +162,17 @@ describe('the first-visit card on a phone', () => {
     expect(screen.getByRole('tab', { name: 'Tour' })).toHaveAttribute('aria-selected', 'true')
     fireEvent.click(screen.getByRole('button', { name: 'How it works' }))
     expect(await screen.findByTestId('mobile-world-intro-sheet')).toBeInTheDocument()
+  })
+
+  it('at the Globe, explains the Globe and opens its example site', async () => {
+    screenSize.desktop = false
+    renderWorld('/world?level=globe')
+    const sheet = await screen.findByTestId('mobile-world-intro-sheet')
+    expect(sheet).toHaveTextContent('The Globe shows real places that digital life depends on')
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Show me an example place' }))
+    await waitFor(() =>
+      expect(screen.getByTestId('address')).toHaveTextContent(`site=${GLOBE_EXAMPLE_SITE}`)
+    )
   })
 
   it('opens from the explainer sheet too', async () => {

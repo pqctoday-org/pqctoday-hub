@@ -99,7 +99,7 @@ describe('worldPersona and Wave 1/2 helpers', () => {
       )
       // Plain words: none of the trade's short names.
       expect(advice).not.toMatch(/cutover|CRQC|PQC|HNDL|HNFL|estate|blast radius/)
-      const frame = learningFrameForBuilding(b.name, cases, cases.length, b.id)
+      const frame = learningFrameForBuilding(b.name, cases, cases.length)
       expect(frame.shows).toContain(b.name)
       expect(frame.limits).toMatch(/does not inspect/i)
       expect(frame.withYourTools.length).toBeGreaterThan(20)

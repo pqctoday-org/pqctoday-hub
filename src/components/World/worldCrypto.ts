@@ -3,6 +3,7 @@
 // The rules for one use case are shared with the Industry Landscape (src/data/quantumExposure.ts).
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import {
+  classifyUseCaseCrypto,
   isQuantumExposed,
   useCaseHasDecryptLaterRisk,
   useCaseHasForgeLaterRisk,
@@ -28,9 +29,9 @@ export const QUANTUM_FOCUS_OPTIONS: readonly {
   shortLabel: string
 }[] = [
   { id: 'all', label: 'All exposed', shortLabel: 'All' },
-  { id: 'hndl', label: 'Act now (Decrypt later)', shortLabel: 'Decrypt later' },
-  { id: 'hnfl', label: 'Plan migration (Forge later)', shortLabel: 'Forge later' },
-  { id: 'pqc', label: 'Already PQC', shortLabel: 'Already PQC' },
+  { id: 'hndl', label: 'Decrypt later', shortLabel: 'Decrypt later' },
+  { id: 'hnfl', label: 'Forge later', shortLabel: 'Forge later' },
+  { id: 'pqc', label: 'Places with post-quantum services', shortLabel: 'Post-quantum' },
 ]
 
 /** How exposed a place is, said rather than coloured: "Up to 3 of 7 services exposed". */
@@ -45,8 +46,10 @@ export interface ServiceCounts {
   /** Rely on public keys a quantum computer could break; the two parts below add up to it. */
   exposed: number
   exposedInPilot: number
-  /** Post-quantum cryptography is in production. */
+  /** Post-quantum cryptography is in production, at least for agreeing on keys. */
   moved: number
+  /** Of those, the ones whose signatures have not changed yet. */
+  movedInPart: number
   /** Neither: the record lists no such key. */
   other: number
 }
@@ -60,6 +63,7 @@ export function serviceCounts(cases: readonly IndustryUseCase[]): ServiceCounts 
     exposed: exposedCases.length,
     exposedInPilot: exposedCases.filter((u) => u.migrationStatus === 'pilot').length,
     moved,
+    movedInPart: cases.filter((u) => classifyUseCaseCrypto(u) === 'production-hybrid-kem').length,
     other: cases.length - exposedCases.length - moved,
   }
 }
@@ -70,7 +74,7 @@ export const COUNT_IS_UPPER_LIMIT =
 
 /** The counts as sentences: "9 services: all 9 rely on ...; 1 of those 9 is testing ...". */
 export function serviceCountsInWords(cases: readonly IndustryUseCase[]): string {
-  const { total, exposed, exposedInPilot, moved, other } = serviceCounts(cases)
+  const { total, exposed, exposedInPilot, moved, movedInPart, other } = serviceCounts(cases)
   const rely = (n: number) => (n === 1 ? 'relies' : 'rely')
   const parts: string[] = []
   if (exposed > 0) {
@@ -84,7 +88,9 @@ export function serviceCountsInWords(cases: readonly IndustryUseCase[]): string 
       )
   }
   if (moved > 0)
-    parts.push(`${moved} already ${moved === 1 ? 'uses' : 'use'} post-quantum cryptography`)
+    parts.push(
+      `${moved} already ${moved === 1 ? 'uses' : 'use'} post-quantum cryptography${movedInPart > 0 ? `${moved === 1 ? '' : `, ${movedInPart} of them`} for agreeing on keys but not yet for signatures` : ''}`
+    )
   if (other > 0) parts.push(`${other} ${other === 1 ? 'lists' : 'list'} no such keys`)
   return `${total} ${total === 1 ? 'service' : 'services'}: ${parts.join('; ')}.`
 }
@@ -177,11 +183,11 @@ export function classifyUseCaseSubjectKind(u: IndustryUseCase): UseCaseSubjectKi
 
 /** Why public-key cryptography breaks and the rest does not: the two quantum algorithms by name. */
 export const WHY_IT_BREAKS =
-  'Shor’s algorithm, run on a large enough quantum computer, breaks today’s classical public-key cryptography, such as RSA and elliptic-curve cryptography. Grover’s algorithm only weakens symmetric ciphers and hashes, and sufficiently large keys and hash outputs keep them safe.'
+  'Public-key cryptography lets strangers agree on a secret key and sign things. Today’s kinds, such as RSA and elliptic curves, rest on mathematics that Shor’s algorithm solves on a large enough quantum computer. Grover’s algorithm only weakens the other kind of encryption, where both sides already share one key, and large enough keys keep that safe.'
 
-/** What still holds: symmetric encryption and hashing, in the site's own words. */
+/** What still holds: symmetric encryption and hashing, in plain words. */
 export const WHAT_STILL_HOLDS =
-  'Symmetric encryption such as AES and hashing such as SHA-2 and SHA-3 are not broken by a quantum computer; some guidance, such as NSA’s CNSA 2.0 for US national security systems, requires AES with 256-bit keys and SHA-384 or SHA-512.'
+  'Encryption with one shared key, such as AES, and digital fingerprints, such as SHA-2 and SHA-3, are not broken by a quantum computer. Some rules, such as those for US national security systems, ask for their larger sizes.'
 
 /** How the replacement stops each kind of quantum attack, said once at the end of a story. */
 export const HOW_THE_FIX_STOPS_IT: Record<'decryptLater' | 'forgeLater', string> = {

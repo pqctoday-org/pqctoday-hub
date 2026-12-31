@@ -56,7 +56,7 @@ export const TOUR_SENTENCES: Readonly<Record<string, TourSentence>> = {
     recordHash: 'a4fcb64e',
   },
   'FIN-002': {
-    text: 'Financial records and long-term contracts kept on a blockchain can be stored by an attacker now and read later with a quantum computer.',
+    text: 'Financial records and long-term contracts kept on a blockchain can be stored by an attacker now and decrypted later with a quantum computer.',
     recordHash: '49383148',
   },
   'LEG-001': {
@@ -92,7 +92,7 @@ export const TOUR_SENTENCES: Readonly<Record<string, TourSentence>> = {
     recordHash: '46210313',
   },
   'CRIT-002': {
-    text: 'Many industrial control systems still use RSA, which a quantum computer could break, so encrypted messages collected today could be read later.',
+    text: 'Many industrial control systems still use RSA, which a quantum computer could break, so encrypted messages collected today could be decrypted later.',
     recordHash: '17e7f053',
   },
 }

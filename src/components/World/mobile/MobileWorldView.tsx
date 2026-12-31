@@ -21,7 +21,7 @@ import { ALL_BUILDINGS, CITY_BUILDINGS } from '../cityBuildings'
 import { hasUnlistedProtocols } from '../cityLinks'
 import type { MachineLink } from '../cityLayout'
 import { storiesForBuilding, storiesForUseCase, storyById, type CityStory } from '../cityStories'
-import { globeLayersOf } from '../globeCrypto'
+import { GLOBE_EXAMPLE_SITE, globeLayersOf } from '../globeCrypto'
 import { useCityFacts } from '../useCityFacts'
 import { WORLD_INTRO_TITLE, useWorldIntro } from '../useWorldIntro'
 import { useWorldParams, WORLD_BREAK_MODES } from '../useWorldParams'
@@ -32,7 +32,12 @@ import {
   matchesQuantumFocus,
   type QuantumFocus,
 } from '../worldCrypto'
-import { focusCountsInWords, focusCountsShort, isAttackFocus } from '../quantumFocusLevels'
+import {
+  FOCUS_MEANING,
+  focusCountsInWords,
+  focusCountsShort,
+  isAttackFocus,
+} from '../quantumFocusLevels'
 import type { WorldSearchEntry } from '../worldSearch'
 import { personaBuildingIds, roleDecisionForBuilding } from '../worldPersona'
 import { MobileCityMap } from './MobileCityMap'
@@ -97,6 +102,10 @@ export function MobileWorldView() {
   )
   const setTourIndex = (i: number) => setPhonePlace({ stop: i > 0 ? i + 1 : null })
   const intro = useWorldIntro(params, `${level}|${mode}|${activeBuildingId ?? ''}`)
+  const startFromIntro = () => {
+    intro.close()
+    if (level === 'globe') go({ level: 'globe', site: GLOBE_EXAMPLE_SITE })
+  }
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const roleLabel = selectedPersona ? PERSONAS[selectedPersona].label : null
   const roleBuildingSet = useMemo(
@@ -262,7 +271,9 @@ export function MobileWorldView() {
                         facts.focusLevels[quantumFocus],
                         CITY_BUILDINGS.length
                       )
-                    : `Up to ${facts.summary.exposedServices} of ${facts.summary.totalServices} services exposed · Places: Decrypt later, ${focusCountsShort(facts.focusLevels.hndl)} · Forge later, ${focusCountsShort(facts.focusLevels.hnfl)}.`}
+                    : quantumFocus === 'pqc'
+                      ? FOCUS_MEANING.pqc
+                      : `Up to ${facts.summary.exposedServices} of ${facts.summary.totalServices} services exposed · Places: Decrypt later, ${focusCountsShort(facts.focusLevels.hndl)} · Forge later, ${focusCountsShort(facts.focusLevels.hnfl)}.`}
               </span>
               <Button
                 type="button"
@@ -451,7 +462,7 @@ export function MobileWorldView() {
         maxHeightClassName="max-h-[74dvh]"
         testId="mobile-world-intro-sheet"
       >
-        <WorldIntroSheetBody onSelect={intro.close} onTour={takeTour} />
+        <WorldIntroSheetBody level={level} onSelect={startFromIntro} onTour={takeTour} />
       </MobileSheet>
 
       {/* Mode Explainer MobileSheet */}

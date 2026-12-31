@@ -80,27 +80,27 @@ describe('the counts in words', () => {
   it('say both numbers', () => {
     const sets = { scenario: ids(3), exposed: ids(2, 'q') }
     expect(focusCountsInWords('hndl', sets, 9)).toBe(
-      '3 places have a named attack scenario; 2 more use cryptography exposed to it.'
+      'Data copied today could be read once a large quantum computer exists. 3 places have a named attack scenario; 2 more use cryptography exposed to it.'
     )
     expect(focusCountsShort(sets)).toBe('3 with a named scenario, 2 more exposed')
   })
 
   it('say so plainly when it is every place', () => {
     expect(focusCountsInWords('hnfl', { scenario: ids(3), exposed: ids(1, 'q') }, 4)).toBe(
-      'Every place here could have its signatures forged later: 3 have a named attack scenario; 1 more uses cryptography exposed to it.'
+      'Digital signatures could be faked once a large quantum computer exists. Every place here is exposed: 3 have a named attack scenario; 1 more uses cryptography exposed to it.'
     )
   })
 
   it('leave out an empty level', () => {
     expect(focusCountsInWords('hndl', { scenario: ids(1), exposed: ids(0) }, 9)).toBe(
-      '1 place has a named attack scenario.'
+      'Data copied today could be read once a large quantum computer exists. 1 place has a named attack scenario.'
     )
     expect(focusCountsInWords('hndl', { scenario: ids(0), exposed: ids(2) }, 9)).toBe(
-      '2 places use cryptography exposed to it.'
+      'Data copied today could be read once a large quantum computer exists. 2 places use cryptography exposed to it.'
     )
     expect(focusCountsShort({ scenario: ids(0), exposed: ids(2) })).toBe('2 exposed')
     expect(focusCountsInWords('hndl', { scenario: ids(0), exposed: ids(0) }, 9)).toBe(
-      'No place here is exposed to this attack.'
+      'Data copied today could be read once a large quantum computer exists. No place here is exposed to this.'
     )
   })
 })

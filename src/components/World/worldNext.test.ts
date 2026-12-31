@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { ALGORITHM_EXPLANATIONS } from '@/data/algorithmExplanations'
 import { isPersonaId } from '@/data/personaIds'
+import { collectionLink } from '@/data/referenceCollections'
 import { ALL_BUILDINGS } from './cityBuildings'
 import {
   AI_LESSONS,
@@ -17,6 +18,14 @@ import {
 
 describe('next steps from a service', () => {
   const { useCases } = loadIndustryLandscape()
+  it('name and open every document a service cites, wherever the site keeps it', () => {
+    for (const u of useCases)
+      for (const ref of [u.sourceLibraryRef, ...u.mechanismRefs].filter(Boolean)) {
+        const link = nextSteps({ ...u, sourceLibraryRef: ref }).source!
+        expect(link.label, `${u.useCaseId} ${ref}`).not.toBe('Search the Library for this document')
+        expect(link.href, `${u.useCaseId} ${ref}`).not.toContain('/library?q=')
+      }
+  })
   it('link the lesson every use case names, and only real ones', () => {
     const named = useCases.filter((u) => u.learnModuleId)
     const linked = named.filter((u) => nextSteps(u).learn)
@@ -73,8 +82,10 @@ describe('next steps from a service', () => {
     expect(roleNextStep('developer')?.href).toBe('/playground')
     expect(roleNextStep(null)).toBeUndefined()
 
-    const aiRefs = buildingAiReferences(useCases.slice(0, 5))
+    // Only documents on a place's own lessons: a place without any gets none, not a common list.
+    expect(buildingAiReferences([])).toEqual([])
+    const aiRefs = buildingAiReferences(useCases)
     expect(aiRefs.length).toBeGreaterThan(0)
-    for (const ref of aiRefs) expect(ref.href).toMatch(/^\/ai\?open=/)
+    for (const ref of aiRefs) expect(ref.href).toBe(collectionLink('ai', ref.referenceId))
   })
 })

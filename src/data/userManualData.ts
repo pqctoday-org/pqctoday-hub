@@ -88,7 +88,7 @@ export const pageManuals: Record<PageId, PageManual> = {
       },
       {
         heading: 'Break Modes, Quantum Focus & Critical Threats Tour',
-        body: 'Use the top mode switch to compare Protected, Quantum breaks it, and AI-assisted attack views. In Quantum mode, filter by Decrypt later (harvest-now-decrypt-later confidentiality risk), Forge later (signature and root-of-trust forgery risk), or Already PQC. Launch Tour the critical threats from Map controls to glide stop-by-stop across every Critical attack record on the Threats page, or open five-step illustrated picture stories (Works → Break → Gain → Impact → Fix) tied to real Hub records.',
+        body: 'Use the top mode switch to compare Protected, Quantum breaks it, and AI-assisted attack views. In Quantum mode, filter by Decrypt later (harvest-now-decrypt-later confidentiality risk), Forge later (signature and root-of-trust forgery risk), or Places with post-quantum services. Launch Tour the critical threats from Map controls to glide stop-by-stop across every Critical attack record on the Threats page, or open five-step illustrated picture stories (Works → Break → Gain → Impact → Fix) tied to real Hub records.',
       },
       {
         heading: 'Globe View: Infrastructure Layers & Country Presence',

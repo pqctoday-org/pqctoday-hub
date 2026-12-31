@@ -9,6 +9,8 @@ import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 export interface FilterDropdownItem {
   id: string
   label: string
+  /** Other words the search finds the item by; not shown. */
+  keywords?: string
   icon?: React.ReactNode
   /** Optional content rendered after the label (e.g. a status badge) — shown in the option row only. */
   trailing?: React.ReactNode
@@ -384,7 +386,9 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
             .filter((item) => item.id !== 'All')
             .filter((item) =>
               searchable && searchQuery
-                ? item.label.toLowerCase().includes(searchQuery.toLowerCase())
+                ? `${item.label}\n${item.keywords ?? ''}`
+                    .toLowerCase()
+                    .includes(searchQuery.toLowerCase())
                 : true
             )
             .map((item) => {

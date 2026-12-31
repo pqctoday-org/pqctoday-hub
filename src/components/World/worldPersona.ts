@@ -10,38 +10,6 @@ import { CITY_STORIES } from './cityStories'
 import { storyBuilding } from './cityTour'
 import { classifyUseCaseSubjectKind, hasConfidentialityExposure } from './worldCrypto'
 
-/** Natural sector noun phrase per building so prose never says "trust services everyone uses services". */
-export const BUILDING_SECTOR_NOUN: Record<string, string> = {
-  airport: 'civil aviation and air-traffic',
-  'container-port': 'maritime port, eBL and customs',
-  'launch-site': 'satellite and space-ground link',
-  bank: 'banking, payment and archive',
-  'digital-asset-exchange-custody-vault': 'digital-asset custody and on-chain signing',
-  'office-tower-every-organisation': 'shared enterprise PKI, TLS, VPN and messaging',
-  'data-centre': 'cloud, KMS, backup and HSM',
-  'government-defence-building': 'government, defense and national-security',
-  'hospital-pharmacy': 'clinical EHR, medical-device and pharmaceutical',
-  'shop-till-card': 'payment-card, POS terminal and retail checkout',
-  'software-company': 'software supply-chain, SSH and crypto-library',
-  'street-car': 'connected-vehicle OTA, V2X and EV-charging',
-  'chip-factory': 'secure-element, TPM and silicon root-of-trust',
-  'smart-home-factory-floor': 'IoT firmware, Matter and industrial OT',
-  'cinema-broadcaster': 'broadcast, streaming DRM and content-provenance',
-  'passport-office-border-gate': 'ePassport, national eID and digital-wallet',
-  'telecom-mast-exchange': '5G core, roaming, subscriber-privacy and BGP/RPKI',
-  'insurance-office': 'insurance claims archive and cyber-underwriting',
-  'notary-law-office': 'qualified e-signature, timestamping and legal-archive',
-  'power-plant-substation': 'grid SCADA, nuclear I&C and pipeline OT',
-  'train-station-railway': 'rail signaling (ETCS/PTC), FRMCS and transit-card',
-  'university-campus': 'campus identity, diploma and research-data',
-  'water-treatment-plant-dam': 'water-utility SCADA, dam control and metering',
-  'pqc-today': 'PQC migration team',
-}
-
-export function sectorNounForBuilding(buildingId: string, fallbackName: string): string {
-  return BUILDING_SECTOR_NOUN[buildingId] ?? fallbackName.toLowerCase()
-}
-
 const REGULATED_GOVERNANCE_SECTORS: ReadonlySet<string> = new Set([
   'bank',
   'hospital-pharmacy',
@@ -153,20 +121,17 @@ function summarizeBuildingCertSchemes(cases: readonly IndustryUseCase[]): string
   ]
   if (fipsLevels.length) schemes.push(fipsLevels[0])
   if (cases.some((u) => u.ccCertification === 'mandated' || u.ccCertification === 'de-facto')) {
-    const ccScheme = cases.find(
-      (u) => u.ccScheme && !/^not[ -]specified$/i.test(u.ccScheme)
-    )?.ccScheme
-    schemes.push(ccScheme ? `Common Criteria (${ccScheme})` : 'Common Criteria')
+    schemes.push('Common Criteria')
   }
   if (cases.some((u) => u.pciCertification === 'mandated' || u.pciCertification === 'de-facto')) {
-    schemes.push('PCI PTS / HSM')
+    schemes.push('PCI (payment card industry) device approval')
   }
   if (
     cases.some(
       (u) => u.nationalCertification === 'mandated' || u.nationalCertification === 'de-facto'
     )
   ) {
-    schemes.push('national crypto-module approval')
+    schemes.push('national approval of cryptographic products')
   }
   return schemes.length ? schemes.join(', ') : null
 }
@@ -220,7 +185,7 @@ export function roleDecisionForBuilding(
       case 'researcher':
         return `Compare the post-quantum options recorded for these ${cases.length} services: key sizes, how finished each standard is, and what its security rests on.`
       default:
-        return 'Open a story to see which of two things can go wrong here: secrets recorded today and read later, or signatures faked later.'
+        return 'Open a story to see which of two things can go wrong here: secrets recorded today and decrypted later, or signatures forged later.'
     }
   }
 }

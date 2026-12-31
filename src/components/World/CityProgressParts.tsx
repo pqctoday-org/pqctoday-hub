@@ -3,7 +3,7 @@
 // questions answered and places visited.
 import { CheckYourself } from '@/components/grammar'
 import { useCityProgressStore } from '@/store/useCityProgressStore'
-import { CITY_BUILDINGS, type CityBuilding } from './cityBuildings'
+import { ALL_BUILDINGS, CITY_BUILDINGS, type CityBuilding } from './cityBuildings'
 import { cityProgress, storiesInBuilding } from './cityProgress'
 import { questionForStory } from './cityStoryQuestions'
 
@@ -56,7 +56,8 @@ const QUESTION_STORY_IDS: ReadonlySet<string> = new Set(
     .map((s) => s.id)
     .filter((id) => questionForStory(id))
 )
-const BUILDING_IDS: ReadonlySet<string> = new Set(CITY_BUILDINGS.map((b) => b.id))
+/** Every place of the City, the same number the City names when it opens. */
+const BUILDING_IDS: ReadonlySet<string> = new Set(ALL_BUILDINGS.map((b) => b.id))
 
 /** The whole City's counts, for Map controls. */
 export function CityProgressLine() {

@@ -65,9 +65,11 @@ export function focusCountsShort({ scenario, exposed }: QuantumFocusSets): strin
   return `${scenario.size} with a named scenario${exposed.size ? `, ${exposed.size} more exposed` : ''}`
 }
 
-const EVERY_PLACE: Record<QuantumAttackFocus, string> = {
-  hndl: 'Every place here could have recorded data decrypted later',
-  hnfl: 'Every place here could have its signatures forged later',
+/** What a chosen filter means, in one sentence. */
+export const FOCUS_MEANING: Record<QuantumAttackFocus | 'pqc', string> = {
+  hndl: 'Data copied today could be read once a large quantum computer exists.',
+  hnfl: 'Digital signatures could be faked once a large quantum computer exists.',
+  pqc: 'Places where some products already use cryptography made to resist a quantum computer.',
 }
 
 /** The line under a chosen filter. `total` is the number of places that hold services. */
@@ -89,7 +91,8 @@ export function focusCountsInWords(
     parts.push(
       `${named ? `${more} more` : every ? more : places(more)} ${more === 1 ? 'uses' : 'use'} cryptography exposed to it`
     )
-  if (!parts.length) return 'No place here is exposed to this attack.'
   // eslint-disable-next-line security/detect-object-injection -- the key is a fixed union
-  return `${every ? `${EVERY_PLACE[focus]}: ` : ''}${parts.join('; ')}.`
+  const meaning = FOCUS_MEANING[focus]
+  if (!parts.length) return `${meaning} No place here is exposed to this.`
+  return `${meaning} ${every ? 'Every place here is exposed: ' : ''}${parts.join('; ')}.`
 }

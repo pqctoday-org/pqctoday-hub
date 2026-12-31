@@ -1,13 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What a visitor reads in the City's panels never shows a raw field name or an internal value.
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render } from '@testing-library/react'
+import { act, fireEvent, render } from '@testing-library/react'
+import { InlineTooltip } from '@/components/ui/InlineTooltip'
+import { loadGlossary } from '@/data/glossary'
+import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
 import { MemoryRouter } from 'react-router'
 import { PERSONA_IDS } from '@/data/personaIds'
 import { loadIndustryLandscape, type IndustryUseCase } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS, CITY_BUILDINGS } from './cityBuildings'
 import { BuildingPanel, StoryViewer, UseCaseCard } from './CityPanels'
 import { BUILDING_PURPOSE } from './cityPurpose'
+import { SERVICE_WORDS } from './cityServiceWords'
+import { EXPLAINED_PATTERN } from './cityWords'
 import { CITY_STORIES, storiesForBuilding, storiesForUseCase } from './cityStories'
 import { buildingThreats } from './cityThreats'
 import { roleDecisionForBuilding } from './worldPersona'
@@ -28,7 +33,52 @@ const RAW_ANYWHERE = /\b(all-of|any-of|none status|not-specified|undefined|NaN|\
 const FIELD_NAME = /\b[a-z][a-z0-9]*_[a-z0-9_]+\b/
 const RAW_VALUE = /^\s*(null|none|mandated|de-facto|not specified|incident|hndl|hnfl)\s*$/i
 
-function rawText(root: HTMLElement): string[] {
+/** Ids of our own tables: a protocol, a mechanism or a construction, never a name to show. */
+const OWN_IDS = new Set([
+  ...PROTOCOL_MATRIX.map((p) => p.id),
+  ...[...useCases.values()].flatMap((u) => [...u.pqcConstructions, ...u.classicalConstructions]),
+  ...['RSA-sig', 'RSA-kex', 'SNOW3G'],
+])
+/** Constructions whose id is also their published name. */
+const ALSO_A_NAME = new Set([
+  'HPKE',
+  'PQXDH',
+  'SPQR',
+  'Rosenpass',
+  'MAC',
+  'KDF',
+  'DRBG',
+  'AEAD',
+  'ECIES',
+])
+const ownIds = (text: string) =>
+  text.split(/[\s,;:()“”]+/).filter((w) => OWN_IDS.has(w) && !ALSO_A_NAME.has(w))
+
+/**
+ * Abbreviations that stand in a panel's text and are explained nowhere in it. The names of links and
+ * buttons are left out: they are titles of documents and tools, and cannot hold an explanation.
+ */
+function unexplained(root: HTMLElement): string[] {
+  const explained = new Set(
+    [...root.querySelectorAll('button[aria-haspopup="dialog"]')].map((b) => b.textContent ?? '')
+  )
+  const seen = new Set<string>()
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  while (walk.nextNode()) {
+    const node = walk.currentNode
+    if (node.parentElement?.closest('a, button')) continue
+    const text = node.textContent ?? ''
+    for (const m of text.matchAll(EXPLAINED_PATTERN)) {
+      const after = text.slice(m.index + m[0].length) + (node.nextSibling?.textContent ?? '')
+      // "PIV (…)", "TLS 1.3 (…)", "… (PIV)" and "CISA, the US cybersecurity agency".
+      if (/^([\w ./-]{0,18} \(|\)|, the )/.test(after)) explained.add(m[0])
+      seen.add(m[0])
+    }
+  }
+  return [...seen].filter((w) => !explained.has(w))
+}
+
+function rawText(root: HTMLElement, words: 'any' | 'explained' = 'explained'): string[] {
   // Open everything first: what is folded away is read too.
   root
     .querySelectorAll<HTMLElement>('button[aria-expanded="false"]')
@@ -36,11 +86,40 @@ function rawText(root: HTMLElement): string[] {
   const found: string[] = []
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
   while (walk.nextNode()) {
+    // The explained word itself is a button with the glossary behind it.
+    if (walk.currentNode.parentElement?.closest('button[aria-haspopup="dialog"]')) continue
     const text = (walk.currentNode.textContent ?? '').replace(OFFICIAL_NAMES, '')
     if (RAW_ANYWHERE.test(text) || FIELD_NAME.test(text) || RAW_VALUE.test(text)) found.push(text)
+    for (const id of ownIds(text)) found.push(`id ${id}`)
   }
+  if (words === 'explained') for (const word of unexplained(root)) found.push(`unexplained ${word}`)
   return found
 }
+
+// The glossary loads by itself after the first explanation is drawn; the checks read what follows.
+async function glossaryLoaded() {
+  const { unmount } = render(<InlineTooltip term="TLS" />)
+  await act(async () => {
+    await loadGlossary()
+  })
+  unmount()
+}
+
+describe('the names of the services', () => {
+  it('are plain, and every service has one', () => {
+    const all = CITY_BUILDINGS.flatMap(casesOf)
+    expect(
+      all.filter((u) => !Object.hasOwn(SERVICE_WORDS, u.useCaseId)).map((u) => u.useCaseId)
+    ).toEqual([])
+    const found = Object.entries(SERVICE_WORDS).flatMap(([id, { name, plain }]) =>
+      // A name may end with the trade name in brackets: "Remote login for administrators (SSH)".
+      [...`${name.replace(/ \(.*\)$/, '')} ${plain}`.matchAll(EXPLAINED_PATTERN)].map(
+        (m) => `${id}: ${m[0]}`
+      )
+    )
+    expect(found).toEqual([])
+  })
+})
 
 describe('the City’s panels', () => {
   it('open with what the place does for people and what cryptography protects there', () => {
@@ -53,7 +132,8 @@ describe('the City’s panels', () => {
       expect(BUILDING_PURPOSE[b.id].match(/\.(\s|$)/g), b.id).toHaveLength(1)
   })
 
-  it('show no raw value in a building, in any view or for any role', () => {
+  it('show no raw value in a building, in any view or for any role', async () => {
+    await glossaryLoaded()
     for (const b of ALL_BUILDINGS)
       for (const mode of MODES)
         for (const persona of mode === 'normal' ? PERSONA_IDS : [null]) {
@@ -87,7 +167,8 @@ describe('the City’s panels', () => {
         }
   }, 60_000)
 
-  it('show no raw value in a service', () => {
+  it('show no raw value in a service', async () => {
+    await glossaryLoaded()
     const raw = new Set<string>()
     for (const b of CITY_BUILDINGS)
       for (const u of casesOf(b))
@@ -127,7 +208,7 @@ describe('the City’s panels', () => {
       expect(container, s.id).toHaveTextContent(/not a measurement|not on a reported/)
       for (const step of document.querySelectorAll<HTMLElement>('[aria-label^="Step "]')) {
         fireEvent.click(step)
-        expect(rawText(container), s.id).toEqual([])
+        expect(rawText(container, 'any'), s.id).toEqual([])
       }
       unmount()
     }
