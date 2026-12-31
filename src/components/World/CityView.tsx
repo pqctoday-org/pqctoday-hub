@@ -363,10 +363,13 @@ export function CityView({
     mount.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
-    scene.background = new THREE.Color(PALETTE.sky)
-    scene.fog = new THREE.Fog(PALETTE.sky, 260, 520)
+    // The sky is palest at the horizon, where the sea fades into the same colour. The fade starts
+    // beyond the furthest building, so no place is dulled by it.
+    const sky = createSky(PALETTE.sky, PALETTE.zenith, PALETTE.sky)
+    scene.background = sky
+    scene.fog = new THREE.Fog(PALETTE.sky, 330, 950)
 
-    const camera = new THREE.PerspectiveCamera(40, mount.clientWidth / mount.clientHeight, 1, 950)
+    const camera = new THREE.PerspectiveCamera(40, mount.clientWidth / mount.clientHeight, 1, 1600)
     camera.position.set(4, 142, 162)
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.target.set(4, 0, 4)
@@ -401,9 +404,9 @@ export function CityView({
     // Water and glass reflect a plain sky of their own, or the low setting above would leave them dull.
     // Below the horizon glass reflects the streets, which keeps its own colour deep.
     const skyFor = (below: string) => {
-      const sky = createSky(PALETTE.sky, PALETTE.zenith, below)
-      const target = pmrem.fromEquirectangular(sky)
-      sky.dispose()
+      const map = createSky(PALETTE.sky, PALETTE.zenith, below)
+      const target = pmrem.fromEquirectangular(map)
+      map.dispose()
       return target
     }
     const skyEnvTarget = skyFor(PALETTE.kerb)
@@ -450,7 +453,7 @@ export function CityView({
     }
     // Continuous ocean water plane surrounding the sculpted island coastline.
     const WATER_Y = -0.2
-    const SEA_SIZE = 900
+    const SEA_SIZE = 2400
     const RIPPLE_SIZE = 45
     const ripples = createRipples()
     ripples.repeat.setScalar(SEA_SIZE / RIPPLE_SIZE)
@@ -1878,6 +1881,7 @@ export function CityView({
             mat.dispose()
         })
       ripples.dispose()
+      sky.dispose()
       envTarget.dispose()
       skyEnvTarget.dispose()
       glassEnvTarget.dispose()

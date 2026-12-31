@@ -131,7 +131,7 @@ export function createSky(horizon: string, zenith: string, below: string): THREE
   for (let j = 0; j < rows; j++) {
     // From -1 straight down to 1 straight up; most of the change is close to the horizon.
     const up = ((j + 0.5) / rows) * 2 - 1
-    if (up >= 0) at.lerpColors(mid, top, 1 - Math.pow(1 - up, 2.2))
+    if (up >= 0) at.lerpColors(mid, top, 1 - Math.pow(1 - up, 3.5))
     else at.lerpColors(mid, low, smooth(0, 0.25, -up))
     at.getRGB(rgb, THREE.SRGBColorSpace)
     const pixel = [rgb.r, rgb.g, rgb.b, 1].map((v) => Math.round(v * 255))
