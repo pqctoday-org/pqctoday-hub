@@ -2281,6 +2281,8 @@ export function Legend({
   hidden = false,
   light = 'day',
   onChangeLight,
+  showNames = true,
+  setShowNames,
 }: {
   filter: GroupFilter
   setFilter: (f: GroupFilter) => void
@@ -2304,6 +2306,9 @@ export function Legend({
   light?: CityLight
   /** Left out where the City has no time of day (the flat map). */
   onChangeLight?: (light: CityLight) => void
+  showNames?: boolean
+  /** Left out where the names are always there (the flat map). */
+  setShowNames?: (shown: boolean) => void
   /** Start closed, where the panel would cover part of the flat map. */
   startCollapsed?: boolean
   /** Out of the way while a card (tour, explainer, first visit) has the space; comes back as it was. */
@@ -2342,7 +2347,7 @@ export function Legend({
     <div
       hidden={hidden}
       className={`glass-panel absolute bottom-3 left-3 z-30 p-3 text-sm ${
-        collapsed ? 'w-auto' : 'w-[min(360px,80vw)]'
+        collapsed ? 'w-auto' : 'w-[min(300px,80vw)] xl:w-[min(360px,80vw)]'
       }`}
     >
       <Expander
@@ -2442,6 +2447,13 @@ export function Legend({
             >
               <Network className="h-4 w-4" aria-hidden /> Show dependencies
             </Button>
+            {setShowNames && (
+              <FacetPill
+                label="Names"
+                pressed={showNames}
+                onToggle={() => setShowNames(!showNames)}
+              />
+            )}
             {onChangeLight && (
               <ChoiceChips
                 label="Time of day in the City"

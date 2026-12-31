@@ -362,10 +362,13 @@ export function createEvening(stage: {
     const sign = signs.get(face)
     if (!sign) return
     const lit = light === 'evening'
-    face.emissiveMap = lit ? face.map : null
-    face.emissive.set(lit ? '#ffffff' : '#000000')
+    // A badge turns to face the viewer, away from the sun as often as not, so it is lit from inside by
+    // day as well.
+    const own = lit || sign.badge !== undefined
+    face.emissiveMap = own ? face.map : null
+    face.emissive.set(own ? '#ffffff' : '#000000')
     face.color.copy(sign.base)
-    if (lit) face.color.set('#000000')
+    if (own) face.color.set('#000000')
     const { badge } = sign
     if (badge && face.map && badge.backing !== badge.color) {
       face.map.image = makeBuildingBadgeCanvas(badge.id, lit ? badge.backing : badge.color)
@@ -378,7 +381,7 @@ export function createEvening(stage: {
       base: face.color.clone(),
       badge: badge && { ...badge, backing: badgeBacking(badge.color) },
     })
-    if (light === 'evening') lightSign(face)
+    if (light === 'evening' || badge) lightSign(face)
   }
 
   // Every lamp's glow is one draw, and so is every pool of light.
