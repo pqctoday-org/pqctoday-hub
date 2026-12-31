@@ -46,6 +46,9 @@ describe('isPlainWorldVisit', () => {
     const plain = (q: string) => isPlainWorldVisit(new URLSearchParams(q))
     expect(plain('')).toBe(true)
     expect(plain('level=globe&utm_source=x')).toBe(true)
+    // A key that opens nothing does not take the card away.
+    expect(plain('view=city')).toBe(true)
+    expect(plain('level=city&light=evening')).toBe(true)
     for (const q of ['building=bank', 'story=power', 'site=WS-0001', 'layer=cables', 'mode=ai'])
       expect(plain(`level=city&${q}`), q).toBe(false)
   })

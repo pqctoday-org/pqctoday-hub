@@ -18,7 +18,7 @@ import {
   type Solid,
 } from './cityFraming'
 import { LAND } from './cityLayout'
-import { freeRects } from './worldCardLayout'
+import { freeRects, type FreeArea } from './worldCardLayout'
 
 /** The side of the squares the screen is searched in for free room. */
 const CELL = 20
@@ -91,6 +91,8 @@ export function createStage(city: {
   selected: () => string | null
   /** A place's marker: where it stands and half its width. */
   markerOf: (id: string) => { at: THREE.Vector3; r: number } | undefined
+  /** The part of the view that the panels leave free. */
+  freeArea: () => FreeArea
   /** True where the camera jumps instead of gliding. */
   jumps: () => boolean
 }): CityStage {
@@ -107,16 +109,18 @@ export function createStage(city: {
       camera.setViewOffset(width, height, width / 2 - x, height / 2 - y, width, height)
   }
 
-  /** The parts of the screen where the City itself is on top. */
+  /** The parts of the free area where the City itself is on top: no card, list or button. */
   const roomOn = (least: { w: number; h: number }): ScreenRect[] => {
     const box = view.getBoundingClientRect()
+    const area = city.freeArea()
     const cells = (length: number) => Array.from({ length: Math.floor(length / CELL) }, (_, i) => i)
     const free = cells(box.height).map((row) =>
       cells(box.width).map((column) => {
-        const top = document.elementFromPoint(
-          box.left + (column + 0.5) * CELL,
-          box.top + (row + 0.5) * CELL
-        )
+        const x = (column + 0.5) * CELL
+        const y = (row + 0.5) * CELL
+        if (x < area.left || x > area.left + area.width) return false
+        if (y < area.top || y > area.top + area.height) return false
+        const top = document.elementFromPoint(box.left + x, box.top + y)
         return top === canvas || top === view
       })
     )
@@ -129,8 +133,7 @@ export function createStage(city: {
       }))
       .filter((r) => r.w >= least.w && r.h >= least.h)
     if (rooms.length > 0) return rooms
-    const { width, height } = lens()
-    return [{ x: 70, y: 110, w: Math.max(1, width - 140), h: Math.max(1, height - 150) }]
+    return [{ x: area.left, y: area.top, w: Math.max(1, area.width), h: Math.max(1, area.height) }]
   }
 
   const boxesOf = (b: CityBuilding): readonly THREE.Box3[] => {

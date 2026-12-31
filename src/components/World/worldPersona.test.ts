@@ -4,7 +4,7 @@ import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { PERSONA_IDS } from '@/data/learningPersonas'
 import { ALL_BUILDINGS, CITY_BUILDINGS, type CityBuilding } from './cityBuildings'
 import { matchesQuantumFocus } from './worldCrypto'
-import { buildingDecisionTakeaway, learningFrameForBuilding } from './worldNext'
+import { buildingAdvice, learningFrameForBuilding } from './worldNext'
 import { personaBuildingIds, roleDecisionForBuilding } from './worldPersona'
 
 const useCases = new Map(loadIndustryLandscape().useCases.map((u) => [u.useCaseId, u]))
@@ -22,12 +22,9 @@ describe('worldPersona and Wave 1/2 helpers', () => {
     const bankCases = casesOf(bank)
     const prompt = roleDecisionForBuilding(
       persona,
-      bank.name,
       bankCases,
       { decryptLater: true, forgeLater: true },
-      0,
-      bankCases.length,
-      bank.id
+      0
     )
     expect(prompt).not.toBeNull()
     expect(prompt!.decision.length).toBeGreaterThan(20)
@@ -90,19 +87,18 @@ describe('worldPersona and Wave 1/2 helpers', () => {
     ).toBe(true)
   })
 
-  it('builds grounded decision takeaways and building-level LearningFrame without broken grammar', () => {
+  it('builds plain advice and building-level LearningFrame without broken grammar', () => {
     for (const b of CITY_BUILDINGS) {
       const cases = casesOf(b)
-      const takeaway = buildingDecisionTakeaway(
-        b.name,
+      const advice = buildingAdvice(
         cases,
-        { decryptLater: true, forgeLater: true, hasCritical: true },
+        { decryptLater: true, forgeLater: true },
         0,
         cases.length,
-        'quantum',
-        b.id
+        'quantum'
       )
-      expect(takeaway).not.toContain('trust services everyone uses services')
+      // Plain words: none of the trade's short names.
+      expect(advice).not.toMatch(/cutover|CRQC|PQC|HNDL|HNFL|estate|blast radius/)
       const frame = learningFrameForBuilding(b.name, cases, cases.length, b.id)
       expect(frame.shows).toContain(b.name)
       expect(frame.limits).toMatch(/does not inspect/i)
