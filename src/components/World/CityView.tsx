@@ -2309,7 +2309,8 @@ export function CityView({
                 <span
                   key={b.id}
                   data-city-name={b.id}
-                  className={`invisible absolute left-0 top-0 w-min rounded-md border bg-card px-1 text-center text-xs font-semibold leading-tight text-foreground data-[far]:w-max data-[far]:whitespace-nowrap data-[far]:rounded-sm data-[far]:border-transparent data-[far]:bg-card/80 data-[far]:px-0.5 data-[far]:text-[10px] data-[far]:leading-none ${GROUP_BORDER[b.group]}`}
+                  // Without transitions, so that a name's size can be measured as soon as it changes.
+                  className={`invisible absolute left-0 top-0 w-min transition-none rounded-md border bg-card px-1 text-center text-xs font-semibold leading-tight text-foreground data-[far]:w-max data-[far]:whitespace-nowrap data-[far]:rounded-sm data-[far]:border-transparent data-[far]:bg-card/80 data-[far]:px-0.5 data-[far]:text-[10px] data-[far]:leading-none ${GROUP_BORDER[b.group]}`}
                 >
                   {mapName(b.name)}
                 </span>
