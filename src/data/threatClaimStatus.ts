@@ -133,11 +133,20 @@ export function getThreatLineage(threatId: string): ThreatLineage {
   return lineageFor(threatId, THREAT_CLAIM_STATUS)
 }
 
-/** "Source document: confirmed to be the cited document" / "…: not yet confirmed". */
-export function sourceIdentityText(lineage: ThreatLineage): string {
-  return lineage.sourceConfirmed
-    ? 'Source document: confirmed to be the cited document'
-    : 'Source document: not yet confirmed'
+/**
+ * What is known about the cited document. Confirmed when the claim check matched it; else the saved
+ * copy the record was checked against, with the date. "Not yet confirmed" is only for a record that
+ * nobody has checked, so it never stands beside "Reviewed" with a date.
+ */
+export function sourceIdentityText(
+  lineage: ThreatLineage,
+  checked: Pick<ThreatData, 'sourceSaved' | 'lastVerified'> = {}
+): string {
+  if (lineage.sourceConfirmed) return 'Source document: confirmed to be the cited document'
+  if (!checked.lastVerified) return 'Source document: not yet confirmed'
+  return checked.sourceSaved
+    ? `Source document: saved copy checked on ${checked.lastVerified}`
+    : 'Source document: checked online; no copy is saved'
 }
 
 /** "Claims checked against the cited document: 2 supported (1 by an AI
@@ -157,23 +166,18 @@ export function claimsCheckedText(lineage: ThreatLineage): string | null {
  * Plain facts about the cited source for the Evidence panel (ruling R2 as
  * adjusted on the user's review): "Peer reviewed: yes" and "Vetting body:
  * IETF; NIST", each only when the row has a value. Facts, not scores — no
- * number is derived from them.
+ * number is derived from them. `sourceUrlQuality` grades the ADDRESS, not the
+ * document, so it never says what class of source this is (threatSourceRecord
+ * does); only an address still under review is told to the reader.
  */
 export function sourceFactLines(
   threat: Pick<ThreatData, 'peerReviewed' | 'vettingBody' | 'sourceUrlQuality'>
 ): { key: 'peer' | 'vetting' | 'quality'; text: string }[] {
   const lines: { key: 'peer' | 'vetting' | 'quality'; text: string }[] = []
-  if (threat.sourceUrlQuality === 'url_authoritative')
-    lines.push({ key: 'quality', text: 'Source class: official authority or original standard' })
-  else if (threat.sourceUrlQuality === 'partial')
+  if (threat.sourceUrlQuality === 'url_needs_review')
     lines.push({
       key: 'quality',
-      text: 'Source class: supporting or publisher source; scope is limited',
-    })
-  else if (threat.sourceUrlQuality === 'url_needs_review')
-    lines.push({
-      key: 'quality',
-      text: 'Source class: under editorial source review',
+      text: 'Source address: under editorial review; a better source may replace it',
     })
   if (threat.peerReviewed)
     lines.push({ key: 'peer', text: `Peer reviewed: ${threat.peerReviewed}` })

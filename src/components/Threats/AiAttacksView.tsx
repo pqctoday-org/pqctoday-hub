@@ -11,6 +11,7 @@ import { threatsAiCopy, threatsHeading } from '@/components/cataloguePageCopy'
 import {
   Chip,
   DataTable,
+  FacetPill,
   FilterRow,
   ListPage,
   NoticeLine,
@@ -20,6 +21,7 @@ import {
 } from '@/components/grammar'
 import {
   AI_ATTACK_BASES,
+  aiHadPart,
   loadAiAttackRecords,
   type AiAttackBasis,
   type AiAttackRecord,
@@ -28,10 +30,17 @@ import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
-import { AI_ATTACK_BASIS_LABEL, DEVELOPING_LABEL, aiAttackSourceLabel } from './aiAttackLabels'
+import { knownThreatIndustries } from '@/data/threatsData'
+import {
+  AI_ATTACK_BASIS_LABEL,
+  AI_PART_LABEL,
+  DEVELOPING_LABEL,
+  aiAttackSourceLabel,
+} from './aiAttackLabels'
 import { getIndustryIcon } from './threatsHelper'
+import { ThreatListStatus } from './ThreatListStatus'
 import { ThreatSideSwitch } from './ThreatSideSwitch'
-import { aiAttacksHref } from './threatsUrlParams'
+import { aiAttacksHref, resolveIndustryParam, threatIdParam } from './threatsUrlParams'
 
 const AiAttackViewer = lazy(() =>
   import('./AiAttackViewer').then((m) => ({ default: m.AiAttackViewer }))
@@ -40,7 +49,7 @@ const AiAttackViewer = lazy(() =>
 const COLUMNS: DataColumn<AiAttackRecord>[] = [
   {
     key: 'title',
-    header: 'Attack',
+    header: 'Case',
     render: (r) => (
       <span className="flex flex-col gap-0.5">
         <span className="type-body font-semibold break-words">{r.title}</span>
@@ -70,32 +79,38 @@ const COLUMNS: DataColumn<AiAttackRecord>[] = [
     phone: 'status',
   },
   {
-    key: 'basis',
-    header: 'Basis',
-    render: (r) => <Chip family="category" word={AI_ATTACK_BASIS_LABEL[r.basis]} />,
-  },
-  {
-    key: 'source',
-    header: 'Reported by',
-    render: (r) => (
-      <Chip
-        family="category"
-        tone={r.sourceKind === 'vendor' ? 'warn' : undefined}
-        word={aiAttackSourceLabel(r)}
-      />
-    ),
+    key: 'part',
+    header: 'Part of AI',
+    render: (r) => <span className="break-words">{AI_PART_LABEL[r.aiPart]}</span>,
     // The only detail on a phone card: a second one would be cut off.
     phone: 'meta',
-    phoneText: aiAttackSourceLabel,
+    phoneMeta: (r) => AI_PART_LABEL[r.aiPart],
+    className: 'min-w-[96px]',
   },
-  { key: 'date', header: 'Date', phoneText: (r) => r.date },
+  {
+    key: 'basis',
+    header: 'Basis and source',
+    render: (r) => (
+      <span className="flex flex-col items-start gap-1">
+        <Chip family="category" word={AI_ATTACK_BASIS_LABEL[r.basis]} />
+        <span className={r.sourceKind === 'vendor' ? 'text-status-warning' : undefined}>
+          {aiAttackSourceLabel(r)}
+        </span>
+      </span>
+    ),
+  },
+  { key: 'date', header: 'Date', className: 'whitespace-nowrap' },
   {
     key: 'impact',
     header: 'Impact',
     render: (r) => <span className="line-clamp-2 break-words">{r.impact}</span>,
-    className: 'min-w-[150px]',
+    // Below 1280 px it would be cut off at the edge; the open record gives the whole text.
+    className: 'min-w-[150px] max-xl:hidden',
   },
 ]
+
+/** The two part-of-AI filters; a case of both kinds is in each. */
+const AI_PART_FILTERS = ['method', 'target'] as const
 
 export function AiAttacksView({ records: given }: { records?: readonly AiAttackRecord[] }) {
   const phoneGutter = usePhoneGutter(false)
@@ -103,11 +118,24 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
   const records = useMemo(() => loadAiAttackRecords(given), [given])
 
   const industries = useMemo(() => [...new Set(records.map((r) => r.industry))].sort(), [records])
-  const wanted = (params.get('industry') ?? '').split(',').map((v) => v.trim().toLowerCase())
-  const chosenIndustries = industries.filter((i) => wanted.includes(i.toLowerCase()))
+  // The same reading of a sector link as the quantum side: current names, old names and slugs.
+  const wanted = (params.get('industry') ?? '')
+    .split(',')
+    .map((v) => v.trim())
+    .filter(Boolean)
+  const chosenIndustries = resolveIndustryParam(params.get('industry'), records)
+  const sectors = useMemo(() => [...knownThreatIndustries].map((industry) => ({ industry })), [])
+  const wantedWithoutCase = wanted
+    .filter((w) => resolveIndustryParam(w, records).length === 0)
+    .map((w) => resolveIndustryParam(w, sectors)[0] ?? w)
+  const sectorsWithoutCase = sectors
+    .map((s) => s.industry)
+    .filter((i) => !industries.includes(i))
+    .sort()
+  const part = AI_PART_FILTERS.find((p) => p === params.get('part')?.toLowerCase()) ?? null
   const basis: AiAttackBasis | null =
     AI_ATTACK_BASES.find((b) => b === params.get('basis')?.toLowerCase()) ?? null
-  const openId = params.get('open')
+  const openId = threatIdParam(params)
   const openRecord = openId ? records.find((r) => r.id === openId) : undefined
 
   /** Write some keys and leave the rest; opening a record is a step Back undoes. */
@@ -116,6 +144,11 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
       (prev) => {
         const next = new URLSearchParams(prev)
         next.set('side', 'ai')
+        // Older links name the record with ?id= or ?threat=: closing or changing it clears those too.
+        if ('open' in changes) {
+          next.delete('id')
+          next.delete('threat')
+        }
         for (const [k, v] of Object.entries(changes)) {
           if (v) next.set(k, v)
           else next.delete(k)
@@ -128,7 +161,9 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
   const inIndustry = records.filter(
     (r) => chosenIndustries.length === 0 || chosenIndustries.includes(r.industry)
   )
-  const rows = inIndustry.filter((r) => !basis || r.basis === basis)
+  const rows = inIndustry.filter(
+    (r) => (!basis || r.basis === basis) && (!part || aiHadPart(r, part))
+  )
 
   useEffect(() => {
     const { setPageActions, clearPageActions } = usePageActionsStore.getState()
@@ -136,7 +171,8 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
       category: 'threat-endorsement' as const,
       resourceType: 'Threats Page',
       resourceId: 'Threats page: AI',
-      resourceDetails: '**Page:** Threats, AI side: attacks in which AI helps the attacker.',
+      resourceDetails:
+        '**Page:** Threats, AI side: cases in which AI helped the attacker or was the target.',
       pageUrl: aiAttacksHref(),
     }
     setPageActions({
@@ -151,7 +187,7 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
     return () => clearPageActions()
   }, [])
 
-  const clearAll = () => write({ industry: null, basis: null })
+  const clearAll = () => write({ industry: null, basis: null, part: null })
   const activeFilters: ActiveFilter[] = [
     ...chosenIndustries.map((ind) => ({
       id: `industry:${ind}`,
@@ -168,6 +204,9 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
           },
         ]
       : []),
+    ...(part
+      ? [{ id: 'part', label: AI_PART_LABEL[part], onClear: () => write({ part: null }) }]
+      : []),
   ]
 
   return (
@@ -178,7 +217,7 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
           title={threatsHeading.title}
           titleClassName="page-title"
           titleAside={<ThreatSideSwitch side="ai" />}
-          count={{ value: records.length, unit: records.length === 1 ? 'AI attack' : 'AI attacks' }}
+          count={{ value: records.length, unit: records.length === 1 ? 'AI case' : 'AI cases' }}
           decision={threatsAiCopy.decision}
           takeaway={threatsAiCopy.framing}
         />
@@ -190,8 +229,19 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
             <div data-notice>
               <DeepLinkNotice
                 kind="not-found"
-                message={`No AI attack record "${openId}" is published. The link may be mistyped, or the record is still being reviewed.`}
+                message={`No AI case "${openId}" is published. The link may be mistyped, or the record is still being reviewed.`}
                 onDismiss={() => write({ open: null })}
+              />
+            </div>
+          )}
+          {records.length > 0 && wantedWithoutCase.length > 0 && (
+            <div data-notice>
+              <DeepLinkNotice
+                kind="not-found"
+                message={`No AI case for ${wantedWithoutCase.join(', ')} yet: a case is added only when its source is saved in our libraries.${
+                  chosenIndustries.length === 0 ? ' Showing all sectors.' : ''
+                }`}
+                onDismiss={() => write({ industry: chosenIndustries.join(',') || null })}
               />
             </div>
           )}
@@ -210,6 +260,15 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
             }))}
             value={basis}
             onFacetChange={(slug) => write({ basis: slug })}
+            extra={AI_PART_FILTERS.map((p) => (
+              <FacetPill
+                key={p}
+                label={AI_PART_LABEL[p]}
+                count={inIndustry.filter((r) => aiHadPart(r, p)).length}
+                pressed={part === p}
+                onToggle={(on) => write({ part: on ? p : null })}
+              />
+            ))}
             lens={
               <FilterDropdown
                 pill="Industry"
@@ -225,7 +284,6 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
           />
         ) : undefined
       }
-      activeFilters={{ filters: activeFilters, onClearAll: clearAll }}
       main={
         <div className="flex flex-col gap-2">
           {records.length === 0 ? (
@@ -233,7 +291,7 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
               data-testid="ai-attacks-empty"
               className="flex flex-col gap-2 rounded-xl border border-dashed border-border bg-card p-4"
             >
-              <h2 className="type-section-title">AI attacks</h2>
+              <h2 className="type-section-title">AI cases</h2>
               <p className="type-body font-semibold">{threatsAiCopy.empty}</p>
               <p className="type-body text-muted-foreground">
                 Until then, the{' '}
@@ -252,19 +310,34 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
             </div>
           ) : (
             <>
+              <ThreatListStatus
+                shown={rows.length}
+                total={records.length}
+                noun="AI cases"
+                filters={activeFilters}
+                onClearAll={clearAll}
+              />
               <p className="type-small text-muted-foreground">
-                {threatsAiCopy.coverage} {threatsAiCopy.severity}
+                {threatsAiCopy.parts} {threatsAiCopy.coverage} {threatsAiCopy.severity}
               </p>
+              {sectorsWithoutCase.length > 0 && (
+                <p
+                  className="type-small text-muted-foreground"
+                  data-testid="ai-sectors-without-case"
+                >
+                  No case yet for: {sectorsWithoutCase.join('; ')}. We have not saved a source that
+                  reports one.
+                </p>
+              )}
               <DataTable
-                title="AI attacks"
+                title="AI cases"
                 hideTitle={false}
                 columns={COLUMNS}
                 rows={rows}
                 getTag={(r) => r.id}
                 onOpen={(id) => write({ open: id }, true)}
                 openTag={openRecord?.id ?? null}
-                pageSize={25}
-                emptyThing="AI attacks"
+                emptyThing="AI cases"
                 activeFilter={activeFilters.map((f) => f.label).join(' · ') || undefined}
                 onClearFilters={activeFilters.length > 0 ? clearAll : undefined}
               />

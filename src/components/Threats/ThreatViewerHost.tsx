@@ -6,7 +6,7 @@
  */
 import { useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router'
-import { RecordViewer, goPath } from '@/components/grammar'
+import { RecordViewer, goPath, useRelatedRecords } from '@/components/grammar'
 import type { ThreatItem } from '@/data/threatsData'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { threatQuestion } from '@/utils/askAssistantQuestions'
@@ -16,6 +16,7 @@ import { buildEndorsementUrl, buildFlagUrl, logEndorsement } from '@/utils/endor
 import { candidateResponseMaturity } from '@/data/threatEducationalAssessment'
 import { ThreatDetailBody, ThreatSourceAndTrust } from './ThreatDetailBody'
 import { buildThreatViewerRecord } from './threatGrammar'
+import { mergeRelated, relatedHref, threatOwnLinks } from './threatRelatedItems'
 import type { ThreatDetailTab } from './threatsUrlParams'
 
 interface ThreatViewerHostProps {
@@ -48,22 +49,34 @@ export function ThreatViewerHost({
   const toggleMyThreat = useBookmarkStore((s) => s.toggleMyThreat)
   const markEndorsed = useEndorsementStore((s) => s.markEndorsed)
 
+  const adapted = useRelatedRecords(threat?.threatId ?? null)
+  // The links the record shows itself need no waiting; links from other records join when loaded.
+  const related = useMemo(
+    () => (threat ? mergeRelated(threatOwnLinks(threat), adapted.items ?? []) : []),
+    [threat, adapted.items]
+  )
+  // While the links of other records load and the record has none itself, the viewer shows it is loading.
+  const relatedShown = related.length > 0 || adapted.items !== null ? related : undefined
+
   const record = useMemo(
     () =>
       threat
-        ? buildThreatViewerRecord(
-            threat,
-            <ThreatDetailBody
-              key={threat.threatId}
-              threat={threat}
-              detailTab={detailTab}
-              onDetailTabChange={onDetailTabChange}
-              onJumpToHorizon={onJumpToHorizon}
-            />,
-            <ThreatSourceAndTrust threat={threat} />
-          )
+        ? {
+            ...buildThreatViewerRecord(
+              threat,
+              <ThreatDetailBody
+                key={threat.threatId}
+                threat={threat}
+                detailTab={detailTab}
+                onDetailTabChange={onDetailTabChange}
+                onJumpToHorizon={onJumpToHorizon}
+              />,
+              <ThreatSourceAndTrust threat={threat} />
+            ),
+            related: relatedShown,
+          }
         : null,
-    [threat, detailTab, onDetailTabChange, onJumpToHorizon]
+    [threat, detailTab, onDetailTabChange, onJumpToHorizon, relatedShown]
   )
 
   const onAskAssistant = useCallback(() => {
@@ -115,9 +128,9 @@ export function ThreatViewerHost({
 
   const onOpenRelated = useCallback(
     (tag: string) => {
-      navigate(goPath(tag))
+      navigate(relatedHref(related, tag) ?? goPath(tag))
     },
-    [navigate]
+    [navigate, related]
   )
 
   const openSource =
@@ -128,6 +141,7 @@ export function ThreatViewerHost({
   return (
     <RecordViewer
       record={record}
+      relations={adapted.relations}
       onClose={onClose}
       onAskAssistant={onAskAssistant}
       onCopyLink={onCopyLink}

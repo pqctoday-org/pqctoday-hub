@@ -4,7 +4,10 @@
 // the AI list's own CSVs (src/data/aiReferencesData.ts); a finding appears here only once it has
 // been reviewed.
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
+import { aiCasesOfDocument, relatedHref } from '@/components/Threats/threatRelatedItems'
+import { AI_ATTACK_RECORDS } from '@/data/aiAttackRecords'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { useOpenDocumentParam } from '@/hooks/useOpenDocumentParam'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
@@ -130,8 +133,10 @@ export function AiView() {
   const phoneGutter = usePhoneGutter()
   const [tags, setTags] = useState<AiTag[]>([])
   const [withFindings, setWithFindings] = useState(false)
-  // A link such as /ai?id=AI:<doc id> (search, a lesson's references) opens that document.
-  const [openTag, setOpenTag] = useOpenDocumentParam()
+  // A link such as /ai?id=AI:<doc id> (search, a lesson's references) opens that document, and so
+  // does the Hub's common form /ai?open=<doc id>.
+  const [openTag, setOpenTag] = useOpenDocumentParam('AI:')
+  const navigate = useNavigate()
   const askAssistant = useAskAssistant()
   const [query, setQuery] = useState('')
 
@@ -309,6 +314,8 @@ export function AiView() {
   ]
 
   const openRow = rows.find((r) => r.tag === openTag)
+  // The cases on the Threats page that rest on this document.
+  const related = openRow ? aiCasesOfDocument(openRow.tag.slice(3), AI_ATTACK_RECORDS) : []
   const openX = openRow ? reviewedFor(openRow.tag) : undefined
   const openRefId = openRow ? openRow.tag.slice(3) : undefined
   // eslint-disable-next-line security/detect-object-injection -- catalog lookup by reference id
@@ -402,7 +409,7 @@ export function AiView() {
             Open the source document ›
           </a>
         ),
-        related: [],
+        related,
         href: openRow.url,
       }
     : null
@@ -426,7 +433,11 @@ export function AiView() {
           ?.writeText(`${window.location.origin}/ai?id=${encodeURIComponent(tag)}`)
           .catch(() => undefined)
       }
-      onOpenRelated={setOpenTag}
+      onOpenRelated={(tag) => {
+        const href = relatedHref(related, tag)
+        if (href) navigate(href)
+        else setOpenTag(tag)
+      }}
     />
   )
 
@@ -461,10 +472,21 @@ export function AiView() {
       className={cn('pb-24', phoneGutter)}
       header={header}
       notice={
-        <NoticeLine
-          compact
-          text="Documents on AI in cybersecurity, including those moved from the Library with their ids. Findings appear here once they have been reviewed."
-        />
+        <>
+          <NoticeLine
+            compact
+            text="Documents on AI in cybersecurity, including those moved from the Library with their ids. Findings appear here once they have been reviewed."
+          />
+          {openTag && !openRow && (
+            <div data-notice>
+              <DeepLinkNotice
+                kind="not-found"
+                message={`The AI document "${openTag.slice(3)}" was not found. The link may be mistyped, or the document was renamed or retired.`}
+                onDismiss={() => setOpenTag(null)}
+              />
+            </div>
+          )}
+        </>
       }
       filters={filterRow}
       activeFilters={{ filters: activeFilters, onClearAll: clearAll }}

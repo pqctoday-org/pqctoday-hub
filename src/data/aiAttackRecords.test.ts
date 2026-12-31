@@ -12,6 +12,9 @@ import {
   type AiAttackRecord,
 } from './aiAttackRecords'
 import { libraryData } from './libraryData'
+import { findStandard } from './standardsRegistry'
+import { knownThreatIndustries } from './threatsData'
+import { canonicalThreatIndustry } from './threatRowRules'
 
 /**
  * AI library records added on the data branch, not yet in this checkout. Each is checked as soon as
@@ -65,6 +68,7 @@ const fixture = (over: Partial<AiAttackRecord> = {}): AiAttackRecord => ({
   sourceTitle: 'Source',
   sourceUrl: 'https://example.org/source',
   libraryRecordId: 'LIB-1',
+  aiPart: 'method',
   basis: 'research',
   severity: 'High',
   buildingIds: [],
@@ -91,6 +95,43 @@ describe('AI attack records', () => {
         ctx.skip(`${source} is not in this checkout yet: it comes with the data branch`)
       expect(SOURCE_IDS.has(source)).toBe(true)
     })
+
+  it('uses the sector names of the quantum side', () => {
+    for (const r of AI_ATTACK_RECORDS) {
+      expect(canonicalThreatIndustry(r.industry), r.id).toBe(r.industry)
+      expect(knownThreatIndustries.has(r.industry), `${r.id}: ${r.industry}`).toBe(true)
+    }
+    const [old] = loadAiAttackRecords([fixture({ industry: 'Critical Infrastructure / Energy' })])
+    expect(old.industry).toBe('Critical Infrastructure / OT')
+  })
+
+  it('has a page address for every source, on the list that holds the document', () => {
+    const ai = new Set(AI_DOCUMENTS.map((d) => d.referenceId))
+    for (const { id, libraryRecordId: source } of AI_ATTACK_RECORDS)
+      if (SOURCE_IDS.has(source))
+        expect(findStandard(source)?.deepLink, id).toBe(
+          ai.has(source)
+            ? `/ai?id=${encodeURIComponent(`AI:${source}`)}`
+            : `/library?ref=${encodeURIComponent(source)}`
+        )
+  })
+
+  it('says that AI was the target when the record says it was not the method', () => {
+    const part = (id: string) => AI_ATTACK_RECORDS.find((r) => r.id === id)?.aiPart
+    expect(part('AI-SEMI-001')).toBe('target')
+    expect(part('AI-CLOU-002')).toBe('target')
+    for (const r of AI_ATTACK_RECORDS)
+      if (/not the method|does not say that the attacker used AI/.test(r.attackSummary))
+        expect(r.aiPart, r.id).toBe('target')
+    expect(aiAttackProblems([fixture({ aiPart: 'other' as never })])).toEqual([
+      'TEST-1: unknown part of AI',
+    ])
+  })
+
+  it('does not call an organization reporting on itself an official statement', () => {
+    for (const id of ['AI-CRYP-001', 'AI-CLOU-002', 'AI-HEAL-001', 'AI-EDUC-002', 'AI-CRYP-002'])
+      expect(AI_ATTACK_RECORDS.find((r) => r.id === id)?.sourceKind, id).toBe('own-platform')
+  })
 
   it('claims no break of cryptography and keeps the kind of source out of the titles', () => {
     for (const r of AI_ATTACK_RECORDS) {
