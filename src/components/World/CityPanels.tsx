@@ -84,6 +84,7 @@ import { threatIdsForStory } from './threatWorldTargets'
 import { worldStoryHref } from './worldHref'
 import { storyRecord } from './storyRecord'
 import { BuildingQuestionCount, CityProgressLine, StoryCheck } from './CityProgressParts'
+import { questionForStory } from './cityStoryQuestions'
 import {
   STORY_BASIS_HINT,
   STORY_BASIS_LABEL,
@@ -1926,6 +1927,15 @@ export function StoryViewer({
   const reportedCase = reportedCaseForStory(story)
   const panel = useReadingPanel(onClose, { returnFocus })
   const touchStartX = useRef<number | null>(null)
+  const answered = useCityProgressStore((s) => s.answeredStoryIds.includes(story.id))
+  // Until its question is answered, the last step's main button leads there; leaving is a choice.
+  const asks = i === last && !answered && questionForStory(story.id) !== undefined
+  const goToQuestion = () => {
+    const check = panel.current?.querySelector<HTMLElement>('[data-story-check]')
+    check?.scrollIntoView?.({ block: 'start' })
+    // The question itself takes the focus, so it is read out first; the answers come next.
+    check?.querySelector<HTMLElement>('[data-question-focus]')?.focus({ preventScroll: true })
+  }
   useEffect(() => {
     // The arrow keys step the story while focus is in it; the page keeps them everywhere else.
     const onKey = (e: KeyboardEvent) => {
@@ -2063,9 +2073,9 @@ export function StoryViewer({
               <WhoGains gain={story.gain} />
             </p>
           )}
+          {i === last && <StoryCheck key={story.id} storyId={story.id} />}
           <StoryProvenanceLine story={story} />
           <StoryThreatsLine story={story} />
-          {i === last && <StoryCheck key={story.id} storyId={story.id} />}
           {i === last && story.kind === 'ai' && (
             <section className="mt-3" aria-label="What to do next">
               <h3 className={eyebrow}>What to do next</h3>
@@ -2077,6 +2087,19 @@ export function StoryViewer({
           )}
         </div>
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-3">
+          {asks && (
+            <div
+              className="flex w-full flex-wrap items-center justify-between gap-2"
+              data-question-cue
+            >
+              <p className="text-sm font-semibold text-foreground">
+                One question to check what you learned
+              </p>
+              <RoleButton emphasis="primary" onClick={goToQuestion}>
+                Go to the question
+              </RoleButton>
+            </div>
+          )}
           <Button variant="outline" type="button" disabled={i === 0} onClick={() => setI(i - 1)}>
             <ChevronLeft className="h-4 w-4" aria-hidden /> Back
           </Button>
@@ -2116,6 +2139,10 @@ export function StoryViewer({
             <RoleButton emphasis="primary" onClick={() => setI(i + 1)}>
               Next <ChevronRight className="h-4 w-4" aria-hidden />
             </RoleButton>
+          ) : asks ? (
+            <Button variant="ghost" type="button" onClick={onClose}>
+              Skip the question
+            </Button>
           ) : (
             <RoleButton emphasis="primary" onClick={onClose}>
               Done

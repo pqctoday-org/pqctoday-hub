@@ -280,9 +280,32 @@ describe('a story’s check question', () => {
     expect(useCityProgressStore.getState().answeredStoryIds).toEqual(['power'])
   })
 
-  it('is left out for a story without one', () => {
+  it('is announced on the last step of every story, and Done waits for the answer or a skip', () => {
+    for (const s of CITY_STORIES) {
+      const { unmount } = openStory(s)
+      expect(screen.queryByText('One question to check what you learned'), s.id).toBeNull()
+      lastStep()
+      expect(screen.getByText('One question to check what you learned'), s.id).toBeVisible()
+      expect(screen.queryByRole('button', { name: 'Done' }), s.id).toBeNull()
+      expect(screen.getByRole('button', { name: 'Skip the question' }), s.id).toBeVisible()
+      unmount()
+    }
+    openStory(story('power'))
+    lastStep()
+    fireEvent.click(screen.getByRole('button', { name: 'Go to the question' }))
+    expect(screen.getByTestId('check-question-header')).toHaveFocus()
+    const [first] = screen.getAllByRole('radio')
+    fireEvent.click(first)
+    expect(screen.queryByRole('button', { name: 'Done' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
+    expect(screen.getByRole('button', { name: 'Done' })).toBeVisible()
+    expect(screen.queryByText('One question to check what you learned')).toBeNull()
+  })
+
+  it('is left out for a story without one, which then ends with Done', () => {
     openStory({ ...story('cloud_backup'), id: 'no-such-story' })
     lastStep()
     expect(screen.queryByRole('region', { name: 'Check yourself' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Done' })).toBeVisible()
   })
 })
