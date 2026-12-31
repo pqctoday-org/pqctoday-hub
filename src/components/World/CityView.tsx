@@ -2392,6 +2392,11 @@ export function CityView({
                 <span>
                   AI-assisted attacks get around cryptography; they do not break its mathematics.
                   These stories are illustrative.
+                  <span className="font-semibold text-foreground">
+                    {' '}
+                    {aiStoryBuildingIds().size} places have an AI story
+                  </span>
+                  ; the others are dimmed.
                 </span>
                 <Button
                   variant="link"
