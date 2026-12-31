@@ -1080,7 +1080,9 @@ export const MainLayout = () => {
   const isBelowExpandedRail = useIsBelowExpandedRailViewport()
   const openRecordViewer = useRecordViewer(true)
   const hasOpenRecordViewer =
-    openRecordViewer !== null || new URLSearchParams(location.search).has('open')
+    // A story in the World lies over its page and leaves the rail as it is.
+    (openRecordViewer !== null && !openRecordViewer.hasAttribute('data-over-page')) ||
+    new URLSearchParams(location.search).has('open')
 
   // Default the desktop left rail to expanded (220px with icons + labels) at
   // >=1360px when right-side drawers are closed; auto-collapse to the 68px icon

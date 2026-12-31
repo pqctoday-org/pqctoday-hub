@@ -436,6 +436,38 @@ function WorldScene() {
         which of them a quantum computer would break, and how far each has moved to post-quantum
         algorithms. The Globe maps real infrastructure sites, each with the source it rests on.
       </p>
+      {/* First on the screen, so first with the Tab key. */}
+      <nav
+        aria-label="World levels"
+        className="glass-panel absolute left-3 top-3 z-40 flex items-center gap-1 p-1"
+      >
+        {LEVELS.map((l) => (
+          <RoleButton
+            key={l.id}
+            emphasis={level === l.id ? 'primary' : 'quiet'}
+            dense
+            type="button"
+            title={l.hint}
+            className="justify-start"
+            aria-current={level === l.id ? 'step' : undefined}
+            onClick={() => goLevel(l.id)}
+          >
+            {l.label}
+          </RoleButton>
+        ))}
+      </nav>
+
+      {!rawRoom && (
+        <div className="glass-panel absolute left-1/2 top-3 z-40 -translate-x-1/2 p-1">
+          <ChoiceChips
+            label="What if the cryptography breaks?"
+            options={WORLD_BREAK_MODES.map((m) => ({ value: m.id, label: m.label }))}
+            value={mode}
+            onChange={(v) => setMode(v as BreakMode)}
+          />
+        </div>
+      )}
+
       {onGlobe ? (
         <iframe
           key={frameKey}
@@ -479,26 +511,6 @@ function WorldScene() {
           </StoryStepContext.Provider>
         </Suspense>
       )}
-
-      <nav
-        aria-label="World levels"
-        className="glass-panel absolute left-3 top-3 z-40 flex items-center gap-1 p-1"
-      >
-        {LEVELS.map((l) => (
-          <RoleButton
-            key={l.id}
-            emphasis={level === l.id ? 'primary' : 'quiet'}
-            dense
-            type="button"
-            title={l.hint}
-            className="justify-start"
-            aria-current={level === l.id ? 'step' : undefined}
-            onClick={() => goLevel(l.id)}
-          >
-            {l.label}
-          </RoleButton>
-        ))}
-      </nav>
 
       {introShown && (
         <WorldIntroCard
@@ -552,17 +564,6 @@ function WorldScene() {
             </Button>
           )}
         </p>
-      )}
-
-      {!rawRoom && (
-        <div className="glass-panel absolute left-1/2 top-3 z-40 -translate-x-1/2 p-1">
-          <ChoiceChips
-            label="What if the cryptography breaks?"
-            options={WORLD_BREAK_MODES.map((m) => ({ value: m.id, label: m.label }))}
-            value={mode}
-            onChange={(v) => setMode(v as BreakMode)}
-          />
-        </div>
       )}
     </div>
   )
