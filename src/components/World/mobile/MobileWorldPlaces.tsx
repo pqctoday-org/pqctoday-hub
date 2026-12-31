@@ -22,6 +22,7 @@ import { placePicture } from '../cityPlaces'
 import { BUILDING_PURPOSE } from '../cityPurpose'
 import { storiesInBuilding } from '../cityProgress'
 import type { BuildingThreats } from '../cityThreats'
+import { NO_RESULTS_HINT } from '../CitySearch'
 import { QuantumLevels } from '../QuantumLevels'
 import { isQuantumExposed, type BreakMode, type QuantumFocus } from '../worldCrypto'
 import { buildWorldSearchIndex, filterWorldSearch, type WorldSearchEntry } from '../worldSearch'
@@ -120,7 +121,7 @@ export function MobileWorldPlaces({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search places, stories, TLS, RSA, ML-KEM…"
           aria-label="Search places, services, stories, protocols, or algorithms"
-          className="type-field min-h-touch w-full rounded-xl border border-border bg-card pl-9 pr-11 text-foreground placeholder:text-fg2 focus-visible:outline-2 focus-visible:outline-primary"
+          className="type-field min-h-touch w-full rounded-xl border border-border bg-card pl-9 pr-11 text-foreground [&::-webkit-search-cancel-button]:hidden placeholder:text-fg2 focus-visible:outline-2 focus-visible:outline-primary"
         />
         {query && (
           <Button
@@ -140,7 +141,7 @@ export function MobileWorldPlaces({
         <ChoiceChips
           label="Filter places by group"
           options={[
-            { value: 'all', label: `All (${buildings.length})` },
+            { value: 'all', label: `All places (${buildings.length})` },
             ...CITY_GROUPS.map((g) => ({ value: g.id, label: g.label })),
           ]}
           value={group}
@@ -181,8 +182,10 @@ export function MobileWorldPlaces({
 
       {filtered.length === 0 ? (
         <EmptyState
-          title="No places match your active filters"
-          description="Clear the search query or switch back to All places."
+          title={query.trim() ? `No results for “${query.trim()}”` : 'No places match your filters'}
+          description={
+            query.trim() ? NO_RESULTS_HINT : 'Switch back to all places to see them again.'
+          }
           action={{
             label: 'Reset filters',
             onClick: () => {
