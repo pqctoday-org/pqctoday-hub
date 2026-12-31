@@ -344,3 +344,67 @@ export function createWater(stage: {
     },
   }
 }
+
+/** How white the water is behind a boat: `back` 0 at the bow to 1 at the end, `side` -1 to 1 across. */
+export function wakeAt(back: number, side: number): number {
+  const arm = 0.14 + 0.7 * back
+  const across = Math.abs(side)
+  const crest = Math.exp(-(((across - arm) / (0.05 + 0.06 * back)) ** 2)) * (1 - back) ** 1.1
+  const churned = Math.exp(-((side / 0.16) ** 2)) * (1 - back) ** 1.6 * 0.75
+  const broken = 0.72 + 0.28 * Math.sin(back * 61 + across * 23) * Math.sin(back * 37 - across * 41)
+  return Math.min(1, (crest + churned) * broken) * Math.min(1, back * 9)
+}
+
+export interface Wakes {
+  mesh: THREE.InstancedMesh
+  /** Lay wake `i` behind a boat; `share` is its speed as a share of its full speed. */
+  set: (i: number, x: number, z: number, turn: number, long: number, share: number) => void
+}
+
+/** The white water behind every boat under way, in one draw. */
+export function createWakes(count: number, height: number): Wakes {
+  const [wide, high] = [128, 64]
+  const data = new Uint8Array(wide * high * 4).fill(255)
+  for (let j = 0; j < high; j++)
+    for (let i = 0; i < wide; i++)
+      data[(j * wide + i) * 4 + 3] = Math.round(
+        255 * wakeAt(1 - (i + 0.5) / wide, ((j + 0.5) / high) * 2 - 1)
+      )
+  const map = new THREE.DataTexture(data, wide, high)
+  map.magFilter = THREE.LinearFilter
+  map.minFilter = THREE.LinearMipmapLinearFilter
+  map.generateMipmaps = true
+  map.needsUpdate = true
+  const mesh = new THREE.InstancedMesh(
+    // From the bow, at the origin, back along -x.
+    new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(-0.5, 0, 0),
+    new THREE.MeshLambertMaterial({
+      color: WATER.foam,
+      map,
+      transparent: true,
+      opacity: 0.6,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    }),
+    count
+  )
+  mesh.frustumCulled = false
+  mesh.renderOrder = 1
+  const at = new THREE.Matrix4()
+  const size = new THREE.Matrix4()
+  for (let i = 0; i < count; i++) mesh.setMatrixAt(i, at.makeScale(0, 0, 0))
+  return {
+    mesh,
+    set: (i, x, z, turn, long, share) => {
+      const bow = 0.46 * long
+      const back = long * (0.7 + 1.5 * share)
+      at.makeRotationY(turn)
+        .setPosition(x + Math.cos(turn) * bow, height + 0.04, z - Math.sin(turn) * bow)
+        .multiply(size.makeScale(back * share, 1, 0.42 * back * share))
+      mesh.setMatrixAt(i, at)
+      mesh.instanceMatrix.needsUpdate = true
+    },
+  }
+}

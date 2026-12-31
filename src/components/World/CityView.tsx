@@ -119,7 +119,7 @@ import { createRipples, createSky, createSoftShadows, groundFootprint } from './
 import { mergeStillParts } from './cityMerge'
 import { createSkyDome } from './citySky'
 import { createSurfaces, type Surface } from './citySurfaces'
-import { createWater } from './cityWater'
+import { createWakes, createWater } from './cityWater'
 import { LIMB_SWING, walkPose } from './robotWalk'
 import {
   buildRoadGraph,
@@ -658,6 +658,8 @@ export function CityView({
       size: SEA_SIZE,
     })
     scene.add(water.mesh)
+    /** Wakes of the boats laid so far. */
+    let wakeCount = 0
     /** What rises out of the water, for measuring the shores. */
     const land: THREE.Object3D[] = []
 
@@ -1464,6 +1466,8 @@ export function CityView({
       shade?: (i: number, x: number, y: number, z: number, turn: number, slope: number) => void
       /** Machines only: unseen spheres that make a small moving model easy to point at. */
       targets?: THREE.InstancedMesh
+      /** Boats only: the number of the first one's wake, and how long a boat is for each unit of scale. */
+      wake?: { first: number; long: number }
       centre: THREE.Matrix4
       /** `swing`: a limb that turns about its own hinge, as a share of the leg's angle.
        *  `spin`: a rotor that turns continuously about its own Y axis, in rad/s; `mill`: about its Z axis. */
@@ -1476,6 +1480,9 @@ export function CityView({
       }[]
     }
     const movingVehicles: MovingInstanced[] = []
+    const BOATS = new Set(['boat', 'kayak', 'paddleboard', ...SAILING])
+    const wakes = createWakes(allPieces.filter((p) => BOATS.has(p.model)).length, WATER_Y)
+    scene.add(wakes.mesh)
     shadeStillPieces = () => {
       if (!reducedMotion) return
       for (const { kind, shade, pieces } of movingVehicles)
@@ -1716,7 +1723,10 @@ export function CityView({
                 shade?.(i, p.x, kind === 'road' ? deckHeight(p.x, p.z) : p.y, p.z, p.turn, 0)
               )
             }
+            const wake = BOATS.has(name) ? { first: wakeCount, long: size.x } : undefined
+            if (wake) wakeCount += groupPieces.length
             movingVehicles.push({
+              wake,
               shade,
               targets,
               kind,
@@ -1971,6 +1981,7 @@ export function CityView({
             let turn = p.turn
             let roll = 0
             let swing = 0
+            let wakeShare = 1
             if (group.kind === 'boat') {
               // Smooth shuttle along the open river channel (z in [-42, 74]), well south of the launch-site island (z = -70).
               const midZ = (riverMinZ + riverMaxZ) / 2
@@ -1980,11 +1991,13 @@ export function CityView({
               const angle = elapsedSec * omega * dir + p.phase
               z = midZ + Math.sin(angle) * ampZ
               const vz = Math.cos(angle) * dir
+              wakeShare = Math.abs(vz)
               turn = vz >= 0 ? -Math.PI / 2 : Math.PI / 2
               y = p.y + 0.08 * Math.sin(elapsedSec * 1.8 + p.phase)
               roll = 0.03 * Math.cos(elapsedSec * 1.3 + p.phase)
             } else if (group.kind === 'paddle') {
               // Slow loops on the open water, bow along the path.
+              wakeShare = 0.6
               const a = elapsedSec * 0.12 + p.phase
               x = p.x + 5 * Math.cos(a)
               z = p.z + 0.9 * Math.sin(a)
@@ -2032,6 +2045,8 @@ export function CityView({
               y = deckHeight(x, z)
               roll = Math.atan(-Math.sin(turn) * deckSlope(x, z))
             }
+            if (group.wake)
+              wakes.set(group.wake.first + i, x, z, turn, group.wake.long * p.s, wakeShare)
             scratchT.makeTranslation(x, y, z)
             scratchR.makeRotationY(turn)
             scratchS.makeScale(p.s, p.s * p.tall, p.s)
