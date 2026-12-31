@@ -43,6 +43,11 @@ const ARRIVE_WITH_DATA_BRANCH = new Set([
   'AI-0057',
   'AI-0058',
   'AI-0059',
+  'AI-0060',
+  'AI-0061',
+  'AI-0062',
+  'AI-0063',
+  'AI-0064',
 ])
 const SOURCE_IDS = new Set([
   ...libraryData.map((d) => d.referenceId),
