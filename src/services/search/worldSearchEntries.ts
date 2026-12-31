@@ -47,3 +47,44 @@ export async function worldSearchEntries(): Promise<RAGChunk[]> {
   })
   return [...buildings, ...stories]
 }
+
+/**
+ * The same entries with the text a meaning-based search needs: a story's steps, and what a building
+ * covers. For whoever builds the search corpus; the site itself uses `worldSearchEntries()`.
+ */
+export async function worldCorpusEntries(): Promise<RAGChunk[]> {
+  const [entries, { ALL_BUILDINGS }, { CITY_STORIES, storyBuilding }, { loadIndustryLandscape }] =
+    await Promise.all([
+      worldSearchEntries(),
+      import('@/components/World/cityBuildings'),
+      import('@/components/World/cityStories'),
+      import('@/data/industryLandscapeData'),
+    ])
+  const useCaseName = new Map(
+    loadIndustryLandscape().useCases.map((u) => [u.useCaseId, u.useCaseLabel])
+  )
+  const storyById = new Map(CITY_STORIES.map((s) => [s.id, s]))
+  const buildingById = new Map(ALL_BUILDINGS.map((b) => [b.id, b]))
+  return entries.map((entry) => {
+    const story = storyById.get(entry.metadata.storyId ?? '')
+    if (story)
+      return {
+        ...entry,
+        content: [entry.content, ...story.steps.map((s) => `${s.title}: ${s.text}`)].join('\n'),
+      }
+    const building = buildingById.get(entry.metadata.buildingId ?? '')
+    if (!building) return entry
+    const uses = building.useCaseIds.flatMap((id) => useCaseName.get(id) ?? [])
+    const stories = CITY_STORIES.filter((s) => storyBuilding(s, ALL_BUILDINGS) === building.id)
+    return {
+      ...entry,
+      content: [
+        entry.content,
+        uses.length > 0 && `Use cases: ${uses.join('; ')}`,
+        stories.length > 0 && `Picture stories: ${stories.map((s) => s.title).join('; ')}`,
+      ]
+        .filter(Boolean)
+        .join('\n'),
+    }
+  })
+}
