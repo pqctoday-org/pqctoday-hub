@@ -93,7 +93,7 @@ export const BoardPackExport: React.FC<Props> = ({
   return (
     <Button
       type="button"
-      variant={variant === 'outline' ? 'outline' : 'gradient'}
+      variant={variant === 'outline' ? 'outline' : 'primary'}
       size="sm"
       onClick={handleClick}
       disabled={status === 'busy'}

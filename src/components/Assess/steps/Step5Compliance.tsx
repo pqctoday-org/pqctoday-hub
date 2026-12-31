@@ -390,7 +390,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
                               ? 'border-primary bg-primary/10 text-primary'
                               : 'border-border text-foreground hover:border-primary/40 hover:bg-primary/5'
                           )}
-                          title={`Cosine similarity ${score.toFixed(2)} — click to ${selected ? 'remove' : 'add'} to your selection`}
+                          title={`Match ${Math.round(score * 100)}% — click to ${selected ? 'remove' : 'add'} to your selection`}
                         >
                           {!selected && <Plus size={10} />}
                           <span>{fw.label}</span>

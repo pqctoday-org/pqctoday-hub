@@ -43,7 +43,7 @@ function BeltSwatch({ belt, size = 'md' }: BeltSwatchProps) {
 function StreakBadge({ streak }: { streak: number }) {
   if (streak < 2) return null
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-medium text-foreground border border-border rounded-full px-2 py-0.5">
+    <span className="type-chip inline-flex items-center gap-1 font-medium text-foreground border border-border rounded-[4px] px-2 py-0.5">
       <Flame size={11} className="text-primary" />
       {streak}d streak
     </span>

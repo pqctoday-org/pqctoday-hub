@@ -1,28 +1,34 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { ReactNode } from 'react'
+/**
+ * Shared internal frame shell for Learn infographic primitives.
+ * Wraps `BlockFrame` with the table-view toggle in `aside`, consistent outer container
+ * spacing, and canonical `note` / `source` footer attribution lines.
+ */
+import * as React from 'react'
 import { BlockFrame } from '../BlockFrame'
 import { TableToggle, type BlockBase } from '../blocks'
-import { ChoiceChips } from '../ChoiceChips'
 
-interface InfographicFrameProps {
-  frame: BlockBase
+export interface InfographicFrameProps extends BlockBase {
+  infographicId: string
   asTable: boolean
   onToggleTable: () => void
   isEmpty: boolean
   defaultEmptyThing: string
-  infographicId: string
-  children: ReactNode
+  note?: React.ReactNode
+  source?: string
+  children: React.ReactNode
 }
 
-/** Shared BlockFrame + TableToggle shell for code-based grammar infographic primitives. */
 export function InfographicFrame({
-  frame,
+  infographicId,
   asTable,
   onToggleTable,
   isEmpty,
   defaultEmptyThing,
-  infographicId,
+  note,
+  source,
   children,
+  ...frame
 }: InfographicFrameProps) {
   return (
     <BlockFrame
@@ -38,43 +44,9 @@ export function InfographicFrame({
     >
       <div className="flex flex-col gap-3" data-infographic={infographicId}>
         {children}
+        {note && <p className="type-small text-muted-foreground">{note}</p>}
+        {source && <p className="type-small text-muted-foreground">Source: {source}</p>}
       </div>
     </BlockFrame>
-  )
-}
-
-interface VariantOption {
-  id: string
-  label: string
-  summary?: string
-}
-
-interface InfographicVariantPickerProps {
-  label: string
-  variants: readonly VariantOption[]
-  activeVariant: VariantOption | null | undefined
-  onSelect: (id: string) => void
-}
-
-/** Shared ChoiceChips + summary bar for multi-variant infographic primitives. */
-export function InfographicVariantPicker({
-  label,
-  variants,
-  activeVariant,
-  onSelect,
-}: InfographicVariantPickerProps) {
-  if (variants.length <= 1) return null
-  return (
-    <div className="flex flex-col gap-1.5">
-      <ChoiceChips
-        label={label}
-        value={activeVariant?.id ?? ''}
-        onChange={onSelect}
-        options={variants.map((v) => ({ value: v.id, label: v.label }))}
-      />
-      {activeVariant?.summary && (
-        <p className="type-small text-muted-foreground">{activeVariant.summary}</p>
-      )}
-    </div>
   )
 }

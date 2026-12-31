@@ -158,7 +158,7 @@ export const TerminalOutput = () => {
                     )
                   }
                   className="w-full justify-start px-3 py-2 type-code font-mono text-primary bg-primary/5 hover:bg-primary/10 border border-primary/20 rounded transition-colors truncate h-auto"
-                  title='req -x509 -newkey ml-dsa-65 -keyout mldsa.key -out mldsa.crt -nodes -subj "/CN=Test" -days 365'
+                  aria-label='Load example command: req -x509 -newkey ml-dsa-65 -keyout mldsa.key -out mldsa.crt -nodes -subj "/CN=Test" -days 365'
                 >
                   $ req -x509 -newkey ml-dsa-65 ...
                 </Button>

@@ -418,7 +418,7 @@ export function PageTabBar({
               }}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cn(
-                'min-h-[40px] shrink-0 whitespace-nowrap px-0.5 py-2.5 font-sans text-[14px] leading-tight transition-colors duration-120 max-md:min-h-touch border-b-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                'type-body min-h-[40px] shrink-0 whitespace-nowrap px-0.5 py-2.5 leading-tight transition-colors duration-120 max-md:min-h-touch border-b-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
                 selected
                   ? 'border-highlight-border font-bold text-foreground'
                   : 'border-transparent font-medium text-muted-foreground hover:text-foreground'
@@ -533,7 +533,7 @@ export function LensBar({
               defaultLabel="All"
             />
             {d.notMappedPercent ? (
-              <span className="rounded-full border-[1.5px] border-dashed border-chip-mute-border px-2 py-0.5 type-chip text-chip-mute-fg">
+              <span className="rounded-[4px] border-[1.5px] border-dashed border-chip-mute-border px-2 py-0.5 type-chip text-chip-mute-fg">
                 Not mapped ({d.notMappedPercent}%)
               </span>
             ) : null}
@@ -940,7 +940,7 @@ export function RecordRow({
         <div className="min-w-0 flex-1">
           <p
             className={cn(
-              'text-[14px] font-semibold leading-[1.25] text-foreground',
+              'type-body font-semibold leading-[1.25] text-foreground',
               wrap ? 'break-words' : 'line-clamp-1 max-md:line-clamp-2'
             )}
           >
@@ -956,7 +956,7 @@ export function RecordRow({
             <>
               {summary && (
                 <p
-                  className="mt-0.5 line-clamp-2 text-[13px] leading-[1.35] text-foreground"
+                  className="type-small mt-0.5 line-clamp-2 leading-[1.35] text-foreground"
                   data-row-summary
                 >
                   {summary}
@@ -1006,7 +1006,7 @@ export function RecordRow({
           >
             {progress.map((bar) => (
               <div key={bar.label}>
-                <div className="flex justify-between text-[10px] leading-none text-muted-foreground">
+                <div className="type-chip flex justify-between leading-none text-muted-foreground">
                   <span className={cn('font-semibold', bar.done && 'text-status-success')}>
                     {bar.label}
                   </span>
@@ -1129,7 +1129,7 @@ export function ListFooter({ shown, total, onShowMore, className }: ListFooterPr
   const first = total === 0 ? 0 : 1
   return (
     <div data-page-part="G" className={cn('flex flex-wrap items-center gap-2.5', className)}>
-      <p className="text-[12.5px] text-muted-foreground" aria-live="polite">
+      <p className="type-small text-muted-foreground" aria-live="polite">
         Showing {first.toLocaleString('en-GB')}–{Math.min(shown, total).toLocaleString('en-GB')} of{' '}
         {total.toLocaleString('en-GB')}
       </p>

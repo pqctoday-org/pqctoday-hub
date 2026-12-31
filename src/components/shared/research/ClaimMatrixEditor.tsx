@@ -9,6 +9,7 @@
 import { useMemo, useState, type FC } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -349,15 +350,15 @@ export const ClaimMatrixEditor: FC = () => {
         )}
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            size="sm"
-            variant="gradient"
+          <RoleButton
+            emphasis="primary"
+            dense
             onClick={onSave}
             disabled={rows.length === 0 || check.errors.length > 0}
             data-testid="claim-matrix-save"
           >
             Save claim matrix
-          </Button>
+          </RoleButton>
           <span className="type-small text-muted-foreground">
             You set each claim&apos;s status; the site only checks that a fact cites a record.
           </span>

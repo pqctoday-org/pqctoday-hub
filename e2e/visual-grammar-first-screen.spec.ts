@@ -12,6 +12,8 @@ const MIGRATED_ROUTES: Array<{ name: string; path: string; persona: string | nul
   { name: 'Home (role picker)', path: '/', persona: null },
   { name: 'Learn', path: '/learn', persona: 'architect' },
   { name: 'Library', path: '/library', persona: 'architect' },
+  { name: 'AI in Cybersecurity', path: '/ai', persona: 'architect' },
+  { name: 'Quantum Computing & Cryptography', path: '/quantum', persona: 'architect' },
   { name: 'Compliance', path: '/compliance', persona: 'architect' },
   { name: 'Algorithms', path: '/algorithms', persona: 'architect' },
   { name: 'Playground', path: '/playground', persona: 'architect' },

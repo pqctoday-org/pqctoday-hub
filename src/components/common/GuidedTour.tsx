@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 
 import { Button } from '../ui/button'
+import { RoleButton } from '@/components/grammar'
 import { usePersonaStore } from '../../store/usePersonaStore'
 import { useDisclaimerStore, getAppMajorVersion } from '../../store/useDisclaimerStore'
 import { PERSONA_NAV_PATHS, ALWAYS_VISIBLE_PATHS } from '../../data/personaConfig'
@@ -596,9 +597,9 @@ export const GuidedTour: React.FC = () => {
               {roleTour.promise}
             </p>
             <div className="flex flex-wrap gap-2">
-              <Button variant="gradient" size="sm" onClick={() => roleGo(step.route)}>
+              <RoleButton emphasis="primary" dense onClick={() => roleGo(step.route)}>
                 {step.cta}
-              </Button>
+              </RoleButton>
               <Button variant="outline" size="sm" onClick={roleNext}>
                 {roleStep === roleTour.steps.length - 1 ? 'Finish' : 'Next step'}
               </Button>

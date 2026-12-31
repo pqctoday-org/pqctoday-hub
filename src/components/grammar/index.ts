@@ -448,6 +448,7 @@ export {
   type ScopedSwimlaneTimelineProps,
   type ScopedTimelineLane,
   type ScopedTimelineMilestone,
+  type TrustBoundaryCrossing,
   type TrustBoundaryFlow,
   type TrustBoundaryMapProps,
   type TrustBoundaryNode,

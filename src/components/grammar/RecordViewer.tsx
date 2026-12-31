@@ -374,7 +374,7 @@ export function RecordViewer({
             >
               <dl
                 data-slot="V5"
-                className="grid grid-cols-[minmax(0,120px)_1fr] gap-x-3 gap-y-1 text-[12.5px]"
+                className="type-small grid grid-cols-[minmax(0,120px)_1fr] gap-x-3 gap-y-1"
               >
                 {R.facts.map((f) => (
                   <React.Fragment key={f.key}>

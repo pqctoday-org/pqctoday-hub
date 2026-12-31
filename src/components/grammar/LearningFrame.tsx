@@ -48,7 +48,7 @@ function FrameRow({ eyebrow, text }: { eyebrow: string; text?: string }) {
       {empty ? (
         <span
           data-learning-frame-gap="true"
-          className="type-chip inline-flex w-fit rounded-full border-[1.5px] border-chip-warn-border bg-chip-warn-bg px-2 py-0.5 text-chip-warn-fg"
+          className="type-chip inline-flex w-fit rounded-[4px] border-[1.5px] border-chip-warn-border bg-chip-warn-bg px-2 py-0.5 text-chip-warn-fg"
         >
           Needs owner text
         </span>

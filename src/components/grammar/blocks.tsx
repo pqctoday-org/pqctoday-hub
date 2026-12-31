@@ -315,7 +315,7 @@ export function DataTable<T>({
                     aria-label={childLabel(r, open, kids.length)}
                     onClick={toggleOnClick(tag)}
                     onKeyDown={(e) => e.stopPropagation()}
-                    className="mt-0.5 inline-flex min-h-[24px] min-w-[24px] shrink-0 items-center justify-center rounded-[4px] border border-border text-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                    className="type-chip mt-0.5 inline-flex min-h-[24px] min-w-[24px] shrink-0 items-center justify-center rounded-[4px] border border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                   >
                     <span aria-hidden="true">{open ? '▾' : '▸'}</span>
                   </button>
@@ -1187,7 +1187,7 @@ export function AccordionGroup({
                 {...it.rowAttrs}
                 onClick={() => setOpenId(open ? null : it.id)}
                 className={cn(
-                  'flex min-h-touch w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-[13.5px] font-semibold transition-colors hover:bg-muted-strong/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent',
+                  'type-body flex min-h-touch w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left font-semibold transition-colors hover:bg-muted-strong/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent',
                   it.actions && 'pl-1.5',
                   open && 'bg-highlight'
                 )}

@@ -39,7 +39,6 @@ export function CounterClaimBadge({
         aria-expanded={open}
         className={`type-eyebrow inline-flex items-center gap-1 px-1.5 py-0.5 h-auto rounded font-medium text-status-warning bg-status-warning/10 border border-status-warning/30 hover:bg-status-warning/20 ${className}`}
         aria-label={`${claims.length} authoritative source disagreement${claims.length > 1 ? 's' : ''}`}
-        title={`Tier-1 source disagreement on this record (${claims.length} counter-claim${claims.length > 1 ? 's' : ''})`}
       >
         <AlertTriangle className="w-3 h-3" />
         <span>counter-claim{claims.length > 1 ? `s (${claims.length})` : ''}</span>

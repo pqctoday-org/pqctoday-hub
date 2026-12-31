@@ -21,7 +21,7 @@ export function CryptoBuffSection() {
             <span className="inline-flex items-center gap-2">
               <Globe className="text-primary shrink-0" size={16} aria-hidden="true" />
               <span>Websites &amp; Blogs</span>
-              <span className="text-xs font-normal text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-full">
+              <span className="type-chip font-normal text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-[4px]">
                 {CRYPTO_BUFF_SITES.length}
               </span>
             </span>
@@ -55,7 +55,7 @@ export function CryptoBuffSection() {
             <span className="inline-flex items-center gap-2">
               <BookMarked className="text-primary shrink-0" size={16} aria-hidden="true" />
               <span>Essential Books</span>
-              <span className="text-xs font-normal text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-full">
+              <span className="type-chip font-normal text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-[4px]">
                 {CRYPTO_BUFF_BOOKS.length}
               </span>
             </span>

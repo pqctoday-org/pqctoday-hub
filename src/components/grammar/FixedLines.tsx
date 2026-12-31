@@ -170,7 +170,7 @@ function NoticeActionLink({
 }
 
 const MORE_CLASS =
-  'shrink-0 rounded-[4px] px-1 text-[12.5px] font-semibold text-primary-legible hover:text-heading max-md:min-h-touch max-md:px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
+  'type-small shrink-0 rounded-[4px] px-1 font-semibold text-primary-legible hover:text-heading max-md:min-h-touch max-md:px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
 
 /**
  * Part B, the notice band: a slim row with an ⓘ mark, "About this content: educational — not [what
@@ -241,10 +241,10 @@ export function NoticeLine({
             : 'min-h-[28px] border-l-2 border-border bg-transparent pl-3 py-0.5 max-md:min-h-[40px]'
         )}
       >
-        <span aria-hidden="true" className="shrink-0 text-[13px] font-bold text-warning-legible">
+        <span aria-hidden="true" className="type-small shrink-0 font-bold text-warning-legible">
           ⓘ
         </span>
-        <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-fg2 max-md:min-w-[12rem]">
+        <p className="type-small min-w-0 flex-1 leading-snug text-fg2 max-md:min-w-[12rem]">
           {text ?? (
             <>
               About this content: educational — {about ? `${about}, ` : ''}not {notA}.
@@ -299,7 +299,7 @@ export function NoticeLine({
           id={foldId}
           hidden={!open}
           data-notice-more
-          className="rounded-[6px] border border-border bg-card p-3 text-[12.5px] leading-relaxed text-fg2"
+          className="type-small rounded-[6px] border border-border bg-card p-3 leading-relaxed text-fg2"
         >
           {more}
         </div>

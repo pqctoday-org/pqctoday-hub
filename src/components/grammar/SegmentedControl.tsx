@@ -95,8 +95,8 @@ export function SegmentedControl({
             className={cn(
               'inline-flex items-center justify-center gap-1.5 font-semibold transition-colors duration-120 max-md:min-h-touch disabled:cursor-not-allowed disabled:opacity-50',
               tool
-                ? 'min-h-[32px] border-r border-border px-3 py-1 text-[12px] last:border-r-0'
-                : 'min-h-[36px] border-r border-border px-3 py-1.5 text-[13px] last:border-r-0',
+                ? 'type-small min-h-[32px] border-r border-border px-3 py-1 last:border-r-0'
+                : 'type-body min-h-[36px] border-r border-border px-3 py-1.5 last:border-r-0',
               'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring focus-visible:-outline-offset-2',
               checked && !tool && 'bg-primary text-primary-foreground font-bold',
               checked &&

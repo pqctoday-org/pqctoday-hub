@@ -80,14 +80,10 @@ export function RecordStrip({
               )}
             >
               {r.eyebrow && (
-                <span className="text-[10.5px] font-extrabold uppercase tracking-wide text-primary-legible">
-                  {r.eyebrow}
-                </span>
+                <span className="type-eyebrow font-bold text-primary-legible">{r.eyebrow}</span>
               )}
               {r.id && (
-                <span className="w-full truncate font-mono text-[11px] font-semibold text-heading">
-                  {r.id}
-                </span>
+                <span className="type-code w-full truncate font-semibold text-heading">{r.id}</span>
               )}
               <span className="line-clamp-1 w-full text-xs font-semibold text-card-foreground">
                 {r.title}

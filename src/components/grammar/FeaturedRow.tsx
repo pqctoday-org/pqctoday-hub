@@ -59,7 +59,7 @@ export function FeaturedRow({ title, cards, onOpen, hideTitle, className }: Feat
             >
               <span className="flex w-full min-w-0 items-start gap-1.5">
                 {c.id && (
-                  <span className="min-w-0 break-all font-mono text-[11px] font-semibold text-heading">
+                  <span className="type-code min-w-0 break-all font-semibold text-heading">
                     {c.id}
                   </span>
                 )}
@@ -67,11 +67,11 @@ export function FeaturedRow({ title, cards, onOpen, hideTitle, className }: Feat
                   <span className="ml-auto flex shrink-0 items-center gap-1">{c.chips}</span>
                 )}
               </span>
-              <span className="line-clamp-2 text-[12.5px] font-bold text-card-foreground">
+              <span className="type-small line-clamp-2 font-bold text-card-foreground">
                 {c.title}
               </span>
               {c.body && (
-                <span className="line-clamp-3 text-[11.5px] leading-snug text-muted-foreground">
+                <span className="type-small line-clamp-3 leading-snug text-muted-foreground">
                   {c.body}
                 </span>
               )}

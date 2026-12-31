@@ -8,6 +8,7 @@ export {
 } from './ProtocolSequenceDiagram'
 export {
   TrustBoundaryMap,
+  type TrustBoundaryCrossing,
   type TrustBoundaryFlow,
   type TrustBoundaryMapProps,
   type TrustBoundaryNode,

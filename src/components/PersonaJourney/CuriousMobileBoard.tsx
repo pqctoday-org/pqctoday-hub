@@ -5,7 +5,7 @@ import { Search, Menu, X, Bot, Map, HelpCircle, type LucideIcon } from 'lucide-r
 import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { Input } from '@/components/ui/input'
-import { Chip, ChoiceChips } from '@/components/grammar'
+import { Chip, ChoiceChips, RoleButton } from '@/components/grammar'
 import { cn } from '@/lib/utils'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { useCommandPaletteStore } from '@/store/useCommandPaletteStore'
@@ -208,7 +208,6 @@ export function CuriousMobileBoard({ variantId, onSelectVariant }: CuriousMobile
           aria-label="More menu"
           aria-haspopup="dialog"
           aria-expanded={moreOpen}
-          title="More — Assistant, Journey, FAQ, Community, everything the desktop nav shows"
           className="h-9 w-9 shrink-0 text-muted-foreground hover:text-foreground"
         >
           <Menu size={17} aria-hidden="true" data-testid="icon-more" />
@@ -236,14 +235,13 @@ export function CuriousMobileBoard({ variantId, onSelectVariant }: CuriousMobile
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{board.sub}</p>
 
         <div className="mt-5 flex flex-col gap-3">
-          <Button
-            type="button"
-            variant="gradient"
+          <RoleButton
+            emphasis="primary"
             className="w-full"
             onClick={() => navigate(board.ctaPrimaryHref)}
           >
             {board.ctaPrimary}
-          </Button>
+          </RoleButton>
           <Button
             type="button"
             variant="outline"
