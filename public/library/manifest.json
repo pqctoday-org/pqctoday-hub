@@ -35631,6 +35631,21 @@
       "identity": "MATCH",
       "file": "AI-0064.html",
       "status": "downloaded"
+    },
+    {
+      "refId": "AI-0057",
+      "filename": "AI-0057.json",
+      "sizeBytes": 2496,
+      "contentType": "application/json",
+      "url": "https://questions-statements-api.parliament.uk/api/writtenquestions/questions/2025-12-08/HL12767?expandMember=true",
+      "sha256": "7a4c556e1f3510de52309043d95db2db434a2b20a4b8fa1c5b84c9131102bc87",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-31T16:19:57.404023+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "MATCH",
+      "file": "AI-0057.json",
+      "status": "downloaded"
     }
   ],
   "archivedEntries": [
