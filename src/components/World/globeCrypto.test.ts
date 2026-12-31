@@ -49,7 +49,10 @@ describe('the Globe link to cryptography', () => {
         expect(info.note, layer).toMatch(/Why it matters: .* need(s)? a post-quantum replacement\./)
     }
     for (const info of Object.values(crypto)) expect(info.note).not.toMatch(/all 2 |the 1 /i)
-    expect(crypto.ai.note).toMatch(new RegExp(`${crypto.ai.exposed} of the ${crypto.ai.total} `))
+    const { exposed, total, note } = crypto.ai
+    expect(note).toContain(
+      exposed === total ? `all ${total} services` : `${exposed} of the ${total} `
+    )
   })
 
   it('ships a Globe page whose card names the break in the quantum view, not the protection', () => {
