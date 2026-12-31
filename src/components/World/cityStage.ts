@@ -206,7 +206,7 @@ export function createStage(city: {
       HOME,
       HOME_DIRECTION,
       lens(),
-      roomOn({ w: width * 0.4, h: height * 0.25 }),
+      roomOn({ w: width * 0.3, h: height * 0.25 }),
       { fill: 0.95, furthest: HOME_FURTHEST }
     )
     // With a card over the City, the whole island may need more distance than a visitor may zoom to.

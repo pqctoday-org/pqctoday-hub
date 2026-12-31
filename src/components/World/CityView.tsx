@@ -65,9 +65,9 @@ import type { AddressStep } from './useWorldAddress'
 import {
   PLACES_DOCK,
   ROOMY_WIDTH,
+  dockedCardArea,
   freeCityArea,
   readingArea,
-  readingCardArea,
   type SidePanel,
 } from './worldCardLayout'
 
@@ -2703,7 +2703,7 @@ export function CityView({
         </div>
       )}
       {explainer && mode !== 'normal' && (
-        <div className={readingCardArea(sidePanel)}>
+        <div className={dockedCardArea(sidePanel)}>
           {mode === 'quantum' ? (
             <QuantumExplainer onClose={closeExplainer} onAboutWorld={aboutWorld} hidden={!!story} />
           ) : (

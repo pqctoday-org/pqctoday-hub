@@ -34,6 +34,11 @@ export function readingCardArea(open: SidePanel | boolean): string {
   return `pointer-events-none absolute bottom-3 top-16 z-40 flex items-start justify-center ${readingArea(open)}`
 }
 
+/** A tall card stands at the left of the free width, so that the City shows beside it. */
+export function dockedCardArea(open: SidePanel | boolean): string {
+  return `pointer-events-none absolute bottom-3 top-16 z-40 flex items-start justify-start ${readingArea(open)}`
+}
+
 export interface FreeArea {
   left: number
   top: number
