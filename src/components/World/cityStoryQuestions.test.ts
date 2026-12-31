@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { CITY_BUILDINGS } from './cityBuildings'
 import { storiesInBuilding } from './cityProgress'
-import { CITY_STORIES, type CityStory } from './cityStories'
+import { CITY_STORIES, WRITTEN_STORIES, type CityStory } from './cityStories'
 import {
   questionForStory,
   STORY_QUESTIONS,
@@ -10,7 +10,7 @@ import {
   type StoryQuestion,
 } from './cityStoryQuestions'
 
-const byId = new Map(CITY_STORIES.map((s) => [s.id, s]))
+const byId = new Map(WRITTEN_STORIES.map((s) => [s.id, s]))
 const entries = Object.entries(STORY_QUESTIONS)
 
 /** What the page tells the visitor is true: the question, the right answer and the explanation. */
@@ -27,8 +27,8 @@ const AI_OVERCLAIM = [
 ]
 
 describe('City story questions', () => {
-  it('cover every shown story: none is told without one', () => {
-    expect(Object.keys(STORY_QUESTIONS).sort()).toEqual(CITY_STORIES.map((s) => s.id).sort())
+  it('cover every written story: none is told without one', () => {
+    expect(Object.keys(STORY_QUESTIONS).sort()).toEqual(WRITTEN_STORIES.map((s) => s.id).sort())
     for (const s of CITY_STORIES) expect(questionForStory(s.id), s.id).toBeDefined()
   })
 

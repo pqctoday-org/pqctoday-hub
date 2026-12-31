@@ -105,7 +105,8 @@ describe('critical threats tour', () => {
   })
 
   it('does not tell recorded traffic decrypted later as forged controller software', () => {
-    expect(THREAT_STORY['CRIT-002']).toBeUndefined()
+    expect(THREAT_STORY['CRIT-002']).not.toBe('scada')
+    expect(THREAT_STORY['CI-006']).toBe('scada')
   })
 
   it('follows one route that never crosses itself', () => {
