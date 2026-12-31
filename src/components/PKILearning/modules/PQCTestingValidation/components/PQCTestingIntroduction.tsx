@@ -27,6 +27,7 @@ import { CERTIFICATION_PATH } from '../data/learnPathTags'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
 import { SYSTEM_INTEGRATION_SECTION } from '../data/systemIntegrationSection'
 import { STATIC_DISCOVERY_SECTION } from '../data/staticDiscoverySection'
+import { ClientHelloMssByteBar, TestingEvidenceLadderVisual } from './PQCTestingVisuals'
 
 interface CollapsibleSectionProps {
   /** Kept for the call sites; the closed-section row has no icon slot. */
@@ -128,6 +129,8 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
             window (~3.6 KB) can add one. This changes where you need to optimize.
           </p>
         </div>
+
+        <ClientHelloMssByteBar />
 
         <ReadingCompleteButton />
       </CollapsibleSection>
@@ -663,6 +666,8 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
           sub-specifications leave out zeroization of intermediate values, DRBG strength, and
           incorrect-length keys and signatures.
         </p>
+
+        <TestingEvidenceLadderVisual />
 
         <ReadingCompleteButton />
       </CollapsibleSection>

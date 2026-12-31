@@ -3,12 +3,14 @@ import { useCallback, useState, type FC } from 'react'
 import { TreePine, Search, ShieldCheck, BarChart3, FileCheck } from 'lucide-react'
 import { MTCIntroduction } from './components/MTCIntroduction'
 import { MTCExercises } from './components/MTCExercises'
+import { MtcHandshakeSizeVisual } from './components/MTCVisuals'
 import { MerkleTreeBuilder } from './workshop/MerkleTreeBuilder'
 import { InclusionProofGenerator } from './workshop/InclusionProofGenerator'
 import { ProofVerifier } from './workshop/ProofVerifier'
 import { SizeComparison } from './workshop/SizeComparison'
 import { CTLogSimulator } from './workshop/CTLogSimulator'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 import type { CertLeaf, MerkleNode } from './utils/merkleTree'
 
@@ -107,6 +109,7 @@ export const MerkleTreeCertsModule: FC = () => {
     <ModuleShell
       manifest={manifest}
       description="Build Merkle trees interactively, generate and verify inclusion proofs, and compare MTC vs traditional PKI for post-quantum TLS."
+      visual={<ModuleVisualTab moduleId={manifest.id} diagram={<MtcHandshakeSizeVisual />} />}
       learn={(api) => <MTCIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
       exercises={(api) => (
         <MTCExercises

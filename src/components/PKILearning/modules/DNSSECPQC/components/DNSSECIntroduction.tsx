@@ -7,6 +7,7 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { Shield, ArrowRight, Ruler, Globe, ListChecks, AlertTriangle } from 'lucide-react'
 import { RoleButton } from '@/components/grammar'
+import { DnssecReadinessLadderVisual, DnssecSignatureSizeVisual } from './DNSSECVisuals'
 
 interface DNSSECIntroductionProps {
   onNavigateToSimulate: () => void
@@ -130,6 +131,7 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
               </div>
             </div>
           </div>
+          <DnssecSignatureSizeVisual />
           <p>
             An RRSIG carrying a 2,420 B ML-DSA-44 signature dwarfs <strong>1,232 B</strong>
             &mdash; a common conservative UDP payload limit.{' '}
@@ -239,28 +241,7 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             Cloudflare&apos;s own roadmap names two steps of its own still ahead before it can test
             the complete path:
           </p>
-          <div className="space-y-2">
-            <div className="flex items-center gap-3 bg-muted/50 rounded-lg p-3">
-              <span className="text-xs font-bold text-success shrink-0 w-32">Done (pilot)</span>
-              <span className="text-xs text-foreground/80 flex-1">
-                Resolver-side validation of ML-DSA-44 (1.1.1.1, by default)
-              </span>
-            </div>
-            <div className="flex items-center gap-3 bg-muted/50 rounded-lg p-3">
-              <span className="text-xs font-bold text-warning shrink-0 w-32">Next</span>
-              <span className="text-xs text-foreground/80 flex-1">
-                Authoritative-side signing support &mdash; zones need to be <em>signable</em> with
-                ML-DSA, not just validatable
-              </span>
-            </div>
-            <div className="flex items-center gap-3 bg-muted/50 rounded-lg p-3">
-              <span className="text-xs font-bold text-warning shrink-0 w-32">And</span>
-              <span className="text-xs text-foreground/80 flex-1">
-                Registrar DS-record support &mdash; parent-zone delegation needs algorithm-18 DS
-                records for the chain of trust to reach a signed zone
-              </span>
-            </div>
-          </div>
+          <DnssecReadinessLadderVisual />
           <p>
             Cloudflare&apos;s own company-wide post-quantum security target is <strong>2027</strong>{' '}
             (accelerated from 2029 in its December 2026 Project Quantum Leap post) &mdash; the post
