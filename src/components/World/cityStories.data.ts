@@ -2873,7 +2873,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Time-stamping services move to post-quantum signatures. The European standards body ETSI recommends two of them, LMS and XMSS, for time-stamping. Existing time stamps that must stay trustworthy for a long time are stamped again with a newer method before the old algorithm is broken.',
+        text: 'Time-stamping services move to post-quantum signatures. For signing time stamps, the European standards body ETSI lists three hash-based signatures: SLH-DSA, XMSS and LMS. Existing time stamps that must stay trustworthy for a long time are stamped again with a newer method before the old algorithm is broken.',
         role: 'ops',
         lesson: 'trust-services-pqc',
         image: 'backdated_timestamp-fix.webp',

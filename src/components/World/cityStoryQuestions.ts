@@ -1009,7 +1009,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       'The attacker writes a new document and signs a time stamp for it that carries a date in the past.',
     ],
-    storyTextHash: 'fc58c527',
+    storyTextHash: '62418f64',
   },
 }
 
