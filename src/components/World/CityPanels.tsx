@@ -24,6 +24,7 @@ import {
   Atom,
   Bot,
   Bug,
+  Check,
   ChevronLeft,
   ChevronRight,
   CircleDashed,
@@ -72,6 +73,7 @@ import {
   type BuildingThreats,
   type IndustryThreats,
 } from './cityThreats'
+import { CITY_LIGHTS, type CityLight } from './cityLight'
 import type { CityLink } from './cityLinks'
 import type { WorldSearchEntry } from './worldSearch'
 import { READING_CARD, readingArea } from './worldCardLayout'
@@ -2277,6 +2279,8 @@ export function Legend({
   onToggleRoleFilter,
   startCollapsed = false,
   hidden = false,
+  light = 'day',
+  onChangeLight,
 }: {
   filter: GroupFilter
   setFilter: (f: GroupFilter) => void
@@ -2297,6 +2301,9 @@ export function Legend({
   roleLabel?: string | null
   roleFilter?: boolean
   onToggleRoleFilter?: () => void
+  light?: CityLight
+  /** Left out where the City has no time of day (the flat map). */
+  onChangeLight?: (light: CityLight) => void
   /** Start closed, where the panel would cover part of the flat map. */
   startCollapsed?: boolean
   /** Out of the way while a card (tour, explainer, first visit) has the space; comes back as it was. */
@@ -2424,16 +2431,31 @@ export function Legend({
               </Button>
             </div>
           )}
-          <Button
-            variant={showLinks ? 'default' : 'outline'}
-            size="dense"
-            type="button"
-            aria-pressed={showLinks}
-            className="w-full gap-2"
-            onClick={() => setShowLinks(!showLinks)}
-          >
-            <Network className="h-4 w-4" aria-hidden /> Show dependencies
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant={showLinks ? 'default' : 'outline'}
+              size="dense"
+              type="button"
+              aria-pressed={showLinks}
+              className="grow gap-2"
+              onClick={() => setShowLinks(!showLinks)}
+            >
+              <Network className="h-4 w-4" aria-hidden /> Show dependencies
+            </Button>
+            {onChangeLight && (
+              <ChoiceChips
+                label="Time of day in the City"
+                className="shrink-0 gap-1.5"
+                options={CITY_LIGHTS.map((l) => ({
+                  value: l.id,
+                  label: l.label,
+                  icon: l.id === light ? <Check className="h-3 w-3" /> : undefined,
+                }))}
+                value={light}
+                onChange={(v) => onChangeLight(v as CityLight)}
+              />
+            )}
+          </div>
         </div>
       </Expander>
     </div>

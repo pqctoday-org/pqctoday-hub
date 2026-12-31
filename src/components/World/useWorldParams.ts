@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Shared World URL & deep-link parameter management (?level=, ?building=, ?room=, ?mode=, ?focus=,
 // ?story=, ?sites=, ?country=, ?site=, ?vendor=, ?layer=, ?usecase=, ?threat=, ?module=, ?tool=,
-// ?product=, ?ref=, ?protocol=, ?mechanism=, ?industry=, and on phones ?tab= and ?stop=).
+// ?product=, ?ref=, ?protocol=, ?mechanism=, ?industry=, ?light= for the City by day or in the evening,
+// and on phones ?tab= and ?stop=).
 // Used by both desktop WorldScene and phone MobileWorldView so every shared link and cross-page
 // deep link resolves identically on all screen sizes. What adds a step to the browser's history and
 // what only rewrites the address is decided in useWorldAddress.
@@ -9,6 +10,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS } from './cityBuildings'
 import { CITY_ROOMS } from './cityRooms'
+import { isCityLight, readCityLight, saveCityLight, type CityLight } from './cityLight'
 import { storyBuilding, storyById } from './cityStories'
 import { globeLayersOf } from './globeCrypto'
 import { QUANTUM_FOCUS_OPTIONS, type BreakMode, type QuantumFocus } from './worldCrypto'
@@ -27,8 +29,11 @@ export const WORLD_BREAK_MODES: { id: BreakMode; label: string; shortLabel: stri
 
 const isRoom = (id: string | null): id is string => !!id && Object.hasOwn(CITY_ROOMS, id)
 
-/** The next address keeps the current Protected / Quantum / AI view and active Quantum sub-lens. */
+/** The next address keeps the current Protected / Quantum / AI view and active Quantum sub-lens, and
+ *  the City's time of day. */
 export function keepWorldMode(prev: URLSearchParams, next: URLSearchParams): URLSearchParams {
+  const light = prev.get('light')
+  if (isCityLight(light)) next.set('light', light)
   const mode = prev.get('mode')
   if (mode === 'quantum' || mode === 'ai') {
     next.set('mode', mode)
@@ -352,6 +357,24 @@ export function useWorldParams() {
     [mode, rewrite]
   )
 
+  // The address wins, so a link shows what its sender saw; otherwise what was chosen for this visit.
+  const [chosenLight, setChosenLight] = useState(readCityLight)
+  const rawLight = params.get('light')
+  const light: CityLight = isCityLight(rawLight) ? rawLight : chosenLight
+  const setLight = useCallback(
+    (next: CityLight) => {
+      saveCityLight(next)
+      setChosenLight(next)
+      rewrite((prev) => {
+        const p = new URLSearchParams(prev)
+        if (next === 'day') p.delete('light')
+        else p.set('light', next)
+        return p
+      })
+    },
+    [rewrite]
+  )
+
   const rawSites = params.get('sites')
   const sitesOf = rawSites && globeLayersOf(rawSites).length ? rawSites : null
   const rawCountry = params.get('country')
@@ -375,6 +398,8 @@ export function useWorldParams() {
     setMode,
     quantumFocus,
     setQuantumFocus,
+    light,
+    setLight,
     buildingId,
     activeBuildingId,
     activeUseCaseId,

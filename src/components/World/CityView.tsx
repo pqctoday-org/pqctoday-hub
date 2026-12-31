@@ -23,6 +23,7 @@ import { ALL_BUILDINGS, CITY_BUILDINGS, type CityBuilding } from './cityBuilding
 import { makeBuildingBadgeCanvas } from './cityIcons'
 import {
   BUILDING_COLOR,
+  EVENING,
   GROUP_RING_COLOR,
   LIGHT_COLOR,
   PALETTE,
@@ -85,6 +86,8 @@ import {
   type Piece,
 } from './cityLayout'
 import { LOW_DETAIL_HIDES, cityFurniture } from './cityFurniture'
+import { createEvening, markGlassWall, markLamps, OWN_LIGHT, type CityEvening } from './cityEvening'
+import type { CityLight } from './cityLight'
 import { createRipples, createSky, createSoftShadows, groundFootprint } from './cityLook'
 import { mergeStillParts } from './cityMerge'
 import { createSurfaces, type CitySurfaces, type Surface } from './citySurfaces'
@@ -166,6 +169,9 @@ interface Props {
   onChangeMode?: (mode: BreakMode) => void
   quantumFocus?: QuantumFocus
   onChangeQuantumFocus?: (focus: QuantumFocus) => void
+  /** The City by day or in the evening. */
+  light?: CityLight
+  onChangeLight?: (light: CityLight) => void
   /** A building to open on arrival, e.g. from a shared link or browser Back. */
   initialBuildingId?: string | null
   /** A use case to open inside that building on arrival (e.g. from Industry Landscape). */
@@ -199,6 +205,8 @@ export function CityView({
   onChangeMode,
   quantumFocus = 'all',
   onChangeQuantumFocus,
+  light = 'day',
+  onChangeLight,
   initialBuildingId = null,
   initialUseCaseId = null,
   initialStoryId = null,
@@ -384,6 +392,13 @@ export function CityView({
     applyViewRef.current?.()
   }, [filter, linkedIds, selectedId, highlightIds, quantumFocus, mode])
 
+  const lightRef = useRef(light)
+  const eveningRef = useRef<CityEvening | null>(null)
+  useEffect(() => {
+    lightRef.current = light
+    eveningRef.current?.set(light)
+  }, [light])
+
   useEffect(() => {
     if (flatMap) return
     const mount = mountRef.current
@@ -464,9 +479,9 @@ export function CityView({
     }
     const skyEnvTarget = skyFor(PALETTE.kerb)
     const glassEnvTarget = skyFor(PALETTE.streetReflection)
-    pmrem.dispose()
 
-    scene.add(new THREE.HemisphereLight(LIGHT_COLOR.sky, LIGHT_COLOR.ground, 0.95))
+    const skyLight = new THREE.HemisphereLight(LIGHT_COLOR.sky, LIGHT_COLOR.ground, 0.95)
+    scene.add(skyLight)
     // A fixed late-morning sun: it lights the fronts and leaves one side of each building in shade.
     const sun = new THREE.DirectionalLight(LIGHT_COLOR.sun, 2.3)
     sun.position.set(60, 80, 42)
@@ -480,7 +495,17 @@ export function CityView({
 
     // Land, river, streets with lane markings, and the railway out to the port. Every flat slab shares
     // one box shape, and all slabs of one colour are one draw call.
-    const surfaces = createSurfaces(`${MODEL_DIR}surfaces.webp`)
+    const evening = createEvening({
+      reflections: pmrem,
+      scene,
+      sun,
+      skyLight,
+      waterSky: skyEnvTarget,
+      glassSky: glassEnvTarget,
+      redrawShadows,
+    })
+    eveningRef.current = evening
+    const surfaces = createSurfaces(`${MODEL_DIR}surfaces.webp`, evening.extend)
     const unitBox = new THREE.BoxGeometry(1, 1, 1)
     const colours = new Map<string, THREE.MeshStandardMaterial>()
     const paint = (color: string) => {
@@ -699,6 +724,7 @@ export function CityView({
     // Commuter train gliding along the railway and pausing at the station.
     const train = buildTrain()
     mergeStillParts(train)
+    evening.lightUp(train)
     const stationX = station?.x ?? 40
     train.position.set(stationX, 0.32, RAIL_Z)
     train.traverse((o) => {
@@ -776,6 +802,8 @@ export function CityView({
       pad.position.y = KERB / 2
       g.add(pad)
       fadeable.set(b.id, [ring, accent])
+      evening.ownLight(ring, OWN_LIGHT.ring)
+      evening.ownLight(accent, OWN_LIGHT.pad)
       if (b.id === 'pqc-today') {
         buildTower(g, b, surfaces)
         // A plain image element: the page's security policy blocks fetch() of the inlined logo.
@@ -787,6 +815,7 @@ export function CityView({
         img.src = emblemUrl
         tex.colorSpace = THREE.SRGBColorSpace
         const face = new THREE.MeshStandardMaterial({ map: tex, transparent: true })
+        evening.sign(face)
         const rim = new THREE.MeshStandardMaterial({ color: b.color })
         const disc = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.4, 48), [
           rim,
@@ -1206,10 +1235,12 @@ export function CityView({
                 pickables.push(m)
               }
               own.push(rimMat, faceMat)
+              evening.sign(faceMat, { id: b.id, color: b.color })
               g.add(mast, pivot)
               badges.set(b.id, [mast, pivot])
               spinners.push(pivot)
             }
+            evening.landmark(g, own.slice(2))
             applyView()
             redrawShadows()
           })
@@ -1225,6 +1256,7 @@ export function CityView({
           if (!alive) return
           mergeStillParts(src)
           surfaces.dressAll(src)
+          evening.addLamps(markLamps(src).map(({ x, y, z }) => ({ x: x + bx, y, z: z + RIVER_Z })))
           src.position.set(bx, 0, RIVER_Z)
           src.traverse((o) => {
             o.castShadow = true
@@ -1348,6 +1380,17 @@ export function CityView({
               .multiply(new THREE.Matrix4().makeScale(s, s * (p.tall ?? 1), s))
               .multiply(centre)
           })
+          if (name === 'lamp') {
+            const heads = markLamps(src)
+            evening.addLamps(
+              instances.flatMap((at, i) =>
+                heads.map((head) => {
+                  const { x, y, z } = head.clone().applyMatrix4(at)
+                  return { x, y, z, ground: pieces[i].y ?? KERB }
+                })
+              )
+            )
+          } else if (!MOVING_MODELS.has(name)) evening.lightUp(src)
           const created: MovingInstanced['meshes'] = []
           src.traverse((o) => {
             const mesh = o as THREE.Mesh
@@ -1554,12 +1597,14 @@ export function CityView({
         }
         // AI mode tints nothing: the Hub has no AI-attack records to colour a building by.
         mat.color.copy(c)
+        evening.ownLight(mat, m === 'quantum' ? OWN_LIGHT.padExposed : OWN_LIGHT.pad)
       }
     }
     applyModeRef.current = applyMode
     applyMode(modeRef.current)
     applyViewRef.current = applyView
     applyView()
+    evening.set(lightRef.current)
 
     // Hover and click.
     const raycaster = new THREE.Raycaster()
@@ -1713,6 +1758,7 @@ export function CityView({
       else if (speed === 'slow' && !low) {
         low = true
         reduceDetail('low')
+        evening.tintOnly()
         setSlow(true)
       }
       const dt = Math.min(0.05, Math.max(0, (now - lastTickNow) / 1000))
@@ -2013,7 +2059,8 @@ export function CityView({
         })
       surfaces.dispose()
       ripples.dispose()
-      sky.dispose()
+      evening.dispose()
+      eveningRef.current = null
       envTarget.dispose()
       skyEnvTarget.dispose()
       glassEnvTarget.dispose()
@@ -2454,6 +2501,8 @@ export function CityView({
         setFilter={setFilter}
         showLinks={showLinks}
         setShowLinks={setShowLinks}
+        light={light}
+        onChangeLight={flatMap ? undefined : onChangeLight}
         onTour={() => goTour(0)}
         onPlaces={openPlaces}
         touring={tour !== null}
@@ -2587,7 +2636,9 @@ function buildTower(g: THREE.Group, b: CityBuilding, surfaces: CitySurfaces) {
     const bands: THREE.BufferGeometry[] = []
     for (let y = from; y < 24; y += 2.7)
       bands.push(new THREE.BoxGeometry(w, h, w).translate(0, y + h / 2, 0))
-    g.add(new THREE.Mesh(mergeGeometries(bands), m))
+    const joined = mergeGeometries(bands)
+    if (m === glass) markGlassWall(joined)
+    g.add(new THREE.Mesh(joined, m))
     for (const band of bands) band.dispose()
   }
   const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 2.5, 12), trim)
@@ -2601,7 +2652,13 @@ function buildTrain(): THREE.Group {
   const bodyMat = new THREE.MeshStandardMaterial({ color: TRAIN_PALETTE.body, roughness: 0.45 })
   const stripeMat = new THREE.MeshStandardMaterial({ color: TRAIN_PALETTE.stripe, roughness: 0.4 })
   const roofMat = new THREE.MeshStandardMaterial({ color: TRAIN_PALETTE.roof, roughness: 0.5 })
-  const windowMat = new THREE.MeshStandardMaterial({ color: TRAIN_PALETTE.window, roughness: 0.2 })
+  const windowMat = new THREE.MeshStandardMaterial({
+    color: TRAIN_PALETTE.window,
+    roughness: 0.2,
+    emissive: EVENING.windowPale,
+    emissiveIntensity: 0,
+    userData: { eveningGlow: 0.7 },
+  })
   const bogieMat = new THREE.MeshStandardMaterial({ color: TRAIN_PALETTE.bogie, roughness: 0.7 })
   const lightMat = new THREE.MeshStandardMaterial({
     color: TRAIN_PALETTE.headlight,

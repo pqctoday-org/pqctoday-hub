@@ -52,6 +52,23 @@ export const LIGHT_COLOR = {
   sun: '#fff8ec',
 }
 
+/** The City in the evening: a warm horizon under a blue dusk, and lamps behind the windows. */
+export const EVENING = {
+  horizon: '#d6a08c',
+  zenith: '#2c4a80',
+  /** What glass and water reflect below the horizon. */
+  street: '#2c3448',
+  sun: '#ffb083',
+  skyLight: '#8ea8e6',
+  groundLight: '#544e66',
+  windowWarm: '#ffb347',
+  windowPale: '#ffd98f',
+  windowCool: '#cfe4ff',
+} as const
+
+/** A street lamp: its glass, the glow round it and the light on the ground. */
+export const LAMP_GLOW = { head: '#ffd894', halo: '#c98a45', pool: '#7a5229' } as const
+
 /** The ring under each building, by group. Same values as the legend's theme tokens
  * (--color-city-life / -support / -shared in src/styles/index.css); a test keeps them equal. */
 export const GROUP_RING_COLOR: Record<'life' | 'support' | 'shared', string> = {
