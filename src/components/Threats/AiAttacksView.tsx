@@ -119,14 +119,28 @@ const COLUMNS: DataColumn<AiAttackRecord>[] = [
     render: (r) => caseDate(r),
     className: 'whitespace-nowrap max-xl:hidden',
   },
-  {
-    key: 'impact',
-    header: 'Impact',
-    render: (r) => <span className="line-clamp-2 break-words">{r.impact}</span>,
-    // Below 1280 px it would be cut off at the edge; the open record gives the whole text.
-    className: 'min-w-[150px] max-xl:hidden',
-  },
 ]
+
+/**
+ * Beside an open record there is room for what tells rows apart: the case with its date, its industry
+ * and its severity. The open record gives the rest.
+ */
+const COLUMNS_BESIDE_RECORD: DataColumn<AiAttackRecord>[] = COLUMNS.filter((c) =>
+  ['title', 'industry', 'severity'].includes(c.key)
+).map((c) =>
+  c.key === 'title'
+    ? {
+        ...c,
+        render: (r) => (
+          <span className="flex flex-col gap-0.5">
+            <span className="type-body font-semibold break-words">{r.title}</span>
+            <code className="type-code text-muted-foreground">{r.id}</code>
+            <span className="type-small text-muted-foreground">{caseDate(r)}</span>
+          </span>
+        ),
+      }
+    : c
+)
 
 /** The orders the list offers; the first is the page's own. */
 const SORTS = [
@@ -537,7 +551,12 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
                   })}
                 />
               ) : (
-                <DataTable {...list} flowing columns={COLUMNS} getTag={(r) => r.id} />
+                <DataTable
+                  {...list}
+                  flowing
+                  columns={openRecord ? COLUMNS_BESIDE_RECORD : COLUMNS}
+                  getTag={(r) => r.id}
+                />
               )}
             </>
           )}

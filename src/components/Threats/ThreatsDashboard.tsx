@@ -1735,7 +1735,12 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
           hideTitle={false}
           aside={listTools}
           flowing
-          columns={threatColumns}
+          // Beside an open record there is room for what tells rows apart; the record gives the rest.
+          columns={
+            selectedThreat
+              ? threatColumns.filter((c) => c.key !== 'horizon' && c.key !== 'response')
+              : threatColumns
+          }
           rows={filteredAndSortedData}
           getTag={(t) => t.threatId}
           onOpen={openByTag}
