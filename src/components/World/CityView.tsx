@@ -20,13 +20,7 @@ import { PERSONAS } from '@/data/learningPersonas'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { ALL_BUILDINGS, CITY_BUILDINGS } from './cityBuildings'
 import { makeBuildingBadgeCanvas } from './cityIcons'
-import {
-  BUILDING_COLOR,
-  GROUP_RING_COLOR,
-  LIGHT_COLOR,
-  PALETTE,
-  TRAIN_PALETTE,
-} from './cityPalette'
+import { GROUP_RING_COLOR, LIGHT_COLOR, PALETTE, TRAIN_PALETTE } from './cityPalette'
 import { logWorldBuildingOpened, logWorldStoryOpened } from '@/utils/analytics'
 import { hasUnlistedProtocols } from './cityLinks'
 import { storiesForBuilding, storiesForUseCase, storyById, type CityStory } from './cityStories'
@@ -1185,8 +1179,7 @@ export function CityView({
               tex.anisotropy = 4
               const rimMat = new THREE.MeshStandardMaterial({ color: b.color })
               const faceMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4 })
-              const landmark = buildRooftopLandmark(b.id)
-              const badgeY = roofY + (landmark || TALL_MARKERS.has(b.id) ? 3.8 : 3.0)
+              const badgeY = roofY + (TALL_MARKERS.has(b.id) ? 3.8 : 3.0)
               // The mast stands on whatever is under it: a dome, a flat roof or a yard.
               const down = new THREE.Raycaster(
                 new THREE.Vector3(g.position.x + cx, bounds.max.y + 1, g.position.z + cz),
@@ -1197,18 +1190,6 @@ export function CityView({
               const mast = new THREE.Mesh(badgeMastGeo, rimMat)
               mast.scale.y = badgeY - 1.8 - mastFrom
               mast.position.set(cx, mastFrom + mast.scale.y / 2, cz)
-              if (landmark) {
-                landmark.position.set(cx, roofY, cz)
-                landmark.traverse((lo) => {
-                  const lm = lo as THREE.Mesh
-                  if (lm.isMesh) {
-                    lm.userData.buildingId = b.id
-                    pickables.push(lm)
-                    own.push(...(Array.isArray(lm.material) ? lm.material : [lm.material]))
-                  }
-                })
-                g.add(landmark)
-              }
               const pivot = new THREE.Group()
               pivot.position.set(cx, badgeY, cz)
               pivot.rotation.y = (bIdx * 0.65) % (Math.PI * 2)
@@ -2683,49 +2664,4 @@ function buildBats(count = 130) {
   }
   update(1)
   return { mesh, update }
-}
-
-/** Distinct procedural rooftop landmarks so lookalike buildings are recognizable at a glance. */
-function buildRooftopLandmark(buildingId: string): THREE.Group | null {
-  const g = new THREE.Group()
-  const wallMat = new THREE.MeshStandardMaterial({ color: PALETTE.wall, roughness: 0.45 })
-  const steelMat = new THREE.MeshStandardMaterial({ color: PALETTE.steel, roughness: 0.45 })
-  const kerbMat = new THREE.MeshStandardMaterial({ color: PALETTE.kerb, roughness: 0.55 })
-
-  switch (buildingId) {
-    case 'telecom-mast-exchange': {
-      // Tall comms spire + angled parabolic satellite dish.
-      const accentMat = new THREE.MeshStandardMaterial({
-        color: BUILDING_COLOR['telecom-mast-exchange'],
-        roughness: 0.35,
-      })
-      const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.18, 3.2, 8), steelMat)
-      spire.position.set(-0.9, 1.6, -0.6)
-      const cross = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.1, 0.1), accentMat)
-      cross.position.set(-0.9, 2.6, -0.6)
-      const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.2, 0.45, 14), wallMat)
-      dish.position.set(1.0, 0.85, 0.6)
-      dish.rotation.set(0.55, 0, -0.45)
-      const feed = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.7, 8), accentMat)
-      feed.position.set(1.25, 1.15, 0.85)
-      feed.rotation.set(0.55, 0, -0.45)
-      g.add(spire, cross, dish, feed)
-      return g
-    }
-    case 'water-treatment-plant-dam': {
-      // Circular rooftop water clarifier basin.
-      const waterMat = new THREE.MeshStandardMaterial({
-        color: BUILDING_COLOR['water-treatment-plant-dam'],
-        roughness: 0.2,
-      })
-      const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.5, 0.55, 16), kerbMat)
-      tank.position.set(0, 0.28, 0)
-      const water = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.1, 16), waterMat)
-      water.position.set(0, 0.55, 0)
-      g.add(tank, water)
-      return g
-    }
-    default:
-      return null
-  }
 }
