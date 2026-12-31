@@ -31,7 +31,7 @@ import { usePersonaStore, type Region } from '@/store/usePersonaStore'
 import { useIsDone } from '@/hooks/useJourney'
 import { allOnPath, rolePathForPersona, workRoleTitle } from '@/services/journey/rolePaths'
 import { resolvePreviewRole } from '@/services/journey/previewRole'
-import { startHere } from '@/services/journey/levels'
+import { startHere, startStageForLevel } from '@/services/journey/levels'
 import { STAGES, type TreeLesson } from '@/services/journey/lessons'
 import { NICE_COMPETENCY_AREAS, type NiceProficiencyTier } from '@/data/niceFramework'
 
@@ -71,6 +71,8 @@ export function RoleMapView({ frame }: { frame?: RoleMapFrame } = {}) {
   const path = useMemo(() => preview?.path ?? rolePathForPersona(persona), [preview, persona])
   const everything = useMemo(() => (path ? allOnPath(path) : []), [path])
   const here = path ? startHere(path.parts, level, isDone) : null
+  // A level is set only while no role is chosen; without one, the start is the next module not done.
+  const fromLevel = level !== null && here !== null && here.stage >= startStageForLevel(level)
 
   const byStage = useMemo(
     () =>
@@ -319,7 +321,8 @@ export function RoleMapView({ frame }: { frame?: RoleMapFrame } = {}) {
                       >
                         {here.title}
                       </Link>{' '}
-                      (stage {here.stage}, from your level).
+                      (stage {here.stage},{' '}
+                      {fromLevel ? 'from your level' : 'your next unfinished module'}).
                     </span>
                   ) : undefined
                 }
