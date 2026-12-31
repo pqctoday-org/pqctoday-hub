@@ -4,10 +4,16 @@ import { criticalityRank } from '@/data/threatRowRules'
 
 // Ordering of the evidence field: since ruling R2 (2026-09-24) it is lineage only — source
 // confirmed, claims the cited document states, trusted-source id (see `evidenceStrength`).
-export type SortField = 'industry' | 'threatId' | 'criticality' | 'evidence'
+export type SortField = 'industry' | 'threatId' | 'criticality' | 'evidence' | 'newest'
 export type SortDirection = 'asc' | 'desc'
 
-const SORT_FIELDS: readonly SortField[] = ['industry', 'threatId', 'criticality', 'evidence']
+const SORT_FIELDS: readonly SortField[] = [
+  'industry',
+  'threatId',
+  'criticality',
+  'evidence',
+  'newest',
+]
 
 /** The page's own order: most urgent first (severity), as the list is read (owner decision 54). */
 export const DEFAULT_SORT: { field: SortField; dir: SortDirection } = {
@@ -32,6 +38,9 @@ export function threatSortDirParam(value: string | null, sortValue?: string | nu
   return sortValue ? 'asc' : DEFAULT_SORT.dir
 }
 
+/** New in the latest data update, then changed in it, then the rest. */
+const changeRank = (t: ThreatItem) => (t.status === 'New' ? 2 : t.status === 'Updated' ? 1 : 0)
+
 /**
  * The page's one ordering of threats, shared by the desktop table/cards and
  * the phone list. Industry sorts by name, then most critical first; unrated
@@ -50,6 +59,14 @@ export function compareThreats(
         : b.industry.localeCompare(a.industry)
     }
     return criticalityRank(b.criticality) - criticalityRank(a.criticality)
+  }
+  if (field === 'newest') {
+    const later =
+      changeRank(b) - changeRank(a) ||
+      (b.lastVerified ?? '').localeCompare(a.lastVerified ?? '') ||
+      criticalityRank(b.criticality) - criticalityRank(a.criticality)
+    // The same rank: the ID, whichever way the list runs.
+    return (dir === 'asc' ? -later : later) || a.threatId.localeCompare(b.threatId)
   }
   let valA: string | number = ''
   let valB: string | number = ''

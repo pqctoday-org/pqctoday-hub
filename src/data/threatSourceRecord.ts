@@ -5,9 +5,16 @@
  * The record is found in this order: a reviewed link of the threat (`related_standards`,
  * `secondary_source_ref`) that has the threat's own source address; any open document with that
  * address; an open document whose full title is written in the threat's source line (the same
- * document kept at another address). A threat with none has no Library record, and none is guessed.
+ * document kept at another address). When the only copy is a retired one that names its successor,
+ * the successor is offered as the newer version. A threat with none has no Library record, and none
+ * is guessed.
  */
-import { findStandard, openStandards, type StandardRef } from './standardsRegistry'
+import {
+  findStandard,
+  openStandards,
+  retiredStandards,
+  type StandardRef,
+} from './standardsRegistry'
 import { getTrustedSource, type TrustedSource } from './trustedSourcesData'
 import type { ThreatItem } from './threatsData'
 
@@ -40,13 +47,15 @@ const MIN_TITLE_WORDS = 5
 
 export interface ThreatSourceRecord {
   record: StandardRef
-  matchedBy: 'address' | 'title'
+  /** `newer`: the Library holds a later version of the cited document. */
+  matchedBy: 'address' | 'title' | 'newer'
 }
 
 export function findSourceRecord(
   threat: Pick<ThreatItem, 'mainSource' | 'sourceUrl' | 'relatedStandards' | 'secondarySources'>,
   documents: readonly StandardRef[],
-  byId: (id: string) => StandardRef | undefined
+  byId: (id: string) => StandardRef | undefined,
+  retired: readonly StandardRef[] = []
 ): ThreatSourceRecord | null {
   const key = sameDocumentKey(threat.sourceUrl)
   if (key) {
@@ -65,15 +74,20 @@ export function findSourceRecord(
     return title.split(' ').length >= MIN_TITLE_WORDS && line.includes(` ${title} `)
   })
   // Two documents with the title: which one is cited is not known, so neither is claimed.
-  return titled.length === 1 ? { record: titled[0], matchedBy: 'title' } : null
+  if (titled.length === 1) return { record: titled[0], matchedBy: 'title' }
+  const replaced = key ? retired.find((d) => sameDocumentKey(d.url) === key) : undefined
+  const newer = replaced?.supersededBy ? byId(replaced.supersededBy) : undefined
+  return newer && !newer.retired ? { record: newer, matchedBy: 'newer' } : null
 }
 
 let documents: StandardRef[] | null = null
+let retiredDocuments: StandardRef[] | null = null
 
 /** `findSourceRecord` against the Library and the other collections. */
 export function threatSourceRecord(threat: ThreatItem): ThreatSourceRecord | null {
   documents ??= openStandards()
-  return findSourceRecord(threat, documents, findStandard)
+  retiredDocuments ??= retiredStandards()
+  return findSourceRecord(threat, documents, findStandard, retiredDocuments)
 }
 
 const ISSUER: Record<TrustedSource['sourceType'], string> = {
@@ -86,9 +100,23 @@ const ISSUER: Record<TrustedSource['sourceType'], string> = {
   Open_Source_Project: 'an open-source project',
 }
 
+const hostOf = (address: string): string => {
+  try {
+    return new URL(address).hostname.toLowerCase()
+  } catch {
+    return ''
+  }
+}
+/** A government's own address: nsa.gov, defense.gov, army.mil, cyber.gov.au, ncsc.gov.uk, moda.gov.tw. */
+const isGovernmentHost = (host: string) => /(^|\.)(gov|mil)(\.[a-z]{2})?$/.test(host)
+/** A blog, by its address. A post there may be a guest's: it is not the publisher's formal document. */
+const isBlog = (address: string) =>
+  /^blogs?\./.test(hostOf(address)) || /^https?:\/\/[^/]+\/(?:[^/]+\/)?blogs?\//i.test(address)
+
 /**
  * What kind of document the source is, in words, or null when nothing says. The document's own
- * description (a thesis, a draft) wins, then its type in the Library, then who issued it. How good
+ * description (a thesis, a draft) wins, then its type in the Library, then who issued it: a document
+ * on a government's own address is a government document, whatever the registry says. How good
  * the ADDRESS is (`source_url_quality`) says nothing about the document, so it is not used.
  */
 export function sourceKindText(
@@ -106,13 +134,23 @@ export function sourceKindText(
   if (documentType === 'RFC') return 'IETF RFC'
   if (documentType === 'Standard') return 'published standard or specification'
   if (documentType === 'Regulation') return 'law or regulation'
-  if (documentType === 'Research Paper' || (!documentType && issuerType === 'Academic'))
+  if (
+    documentType === 'Research Paper' ||
+    (issuerType === 'Academic' && (!documentType || threat.peerReviewed === 'yes'))
+  )
     return threat.peerReviewed === 'yes'
       ? 'peer-reviewed research paper'
       : 'research paper (not marked as peer reviewed)'
   // eslint-disable-next-line security/detect-object-injection -- closed union
-  const issuer = issuerType && ISSUER[issuerType]
+  const issuer = isGovernmentHost(hostOf(threat.sourceUrl))
+    ? ISSUER.Government
+    : issuerType && ISSUER[issuerType]
+  if (isBlog(threat.sourceUrl))
+    return issuer ? `blog article on the website of ${issuer}` : 'blog article'
   if (documentType === 'Article') return issuer ? `web article from ${issuer}` : 'web article'
+  // Filed as a reference and not a file to download: a page of the issuer's website.
+  if (documentType === 'Reference' && !/pdf|\.docx?$/i.test(threat.sourceUrl))
+    return issuer ? `web page from ${issuer}` : 'web page'
   return issuer ? `document from ${issuer}` : null
 }
 

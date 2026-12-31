@@ -13,7 +13,7 @@ export const threatsAiCopy = {
   notice: 'About this content: educational — not a risk rating for your organization.',
   empty: 'AI cases are being reviewed; none are published yet.',
   parts:
-    'Each case says what part AI had: the method the attacker used, or the target (an AI system, its code, its designs or access to it).',
+    'Each case says what AI was: the method the attacker used, or the target (an AI system, its code, its designs or access to it).',
   coverage:
     'Not a complete list: a case is shown only when its source is saved in our libraries. Research demonstrations are labelled and are not attacks.',
   severity:

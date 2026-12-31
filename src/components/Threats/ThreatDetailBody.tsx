@@ -33,6 +33,8 @@ import {
 } from '@/data/threatEducationalAssessment'
 import { AI_ATTACK_RECORDS } from '@/data/aiAttackRecords'
 import { MODULE_CATALOG } from '../PKILearning/moduleData'
+import { formatDate } from '@/lib/format'
+import { findStandard } from '@/data/standardsRegistry'
 import { threatStandardLinks } from '@/data/threatRelatedStandards'
 import {
   THREAT_RECORD_TYPE_LABELS,
@@ -42,7 +44,12 @@ import {
 import { threatSourceKindLine, threatSourceRecord } from '@/data/threatSourceRecord'
 import { ThreatResponsePractice } from '@/components/Threats/ThreatResponsePractice'
 import { getSocUseCases, getIrPlaybooks, getShorTier, SHOR_TIER_DEFS } from './threatClassification'
-import { formatSocCite, SOC_CTI_SECTION, SOC_LEARN_MODULE_HREF } from '@/data/socQuantumPlaybook'
+import {
+  formatSocCite,
+  SOC_CTI_SECTION,
+  SOC_FRAMEWORK_REF,
+  SOC_LEARN_MODULE_HREF,
+} from '@/data/socQuantumPlaybook'
 import { getReplacementAttackProfiles } from '@/data/implementationAttackProfiles'
 import { attackProfileId } from '@/components/Algorithms/attackDeepLink'
 import { NOT_YET_SPECIFIED } from '@/data/threatRowRules'
@@ -57,6 +64,7 @@ import {
 } from '@/data/threatClaimStatus'
 import { aiAttacksHref, type ThreatDetailTab } from './threatsUrlParams'
 import { classChipProps, severityChipProps } from './threatGrammar'
+import { LandscapeLinks } from './LandscapeLinks'
 import { ThreatWorldLinks } from './ThreatWorldLinks'
 
 /** An at-risk / PQC field, or an honest "not yet specified" when blank. */
@@ -119,6 +127,7 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
         {sitePriorityRationale(threat)}
       </p>
 
+      <LandscapeLinks industry={threat.industry} />
       <ThreatWorldLinks threat={threat} />
       {AI_ATTACK_RECORDS.some((r) => r.industry === threat.industry) && (
         <Link
@@ -247,17 +256,20 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
             tabIndex={0}
           >
             <p className="type-small text-muted-foreground mb-3">
-              Site-mapped examples for this threat class, drawn from the self-published Applied
-              Quantum PQC Migration Framework v3.0. Treat them as teaching prompts to adapt and
-              validate, not authoritative control requirements.
+              Examples we matched to this kind of threat, from the self-published{' '}
+              <Link
+                to={findStandard(SOC_FRAMEWORK_REF)?.deepLink ?? '/library'}
+                className="text-primary hover:underline"
+              >
+                Applied Quantum PQC Migration Framework v3.0
+              </Link>
+              . Treat them as teaching prompts to adapt and validate, not authoritative control
+              requirements.
             </p>
             <ul className="space-y-2.5">
               {getSocUseCases(threat).map((uc) => (
                 <li key={uc.id} className="bg-muted/30 rounded-lg border border-border/50 p-3">
-                  <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <Chip family="category" word={uc.code} />
-                    <span className="type-small font-semibold text-foreground">{uc.title}</span>
-                  </div>
+                  <p className="type-small font-semibold text-foreground mb-1">{uc.title}</p>
                   <p className="type-small text-muted-foreground">{uc.summary}</p>
                   <p className="type-small text-muted-foreground mt-1">
                     Source: {formatSocCite(uc.source)}
@@ -292,8 +304,14 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
             tabIndex={0}
           >
             <p className="type-small text-muted-foreground mb-3">
-              Site-mapped incident-response examples from the same self-published source. Validate
-              triggers, evidence and escalation paths against your own procedures.
+              Incident-response examples we matched to this kind of threat, from the self-published{' '}
+              <Link
+                to={findStandard(SOC_FRAMEWORK_REF)?.deepLink ?? '/library'}
+                className="text-primary hover:underline"
+              >
+                Applied Quantum PQC Migration Framework v3.0
+              </Link>
+              . Validate triggers, evidence and escalation paths against your own procedures.
             </p>
             <ul className="space-y-2.5">
               {getIrPlaybooks(threat).map((pb) => (
@@ -406,6 +424,17 @@ export const ThreatSourceAndTrust: React.FC<{ threat: ThreatItem }> = ({ threat 
                   The same title, saved from another address.
                 </span>
               )}
+              {sourceRecord.matchedBy === 'newer' && (
+                <span className="block text-muted-foreground">
+                  A newer version of the document this record cites.
+                </span>
+              )}
+            </p>
+          )}
+          {!sourceRecord && threat.sourceUrl && (
+            <p className="mt-1 type-small text-muted-foreground" data-testid="threat-source-direct">
+              This document is not in our Library. The link above opens it on its publisher&apos;s
+              website, {new URL(threat.sourceUrl).hostname.replace(/^www\./, '')}.
             </p>
           )}
           <ul className="mt-2 space-y-1 type-small text-muted-foreground leading-relaxed">
@@ -446,7 +475,10 @@ export const ThreatSourceAndTrust: React.FC<{ threat: ThreatItem }> = ({ threat 
             {threat.lastVerified && (
               <li className="flex items-start gap-1.5">
                 <CalendarCheck size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
-                <span>Last verified {threat.lastVerified}</span>
+                <span>
+                  Record last checked on{' '}
+                  {formatDate(threat.lastVerified, 'day', { relative: false })}
+                </span>
               </li>
             )}
           </ul>
@@ -457,12 +489,14 @@ export const ThreatSourceAndTrust: React.FC<{ threat: ThreatItem }> = ({ threat 
           )}
           {secondSources.map((s) => (
             <p key={s.ref} className="mt-2 type-small text-muted-foreground leading-relaxed">
+              Also stated in{' '}
               <Link
                 to={`/library?ref=${encodeURIComponent(s.ref)}`}
                 className="text-primary hover:underline"
               >
-                {s.text}
+                {findStandard(s.ref)?.title || 'another document in our Library'}
               </Link>
+              : {s.claims}.
             </p>
           ))}
         </div>

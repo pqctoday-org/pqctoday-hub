@@ -133,10 +133,10 @@ export function ThreatViewerHost({
     [navigate, related]
   )
 
-  const openSource =
-    threat?.sourceUrl && threat.sourceUrlQuality !== 'url_needs_review'
-      ? { href: threat.sourceUrl, label: 'Open cited source' }
-      : undefined
+  // Always offered: a record for which we look for a stronger source says so in its trust line.
+  const openSource = threat?.sourceUrl
+    ? { href: threat.sourceUrl, label: 'Open cited source' }
+    : undefined
 
   return (
     <RecordViewer

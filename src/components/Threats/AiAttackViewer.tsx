@@ -1,14 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** Opens one AI attack record in the one record viewer, with its links to the City. */
 import { useMemo } from 'react'
-import { ArrowRight, Earth, Images } from 'lucide-react'
+import { ArrowRight, BookOpen, Earth, Images, ShieldCheck } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
-import { RecordViewer, goPath, useRelatedRecords, type ViewerRecord } from '@/components/grammar'
+import {
+  Heading,
+  RecordViewer,
+  goPath,
+  useRelatedRecords,
+  type ViewerRecord,
+} from '@/components/grammar'
 import { CITY_BUILDINGS } from '@/components/World/cityBuildings'
 import { storyBuilding, storyById } from '@/components/World/cityStories'
 import { worldStoryHref } from '@/components/World/worldHref'
 import type { AiAttackRecord } from '@/data/aiAttackRecords'
-import { findCollectionReference } from '@/data/referenceCollections'
 import { findStandard } from '@/data/standardsRegistry'
 import { threatsData } from '@/data/threatsData'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
@@ -17,7 +22,10 @@ import {
   AI_PART_LABEL,
   DEVELOPING_LABEL,
   aiAttackSourceLabel,
+  caseDate,
 } from './aiAttackLabels'
+import { aiDefence, aiLessons } from './aiDefence'
+import { LandscapeLinks } from './LandscapeLinks'
 import { aiCaseLinks, mergeRelated, relatedHref } from './threatRelatedItems'
 import { aiAttacksHref, threatsIndustryHref } from './threatsUrlParams'
 
@@ -66,6 +74,47 @@ function WorldLinks({ record }: { record: AiAttackRecord }) {
   )
 }
 
+/** What protects against the case, as far as the site says, and the lessons that teach it. */
+function Defence({ record }: { record: AiAttackRecord }) {
+  const defence = aiDefence(record)
+  const lessons = aiLessons(record)
+  return (
+    <section
+      className="rounded-lg border border-primary/20 bg-primary/10 p-4"
+      data-testid="ai-defence"
+    >
+      <Heading className="type-eyebrow mb-2 flex items-center gap-2 text-heading">
+        <ShieldCheck size={14} aria-hidden="true" /> What protects against this
+      </Heading>
+      {defence ? (
+        <>
+          <p className="type-body">{defence.text}</p>
+          <p className="mt-1 type-small text-muted-foreground">
+            From our City story &ldquo;{defence.storyTitle}&rdquo;, which illustrates this case.
+          </p>
+        </>
+      ) : (
+        <p className="type-body text-muted-foreground">
+          This record does not name a defense yet. These lessons teach how to protect against
+          attacks like it.
+        </p>
+      )}
+      <ul className="mt-2 flex flex-col gap-1" aria-label="Lessons">
+        {lessons.map((l) => (
+          <li key={l.slug}>
+            <Link to={l.href} className={LINK}>
+              <BookOpen size={14} className="shrink-0" aria-hidden="true" />
+              <span>
+                Lesson: {l.title} <span className="text-muted-foreground">({l.why})</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 export function AiAttackViewer({
   record: r,
   onClose,
@@ -79,7 +128,10 @@ export function AiAttackViewer({
   const related = useMemo(
     () =>
       mergeRelated(
-        aiCaseLinks(r, findCollectionReference(r.libraryRecordId)?.moduleIds ?? []),
+        aiCaseLinks(
+          r,
+          aiLessons(r).map((l) => l.slug)
+        ),
         adapted.items ?? []
       ),
     [r, adapted.items]
@@ -91,16 +143,26 @@ export function AiAttackViewer({
       status: { family: 'severity', word: r.severity },
       title: r.title,
       summary: r.attackSummary,
+      trustNote:
+        'We saved the source and wrote this record from it. We have not checked the case independently of that source.',
       facts: [
         { key: 'industry', value: r.industry },
-        { key: 'date', label: 'Date', value: r.date },
+        { key: 'date', label: 'Date', value: caseDate(r) },
         { key: 'ai-part', label: 'Part of AI', value: AI_PART_LABEL[r.aiPart] },
         { key: 'basis', label: 'Basis', value: AI_ATTACK_BASIS_LABEL[r.basis] },
         { key: 'source-kind', label: 'Reported by', value: aiAttackSourceLabel(r) },
         ...(r.developing ? [{ key: 'developing', label: 'Note', value: DEVELOPING_LABEL }] : []),
         { key: 'impact', label: 'Impact', value: r.impact, full: true },
       ],
-      detail: <WorldLinks record={r} />,
+      detail: (
+        <div className="flex flex-col gap-4">
+          <Defence record={r} />
+          <div className="flex flex-col gap-1">
+            <LandscapeLinks industry={r.industry} />
+            <WorldLinks record={r} />
+          </div>
+        </div>
+      ),
       sourceAndTrust: (
         <p className="type-body">
           <a
@@ -113,7 +175,7 @@ export function AiAttackViewer({
           </a>{' '}
           ·{' '}
           <Link to={libraryHref(r.libraryRecordId)} className="text-primary hover:underline">
-            Library record {r.libraryRecordId}
+            Library record of this source: {findStandard(r.libraryRecordId)?.title ?? r.sourceTitle}
           </Link>
         </p>
       ),

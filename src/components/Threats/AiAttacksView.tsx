@@ -3,45 +3,58 @@
  * The AI side of the Threats page (`/threats?side=ai`): the same page, table and viewer as the
  * quantum side, over the AI attack records. With no record published it says so and shows none.
  */
-import { lazy, Suspense, useEffect, useMemo } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
+import { FilterDrawer } from '@/components/common/FilterDrawer'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { threatsAiCopy, threatsHeading } from '@/components/cataloguePageCopy'
 import {
   Chip,
   DataTable,
-  FacetPill,
+  FacetColumn,
   FilterRow,
   ListPage,
   NoticeLine,
   PageHeader,
+  RecordList,
+  SortControl,
   type ActiveFilter,
   type DataColumn,
+  type FacetColumnGroup,
 } from '@/components/grammar'
 import {
   AI_ATTACK_BASES,
+  AI_ATTACK_SEVERITIES,
   aiHadPart,
   loadAiAttackRecords,
   type AiAttackBasis,
   type AiAttackRecord,
 } from '@/data/aiAttackRecords'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
+import { usePersonaStore } from '@/store/usePersonaStore'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { THREAT_SECTORS } from '@/data/threatRowRules'
-import { sectorsFromLink, UNKNOWN_SECTOR_MESSAGE } from './threatSectorLink'
+import {
+  savedIndustryLabel,
+  savedSectors,
+  sectorsFromLink,
+  UNKNOWN_SECTOR_MESSAGE,
+} from './threatSectorLink'
 import {
   AI_ATTACK_BASIS_LABEL,
   AI_PART_LABEL,
   DEVELOPING_LABEL,
   aiAttackSourceLabel,
+  caseDate,
 } from './aiAttackLabels'
 import { getIndustryIcon } from './threatsHelper'
-import { ThreatListStatus } from './ThreatListStatus'
+import { ListLandscapeLink, ThreatListStatus } from './ThreatListStatus'
 import { ThreatSideSwitch } from './ThreatSideSwitch'
-import { aiAttacksHref, threatIdParam } from './threatsUrlParams'
+import { aiAttacksHref, severityFromParam, severitySlug, threatIdParam } from './threatsUrlParams'
 
 const AiAttackViewer = lazy(() =>
   import('./AiAttackViewer').then((m) => ({ default: m.AiAttackViewer }))
@@ -55,6 +68,8 @@ const COLUMNS: DataColumn<AiAttackRecord>[] = [
       <span className="flex flex-col gap-0.5">
         <span className="type-body font-semibold break-words">{r.title}</span>
         <code className="type-code text-muted-foreground">{r.id}</code>
+        {/* Below 1280 px the date has no column of its own. */}
+        <span className="type-small text-muted-foreground xl:hidden">{caseDate(r)}</span>
         {r.developing && <span className="type-small text-status-warning">{DEVELOPING_LABEL}</span>}
       </span>
     ),
@@ -83,10 +98,8 @@ const COLUMNS: DataColumn<AiAttackRecord>[] = [
     key: 'part',
     header: 'Part of AI',
     render: (r) => <span className="break-words">{AI_PART_LABEL[r.aiPart]}</span>,
-    // The only detail on a phone card: a second one would be cut off.
-    phone: 'meta',
-    phoneMeta: (r) => AI_PART_LABEL[r.aiPart],
-    className: 'min-w-[96px]',
+    // Below 1280 px the filters and the open record give it; the basis and the date keep their place.
+    className: 'min-w-[96px] max-xl:hidden',
   },
   {
     key: 'basis',
@@ -100,7 +113,12 @@ const COLUMNS: DataColumn<AiAttackRecord>[] = [
       </span>
     ),
   },
-  { key: 'date', header: 'Date', className: 'whitespace-nowrap' },
+  {
+    key: 'date',
+    header: 'Date',
+    render: (r) => caseDate(r),
+    className: 'whitespace-nowrap max-xl:hidden',
+  },
   {
     key: 'impact',
     header: 'Impact',
@@ -109,6 +127,33 @@ const COLUMNS: DataColumn<AiAttackRecord>[] = [
     className: 'min-w-[150px] max-xl:hidden',
   },
 ]
+
+/** The orders the list offers; the first is the page's own. */
+const SORTS = [
+  { id: 'severity', label: 'Severity, most urgent first' },
+  { id: 'newest', label: 'Newest case first' },
+  { id: 'industry', label: 'Industry A–Z' },
+] as const
+
+/** The search: every word must be somewhere in the case. */
+const matchesCase = (r: AiAttackRecord, query: string): boolean => {
+  const text = [
+    r.id,
+    r.title,
+    r.attackSummary,
+    r.impact,
+    r.industry,
+    r.sourceTitle,
+    AI_PART_LABEL[r.aiPart],
+    AI_ATTACK_BASIS_LABEL[r.basis],
+  ]
+    .join(' ')
+    .toLowerCase()
+  return query
+    .toLowerCase()
+    .split(/\s+/)
+    .every((word) => text.includes(word))
+}
 
 /** The two part-of-AI filters; a case of both kinds is in each. */
 const AI_PART_FILTERS = ['method', 'target'] as const
@@ -124,17 +169,31 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
   )
   // The same reading of a sector link as the quantum side: current names, old names and slugs.
   const { sectors: named, unknown } = sectorsFromLink(params.get('industry'))
-  const chosenIndustries = named.filter((s) => industries.includes(s))
+  // The industry saved with the reader's role narrows this side as it does the quantum side, until
+  // the reader clears it, or follows a link to a case outside it.
+  const storeIndustries = usePersonaStore((s) => s.selectedIndustries)
+  const saved = savedSectors(storeIndustries, industries)
+  const [savedOff, setSavedOff] = useState(() => {
+    const linked = records.find((r) => r.id === threatIdParam(params))
+    return linked !== undefined && !saved.includes(linked.industry)
+  })
+  const industryIsSaved = !params.get('industry') && !savedOff && saved.length > 0
+  const chosenIndustries = industryIsSaved ? saved : named.filter((s) => industries.includes(s))
   const wantedWithoutCase = named.filter((s) => !industries.includes(s))
   const sectorsWithoutCase = THREAT_SECTORS.filter((s) => !industries.includes(s))
   const part = AI_PART_FILTERS.find((p) => p === params.get('part')?.toLowerCase()) ?? null
   const basis: AiAttackBasis | null =
     AI_ATTACK_BASES.find((b) => b === params.get('basis')?.toLowerCase()) ?? null
+  const severity = severityFromParam(params.get('severity'), AI_ATTACK_SEVERITIES)
+  const query = params.get('q') ?? ''
+  const sort = SORTS.find((s) => s.id === params.get('sort'))?.id ?? 'severity'
+  const isPhone = useIsMobileShell()
   const openId = threatIdParam(params)
   const openRecord = openId ? records.find((r) => r.id === openId) : undefined
 
   /** Write some keys and leave the rest; opening a record is a step Back undoes. */
-  const write = (changes: Record<string, string | null>, push = false) =>
+  const write = (changes: Record<string, string | null>, push = false) => {
+    if ('industry' in changes) setSavedOff(true)
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev)
@@ -152,13 +211,27 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
       },
       { replace: !push }
     )
+  }
 
-  const inIndustry = records.filter(
-    (r) => chosenIndustries.length === 0 || chosenIndustries.includes(r.industry)
-  )
-  const rows = inIndustry.filter(
-    (r) => (!basis || r.basis === basis) && (!part || aiHadPart(r, part))
-  )
+  /** One test for every filter; the count of a filter leaves that filter out. */
+  const passes = (r: AiAttackRecord, skip?: 'industry' | 'severity' | 'basis' | 'part') =>
+    (skip === 'industry' ||
+      chosenIndustries.length === 0 ||
+      chosenIndustries.includes(r.industry)) &&
+    (skip === 'severity' || !severity || r.severity === severity) &&
+    (skip === 'basis' || !basis || r.basis === basis) &&
+    (skip === 'part' || !part || aiHadPart(r, part)) &&
+    (!query.trim() || matchesCase(r, query.trim()))
+  // `records` comes most urgent first; the sort is stable, so equal records keep that order.
+  const rows = records
+    .filter((r) => passes(r))
+    .sort((a, b) =>
+      sort === 'newest'
+        ? b.date.localeCompare(a.date)
+        : sort === 'industry'
+          ? a.industry.localeCompare(b.industry)
+          : 0
+    )
 
   useEffect(() => {
     const { setPageActions, clearPageActions } = usePageActionsStore.getState()
@@ -182,14 +255,34 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
     return () => clearPageActions()
   }, [])
 
-  const clearAll = () => write({ industry: null, basis: null, part: null })
+  const clearAll = () => write({ industry: null, basis: null, part: null, severity: null, q: null })
   const activeFilters: ActiveFilter[] = [
-    ...chosenIndustries.map((ind) => ({
-      id: `industry:${ind}`,
-      label: `Industry: ${ind}`,
-      onClear: () =>
-        write({ industry: chosenIndustries.filter((x) => x !== ind).join(',') || null }),
-    })),
+    ...(industryIsSaved
+      ? [
+          {
+            id: 'industry:saved',
+            label: savedIndustryLabel(storeIndustries, chosenIndustries),
+            onClear: () => write({ industry: null }),
+          },
+        ]
+      : chosenIndustries.map((ind) => ({
+          id: `industry:${ind}`,
+          label: `Industry: ${ind}`,
+          onClear: () =>
+            write({ industry: chosenIndustries.filter((x) => x !== ind).join(',') || null }),
+        }))),
+    ...(severity
+      ? [
+          {
+            id: 'severity',
+            label: `Severity: ${severity}`,
+            onClear: () => write({ severity: null }),
+          },
+        ]
+      : []),
+    ...(query.trim()
+      ? [{ id: 'q', label: `Search: ${query.trim()}`, onClear: () => write({ q: null }) }]
+      : []),
     ...(basis
       ? [
           {
@@ -204,9 +297,131 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
       : []),
   ]
 
+  const search = {
+    value: query,
+    onChange: (v: string) => write({ q: v || null }),
+    label: 'Search AI cases',
+  }
+  const severityFacets = {
+    facetKey: 'severity',
+    allLabel: 'All severities',
+    facets: AI_ATTACK_SEVERITIES.filter((s) => records.some((r) => r.severity === s)).map((s) => ({
+      slug: severitySlug(s),
+      label: s,
+      count: records.filter((r) => passes(r, 'severity') && r.severity === s).length,
+    })),
+    value: severity ? severitySlug(severity) : null,
+    onFacetChange: (slug: string | null) => write({ severity: slug }),
+  }
+  const industryLens = (
+    <FilterDropdown
+      pill="Industry"
+      items={industries.map((i) => ({ id: i, label: i }))}
+      selectedId="All"
+      onSelect={() => {}}
+      multiSelectedIds={chosenIndustries}
+      onMultiSelect={(ids) => write({ industry: ids.join(',') || null })}
+      defaultLabel="Industry"
+      ariaLabel="Industry"
+    />
+  )
+  const facetGroups: FacetColumnGroup[] = [
+    {
+      id: 'part',
+      title: 'What AI was in the case',
+      active: part !== null,
+      items: AI_PART_FILTERS.map((p) => ({
+        id: p,
+        // eslint-disable-next-line security/detect-object-injection -- closed union
+        label: AI_PART_LABEL[p],
+        count: records.filter((r) => passes(r, 'part') && aiHadPart(r, p)).length,
+        pressed: part === p,
+        onToggle: (on: boolean) => write({ part: on ? p : null }),
+      })),
+      children: records.some((r) => r.aiPart === 'both') ? (
+        <p className="type-small text-muted-foreground">
+          A case in which AI was both is counted in both.
+        </p>
+      ) : undefined,
+    },
+    {
+      id: 'basis',
+      title: 'Basis',
+      active: basis !== null,
+      items: AI_ATTACK_BASES.map((b) => ({
+        id: b,
+        // eslint-disable-next-line security/detect-object-injection -- closed union
+        label: AI_ATTACK_BASIS_LABEL[b],
+        count: records.filter((r) => passes(r, 'basis') && r.basis === b).length,
+        pressed: basis === b,
+        onToggle: (on: boolean) => write({ basis: on ? b : null }),
+      })),
+    },
+    {
+      id: 'industry',
+      title: 'Industry',
+      active: chosenIndustries.length > 0,
+      items: industries.map((ind) => ({
+        id: ind,
+        label: ind,
+        count: records.filter((r) => passes(r, 'industry') && r.industry === ind).length,
+        pressed: chosenIndustries.includes(ind),
+        onToggle: (on: boolean) =>
+          write({
+            industry:
+              (on ? [...chosenIndustries, ind] : chosenIndustries.filter((x) => x !== ind)).join(
+                ','
+              ) || null,
+          }),
+      })),
+    },
+  ]
+  const facetColumn = <FacetColumn groups={facetGroups} label="Filter the AI cases" />
+  const filters = isPhone ? (
+    <div data-filter-part className="flex items-center gap-1.5">
+      <FilterDrawer
+        filterContent={
+          <>
+            {industryLens}
+            <FilterRow {...severityFacets} />
+            {facetColumn}
+          </>
+        }
+        activeFilterCount={activeFilters.length}
+        onClearAll={clearAll}
+      />
+      <div className="min-w-0 flex-1">
+        <FilterRow facetKey="q" facets={[]} value={null} onFacetChange={() => {}} search={search} />
+      </div>
+    </div>
+  ) : (
+    <FilterRow {...severityFacets} lens={industryLens} search={search} />
+  )
+  const list = {
+    title: 'AI cases',
+    hideTitle: false,
+    rows,
+    onOpen: (id: string) => write({ open: id }, true),
+    openTag: openRecord?.id ?? null,
+    emptyThing: 'AI cases',
+    activeFilter: activeFilters.map((f) => f.label).join(' · ') || undefined,
+    onClearFilters: activeFilters.length > 0 ? clearAll : undefined,
+    aside: (
+      <SortControl
+        value={sort}
+        onChange={(id) => write({ sort: id === 'severity' ? null : id })}
+        options={SORTS.map((o) => ({ ...o }))}
+      />
+    ),
+  }
+
   return (
     <ListPage
       className={cn('pb-24', phoneGutter)}
+      skipToMain={records.length > 0 ? 'Skip to the list' : undefined}
+      reserveViewer
+      facets={records.length > 0 && !isPhone ? facetColumn : undefined}
+      facetsLabel="Filter the AI cases"
       header={
         <PageHeader
           title={threatsHeading.title}
@@ -252,42 +467,7 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
         </>
       }
       // With nothing published there is nothing to filter.
-      filters={
-        records.length > 0 ? (
-          <FilterRow
-            facetKey="basis"
-            label="Basis"
-            facets={AI_ATTACK_BASES.map((b) => ({
-              slug: b,
-              label: AI_ATTACK_BASIS_LABEL[b],
-              count: inIndustry.filter((r) => r.basis === b).length,
-            }))}
-            value={basis}
-            onFacetChange={(slug) => write({ basis: slug })}
-            extra={AI_PART_FILTERS.map((p) => (
-              <FacetPill
-                key={p}
-                label={AI_PART_LABEL[p]}
-                count={inIndustry.filter((r) => aiHadPart(r, p)).length}
-                pressed={part === p}
-                onToggle={(on) => write({ part: on ? p : null })}
-              />
-            ))}
-            lens={
-              <FilterDropdown
-                pill="Industry"
-                items={industries.map((i) => ({ id: i, label: i }))}
-                selectedId="All"
-                onSelect={() => {}}
-                multiSelectedIds={chosenIndustries}
-                onMultiSelect={(ids) => write({ industry: ids.join(',') || null })}
-                defaultLabel="Industry"
-                ariaLabel="Industry"
-              />
-            }
-          />
-        ) : undefined
-      }
+      filters={records.length > 0 ? filters : undefined}
       main={
         <div className="flex flex-col gap-2">
           {records.length === 0 ? (
@@ -324,7 +504,8 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
               <p className="type-small text-muted-foreground">
                 {threatsAiCopy.parts} {threatsAiCopy.coverage} {threatsAiCopy.severity}
               </p>
-              {sectorsWithoutCase.length > 0 && (
+              <ListLandscapeLink industries={industryIsSaved ? [] : chosenIndustries} />
+              {sectorsWithoutCase.length > 0 && activeFilters.length === 0 && (
                 <p
                   className="type-small text-muted-foreground"
                   data-testid="ai-sectors-without-case"
@@ -333,18 +514,31 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
                   reports one.
                 </p>
               )}
-              <DataTable
-                title="AI cases"
-                hideTitle={false}
-                columns={COLUMNS}
-                rows={rows}
-                getTag={(r) => r.id}
-                onOpen={(id) => write({ open: id }, true)}
-                openTag={openRecord?.id ?? null}
-                emptyThing="AI cases"
-                activeFilter={activeFilters.map((f) => f.label).join(' · ') || undefined}
-                onClearFilters={activeFilters.length > 0 ? clearAll : undefined}
-              />
+              {isPhone ? (
+                <RecordList
+                  {...list}
+                  // Every case at once: a short list behind a "Show more" button hides half of it.
+                  pageSize={records.length}
+                  toRow={(r) => ({
+                    tag: r.id,
+                    title: r.title,
+                    before: <Chip family="category" word={AI_ATTACK_BASIS_LABEL[r.basis]} />,
+                    meta: [r.industry, caseDate(r)],
+                    metaLimit: 2,
+                    ladderOrder: true,
+                    summary: r.attackSummary,
+                    chips: <Chip family="severity" word={r.severity} />,
+                    details: (
+                      <p className="type-small">
+                        {AI_PART_LABEL[r.aiPart]} · {aiAttackSourceLabel(r)}
+                        {r.developing && ` · ${DEVELOPING_LABEL}`}
+                      </p>
+                    ),
+                  })}
+                />
+              ) : (
+                <DataTable {...list} flowing columns={COLUMNS} getTag={(r) => r.id} />
+              )}
             </>
           )}
         </div>
