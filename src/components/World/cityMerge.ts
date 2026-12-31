@@ -97,7 +97,7 @@ export function mergeStillParts(
     const geometry = mergeGeometries(parts)
     if (!geometry) continue
     const material = (meshes[0].material as THREE.MeshStandardMaterial).clone()
-    material.color.set('#ffffff')
+    material.color.setScalar(1)
     material.vertexColors = true
     const merged = new THREE.Mesh(geometry, material)
     merged.castShadow = meshes[0].castShadow

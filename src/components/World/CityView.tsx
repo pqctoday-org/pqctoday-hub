@@ -20,7 +20,14 @@ import { PERSONAS } from '@/data/learningPersonas'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { ALL_BUILDINGS, CITY_BUILDINGS } from './cityBuildings'
 import { makeBuildingBadgeCanvas } from './cityIcons'
-import { EVENING, GROUP_RING_COLOR, LIGHT_COLOR, PALETTE, TRAIN_PALETTE } from './cityPalette'
+import {
+  EVENING,
+  FOCUS_PAD_COLOR,
+  GROUP_RING_COLOR,
+  LIGHT_COLOR,
+  PALETTE,
+  TRAIN_PALETTE,
+} from './cityPalette'
 import { logWorldBuildingOpened, logWorldStoryOpened } from '@/utils/analytics'
 import { hasUnlistedProtocols } from './cityLinks'
 import { aiStoryBuildingIds } from './cityAiStories'
@@ -58,9 +65,9 @@ import type { AddressStep } from './useWorldAddress'
 import {
   PLACES_DOCK,
   ROOMY_WIDTH,
+  dockedCardArea,
   freeCityArea,
   readingArea,
-  readingCardArea,
   type SidePanel,
 } from './worldCardLayout'
 
@@ -403,18 +410,40 @@ export function CityView({
     return new Set([...first].filter((id) => rest.every((s) => s.has(id))))
   }, [mode, quantumFocus, casesOf, facts.threats, searchHighlight, roleFilter, roleBuildingSet])
 
-  // Buildings whose links are drawn: all (switch on), the selected one, or the tour's stops at its end.
+  // Buildings whose links are drawn: all (switch on), or the tour's stops at its end.
   const tourStops = facts.tourStops
   const tourDone = tour !== null && tour >= tourStops.length
+  // The tour runs in the quantum view, then gives back the view the visitor had.
+  const touring = tour !== null && !tourDone
+  const onTourRef = useRef(tour !== null)
+  onTourRef.current = tour !== null
+  const modeBeforeTour = useRef<BreakMode | null>(null)
+  const tourView = useRef({ on: false, wasDone: false })
+  // The address takes one change at a time: the view waits until the address names the open place.
+  const settled = initialBuildingId === selectedId
+  useEffect(() => {
+    if (!settled) return
+    const view = tourView.current
+    if (touring && !view.on) {
+      if (mode !== 'quantum') {
+        modeBeforeTour.current = mode
+        onChangeMode?.('quantum')
+      } else if (!view.wasDone) modeBeforeTour.current = null
+    } else if (!touring && view.on && modeBeforeTour.current && mode === 'quantum')
+      onChangeMode?.(modeBeforeTour.current)
+    tourView.current = { on: touring, wasDone: tourDone }
+    // Only the start and the end of the tour change the view.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [touring, tourDone, settled])
   const linkedIds = useMemo(() => {
     if (tourDone) return new Set(tourStops.map((s) => s.buildingId))
     if (showLinks) return new Set(CITY_BUILDINGS.map((b) => b.id))
-    return new Set(selectedId ? [selectedId] : [])
-  }, [tourDone, tourStops, showLinks, selectedId])
+    return new Set<string>()
+  }, [tourDone, tourStops, showLinks])
 
   const pictureLinks = useMemo(
-    () => facts.links.filter((l) => linkedIds.has(l.from) || l.to === selectedId),
-    [facts.links, linkedIds, selectedId]
+    () => facts.links.filter((l) => linkedIds.has(l.from)),
+    [facts.links, linkedIds]
   )
 
   const viewRef = useRef<{
@@ -431,7 +460,10 @@ export function CityView({
     modeRef.current = mode
     applyModeRef.current?.(mode)
     applyViewRef.current?.()
-    setExplainer(mode !== 'normal' && !sessionStorage.getItem(EXPLAINER_KEY[mode]))
+    // The tour shows its attacks in the quantum view, and its own card explains them.
+    setExplainer(
+      !onTourRef.current && mode !== 'normal' && !sessionStorage.getItem(EXPLAINER_KEY[mode])
+    )
   }, [mode])
 
   useEffect(() => {
@@ -937,11 +969,6 @@ export function CityView({
       })
     }
     // Group filter, Quantum sub-lens, search highlight, and role highlight fade non-matching buildings.
-    const FOCUS_COLOR: Record<Exclude<QuantumFocus, 'all'>, number> = {
-      hndl: 0xdc2626, // vivid crimson — Act now (Decrypt later)
-      hnfl: 0xd97706, // vivid amber — Plan migration (Forge later)
-      pqc: 0x1d724c, // vivid emerald — Already PQC
-    }
     /** Under Decrypt later or Forge later: only exposed, with no named attack scenario. */
     const exposedOnly = (id: string) => {
       const { mode: m, quantumFocus: q } = viewRef.current
@@ -956,7 +983,7 @@ export function CityView({
         mode: curMode,
         quantumFocus: qf,
       } = viewRef.current
-      const activeFocusColor = curMode === 'quantum' && qf !== 'all' ? FOCUS_COLOR[qf] : null
+      const activeFocusColor = curMode === 'quantum' && qf !== 'all' ? FOCUS_PAD_COLOR[qf] : null
       for (const b of ALL_BUILDINGS) {
         const groupFaded = f !== 'all' && b.group !== f && b.group !== 'shared'
         const focusFaded = hi !== null && !hi.has(b.id)
@@ -972,7 +999,7 @@ export function CityView({
           if (faded) {
             accentMat.color.set(PALETTE.pad)
           } else if (highlighted && activeFocusColor !== null) {
-            accentMat.color.setHex(activeFocusColor)
+            accentMat.color.set(activeFocusColor)
             if (soft) accentMat.color.lerp(new THREE.Color(PALETTE.pad), 0.6)
           }
         }
@@ -987,7 +1014,7 @@ export function CityView({
             (!faded &&
               ((f !== 'all' && (b.group === f || b.group === 'shared')) || (hi !== null && !soft)))
           if (highlighted && activeFocusColor !== null) {
-            ringMat.color.setHex(activeFocusColor)
+            ringMat.color.set(activeFocusColor)
           } else if (showExposure) {
             const share = facts.exposure.get(b.id) ?? 0
             ringMat.color.set(
@@ -1013,7 +1040,7 @@ export function CityView({
         }
         paintPlace(b.id)
       }
-      for (const l of linkLines) l.mesh.visible = ids.has(l.from) || (sel !== null && l.to === sel)
+      for (const l of linkLines) l.mesh.visible = ids.has(l.from)
     }
 
     // Models arrive after the city is shown; each file is fetched once and reused.
@@ -2143,10 +2170,10 @@ export function CityView({
   const placesShown = placesOpen && !introOpen && !explainerOpen
   const cardOpen = introOpen || explainerOpen || placesShown
   // A card or panel that opens or closes changes how much of the City is in sight.
-  const touring = tour !== null
+  const tourCard = tour !== null
   useEffect(() => {
     stageRef.current?.reframe()
-  }, [introOpen, explainerOpen, placesShown, sidePanel, touring, mode, quantumFocus])
+  }, [introOpen, explainerOpen, placesShown, sidePanel, tourCard, tourDone, mode, quantumFocus])
   const closeExplainer = () => {
     if (mode !== 'normal') sessionStorage.setItem(EXPLAINER_KEY[mode], '1')
     setExplainer(false)
@@ -2187,7 +2214,10 @@ export function CityView({
       goToBuilding(entry.targetBuildingId, entry.targetUseCaseId ?? null)
       const found = entry.targetStoryId ? storyById(entry.targetStoryId) : undefined
       if (found) {
-        if (found.kind !== 'other') onChangeMode?.(found.kind)
+        if (found.kind !== 'other') {
+          modeBeforeTour.current = null
+          onChangeMode?.(found.kind)
+        }
         setStory(found)
       }
       return
@@ -2300,7 +2330,8 @@ export function CityView({
           y={hover.y}
         />
       )}
-      {!explainer && !introOpen && !placesShown && (
+      {/* On the tour its card says what is shown here, and the City needs the room. */}
+      {!explainer && !introOpen && !placesShown && (!touring || offerFlatMap) && (
         <div
           data-testid="city-context-banner"
           data-building-open={selected ? 'true' : 'false'}
@@ -2672,7 +2703,7 @@ export function CityView({
         </div>
       )}
       {explainer && mode !== 'normal' && (
-        <div className={readingCardArea(sidePanel)}>
+        <div className={dockedCardArea(sidePanel)}>
           {mode === 'quantum' ? (
             <QuantumExplainer onClose={closeExplainer} onAboutWorld={aboutWorld} hidden={!!story} />
           ) : (

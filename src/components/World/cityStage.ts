@@ -29,7 +29,7 @@ const ROOM = { w: 150, h: 140 }
 /** Closer than this, a place loses its street and its neighbours tower over the camera. */
 const NEAREST = 70
 /** Half the length shown of a place that is very long, such as the airport's runway. */
-const LONGEST = 26
+const LONGEST = 17
 /** The share of a place something hides before it turns to glass, and before it is solid again. */
 const TURNS_TO_GLASS = 0.05
 const SOLID_AGAIN = 0.02
@@ -128,15 +128,18 @@ export function createStage(city: {
         return top === canvas || top === view
       })
     )
-    const rooms = freeRects(free)
-      .map((r) => ({
-        x: r.x * CELL + MARGIN,
-        y: r.y * CELL + MARGIN,
-        w: r.w * CELL - 2 * MARGIN,
-        h: r.h * CELL - 2 * MARGIN,
-      }))
-      .filter((r) => r.w >= least.w && r.h >= least.h)
-    if (rooms.length > 0) return rooms
+    const rooms = freeRects(free).map((r) => ({
+      x: r.x * CELL + MARGIN,
+      y: r.y * CELL + MARGIN,
+      w: r.w * CELL - 2 * MARGIN,
+      h: r.h * CELL - 2 * MARGIN,
+    }))
+    const enough = rooms.filter((r) => r.w >= least.w && r.h >= least.h)
+    if (enough.length > 0) return enough
+    // Nothing is large enough: the part that comes closest is still better than behind a card.
+    const share = (r: ScreenRect) => Math.min(r.w / least.w, r.h / least.h)
+    const best = rooms.sort((a, b) => share(b) - share(a))[0]
+    if (best && best.w > 0 && best.h > 0) return [best]
     return [{ x: area.left, y: area.top, w: Math.max(1, area.width), h: Math.max(1, area.height) }]
   }
 
@@ -203,7 +206,7 @@ export function createStage(city: {
       HOME,
       HOME_DIRECTION,
       lens(),
-      roomOn({ w: width * 0.4, h: height * 0.25 }),
+      roomOn({ w: width * 0.3, h: height * 0.25 }),
       { fill: 0.95, furthest: HOME_FURTHEST }
     )
     // With a card over the City, the whole island may need more distance than a visitor may zoom to.
