@@ -157,15 +157,19 @@ export function useWorldParams() {
     [rewrite]
   )
 
+  /** Open a service of the open building, or go back to the list of its services. */
   const selectUseCase = useCallback(
     (useCaseId: string | null) => {
-      rewrite((prev) => {
-        const p = new URLSearchParams(prev)
-        p.delete('useCase')
-        if (useCaseId) p.set('usecase', useCaseId)
-        else p.delete('usecase')
-        return p
-      })
+      rewrite(
+        (prev) => {
+          const p = new URLSearchParams(prev)
+          p.delete('useCase')
+          if (useCaseId) p.set('usecase', useCaseId)
+          else p.delete('usecase')
+          return p
+        },
+        useCaseId ? 'open' : 'close'
+      )
     },
     [rewrite]
   )

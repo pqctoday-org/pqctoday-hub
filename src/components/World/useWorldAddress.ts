@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The one writer of the World's address, for desktop and phone.
 //
-// - Opening something (a building, a story, the other level) adds a step to the browser's history,
-//   so Back returns to what was open before it. Everything else (mode, filters, tab, clean-ups)
+// - Opening something (a building, a service in it, a story, the other level) adds a step to the
+//   browser's history, so Back returns to what was open before it. Everything else (mode, filters, tab, clean-ups)
 //   rewrites the current step.
 // - Changes made in the same moment become one step: they are gathered and written together.
-// - Closing goes back to the step the opening came from, so Back does not open the place again. When
-//   that step shows something else (or the visitor arrived by a link), closing rewrites instead.
+// - Closing goes back to the step the opening came from, so Back does not open the place again. A
+//   building closed from one of its services goes back past both steps. When the step to go back to
+//   shows something else (or the visitor arrived by a link), closing rewrites instead.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
@@ -15,12 +16,12 @@ export type AddressStep = 'keep' | 'close' | 'open'
 
 const RANK: Record<AddressStep, number> = { keep: 0, close: 1, open: 2 }
 
-/** In a step the World added: the address it was opened from. */
+/** In a step the World added: the addresses it was opened from, the nearest first. */
 const OPENED_FROM = 'worldOpenedFrom'
 
-function openedFrom(state: unknown): string | null {
+function openedFrom(state: unknown): string[] {
   const from = (state as Record<string, unknown> | null)?.[OPENED_FROM]
-  return typeof from === 'string' ? from : null
+  return Array.isArray(from) ? from.filter((a): a is string => typeof a === 'string') : []
 }
 
 /** One spelling per view: the level is named, and the order of the parameters does not count. */
@@ -34,6 +35,20 @@ function viewKey(params: URLSearchParams, ignoreMode = false): string {
   }
   p.sort()
   return p.toString()
+}
+
+/**
+ * How many steps back closing leads to `to`: the nearest opener that shows it, looking past the steps
+ * inside the same building. 0 when none does.
+ */
+function stepsBackTo(to: URLSearchParams, from: URLSearchParams, state: unknown): number {
+  const wanted = viewKey(to, true)
+  for (const [i, address] of openedFrom(state).entries()) {
+    const opener = new URLSearchParams(address)
+    if (viewKey(opener, true) === wanted) return i + 1
+    if (!from.has('building') || opener.get('building') !== from.get('building')) return 0
+  }
+  return 0
 }
 
 /**
@@ -78,17 +93,14 @@ export function useWorldAddress() {
       next.current = null
       return
     }
-    const opener = openedFrom(state)
-    if (
-      kind === 'close' &&
-      opener !== null &&
-      viewKey(new URLSearchParams(opener), true) === viewKey(to, true)
-    ) {
+    const back = kind === 'close' ? stepsBackTo(to, from, state) : 0
+    if (back > 0) {
       leaving.current = true
-      void goTo.current(-1)
+      void goTo.current(-back)
       return
     }
-    const nextState = kind === 'open' ? { [OPENED_FROM]: from.toString() } : state
+    const nextState =
+      kind === 'open' ? { [OPENED_FROM]: [from.toString(), ...openedFrom(state)] } : state
     next.current = null
     at.current = { params: to, state: nextState }
     void goTo.current(`?${to}`, { replace: kind !== 'open', state: nextState })
@@ -158,6 +170,6 @@ export function useWorldAddress() {
     rewrite,
     hash: pending ? '' : location.hash,
     /** This step was opened from inside the World, not by a link. */
-    openedHere: pending !== null || openedFrom(location.state) !== null,
+    openedHere: pending !== null || openedFrom(location.state).length > 0,
   }
 }
