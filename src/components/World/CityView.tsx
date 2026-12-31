@@ -79,6 +79,7 @@ import {
   type MachineLink,
 } from './cityLayout'
 import { createRipples, createSky, createSoftShadows, groundFootprint } from './cityLook'
+import { mergeStillParts } from './cityMerge'
 import { LIMB_SWING, walkPose } from './robotWalk'
 import {
   buildRoadGraph,
@@ -426,7 +427,7 @@ export function CityView({
     scene.add(sun)
 
     // Land, river, streets with lane markings, and the railway out to the port. Every flat slab shares
-    // one box shape and one material per colour.
+    // one box shape, and all slabs of one colour are one draw call.
     const unitBox = new THREE.BoxGeometry(1, 1, 1)
     const colours = new Map<string, THREE.MeshStandardMaterial>()
     const paint = (color: string) => {
@@ -434,6 +435,7 @@ export function CityView({
       if (!m) colours.set(color, (m = new THREE.MeshStandardMaterial({ color })))
       return m
     }
+    const slabs = new Map<string, THREE.Matrix4[]>()
     const flat = (
       w: number,
       d: number,
@@ -443,13 +445,19 @@ export function CityView({
       color: string,
       h = 0.1
     ) => {
-      const m = new THREE.Mesh(unitBox, paint(color))
-      m.scale.set(w, h, d)
-      m.position.set(x, y + h / 2, z)
-      m.receiveShadow = true
-      scene.add(m)
-      redrawShadows()
-      return m
+      const at = new THREE.Matrix4().makeTranslation(x, y + h / 2, z)
+      const slab = at.multiply(new THREE.Matrix4().makeScale(w, h, d))
+      slabs.set(color, [...(slabs.get(color) ?? []), slab])
+    }
+    /** Draw the slabs laid since the last call. */
+    const drawSlabs = () => {
+      for (const [color, laid] of slabs) {
+        const mesh = new THREE.InstancedMesh(unitBox, paint(color), laid.length)
+        laid.forEach((m, i) => mesh.setMatrixAt(i, m))
+        mesh.receiveShadow = true
+        scene.add(mesh)
+      }
+      slabs.clear()
     }
     // Continuous ocean water plane surrounding the sculpted island coastline.
     const WATER_Y = -0.2
@@ -510,6 +518,7 @@ export function CityView({
       for (const pz of [RIVER_MIN_Z + 5, RIVER_MAX_Z - 5]) {
         flat(ROAD + 0.8, 1.1, bx, pz, -0.55, PALETTE.kerb, 0.5)
       }
+      drawSlabs()
     }
     const gz1 = sgz1
     const streets = cityStreets()
@@ -600,6 +609,7 @@ export function CityView({
       const to = station.z - stationLot.d / 2
       flat(ROAD, to - from, station.x, (from + to) / 2, 0, PALETTE.road, 0.04)
     }
+    drawSlabs()
 
     // Buildings you can open: a soft pad under each one carries the break colour, and a ring in
     // its group's colour says whether it is everyday life, behind the scenes or shared.
@@ -620,8 +630,17 @@ export function CityView({
       baseY: number
     } | null = null
 
+    /** The rocket, its flame and the catch arms, which move on their own. */
+    const rocketParts = (): THREE.Object3D[] =>
+      rocketRig
+        ? [rocketRig.rocket, rocketRig.plume, rocketRig.armLeft, rocketRig.armRight].filter(
+            (o) => o !== null
+          )
+        : []
+
     // Commuter train gliding along the railway and pausing at the station.
     const train = buildTrain()
+    mergeStillParts(train)
     const stationX = station?.x ?? 40
     train.position.set(stationX, 0.32, RAIL_Z)
     train.traverse((o) => {
@@ -1038,6 +1057,13 @@ export function CityView({
                 }
               }
             }
+            // Within one building only: each still fades, lifts and is picked on its own.
+            const movingParts = b.id === 'launch-site' ? rocketParts() : []
+            mergeStillParts(holder, (mesh) => {
+              for (let o: THREE.Object3D | null = mesh; o; o = o.parent)
+                if (movingParts.includes(o)) return true
+              return false
+            })
             const own = fadeable.get(b.id) ?? []
             holder.traverse((o) => {
               const mesh = o as THREE.Mesh
@@ -1052,15 +1078,7 @@ export function CityView({
               mesh.userData.buildingId = b.id
               pickables.push(mesh)
             })
-            // The rocket, its flame and the catch arms move.
-            if (rocketRig && b.id === 'launch-site')
-              for (const part of [
-                rocketRig.rocket,
-                rocketRig.plume,
-                rocketRig.armLeft,
-                rocketRig.armRight,
-              ])
-                part?.traverse((o) => (o.castShadow = false))
+            for (const part of movingParts) part.traverse((o) => (o.castShadow = false))
             g.add(holder)
             holders.push(holder)
             const foot = NO_CONTACT.has(b.id) ? null : groundFootprint(holder, 0.6)
@@ -1129,6 +1147,7 @@ export function CityView({
       model(BRIDGE_MODELS[bx])
         .then((src) => {
           if (!alive) return
+          mergeStillParts(src)
           src.position.set(bx, 0, RIVER_Z)
           src.traverse((o) => {
             o.castShadow = true
@@ -1150,6 +1169,7 @@ export function CityView({
           const land = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
           if (land?.name === 'IslandTurf') land.color.set(PALETTE.ground)
         })
+        mergeStillParts(src)
         scene.add(src)
       })
       .catch(() => {})
@@ -1161,6 +1181,7 @@ export function CityView({
           o.castShadow = true
           o.receiveShadow = true
         })
+        mergeStillParts(src)
         scene.add(src)
         redrawShadows()
       })
@@ -1204,9 +1225,14 @@ export function CityView({
     for (const p of allPieces) byModel.set(p.model, [...(byModel.get(p.model) ?? []), p])
     for (const [name, pieces] of byModel) {
       model(name)
-        .then((src) => {
+        .then((whole) => {
           if (!alive) return
-          src.updateMatrixWorld(true)
+          const swingOf = (o: THREE.Object3D) =>
+            LIMB_SWING[o.name] ?? LIMB_SWING[o.parent?.name ?? '']
+          const spinOf = (o: THREE.Object3D) =>
+            DRONE_ROTOR_SPIN[o.name] ?? DRONE_ROTOR_SPIN[o.parent?.name ?? '']
+          const src = whole.clone()
+          mergeStillParts(src, (o) => swingOf(o) !== undefined || spinOf(o) !== undefined)
           const box = new THREE.Box3().setFromObject(src)
           const size = box.getSize(new THREE.Vector3())
           const c = box.getCenter(new THREE.Vector3())
@@ -1248,8 +1274,8 @@ export function CityView({
             created.push({
               inst,
               world: mesh.matrixWorld.clone(),
-              swing: LIMB_SWING[mesh.name] ?? LIMB_SWING[mesh.parent?.name ?? ''],
-              spin: DRONE_ROTOR_SPIN[mesh.name] ?? DRONE_ROTOR_SPIN[mesh.parent?.name ?? ''],
+              swing: swingOf(mesh),
+              spin: spinOf(mesh),
             })
           })
           redrawShadows()
