@@ -270,6 +270,14 @@ export interface CityEvening {
   sign: (face: THREE.MeshStandardMaterial, badge?: { id: string; color: string }) => void
   /** Add street lamps: a glow round each lamp and a pool of light under it. Call it any time. */
   addLamps: (lamps: LampAt[]) => void
+  /**
+   * Head and tail lights on the road for `count` vehicles `halfLen` long from the middle, unseen by day.
+   * Call what it gives back whenever a vehicle has moved.
+   */
+  addBeams: (
+    count: number,
+    halfLen: number
+  ) => (i: number, x: number, y: number, z: number, turn: number) => void
   set: (light: CityLight) => void
   /** On a computer too slow for more, evening is a change of light and sky only. */
   tintOnly: () => void
@@ -415,10 +423,44 @@ export function createEvening(stage: {
   })
   const POOL_SIZE = 13
   let pools: THREE.InstancedMesh | null = null
+  const beams: THREE.InstancedMesh[] = []
+  const beamLight = poolLight.clone()
+  beamLight.color.set(0xffffff)
+  const addBeams: CityEvening['addBeams'] = (count, halfLen) => {
+    const mesh = new THREE.InstancedMesh(poolShape, beamLight, 2 * count)
+    const head = new THREE.Color(LAMP_GLOW.head).multiplyScalar(0.5)
+    const tail = new THREE.Color(LAMP_GLOW.tail).multiplyScalar(0.55)
+    for (let i = 0; i < count; i++) {
+      mesh.setColorAt(2 * i, head)
+      mesh.setColorAt(2 * i + 1, tail)
+    }
+    mesh.frustumCulled = false
+    mesh.renderOrder = 2
+    mesh.visible = light === 'evening' && !simple
+    scene.add(mesh)
+    beams.push(mesh)
+    const at = new THREE.Matrix4()
+    const size = new THREE.Matrix4()
+    return (i, x, y, z, turn) => {
+      const [c, s] = [Math.cos(turn), -Math.sin(turn)]
+      const lay = (k: number, along: number, long: number, wide: number) =>
+        mesh.setMatrixAt(
+          k,
+          at
+            .makeRotationY(turn)
+            .setPosition(x + c * along, y + 0.03, z + s * along)
+            .multiply(size.makeScale(long, 1, wide))
+        )
+      lay(2 * i, halfLen + 2.1, 6.5, 3.4)
+      lay(2 * i + 1, -halfLen - 0.3, 2.6, 2.6)
+      mesh.instanceMatrix.needsUpdate = true
+    }
+  }
   const showLamps = () => {
     const shown = light === 'evening' && !simple && lamps.length > 0
     halo.visible = shown
     if (pools) pools.visible = shown
+    for (const b of beams) b.visible = light === 'evening' && !simple
   }
   const addLamps: CityEvening['addLamps'] = (more) => {
     lamps.push(...more)
@@ -486,6 +528,7 @@ export function createEvening(stage: {
     ownLight,
     sign,
     addLamps,
+    addBeams,
     set,
     tintOnly: () => {
       simple = true
@@ -499,6 +542,8 @@ export function createEvening(stage: {
       pools?.dispose()
       poolShape.dispose()
       poolLight.dispose()
+      beamLight.dispose()
+      for (const b of beams) b.dispose()
       glowMap.dispose()
     },
   }

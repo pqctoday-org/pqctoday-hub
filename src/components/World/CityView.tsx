@@ -185,6 +185,8 @@ const MOVING_MODELS = new Set([
 
 /** Boats that sail in wide loops at sea. */
 const SAILING = new Set(['sailboat', 'motor-launch'])
+/** How fast the wind turbines turn, radians a second. */
+const MILL_SPIN = 0.8
 /** The end of a kind's name for those of it that stand still; the model is the same. */
 const PARKED = ':parked'
 const kindOf = (p: Piece) => (p.parked ? `${p.model}${PARKED}` : p.model)
@@ -891,6 +893,12 @@ export function CityView({
       const ld = lot?.d ?? LOT
       const ring = new THREE.MeshStandardMaterial({ color: GROUP_RING_COLOR[b.group] })
       const ringMesh = new THREE.Mesh(new THREE.BoxGeometry(lw + 0.8, KERB - 0.04, ld + 0.8), ring)
+      // Flat on the street around it, wide enough to be seen from as far as the City opens.
+      const band = new THREE.Mesh(new THREE.BoxGeometry(lw + 3.2, 0.04, ld + 3.2), ring)
+      band.position.y = STREET_Y + 0.02 - (KERB - 0.04) / 2
+      // The street beside a place does not open it.
+      band.raycast = () => {}
+      ringMesh.add(band)
       ringMesh.position.y = (KERB - 0.04) / 2
       ringMesh.visible = false
       rings.set(b.id, ringMesh)
@@ -1439,7 +1447,7 @@ export function CityView({
     scene.add(bats.mesh)
     // Dynamic vehicle instances (street cars, buses, river boats) updated in place with zero extra draw calls.
     type MovingInstanced = {
-      kind: 'road' | 'boat' | 'paddle' | 'walk' | 'rover' | 'fly' | 'sail' | 'jet'
+      kind: 'road' | 'boat' | 'paddle' | 'walk' | 'rover' | 'fly' | 'sail' | 'jet' | 'mill'
       pieces: {
         x: number
         z: number
@@ -1458,8 +1466,14 @@ export function CityView({
       targets?: THREE.InstancedMesh
       centre: THREE.Matrix4
       /** `swing`: a limb that turns about its own hinge, as a share of the leg's angle.
-       *  `spin`: a rotor that turns continuously about its own Y axis, in rad/s. */
-      meshes: { inst: THREE.InstancedMesh; world: THREE.Matrix4; swing?: number; spin?: number }[]
+       *  `spin`: a rotor that turns continuously about its own Y axis, in rad/s; `mill`: about its Z axis. */
+      meshes: {
+        inst: THREE.InstancedMesh
+        world: THREE.Matrix4
+        swing?: number
+        spin?: number
+        mill?: boolean
+      }[]
     }
     const movingVehicles: MovingInstanced[] = []
     shadeStillPieces = () => {
@@ -1487,7 +1501,13 @@ export function CityView({
           const spinOf = (o: THREE.Object3D) =>
             DRONE_ROTOR_SPIN[o.name] ?? DRONE_ROTOR_SPIN[o.parent?.name ?? '']
           const src = whole.clone()
-          mergeStillParts(src, (o) => swingOf(o) !== undefined || spinOf(o) !== undefined)
+          const isMill = name === 'wind-turbine'
+          const millOf = (o: THREE.Object3D) =>
+            isMill && (o.name === 'rotor' || o.parent?.name === 'rotor')
+          mergeStillParts(
+            src,
+            (o) => swingOf(o) !== undefined || spinOf(o) !== undefined || millOf(o)
+          )
           surfaces.dressAll(src, 'paint', isPlant(name))
           const box = new THREE.Box3().setFromObject(src)
           const size = box.getSize(new THREE.Vector3())
@@ -1525,7 +1545,7 @@ export function CityView({
                 })
               )
             )
-          } else if (!MOVING_MODELS.has(name)) evening.lightUp(src)
+          } else evening.lightUp(src)
           const created: MovingInstanced['meshes'] = []
           src.traverse((o) => {
             const mesh = o as THREE.Mesh
@@ -1548,6 +1568,7 @@ export function CityView({
               world: mesh.matrixWorld.clone(),
               swing: swingOf(mesh),
               spin: spinOf(mesh),
+              mill: millOf(mesh),
             })
           })
           redrawShadows()
@@ -1608,7 +1629,7 @@ export function CityView({
             pickables.push(targets)
             for (const c of created) c.inst.frustumCulled = false
           }
-          if ((MOVING_MODELS.has(name) || isWalker || isRover) && created.length > 0) {
+          if ((MOVING_MODELS.has(name) || isWalker || isRover || isMill) && created.length > 0) {
             const kind = isMovingBoat
               ? 'boat'
               : isPaddler
@@ -1623,7 +1644,9 @@ export function CityView({
                         ? 'sail'
                         : isJet
                           ? 'jet'
-                          : 'road'
+                          : isMill
+                            ? 'mill'
+                            : 'road'
             const groupPieces = pieces.map((p, i) => {
               const s = scaleOf(p)
               const speed = isMovingBoat
@@ -1662,6 +1685,10 @@ export function CityView({
               }
             })
             if (kind === 'road') separateInitialOverlaps(roadVehicles)
+            const beams =
+              kind === 'road'
+                ? evening.addBeams(groupPieces.length, (size.x * scaleOf(pieces[0])) / 2)
+                : null
             // A flyer's shadow is small and falls to one side; the others lie right under the piece.
             let shade: MovingInstanced['shade']
             if (MOVING_MODELS.has(name)) {
@@ -1683,6 +1710,7 @@ export function CityView({
                   turn,
                   slope
                 )
+                beams?.(i, x, y, z, turn)
               }
               groupPieces.forEach((p, i) =>
                 shade?.(i, p.x, kind === 'road' ? deckHeight(p.x, p.z) : p.y, p.z, p.turn, 0)
@@ -2017,6 +2045,8 @@ export function CityView({
             for (const m of group.meshes) {
               scratchOut.copy(scratchM).multiply(m.world)
               if (m.swing) scratchOut.multiply(scratchZ.makeRotationZ(swing * m.swing))
+              if (m.mill)
+                scratchOut.multiply(scratchZ.makeRotationZ(elapsedSec * MILL_SPIN + p.phase))
               if (m.spin) scratchOut.multiply(scratchR.makeRotationY(elapsedSec * m.spin + p.phase))
               m.inst.setMatrixAt(i, scratchOut)
             }

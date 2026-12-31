@@ -194,6 +194,7 @@ export const LAMP_GLOW = {
   head: PALE_GOLD,
   halo: BUILDING_COLOR['shop-till-card'],
   pool: '#7a5229',
+  tail: '#d8402c',
 } as const
 
 /** The rocket's flame: a wide plume round a pale core. */

@@ -187,8 +187,13 @@ export function createNames(city: {
         r,
         ...(l.far ? l.small : { ...l.large, line: l.line }),
         last: l.side,
-        // The open place's name stands clear of the place itself.
-        sides: chosen ? ['right', 'left', 'above', 'below'] : undefined,
+        // The open place's name stands clear of the place itself; from afar every name keeps off the
+        // small buildings under the markers.
+        sides: chosen
+          ? ['right', 'left', 'above', 'below']
+          : l.far
+            ? ['above', 'right', 'left', 'below']
+            : undefined,
       })
     }
     const placed = placeLabels(asks, taken)
