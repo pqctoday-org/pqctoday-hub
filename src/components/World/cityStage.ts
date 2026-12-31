@@ -128,15 +128,18 @@ export function createStage(city: {
         return top === canvas || top === view
       })
     )
-    const rooms = freeRects(free)
-      .map((r) => ({
-        x: r.x * CELL + MARGIN,
-        y: r.y * CELL + MARGIN,
-        w: r.w * CELL - 2 * MARGIN,
-        h: r.h * CELL - 2 * MARGIN,
-      }))
-      .filter((r) => r.w >= least.w && r.h >= least.h)
-    if (rooms.length > 0) return rooms
+    const rooms = freeRects(free).map((r) => ({
+      x: r.x * CELL + MARGIN,
+      y: r.y * CELL + MARGIN,
+      w: r.w * CELL - 2 * MARGIN,
+      h: r.h * CELL - 2 * MARGIN,
+    }))
+    const enough = rooms.filter((r) => r.w >= least.w && r.h >= least.h)
+    if (enough.length > 0) return enough
+    // Nothing is large enough: the part that comes closest is still better than behind a card.
+    const share = (r: ScreenRect) => Math.min(r.w / least.w, r.h / least.h)
+    const best = rooms.sort((a, b) => share(b) - share(a))[0]
+    if (best && best.w > 0 && best.h > 0) return [best]
     return [{ x: area.left, y: area.top, w: Math.max(1, area.width), h: Math.max(1, area.height) }]
   }
 

@@ -2254,7 +2254,7 @@ export function TourCard({
               ` and ${stop.underway.length} other Critical ${stop.underway.length === 1 ? 'record' : 'records'}`}{' '}
             from the Threats page
           </p>
-          <div className="mt-2 max-h-64 overflow-y-auto pr-1">
+          <div className="mt-2 max-h-[min(16rem,calc(45dvh-12rem))] min-h-[6rem] overflow-y-auto pr-1">
             <ul className="grid gap-1.5">
               {stop.threats.map((t) => (
                 <TourRecord key={t.threatId} t={t} openStory={openStory} />
