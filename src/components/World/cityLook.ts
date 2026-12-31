@@ -83,3 +83,35 @@ export function createSoftShadows(
     },
   }
 }
+
+/** A piece's outline where it meets the ground: centre and size along x and z, in the scene's units. */
+export interface Footprint {
+  x: number
+  z: number
+  w: number
+  d: number
+}
+
+/** The outline of what stands within `reach` of a model's lowest point, or null if it draws nothing. */
+export function groundFootprint(root: THREE.Object3D, reach: number): Footprint | null {
+  root.updateWorldMatrix(true, true)
+  const points: THREE.Vector3[] = []
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh
+    if (!mesh.isMesh || !mesh.visible) return
+    const position = mesh.geometry.getAttribute('position')
+    for (let i = 0; i < position.count; i++)
+      points.push(new THREE.Vector3().fromBufferAttribute(position, i).applyMatrix4(o.matrixWorld))
+  })
+  if (points.length === 0) return null
+  let floor = Infinity
+  for (const p of points) floor = Math.min(floor, p.y)
+  const box = new THREE.Box3()
+  for (const p of points) if (p.y <= floor + reach) box.expandByPoint(p)
+  return {
+    x: (box.min.x + box.max.x) / 2,
+    z: (box.min.z + box.max.z) / 2,
+    w: box.max.x - box.min.x,
+    d: box.max.z - box.min.z,
+  }
+}

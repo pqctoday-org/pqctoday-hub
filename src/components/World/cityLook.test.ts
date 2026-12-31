@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
-import { createSoftShadows, softShadowAt } from './cityLook'
+import { createSoftShadows, groundFootprint, softShadowAt } from './cityLook'
 
 describe('soft shadows', () => {
   it('are dark in the middle and gone at the edge of their square', () => {
@@ -28,5 +28,17 @@ describe('soft shadows', () => {
       -6,
     ])
     expect(new THREE.Vector3().setFromMatrixScale(m).toArray()).toEqual([3, 1, 2])
+  })
+})
+
+describe('ground footprint', () => {
+  it('measures what stands on the ground, not what reaches out above it', () => {
+    const base = new THREE.Mesh(new THREE.BoxGeometry(4, 1, 2))
+    base.position.set(3, 0.5, -1)
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(10, 1, 10))
+    roof.position.y = 5
+    const model = new THREE.Group().add(base, roof)
+    expect(groundFootprint(model, 0.6)).toEqual({ x: 3, z: -1, w: 4, d: 2 })
+    expect(groundFootprint(new THREE.Group(), 0.6)).toBeNull()
   })
 })

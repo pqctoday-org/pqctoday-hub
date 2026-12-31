@@ -78,7 +78,7 @@ import {
   deckSlope,
   type MachineLink,
 } from './cityLayout'
-import { createSoftShadows } from './cityLook'
+import { createSoftShadows, groundFootprint } from './cityLook'
 import { LIMB_SWING, walkPose } from './robotWalk'
 import {
   buildRoadGraph,
@@ -127,6 +127,11 @@ const MOVING_MODELS = new Set([
   'delivery-rover',
   'drone',
 ])
+
+/** How much wider a building's contact shadow is than the building: the rest fades out around it. */
+const CONTACT_SPREAD = 1.25
+/** Places that lie flat on their own plot, where a contact shadow would only outline the plot. */
+const NO_CONTACT = new Set(['airport', 'container-port'])
 
 const EXPLAINER_KEY = {
   quantum: 'world-city-quantum-explainer-seen',
@@ -399,6 +404,7 @@ export function CityView({
     sun.castShadow = true
     sun.shadow.bias = -0.0004
     sun.shadow.normalBias = 0.06
+    sun.shadow.radius = 3
     sun.shadow.mapSize.set(CITY_QUALITY.full.shadowMap, CITY_QUALITY.full.shadowMap)
     Object.assign(sun.shadow.camera, { left: -165, right: 165, top: 145, bottom: -145, far: 430 })
     scene.add(sun)
@@ -609,6 +615,37 @@ export function CityView({
     scene.add(movingShadows.mesh)
     const shadeTrain = () => movingShadows.set(0, train.position.x, 0.34, RAIL_Z, 23, 3.4)
     shadeTrain()
+    // The darkening where buildings and trees meet the ground, in one draw call for each shape.
+    const isTree = (name: string) => name.startsWith('tree')
+    const buildingContacts = createSoftShadows(
+      allPieces.length + ALL_BUILDINGS.reduce((n, b) => n + Math.max(1, b.models.length), 0),
+      { core: 0.7, corner: 6, strength: 0.5 }
+    )
+    const treeContacts = createSoftShadows(allPieces.filter((p) => isTree(p.model)).length, {
+      core: 0,
+      corner: 2,
+      strength: 0.55,
+    })
+    scene.add(buildingContacts.mesh, treeContacts.mesh)
+    let buildingContactCount = 0
+    let treeContactCount = 0
+    /** Each openable building's contact shadows, so they go when the building is dimmed. */
+    const contactsOf = new Map<string, ((shown: boolean) => void)[]>()
+    const addContact = (id: string, x: number, z: number, w: number, d: number) => {
+      const i = buildingContactCount++
+      const lay = (shown: boolean) =>
+        buildingContacts.set(
+          i,
+          x,
+          KERB + 0.04,
+          z,
+          shown ? w * CONTACT_SPREAD : 0,
+          shown ? d * CONTACT_SPREAD : 0
+        )
+      lay(true)
+      contactsOf.set(id, [...(contactsOf.get(id) ?? []), lay])
+    }
+
     /** How far a shadow falls from what casts it, for each unit of height. */
     const sunLean = { x: -sun.position.x / sun.position.y, z: -sun.position.z / sun.position.y }
 
@@ -668,6 +705,7 @@ export function CityView({
       for (const s of spinners) s.traverse((o) => (o.castShadow = false))
       groups.set(b.id, g)
       scene.add(g)
+      if (b.id === 'pqc-today') addContact(b.id, b.x, b.z, 7, 7)
     }
 
     // Dependency links: soft arcs from each building to the shared infrastructure it relies on.
@@ -757,6 +795,7 @@ export function CityView({
         for (const obj of badges.get(b.id) ?? []) {
           obj.visible = !faded
         }
+        for (const lay of contactsOf.get(b.id) ?? []) lay(!faded)
         // Gently elevate highlighted buildings so they pop above the dimmed city.
         const grp = groups.get(b.id)
         if (grp && hovered !== b.id) {
@@ -802,7 +841,8 @@ export function CityView({
     /** Scale a copy of a model so its footprint is `width` wide and stand it on the ground. */
     const place = (src: THREE.Object3D, width: number) => {
       const copy = src.clone()
-      const box = new THREE.Box3().setFromObject(copy)
+      // Measured point by point: a part turned inside its model would otherwise lift it off the ground.
+      const box = new THREE.Box3().setFromObject(copy, true)
       const size = box.getSize(new THREE.Vector3())
       const s = width / Math.max(size.x, size.z, 0.01)
       copy.scale.setScalar(s)
@@ -984,6 +1024,8 @@ export function CityView({
                 part?.traverse((o) => (o.castShadow = false))
             g.add(holder)
             holders.push(holder)
+            const foot = NO_CONTACT.has(b.id) ? null : groundFootprint(holder, 0.6)
+            if (foot) addContact(b.id, foot.x, foot.z, foot.w, foot.d)
             remaining -= 1
             if (remaining === 0 && b.id !== 'pqc-today') {
               // Mount a gently spinning rooftop icon medallion above the building so each sector
@@ -1172,6 +1214,30 @@ export function CityView({
             })
           })
           redrawShadows()
+          if (!MOVING_MODELS.has(name) && !isOrbit && name !== 'lamp') {
+            const foot = groundFootprint(src, size.y * 0.06)
+            pieces.forEach((p) => {
+              const s = p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE
+              const y = (p.y ?? KERB) + 0.05
+              if (isTree(name)) {
+                const wide = Math.max(size.x, size.z) * s * 0.9
+                treeContacts.set(treeContactCount++, p.x, y, p.z, wide, wide)
+              } else if (foot) {
+                const at = new THREE.Vector3(foot.x - c.x, 0, foot.z - c.z)
+                  .multiplyScalar(s)
+                  .applyAxisAngle(new THREE.Vector3(0, 1, 0), p.turn)
+                buildingContacts.set(
+                  buildingContactCount++,
+                  p.x + at.x,
+                  y,
+                  p.z + at.z,
+                  foot.w * s * CONTACT_SPREAD,
+                  foot.d * s * CONTACT_SPREAD,
+                  p.turn
+                )
+              }
+            })
+          }
           // A small moving machine is easier to select through a sphere around it than by its own shape.
           let targets: THREE.InstancedMesh | undefined
           if (pieces.some((p) => p.opens)) {
