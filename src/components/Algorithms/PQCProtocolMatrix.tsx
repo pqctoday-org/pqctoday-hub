@@ -1128,7 +1128,11 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
     <StatTiles
       title="At a glance"
       hideTitle={false}
-      aside={`from ${PROTOCOL_MATRIX.length} protocol records`}
+      aside={
+        historicalShown
+          ? `from ${PROTOCOL_MATRIX.length} protocols`
+          : `from ${shownTotal} protocols; ${HISTORICAL_COUNT} historical ones hidden`
+      }
       tiles={tiles}
     />
   )

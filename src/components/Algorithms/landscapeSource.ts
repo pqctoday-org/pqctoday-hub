@@ -7,8 +7,24 @@
  * beside it under its own title. A list or search page is never a source.
  */
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
-import { resolveCitedLibraryItem, type LibraryItem } from '@/data/libraryData'
+import { libraryData, resolveCitedLibraryItem, type LibraryItem } from '@/data/libraryData'
 import { normalizeUrlKey, resolveLibraryRef } from './libraryRef'
+
+const activeRecords = new Map<string, LibraryItem>()
+const addRecord = (item: LibraryItem): void => {
+  activeRecords.set(item.referenceId, item)
+  item.children?.forEach(addRecord)
+}
+libraryData.forEach(addRecord)
+
+/**
+ * The active Library record a citation lands on. A record that moved to the product catalog opens a
+ * product page, not the document, so it does not count.
+ */
+export function activeLibraryRecord(ref: string): LibraryItem | undefined {
+  const item = resolveCitedLibraryItem(ref)
+  return item && activeRecords.get(item.referenceId)
+}
 
 const STOP_WORDS = new Set(
   'the a an of and for to in on with by from its version release final draft standard standards specification document security'.split(
@@ -85,7 +101,7 @@ export function landscapeSource(
   uc: Pick<IndustryUseCase, 'mainSource' | 'sourceUrl' | 'sourceLibraryRef'>
 ): LandscapeSource {
   const label = uc.mainSource
-  const declared = uc.sourceLibraryRef ? resolveCitedLibraryItem(uc.sourceLibraryRef) : undefined
+  const declared = uc.sourceLibraryRef ? activeLibraryRecord(uc.sourceLibraryRef) : undefined
   if (declared) {
     const address = normalizeUrlKey(uc.sourceUrl)
     const sameAddress = address !== null && address === normalizeUrlKey(declared.downloadUrl)
@@ -93,7 +109,7 @@ export function landscapeSource(
       return { kind: 'document', label, record: declared }
   }
   const found = resolveLibraryRef(label, uc.sourceUrl)
-  const record = found ? resolveCitedLibraryItem(found) : undefined
+  const record = found ? activeLibraryRecord(found) : undefined
   if (record) return { kind: 'document', label, record }
   const href = ownAddress(uc.sourceUrl)
   return href
@@ -108,7 +124,7 @@ export function evidenceDocuments(
 ): LibraryItem[] {
   const out = new Map<string, LibraryItem>()
   for (const ref of refs) {
-    const item = resolveCitedLibraryItem(ref)
+    const item = activeLibraryRecord(ref)
     if (item && !alreadyShown.has(item.referenceId)) out.set(item.referenceId, item)
   }
   return [...out.values()]

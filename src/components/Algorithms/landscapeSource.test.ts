@@ -6,10 +6,14 @@ import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { MemoryRouter } from 'react-router'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
-import { resolveCitedLibraryItem } from '@/data/libraryData'
 import { getMechanismFamily } from '@/data/cryptoMechanisms'
 import { algorithmsData } from '@/data/algorithmsData'
-import { landscapeSource, recordIsNamedDocument } from './landscapeSource'
+import {
+  activeLibraryRecord,
+  evidenceDocuments,
+  landscapeSource,
+  recordIsNamedDocument,
+} from './landscapeSource'
 import { LandscapeSourceLine } from './LandscapeSourceLine'
 import { landscapeUsesOf } from './landscapeUses'
 import { normalizeUrlKey } from './libraryRef'
@@ -28,7 +32,7 @@ describe('landscapeSource', () => {
       if (s.kind === 'external') expect(s.href, uc.useCaseId).toBe(uc.sourceUrl.trim())
       if (s.kind !== 'document') continue
       // The record a reader lands on is the one the link names, not a refused or a search address.
-      expect(resolveCitedLibraryItem(s.record.referenceId), uc.useCaseId).toBe(s.record)
+      expect(activeLibraryRecord(s.record.referenceId), uc.useCaseId).toBe(s.record)
       const address = normalizeUrlKey(uc.sourceUrl)
       expect(
         (address !== null && address === normalizeUrlKey(s.record.downloadUrl)) ||
@@ -54,6 +58,18 @@ describe('landscapeSource', () => {
     expect(
       landscapeSource({ ...uc, sourceUrl: 'https://cloud.example.com/', sourceLibraryRef: '' }).kind
     ).toBe('text')
+  })
+
+  it("offers no record that opens a product page under a document's name", () => {
+    for (const uc of useCases) {
+      const s = landscapeSource(uc)
+      const shown = evidenceDocuments([...uc.mechanismRefs, ...uc.hsmCertificationRefs], new Set())
+      if (s.kind !== 'document' && s.related) shown.push(s.related)
+      for (const doc of shown)
+        expect(activeLibraryRecord(doc.referenceId), `${uc.useCaseId}: ${doc.referenceId}`).toBe(
+          doc
+        )
+    }
   })
 
   it('marks the external link and never sends a source to a list page', () => {
