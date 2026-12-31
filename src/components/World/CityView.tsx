@@ -567,6 +567,8 @@ export function CityView({
     Object.assign(sun.shadow.camera, { left: -165, right: 165, top: 145, bottom: -145, far: 430 })
     scene.add(sun)
 
+    /** With reduced motion nothing else moves the drones' shadows when the sun changes place. */
+    let shadeStillPieces = () => {}
     // Land, river, streets with lane markings, and the railway out to the port. Every flat slab shares
     // one box shape, and all slabs of one colour are one draw call.
     const evening = createEvening({
@@ -576,7 +578,10 @@ export function CityView({
       skyLight,
       waterSky: skyEnvTarget,
       glassSky: glassEnvTarget,
-      redrawShadows,
+      redrawShadows: () => {
+        redrawShadows()
+        shadeStillPieces()
+      },
     })
     eveningRef.current = evening
     const surfaces = createSurfaces(`${MODEL_DIR}surfaces.webp`, evening.extend)
@@ -1430,6 +1435,11 @@ export function CityView({
       /** `swing`: a limb that turns about its own hinge, as a share of the leg's angle.
        *  `spin`: a rotor that turns continuously about its own Y axis, in rad/s. */
       meshes: { inst: THREE.InstancedMesh; world: THREE.Matrix4; swing?: number; spin?: number }[]
+    shadeStillPieces = () => {
+      if (!reducedMotion) return
+      for (const { kind, shade, pieces } of movingVehicles)
+        if (kind === 'fly') pieces.forEach((p, i) => shade?.(i, p.x, p.y, p.z, p.turn, 0))
+    }
     }
     const movingVehicles: MovingInstanced[] = []
     const roadGraph = buildRoadGraph()
