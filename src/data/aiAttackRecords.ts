@@ -5,7 +5,7 @@
  * list may be empty; the page says so rather than showing examples.
  */
 
-import { canonicalThreatIndustry } from './threatRowRules'
+import type { ThreatSector } from './threatRowRules'
 
 /** A reported event, or something shown in research and not reported as an attack. */
 export const AI_ATTACK_BASES = ['incident', 'research'] as const
@@ -32,7 +32,8 @@ export type AiAttackSourceKind = (typeof AI_ATTACK_SOURCE_KINDS)[number]
 export interface AiAttackRecord {
   id: string
   title: string
-  industry: string
+  /** From the one list both sides of the page use; a name outside it does not compile. */
+  industry: ThreatSector
   /** When it happened or was published: YYYY, YYYY-MM or YYYY-MM-DD, as precise as the source is. */
   date: string
   /** What the attacker did, and what AI added. */
@@ -851,10 +852,9 @@ export function loadAiAttackRecords(
   records: readonly AiAttackRecord[] = AI_ATTACK_RECORDS
 ): AiAttackRecord[] {
   const rank = (r: AiAttackRecord) => AI_ATTACK_SEVERITIES.indexOf(r.severity)
-  // One list of industry names for both sides of the page, so a sector link works on either.
-  return records
-    .map((r) => ({ ...r, industry: canonicalThreatIndustry(r.industry) }))
-    .sort((a, b) => rank(a) - rank(b) || b.date.localeCompare(a.date) || a.id.localeCompare(b.id))
+  return [...records].sort(
+    (a, b) => rank(a) - rank(b) || b.date.localeCompare(a.date) || a.id.localeCompare(b.id)
+  )
 }
 
 export function aiAttackById(id: string): AiAttackRecord | undefined {

@@ -139,9 +139,9 @@ export function threatsIndustryHref(
   industry: string,
   rows: readonly Pick<ThreatItem, 'industry'>[]
 ): string | null {
-  return resolveIndustryParam(industry, rows).length
-    ? `/threats?industry=${encodeURIComponent(industry)}`
-    : null
+  // The page's own name for the sector is written, never an older one the caller may hold.
+  const sectors = resolveIndustryParam(industry, rows)
+  return sectors.length ? `/threats?industry=${encodeURIComponent(sectors.join(','))}` : null
 }
 
 /** The threat classes `?class=` accepts. */

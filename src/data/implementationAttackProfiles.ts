@@ -842,3 +842,16 @@ export function getAttackProfiles(freeText: string): AlgorithmAttackProfile[] {
   }
   return [...byAlgorithm.values()]
 }
+
+/** A profile for a classical algorithm alone; a hybrid or composite with a PQC part is not one. */
+export const isClassicalOnlyProfile = (p: AlgorithmAttackProfile): boolean =>
+  p.algorithm.endsWith('(Classical)')
+
+/**
+ * The profiles of the algorithms a "replace with" text recommends. Such a text also names what is
+ * being replaced ("from ECDSA to ML-DSA") and symmetric ciphers that stay; their pitfalls are not
+ * pitfalls of the replacement.
+ */
+export function getReplacementAttackProfiles(replacementText: string): AlgorithmAttackProfile[] {
+  return getAttackProfiles(replacementText).filter((p) => !isClassicalOnlyProfile(p))
+}

@@ -4,7 +4,6 @@ import { Bookmark } from 'lucide-react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import {
   draftThreatIndustries,
-  knownThreatIndustries,
   retiredThreats,
   threatsData,
   threatsMetadata,
@@ -59,7 +58,8 @@ import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { PERSONAS } from '@/data/learningPersonas'
 import { formatDate } from '@/lib/format'
-import { NOT_YET_SPECIFIED } from '@/data/threatRowRules'
+import { NOT_YET_SPECIFIED, THREAT_SECTORS } from '@/data/threatRowRules'
+import { sectorsFromLink, UNKNOWN_SECTOR_MESSAGE } from './threatSectorLink'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 
@@ -116,7 +116,6 @@ import {
   MEDIUM_OR_LOW,
   matchesThreatQuery,
   protocolLensSlug,
-  resolveIndustryParam,
   resolveProtocolParam,
   threatDetailTabParam,
   threatIdParam,
@@ -192,15 +191,17 @@ const BACKGROUND_COUNT = threatsData.length - SCENARIOS.length
 const plural = (n: number, one: string, many = `${one}s`) =>
   `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`
 
+/** The sectors a link names that have a published threat. */
+const publishedSectors = (param: string | null): string[] =>
+  sectorsFromLink(param).sectors.filter((s) => threatsData.some((t) => t.industry === s))
+
 /** The notice for an `?industry=` value naming sectors the page knows but
- *  has no published threat for (every record drafted, awaiting a source);
- *  null when any named sector has published threats, or none is known. */
+ *  has no published threat for (every record drafted, awaiting a source), or
+ *  naming no sector the page knows; null when any has published threats. */
 function awaitingSourceNotice(param: string | null): string | null {
   if (!param) return null
-  const known = resolveIndustryParam(
-    param,
-    [...knownThreatIndustries].map((industry) => ({ industry }))
-  )
+  const known = sectorsFromLink(param).sectors
+  if (known.length === 0) return UNKNOWN_SECTOR_MESSAGE
   const awaiting = known.filter((ind) => !threatsData.some((t) => t.industry === ind))
   // Only when NONE of the named sectors has a published threat — the case the
   // page used to answer by silently showing everything. A mixed list (Energy's
@@ -284,7 +285,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
   const initialIndustries = useMemo(() => {
     const param = searchParams.get('industry')
     // URL param takes precedence — supports comma-separated multi-industry
-    if (param) return resolveIndustryParam(param, threatsData)
+    if (param) return publishedSectors(param)
     // Map all home-page selected industries through the threats name mapping
     return (
       storeIndustries
@@ -442,7 +443,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
     const nextCross = searchParams.get('cross') === '1'
 
     if (indParam) {
-      const matches = resolveIndustryParam(indParam, threatsData)
+      const matches = publishedSectors(indParam)
       if (matches.length > 0) {
         setSelectedIndustries((prev) =>
           JSON.stringify(prev) !== JSON.stringify(matches) ? matches : prev
@@ -956,7 +957,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
     deepLinkArrivalRef.current = threat.threatId
     // Read URL-backed filters from the URL itself: on a same-route link the
     // URL→state sync above has queued, not yet applied, its updates.
-    const urlIndustries = resolveIndustryParam(searchParams.get('industry'), threatsData)
+    const urlIndustries = publishedSectors(searchParams.get('industry'))
     const industries = urlIndustries.length > 0 ? urlIndustries : selectedIndustries
     const urlLens = resolveProtocolParam(searchParams.get('protocol'), lensProtocols)
     const exclusions: ThreatExclusion[] = threatExclusions(threat, {
@@ -1107,7 +1108,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
     if (simEmbed) return
     const slug = industryAnchorFromHash(location.hash, threatsData)
     if (!slug) return
-    const label = [...knownThreatIndustries].find((ind) => industryAnchorSlug(ind) === slug)
+    const label = [...THREAT_SECTORS].find((ind) => industryAnchorSlug(ind) === slug)
     if (!label || !threatsData.some((t) => t.industry === label)) return
     setSelectedIndustries([label])
     syncFiltersToUrl({ industry: [label] })
