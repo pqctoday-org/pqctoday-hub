@@ -15,6 +15,10 @@ export function threatRecordHash(t: Pick<ThreatData, 'description' | 'cryptoAtRi
 }
 
 export const TOUR_SENTENCES: Readonly<Record<string, TourSentence>> = {
+  'CI-007': {
+    text: 'Secure Boot checks a machine’s software before it starts, and CISA warns that a quantum computer could let malware pass that check in industrial systems and stay hidden.',
+    recordHash: 'a836e9c4',
+  },
   'IT-011': {
     text: 'Computers install any operating system update that carries a valid signature, and ENISA warns that a quantum computer could fake that signature and block later repairs.',
     recordHash: '55b120a4',
