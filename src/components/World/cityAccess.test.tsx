@@ -222,6 +222,41 @@ describe('the flat map', () => {
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Inspect Airport' })).toBeInTheDocument()
   })
+
+  it('tells a named scenario from exposure alone, in words and in the drawing', () => {
+    render(
+      <CityPictureMap
+        buildings={[building('bank'), building('airport'), building('notary-law-office')]}
+        links={[]}
+        exposure={new Map([['bank', 1]])}
+        mode="quantum"
+        focusLevels={{
+          focus: 'hndl',
+          sets: { scenario: new Set(['bank']), exposed: new Set(['airport']) },
+        }}
+        selectedId={null}
+        isFaded={(b) => b.id === 'notary-law-office'}
+        onSelectBuilding={() => {}}
+        onSelectMachine={() => {}}
+        flyToRef={{ current: null }}
+        cameraActionRef={{ current: null }}
+      />
+    )
+    expect(
+      screen.getByRole('button', { name: 'Inspect Bank, Decrypt later: named attack scenario' })
+    ).toHaveAttribute('data-map-level', 'scenario')
+    expect(
+      screen.getByRole('button', {
+        name: 'Inspect Airport, Decrypt later: exposed, no named scenario',
+      })
+    ).toHaveAttribute('data-map-level', 'exposed')
+    expect(screen.getByRole('button', { name: /^Inspect Notary/ })).not.toHaveAttribute(
+      'data-map-level'
+    )
+    const plots = [...document.querySelectorAll<HTMLElement>('[data-map-plot]')]
+    expect(plots.map((p) => p.dataset.mapPlot)).toEqual(['scenario', 'exposed'])
+    expect(plots.map((p) => p.style.borderStyle)).toEqual(['solid', ''])
+  })
 })
 
 describe('a story', () => {

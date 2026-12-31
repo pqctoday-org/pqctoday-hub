@@ -40,6 +40,12 @@ export const FOCUS_LEVEL_LABEL: Record<QuantumFocusLevel, string> = {
   exposed: 'exposed, no named scenario',
 }
 
+/** How the City and its maps draw the two levels. The same words stand under all of them. */
+export const FOCUS_KEY: Record<QuantumFocusLevel, string> = {
+  scenario: 'strong colour and a ring = named scenario',
+  exposed: 'pale, no ring = exposed only',
+}
+
 /** What one place is told: its level for the chosen filter, or for both kinds when none is chosen. */
 export function placeLevels(
   cases: readonly IndustryUseCase[],

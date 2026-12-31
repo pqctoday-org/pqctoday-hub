@@ -31,7 +31,12 @@ import {
 import { logWorldBuildingOpened, logWorldStoryOpened } from '@/utils/analytics'
 import { hasUnlistedProtocols } from './cityLinks'
 import { aiStoryBuildingIds } from './cityAiStories'
-import { focusCountsInWords, focusCountsShort, isAttackFocus } from './quantumFocusLevels'
+import {
+  FOCUS_KEY,
+  focusCountsInWords,
+  focusCountsShort,
+  isAttackFocus,
+} from './quantumFocusLevels'
 import { storiesForBuilding, storiesForUseCase, storyById, type CityStory } from './cityStories'
 import { globeLayersOf } from './globeCrypto'
 import { useCityFacts } from './useCityFacts'
@@ -2265,6 +2270,11 @@ export function CityView({
           onSelectBuilding={(id) => {
             setHover(null)
             setSelectedId(id)
+          focusLevels={
+            mode === 'quantum' && isAttackFocus(quantumFocus)
+              ? { focus: quantumFocus, sets: facts.focusLevels[quantumFocus] }
+              : undefined
+          }
             setUseCaseId(null)
           }}
           onSelectMachine={(machine) => {
@@ -2502,12 +2512,9 @@ export function CityView({
                         facts.focusLevels[quantumFocus],
                         CITY_BUILDINGS.length
                       )}
-                      {!flatMap && (
-                        <span className="block" data-focus-legend>
-                          In the City: strong colour and a ring = named scenario; pale, no ring =
-                          exposed only.
-                        </span>
-                      )}
+                      <span className="block" data-focus-legend>
+                        In the City: {FOCUS_KEY.scenario}; {FOCUS_KEY.exposed}.
+                      </span>
                     </span>
                   ) : (
                     <span>
