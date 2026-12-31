@@ -4,12 +4,14 @@ import type { FC } from 'react'
 import { Fingerprint, FlaskConical, HeartPulse, Activity, Building2 } from 'lucide-react'
 import { HealthcarePQCIntroduction } from './components/HealthcarePQCIntroduction'
 import { HealthcarePQCExercises } from './components/HealthcarePQCExercises'
+import { HealthcareHospitalBoundaryVisual } from './components/HealthcareVisuals'
 import { BiometricVaultAssessor } from './workshop/BiometricVaultAssessor'
 import { PharmaIPCalculator } from './workshop/PharmaIPCalculator'
 import { PatientPrivacyMapper } from './workshop/PatientPrivacyMapper'
 import { DeviceSafetySimulator } from './workshop/DeviceSafetySimulator'
 import { HospitalMigrationPlanner } from './workshop/HospitalMigrationPlanner'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -94,6 +96,13 @@ export const HealthcarePQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
     questions={SECTION_QUESTIONS}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<HealthcareHospitalBoundaryVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
+    )}
     description="Biometric data permanence, pharmaceutical IP protection, patient privacy lifecycles, medical device safety, and hospital network migration."
     learn={(api) => <HealthcarePQCIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

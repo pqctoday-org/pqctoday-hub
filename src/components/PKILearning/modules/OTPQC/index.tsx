@@ -3,6 +3,7 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import { useState, type FC } from 'react'
 import { Network, Layers, Factory, AlertTriangle, Map, FileSignature } from 'lucide-react'
 import { OTPQCIntroduction } from './components/OTPQCIntroduction'
+import { OtPurdueTrustBoundaryVisual } from './components/OTPQCVisuals'
 import { OTPQCExercises, type WorkshopConfig } from './components/OTPQCExercises'
 import { ProtocolSecurityAnalyzer } from './workshop/ProtocolSecurityAnalyzer'
 import { ZoneConduitPlanner } from './workshop/ZoneConduitPlanner'
@@ -15,6 +16,7 @@ import { DEFAULT_ROADMAP, type RoadmapInputs } from './data/roadmapData'
 import type { ZoneAssessment } from './data/zoneConduitData'
 import type { ConsequenceResult } from './data/consequenceData'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -203,6 +205,13 @@ export const OTPQCModule: FC = () => (
     questions={SECTION_QUESTIONS}
     description="PQC for operational technology across energy, water, rail, manufacturing and building automation: why forged commands and firmware matter more than harvested data, IEC 62443 zones and conduits, the native security of OT protocols, safety-critical timing, PLC firmware and project signing, and the regulations that apply."
     learn={(api) => <OTPQCIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<OtPurdueTrustBoundaryVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
+    )}
     exercises={(api) => (
       <OTPQCExercises
         onNavigateToWorkshop={api.goToWorkshop}

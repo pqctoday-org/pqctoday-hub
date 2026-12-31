@@ -19,6 +19,7 @@ import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteB
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
 import { EstimateNote } from '@/components/ui/EstimateNote'
 import { TagChip, RoleButton } from '@/components/grammar'
+import { AerospaceSegmentBoundaryVisual, AvionicsPayloadByteBarVisual } from './AerospaceVisuals'
 
 // -- Local CollapsibleSection ------------------------------------------------
 
@@ -210,6 +211,8 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
               </tbody>
             </table>
           </div>
+
+          <AvionicsPayloadByteBarVisual />
 
           <p>
             Of these, only <strong>ARINC 664/AFDX</strong> (modern Ethernet-based avionics bus in
@@ -642,6 +645,8 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
               </tbody>
             </table>
           </div>
+
+          <AerospaceSegmentBoundaryVisual />
 
           <p>
             <strong>Crypto agility in aerospace</strong> means planning for algorithm transitions

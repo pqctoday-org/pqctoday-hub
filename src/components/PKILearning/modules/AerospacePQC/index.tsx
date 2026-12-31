@@ -4,6 +4,7 @@ import type { FC } from 'react'
 import { Radio, Satellite, ShieldCheck, Plane, Scale, Rocket } from 'lucide-react'
 import { AerospaceIntroduction } from './components/AerospaceIntroduction'
 import { AerospaceExercises } from './components/AerospaceExercises'
+import { AerospaceSegmentBoundaryVisual } from './components/AerospaceVisuals'
 import { AvionicsProtocolAnalyzer } from './workshop/AvionicsProtocolAnalyzer'
 import { SatelliteLinkBudgetCalculator } from './workshop/SatelliteLinkBudgetCalculator'
 import { CertificationImpactAnalyzer } from './workshop/CertificationImpactAnalyzer'
@@ -11,6 +12,7 @@ import { FleetInteroperabilityMatrix } from './workshop/FleetInteroperabilityMat
 import { ExportControlClassifier } from './workshop/ExportControlClassifier'
 import { MissionCryptoLifecyclePlanner } from './workshop/MissionCryptoLifecyclePlanner'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -110,6 +112,13 @@ export const AerospacePQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
     questions={SECTION_QUESTIONS}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<AerospaceSegmentBoundaryVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
+    )}
     description="Rad-hardened avionics, satellite link budgets, DO-326A certification, ITAR/EAR export controls, and multi-decade fleet interoperability across ground, airborne, and space segments."
     learn={(api) => <AerospaceIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

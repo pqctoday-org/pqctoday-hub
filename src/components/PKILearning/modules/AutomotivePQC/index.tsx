@@ -4,6 +4,7 @@ import type { FC } from 'react'
 import { LayoutGrid, Activity, ShieldCheck, Truck, Key, Calendar } from 'lucide-react'
 import { AutomotivePQCIntroduction } from './components/AutomotivePQCIntroduction'
 import { AutomotivePQCExercises } from './components/AutomotivePQCExercises'
+import { AutomotiveZonalBoundaryVisual } from './components/AutomotiveVisuals'
 import { VehicleArchitectureMapper } from './workshop/VehicleArchitectureMapper'
 import { SensorDataIntegritySimulator } from './workshop/SensorDataIntegritySimulator'
 import { SafetyCryptoAnalyzer } from './workshop/SafetyCryptoAnalyzer'
@@ -11,6 +12,7 @@ import { OTAOrchestrationPlanner } from './workshop/OTAOrchestrationPlanner'
 import { CarKeyProtocolExplorer } from './workshop/CarKeyProtocolExplorer'
 import { LifecycleMigrationRoadmap } from './workshop/LifecycleMigrationRoadmap'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -110,6 +112,13 @@ export const AutomotivePQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
     questions={SECTION_QUESTIONS}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<AutomotiveZonalBoundaryVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
+    )}
     description="V2X PKI migration, sensor data integrity, ISO 26262 safety-crypto intersection, HSM lifecycle management, OTA orchestration, digital car keys, and 15-20 year vehicle crypto-agility."
     learn={(api) => <AutomotivePQCIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

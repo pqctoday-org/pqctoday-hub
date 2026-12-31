@@ -31,6 +31,7 @@ import {
   signingProjectLms,
 } from '../data/learnFigures'
 import { RoleButton } from '@/components/grammar'
+import { OtProtocolDecisionTreeVisual, OtPurdueTrustBoundaryVisual } from './OTPQCVisuals'
 
 type PathId = 'A' | 'B' | 'C'
 
@@ -292,6 +293,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
             An HNDL-only view would have put Level 0–1 last. The ranking says where a quantum
             computer hurts most; the next section shows how attackers get there.
           </p>
+          <OtPurdueTrustBoundaryVisual />
         </div>
         <SectionQuestions section="architecture" />
       </LearnSection>
@@ -598,6 +600,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
               Step 4 scores it.
             </p>
           </div>
+          <OtProtocolDecisionTreeVisual />
         </div>
         <SectionQuestions section="safety-timing" />
       </LearnSection>
