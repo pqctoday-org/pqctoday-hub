@@ -27,6 +27,8 @@ export interface CityStory {
   id: string
   title: string
   kind: StoryKind
+  /** 'research': shown in research or drawn from a forecast, not taken from a reported attack. */
+  basis?: 'research'
   steps: CityStoryStep[]
   /** The use case the story shows, or the building when it shows a whole service. */
   useCaseId?: string
@@ -56,6 +58,9 @@ export const STORY_KIND_HINT: Record<StoryKind, string> = {
   ai: 'An attacker uses AI to get past the checks, or fools the AI inside a machine.',
   other: 'The cryptography holds; something around it fails.',
 }
+
+/** The label of a story whose `basis` is research, beside its kind. */
+export const RESEARCH_BASIS_LABEL = 'Research demonstration'
 
 /** Stories held back until the source they retell is saved and checked: kept in the data, never shown. */
 export const HELD_STORIES: ReadonlySet<string> = new Set(['charging'])

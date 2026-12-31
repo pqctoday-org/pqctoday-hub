@@ -1217,7 +1217,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Proposed 3GPP post-quantum SUCI profiles encapsulate subscriber identities with ML-KEM before radio transmission.',
+        text: 'A 2025 research paper proposes using ML-KEM, in its earlier Kyber-512 form, to protect the subscriber identity before it is sent over the radio. It is a research proposal, not a 3GPP profile.',
         role: 'architect',
         lesson: '5g-security',
         image: 'suci_privacy-fix.webp',
@@ -1960,10 +1960,12 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     buildingId: 'airport',
     citedSource: {
       url: 'https://sam.gov/api/prod/opps/v3/opportunities/resources/files/036a3ef22f4f43589f8edad59e3a8943/download',
+      // Finds that aircraft position broadcasts use no cryptography.
+      alsoUrl: 'https://elib.dlr.de/220557/1/s13272-025-00806-5.pdf',
       savedOn: '2026-12-10',
     },
     cause:
-      'A powerful quantum computer breaks the classical cryptography air traffic data would rely on, so an aircraft identity could be forged.',
+      'A powerful quantum computer could break a classical public-key signature on aircraft broadcasts, so an aircraft identity could be forged even once broadcasts are signed.',
     gain: {
       actor: 'Attacker',
       gain: 'Passes as an aircraft that they are not.',
@@ -1972,31 +1974,31 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'My flight reports where it is',
-        text: 'At the airport, aircraft broadcast their identity and position, and controllers and pilots swap digital text messages.',
+        text: 'Aircraft broadcast their identity and position by radio. Today these broadcasts carry no signature. This story looks ahead to a time when they are signed.',
         image: 'airport-q-normal.webp',
       },
       {
         phase: 'breach',
         title: 'The protection can be broken',
-        text: 'A powerful quantum computer would break the classical cryptography this traffic would rely on.',
+        text: 'If the broadcasts relied on a classical public-key signature, a powerful quantum computer could break it.',
         image: 'airport-q-breach.webp',
       },
       {
         phase: 'attacker',
         title: 'An identity is faked',
-        text: "An attacker with one could fake an aircraft's identity.",
+        text: "An attacker with one could forge the signature and fake an aircraft's identity.",
         image: 'airport-q-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'The whole network is at risk',
-        text: 'That could compromise the whole air traffic network.',
+        text: 'In a 2026 request for information, the FAA writes that a quantum computer able to break the classical cryptography air traffic systems rely on would compromise the entire network.',
         image: 'airport-q-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The FAA says any transition plan must move the signature that authenticates aircraft position broadcasts to post-quantum cryptography.',
+        text: 'The FAA says any plan for the move to post-quantum cryptography must cover the signature for broadcast authentication. It describes the broadcasts as already authenticated, while the aviation research the Hub cites finds no cryptography in them today.',
         role: 'architect',
         lesson: 'aerospace-pqc',
         image: 'airport-q-fix.webp',
@@ -2295,10 +2297,11 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     id: 'cab_fleet_control_ai',
     title: 'The real control center sends false orders',
     kind: 'ai',
+    basis: 'research',
     useCaseId: 'auto-telematics-authentication',
     recordId: 'Hacking-Subaru-Tracking-and-Controlling-Cars-via-the-STARLIN',
     cause:
-      'AI helps an attacker find a flaw in the staff website that runs the fleet, so harmful orders go out from the genuine control center.',
+      'A flaw in the staff website that runs the fleet lets an attacker send harmful orders from the genuine control center.',
     gain: { actor: 'Extortionist', gain: 'They stop the fleet and demand money to release it.' },
     steps: [
       {
@@ -2316,13 +2319,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'attacker',
         title: 'In through the staff website',
-        text: 'With AI help, the attacker finds a flaw in the website\u2019s sign-in and takes over a staff account. No key is broken.',
+        text: 'The attacker finds a flaw in the website\u2019s sign-in and takes over a staff account. No key is broken.',
         image: 'cab_fleet_control_ai-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'The fleet is held for ransom',
-        text: 'Cabs pull over across the City until the operator regains control. In 2024, researchers got into a carmaker\u2019s staff website and could unlock and start customers\u2019 cars. The flaw was fixed, and their report does not mention AI.',
+        text: 'Cabs pull over across the City until the operator regains control. This scenario is based on research, not on a reported attack: in 2024, researchers got into a carmaker\u2019s staff website and could unlock and start customers\u2019 cars, not a cab fleet. The flaw was fixed, and their report does not mention AI.',
         image: 'cab_fleet_control_ai-impact.webp',
       },
       {
@@ -2339,6 +2342,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     id: 'vehicle_update_ai',
     title: 'A harmful update carries the genuine signature',
     kind: 'ai',
+    basis: 'research',
     useCaseId: 'auto-secure-boot',
     recordId: 'NCSC-AI-Cyber-Threat-2027',
     cause:
@@ -2366,7 +2370,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'The fleet stops',
-        text: 'Cabs across the City stop where they are. The source is a general assessment of AI in cyberattacks, not a report about cars.',
+        text: 'Cabs across the City stop where they are. This scenario is illustrative, not a reported attack. Its source is a general assessment of how AI may aid cyber intrusions up to 2027, not a report about cars.',
         image: 'vehicle_update_ai-impact.webp',
       },
       {
@@ -2383,6 +2387,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     id: 'v2x_ai',
     title: 'Honest cabs are voted out',
     kind: 'ai',
+    basis: 'research',
     useCaseId: 'auto-v2x',
     recordId: 'TrustFlip-Vehicular-Collaborative-Perception',
     cause:
@@ -2410,7 +2415,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'A poorer view of the road',
-        text: 'The cabs plan with less to go on, and slow down or take another route. This is research on shared vision, which today\u2019s basic road messages do not carry.',
+        text: 'The cabs plan with less to go on, and slow down or take another route. This scenario is based on research, not on a reported attack. The research tested, mainly in simulation, systems that share sensor data, which today\u2019s basic road messages do not carry.',
         image: 'v2x_ai-impact.webp',
       },
       {
@@ -2471,6 +2476,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     id: 'robot_fleet_ai',
     title: 'A robot is talked into it',
     kind: 'ai',
+    basis: 'research',
     useCaseId: 'iot-robot-fleet',
     recordId: 'RoboPAIR-Jailbreaking-LLM-Controlled-Robots',
     cause: 'One AI writes prompts that talk the robot\u2019s own AI out of its safety rules.',
@@ -2497,7 +2503,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'The robot cannot be relied on',
-        text: 'The robot carries out a harmful action, and the home can no longer rely on it. Researchers showed this on a robot dog and other robots, not on a humanoid.',
+        text: 'The robot carries out a harmful action, and the home can no longer rely on it. This scenario is based on research, not on a reported attack: it was shown on a robot dog, a wheeled robot and a self-driving AI model, not on a humanoid.',
         image: 'robot_fleet_ai-impact.webp',
       },
       {
@@ -2558,6 +2564,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     id: 'drone_link_ai',
     title: 'A false sign lands the drone',
     kind: 'ai',
+    basis: 'research',
     useCaseId: 'aero-drone-link',
     recordId: 'CHAI-Command-Hijacking-Embodied-AI',
     cause: 'AI designs a misleading sign that the drone\u2019s own AI reads as an instruction.',
@@ -2584,7 +2591,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'It lands in the wrong place',
-        text: 'The drone lands in the wrong place, with its control link untouched. Researchers tested this on simulated emergency landings.',
+        text: 'The drone lands in the wrong place, with its control link untouched. This scenario is based on research, not on a reported attack: researchers tested it on simulated emergency landings.',
         image: 'drone_link_ai-impact.webp',
       },
       {
