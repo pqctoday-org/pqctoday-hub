@@ -30,13 +30,13 @@ import { BENCH_SOURCES, DEVICE_CLASSES, IOT_PROTOCOLS, algorithmById } from '../
 import { LEARN_FACTS as F } from '../learnFacts'
 import { CNSA_2_0_BY_CLASS } from '@/data/regulatoryTimelines'
 import { RoleButton } from '@/components/grammar'
+import { IoTChainByteBarVisual, IoTDeviceDecisionTreeVisual } from './IoTPQCVisuals'
 
 interface IoTPQCIntroductionProps {
   onNavigateToWorkshop: () => void
 }
 
 const n = (x: number) => x.toLocaleString('en-US')
-const kib = (b: number) => `${(b / 1024).toFixed(1)} KiB`
 
 function Section({
   id,
@@ -279,6 +279,7 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           <strong>{F.class1Kem.tight.join(', ')}</strong> is also tight. Class 0 devices fit none of
           them and need a gateway.
         </p>
+        <IoTDeviceDecisionTreeVisual />
       </Section>
 
       {/* 3 ─ Firmware signing */}
@@ -458,33 +459,7 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           and an intermediate. TLS allows it to omit a trust anchor distributed separately (RFC 9846
           Section 4.5.1).
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
-          <div className="text-xs font-bold text-foreground mb-2">
-            Chain bytes sent (leaf + intermediate, root stored) — model estimate
-          </div>
-          <div className="space-y-2">
-            {F.chainTable.map((c) => (
-              <div key={c.name}>
-                <div className="flex justify-between type-small mb-0.5">
-                  <span className="text-muted-foreground">{c.name}</span>
-                  <span className="font-mono text-foreground">
-                    {n(c.sent)} B ({kib(c.sent)})
-                  </span>
-                </div>
-                <div className="w-full bg-muted rounded-full h-2">
-                  <div
-                    className={`h-2 rounded-full ${c.quantumSafe ? 'bg-success/60' : 'bg-destructive/60'}`}
-                    style={{ width: `${(c.sent / F.chainMax) * 100}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-          <p className="type-small text-muted-foreground mt-2">
-            An all-ML-DSA-65 chain is {F.chainMldsa65OverEcdsa}× the ECDSA one — larger than a Class
-            1 device&apos;s whole RAM.
-          </p>
-        </div>
+        <IoTChainByteBarVisual />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Callout title="Ways to send fewer bytes">
             <p>

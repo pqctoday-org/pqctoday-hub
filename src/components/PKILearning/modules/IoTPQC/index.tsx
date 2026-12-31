@@ -3,6 +3,7 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Cpu, FileCode, Network, Link2, KeyRound, Radio } from 'lucide-react'
 import { IoTPQCIntroduction } from './components/IoTPQCIntroduction'
+import { IoTChainByteBarVisual } from './components/IoTPQCVisuals'
 import { IoTPQCExercises } from './components/IoTPQCExercises'
 import {
   ConstrainedAlgorithmExplorer,
@@ -21,6 +22,7 @@ import { FleetKeyManager } from './workshop/FleetKeyManager'
 import { LpwanAirtimeSimulator, type LpwanConfig } from './workshop/LpwanAirtimeSimulator'
 import type { FleetConfig } from './data/fleetTypes'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 // ids must equal manifest.workshopSteps[].id, in the same order (parity test)
@@ -125,6 +127,13 @@ export const IoTPQCModule: FC = () => (
     questions={SECTION_QUESTIONS}
     description="PQC for constrained devices — algorithm fit by device class, firmware signing, constrained handshakes, certificate size, fleet keys and LPWAN airtime."
     learn={(api) => <IoTPQCIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<IoTChainByteBarVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
+    )}
     exercises={(api) => (
       <IoTPQCExercises
         onNavigateToWorkshop={api.goToWorkshop}

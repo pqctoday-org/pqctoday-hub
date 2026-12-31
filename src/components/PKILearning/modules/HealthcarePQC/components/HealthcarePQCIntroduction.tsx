@@ -20,6 +20,10 @@ import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteB
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { RoleButton } from '@/components/grammar'
+import {
+  HealthcareHospitalBoundaryVisual,
+  HealthcareRetentionHorizonBarVisual,
+} from './HealthcareVisuals'
 
 // -- Local CollapsibleSection ------------------------------------------------
 
@@ -380,6 +384,8 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
             retention period.
           </p>
 
+          <HealthcareRetentionHorizonBarVisual />
+
           {/* Stigma amplifier */}
           <div className="bg-status-error/10 rounded-lg p-4 border border-status-error/20">
             <div className="flex items-start gap-2">
@@ -579,72 +585,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
             dependencies, vendor constraints, and regulatory approval requirements.
           </p>
 
-          {/* 7-layer architecture */}
-          <h3 className="type-block-title">7-Layer Hospital Architecture</h3>
-          <div className="space-y-2">
-            {[
-              {
-                layer: '1. Patient Portal & Telehealth',
-                desc: 'TLS termination, OAuth/OIDC tokens, session cookies',
-                priority: 'Critical',
-                color: 'bg-status-error/10 border-status-error/20',
-              },
-              {
-                layer: '2. Clinical Workstations & EHR',
-                desc: 'HL7v2 MLLP, FHIR REST APIs, database encryption at rest',
-                priority: 'Critical',
-                color: 'bg-status-error/10 border-status-error/20',
-              },
-              {
-                layer: '3. Medical Imaging (PACS/DICOM)',
-                desc: 'DICOM TLS, image integrity signatures, archive encryption',
-                priority: 'High',
-                color: 'bg-status-warning/10 border-status-warning/20',
-              },
-              {
-                layer: '4. Laboratory Information Systems',
-                desc: 'Lab orders and results, instrument interfaces, HL7 v2 and FHIR exchange',
-                priority: 'High',
-                color: 'bg-status-warning/10 border-status-warning/20',
-              },
-              {
-                layer: '5. Pharmacy Systems',
-                desc: 'Medication dispensing, controlled substance tracking, e-prescribing',
-                priority: 'High',
-                color: 'bg-status-warning/10 border-status-warning/20',
-              },
-              {
-                layer: '6. Medical Devices & IoMT',
-                desc: 'Firmware signing, device authentication, telemetry encryption',
-                priority: 'Critical',
-                color: 'bg-status-error/10 border-status-error/20',
-              },
-              {
-                layer: '7. Research & Genomics Infrastructure',
-                desc: 'Genomic data encryption, clinical trial databases, research collaboration',
-                priority: 'Critical',
-                color: 'bg-status-error/10 border-status-error/20',
-              },
-            ].map((item) => (
-              <div key={item.layer} className={`rounded-lg p-3 border ${item.color}`}>
-                <div className="flex items-center justify-between mb-1">
-                  <div className="text-sm font-bold text-foreground">{item.layer}</div>
-                  <span
-                    className={`type-small px-2 py-0.5 rounded border font-bold ${
-                      item.priority === 'Critical'
-                        ? 'bg-status-error/20 text-status-error border-status-error/50'
-                        : item.priority === 'Highest' || item.priority === 'High'
-                          ? 'bg-status-warning/20 text-status-warning border-status-warning/50'
-                          : 'bg-primary/20 text-primary border-primary/50'
-                    }`}
-                  >
-                    {item.priority.toUpperCase()}
-                  </span>
-                </div>
-                <p className="text-xs text-muted-foreground">{item.desc}</p>
-              </div>
-            ))}
-          </div>
+          <HealthcareHospitalBoundaryVisual />
 
           {/* Interoperability */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">

@@ -3,7 +3,9 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Radio, Cpu, Clock, ClipboardCheck } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { EnergyUtilitiesIntroduction } from './components/EnergyUtilitiesIntroduction'
+import { EnergyGridTrustBoundaryVisual } from './components/EnergyUtilitiesVisuals'
 import { EnergyUtilitiesExercises } from './components/EnergyUtilitiesExercises'
 import { GridProtocolMapper } from './workshop/GridProtocolMapper'
 import { SubstationMtuBudget } from './workshop/SubstationMtuBudget'
@@ -80,6 +82,13 @@ export const EnergyUtilitiesPqcModule: FC = () => (
     questions={SECTION_QUESTIONS}
     description="Plan and verify post-quantum migration across power generation, transmission substations, SCADA control centers, AMI smart-meter meshes, and DER edge gateways under real-time latency, MTU, and 15–25 year field-lifecycle constraints."
     learn={(api) => <EnergyUtilitiesIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<EnergyGridTrustBoundaryVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
+    )}
     exercises={(api) => (
       <EnergyUtilitiesExercises
         onNavigateToWorkshop={api.goToWorkshop}
