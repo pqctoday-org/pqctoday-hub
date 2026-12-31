@@ -220,7 +220,8 @@ export function CityPictureMap({
     <div
       ref={box}
       data-city-picture-map
-      className={`absolute inset-0 touch-none select-none overflow-clip ${
+      // Its own stacking layer: the names and pins on the map never paint over what is outside it.
+      className={`absolute inset-0 isolate touch-none select-none overflow-clip ${
         dragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
       style={{ backgroundColor: CITY_PICTURE.sea }}
