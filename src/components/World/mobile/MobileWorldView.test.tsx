@@ -141,7 +141,9 @@ describe('MobileWorldView (phone World UX)', () => {
     expect(
       screen.getByRole('img', { name: /Route progress through the city/i })
     ).toBeInTheDocument()
-    expect(document.querySelector('[data-mobile-world-tour] [data-city-picture-map]')).not.toBeNull()
+    expect(
+      document.querySelector('[data-mobile-world-tour] [data-city-picture-map]')
+    ).not.toBeNull()
     expect(document.querySelector('[data-mobile-world-tour] [data-tour-route]')).not.toBeNull()
     expect(screen.getAllByText(/Stop 1 of/i).length).toBeGreaterThan(0)
 

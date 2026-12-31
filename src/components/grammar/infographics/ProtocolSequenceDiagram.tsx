@@ -117,182 +117,180 @@ export function ProtocolSequenceDiagram({
         />
       )}
 
-        {asTable ? (
-          <PlainTable
-            columns={['#', 'Direction', 'Message', 'Size', 'Protection', 'Notes']}
-            rows={tableRows}
-          />
-        ) : (
-          <div className="overflow-x-auto rounded-[6px] border border-border bg-muted/20 p-4">
+      {asTable ? (
+        <PlainTable
+          columns={['#', 'Direction', 'Message', 'Size', 'Protection', 'Notes']}
+          rows={tableRows}
+        />
+      ) : (
+        <div className="overflow-x-auto rounded-[6px] border border-border bg-muted/20 p-4">
+          <div
+            className="min-w-[420px]"
+            role="group"
+            aria-label={`${frame.title}${activeVariant ? ` — ${activeVariant.label}` : ''}`}
+          >
+            {/* Actor headers */}
             <div
-              className="min-w-[420px]"
-              role="group"
-              aria-label={`${frame.title}${activeVariant ? ` — ${activeVariant.label}` : ''}`}
+              className="grid gap-2 pb-3 border-b border-border"
+              style={{ gridTemplateColumns: `repeat(${actors.length}, minmax(0, 1fr))` }}
             >
-              {/* Actor headers */}
-              <div
-                className="grid gap-2 pb-3 border-b border-border"
-                style={{ gridTemplateColumns: `repeat(${actors.length}, minmax(0, 1fr))` }}
-              >
-                {actors.map((actor) => (
-                  <div key={actor.id} className="flex flex-col items-center text-center">
-                    <span
-                      className={cn(
-                        'inline-flex items-center rounded-[6px] border px-3 py-1 type-small font-bold',
-                        actor.tone
-                          ? TONE_CLASS[actor.tone]
-                          : 'border-border bg-card text-foreground'
-                      )}
-                    >
-                      {actor.label}
-                    </span>
-                    {actor.sublabel && (
-                      <span className="mt-0.5 text-[11px] text-muted-foreground">
-                        {actor.sublabel}
-                      </span>
+              {actors.map((actor) => (
+                <div key={actor.id} className="flex flex-col items-center text-center">
+                  <span
+                    className={cn(
+                      'inline-flex items-center rounded-[6px] border px-3 py-1 type-small font-bold',
+                      actor.tone ? TONE_CLASS[actor.tone] : 'border-border bg-card text-foreground'
                     )}
-                  </div>
-                ))}
-              </div>
+                  >
+                    {actor.label}
+                  </span>
+                  {actor.sublabel && (
+                    <span className="mt-0.5 text-[11px] text-muted-foreground">
+                      {actor.sublabel}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
 
-              {/* Message rows */}
-              <ol className="mt-3 space-y-2">
-                {activeMessages.map((msg, i) => {
-                  const prev = i > 0 ? activeMessages[i - 1] : null
-                  const showEncryptionBoundary = Boolean(msg.encrypted && prev && !prev.encrypted)
-                  const fromIdx = actorIndex.get(msg.from) ?? 0
-                  const toIdx = actorIndex.get(msg.to) ?? actors.length - 1
-                  const direction = fromIdx === toIdx ? 'self' : fromIdx < toIdx ? 'right' : 'left'
-                  const fromLabel = actorMap.get(msg.from)?.label ?? msg.from
-                  const toLabel = actorMap.get(msg.to)?.label ?? msg.to
-                  const isSelected = selectedMsgId === msg.id
-                  const interactive = Boolean(msg.detail)
+            {/* Message rows */}
+            <ol className="mt-3 space-y-2">
+              {activeMessages.map((msg, i) => {
+                const prev = i > 0 ? activeMessages[i - 1] : null
+                const showEncryptionBoundary = Boolean(msg.encrypted && prev && !prev.encrypted)
+                const fromIdx = actorIndex.get(msg.from) ?? 0
+                const toIdx = actorIndex.get(msg.to) ?? actors.length - 1
+                const direction = fromIdx === toIdx ? 'self' : fromIdx < toIdx ? 'right' : 'left'
+                const fromLabel = actorMap.get(msg.from)?.label ?? msg.from
+                const toLabel = actorMap.get(msg.to)?.label ?? msg.to
+                const isSelected = selectedMsgId === msg.id
+                const interactive = Boolean(msg.detail)
 
-                  const rowContent = (
-                    <div className="flex flex-col gap-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-foreground">
-                          {msg.encrypted ? (
-                            <Lock
-                              size={12}
-                              className="shrink-0 text-status-success"
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <Unlock
-                              size={12}
-                              className="shrink-0 text-muted-foreground"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span>{msg.label}</span>
+                const rowContent = (
+                  <div className="flex flex-col gap-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-foreground">
+                        {msg.encrypted ? (
+                          <Lock
+                            size={12}
+                            className="shrink-0 text-status-success"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Unlock
+                            size={12}
+                            className="shrink-0 text-muted-foreground"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span>{msg.label}</span>
+                      </span>
+                      <span className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[11px] text-muted-foreground">
+                          {fromLabel}{' '}
+                          <span aria-hidden="true">
+                            {direction === 'left' ? '←' : direction === 'self' ? '↻' : '→'}
+                          </span>{' '}
+                          {toLabel}
                         </span>
-                        <span className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[11px] text-muted-foreground">
-                            {fromLabel}{' '}
-                            <span aria-hidden="true">
-                              {direction === 'left' ? '←' : direction === 'self' ? '↻' : '→'}
-                            </span>{' '}
-                            {toLabel}
+                        {msg.bytes && (
+                          <span className="rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground">
+                            {msg.bytes}
                           </span>
-                          {msg.bytes && (
-                            <span className="rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground">
-                              {msg.bytes}
-                            </span>
-                          )}
-                          {msg.rfcRef && (
-                            <span className="font-mono text-[11px] text-muted-foreground">
-                              {msg.rfcRef}
-                            </span>
-                          )}
-                        </span>
-                      </div>
-
-                      {/* Directional arrow bar */}
-                      <div className="relative my-0.5 flex items-center" aria-hidden="true">
-                        {direction === 'left' && (
-                          <span className="h-0 w-0 border-y-[4px] border-r-[7px] border-y-transparent border-r-primary" />
                         )}
-                        <div
-                          className={cn(
-                            'h-[2px] flex-1',
-                            msg.warning
-                              ? 'bg-status-warning'
-                              : msg.encrypted
-                                ? 'bg-status-success/60'
-                                : 'bg-primary/60'
-                          )}
-                        />
-                        {direction !== 'left' && (
-                          <span className="h-0 w-0 border-y-[4px] border-l-[7px] border-y-transparent border-l-primary" />
+                        {msg.rfcRef && (
+                          <span className="font-mono text-[11px] text-muted-foreground">
+                            {msg.rfcRef}
+                          </span>
                         )}
-                      </div>
+                      </span>
+                    </div>
 
-                      {msg.sublabel && (
-                        <p className="text-xs text-muted-foreground">{msg.sublabel}</p>
+                    {/* Directional arrow bar */}
+                    <div className="relative my-0.5 flex items-center" aria-hidden="true">
+                      {direction === 'left' && (
+                        <span className="h-0 w-0 border-y-[4px] border-r-[7px] border-y-transparent border-r-primary" />
                       )}
-                      {msg.warning && (
-                        <p className="inline-flex items-center gap-1 text-xs font-medium text-status-warning">
-                          <AlertTriangle size={12} className="shrink-0" aria-hidden="true" />
-                          <span>{msg.warning}</span>
-                        </p>
+                      <div
+                        className={cn(
+                          'h-[2px] flex-1',
+                          msg.warning
+                            ? 'bg-status-warning'
+                            : msg.encrypted
+                              ? 'bg-status-success/60'
+                              : 'bg-primary/60'
+                        )}
+                      />
+                      {direction !== 'left' && (
+                        <span className="h-0 w-0 border-y-[4px] border-l-[7px] border-y-transparent border-l-primary" />
                       )}
                     </div>
-                  )
 
-                  return (
-                    <li key={msg.id} className="space-y-1.5">
-                      {(msg.phaseDivider || showEncryptionBoundary) && (
-                        <div className="flex items-center gap-2 py-1">
-                          <div className="flex-1 border-t border-dashed border-border" />
-                          <span className="type-eyebrow inline-flex items-center gap-1 text-status-success">
-                            {showEncryptionBoundary && <Lock size={10} aria-hidden="true" />}
-                            {msg.phaseDivider ?? 'Encrypted handshake / traffic boundary'}
-                          </span>
-                          <div className="flex-1 border-t border-dashed border-border" />
-                        </div>
-                      )}
+                    {msg.sublabel && (
+                      <p className="text-xs text-muted-foreground">{msg.sublabel}</p>
+                    )}
+                    {msg.warning && (
+                      <p className="inline-flex items-center gap-1 text-xs font-medium text-status-warning">
+                        <AlertTriangle size={12} className="shrink-0" aria-hidden="true" />
+                        <span>{msg.warning}</span>
+                      </p>
+                    )}
+                  </div>
+                )
 
-                      {interactive ? (
-                        // eslint-disable-next-line no-restricted-syntax -- selectable diagram message row
-                        <button
-                          type="button"
-                          aria-pressed={isSelected}
-                          onClick={() => setSelectedMsgId(isSelected ? null : msg.id)}
-                          className={cn(
-                            'w-full min-h-[40px] max-md:min-h-touch rounded-[6px] border px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
-                            isSelected
-                              ? 'border-highlight-border bg-highlight/40'
-                              : 'border-border bg-card hover:bg-muted/50'
-                          )}
-                        >
-                          {rowContent}
-                        </button>
-                      ) : (
-                        <div className="rounded-[6px] border border-border bg-card px-3 py-2">
-                          {rowContent}
-                        </div>
-                      )}
-                    </li>
-                  )
-                })}
-              </ol>
-            </div>
+                return (
+                  <li key={msg.id} className="space-y-1.5">
+                    {(msg.phaseDivider || showEncryptionBoundary) && (
+                      <div className="flex items-center gap-2 py-1">
+                        <div className="flex-1 border-t border-dashed border-border" />
+                        <span className="type-eyebrow inline-flex items-center gap-1 text-status-success">
+                          {showEncryptionBoundary && <Lock size={10} aria-hidden="true" />}
+                          {msg.phaseDivider ?? 'Encrypted handshake / traffic boundary'}
+                        </span>
+                        <div className="flex-1 border-t border-dashed border-border" />
+                      </div>
+                    )}
+
+                    {interactive ? (
+                      // eslint-disable-next-line no-restricted-syntax -- selectable diagram message row
+                      <button
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => setSelectedMsgId(isSelected ? null : msg.id)}
+                        className={cn(
+                          'w-full min-h-[40px] max-md:min-h-touch rounded-[6px] border px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                          isSelected
+                            ? 'border-highlight-border bg-highlight/40'
+                            : 'border-border bg-card hover:bg-muted/50'
+                        )}
+                      >
+                        {rowContent}
+                      </button>
+                    ) : (
+                      <div className="rounded-[6px] border border-border bg-card px-3 py-2">
+                        {rowContent}
+                      </div>
+                    )}
+                  </li>
+                )
+              })}
+            </ol>
           </div>
-        )}
+        </div>
+      )}
 
-        {!asTable && selectedMsg?.detail && (
-          <div
-            role="status"
-            className="border-l-2 border-primary pl-3 py-1 type-small text-muted-foreground"
-          >
-            <span className="font-semibold text-foreground">{selectedMsg.label}: </span>
-            {selectedMsg.detail}
-          </div>
-        )}
+      {!asTable && selectedMsg?.detail && (
+        <div
+          role="status"
+          className="border-l-2 border-primary pl-3 py-1 type-small text-muted-foreground"
+        >
+          <span className="font-semibold text-foreground">{selectedMsg.label}: </span>
+          {selectedMsg.detail}
+        </div>
+      )}
 
-        {note && <p className="type-small text-muted-foreground">{note}</p>}
-        {source && <p className="text-[11px] text-muted-foreground">Source: {source}</p>}
+      {note && <p className="type-small text-muted-foreground">{note}</p>}
+      {source && <p className="text-[11px] text-muted-foreground">Source: {source}</p>}
     </InfographicFrame>
   )
 }

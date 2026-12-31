@@ -17,9 +17,7 @@ describe('page-title style', () => {
 
   it('is 20px / 700 solid ink on phones and 26px from 768px up via grammar rem tokens', () => {
     const tokensCss = read('src/styles/grammar-tokens.css')
-    const rootPct = Number(
-      tokensCss.match(/html\s*\{\s*font-size:\s*([\d.]+)%;/)?.[1] ?? '0'
-    )
+    const rootPct = Number(tokensCss.match(/html\s*\{\s*font-size:\s*([\d.]+)%;/)?.[1] ?? '0')
     const rootPx = (16 * rootPct) / 100
     expect(rootPx).toBeCloseTo(14, 2)
 
@@ -32,9 +30,7 @@ describe('page-title style', () => {
       css.match(/@media \(min-width: 768px\)\s*\{\s*\.page-title\s*\{([^}]*)\}/)?.[1] ?? ''
     expect(wide).toMatch(/font-size:\s*var\(--text-page-title-md\)/)
 
-    const phoneRem = Number(
-      tokensCss.match(/--text-page-title-phone:\s*([\d.]+)rem;/)?.[1] ?? '0'
-    )
+    const phoneRem = Number(tokensCss.match(/--text-page-title-phone:\s*([\d.]+)rem;/)?.[1] ?? '0')
     const mdRem = Number(tokensCss.match(/--text-page-title-md:\s*([\d.]+)rem;/)?.[1] ?? '0')
     expect(phoneRem * rootPx).toBeCloseTo(20, 1)
     expect(mdRem * rootPx).toBeCloseTo(26, 1)
