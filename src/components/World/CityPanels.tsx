@@ -30,7 +30,6 @@ import { usePersonaStore } from '@/store/usePersonaStore'
 import { Link, useSearchParams } from 'react-router'
 import {
   ArrowUpRight,
-  Atom,
   Bot,
   Bug,
   Check,
@@ -52,7 +51,6 @@ import {
   UserRound,
   X,
 } from 'lucide-react'
-import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
 import { threatMatchesClass } from '@/components/Threats/threatClassification'
 import { aiAttacksHref } from '@/components/Threats/threatsUrlParams'
@@ -86,6 +84,7 @@ import {
   type IndustryThreats,
 } from './cityThreats'
 import { CITY_LIGHTS, type CityLight } from './cityLight'
+import { PALETTE } from './cityPalette'
 import type { CityLink } from './cityLinks'
 import type { WorldSearchEntry } from './worldSearch'
 import { READING_CARD, STORY_PANEL, readingArea, type SidePanel } from './worldCardLayout'
@@ -119,7 +118,9 @@ import {
   untoldThreats,
   type TourStop,
 } from './cityTour'
-import { tourSentence } from './cityTourText'
+import { publishedTitle, tourSentence, tourTitle } from './cityTourText'
+import { CityLinkKey } from './CityLinkKey'
+import { CitySearch } from './CitySearch'
 import { BUILDING_PURPOSE } from './cityPurpose'
 import {
   AI_STORY_BASES,
@@ -380,7 +381,7 @@ function StakeRows({ id, room, mode }: { id: string; room: CityRoom; mode: Break
               {m === 'quantum' && o.attack && <AttackKindTag kind={o.attack} />}
               <span className="font-semibold">{o.indicator}. </span>
               <CityText>{o.impact}</CityText>
-              {current && o.gain && <WhoGains gain={o.gain} />}
+              {current && o.gain && <WhoGains gain={o.gain} example />}
               {current && m === 'ai' && <AiLessons />}
             </dd>
           </div>
@@ -2223,6 +2224,8 @@ export function StoryViewer({
       aria-label={story.title}
       data-world-story
       data-record-viewer
+      // It lies over the City, which would jump sideways if the left menu folded to make room.
+      data-over-page
       onTouchStart={(e) => {
         touchStartX.current = e.touches[0]?.clientX ?? null
       }}
@@ -2440,7 +2443,7 @@ export function TourStopStory({
   if (!story)
     return (
       <p className="mt-2 text-sm text-fg2">
-        No story here yet. The panel for {placeName} shows what its cryptography protects.
+        {why ?? 'No story here yet.'} The panel for {placeName} shows what its cryptography protects.
       </p>
     )
   return (
@@ -2452,7 +2455,7 @@ export function TourStopStory({
             ? untold.length === 1
               ? 'No story shows this attack yet.'
               : 'No story shows these attacks yet.'
-            : `No story shows “${untold.map(threatHeadline).join('” or “')}” yet.`}{' '}
+            : `No story shows “${untold.map(tourTitle).join('” or “')}” yet.`}{' '}
         Another attack at this place, as a story:
       </p>
       <BuildingStoryButton story={story} emphasis="secondary" openStory={openStory} />
@@ -2460,25 +2463,23 @@ export function TourStopStory({
   )
 }
 
-/** One Critical record on a tour card: its headline, its kind, and its story when there is one. */
-function TourRecord({ t, openStory }: { t: ThreatData; openStory: (s: CityStory) => void }) {
+/**
+ * One Critical record on the tour: what could happen in plain words, then the title it has on the
+ * Threats page with its terms explained, and its story when there is one.
+ */
+export function TourRecord({ t, openStory }: { t: ThreatData; openStory: (s: CityStory) => void }) {
   const storyId = THREAT_STORY[t.threatId]
   const story = storyId ? storyById(storyId) : undefined
+  const attack = isAttack(t)
   return (
     <li className="rounded-xl border-2 border-border p-2 text-sm">
-      <Link
-        to={threatsUrl(canonicalThreatIndustry(t.industry), t.threatId)}
-        className="font-semibold text-primary hover:underline"
-      >
-        {threatHeadline(t)}
-      </Link>
-      {isAttack(t) && (
-        <p className="mt-1 text-foreground" data-tour-sentence>
+      <h3 className="font-semibold text-foreground">{attack ? tourTitle(t) : publishedTitle(t)}</h3>
+      {attack && (
+        <p className="mt-0.5 text-foreground" data-tour-sentence>
           <CityText>{tourSentence(t)}</CityText>
         </p>
       )}
-      <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-xs text-fg2">
-        <span>{THREAT_RECORD_TYPE_LABELS[getThreatRecordType(t)]}</span>
+      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         {story && (
           <Button
             variant="outline"
@@ -2490,7 +2491,20 @@ function TourRecord({ t, openStory }: { t: ThreatData; openStory: (s: CityStory)
             <Images className="h-3.5 w-3.5" aria-hidden /> See what happens
           </Button>
         )}
+        <Link
+          to={threatsUrl(canonicalThreatIndustry(t.industry), t.threatId)}
+          className="text-xs font-semibold text-primary hover:underline max-md:inline-flex max-md:min-h-touch max-md:items-center"
+          aria-label={`Open the record on the Threats page: ${publishedTitle(t)}`}
+        >
+          Open the record
+        </Link>
       </div>
+      {attack && (
+        <p className="mt-1 text-xs text-fg2" data-tour-published>
+          {THREAT_RECORD_TYPE_LABELS[getThreatRecordType(t)]} on the Threats page:{' '}
+          <CityText>{publishedTitle(t)}</CityText>
+        </p>
+      )}
     </li>
   )
 }
@@ -2600,8 +2614,12 @@ export function TourCard({
             lists every threat scenario, and keeps the other records apart as background.
           </p>
           <p className="mt-1 text-sm text-fg2">
-            The lines show which shared services these buildings rely on. Switch on “Quantum breaks
-            it” to see which ones a quantum computer would expose, or take the next step:{' '}
+            The coloured lines in the City now join these buildings to the shared services they rely
+            on:
+          </p>
+          <CityLinkKey mode="normal" className="mt-1" />
+          <p className="mt-1.5 text-sm text-fg2">
+            Your next step:{' '}
             <Link to="/assess" className="text-primary hover:underline">
               Assess your readiness
             </Link>{' '}
@@ -2667,14 +2685,6 @@ export function TourCard({
 
 export type GroupFilter = 'all' | 'life' | 'support'
 
-const SEARCH_KIND_LABEL: Record<WorldSearchEntry['kind'], string> = {
-  building: 'Place',
-  service: 'Service',
-  protocol: 'Protocol',
-  algorithm: 'Algorithm',
-  story: 'Story',
-}
-
 export function Legend({
   filter,
   setFilter,
@@ -2683,9 +2693,7 @@ export function Legend({
   onTour,
   onPlaces,
   touring,
-  buildings,
-  selectedId,
-  onGo,
+  mode = 'normal',
   searchEntries,
   onSelectSearch,
   activeSearchLabel,
@@ -2708,10 +2716,8 @@ export function Legend({
   /** Opens the list of every place, which needs no pointer. */
   onPlaces?: () => void
   touring: boolean
-  /** Every building, for opening one without the 3D view (keyboard and screen readers). */
-  buildings: CityBuilding[]
-  selectedId: string | null
-  onGo: (id: string) => void
+  /** The view, which the key to the dependency lines follows. */
+  mode?: BreakMode
   searchEntries?: WorldSearchEntry[]
   onSelectSearch?: (entry: WorldSearchEntry) => void
   activeSearchLabel?: string | null
@@ -2737,28 +2743,6 @@ export function Legend({
     { value: 'life', label: 'My day' },
     { value: 'support', label: 'Behind the scenes' },
   ]
-
-  const searchItems = searchEntries
-    ? searchEntries.map((e) => ({
-        id: e.id,
-        label: e.label,
-        keywords: e.alsoFoundBy,
-        trailing: (
-          <span className="ml-3 text-xs text-fg2">
-            {SEARCH_KIND_LABEL[e.kind]} · {e.detail}
-          </span>
-        ),
-      }))
-    : CITY_GROUPS.flatMap((g) =>
-        buildings
-          .filter((b) => b.group === g.id)
-          .sort((a, b) => a.name.localeCompare(b.name))
-          .map((b) => ({
-            id: `building:${b.id}`,
-            label: b.name,
-            trailing: <span className="ml-3 text-xs text-fg2">{g.label}</span>,
-          }))
-      )
 
   return (
     <div
@@ -2818,28 +2802,9 @@ export function Legend({
               />
             )}
           </div>
-          <FilterDropdown
-            className="mb-2 w-full"
-            noContainer
-            ariaLabel="Search buildings, services, stories, protocols, or algorithms"
-            defaultLabel="Search places, stories, TLS, ML-KEM…"
-            hideDefaultOption
-            searchable
-            selectedId={selectedId ? `building:${selectedId}` : 'All'}
-            onSelect={(id) => {
-              if (id === 'All') return
-              if (searchEntries && onSelectSearch) {
-                const match = searchEntries.find((e) => e.id === id)
-                if (match) {
-                  onSelectSearch(match)
-                  return
-                }
-              }
-              const bId = id.startsWith('building:') ? id.slice('building:'.length) : id
-              onGo(bId)
-            }}
-            items={searchItems}
-          />
+          {searchEntries && onSelectSearch && (
+            <CitySearch entries={searchEntries} onSelect={onSelectSearch} />
+          )}
           {activeSearchLabel && onClearSearch && (
             <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-primary/40 bg-primary/10 px-2 py-1 text-xs">
               <span className="truncate font-semibold text-foreground">{activeSearchLabel}</span>
@@ -2885,6 +2850,7 @@ export function Legend({
               />
             )}
           </div>
+          {showLinks && <CityLinkKey mode={mode} className="mt-2" />}
         </div>
       </Expander>
     </div>
@@ -3034,7 +3000,9 @@ export function QuantumExplainer({
       <p className="font-display text-base font-semibold text-heading">
         Two ways a quantum computer hurts you
       </p>
-      <p className="mt-1 text-fg2">{ATTACK_KIND_TEXT.crqc}</p>
+      <p className="mt-1 text-fg2">
+        A large enough quantum computer does not exist yet. This is what one could do:
+      </p>
       <ul className="mt-2 grid gap-2">
         <li className="flex gap-2">
           <Eye className="mt-0.5 h-5 w-5 shrink-0 text-heading" aria-hidden />
@@ -3051,38 +3019,47 @@ export function QuantumExplainer({
           </span>
         </li>
       </ul>
-      <div className="mt-2 flex gap-2">
-        <Atom className="mt-0.5 h-5 w-5 shrink-0 text-heading" aria-hidden />
-        <p>
-          <span className="font-semibold">Why it breaks. </span>
+      <p className="mt-2 text-fg2" data-colour-key>
+        <span
+          className="mr-1.5 inline-block h-3 w-3 rounded-[3px] align-[-0.1em]"
+          style={{ backgroundColor: PALETTE.quantum }}
+          aria-hidden
+        />
+        <span className="font-semibold text-foreground">In the City: </span>
+        the redder a place, the more of its services a quantum computer could break.
+      </p>
+      <Expander compact title="How it works" className="mt-2">
+        <p className="mt-1 text-sm">{ATTACK_KIND_TEXT.crqc}</p>
+        <p className="mt-2 text-sm">
+          <span className="font-semibold text-foreground">Why it breaks. </span>
           {WHY_IT_BREAKS}
         </p>
-      </div>
-      <p className="mt-2 text-xs text-fg2">
-        <span className="font-semibold text-foreground">What still holds. </span>
-        {WHAT_STILL_HOLDS}
-      </p>
-      <p className="mt-2 text-xs text-fg2">
-        The redder a building, the more of its services use cryptography a quantum computer could
-        break. A green shield marks a service where some products already use post-quantum
-        cryptography, made to resist such a computer. A half shield means it is being tested, or
-        only partly changed.
-      </p>
-      <p className="mt-2 text-xs text-fg2">
-        When: <CityText>{FORECAST.label}</CityText>.{' '}
-        <Link className="text-primary hover:underline" to="/threats">
-          Forecast and deadlines on the Threats page
-        </Link>{' '}
-        ·{' '}
-        <Link className="text-primary hover:underline" to="/quantum">
-          Quantum computing references
-        </Link>
-      </p>
-      {QUANTUM_LESSON && (
-        <ul className="mt-1 grid gap-1">
-          <NextLinkItem link={QUANTUM_LESSON} kind="Learn" />
-        </ul>
-      )}
+        <p className="mt-2 text-sm">
+          <span className="font-semibold text-foreground">What still holds. </span>
+          {WHAT_STILL_HOLDS}
+        </p>
+        <p className="mt-2 text-sm">
+          <span className="font-semibold text-foreground">Shields. </span>A green shield marks a
+          service where some products already use post-quantum cryptography, made to resist such a
+          computer. A half shield means it is being tested, or only partly changed.
+        </p>
+        <p className="mt-2 text-sm">
+          <span className="font-semibold text-foreground">When. </span>
+          <CityText>{FORECAST.label}</CityText>.{' '}
+          <Link className="text-primary hover:underline" to="/threats">
+            Forecast and deadlines on the Threats page
+          </Link>{' '}
+          ·{' '}
+          <Link className="text-primary hover:underline" to="/quantum">
+            Quantum computing references
+          </Link>
+        </p>
+        {QUANTUM_LESSON && (
+          <ul className="mt-1 grid gap-1">
+            <NextLinkItem link={QUANTUM_LESSON} kind="Learn" />
+          </ul>
+        )}
+      </Expander>
       <ExplainerActions onClose={onClose} onAboutWorld={onAboutWorld} embedded={embedded} />
     </Tag>
   )

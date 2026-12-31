@@ -4,8 +4,11 @@
  * the others back. It is the page's only list of active filters: it stands on the list itself,
  * because the pills used to sit above the tiles, a screen away from the rows they had removed.
  */
+import { Factory } from 'lucide-react'
+import { Link } from 'react-router'
 import { ActiveFilters, type ActiveFilter } from '@/components/grammar'
 import { cn } from '@/lib/utils'
+import { landscapeHref } from './threatsUrlParams'
 
 export function ThreatListStatus({
   shown,
@@ -36,5 +39,22 @@ export function ThreatListStatus({
       </p>
       <ActiveFilters filters={filters} onClearAll={onClearAll} />
     </div>
+  )
+}
+
+/** From the list to the Industry Landscape: where each industry uses this cryptography today. */
+export function ListLandscapeLink({ industries }: { industries: readonly string[] }) {
+  const one = industries.length === 1 ? industries[0] : undefined
+  return (
+    <p className="type-small text-muted-foreground" data-testid="list-landscape-link">
+      Where {one ? 'this industry uses' : 'each industry uses'} cryptography today:{' '}
+      <Link
+        to={landscapeHref(one)}
+        className="inline-flex items-center gap-1 font-semibold text-primary hover:underline max-md:min-h-touch"
+      >
+        <Factory size={14} className="shrink-0" aria-hidden="true" />
+        Industry Landscape{one ? `: ${one}` : ''}
+      </Link>
+    </p>
   )
 }

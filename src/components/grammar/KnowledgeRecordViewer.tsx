@@ -90,6 +90,11 @@ export interface KnowledgeRecordViewerProps {
   navigation?: ViewerNavigation
   /** The document itself (the Library's public link): the viewer's first, primary action. */
   openSource?: { href: string; label: string }
+  /**
+   * The record as the page's own data holds it. It is shown when the knowledge file does not hold
+   * the tag yet, or cannot load: a record the page lists always opens.
+   */
+  fallback?: KnowledgeRecord
 }
 
 /** Fields that stand for the identity line, so the facts list does not repeat them. */
@@ -145,7 +150,7 @@ export const relatedOf = relatedFromLinks
 
 /** Builds the viewer's record from a knowledge record. */
 export function toViewerRecord(
-  reader: KnowledgeReader,
+  reader: KnowledgeReader | null,
   rec: KnowledgeRecord,
   extra?: ViewerExtra
 ): ViewerRecord {
@@ -183,7 +188,7 @@ export function toViewerRecord(
     facts: [...own, ...(extra?.facts ?? [])],
     detail: extra?.detail,
     sourceAndTrust: extra?.sourceAndTrust,
-    related: relatedOf(reader, rec.id),
+    related: reader ? relatedOf(reader, rec.id) : [],
     href: rec.link,
   }
 }
@@ -199,6 +204,7 @@ export function KnowledgeRecordViewer({
   onSave,
   navigation,
   openSource,
+  fallback,
 }: KnowledgeRecordViewerProps) {
   const navigate = useNavigate()
   const ask = useAskAssistant()
@@ -225,7 +231,9 @@ export function KnowledgeRecordViewer({
     }
   }, [tag])
 
-  const rec = tag && loaded?.tag === tag ? loaded.reader.get(tag) : undefined
+  const inFile = tag && loaded?.tag === tag ? loaded.reader.get(tag) : undefined
+  const settled = Boolean(tag && (loaded?.tag === tag || failed === tag))
+  const rec = inFile ?? (settled && fallback?.id === tag ? fallback : undefined)
   const missing = Boolean(tag && loaded?.tag === tag && !rec)
   React.useEffect(() => {
     if (missing && tag) onNotFound?.(tag)
@@ -233,11 +241,11 @@ export function KnowledgeRecordViewer({
 
   const extras = React.useMemo(() => (rec && extra ? extra(rec) : undefined), [rec, extra])
   const record = React.useMemo(
-    () => (rec && loaded ? toViewerRecord(loaded.reader, rec, extras) : null),
+    () => (rec ? toViewerRecord(loaded?.reader ?? null, rec, extras) : null),
     [rec, loaded, extras]
   )
 
-  if (tag && failed === tag) return null
+  if (tag && failed === tag && !rec) return null
   if (tag && !record && !missing)
     return (
       <p role="status" className="sr-only">

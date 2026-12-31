@@ -112,7 +112,9 @@ import { createEvening, markLamps, OWN_LIGHT, type CityEvening } from './cityEve
 import type { CityLight } from './cityLight'
 import { createRipples, createSky, createSoftShadows, groundFootprint } from './cityLook'
 import { mergeStillParts } from './cityMerge'
+import { createSkyDome } from './citySky'
 import { createSurfaces, type Surface } from './citySurfaces'
+import { createWater } from './cityWater'
 import { LIMB_SWING, walkPose } from './robotWalk'
 import {
   buildRoadGraph,
@@ -565,6 +567,9 @@ export function CityView({
     sun.shadow.mapSize.set(CITY_QUALITY.full.shadowMap, CITY_QUALITY.full.shadowMap)
     Object.assign(sun.shadow.camera, { left: -165, right: 165, top: 145, bottom: -145, far: 430 })
     scene.add(sun)
+    const dome = createSkyDome()
+    dome.set('day', sun.position)
+    scene.add(dome.mesh)
 
     // Land, river, streets with lane markings, and the railway out to the port. Every flat slab shares
     // one box shape, and all slabs of one colour are one draw call.
@@ -580,6 +585,7 @@ export function CityView({
       redrawShadows: () => {
         redrawShadows()
         shadeStillPieces()
+        dome.set(lightRef.current, sun.position)
       },
     })
     eveningRef.current = evening
@@ -617,28 +623,25 @@ export function CityView({
         laid.forEach((m, i) => mesh.setMatrixAt(i, m))
         mesh.receiveShadow = true
         scene.add(mesh)
+        land.push(mesh)
       }
       slabs.clear()
     }
     // Continuous ocean water plane surrounding the sculpted island coastline.
     const WATER_Y = -0.2
     const SEA_SIZE = 2400
-    const RIPPLE_SIZE = 45
     const ripples = createRipples()
-    ripples.repeat.setScalar(SEA_SIZE / RIPPLE_SIZE)
-    const seaMat = new THREE.MeshStandardMaterial({
-      color: PALETTE.water,
-      roughness: 0.2,
-      envMap: skyEnvTarget.texture,
-      envMapIntensity: 0.9,
-      normalMap: ripples,
-      normalScale: new THREE.Vector2(0.11, 0.11),
+    const water = createWater({
+      renderer,
+      scene,
+      sky: skyEnvTarget.texture,
+      ripples,
+      height: WATER_Y,
+      size: SEA_SIZE,
     })
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(SEA_SIZE, SEA_SIZE), seaMat)
-    sea.rotation.x = -Math.PI / 2
-    sea.position.set(10, WATER_Y, 4)
-    sea.receiveShadow = true
-    scene.add(sea)
+    scene.add(water.mesh)
+    /** What rises out of the water, for measuring the shores. */
+    const land: THREE.Object3D[] = []
 
     // Riverbank & bay quay walls, plus Tom Miller Dam weir on the west headwaters.
     const northLandW = GULF_MAX_X - LAND.minX
@@ -657,6 +660,7 @@ export function CityView({
       island.position.set(launch.x, -0.25, launch.z)
       island.receiveShadow = true
       scene.add(island)
+      land.push(island)
     }
     const dashGeo = new THREE.BoxGeometry(1.6, 0.02, 0.22)
     const dashMat = new THREE.MeshStandardMaterial({ color: PALETTE.dash })
@@ -826,6 +830,7 @@ export function CityView({
     shadeTrain()
     // The darkening where buildings and trees meet the ground, in one draw call for each shape.
     const isTree = (name: string) => name.startsWith('tree')
+    const isPlant = (name: string) => isTree(name) || name === 'shrub' || name === 'hedge'
     const buildingContacts = createSoftShadows(
       allPieces.length + ALL_BUILDINGS.reduce((n, b) => n + Math.max(1, b.models.length), 0),
       { core: 0.7, corner: 6, strength: 0.5 }
@@ -941,7 +946,7 @@ export function CityView({
         transparent: true,
         opacity: 0.85,
       })
-      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.28, 6, false), mat)
+      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.45, 6, false), mat)
       mesh.visible = false
       scene.add(mesh)
       linkLines.push({ from: l.from, to: l.to, mesh, mat })
@@ -1393,6 +1398,8 @@ export function CityView({
         mergeStillParts(src)
         surfaces.dressAll(src)
         scene.add(src)
+        land.push(src)
+        water.mapShores(land)
       })
       .catch(reportMissing)
     // Planted banks, trail and rocks, modelled in the City's own coordinates.
@@ -1406,6 +1413,8 @@ export function CityView({
         mergeStillParts(src)
         surfaces.dressAll(src)
         scene.add(src)
+        land.push(src)
+        water.mapShores(land)
         redrawShadows()
       })
       .catch(reportMissing)
@@ -1462,7 +1471,7 @@ export function CityView({
             DRONE_ROTOR_SPIN[o.name] ?? DRONE_ROTOR_SPIN[o.parent?.name ?? '']
           const src = whole.clone()
           mergeStillParts(src, (o) => swingOf(o) !== undefined || spinOf(o) !== undefined)
-          surfaces.dressAll(src)
+          surfaces.dressAll(src, 'paint', isPlant(name))
           const box = new THREE.Box3().setFromObject(src)
           const size = box.getSize(new THREE.Vector3())
           const c = box.getCenter(new THREE.Vector3())
@@ -1835,6 +1844,10 @@ export function CityView({
     const scratchM = new THREE.Matrix4()
     const scratchOut = new THREE.Matrix4()
     let lastTickNow = trainStart
+    /** Seconds the water and the clouds have moved; with reduced motion they stand still. */
+    let waterClock = 0
+    /** The round markers are signs, not things: the water does not mirror them. */
+    const unmirrored = () => [...badges.values()].flat()
     const checkQuality = createQualityCheck()
     const reduceDetail = (to: 'reduced' | 'low') => {
       const { pixelRatio, shadowMap, surfaces: detail } = CITY_QUALITY[to]
@@ -1842,6 +1855,7 @@ export function CityView({
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, pixelRatio))
       for (const mesh of extras) mesh.visible = to !== 'low'
       redrawShadows()
+      water.plain()
       if (sun.shadow.mapSize.x === shadowMap) return
       sun.shadow.mapSize.set(shadowMap, shadowMap)
       // The next frame makes a new shadow map at the new size.
@@ -1874,7 +1888,7 @@ export function CityView({
       lastTickNow = now
       if (!reducedMotion) {
         const elapsedSec = (now - trainStart) / 1000
-        ripples.offset.set(elapsedSec * 0.008, elapsedSec * 0.005)
+        waterClock = elapsedSec
         stepRoadTraffic(roadVehicles, dt)
         // Smooth shuttle along the railway with a gentle stop beside the train station.
         const cycle = ((now - trainStart) / 26000) % 1
@@ -2067,6 +2081,8 @@ export function CityView({
       if (stage.step(now, loading === 0)) clearHover()
       ghosts.step(dt)
       names.step(now, viewRef.current.selectedId)
+      dome.step(waterClock)
+      water.step(waterClock, camera, unmirrored())
       renderer.render(scene, camera)
     }
     frame = requestAnimationFrame(tick)
@@ -2137,6 +2153,7 @@ export function CityView({
         })
       surfaces.dispose()
       ripples.dispose()
+      water.dispose()
       evening.dispose()
       eveningRef.current = null
       envTarget.dispose()
@@ -2188,6 +2205,33 @@ export function CityView({
   useEffect(() => {
     stageRef.current?.reframe()
   }, [introOpen, explainerOpen, placesShown, sidePanel, tourCard, tourDone, mode, quantumFocus])
+  const filterShown = mode === 'quantum' && !!onChangeQuantumFocus
+  // The flat map keeps every place below the cards over it, however many lines they take.
+  const banner = useRef<HTMLDivElement>(null)
+  const [mapTop, setMapTop] = useState<number>()
+  const bannerShown = !explainer && !introOpen && !placesShown && (!touring || offerFlatMap)
+  useEffect(() => {
+    const el = banner.current
+    // Beside an open panel the cards are narrow and tall: the map keeps the room it had.
+    if (!flatMap || !el || sidePanel !== 'none') return
+    const measure = () => el.offsetHeight && setMapTop(el.offsetTop + el.offsetHeight + 6)
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [flatMap, bannerShown, sidePanel])
+  const covered = useMemo(
+    () => ({
+      right:
+        sidePanel === 'building'
+          ? 414
+          : sidePanel === 'story'
+            ? Math.min(560, Math.max(380, window.innerWidth * 0.46)) + 24
+            : 0,
+      bottom: tour !== null ? 390 : 0,
+    }),
+    [sidePanel, tour]
+  )
   const closeExplainer = () => {
     if (mode !== 'normal') sessionStorage.setItem(EXPLAINER_KEY[mode], '1')
     setExplainer(false)
@@ -2292,6 +2336,8 @@ export function CityView({
             setUseCaseId(machine.useCaseId)
           }}
           onHover={setHover}
+          insetTop={mapTop}
+          covered={covered}
           flyToRef={flyToRef}
           cameraActionRef={cameraActionRef}
         />
@@ -2351,117 +2397,100 @@ export function CityView({
         />
       )}
       {/* On the tour its card says what is shown here, and the City needs the room. */}
-      {!explainer && !introOpen && !placesShown && (!touring || offerFlatMap) && (
+      {bannerShown && (
         <div
+          ref={banner}
           data-testid="city-context-banner"
           data-building-open={selected ? 'true' : 'false'}
           className={
             sidePanel !== 'none'
               ? `pointer-events-none absolute top-16 z-30 flex flex-col items-center gap-1.5 ${readingArea(sidePanel)}`
-              : 'pointer-events-none absolute left-1/2 top-16 z-30 flex max-w-[min(740px,92vw)] -translate-x-1/2 flex-col items-center gap-1.5'
+              : 'pointer-events-none absolute inset-x-[4.75rem] top-16 z-30 flex flex-col items-center gap-1.5'
           }
         >
-          <p className="glass-panel pointer-events-auto flex max-w-[740px] flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-3 py-1 text-center text-xs text-fg2">
-            {offerFlatMap ? (
-              <>
-                <span role="status">
-                  The 3D City is running slowly on this computer. The flat map has the same places
-                  and stories.
-                </span>
-                <Button
-                  variant="link"
-                  type="button"
-                  className="h-auto p-0 text-xs font-bold"
-                  onClick={() => chooseView('flat')}
-                >
-                  Use the flat map
-                </Button>
-                <Button
-                  variant="link"
-                  type="button"
-                  className="h-auto p-0 text-xs font-bold"
-                  onClick={() => chooseView('3d')}
-                >
-                  Keep 3D
-                </Button>
-              </>
-            ) : mode === 'normal' ? (
-              <>
-                <span>
-                  <span className="font-semibold text-heading">
-                    See what cryptography protects daily life:
-                  </span>{' '}
-                  up to {facts.summary.exposedServices} of {facts.summary.totalServices} services
-                  rely on public keys a quantum computer could break;{' '}
-                  {facts.summary.productionPqcServices} already use post-quantum cryptography.
-                </span>
-                {onHowItWorks && (
+          {/* Under a quantum filter its own card says all this. */}
+          {!(filterShown && !offerFlatMap) && (
+            <p className="glass-panel pointer-events-auto flex max-w-[740px] flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-3 py-1 text-center text-xs text-fg2">
+              {offerFlatMap ? (
+                <>
+                  <span role="status">
+                    The 3D City is running slowly on this computer. The flat map has the same places
+                    and stories.
+                  </span>
                   <Button
                     variant="link"
                     type="button"
                     className="h-auto p-0 text-xs font-bold"
+                    onClick={() => chooseView('flat')}
+                  >
+                    Use the flat map
+                  </Button>
+                  <Button
+                    variant="link"
+                    type="button"
+                    className="h-auto p-0 text-xs font-bold"
+                    onClick={() => chooseView('3d')}
+                  >
+                    Keep 3D
+                  </Button>
+                </>
+              ) : mode === 'normal' ? (
+                <>
+                  <span>
+                    <span className="font-semibold text-heading">
+                      See what cryptography protects daily life:
+                    </span>{' '}
+                    up to {facts.summary.exposedServices} of {facts.summary.totalServices} services
+                    rely on public keys a quantum computer could break;{' '}
+                    {facts.summary.productionPqcServices} already use post-quantum cryptography.
+                  </span>
+                  {onHowItWorks && (
+                    <Button
+                      variant="link"
+                      type="button"
+                      className="h-auto p-0 text-xs font-bold"
+                      data-world-how-it-works
+                      onClick={onHowItWorks}
+                    >
+                      How it works
+                    </Button>
+                  )}
+                  {onChangeMode && (
+                    <Button
+                      variant="link"
+                      type="button"
+                      className="h-auto p-0 text-xs font-bold"
+                      onClick={() => onChangeMode('quantum')}
+                    >
+                      Try Quantum breaks it →
+                    </Button>
+                  )}
+                </>
+              ) : (
+                <>
+                  <span>
+                    AI-assisted attacks get around cryptography; they do not break its mathematics.
+                    These stories are illustrative.
+                    <span className="font-semibold text-foreground">
+                      {' '}
+                      {aiStoryBuildingIds().size} of {ALL_BUILDINGS.length} places have an AI story
+                    </span>
+                    ; the others are dimmed.
+                  </span>
+                  <Button
+                    variant="link"
+                    type="button"
+                    className="h-auto p-0 text-xs font-bold"
+                    ref={howItWorks}
                     data-world-how-it-works
-                    onClick={onHowItWorks}
+                    onClick={openExplainer}
                   >
                     How it works
                   </Button>
-                )}
-                {onChangeMode && (
-                  <Button
-                    variant="link"
-                    type="button"
-                    className="h-auto p-0 text-xs font-bold"
-                    onClick={() => onChangeMode('quantum')}
-                  >
-                    Try Quantum breaks it →
-                  </Button>
-                )}
-              </>
-            ) : mode === 'quantum' ? (
-              <>
-                <span>
-                  <span className="font-semibold text-status-error">
-                    Up to {facts.summary.exposedServices} of {facts.summary.totalServices} services
-                    exposed
-                  </span>{' '}
-                  · Decrypt later: {focusCountsShort(facts.focusLevels.hndl)} · Forge later:{' '}
-                  {focusCountsShort(facts.focusLevels.hnfl)}.
-                </span>
-                <Button
-                  variant="link"
-                  type="button"
-                  className="h-auto p-0 text-xs font-bold"
-                  ref={howItWorks}
-                  data-world-how-it-works
-                  onClick={openExplainer}
-                >
-                  How it works
-                </Button>
-              </>
-            ) : (
-              <>
-                <span>
-                  AI-assisted attacks get around cryptography; they do not break its mathematics.
-                  These stories are illustrative.
-                  <span className="font-semibold text-foreground">
-                    {' '}
-                    {aiStoryBuildingIds().size} of {ALL_BUILDINGS.length} places have an AI story
-                  </span>
-                  ; the others are dimmed.
-                </span>
-                <Button
-                  variant="link"
-                  type="button"
-                  className="h-auto p-0 text-xs font-bold"
-                  ref={howItWorks}
-                  data-world-how-it-works
-                  onClick={openExplainer}
-                >
-                  How it works
-                </Button>
-              </>
-            )}
-          </p>
+                </>
+              )}
+            </p>
+          )}
           {!flatMap && arriving && (
             <div
               role="progressbar"
@@ -2497,57 +2526,69 @@ export function CityView({
               </Button>
             </p>
           )}
-          {mode === 'quantum' && onChangeQuantumFocus && (
-            <div className="glass-panel pointer-events-auto flex flex-col items-center gap-1 p-1">
+          {filterShown && (
+            <div className="glass-panel pointer-events-auto flex max-w-[740px] flex-col items-center gap-1 p-1">
               <ChoiceChips
                 label="Filter quantum priority"
-                options={QUANTUM_FOCUS_OPTIONS.map((o) => {
-                  const { id } = o
-                  const label = isAttackFocus(id)
-                    ? `${o.label}: ${focusCountsShort(facts.focusLevels[id])}`
+                className="justify-center gap-1.5"
+                options={QUANTUM_FOCUS_OPTIONS.map(({ id, shortLabel }) => {
+                  const places = isAttackFocus(id)
+                    ? facts.focusLevels[id].scenario.size + facts.focusLevels[id].exposed.size
                     : id === 'pqc'
-                      ? `${o.label} (${facts.summary.pqcBuildings})`
-                      : o.label
-                  return { value: id, label }
+                      ? facts.summary.pqcBuildings
+                      : null
+                  return {
+                    value: id,
+                    label: places === null ? shortLabel : `${shortLabel} (${places})`,
+                  }
                 })}
                 value={quantumFocus}
                 onChange={(v) => onChangeQuantumFocus(v as QuantumFocus)}
               />
-              {quantumFocus !== 'all' && highlightIds && (
-                <p className="flex items-center gap-2 px-2 pb-0.5 text-xs text-fg2">
-                  {isAttackFocus(quantumFocus) && !searchHighlight && !roleFilter ? (
-                    <span>
-                      {focusCountsInWords(
-                        quantumFocus,
-                        facts.focusLevels[quantumFocus],
-                        CITY_BUILDINGS.length
-                      )}
-                      <span className="block" data-focus-legend>
-                        In the City: {FOCUS_KEY.scenario}; {FOCUS_KEY.exposed}.
-                      </span>
+              <p className="px-2 pb-0.5 text-center text-xs text-fg2">
+                {quantumFocus === 'all' || !highlightIds ? (
+                  <>
+                    <span className="font-semibold text-status-error">
+                      Up to {facts.summary.exposedServices} of {facts.summary.totalServices}{' '}
+                      services exposed
+                    </span>{' '}
+                    · Decrypt later: {focusCountsShort(facts.focusLevels.hndl)} · Forge later:{' '}
+                    {focusCountsShort(facts.focusLevels.hnfl)}.
+                  </>
+                ) : isAttackFocus(quantumFocus) && !searchHighlight && !roleFilter ? (
+                  <>
+                    {focusCountsInWords(
+                      quantumFocus,
+                      facts.focusLevels[quantumFocus],
+                      CITY_BUILDINGS.length
+                    )}{' '}
+                    <span data-focus-legend>
+                      In the City: {FOCUS_KEY.scenario}; {FOCUS_KEY.exposed}.
                     </span>
-                  ) : (
-                    <span>
-                      {quantumFocus === 'pqc' && !searchHighlight && !roleFilter && (
-                        <>{FOCUS_MEANING.pqc} </>
-                      )}
-                      Highlighting{' '}
-                      <span className="font-semibold text-foreground">
-                        {highlightIds.size} of {ALL_BUILDINGS.length}
-                      </span>{' '}
-                      places (others dimmed).
-                    </span>
-                  )}
-                  <Button
-                    variant="link"
-                    type="button"
-                    className="h-auto p-0 text-xs font-bold"
-                    onClick={() => onChangeQuantumFocus('all')}
-                  >
-                    Show all
-                  </Button>
-                </p>
-              )}
+                  </>
+                ) : (
+                  <>
+                    {quantumFocus === 'pqc' && !searchHighlight && !roleFilter && (
+                      <>{FOCUS_MEANING.pqc} </>
+                    )}
+                    Highlighting{' '}
+                    <span className="font-semibold text-foreground">
+                      {highlightIds.size} of {ALL_BUILDINGS.length}
+                    </span>{' '}
+                    places (others dimmed).
+                  </>
+                )}{' '}
+                <Button
+                  variant="link"
+                  type="button"
+                  className="inline h-auto p-0 text-xs font-bold"
+                  ref={howItWorks}
+                  data-world-how-it-works
+                  onClick={openExplainer}
+                >
+                  How it works
+                </Button>
+              </p>
             </div>
           )}
         </div>
@@ -2633,8 +2674,7 @@ export function CityView({
         onTour={() => goTour(0)}
         onPlaces={openPlaces}
         touring={tour !== null}
-        buildings={ALL_BUILDINGS}
-        selectedId={selectedId}
+        mode={mode}
         searchEntries={searchEntries}
         onSelectSearch={handleSelectSearch}
         activeSearchLabel={searchHighlight?.label ?? null}
@@ -2642,7 +2682,6 @@ export function CityView({
         roleLabel={roleLabel}
         roleFilter={roleFilter}
         onToggleRoleFilter={() => setRoleFilter((v) => !v)}
-        onGo={(id) => goToBuilding(id)}
       />
       {selected && (
         <BuildingPanel

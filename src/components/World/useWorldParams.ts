@@ -172,6 +172,7 @@ export function useWorldParams() {
     [rewrite]
   )
 
+  /** Another phone tab or tour stop: a step of its own, so Back returns to the one before. */
   const setPhonePlace = useCallback(
     (next: { tab?: string | null; stop?: number | null }) => {
       rewrite((prev) => {
@@ -181,7 +182,7 @@ export function useWorldParams() {
         if (next.stop) p.set('stop', String(next.stop))
         else if (next.stop === null) p.delete('stop')
         return p
-      })
+      }, 'open')
     },
     [rewrite]
   )

@@ -15,6 +15,7 @@
  * "no caveat", never a crash.
  */
 
+import { formatDate } from '@/lib/format'
 import type { SecondarySource, ThreatData } from './threatsData'
 
 export type ClaimVerdict = 'supported' | 'undeterminable' | 'contradicted'
@@ -142,24 +143,32 @@ export function sourceIdentityText(
   lineage: ThreatLineage,
   checked: Pick<ThreatData, 'sourceSaved' | 'lastVerified'> = {}
 ): string {
-  if (lineage.sourceConfirmed) return 'Source document: confirmed to be the cited document'
-  if (!checked.lastVerified) return 'Source document: not yet confirmed'
-  return checked.sourceSaved
-    ? `Source document: saved copy checked on ${checked.lastVerified}`
-    : 'Source document: checked online; no copy is saved'
+  if (lineage.sourceConfirmed) return 'We confirmed that the link opens the document named here.'
+  if (!checked.lastVerified) return 'The source document is not yet confirmed.'
+  const read = checked.sourceSaved
+    ? 'We keep a copy of the source and read the record against it.'
+    : 'We read the source online; we keep no copy of it.'
+  return `${read} We have not separately confirmed that the link opens the document named here.`
 }
 
-/** "Claims checked against the cited document: 2 supported (1 by an AI
- *  second reader) · 1 could not be confirmed", or null when no claim has been
- *  checked yet. The second-reader note appears only when it applies: a reader
- *  is told who confirmed a claim, never left to assume a person did. */
-export function claimsCheckedText(lineage: ThreatLineage): string | null {
-  if (lineage.supported + lineage.unconfirmed === 0) return null
-  const bySecond = lineage.supportedBySecondReader
-    ? ` (${lineage.supportedBySecondReader} by an AI second reader)`
-    : ''
-  const notChecked = lineage.notChecked > 0 ? ` · ${lineage.notChecked} not yet checked` : ''
-  return `Maintenance-pipeline claims check: ${lineage.supported} supported${bySecond} · ${lineage.unconfirmed} could not be confirmed${notChecked}`
+/**
+ * How many of the three main claims were checked one by one, and with what result. It always says
+ * so when some, or all, are not checked yet. The claims are the description, the cryptography at risk and the candidate response. A reader is told
+ * when AI did the second reading, never left to assume that a person did.
+ */
+export function claimsCheckedText(lineage: ThreatLineage): string {
+  const checked = lineage.supported + lineage.unconfirmed
+  if (checked === 0)
+    return 'Its three main claims are not yet checked one by one against the source.'
+  const claims = (n: number) => `${n} claim${n === 1 ? '' : 's'}`
+  const parts = [`${claims(checked)} checked against the source`]
+  if (lineage.unconfirmed)
+    parts.push(
+      `${lineage.supported} found there, ${lineage.unconfirmed} not found there (our own analysis)`
+    )
+  if (lineage.notChecked) parts.push(`${lineage.notChecked} not checked yet`)
+  const reader = lineage.supportedBySecondReader ? ' AI helped with the reading.' : ''
+  return `${parts.join('; ')}.${reader}`
 }
 
 /**
@@ -168,21 +177,21 @@ export function claimsCheckedText(lineage: ThreatLineage): string | null {
  * IETF; NIST", each only when the row has a value. Facts, not scores — no
  * number is derived from them. `sourceUrlQuality` grades the ADDRESS, not the
  * document, so it never says what class of source this is (threatSourceRecord
- * does); only an address still under review is told to the reader.
+ * does); that we look for a stronger source is part of the trust line (threatTrustLine).
  */
-export function sourceFactLines(
-  threat: Pick<ThreatData, 'peerReviewed' | 'vettingBody' | 'sourceUrlQuality'>
-): { key: 'peer' | 'vetting' | 'quality'; text: string }[] {
-  const lines: { key: 'peer' | 'vetting' | 'quality'; text: string }[] = []
-  if (threat.sourceUrlQuality === 'url_needs_review')
-    lines.push({
-      key: 'quality',
-      text: 'Source address: under editorial review; a better source may replace it',
-    })
+export function sourceFactLines(threat: Pick<ThreatData, 'peerReviewed' | 'vettingBody'>): {
+  key: 'peer' | 'vetting'
+  text: string
+}[] {
+  const lines: { key: 'peer' | 'vetting'; text: string }[] = []
   if (threat.peerReviewed)
-    lines.push({ key: 'peer', text: `Peer reviewed: ${threat.peerReviewed}` })
+    lines.push({
+      key: 'peer',
+      text: `Peer reviewed: ${threat.peerReviewed === 'partial' ? 'in part' : threat.peerReviewed}`,
+    })
   const bodies = (threat.vettingBody ?? []).map((b) => b.trim()).filter(Boolean)
-  if (bodies.length > 0) lines.push({ key: 'vetting', text: `Vetting body: ${bodies.join('; ')}` })
+  if (bodies.length > 0)
+    lines.push({ key: 'vetting', text: `Reviewed or issued by: ${bodies.join('; ')}` })
   return lines
 }
 
@@ -201,23 +210,25 @@ const CLAIM_WORDS: Record<string, string> = {
 }
 
 /**
- * "Also stated in RFC 7935: the threat description." — one line per approved
- * second source, naming only the claims it was checked to state. A source
- * with no recognised claim gets no line.
+ * What each approved second source states: "the threat description and the replacement". Only the
+ * claims it was checked to state. A source with no recognised claim gets no line. The page writes
+ * the line with the document's title, never its id.
  */
 export function secondSourceLines(
   sources: SecondarySource[] | undefined
-): { ref: string; text: string }[] {
+): { ref: string; claims: string }[] {
   return (sources ?? []).flatMap((s) => {
     const words = s.claims.map((c) => CLAIM_WORDS[c]).filter(Boolean)
     if (words.length === 0) return []
     const list =
       words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0]
-    return [{ ref: s.ref, text: `Also stated in ${s.ref}: ${list}.` }]
+    return [{ ref: s.ref, claims: list }]
   })
 }
 
 /** The caveat as one line: the text plus "(checked <date>)" when dated. */
 export function formatSourceCaveat(caveat: SourceCaveat): string {
-  return caveat.checkedAt ? `${caveat.text} (checked ${caveat.checkedAt})` : caveat.text
+  return caveat.checkedAt
+    ? `${caveat.text} (checked ${formatDate(caveat.checkedAt, 'day', { relative: false })})`
+    : caveat.text
 }

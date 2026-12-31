@@ -155,6 +155,11 @@ export const WRITTEN_OUT: Readonly<Record<string, string>> = {
   CUI: 'sensitive but unclassified US data',
   AdES: 'advanced electronic signature',
   CA: 'certificate authority',
+  'C-ITS': 'cars and roads that exchange messages',
+  DRM: 'copy protection',
+  PAN: 'the card number',
+  eMRTD: 'electronic passport',
+  eMRTDs: 'electronic passports',
 }
 
 /** Every word a City panel explains; the panels' test reads this list. */

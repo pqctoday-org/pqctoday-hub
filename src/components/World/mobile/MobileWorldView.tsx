@@ -209,6 +209,8 @@ export function MobileWorldView() {
     intro.show()
   }
 
+  const howItWorks = () => (mode === 'normal' ? intro.show() : setExplainerOpen(true))
+
   const takeTour = () => {
     intro.close()
     handleSelectTab('tour')
@@ -233,61 +235,64 @@ export function MobileWorldView() {
           className="justify-between"
         />
 
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-2.5 py-1 text-xs text-fg2">
-          {mode === 'normal' ? (
-            <>
-              <span>
-                <span className="font-semibold text-foreground">
-                  Up to {facts.summary.exposedServices} of {facts.summary.totalServices} services
-                </span>{' '}
-                rely on public keys a quantum computer could break;{' '}
-                {facts.summary.productionPqcServices} already use post-quantum cryptography.
-              </span>
-              <span className="flex shrink-0 flex-col items-end">
+        {/* The Map and the Tour keep this room for the City; they bring "How it works" themselves. */}
+        {tab !== 'map' && tab !== 'tour' && (
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-2.5 py-1 text-xs text-fg2">
+            {mode === 'normal' ? (
+              <>
+                <span>
+                  <span className="font-semibold text-foreground">
+                    Up to {facts.summary.exposedServices} of {facts.summary.totalServices} services
+                  </span>{' '}
+                  rely on public keys a quantum computer could break;{' '}
+                  {facts.summary.productionPqcServices} already use post-quantum cryptography.
+                </span>
+                <span className="flex shrink-0 flex-col items-end">
+                  <Button
+                    type="button"
+                    variant="link"
+                    className="h-auto min-h-touch px-1 py-0 text-xs font-bold"
+                    onClick={intro.show}
+                  >
+                    How it works
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="link"
+                    className="h-auto min-h-touch px-1 py-0 text-xs font-bold"
+                    onClick={() => setMode('quantum')}
+                  >
+                    Try Quantum →
+                  </Button>
+                </span>
+              </>
+            ) : (
+              <>
+                <span>
+                  {mode === 'ai'
+                    ? 'AI gets around cryptography; it does not break its math.'
+                    : isAttackFocus(quantumFocus)
+                      ? focusCountsInWords(
+                          quantumFocus,
+                          facts.focusLevels[quantumFocus],
+                          CITY_BUILDINGS.length
+                        )
+                      : quantumFocus === 'pqc'
+                        ? FOCUS_MEANING.pqc
+                        : `Up to ${facts.summary.exposedServices} of ${facts.summary.totalServices} services exposed · Places: Decrypt later, ${focusCountsShort(facts.focusLevels.hndl)} · Forge later, ${focusCountsShort(facts.focusLevels.hnfl)}.`}
+                </span>
                 <Button
                   type="button"
                   variant="link"
-                  className="h-auto min-h-touch px-1 py-0 text-xs font-bold"
-                  onClick={intro.show}
+                  className="h-auto min-h-touch shrink-0 px-1 py-0 text-xs font-bold"
+                  onClick={() => setExplainerOpen(true)}
                 >
                   How it works
                 </Button>
-                <Button
-                  type="button"
-                  variant="link"
-                  className="h-auto min-h-touch px-1 py-0 text-xs font-bold"
-                  onClick={() => setMode('quantum')}
-                >
-                  Try Quantum →
-                </Button>
-              </span>
-            </>
-          ) : (
-            <>
-              <span>
-                {mode === 'ai'
-                  ? 'AI gets around cryptography; it does not break its math.'
-                  : isAttackFocus(quantumFocus)
-                    ? focusCountsInWords(
-                        quantumFocus,
-                        facts.focusLevels[quantumFocus],
-                        CITY_BUILDINGS.length
-                      )
-                    : quantumFocus === 'pqc'
-                      ? FOCUS_MEANING.pqc
-                      : `Up to ${facts.summary.exposedServices} of ${facts.summary.totalServices} services exposed · Places: Decrypt later, ${focusCountsShort(facts.focusLevels.hndl)} · Forge later, ${focusCountsShort(facts.focusLevels.hnfl)}.`}
-              </span>
-              <Button
-                type="button"
-                variant="link"
-                className="h-auto min-h-touch shrink-0 px-1 py-0 text-xs font-bold"
-                onClick={() => setExplainerOpen(true)}
-              >
-                How it works
-              </Button>
-            </>
-          )}
-        </div>
+              </>
+            )}
+          </div>
+        )}
 
         {mode === 'quantum' && (tab === 'places' || tab === 'map') && (
           <ChoiceChips
@@ -295,7 +300,7 @@ export function MobileWorldView() {
             options={QUANTUM_FOCUS_OPTIONS.map((o) => ({ value: o.id, label: o.shortLabel }))}
             value={quantumFocus}
             onChange={(v) => setQuantumFocus(v as QuantumFocus)}
-            className="justify-between"
+            className="justify-between gap-1 [&_[role=radio]]:px-1.5 [&_[role=radio]]:tracking-tight"
           />
         )}
 
@@ -359,6 +364,7 @@ export function MobileWorldView() {
             highlightIds={highlightIds}
             onSelectBuilding={handleOpenBuilding}
             onSelectMachine={handleOpenMachine}
+            onHowItWorks={howItWorks}
           />
         )}
 
@@ -375,6 +381,7 @@ export function MobileWorldView() {
             onInspectBuilding={handleOpenBuilding}
             onOpenStory={setStory}
             onGoToMap={() => handleSelectTab('map')}
+            onHowItWorks={howItWorks}
           />
         )}
 
@@ -500,9 +507,11 @@ export function MobileWorldView() {
             // The building's sheet is drawn anew: its place in the list keeps the focus meanwhile.
             returnFocus={() =>
               selected
-                ? document.querySelector<HTMLElement>(
+                ? // On the whole map the numbered name is the place's button, not its number.
+                  (document.querySelector<HTMLElement>(`[data-map-legend="${selected.id}"]`) ??
+                  document.querySelector<HTMLElement>(
                     `[data-place="${selected.id}"], [data-map-building="${selected.id}"]`
-                  )
+                  ))
                 : null
             }
           />
