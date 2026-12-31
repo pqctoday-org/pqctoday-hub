@@ -30,6 +30,7 @@ function viewKey(params: URLSearchParams, ignoreMode = false): string {
   if (ignoreMode) {
     p.delete('mode')
     p.delete('focus')
+    p.delete('light')
   }
   p.sort()
   return p.toString()

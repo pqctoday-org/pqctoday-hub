@@ -113,6 +113,8 @@ function WorldScene() {
     setMode,
     quantumFocus,
     setQuantumFocus,
+    light,
+    setLight,
     buildingId,
     activeBuildingId,
     activeUseCaseId,
@@ -425,6 +427,8 @@ function WorldScene() {
             onChangeMode={setMode}
             quantumFocus={quantumFocus}
             onChangeQuantumFocus={setQuantumFocus}
+            light={light}
+            onChangeLight={setLight}
             initialBuildingId={activeBuildingId}
             initialUseCaseId={activeUseCaseId}
             initialStoryId={activeStoryId}

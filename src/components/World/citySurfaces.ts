@@ -285,7 +285,14 @@ export interface CitySurfaces {
   dispose: () => void
 }
 
-export function createSurfaces(sheetUrl: string): CitySurfaces {
+/** `extend` adds to the shader of every material after its surface has been worked in. */
+export function createSurfaces(
+  sheetUrl: string,
+  extend?: (
+    shader: Parameters<THREE.Material['onBeforeCompile']>[0],
+    material: THREE.Material
+  ) => void
+): CitySurfaces {
   const sheet: { value: THREE.DataArrayTexture } = { value: plainSheet() }
   const dressed = new Set<THREE.Material>()
   let detail: SurfaceDetail = 'rich'
@@ -317,6 +324,7 @@ export function createSurfaces(sheetUrl: string): CitySurfaces {
       if (detail === 'rich') defines.push('CITY_RELIEF_ON')
       const head = defines.map((d) => `#define ${d}\n`).join('')
       addSurfaces(shader)
+      extend?.(shader, material)
       shader.vertexShader = head + shader.vertexShader
       shader.fragmentShader = head + shader.fragmentShader
     }
