@@ -268,7 +268,8 @@ function exitLaneHasRoom(
 }
 
 /** Distance from an intersection node centre where a vehicle's centre sits when its nose is at the stop line. */
-const stopDist = (v: RoadVehicle) => TURN_R + v.halfLen + 1.5
+// Far enough back that the corner of a turning bus passes a waiting car.
+const stopDist = (v: RoadVehicle) => TURN_R + v.halfLen + 2.4
 
 /** True if any other vehicle's footprint is physically inside the intersection box around `node`. */
 function intersectionBoxBusy(

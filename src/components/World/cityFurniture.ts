@@ -65,7 +65,7 @@ function shelters(): Piece[] {
   const south = SOUTH_GRID_Z[0]
   const edge = LOT / 2 - 0.75
   return [
-    ...[-70, -30, 10].map((x) => ({ x: x + 3.4, z: north + edge, turn: 0 })),
+    ...[-70, -30, 30].map((x) => ({ x: x + 3.4, z: north + edge, turn: 0 })),
     ...[-10, 30, 50].map((x) => ({ x: x + 1, z: south - edge, turn: Math.PI })),
   ].map((p) => ({ model: 'bus-shelter', ...p }))
 }
