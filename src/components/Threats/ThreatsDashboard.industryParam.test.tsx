@@ -100,10 +100,9 @@ describe('ThreatsDashboard sectors awaiting a source (NAV-2)', () => {
 describe('ThreatsDashboard Cross-Industry toggle (UX-4)', () => {
   const sector = scenarioThreats.find((t) => t.industry !== 'Cross-Industry')!.industry
   const inSector = scenarioThreats.filter((t) => t.industry === sector).length
-  const cross = threatsData.filter((t) => t.industry === 'Cross-Industry').length
   const crossScenarios = scenarioThreats.filter((t) => t.industry === 'Cross-Industry').length
 
-  it.runIf(cross > 0)(
+  it.runIf(crossScenarios > 0)(
     'adds the Cross-Industry records to a sector view, and ?cross=1 keeps it',
     () => {
       render(
@@ -113,13 +112,15 @@ describe('ThreatsDashboard Cross-Industry toggle (UX-4)', () => {
       )
       expect(shownCount()).toBe(inSector)
       act(() => {
-        screen.getByRole('button', { name: new RegExp(`Include ${cross} Cross-Industry`) }).click()
+        screen
+          .getByRole('button', { name: new RegExp(`Include ${crossScenarios} Cross-Industry`) })
+          .click()
       })
       expect(shownCount()).toBe(inSector + crossScenarios)
     }
   )
 
-  it.runIf(cross > 0)('?cross=1 on arrival includes them', () => {
+  it.runIf(crossScenarios > 0)('?cross=1 on arrival includes them', () => {
     render(
       <MemoryRouter initialEntries={[`/threats?industry=${encodeURIComponent(sector)}&cross=1`]}>
         <ThreatsDashboard />

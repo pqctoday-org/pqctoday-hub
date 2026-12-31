@@ -213,10 +213,10 @@ export const PILOT_ROLE_BOARDS: Record<
 export const PILOT_THREATS = {
   decision: 'Which quantum threat scenarios and sector exposures warrant immediate planning.',
   takeaway:
-    'Opens on threat scenarios by default; use Record type or sector filters to include policy milestones and implementation weaknesses.',
+    'Lists attack scenarios by industry, most urgent to study first; policy, guidance and milestones are kept apart as background records.',
   learningFrame: {
     establishes:
-      'Documented threat scenarios, policy signals and implementation weaknesses linked to cited sources.',
+      'Documented quantum threat scenarios, the cryptography each one puts at risk, and the source behind it.',
     doesNot: 'Prove an active exploit against your systems or replace an internal threat model.',
   },
   nextAction: {

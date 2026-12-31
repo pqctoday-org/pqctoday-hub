@@ -1,9 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 export const threatsHeading = {
   eyebrow: 'Threats',
-  title: 'Quantum Threats',
+  title: 'Threats',
   summary:
-    'Educational scenarios, policy signals and technical evidence for understanding quantum-era exposure and candidate responses.',
+    'What an attacker could do to the cryptography each industry uses: with a quantum computer, or with help from AI.',
+}
+/** The AI side of the Threats page (`?side=ai`). */
+export const threatsAiCopy = {
+  decision: 'Which AI-assisted attacks your people, processes and AI systems should be ready for.',
+  framing: 'AI helps attackers succeed without breaking the mathematics of cryptography.',
+  notice: 'About this content: educational — not a risk rating for your organization.',
+  empty: 'AI attack records are being reviewed; none are published yet.',
+  severity:
+    'Severity uses the same four levels as the Quantum side: the order this site suggests you study the records in, not a likelihood.',
 }
 export const threatsNotice =
   "About this content: educational — not a risk rating for your organization. Severity is the site's teaching priority."

@@ -1,0 +1,142 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter, useLocation } from 'react-router'
+import '@testing-library/jest-dom'
+import { AI_ATTACK_RECORDS, type AiAttackRecord } from '@/data/aiAttackRecords'
+import { checkFirstScreen } from '@/components/grammar'
+import { AiAttacksView } from './AiAttacksView'
+import { ThreatsDashboard } from './ThreatsDashboard'
+
+vi.mock('@/hooks/useIsMobileShell', () => ({ useIsMobileShell: () => false }))
+
+/** Made-up records that exist in this test only. */
+const record = (over: Partial<AiAttackRecord>): AiAttackRecord => ({
+  id: 'TEST-1',
+  title: 'First test attack',
+  industry: 'Finance & Banking',
+  date: '2026',
+  attackSummary: 'Summary.',
+  impact: 'Impact.',
+  sourceTitle: 'Source',
+  sourceUrl: 'https://example.org/source',
+  libraryRecordId: 'LIB-1',
+  basis: 'incident',
+  severity: 'High',
+  buildingIds: ['bank'],
+  storyIds: [],
+  ...over,
+})
+const RECORDS = [
+  record({}),
+  record({
+    id: 'TEST-2',
+    title: 'Second test attack',
+    industry: 'Telecommunications',
+    basis: 'research',
+    severity: 'Critical',
+  }),
+]
+
+function Probe() {
+  return <span data-testid="probe">{useLocation().search}</span>
+}
+const query = () => new URLSearchParams(screen.getByTestId('probe').textContent ?? '')
+const show = (qs: string, records?: AiAttackRecord[]) =>
+  render(
+    <MemoryRouter initialEntries={[`/threats${qs}`]}>
+      {records ? <AiAttacksView records={records} /> : <ThreatsDashboard />}
+      <Probe />
+    </MemoryRouter>
+  )
+const tags = () =>
+  within(screen.getByRole('table'))
+    .getAllByRole('row')
+    .slice(1)
+    .map((r) => r.getAttribute('data-record-tag'))
+
+describe('the Quantum / AI switch', () => {
+  it('is a radio group that moves by arrow key, keeps focus and writes the address', async () => {
+    show('')
+    const quantum = screen.getByRole('radio', { name: 'Quantum' })
+    expect(quantum).toHaveAttribute('aria-checked', 'true')
+    quantum.focus()
+    fireEvent.keyDown(quantum, { key: 'ArrowRight' })
+    const ai = await screen.findByRole('radio', { name: 'AI', checked: true })
+    expect(query().get('side')).toBe('ai')
+    await waitFor(() => expect(ai).toHaveFocus())
+    fireEvent.keyDown(ai, { key: 'ArrowLeft' })
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Quantum' })).toHaveFocus())
+    expect(query().has('side')).toBe(false)
+  })
+
+  it('is not in the simulation, which shows the quantum side only', () => {
+    render(
+      <MemoryRouter initialEntries={['/threats?side=ai']}>
+        <ThreatsDashboard simEmbed />
+      </MemoryRouter>
+    )
+    expect(screen.queryByRole('radiogroup', { name: 'Kind of threat' })).not.toBeInTheDocument()
+    expect(screen.getByRole('table')).toBeInTheDocument()
+  })
+})
+
+describe('the AI side', () => {
+  it.runIf(AI_ATTACK_RECORDS.length === 0)(
+    'says that nothing is published yet, and shows no list and no filters',
+    async () => {
+      show('?side=ai')
+      const empty = await screen.findByTestId('ai-attacks-empty')
+      expect(empty).toHaveTextContent(
+        'AI attack records are being reviewed; none are published yet.'
+      )
+      expect(screen.queryByRole('table')).not.toBeInTheDocument()
+      expect(screen.queryByRole('group', { name: 'Filter' })).not.toBeInTheDocument()
+      expect(document.querySelector('[data-count]')).toHaveTextContent('0 AI attacks')
+    }
+  )
+
+  it('always says that AI does not break the mathematics, and keeps the first-screen order', () => {
+    for (const records of [[], RECORDS]) {
+      const { unmount } = show('?side=ai', records)
+      expect(screen.getByRole('heading', { level: 1, name: 'Threats' })).toBeInTheDocument()
+      expect(
+        screen.getByText(
+          'AI helps attackers succeed without breaking the mathematics of cryptography.'
+        )
+      ).toBeInTheDocument()
+      expect(checkFirstScreen(document.querySelector('[data-page-shape]')!, 'list')).toEqual([])
+      unmount()
+    }
+  })
+
+  it('lists records most urgent first and filters by basis and industry', () => {
+    show('?side=ai', RECORDS)
+    expect(tags()).toEqual(['TEST-2', 'TEST-1'])
+    fireEvent.click(screen.getByRole('button', { name: /Reported incident/ }))
+    expect(tags()).toEqual(['TEST-1'])
+    expect(query().get('basis')).toBe('incident')
+    expect(query().get('side')).toBe('ai')
+  })
+
+  it('reads its filters from the address', () => {
+    show('?side=ai&industry=telecommunications', RECORDS)
+    expect(tags()).toEqual(['TEST-2'])
+  })
+
+  it('opens a record from its row or its link, with the building it concerns', async () => {
+    show('?side=ai', RECORDS)
+    fireEvent.click(within(screen.getByRole('table')).getByText('First test attack'))
+    const viewer = await screen.findByLabelText(/^Record:/, {}, { timeout: 15_000 })
+    expect(query().get('open')).toBe('TEST-1')
+    expect(within(viewer).getByRole('link', { name: /^See the building/ })).toHaveAttribute(
+      'href',
+      '/world?level=city&building=bank&mode=ai'
+    )
+  })
+
+  it('says so when a link names a record that is not published', () => {
+    show('?side=ai&open=NOPE-1', RECORDS)
+    expect(screen.getByTestId('deeplink-notice-not-found')).toHaveTextContent('NOPE-1')
+  })
+})

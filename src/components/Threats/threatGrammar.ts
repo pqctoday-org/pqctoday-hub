@@ -7,7 +7,11 @@
 import { firstSentence, type ChipProps, type ViewerRecord } from '@/components/grammar'
 import type { ThreatItem } from '@/data/threatsData'
 import { threatCountryFacts } from '@/data/dimensionFacts'
-import { THREAT_RECORD_TYPE_LABELS, getThreatRecordType } from '@/data/threatRecordTypes'
+import {
+  THREAT_RECORD_TYPE_LABELS,
+  getThreatRecordType,
+  isThreatScenario,
+} from '@/data/threatRecordTypes'
 import { UNRATED_CRITICALITY } from '@/data/threatRowRules'
 import { THREAT_CLASS_DEFS, getThreatClass } from './threatClassification'
 import { severityFromParam, severitySlug } from './threatsUrlParams'
@@ -55,7 +59,7 @@ export function buildThreatViewerRecord(
   const { title, fromSummary } = threatTitle(threat)
   return {
     tag: threat.threatId,
-    typeLabel: 'Threat',
+    typeLabel: isThreatScenario(threat) ? 'Threat' : 'Background record',
     status: severityChipProps(threat.criticality),
     title,
     titleFromSummary: fromSummary,

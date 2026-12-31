@@ -23,7 +23,6 @@ import {
   Library,
   Radar,
   Siren,
-  Earth,
 } from 'lucide-react'
 import { Link } from 'react-router'
 import { Chip, Heading, HeadingLevelBelow, PageTabBar, useHeadingLevel } from '@/components/grammar'
@@ -41,7 +40,6 @@ import { formatSocCite, SOC_CTI_SECTION, SOC_LEARN_MODULE_HREF } from '@/data/so
 import { getAttackProfiles } from '@/data/implementationAttackProfiles'
 import { attackProfileId } from '@/components/Algorithms/attackDeepLink'
 import { NOT_YET_SPECIFIED } from '@/data/threatRowRules'
-import { worldThreatHref } from '@/components/World/worldHref'
 import {
   claimsCheckedText,
   formatSourceCaveat,
@@ -53,6 +51,7 @@ import {
 } from '@/data/threatClaimStatus'
 import type { ThreatDetailTab } from './threatsUrlParams'
 import { classChipProps, severityChipProps } from './threatGrammar'
+import { ThreatWorldLinks } from './ThreatWorldLinks'
 
 /** An at-risk / PQC field, or an honest "not yet specified" when blank. */
 const SpecifiedOrNot = ({ value }: { value: string }) =>
@@ -105,6 +104,8 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
         <span className="font-semibold text-foreground/80">Why this site priority: </span>
         {sitePriorityRationale(threat)}
       </p>
+
+      <ThreatWorldLinks threat={threat} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="bg-muted/30 p-4 rounded-lg border border-border/50">
@@ -302,7 +303,7 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
 
 /**
  * V7 Source & trust slot for a threat: lineage evidence, source caveat, approved second sources,
- * and quiet inline reading links (standards, lessons, and the World building) — keeping evidence,
+ * and quiet inline reading links (standards and lessons) — keeping evidence,
  * limits, and further reading in ladder order after the technical dossier.
  */
 export const ThreatSourceAndTrust: React.FC<{ threat: ThreatItem }> = ({ threat }) => {
@@ -457,20 +458,6 @@ export const ThreatSourceAndTrust: React.FC<{ threat: ThreatItem }> = ({ threat 
             </ul>
           </div>
         )}
-
-        <div className="pt-3 border-t border-border">
-          <Link
-            to={worldThreatHref(threat.threatId)}
-            className="inline-flex items-center gap-1.5 type-body font-medium text-primary hover:underline max-md:min-h-touch"
-            data-testid="threat-world-link"
-          >
-            <Earth size={14} aria-hidden="true" />
-            See it in the World
-          </Link>
-          <p className="type-small text-muted-foreground mt-0.5">
-            Opens the City building that lists this record.
-          </p>
-        </div>
       </div>
     </HeadingLevelBelow>
   )

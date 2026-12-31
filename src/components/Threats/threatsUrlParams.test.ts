@@ -4,6 +4,7 @@ import {
   industryAnchorFromHash,
   industryAnchorSlug,
   isShortThreatQuery,
+  aiAttacksHref,
   isThreatsDeepLink,
   matchesThreatQuery,
   protocolLensSlug,
@@ -14,6 +15,7 @@ import {
   threatIdParam,
   threatsIndustryHref,
   wantsHorizonView,
+  threatSideParam,
 } from './threatsUrlParams'
 import type { ThreatItem } from '@/data/threatsData'
 
@@ -212,5 +214,23 @@ describe('deep-link PR 2 params', () => {
     expect(industryAnchorFromHash('#crqc-threat-horizon', rows)).toBeNull()
     expect(industryAnchorFromHash('', rows)).toBeNull()
     expect(industryAnchorFromHash('#industry-%E0%A4%A', rows)).toBeNull()
+  })
+})
+
+describe('?side=', () => {
+  const side = (qs: string) => threatSideParam(new URLSearchParams(qs))
+  it('opens the quantum side unless the link asks for AI', () => {
+    expect(side('')).toBe('quantum')
+    expect(side('side=quantum')).toBe('quantum')
+    expect(side('side=nonsense')).toBe('quantum')
+    expect(side('side=ai')).toBe('ai')
+    expect(side('side=AI')).toBe('ai')
+  })
+  it('is a link to specific content, and its builder round-trips', () => {
+    expect(isThreatsDeepLink('/threats', '?side=ai')).toBe(true)
+    expect(aiAttacksHref()).toBe('/threats?side=ai')
+    const p = new URL(aiAttacksHref('A 1&2'), 'https://x.test').searchParams
+    expect(p.get('open')).toBe('A 1&2')
+    expect(threatSideParam(p)).toBe('ai')
   })
 })

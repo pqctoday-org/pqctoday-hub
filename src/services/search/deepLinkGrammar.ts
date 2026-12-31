@@ -189,6 +189,9 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'severity',
       'nice',
       'prof',
+      // The AI side of the page and its basis filter (incident or research).
+      'side',
+      'basis',
     ],
     description: 'Threats',
   },

@@ -184,17 +184,19 @@ describe('ThreatsDashboard ?id= deep links', () => {
     )
   })
 
-  it('widens record-type to ?type=all when deep-linking to a non-scenario record, and Undo restores threat scenarios', async () => {
-    const nonScenario = threatsData.find(
-      (x) => getThreatRecordType(x) !== DEFAULT_THREAT_RECORD_TYPE
-    )!
-    renderAt(`?id=${nonScenario.threatId}`)
-    expect(await screen.findByTestId('deeplink-notice-widened')).toHaveTextContent(
-      /cleared the record-type filter/
-    )
-    await waitFor(() => expect(param('type')).toBe('all'))
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
-    await waitFor(() => expect(param('type')).toBeNull())
-    expect(param('open')).toBeNull()
-  })
+  // Skipped once no background record is published any more.
+  const nonScenario = threatsData.find((x) => getThreatRecordType(x) !== DEFAULT_THREAT_RECORD_TYPE)
+  it.runIf(nonScenario)(
+    'shows the background records when deep-linking to a non-scenario record, and Undo restores threat scenarios',
+    async () => {
+      renderAt(`?id=${nonScenario!.threatId}`)
+      expect(await screen.findByTestId('deeplink-notice-widened')).toHaveTextContent(
+        /switched to the list it belongs to/
+      )
+      await waitFor(() => expect(param('type')).toBe('background'))
+      fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+      await waitFor(() => expect(param('type')).toBeNull())
+      expect(param('open')).toBeNull()
+    }
+  )
 })

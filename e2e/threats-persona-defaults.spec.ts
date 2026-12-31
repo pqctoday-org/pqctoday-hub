@@ -44,16 +44,18 @@ test('executive persona does not imply an industry on /threats', async ({ page }
 
   await page.goto('/threats')
 
-  await expect(page.getByRole('heading', { name: /Quantum Threats/i })).toBeVisible({
+  await expect(page.getByRole('heading', { level: 1, name: 'Threats' })).toBeVisible({
     timeout: 15000,
   })
   // Your Exposure is a closed section after the list (owner decision 53); its row counts what is
-  // in scope (every threat, since no sector is implied) and opens to the scope prompt.
+  // in scope (every threat scenario, since no sector is implied) and opens to the scope prompt.
   const exposure = page.locator('[data-closed-section="your-exposure"]')
   const inScope = exposure.getByText(/^\d+ in scope$/)
   await expect(inScope).toBeVisible()
   const count = Number((await inScope.innerText()).split(' ')[0])
-  expect(count).toBeGreaterThanOrEqual(70)
+  const all = (await page.locator('[data-count]').first().innerText()).split(' ')[0]
+  expect(count).toBeGreaterThan(0)
+  expect(count).toBe(Number(all))
   await exposure.getByRole('button', { name: /^Your Exposure/ }).click()
   await expect(page.getByRole('group', { name: /Complete your scope/i })).toContainText(
     /Still unknown: sector/i
@@ -82,7 +84,7 @@ test('researcher persona (no industry picked) does not narrow /threats', async (
   await page.goto('/threats')
 
   // Wait for the page to mount.
-  const pageHeader = page.getByRole('heading', { name: /Quantum Threats/i })
+  const pageHeader = page.getByRole('heading', { level: 1, name: 'Threats' })
   await expect(pageHeader).toBeVisible({ timeout: 15000 })
 
   // Researcher has no default industries → no banner.
@@ -137,7 +139,7 @@ test('desktop Threats cards and the record viewer do not spill at supported widt
   for (const width of [1024, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/threats')
-    await expect(page.getByRole('heading', { name: /Quantum Threats/i })).toBeVisible({
+    await expect(page.getByRole('heading', { level: 1, name: 'Threats' })).toBeVisible({
       timeout: 15000,
     })
     // The Rows / Table view switch (owner decision 51) beside the list heading: Rows is the
@@ -175,7 +177,7 @@ test('desktop Threats cards and the record viewer do not spill at supported widt
 test('desktop Threats controls complete the core journey from the keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/threats')
-  await expect(page.getByRole('heading', { name: /Quantum Threats/i })).toBeVisible({
+  await expect(page.getByRole('heading', { level: 1, name: 'Threats' })).toBeVisible({
     timeout: 15000,
   })
 

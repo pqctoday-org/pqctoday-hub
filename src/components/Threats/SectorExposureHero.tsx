@@ -135,7 +135,8 @@ export const SectorExposureHero = ({
             <div className="flex items-baseline gap-2">
               <span className="type-hero-stat text-foreground tabular-nums">{total}</span>
               <span className="type-small text-muted-foreground">
-                threat{total === 1 ? '' : 's'} in the catalog match{' '}
+                threat scenario{total === 1 ? '' : 's'} on this page{' '}
+                {total === 1 ? 'matches' : 'match'}{' '}
                 <span className="font-semibold text-foreground">{sectorLabel}</span>
               </span>
             </div>
@@ -145,8 +146,8 @@ export const SectorExposureHero = ({
                 Choose a sector to scope this view
               </p>
               <p className="mt-1 type-small leading-relaxed text-muted-foreground">
-                The full catalog spans {total} records across many sectors. It does not mean every
-                record applies to your organization.
+                The page holds {total} threat scenarios across many sectors. It does not mean every
+                one applies to your organization.
               </p>
             </div>
           )}

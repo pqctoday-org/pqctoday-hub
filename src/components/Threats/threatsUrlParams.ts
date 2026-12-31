@@ -116,7 +116,7 @@ export function resolveIndustryParam(
 
 /**
  * True when the picked industries have published records but none of `type`: the page's default
- * type would show an empty list, so the page shows every record type for them and says so.
+ * type would show an empty list, so the page shows their background records and says so.
  * Decided from the rows themselves, never from industry names.
  */
 export function industriesLackRecordType(
@@ -201,6 +201,20 @@ export function matchesThreatQuery(item: ThreatItem, query: string): boolean {
     return fields.some((f) => wordStart.test(f))
   }
   return fields.some((f) => f.includes(q))
+}
+
+/** The two sides of the page: attacks on the cryptography itself, and attacks that get round it. */
+export const THREAT_SIDES = ['quantum', 'ai'] as const
+export type ThreatSide = (typeof THREAT_SIDES)[number]
+
+/** `?side=` → the side of the page. Quantum is the default and has no key; unknown values open it. */
+export function threatSideParam(params: URLSearchParams): ThreatSide {
+  return params.get('side')?.trim().toLowerCase() === 'ai' ? 'ai' : 'quantum'
+}
+
+/** The AI side, or one AI attack record on it. */
+export function aiAttacksHref(id?: string): string {
+  return id ? `/threats?side=ai&open=${encodeURIComponent(id)}` : '/threats?side=ai'
 }
 
 /** `?view=horizon` — open scrolled to the CRQC Threat Horizon section. */
@@ -292,6 +306,7 @@ const DEEP_LINK_PARAMS = [
   'threattab',
   'cross',
   'country',
+  'side',
 ] as const
 
 /** Is this a link into specific Threats content (a threat, a filtered set)?
