@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Link, useNavigate } from 'react-router'
 import { usePersonaStore } from '@/store/usePersonaStore'
+import { isCuriousReader } from '@/utils/curiousReader'
 import { logExploreTileClick, logExploreUnlock } from '@/utils/analytics'
 import { PERSONA_RECOMMENDED_PATHS, roleLinkTo } from '@/data/personaConfig'
 import { PERSONAS } from '@/data/learningPersonas'
@@ -35,7 +36,7 @@ export function ExploreView({
   const phoneGutter = usePhoneGutter(simEmbed)
   const forYou = usePersonaForYou('/explore')
   const { selectedPersona, experienceLevel, viewAccess, setViewAccess } = usePersonaStore()
-  const isCurious = selectedPersona === 'curious' || experienceLevel === 'curious'
+  const isCurious = isCuriousReader(selectedPersona, experienceLevel)
   const isGated = isCurious && viewAccess !== 'unlocked'
   const showUnlockPrompt = isGated
 

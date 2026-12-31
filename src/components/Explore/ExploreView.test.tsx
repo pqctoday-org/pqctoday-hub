@@ -72,3 +72,22 @@ describe('Explore: the Algorithms topic follows the role', () => {
     usePersonaStore.setState({ selectedPersona: null })
   })
 })
+
+describe('Explore: a chosen role decides whether the page is simplified', () => {
+  it.each([
+    ['developer', false],
+    ['curious', true],
+    [null, true],
+  ] as const)('role %s with the "learning" level: simplified is %s', (role, simplified) => {
+    usePersonaStore.setState({
+      selectedPersona: role,
+      experienceLevel: 'curious',
+      viewAccess: 'preview',
+    })
+    open()
+    expect(screen.queryAllByText('Ready to go deeper?').length > 0).toBe(simplified)
+    expect(screen.queryAllByText('Edit and run a Python signature check').length > 0).toBe(
+      !simplified
+    )
+  })
+})
