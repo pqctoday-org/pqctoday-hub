@@ -58,7 +58,7 @@ for (const scheme of ['light', 'dark'] as const) {
       test('/threats: an open record keeps a valid heading order and sits above the top bar', async ({
         page,
       }) => {
-        await page.goto('/threats?open=FIN-001')
+        await page.goto('/threats?open=AUS-FIN-002')
         const viewer = page.locator('aside[data-record-viewer]')
         await expect(viewer).toBeVisible({ timeout: 30_000 })
         expect(await headingOrder(page)).toEqual([])
@@ -79,7 +79,7 @@ test.describe('Ask Assistant replaces the viewer', () => {
   test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
 
   test('Back to record puts the viewer in place again', async ({ page }) => {
-    await page.goto('/threats?open=FIN-001')
+    await page.goto('/threats?open=AUS-FIN-002')
     const viewer = page.locator('aside[data-record-viewer]')
     await expect(viewer).toBeVisible({ timeout: 30_000 })
 
@@ -88,7 +88,7 @@ test.describe('Ask Assistant replaces the viewer', () => {
     await expect(drawer).toBeVisible()
     await expect(page.locator('aside[data-record-viewer]')).toHaveCount(0)
     // the record stays in the address while the Assistant has its place
-    expect(new URL(page.url()).searchParams.get('open')).toBe('FIN-001')
+    expect(new URL(page.url()).searchParams.get('open')).toBe('AUS-FIN-002')
 
     await drawer.getByRole('button', { name: 'Back to record' }).click()
     await expect(page.getByRole('region', { name: 'Assistant' })).toHaveCount(0)
@@ -97,7 +97,7 @@ test.describe('Ask Assistant replaces the viewer', () => {
   })
 
   test('closing the Assistant another way brings the viewer back', async ({ page }) => {
-    await page.goto('/threats?open=FIN-001')
+    await page.goto('/threats?open=AUS-FIN-002')
     const viewer = page.locator('aside[data-record-viewer]')
     await expect(viewer).toBeVisible({ timeout: 30_000 })
     await viewer.getByRole('button', { name: 'Ask Assistant' }).click()
