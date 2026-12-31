@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useMemo } from 'react'
 import { threatsData } from '../data/threatsData'
+import { isThreatScenario } from '../data/threatRecordTypes'
 import { algorithmsData } from '../data/algorithmsData'
 import { softwareData } from '../data/migrateData'
 import type { ComplianceRecord } from '../components/Compliance/types'
@@ -47,8 +48,9 @@ export function useExecutiveData(
     ).length
 
     // Count critical/high threats
-    const totalThreats = threatsData.length
-    const criticalThreats = threatsData.filter(
+    const scenarios = threatsData.filter(isThreatScenario)
+    const totalThreats = scenarios.length
+    const criticalThreats = scenarios.filter(
       (t) => t.criticality === 'Critical' || t.criticality === 'High'
     ).length
 
@@ -90,13 +92,13 @@ export function useExecutiveData(
     } else {
       // Fallback: static priority actions from aggregated data
       if (criticalThreats > 0) {
-        const topThreat = threatsData.find((t) => t.criticality === 'Critical')
+        const topThreat = scenarios.find((t) => t.criticality === 'Critical')
         topActions.push({
           priority: 1,
           action: 'Address critical quantum threats in your infrastructure',
           affectedSystems: topThreat?.industry || 'Multiple sectors',
           deadline: 'Immediate',
-          link: '/threats?criticality=Critical',
+          link: '/threats?severity=critical',
         })
       }
 
