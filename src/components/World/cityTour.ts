@@ -26,6 +26,12 @@ export const THREAT_STORY: Record<string, string> = {
   'CROSS-009': 'dnssec',
   'CROSS-010': 'routing_origin',
   'GOVID-001': 'passport_gate',
+  'TELCO-005': 'roaming_link',
+  'FIN-003': 'online_banking',
+  'AUS-FIN-002': 'interbank_payment',
+  'CRYPTO-002': 'ethereum_account',
+  'RETAIL-001': 'online_checkout',
+  'LEG-003': 'backdated_timestamp',
 }
 
 export interface TourStop {
