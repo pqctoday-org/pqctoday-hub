@@ -10,7 +10,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { Minus, Plus, RotateCcw } from 'lucide-react'
 import emblemUrl from '@/assets/brand-emblem.png'
 import { ChoiceChips } from '@/components/grammar'
@@ -83,6 +85,7 @@ import {
 } from './cityLayout'
 import { createRipples, createSky, createSoftShadows, groundFootprint } from './cityLook'
 import { mergeStillParts } from './cityMerge'
+import { createSurfaces, type CitySurfaces, type Surface } from './citySurfaces'
 import { LIMB_SWING, walkPose } from './robotWalk'
 import {
   buildRoadGraph,
@@ -107,6 +110,15 @@ export type { BreakMode } from './worldCrypto'
 
 /** Runtime models of the city's buildings and street furniture. */
 const MODEL_DIR = '/models/world/city/'
+/** What the ground is made of, by its colour. Anything else is plain. */
+const GROUND_SURFACE: Partial<Record<string, Surface>> = {
+  [PALETTE.road]: 'asphalt',
+  [PALETTE.kerb]: 'paving',
+  [PALETTE.lawn]: 'grass',
+  [PALETTE.yard]: 'sand',
+  [PALETTE.rail]: 'gravel',
+  [PALETTE.sleeper]: 'wood',
+}
 /** Radius of the unseen sphere that selects a cab, robot or drone. */
 const MACHINE_TARGET = 1.9
 /** Angular speed (rad/s) of each drone rotor mesh around its hub; diagonal pairs counter-rotate. */
@@ -466,11 +478,17 @@ export function CityView({
 
     // Land, river, streets with lane markings, and the railway out to the port. Every flat slab shares
     // one box shape, and all slabs of one colour are one draw call.
+    const surfaces = createSurfaces(`${MODEL_DIR}surfaces.webp`)
     const unitBox = new THREE.BoxGeometry(1, 1, 1)
     const colours = new Map<string, THREE.MeshStandardMaterial>()
     const paint = (color: string) => {
       let m = colours.get(color)
-      if (!m) colours.set(color, (m = new THREE.MeshStandardMaterial({ color })))
+      if (!m) {
+        m = new THREE.MeshStandardMaterial({ color })
+        const surface = GROUND_SURFACE[color]
+        if (surface) surfaces.dress(m, { surface, ground: true })
+        colours.set(color, m)
+      }
       return m
     }
     const slabs = new Map<string, THREE.Matrix4[]>()
@@ -750,13 +768,14 @@ export function CityView({
       ringMats.set(b.id, ring)
       g.add(ringMesh)
       const accent = new THREE.MeshStandardMaterial({ color: PALETTE.pad })
+      surfaces.dress(accent, { surface: 'paving', ground: true })
       accents.set(b.id, accent)
       const pad = new THREE.Mesh(new THREE.BoxGeometry(lw, KERB, ld), accent)
       pad.position.y = KERB / 2
       g.add(pad)
       fadeable.set(b.id, [ring, accent])
       if (b.id === 'pqc-today') {
-        buildTower(g, b)
+        buildTower(g, b, surfaces)
         // A plain image element: the page's security policy blocks fetch() of the inlined logo.
         const img = new Image()
         const tex = new THREE.Texture(img)
@@ -902,7 +921,7 @@ export function CityView({
 
     // Models arrive after the city is shown; each file is fetched once and reused.
     let alive = true
-    const loader = new GLTFLoader()
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
     const cache = new Map<string, Promise<THREE.Object3D>>()
     const loaded: THREE.Object3D[] = []
     /** Glass and polished panels show the sky; everything rougher keeps the soft light it had. */
@@ -1126,6 +1145,7 @@ export function CityView({
               mesh.material = Array.isArray(mesh.material)
                 ? mesh.material.map((m) => m.clone())
                 : mesh.material.clone()
+              surfaces.dressAll(mesh)
               own.push(...(Array.isArray(mesh.material) ? mesh.material : [mesh.material]))
               mesh.castShadow = true
               mesh.receiveShadow = true
@@ -1202,6 +1222,7 @@ export function CityView({
         .then((src) => {
           if (!alive) return
           mergeStillParts(src)
+          surfaces.dressAll(src)
           src.position.set(bx, 0, RIVER_Z)
           src.traverse((o) => {
             o.castShadow = true
@@ -1225,6 +1246,7 @@ export function CityView({
           if (land?.name === 'IslandTurf') land.color.set(PALETTE.ground)
         })
         mergeStillParts(src)
+        surfaces.dressAll(src)
         scene.add(src)
       })
       .catch(reportMissing)
@@ -1237,6 +1259,7 @@ export function CityView({
           o.receiveShadow = true
         })
         mergeStillParts(src)
+        surfaces.dressAll(src)
         scene.add(src)
         redrawShadows()
       })
@@ -1288,6 +1311,7 @@ export function CityView({
             DRONE_ROTOR_SPIN[o.name] ?? DRONE_ROTOR_SPIN[o.parent?.name ?? '']
           const src = whole.clone()
           mergeStillParts(src, (o) => swingOf(o) !== undefined || spinOf(o) !== undefined)
+          surfaces.dressAll(src)
           const box = new THREE.Box3().setFromObject(src)
           const size = box.getSize(new THREE.Vector3())
           const c = box.getCenter(new THREE.Vector3())
@@ -1641,9 +1665,12 @@ export function CityView({
     const scratchOut = new THREE.Matrix4()
     let lastTickNow = trainStart
     const checkQuality = createQualityCheck()
-    const reduceDetail = () => {
-      const { pixelRatio, shadowMap } = CITY_QUALITY.reduced
+    let low = false
+    const reduceDetail = (to: 'reduced' | 'low') => {
+      const { pixelRatio, shadowMap, surfaces: detail } = CITY_QUALITY[to]
+      surfaces.setDetail(detail)
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, pixelRatio))
+      if (sun.shadow.mapSize.x === shadowMap) return
       sun.shadow.mapSize.set(shadowMap, shadowMap)
       // The next frame makes a new shadow map at the new size.
       sun.shadow.map?.depthTexture?.dispose()
@@ -1663,8 +1690,12 @@ export function CityView({
       }
       const now = frameTime - pausedMs
       const speed = checkQuality(frameTime, loading > 0)
-      if (speed === 'reduce') reduceDetail()
-      else if (speed === 'slow') setSlow(true)
+      if (speed === 'reduce') reduceDetail('reduced')
+      else if (speed === 'slow' && !low) {
+        low = true
+        reduceDetail('low')
+        setSlow(true)
+      }
       const dt = Math.min(0.05, Math.max(0, (now - lastTickNow) / 1000))
       lastTickNow = now
       if (!reducedMotion) {
@@ -1961,6 +1992,7 @@ export function CityView({
           for (const mat of Array.isArray(mesh.material) ? mesh.material : [mesh.material])
             mat.dispose()
         })
+      surfaces.dispose()
       ripples.dispose()
       sky.dispose()
       envTarget.dispose()
@@ -2515,9 +2547,12 @@ export function CityView({
 }
 
 /** The PQC Today tower: the one building drawn here rather than loaded, so its logo can spin on top. */
-function buildTower(g: THREE.Group, b: CityBuilding) {
+function buildTower(g: THREE.Group, b: CityBuilding, surfaces: CitySurfaces) {
   const wall = new THREE.MeshStandardMaterial({ color: PALETTE.wall })
   const trim = new THREE.MeshStandardMaterial({ color: b.color })
+  const glass = new THREE.MeshStandardMaterial({ color: PALETTE.glass, roughness: 0.12 })
+  surfaces.dress(wall, { surface: 'stucco' })
+  surfaces.dress(glass, { surface: 'curtain' })
   const box = (w: number, h: number, d: number, y: number, m: THREE.Material) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m)
     mesh.position.set(0, y + h / 2, 0)
@@ -2525,7 +2560,17 @@ function buildTower(g: THREE.Group, b: CityBuilding) {
   }
   box(7, 24, 7, KERB, wall)
   box(7.4, 0.6, 7.4, 24.3, trim)
-  for (let y = 2.3; y < 24; y += 2.7) box(7.1, 0.3, 7.1, y, trim)
+  // One join for all the bands and one for all the windows.
+  for (const [m, w, h, from] of [
+    [trim, 7.1, 0.3, 2.3],
+    [glass, 7.04, 1.35, 3.15],
+  ] as const) {
+    const bands: THREE.BufferGeometry[] = []
+    for (let y = from; y < 24; y += 2.7)
+      bands.push(new THREE.BoxGeometry(w, h, w).translate(0, y + h / 2, 0))
+    g.add(new THREE.Mesh(mergeGeometries(bands), m))
+    for (const band of bands) band.dispose()
+  }
   const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 2.5, 12), trim)
   mast.position.set(0, 26.2, 0)
   g.add(mast)
