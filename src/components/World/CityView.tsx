@@ -22,6 +22,7 @@ import { ALL_BUILDINGS, CITY_BUILDINGS } from './cityBuildings'
 import { makeBuildingBadgeCanvas } from './cityIcons'
 import {
   EVENING,
+  FIELD,
   FOCUS_PAD_COLOR,
   GROUP_RING_COLOR,
   LIGHT_COLOR,
@@ -92,6 +93,7 @@ import {
   STREET_Y,
   LOT,
   RAIL_Z,
+  ROAD_MODELS,
   RIVER_MAX_Z,
   RIVER_MIN_Z,
   RIVER_W,
@@ -108,6 +110,8 @@ import {
   type Piece,
 } from './cityLayout'
 import { LOW_DETAIL_HIDES, cityFurniture } from './cityFurniture'
+import { RUNWAY, cityGround, cityScenery } from './cityScenery'
+import { flightAt } from './cityFlight'
 import { createEvening, markLamps, OWN_LIGHT, type CityEvening } from './cityEvening'
 import type { CityLight } from './cityLight'
 import { createRipples, createSky, createSoftShadows, groundFootprint } from './cityLook'
@@ -141,6 +145,12 @@ export type { BreakMode } from './worldCrypto'
 const MODEL_DIR = '/models/world/city/'
 /** What the ground is made of, by its colour. Anything else is plain. */
 const GROUND_SURFACE: Partial<Record<string, Surface>> = {
+  [FIELD.pitch]: 'grass',
+  [FIELD.pitchStripe]: 'grass',
+  [FIELD.wheat]: 'grass',
+  [FIELD.wheatRow]: 'grass',
+  [FIELD.crop]: 'grass',
+  [FIELD.cropRow]: 'sand',
   [PALETTE.road]: 'asphalt',
   [PALETTE.kerb]: 'paving',
   [PALETTE.lawn]: 'grass',
@@ -160,18 +170,23 @@ const DRONE_ROTOR_SPIN: Record<string, number> = {
 
 /** Pieces that move about the City: they carry a soft shadow instead of casting one. */
 const MOVING_MODELS = new Set([
-  'car-a',
-  'car-b',
-  'car-c',
-  'robocab',
-  'bus',
+  ...ROAD_MODELS,
   'boat',
+  'sailboat',
+  'motor-launch',
+  'airliner',
   'kayak',
   'paddleboard',
   'robot',
   'delivery-rover',
   'drone',
 ])
+
+/** Boats that sail in wide loops at sea. */
+const SAILING = new Set(['sailboat', 'motor-launch'])
+/** The end of a kind's name for those of it that stand still; the model is the same. */
+const PARKED = ':parked'
+const kindOf = (p: Piece) => (p.parked ? `${p.model}${PARKED}` : p.model)
 
 /** How much wider a moving thing's soft shadow is than the thing itself; 1.3 for road vehicles. */
 const SHADOW_SPREAD: Partial<Record<string, number>> = { fly: 0.8, walk: 1.5, paddle: 0.95 }
@@ -774,6 +789,7 @@ export function CityView({
       const to = station.z - stationLot.d / 2
       flat(ROAD, to - from, station.x, (from + to) / 2, 0, PALETTE.road, 0.04)
     }
+    for (const { w, d, x, z, y, color, h } of cityGround()) flat(w, d, x, z, y, color, h)
     drawSlabs()
 
     // Buildings you can open: a soft pad under each one carries the break colour, and a ring in
@@ -819,9 +835,9 @@ export function CityView({
     scene.add(train)
 
     // One soft shadow for the train and one for each moving thing, all in a single draw call.
-    const allPieces = [...cityPieces(), ...cityFurniture()]
+    const allPieces = [...cityPieces(), ...cityFurniture(), ...cityScenery()]
     const movingShadows = createSoftShadows(
-      1 + allPieces.filter((p) => MOVING_MODELS.has(p.model)).length,
+      1 + allPieces.filter((p) => MOVING_MODELS.has(kindOf(p))).length,
       { core: 0.35, corner: 3, strength: 0.58 }
     )
     let movingShadowCount = 1
@@ -1422,7 +1438,7 @@ export function CityView({
     scene.add(bats.mesh)
     // Dynamic vehicle instances (street cars, buses, river boats) updated in place with zero extra draw calls.
     type MovingInstanced = {
-      kind: 'road' | 'boat' | 'paddle' | 'walk' | 'rover' | 'fly'
+      kind: 'road' | 'boat' | 'paddle' | 'walk' | 'rover' | 'fly' | 'sail' | 'jet'
       pieces: {
         x: number
         z: number
@@ -1460,9 +1476,9 @@ export function CityView({
     const extras: THREE.InstancedMesh[] = []
     // The ordinary city: each kind of piece is one instanced draw, however many stand in the town.
     const byModel = new Map<string, ReturnType<typeof cityPieces>>()
-    for (const p of allPieces) byModel.set(p.model, [...(byModel.get(p.model) ?? []), p])
+    for (const p of allPieces) byModel.set(kindOf(p), [...(byModel.get(kindOf(p)) ?? []), p])
     for (const [name, pieces] of byModel) {
-      model(name)
+      model(name.replace(PARKED, ''))
         .then((whole) => {
           if (!alive) return
           const swingOf = (o: THREE.Object3D) =>
@@ -1476,19 +1492,15 @@ export function CityView({
           const size = box.getSize(new THREE.Vector3())
           const c = box.getCenter(new THREE.Vector3())
           const centre = new THREE.Matrix4().makeTranslation(-c.x, -box.min.y, -c.z)
-          const onRoad =
-            name.startsWith('car') || name === 'robocab' || name === 'bus' || name === 'boat'
-          const isMovingRoad =
-            name === 'car-a' ||
-            name === 'car-b' ||
-            name === 'car-c' ||
-            name === 'robocab' ||
-            name === 'bus'
+          const isMovingRoad = ROAD_MODELS.has(name)
+          const onRoad = isMovingRoad
           const isMovingBoat = name === 'boat'
           const isPaddler = name === 'kayak' || name === 'paddleboard'
           const isWalker = name === 'robot'
           const isRover = name === 'delivery-rover'
           const isFlyer = name === 'drone'
+          const isSailing = SAILING.has(name)
+          const isJet = name === 'airliner'
           const scaleOf = (p: Piece) =>
             (p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE) * (p.size ?? 1)
           const instances = pieces.map((p) => {
@@ -1519,8 +1531,9 @@ export function CityView({
             if (!mesh.isMesh) return
             const inst = new THREE.InstancedMesh(mesh.geometry, mesh.material, instances.length)
             instances.forEach((m, i) => inst.setMatrixAt(i, m.clone().multiply(mesh.matrixWorld)))
-            pieces.forEach(({ tint }, i) => {
+            pieces.forEach(({ tint, paint: coat }, i) => {
               if (tint) inst.setColorAt(i, new THREE.Color(...tint))
+              else if (coat) inst.setColorAt(i, new THREE.Color(coat))
             })
             if (LOW_DETAIL_HIDES.has(name)) {
               inst.visible = !low
@@ -1594,10 +1607,7 @@ export function CityView({
             pickables.push(targets)
             for (const c of created) c.inst.frustumCulled = false
           }
-          if (
-            (isMovingRoad || isMovingBoat || isPaddler || isWalker || isRover || isFlyer) &&
-            created.length > 0
-          ) {
+          if ((MOVING_MODELS.has(name) || isWalker || isRover) && created.length > 0) {
             const kind = isMovingBoat
               ? 'boat'
               : isPaddler
@@ -1608,12 +1618,16 @@ export function CityView({
                     ? 'rover'
                     : isFlyer
                       ? 'fly'
-                      : 'road'
+                      : isSailing
+                        ? 'sail'
+                        : isJet
+                          ? 'jet'
+                          : 'road'
             const groupPieces = pieces.map((p, i) => {
               const s = scaleOf(p)
               const speed = isMovingBoat
                 ? 2.6 + (i % 3) * 0.5
-                : name === 'bus'
+                : name === 'bus' || name === 'lorry'
                   ? 4.2
                   : 5.5 + (i % 4) * 0.9
               let traffic: RoadVehicle | undefined
@@ -1655,11 +1669,13 @@ export function CityView({
               const spread = SHADOW_SPREAD[kind] ?? 1.3
               shade = (i, x, y, z, turn, slope) => {
                 const { s } = groupPieces[i]
-                const drop = kind === 'fly' ? y - KERB : 0
+                const drop = kind === 'fly' ? y - KERB : kind === 'jet' ? y - RUNWAY.y : 0
                 movingShadows.set(
                   first + i,
                   x + sunLean('x') * drop,
-                  kind === 'boat' || kind === 'paddle' ? WATER_Y + 0.05 : y - drop + 0.05,
+                  kind === 'boat' || kind === 'paddle' || kind === 'sail'
+                    ? WATER_Y + 0.05
+                    : y - drop + 0.05,
                   z + sunLean('z') * drop,
                   size.x * s * spread,
                   size.z * s * (spread + 0.15),
@@ -1941,6 +1957,22 @@ export function CityView({
               z = p.z + 0.9 * Math.sin(a)
               turn = Math.atan2(-0.9 * Math.cos(a), -5 * Math.sin(a))
               y = p.y + 0.03 * Math.sin(elapsedSec * 1.6 + p.phase)
+            } else if (group.kind === 'sail') {
+              // Wide loops at sea, leaning a little and lifting over the swell.
+              const a =
+                (elapsedSec * (p.reach.x > p.reach.z ? 1.5 : 1.2)) / (p.reach.x + p.reach.z) +
+                p.phase
+              x = p.x + p.reach.x * Math.cos(a)
+              z = p.z + p.reach.z * Math.sin(a)
+              turn = Math.atan2(-p.reach.z * Math.cos(a), -p.reach.x * Math.sin(a))
+              y = p.y + 0.05 * Math.sin(elapsedSec * 1.4 + p.phase)
+              roll = 0.03 * Math.sin(elapsedSec * 1.1 + p.phase)
+            } else if (group.kind === 'jet') {
+              const flight = flightAt(elapsedSec)
+              x = flight.x
+              y = flight.y
+              turn = flight.turn
+              roll = flight.pitch
             } else if (group.kind === 'walk') {
               // Pace the pavement on its own feet and turn round at each end.
               const pose = walkPose(elapsedSec + p.phase * 3, p.reach.x, p.s)

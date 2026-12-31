@@ -7,6 +7,7 @@
 // Plain data, so the plan can be tested without a browser.
 
 import { ALL_BUILDINGS } from './cityBuildings'
+import { PAINT } from './cityPalette'
 
 /** Street grid: block centres every PITCH units, streets ROAD wide between the blocks. */
 export const PITCH = 20
@@ -216,6 +217,10 @@ export interface Piece {
   /** Larger or smaller all round, and lighter or darker (red, green, blue): no two trees are the same. */
   size?: number
   tint?: [number, number, number]
+  /** The colour of its paint: the white parts of the model take it, the rest keeps its own. */
+  paint?: string
+  /** A vehicle that stands where it is. */
+  parked?: true
   /** A machine you can select: what it is called and the use case whose stories it opens. */
   opens?: MachineLink
   /** How far it moves each way from its place: robots pace along x, drones fly a loop. */
@@ -288,17 +293,51 @@ function chanceAt(x: number, z: number): [number, number, number] {
   return [rand(), rand(), rand()]
 }
 
+const oneOf = (list: readonly string[], chance: number) =>
+  list[Math.min(list.length - 1, Math.floor(chance * list.length))]
+
+/** What drives on the streets, and what its paint is. */
+const ROAD_PAINT: Record<string, (chance: number) => string> = {
+  'car-a': (c) => oneOf(PAINT.cars, c),
+  'car-b': (c) => oneOf(PAINT.cars, c),
+  'car-c': (c) => oneOf(PAINT.cars, c),
+  van: (c) => oneOf(PAINT.vans, c),
+  lorry: (c) => oneOf(PAINT.lorries, c),
+  taxi: () => PAINT.taxi,
+  bus: () => PAINT.bus,
+}
+/** Every model that takes part in the street traffic, unless it is parked. */
+export const ROAD_MODELS: ReadonlySet<string> = new Set([...Object.keys(ROAD_PAINT), 'robocab'])
+
+/** Street trees come in three kinds. */
+const STREET_TREES = ['tree', 'tree', 'tree-maple', 'tree-birch', 'tree'] as const
+
+/** A vehicle in its own paint. */
+export function painted(p: Piece): Piece {
+  if (p.paint || !Object.hasOwn(ROAD_PAINT, p.model)) return p
+  return { ...p, paint: ROAD_PAINT[p.model](chanceAt(p.x, p.z)[1]) }
+}
+
 /** A tree's own size and shade, by where it stands. */
-function grown(p: Piece): Piece {
-  if (!p.model.startsWith('tree')) return p
+export function grown(p: Piece): Piece {
+  if (!/^(tree|shrub|hedge)/.test(p.model)) return painted(p)
   const [size, light, warm] = chanceAt(p.x, p.z)
   const shade = 0.88 + 0.24 * light
   return {
     ...p,
+    model: p.model === 'tree' ? oneOf(STREET_TREES, chanceAt(p.z, p.x)[0]) : p.model,
     size: 0.86 + 0.28 * size,
     tint: [shade * (0.88 + 0.2 * warm), shade, shade * (1.12 - 0.2 * warm)],
   }
 }
+
+/** The two buildings of each industrial yard, back and front. */
+const INDUSTRIAL = [
+  ['warehouse', 'warehouse-brick'],
+  ['warehouse-logistics', 'depot-yard'],
+  ['depot-yard', 'warehouse'],
+  ['warehouse-brick', 'warehouse-logistics'],
+] as const
 
 function fillLot(lot: Lot, rand: () => number): Piece[] {
   const at = (model: string, dx: number, dz: number, turn = S, extra: Partial<Piece> = {}) => ({
@@ -340,15 +379,20 @@ function fillLot(lot: Lot, rand: () => number): Piece[] {
         at(pick(['flats-limestone', 'flats-brick']), -3.4, -3.2, S),
         at(pick(['flats-terrace', 'flats-brick']), 3.6, -3.2, S, { tall: 0.85 }),
       ]
-    case 'rows':
+    case 'rows': {
+      // Three kinds of terrace, so that no two blocks side by side are the same.
+      const kinds = ['rowhomes', 'rowhomes-bay', 'rowhomes-modern']
+      const first = (GRID_X.indexOf(lot.x) + GRID_Z.indexOf(lot.z)) % 3
       return [
-        at('rowhomes', -3.5, 4.4, S),
-        at('rowhomes', 3.6, 4.4, S),
-        at('rowhomes', -3.5, -4.4, N),
-        at('rowhomes', 3.6, -4.4, N),
+        at(kinds[first], -3.5, 4.4, S),
+        at(kinds[(first + 1) % 3], 3.6, 4.4, S),
+        at(kinds[(first + 2) % 3], -3.5, -4.4, N),
+        at(kinds[first], 3.6, -4.4, N),
+        ...[-3.45, 3.5].flatMap((dx) => [at('garden', dx, 1.35, S), at('garden', dx, -1.35, N)]),
         tree(-1, 0),
         tree(2.5, 0.4),
       ]
+    }
     case 'suburb':
       return [
         at(pick(['bungalow', 'modern-house']), -3.6, 3.4, S, { width: 6 }),
@@ -358,6 +402,13 @@ function fillLot(lot: Lot, rand: () => number): Piece[] {
         tree(-6, 0),
         tree(0, 0.3),
         tree(6, -0.5),
+        ...[
+          [-3.2, 0.2],
+          [3.4, -0.1],
+          [-1.7, -0.4],
+          [0.1, -5.1],
+          [-0.1, 4.9],
+        ].map(([dx, dz]) => at('shrub', dx, dz, dx * 3)),
       ]
     case 'park': {
       const turn = rand() < 0.5 ? S : N
@@ -373,12 +424,18 @@ function fillLot(lot: Lot, rand: () => number): Piece[] {
         tree(5.6, 5.4),
       ]
     }
-    case 'industrial':
+    case 'industrial': {
+      const [back, front] =
+        INDUSTRIAL[(GRID_X.indexOf(lot.x) + 2 * GRID_Z.indexOf(lot.z)) % INDUSTRIAL.length]
+      const parked = { parked: true } as const
       return [
-        at('warehouse', 0, -3.2, rand() < 0.5 ? S : N),
-        at('warehouse', 0.4, 3.6, S),
-        at('car-d', -5.6, 0.4, Math.PI / 2),
+        at(back, 0, -3.2, rand() < 0.5 ? S : N),
+        at(front, 0.4, 3.6, S),
+        at('van', -5.9, 0.4, Math.PI / 2, parked),
+        at('car-b', 5.9, 0.2, -Math.PI / 2, parked),
+        at('shrub', -5.6, 5.4, 1),
       ]
+    }
     default:
       return []
   }
@@ -423,7 +480,18 @@ export function cityPieces(): Piece[] {
   // very fleet for minutes; another number needs that test to pass again.
   const roadRand = seeded(8)
   const bridgeSet = new Set<number>(BRIDGE_XS)
-  const cars = ['car-a', 'car-b', 'car-c', 'car-a', 'car-c']
+  const cars = [
+    'car-a',
+    'car-b',
+    'car-c',
+    'taxi',
+    'van',
+    'car-c',
+    'car-a',
+    'lorry',
+    'car-b',
+    'car-c',
+  ]
   for (const st of cityStreets()) {
     const len = Math.hypot(st.x2 - st.x1, st.z2 - st.z1)
     const along = st.x1 === st.x2 ? 'z' : 'x'
@@ -492,9 +560,9 @@ export function cityPieces(): Piece[] {
   ] as const)
     pieces.push({ model: 'robocab', x, z, turn, width: 3.6, opens })
   for (const [x, z] of [
-    [50, 39.3],
-    [14, 39.3],
-    [-10, -6.8],
+    [50, 38.4],
+    [10.5, 38.4],
+    [-10, -7.8],
   ] as const)
     pieces.push({
       model: 'robot',
@@ -523,9 +591,9 @@ export function cityPieces(): Piece[] {
     })
   // Six-wheel sidewalk delivery rovers carrying packages near the shops and residential blocks.
   for (const [x, z] of [
-    [-10, 39.3],
-    [-30, 39.3],
-    [-50, -46.8],
+    [-10, 38.4],
+    [-30, 38.4],
+    [-50, -47.7],
   ] as const)
     pieces.push({
       model: 'delivery-rover',
@@ -534,23 +602,15 @@ export function cityPieces(): Piece[] {
       y: KERB,
       turn: 0,
       width: 1.75,
-      reach: { x: 5.5, z: 0 },
+      reach: { x: 4.4, z: 0 },
       opens: MACHINES.deliveryRover,
     })
-  // Tree belts along the railway, the western Hill Country edge (skipping Lady Bird Lake), and NE greenbelt.
+  // Tree belts along the railway, the western Hill Country edge (skipping Lady Bird Lake).
   for (let x = LAND.minX + 6; x < SHORE_X - 10; x += 7)
     if (Math.abs(x - -60) > 12 && Math.abs(x - AIRPORT_ROAD_X) > 6)
       pieces.push({ model: 'tree', x, z: RAIL_Z - 2.4, turn: rand() * 6 })
   for (let z = LAND.minZ + 8; z < RAIL_Z - 6; z += 8)
     if (z < RIVER_MIN_Z - 3 || z > RIVER_MAX_Z + 3)
       pieces.push({ model: 'tree-pine', x: GRID_X[0] - PITCH / 2 - 5, z, turn: rand() * 6 })
-  for (let x = SHORE_X + 10; x <= GULF_MAX_X - 10; x += 14)
-    for (let z = LAND.minZ + 12; z <= RIVER_MIN_Z - 10; z += 16)
-      pieces.push({
-        model: rand() < 0.45 ? 'tree-pine' : 'tree',
-        x: x + (rand() - 0.5) * 4,
-        z: z + (rand() - 0.5) * 4,
-        turn: rand() * 6,
-      })
   return pieces.map(grown)
 }
