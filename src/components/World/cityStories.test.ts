@@ -23,42 +23,8 @@ import { learnLink } from './worldNext'
 const useCases = new Set(loadIndustryLandscape().useCases.map((u) => u.useCaseId))
 const buildings = new Set(CITY_BUILDINGS.map((b) => b.id))
 
-/** Their source gets no record: the story cites it itself (owner, 10 Dec). Only these may. */
-const CITES_ITS_SOURCE = new Map([
-  ['diploma', 'https://w3c.github.io/vc-forgery-defense/'],
-  [
-    'airport-q',
-    'https://sam.gov/api/prod/opps/v3/opportunities/resources/files/036a3ef22f4f43589f8edad59e3a8943/download',
-  ],
-  ['software-ai', 'https://www.anthropic.com/threat-intelligence-report-september-2026'],
-  ['hospital-ai', 'https://www.anthropic.com/news/detecting-countering-misuse-aug-2025'],
-  ['government-ai', 'https://www.anthropic.com/threat-intelligence-report-september-2026'],
-  [
-    'notary-ai',
-    'https://www.interior.gob.es/opencms/es/detalle/articulo/La-Policia-Nacional-detiene-a-un-ciberdelincuente-que-utilizaba-una-tecnica-pionera-mediante-IA-para-obtener-certificados-de-firma-electronica/',
-  ],
-  ['telecom-ai', 'https://docs.fcc.gov/public/attachments/DOC-404951A1.pdf'],
-  [
-    'passport-ai',
-    'https://www.dhs.gov/sites/default/files/2023-12/23_1222_st_risks_mitigation_strategies.pdf',
-  ],
-  [
-    'private_messaging',
-    'https://www.cisa.gov/news-events/alerts/2025/11/24/spyware-allows-cyber-threat-actors-target-users-messaging-applications',
-  ],
-  [
-    'retail_checkout',
-    'https://niccs.cisa.gov/sites/default/files/documents/pdf/ncsam_eskimming_508.pdf?trackDocs=ncsam_eskimming_508.pdf',
-  ],
-  [
-    'pharma_trace',
-    'https://www.fda.gov/drugs/drug-alerts-and-statements/fda-warns-consumers-not-use-counterfeit-ozempic-semaglutide-found-us-drug-supply-chain',
-  ],
-  [
-    'instant_payment',
-    'https://repository.gatech.edu/server/api/core/bitstreams/df3d1c19-47be-4738-a855-9c049b709d52/content',
-  ],
-])
+/** Stories that link a publisher themselves because the source has no record. None does today. */
+const CITES_ITS_SOURCE = new Map<string, string>([])
 
 /** Its source describes an ordinary sign-in flaw, so the story claims no AI and is not an AI story. */
 const RESEARCH_WITHOUT_AI = 'cab_fleet_control_ai'

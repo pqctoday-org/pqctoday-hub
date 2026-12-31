@@ -698,10 +698,16 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         says: {
           normal:
-            'The FAA describes the broadcasts. The two sources differ about today: the FAA writes that the broadcasts already have classical authentication, while the paper says they use no cryptography.',
+            'The FAA describes the broadcasts, and writes that they already have classical authentication. The avionics paper disagrees.',
           breach: 'The FAA writes that a powerful quantum computer would break today’s standards.',
           attacker:
             'The FAA names “quantum-enabled identity spoofing” of aircraft broadcasts as the danger to counter.',
+        },
+      },
+      {
+        recordId: 'DLR-CEAS-Agile-Post-Quantum-Secure-Cryptography-in-Avionics',
+        says: {
+          normal: 'The paper says the broadcasts use no cryptography.',
           fix: 'The avionics paper says all aircraft communication should be encrypted or signed.',
         },
       },

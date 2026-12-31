@@ -71,11 +71,15 @@ describe('what a story says its source says', () => {
     expect(fix).toMatch(/The FAA says any plan for the change must include these signatures/)
     // The paper reports 2013 research; it did not find this itself.
     expect(step('airport-q', 'normal')).toMatch(/paper says, citing 2013 research/)
-    const says = STORY_SOURCES['airport-q'].sources[0].says
-    expect(says.normal).toMatch(
-      /the FAA writes that the broadcasts already have classical .*paper says they use no crypt/
+    const [faa, paper] = STORY_SOURCES['airport-q'].sources
+    expect(faa.says.normal).toMatch(
+      /they already have classical authentication\. .*paper disagrees/
     )
-    expect(says.fix).toMatch(/avionics paper says all aircraft communication should be encrypted/)
+    expect(paper.recordId).toMatch(/Avionics$/)
+    expect(paper.says.normal).toMatch(/paper says the broadcasts use no cryptography/)
+    expect(paper.says.fix).toMatch(
+      /avionics paper says all aircraft communication should be encrypted/
+    )
   })
 
   it('says plainly that Ethereum accounts have no post-quantum protection yet', () => {

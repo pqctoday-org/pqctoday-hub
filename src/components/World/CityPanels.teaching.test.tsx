@@ -226,13 +226,29 @@ describe('a story’s header and source', () => {
   })
 
   it('links the second source when there is one', () => {
-    const { unmount } = openStory(story('airport-q'))
-    const { title, url, alsoTitle, alsoUrl } = story('airport-q').citedSource!
-    expect(screen.getByRole('link', { name: title })).toHaveAttribute('href', url)
-    expect(screen.getByRole('link', { name: alsoTitle })).toHaveAttribute('href', alsoUrl)
+    // No story links a publisher directly today; one that does still names both documents.
+    const cited = {
+      title: 'The first document',
+      publisher: 'One publisher',
+      url: 'https://example.org/first',
+      alsoTitle: 'The second document',
+      alsoPublisher: 'Another publisher',
+      alsoUrl: 'https://example.org/second',
+      savedOn: '2027-01-01',
+    }
+    const { unmount } = openStory({
+      ...story('airport-q'),
+      recordId: undefined,
+      citedSource: cited,
+    })
+    expect(screen.getByRole('link', { name: cited.title })).toHaveAttribute('href', cited.url)
+    expect(screen.getByRole('link', { name: cited.alsoTitle })).toHaveAttribute(
+      'href',
+      cited.alsoUrl
+    )
     unmount()
     openStory(story('port-q'))
-    expect(screen.queryByRole('link', { name: alsoTitle })).toBeNull()
+    expect(screen.queryByRole('link', { name: cited.alsoTitle })).toBeNull()
   })
 
   it('names every link on every step, the next steps included, by a title, never by a record id', () => {

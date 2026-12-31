@@ -988,12 +988,6 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'A forged degree passes the check',
     kind: 'quantum',
     useCaseId: 'edu-credentials',
-    citedSource: {
-      title: 'Verifiable Credential Forgery Defense v1.0',
-      publisher: 'W3C draft specification',
-      url: 'https://w3c.github.io/vc-forgery-defense/',
-      savedOn: '2026-12-10',
-    },
     cause:
       'A powerful quantum computer recovers the university’s private signing key, so a forged degree can pass the signature check.',
     gain: {
@@ -1034,6 +1028,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         image: 'diploma-fix.webp',
       },
     ],
+    recordId: 'Verifiable-Credential-Forgery-Defense-v1-0',
   },
   {
     id: 'software_supplychain',
@@ -1087,12 +1082,6 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'Payments the bank never meant to send',
     kind: 'other',
     useCaseId: 'fin-instant-payments',
-    citedSource: {
-      title: 'Bangladesh Bank Cyber Heist: Incident Analysis',
-      publisher: 'Georgia Institute of Technology',
-      url: 'https://repository.gatech.edu/server/api/core/bitstreams/df3d1c19-47be-4738-a855-9c049b709d52/content',
-      savedOn: '2026-12-10',
-    },
     cause:
       "The cryptography holds, but attackers inside the bank's own network send payment instructions that the bank's systems treat as genuine.",
     gain: {
@@ -1133,6 +1122,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         image: 'instant_payment-fix.webp',
       },
     ],
+    recordId: 'Bangladesh-Bank-Cyber-Heist-Incident-Analysis',
   },
   {
     id: 'water_control',
@@ -1233,12 +1223,6 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'A checkout page copies the cards typed into it',
     kind: 'other',
     useCaseId: 'retail-checkout',
-    citedSource: {
-      title: 'E-Skimming',
-      publisher: 'CISA, the US cybersecurity agency',
-      url: 'https://niccs.cisa.gov/sites/default/files/documents/pdf/ncsam_eskimming_508.pdf?trackDocs=ncsam_eskimming_508.pdf',
-      savedOn: '2026-12-10',
-    },
     cause:
       'The cryptography holds, but skimming code on the shop’s payment page copies what customers type.',
     gain: {
@@ -1279,6 +1263,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         image: 'retail_checkout-fix.webp',
       },
     ],
+    recordId: 'E-Skimming-Skimming-Online-Customer-Payment-Data-From-Websit',
   },
   {
     id: 'classified_comms',
@@ -1332,13 +1317,6 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'Counterfeit medicine reaches pharmacy shelves',
     kind: 'other',
     useCaseId: 'hlth-supply',
-    citedSource: {
-      title:
-        'FDA warns consumers not to use counterfeit Ozempic (semaglutide) found in U.S. drug supply chain',
-      publisher: 'US Food and Drug Administration',
-      url: 'https://www.fda.gov/drugs/drug-alerts-and-statements/fda-warns-consumers-not-use-counterfeit-ozempic-semaglutide-found-us-drug-supply-chain',
-      savedOn: '2026-12-10',
-    },
     cause:
       'No cryptography is involved: counterfeit stock carrying a genuine lot number gets into the legitimate supply chain.',
     gain: {
@@ -1379,18 +1357,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         image: 'pharma_trace-fix.webp',
       },
     ],
+    recordId: 'FDA-warns-consumers-not-to-use-counterfeit-Ozempic-semagluti',
   },
   {
     id: 'private_messaging',
     title: 'Spyware reads messages on the phone',
     kind: 'other',
     useCaseId: 'cross-secure-messaging',
-    citedSource: {
-      title: 'Spyware Allows Cyber Threat Actors to Target Users of Messaging Applications',
-      publisher: 'CISA, the US cybersecurity agency',
-      url: 'https://www.cisa.gov/news-events/alerts/2025/11/24/spyware-allows-cyber-threat-actors-target-users-messaging-applications',
-      savedOn: '2026-12-10',
-    },
     cause:
       'The cryptography holds, but spyware on the recipient’s phone reads the message right after the phone decrypts it.',
     gain: {
@@ -1431,6 +1404,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         image: 'private_messaging-fix.webp',
       },
     ],
+    recordId: 'Spyware-Allows-Cyber-Threat-Actors-to-Target-Users-of-Messag',
   },
   {
     id: 'matter_enrollment',
@@ -1624,13 +1598,6 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'One passport photo, two faces',
     kind: 'ai',
     buildingId: 'passport-office-border-gate',
-    citedSource: {
-      title:
-        'Risks and Mitigation Strategies for Adversarial Artificial Intelligence Threats: A DHS S&T Study',
-      publisher: 'US Department of Homeland Security',
-      url: 'https://www.dhs.gov/sites/default/files/2023-12/23_1222_st_risks_mitigation_strategies.pdf',
-      savedOn: '2026-12-10',
-    },
     cause:
       'AI blends two faces into one photo, so a genuine passport is issued that a second person can use.',
     gain: {
@@ -1671,6 +1638,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         image: 'passport-ai-fix.webp',
       },
     ],
+    recordId: 'AI-0065',
   },
   {
     id: 'server-ai',
@@ -1724,17 +1692,6 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'A cloned voice calls the voters',
     kind: 'ai',
     buildingId: 'telecom-mast-exchange',
-    citedSource: {
-      title:
-        'FCC settles case against provider that transmitted spoofed AI-generated robocalls for election interference in New Hampshire',
-      publisher: 'US Federal Communications Commission, August 2024',
-      url: 'https://docs.fcc.gov/public/attachments/DOC-404951A1.pdf',
-      alsoTitle:
-        'FCC proposes $2 million fine against carrier for caller ID authentication failures that resulted in thousands of illegal deepfake AI voice robocalls',
-      alsoPublisher: 'US Federal Communications Commission, May 2024',
-      alsoUrl: 'https://docs.fcc.gov/public/attachments/DOC-402765A1.pdf',
-      savedOn: '2026-12-10',
-    },
     cause: "AI copies a leader's voice, and the carrier marks the false calls as trusted.",
     gain: {
       actor: 'Political consultant',
@@ -1774,19 +1731,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         image: 'telecom-ai-fix.webp',
       },
     ],
+    recordId: 'AI-0054',
   },
   {
     id: 'notary-ai',
     title: 'A changed face asks for my signature',
     kind: 'ai',
     buildingId: 'notary-law-office',
-    citedSource: {
-      title:
-        'La Policía Nacional detiene a un ciberdelincuente que utilizaba una técnica pionera mediante IA para obtener certificados de firma electrónica',
-      publisher: 'Ministry of the Interior of Spain, in Spanish',
-      url: 'https://www.interior.gob.es/opencms/es/detalle/articulo/La-Policia-Nacional-detiene-a-un-ciberdelincuente-que-utilizaba-una-tecnica-pionera-mediante-IA-para-obtener-certificados-de-firma-electronica/',
-      savedOn: '2026-12-10',
-    },
     cause:
       "AI changes an attacker's face during a video identity check, so they pass as someone else.",
     gain: {
@@ -1827,18 +1778,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         image: 'notary-ai-fix.webp',
       },
     ],
+    recordId: 'AI-0043',
   },
   {
     id: 'government-ai',
     title: 'AI helps raid citizen records',
     kind: 'ai',
     buildingId: 'government-defence-building',
-    citedSource: {
-      title: 'Detecting and countering misuse of AI: September 2026',
-      publisher: 'Anthropic',
-      url: 'https://www.anthropic.com/threat-intelligence-report-september-2026',
-      savedOn: '2026-12-10',
-    },
     cause: 'Attackers direct an AI model to look for weak points and to build ways in.',
     gain: {
       actor: 'Espionage group',
@@ -1878,18 +1824,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         image: 'government-ai-fix.webp',
       },
     ],
+    recordId: 'AI-0048',
   },
   {
     id: 'hospital-ai',
     title: 'AI helps steal personal data for ransom',
     kind: 'ai',
     buildingId: 'hospital-pharmacy',
-    citedSource: {
-      title: 'Detecting and countering misuse of AI: August 2025',
-      publisher: 'Anthropic',
-      url: 'https://www.anthropic.com/news/detecting-countering-misuse-aug-2025',
-      savedOn: '2026-12-10',
-    },
     cause: 'An AI coding agent scouts the network, collects passwords and breaks in.',
     gain: {
       actor: 'Extortionist',
@@ -1929,18 +1870,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         image: 'hospital-ai-fix.webp',
       },
     ],
+    recordId: 'AI-0047',
   },
   {
     id: 'software-ai',
     title: "One provider, many customers' data",
     kind: 'ai',
     buildingId: 'software-company',
-    citedSource: {
-      title: 'Detecting and countering misuse of AI: September 2026',
-      publisher: 'Anthropic',
-      url: 'https://www.anthropic.com/threat-intelligence-report-september-2026',
-      savedOn: '2026-12-10',
-    },
     cause:
       'AI agents do nearly all the work of taking customer data from a provider that was broken into.',
     gain: {
@@ -1981,22 +1917,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         image: 'software-ai-fix.webp',
       },
     ],
+    recordId: 'AI-0048',
   },
   {
     id: 'airport-q',
     title: 'A faked aircraft identity',
     kind: 'quantum',
     buildingId: 'airport',
-    citedSource: {
-      title:
-        'Request for Information: Post Quantum Cryptography Support for FAA Information Technology and National Air Space Systems',
-      publisher: 'US Federal Aviation Administration, 2026',
-      url: 'https://sam.gov/api/prod/opps/v3/opportunities/resources/files/036a3ef22f4f43589f8edad59e3a8943/download',
-      alsoTitle: 'Agile, post-quantum secure cryptography in avionics',
-      alsoPublisher: 'CEAS Aeronautical Journal, 2025',
-      alsoUrl: 'https://elib.dlr.de/220557/1/s13272-025-00806-5.pdf',
-      savedOn: '2026-12-10',
-    },
     cause:
       'A powerful quantum computer could break a classical public-key signature on aircraft broadcasts, so an aircraft identity could be forged even once broadcasts are signed.',
     gain: {
@@ -2037,6 +1964,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         image: 'airport-q-fix.webp',
       },
     ],
+    recordId: 'FAA-Request-for-Information-Post-Quantum-Cryptography-Suppor',
   },
   {
     id: 'port-q',
