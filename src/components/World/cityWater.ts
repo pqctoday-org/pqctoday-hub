@@ -65,6 +65,7 @@ const FRAGMENT_HEAD = /* glsl */ `
   float waterRiver;
   float waterAway;
   float waterFoam;
+  float waterNear;
   vec2 waterSlope;
   vec2 waterWave(vec2 at, float size, vec2 drift) {
     return texture2D(waterRipples, at / size + drift * waterTime).xy * 2.0 - 1.0;
@@ -90,11 +91,14 @@ const FRAGMENT_COLOR = /* glsl */ `
     vec2 stream = waterWave(at * vec2(0.6, 1.0), 26.0, vec2(-0.014, 0.0012)) * 0.7;
     vec2 small = close > 0.0 ? waterWave(at.yx + 3.1, 6.5, vec2(0.02, -0.014)) * close : vec2(0.0);
     waterSlope = mix(sea * 0.13, stream * 0.075, waterRiver) + small * mix(0.075, 0.05, waterRiver);
+    // Close by, the finest ripples break the sun's glint into sparkles instead of white patches.
+    waterNear = 1.0 - smoothstep(30.0, 130.0, far);
+    if (waterNear > 0.0) waterSlope += (waterWave(at, 1.9, vec2(-0.03, 0.024)) * 0.16 + waterWave(at.yx, 0.83, vec2(0.05, 0.03)) * 0.1) * waterNear;
     // Wind lays broad dull and bright patches on open water.
     float patchy = texture2D(waterRipples, at / 310.0 + 0.2).x + texture2D(waterRipples, at.yx / 137.0).y - 1.0;
     vec3 deep = mix(${glsl(WATER.sea)}, ${glsl(WATER.river)}, waterRiver) * (1.0 + 0.17 * patchy);
     vec3 shallow = mix(${glsl(WATER.shallows)}, ${glsl(WATER.riverEdge)}, waterRiver);
-    float depth = waterAway / mix(7.0, 2.6, waterRiver);
+    float depth = waterAway / mix(5.2, 2.6, waterRiver);
     diffuseColor.rgb = mix(shallow, deep, 1.0 - exp(-1.7 * depth));
     // Foam: one line that laps at the land, a second further out that comes and goes.
     float lace = texture2D(waterRipples, at / 3.7 + waterTime * 0.012).x * 0.6 + texture2D(waterRipples, at.yx / 9.1).y * 0.4;
@@ -109,7 +113,7 @@ const FRAGMENT_COLOR = /* glsl */ `
   }
 `
 const FRAGMENT_ROUGHNESS = /* glsl */ `
-  roughnessFactor = mix(roughnessFactor, 0.85, waterFoam);
+  roughnessFactor = mix(roughnessFactor + 0.12 * waterNear, 0.85, waterFoam);
 `
 const FRAGMENT_NORMAL = /* glsl */ `
   normal = normalize((viewMatrix * vec4(normalize(vec3(waterSlope.x, 1.0, waterSlope.y)), 0.0)).xyz);
@@ -341,6 +345,70 @@ export function createWater(stage: {
       target.dispose()
       shoreMap?.dispose()
       none.dispose()
+    },
+  }
+}
+
+/** How white the water is behind a boat: `back` 0 at the bow to 1 at the end, `side` -1 to 1 across. */
+export function wakeAt(back: number, side: number): number {
+  const arm = 0.14 + 0.7 * back
+  const across = Math.abs(side)
+  const crest = Math.exp(-(((across - arm) / (0.05 + 0.06 * back)) ** 2)) * (1 - back) ** 1.1
+  const churned = Math.exp(-((side / 0.16) ** 2)) * (1 - back) ** 1.6 * 0.75
+  const broken = 0.72 + 0.28 * Math.sin(back * 61 + across * 23) * Math.sin(back * 37 - across * 41)
+  return Math.min(1, (crest + churned) * broken) * Math.min(1, back * 9)
+}
+
+export interface Wakes {
+  mesh: THREE.InstancedMesh
+  /** Lay wake `i` behind a boat; `share` is its speed as a share of its full speed. */
+  set: (i: number, x: number, z: number, turn: number, long: number, share: number) => void
+}
+
+/** The white water behind every boat under way, in one draw. */
+export function createWakes(count: number, height: number): Wakes {
+  const [wide, high] = [128, 64]
+  const data = new Uint8Array(wide * high * 4).fill(255)
+  for (let j = 0; j < high; j++)
+    for (let i = 0; i < wide; i++)
+      data[(j * wide + i) * 4 + 3] = Math.round(
+        255 * wakeAt(1 - (i + 0.5) / wide, ((j + 0.5) / high) * 2 - 1)
+      )
+  const map = new THREE.DataTexture(data, wide, high)
+  map.magFilter = THREE.LinearFilter
+  map.minFilter = THREE.LinearMipmapLinearFilter
+  map.generateMipmaps = true
+  map.needsUpdate = true
+  const mesh = new THREE.InstancedMesh(
+    // From the bow, at the origin, back along -x.
+    new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(-0.5, 0, 0),
+    new THREE.MeshLambertMaterial({
+      color: WATER.foam,
+      map,
+      transparent: true,
+      opacity: 0.6,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    }),
+    count
+  )
+  mesh.frustumCulled = false
+  mesh.renderOrder = 1
+  const at = new THREE.Matrix4()
+  const size = new THREE.Matrix4()
+  for (let i = 0; i < count; i++) mesh.setMatrixAt(i, at.makeScale(0, 0, 0))
+  return {
+    mesh,
+    set: (i, x, z, turn, long, share) => {
+      const bow = 0.46 * long
+      const back = long * (0.7 + 1.5 * share)
+      at.makeRotationY(turn)
+        .setPosition(x + Math.cos(turn) * bow, height + 0.04, z - Math.sin(turn) * bow)
+        .multiply(size.makeScale(back * share, 1, 0.42 * back * share))
+      mesh.setMatrixAt(i, at)
+      mesh.instanceMatrix.needsUpdate = true
     },
   }
 }

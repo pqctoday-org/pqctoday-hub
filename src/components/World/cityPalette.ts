@@ -63,7 +63,7 @@ export const PALETTE = {
   /** The water itself; the sky it reflects makes it lighter. */
   water: '#92b2be',
   /** The sea as it looks in the flat map picture, to carry on around its edges. */
-  pictureSea: '#a0cadd',
+  pictureSea: '#6aa4c0',
   rail: WARM_STONE,
   sleeper: BUILDING_COLOR['notary-law-office'],
   steel: BUILDING_COLOR['street-car'],
@@ -86,7 +86,7 @@ export const PALETTE = {
 export const WATER = {
   sea: '#5f92a8',
   river: '#6f9a90',
-  shallows: '#a5d2c8',
+  shallows: '#96c6c1',
   riverEdge: '#a3b792',
   foam: NEAR_WHITE,
 } as const
@@ -139,6 +139,35 @@ export const FIELD = {
   bay: '#e3b23c',
 } as const
 
+/** The people of the City: many shades of skin and hair, and what they wear. */
+export const PEOPLE = {
+  skin: ['#f0cdb0', '#e2b48f', '#c98f66', '#a56f4a', '#7c4f34', '#56362a'],
+  hair: ['#2a2220', '#3d2b22', '#5e4230', '#8a6540', '#b9935c', '#8f8d8a', '#c9c7c2'],
+  tops: [
+    '#34516e',
+    '#7a3f3f',
+    '#e4e0d4',
+    '#5b7a5a',
+    '#c08a3a',
+    '#3b3f47',
+    '#8a5a78',
+    '#5c9198',
+    '#b8563f',
+    '#9aa3aa',
+    '#2f6b66',
+    '#d8c8a4',
+  ],
+  legs: ['#2b3442', '#3a4a63', '#4a4640', '#6b6455', '#23262b', '#85796a'],
+  /** High-visibility jackets and work trousers. */
+  crew: ['#e8a52a', '#c9d64a'],
+  crewLegs: '#2f3b52',
+  /** The two sides on the football pitch, their keepers and the referee. */
+  teams: ['#b5413a', '#2f5f96'],
+  keeper: '#d9b23a',
+  referee: '#26292e',
+  shorts: '#eceae4',
+} as const
+
 /** Lights: a cool pale sky, sunlight bounced off warm ground, and a slightly warm late-morning sun. */
 export const LIGHT_COLOR = {
   sky: NEAR_WHITE,
@@ -165,6 +194,7 @@ export const LAMP_GLOW = {
   head: PALE_GOLD,
   halo: BUILDING_COLOR['shop-till-card'],
   pool: '#7a5229',
+  tail: '#d8402c',
 } as const
 
 /** The rocket's flame: a wide plume round a pale core. */
