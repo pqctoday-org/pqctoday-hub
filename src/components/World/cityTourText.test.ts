@@ -47,6 +47,12 @@ describe('a stop whose attacks have no story', () => {
     expect(relatedStory(stop('bank', 'FIN-002'), ALL_BUILDINGS)?.quantumAttack).toBe('decryptLater')
   })
 
+  it('offers whatever story the place has when it has no quantum one', () => {
+    const story = relatedStory(stop('software-company', 'IT-011'), ALL_BUILDINGS)
+    expect(THREAT_STORY['IT-011']).toBeUndefined()
+    expect(story?.id).toBe('software_supplychain')
+  })
+
   it('does not take an implementation attack for a “read later” one', () => {
     const at = (threatClass: 'hndl' | 'hnfl', recordType: ThreatData['recordType']): TourStop => ({
       buildingId: 'bank',

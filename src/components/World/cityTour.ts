@@ -14,6 +14,7 @@ export { storyBuilding, storyById }
 /** The picture story that shows a Critical or High attack record, only where the story is about the
  *  same system; records without one are listed only. */
 export const THREAT_STORY: Record<string, string> = {
+  'CI-006': 'scada',
   'AUTO-001': 'v2x',
   'AUTO-003': 'vehicle_update',
   'CLOUD-001': 'cloud_backup',
@@ -43,22 +44,39 @@ export interface TourStop {
   underway: ThreatData[]
 }
 
-/** A quantum story of the stop's building, for a stop whose own attacks have none: one of the same
- *  kind of attack (read later, fake later) when there is one. An implementation attack is of neither
- *  kind, so it asks for no kind of story. */
+/** The stop's attacks that no story shows. */
+export const untoldThreats = (stop: TourStop): ThreatData[] =>
+  stop.threats.filter((t) => !Object.hasOwn(THREAT_STORY, t.threatId))
+
+/** Another story of the stop's building, for its attacks that have none of their own: a quantum
+ *  story of the same kind of attack (read later, fake later) when there is one, then any quantum
+ *  story, then any story at all. A story already offered beside another attack of the stop comes
+ *  last. An implementation attack is of neither kind, so it asks for no kind of story. */
 export function relatedStory(
   stop: TourStop,
   buildings: readonly CityBuilding[]
 ): CityStory | undefined {
-  const here = CITY_STORIES.filter(
-    (s) => s.kind === 'quantum' && storyBuilding(s, buildings) === stop.buildingId
-  )
-  const wanted = stop.threats.some((t) => threatMatchesClass(t, 'hndl'))
+  const untold = untoldThreats(stop)
+  const wanted = untold.some((t) => threatMatchesClass(t, 'hndl'))
     ? 'decryptLater'
-    : stop.threats.some((t) => threatMatchesClass(t, 'hnfl'))
+    : untold.some((t) => threatMatchesClass(t, 'hnfl'))
       ? 'forgeLater'
       : null
-  return (wanted && here.find((s) => s.quantumAttack === wanted)) || here[0]
+  const offered = new Set(
+    stop.threats.filter((t) => !untold.includes(t)).map((t) => THREAT_STORY[t.threatId])
+  )
+  const rank = (s: CityStory) =>
+    (offered.has(s.id) ? 8 : 0) +
+    (s.kind === 'quantum'
+      ? wanted && s.quantumAttack !== wanted
+        ? 1
+        : 0
+      : s.kind === 'ai'
+        ? 3
+        : 2)
+  return CITY_STORIES.filter((s) => storyBuilding(s, buildings) === stop.buildingId).sort(
+    (a, b) => rank(a) - rank(b)
+  )[0]
 }
 
 /** Critical records that are not attacks and are listed by no building the tour stops at: left out

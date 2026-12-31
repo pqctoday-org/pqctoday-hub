@@ -48,11 +48,10 @@ import { Button } from '@/components/ui/button'
 import { threatMatchesClass } from '@/components/Threats/threatClassification'
 import { aiAttacksHref } from '@/components/Threats/threatsUrlParams'
 import { AI_ATTACK_RECORDS, aiAttacksForStory, reportedCaseForStory } from '@/data/aiAttackRecords'
-import { AI_DOCUMENTS } from '@/data/aiReferencesData'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { THREAT_RECORD_TYPE_LABELS, getThreatRecordType } from '@/data/threatRecordTypes'
 import { canonicalThreatIndustry } from '@/data/threatRowRules'
-import { retiredThreats, threatsData, type ThreatData } from '@/data/threatsData'
+import { threatsData, type ThreatData } from '@/data/threatsData'
 import { migrationPaths, replacementText } from '@/data/migrationPath'
 import type { BreakMode } from './CityView'
 import {
@@ -83,7 +82,9 @@ import { QuantumLevels } from './QuantumLevels'
 import { useReadingPanel } from './useReadingPanel'
 import { threatIdsForStory } from './threatWorldTargets'
 import { worldStoryHref } from './worldHref'
+import { storyRecord } from './storyRecord'
 import { BuildingQuestionCount, CityProgressLine, StoryCheck } from './CityProgressParts'
+import { questionForStory } from './cityStoryQuestions'
 import {
   STORY_BASIS_HINT,
   STORY_BASIS_LABEL,
@@ -94,7 +95,14 @@ import {
   type CityStory,
   type CityStoryStep,
 } from './cityStories'
-import { THREAT_STORY, relatedStory, storyBuilding, storyById, type TourStop } from './cityTour'
+import {
+  THREAT_STORY,
+  relatedStory,
+  storyBuilding,
+  storyById,
+  untoldThreats,
+  type TourStop,
+} from './cityTour'
 import { tourSentence } from './cityTourText'
 import { BUILDING_PURPOSE } from './cityPurpose'
 import {
@@ -139,28 +147,8 @@ import {
 
 const eyebrow = 'type-eyebrow mb-1'
 
-const THREAT_ID_SET = new Set(threatsData.map((t) => t.threatId))
-const AI_REF_SET = new Set(AI_DOCUMENTS.map((d) => d.referenceId))
-
-function storyRecordHref(recordId: string): { href: string; collection: string } {
-  // A record retired since keeps its address: the Threats page says what happened to it.
-  if (THREAT_ID_SET.has(recordId) || retiredThreats.has(recordId)) {
-    return {
-      href: `/threats?open=${encodeURIComponent(recordId)}`,
-      collection: 'Threats catalog',
-    }
-  }
-  if (AI_REF_SET.has(recordId)) {
-    return {
-      href: `/ai?open=${encodeURIComponent(recordId)}`,
-      collection: 'AI & cryptography library',
-    }
-  }
-  return {
-    href: `/library?open=${encodeURIComponent(recordId)}`,
-    collection: 'PQC Library',
-  }
-}
+const THREAT_TITLE = new Map(threatsData.map((t) => [t.threatId, threatHeadline(t)]))
+const THREAT_ID_SET = new Set(THREAT_TITLE.keys())
 
 /** What an illustrated scene is, for the first time a visitor meets one. */
 const ILLUSTRATION_HINT =
@@ -1803,7 +1791,8 @@ function FixLinks({
   const path = story.kind === 'quantum' && useCase && migrationPaths(useCase).length > 0
   const fixDetail = [
     story.quantumAttack ? HOW_THE_FIX_STOPS_IT[story.quantumAttack] : '',
-    useCase && !path && story.kind !== 'ai'
+    // How far post-quantum adoption has come says nothing about a fix that is not cryptography.
+    useCase && !path && story.kind === 'quantum'
       ? MIGRATION_STATUS_FOR_USE[useCase.migrationStatus]
       : '',
   ]
@@ -1814,7 +1803,8 @@ function FixLinks({
       {path && <MigrationLine useCase={useCase} />}
       {fixDetail && <p className="text-xs text-fg2">{fixDetail}</p>}
       <ul className="grid gap-1">
-        {step.role && (
+        {/* The general reader is a role on this site, not someone who works on a fix. */}
+        {step.role && step.role !== 'curious' && (
           <li>
             <span className="text-xs font-bold text-fg2">Who works on it: </span>
             <Link
@@ -1836,11 +1826,15 @@ function StoryThreatsLine({ story }: { story: CityStory }) {
   const links = [
     ...threatIdsForStory(story, THREAT_ID_SET)
       .filter((id) => id !== story.recordId)
-      .map((id) => ({ id, href: `/threats?open=${encodeURIComponent(id)}` })),
+      .map((id) => ({
+        id,
+        title: THREAT_TITLE.get(id) ?? 'A threat record',
+        href: `/threats?open=${encodeURIComponent(id)}`,
+      })),
     // A reported case is named in the story's header, with its link.
     ...aiAttacksForStory(story)
       .filter((r) => r !== reportedCaseForStory(story))
-      .map((r) => ({ id: r.id, href: aiAttacksHref(r.id) })),
+      .map((r) => ({ id: r.id, title: r.title, href: aiAttacksHref(r.id) })),
   ]
   if (links.length === 0) return null
   return (
@@ -1851,9 +1845,9 @@ function StoryThreatsLine({ story }: { story: CityStory }) {
       <span className="font-semibold text-foreground">On the Threats page: </span>
       {links.map((l, i) => (
         <span key={l.id}>
-          {i > 0 && ', '}
+          {i > 0 && '; '}
           <Link to={l.href} className="font-medium text-primary hover:underline">
-            {l.id}
+            {l.title}
           </Link>
         </span>
       ))}
@@ -1863,30 +1857,31 @@ function StoryThreatsLine({ story }: { story: CityStory }) {
 
 function StoryProvenanceLine({ story }: { story: CityStory }) {
   if (story.recordId) {
-    const target = storyRecordHref(story.recordId)
+    const source = storyRecord(story.recordId)
     return (
       <p className="mt-2.5 rounded-xl border border-border bg-muted/40 px-2.5 py-1.5 text-xs text-fg2">
-        <span className="font-semibold text-foreground">Source record: </span>
-        <Link to={target.href} className="font-medium text-primary hover:underline">
-          {story.recordId}
+        <span className="font-semibold text-foreground">Source: </span>
+        <Link to={source.href} className="font-medium text-primary hover:underline">
+          {source.title}
         </Link>{' '}
-        ({target.collection})
+        ({source.from})
       </p>
     )
   }
   if (story.citedSource) {
     return (
       <p className="mt-2.5 rounded-xl border border-border bg-muted/40 px-2.5 py-1.5 text-xs text-fg2">
-        <span className="font-semibold text-foreground">Cited source: </span>
+        <span className="font-semibold text-foreground">Source: </span>
         <a
           href={story.citedSource.url}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-0.5 font-medium text-primary hover:underline"
         >
-          Primary publication
-          <ArrowUpRight className="h-3 w-3" aria-hidden />
+          {story.citedSource.title}
+          <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden />
         </a>{' '}
+        ({story.citedSource.publisher}){' '}
         {story.citedSource.alsoUrl && (
           <>
             and{' '}
@@ -1896,12 +1891,13 @@ function StoryProvenanceLine({ story }: { story: CityStory }) {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-0.5 font-medium text-primary hover:underline"
             >
-              second source
-              <ArrowUpRight className="h-3 w-3" aria-hidden />
+              {story.citedSource.alsoTitle}
+              <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden />
             </a>{' '}
+            ({story.citedSource.alsoPublisher}){' '}
           </>
         )}
-        (archived {story.citedSource.savedOn})
+        · copy saved {story.citedSource.savedOn}
       </p>
     )
   }
@@ -1940,6 +1936,16 @@ export function StoryViewer({
   const reportedCase = reportedCaseForStory(story)
   const panel = useReadingPanel(onClose, { returnFocus })
   const touchStartX = useRef<number | null>(null)
+  const answered = useCityProgressStore((s) => s.answeredStoryIds.includes(story.id))
+  // Until its question is answered, the last step's main button leads there; leaving is a choice.
+  const hasQuestion = i === last && questionForStory(story.id) !== undefined
+  const asks = hasQuestion && !answered
+  const goToQuestion = () => {
+    const check = panel.current?.querySelector<HTMLElement>('[data-story-check]')
+    check?.scrollIntoView?.({ block: 'start' })
+    // The question itself takes the focus, so it is read out first; the answers come next.
+    check?.querySelector<HTMLElement>('[data-question-focus]')?.focus({ preventScroll: true })
+  }
   useEffect(() => {
     // The arrow keys step the story while focus is in it; the page keeps them everywhere else.
     const onKey = (e: KeyboardEvent) => {
@@ -2043,7 +2049,10 @@ export function StoryViewer({
               alt={`${step.title}. ${step.text}`}
               label={`${story.title} — ${step.title}`}
               frameClassName="mx-auto max-w-full rounded-2xl border border-border bg-muted"
-              imgClassName="mx-auto block aspect-[3/2] max-h-[42dvh] w-auto max-w-full object-contain"
+              // Smaller where a question follows, so the text and the question come up the panel.
+              imgClassName={`mx-auto block aspect-[3/2] w-auto max-w-full object-contain ${
+                hasQuestion ? 'max-h-[26dvh]' : 'max-h-[42dvh]'
+              }`}
             />
           ) : step.phase !== 'attacker' ? null : (
             <div className="flex aspect-[3/1] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted p-4 text-center">
@@ -2077,9 +2086,14 @@ export function StoryViewer({
               <WhoGains gain={story.gain} />
             </p>
           )}
+          {i === last && <StoryCheck key={story.id} storyId={story.id} />}
+          {asks && (
+            <Button variant="ghost" type="button" onClick={onClose}>
+              Skip the question
+            </Button>
+          )}
           <StoryProvenanceLine story={story} />
           <StoryThreatsLine story={story} />
-          {i === last && <StoryCheck key={story.id} storyId={story.id} />}
           {i === last && story.kind === 'ai' && (
             <section className="mt-3" aria-label="What to do next">
               <h3 className={eyebrow}>What to do next</h3>
@@ -2130,6 +2144,10 @@ export function StoryViewer({
             <RoleButton emphasis="primary" onClick={() => setI(i + 1)}>
               Next <ChevronRight className="h-4 w-4" aria-hidden />
             </RoleButton>
+          ) : asks ? (
+            <RoleButton emphasis="primary" onClick={goToQuestion}>
+              Answer one question
+            </RoleButton>
           ) : (
             <RoleButton emphasis="primary" onClick={onClose}>
               Done
@@ -2142,8 +2160,8 @@ export function StoryViewer({
 }
 
 /**
- * For a stop whose attacks have no story of their own: another story of the same place, said to be
- * another attack, or where to look when the place has none.
+ * For a stop's attacks that have no story of their own: another story of the same place, said to be
+ * another attack, or where to look when the place has none at all.
  */
 export function TourStopStory({
   stop,
@@ -2154,7 +2172,8 @@ export function TourStopStory({
   placeName: string
   openStory: (s: CityStory) => void
 }) {
-  if (stop.threats.some((t) => Object.hasOwn(THREAT_STORY, t.threatId))) return null
+  const untold = untoldThreats(stop)
+  if (untold.length === 0) return null
   const story = relatedStory(stop, ALL_BUILDINGS)
   if (!story)
     return (
@@ -2164,7 +2183,14 @@ export function TourStopStory({
     )
   return (
     <div className="mt-2 grid gap-1" data-tour-related-story>
-      <p className="text-xs text-fg2">Another quantum attack at this place, as a story:</p>
+      <p className="text-xs text-fg2">
+        {untold.length === stop.threats.length
+          ? untold.length === 1
+            ? 'No story shows this attack yet.'
+            : 'No story shows these attacks yet.'
+          : `No story shows “${untold.map(threatHeadline).join('” or “')}” yet.`}{' '}
+        Another attack at this place, as a story:
+      </p>
       <BuildingStoryButton story={story} emphasis="secondary" openStory={openStory} />
     </div>
   )

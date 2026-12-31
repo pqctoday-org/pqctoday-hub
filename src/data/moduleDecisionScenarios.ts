@@ -1878,10 +1878,9 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     moduleId: 'trust-services-pqc',
     // ETSI TS 119 312 V2.2.1, clause A.9: Table A.8 says an issuer of time-stamps "should support
     // SLH-DSA, XMSS or LMS (PQC)"; for more than 20 years the unit should use one of them or a hybrid.
-    domainTitle:
-      'ETSI Qualified Trust Services (QTSP) & Long-Term Archive Timestamping (SLH-DSA, XMSS or LMS)',
+    domainTitle: 'Qualified Trust Services & Long-Term Archive Timestamping (SLH-DSA, XMSS or LMS)',
     roleDecisionPrompt:
-      'Decide whether a trust service provider’s archive timestamps (PAdES-LTA / CAdES-A) will still prove when a document existed decades from now. For signing timestamps, ETSI TS 119 312 V2.2.1 lists three hash-based signatures: SLH-DSA, XMSS and LMS.',
+      'Decide whether a trust service provider’s archive timestamps will still prove when a document existed decades from now. For signing timestamps, ETSI TS 119 312 V2.2.1 lists three hash-based signature schemes: SLH-DSA, XMSS and LMS.',
     artifactLabel:
       'Fictional QTSP RFC 3161 / CAdES-A archive timestamp signature (SLH-DSA-SHA2-192s)',
     algorithmVariant: { operation: 'signature', variant: 'SLH-DSA-SHA2-192s' },
@@ -1893,9 +1892,9 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
       'Retrieve the redundant intact RFC 4998 / RFC 6283 Evidence Record Syntax (ERS) timestamp chain from the QTSP archive.',
     transferQuestion: {
       prompt:
-        'What changes if a 30-year notarized contract was originally signed with RSA-2048 in 2024 and is NOT re-timestamped with a post-quantum QTSP archive timestamp before 2030?',
+        'What changes if a 30-year notarized contract was originally signed with RSA-2048 in 2024 and is NOT given a post-quantum archive timestamp in time?',
       changedAssumptionOutcome:
-        'Once RSA-2048 is deprecated or broken, an attacker can backdate forged alterations to the contract; applying an archive timestamp signed with SLH-DSA, XMSS or LMS before then preserves the proof that the contract existed unaltered.',
+        'Once a quantum computer can break RSA-2048, an attacker could forge the signature and backdate changes to the contract. An archive timestamp added before then, signed with SLH-DSA, XMSS, LMS or a hybrid scheme, proves that the signed contract already existed at that time. ETSI TS 119 312 V2.2.1 says RSA keys of this length shall not be used after 2028, so the timestamp must be added by then.',
     },
     productionToolCheck:
       'Generate a staging `PAdES-LTA` / `CAdES-A` signature with a PQC archive timestamp and test LTV validation after revoking/expiring the inner classical cert.',

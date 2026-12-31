@@ -41,6 +41,17 @@ function fixLine(id: string) {
 }
 
 describe('the fix step', () => {
+  it('names a role that works on the fix, never the general reader', () => {
+    for (const s of CITY_STORIES) {
+      const { unmount } = openStory(s)
+      fireEvent.click(screen.getByRole('button', { name: /The protection/ }))
+      expect(screen.queryByRole('link', { name: /Curious/ }), s.id).toBeNull()
+      const generic = s.steps.at(-1)?.role === 'curious'
+      expect(screen.queryAllByText(/Who works on it/), s.id).toHaveLength(generic ? 0 : 1)
+      unmount()
+    }
+  })
+
   it('names today’s algorithms, the replacement with its standard, and the status', () => {
     expect(fixLine('medical_device')).toHaveTextContent(
       'Today: RSA, ECDSA → Replacement: ML-DSA (FIPS 204), LMS (stateful hash-based signature, NIST SP 800-208) · Standards for adopting post-quantum algorithms in this use are still being drafted.'
@@ -57,6 +68,12 @@ describe('the fix step', () => {
 
   it('says when the replacement is only proposed', () => {
     expect(fixLine('v2x')).toHaveTextContent('Proposed for this use: ML-DSA (FIPS 204)')
+  })
+
+  it('says nothing about post-quantum adoption where the fix is not cryptography', () => {
+    openStory(story('instant_payment'))
+    fireEvent.click(screen.getByRole('button', { name: /The protection/ }))
+    expect(screen.queryByText(/adopting post-quantum algorithms/)).toBeNull()
   })
 
   it('offers no replacement line for an AI story: new algorithms do not fix it', () => {
@@ -93,20 +110,45 @@ describe('a story’s header and source', () => {
     openStory(story('drone_link_ai'))
     expect(screen.getByText('Research demonstration')).toBeInTheDocument()
     expect(screen.queryByTestId('story-reported-case')).toBeNull()
-    expect(
-      within(screen.getByTestId('story-threats-link')).getByRole('link', { name: 'AI-AERO-002' })
-    ).toBeInTheDocument()
+    expect(within(screen.getByTestId('story-threats-link')).getByRole('link')).toHaveAttribute(
+      'href',
+      expect.stringContaining('AI-AERO-002')
+    )
   })
 
   it('links the second source when there is one', () => {
     const { unmount } = openStory(story('airport-q'))
-    expect(screen.getByRole('link', { name: 'second source' })).toHaveAttribute(
-      'href',
-      story('airport-q').citedSource!.alsoUrl
-    )
+    const { title, url, alsoTitle, alsoUrl } = story('airport-q').citedSource!
+    expect(screen.getByRole('link', { name: title })).toHaveAttribute('href', url)
+    expect(screen.getByRole('link', { name: alsoTitle })).toHaveAttribute('href', alsoUrl)
     unmount()
     openStory(story('port-q'))
-    expect(screen.queryByRole('link', { name: 'second source' })).toBeNull()
+    expect(screen.queryByRole('link', { name: alsoTitle })).toBeNull()
+  })
+
+  it('names every link of every story by a title, never by a record id', () => {
+    // "AUTO-003", "US-CISA-PQC-OT-2024", "arXiv-2603-28728": no space, dashes, and a digit or a second dash.
+    const looksLikeAnId = /^(?=.*-)(?=.*\d|.*-.*-)[A-Za-z0-9][\w.-]*$/
+    for (const id of ['AUTO-003', 'US-CISA-PQC-OT-2024', 'FBI-IC3-PSA241203-Criminals-Use'])
+      expect(id).toMatch(looksLikeAnId)
+    for (const s of CITY_STORIES) {
+      const { unmount } = openStory(s)
+      const source = [...document.querySelectorAll('p')].find((p) =>
+        p.textContent?.startsWith('Source: ')
+      )
+      expect(source, s.id).toBeDefined()
+      const links = [...document.querySelectorAll('a')].map((a) => a.textContent?.trim() ?? '')
+      expect(links.length, s.id).toBeGreaterThan(0)
+      for (const text of links) {
+        expect(text, s.id).not.toBe('')
+        expect(text, s.id).not.toMatch(looksLikeAnId)
+        expect(text, s.id).not.toMatch(
+          /primary publication|second source|technical source document|search the library|since withdrawn|^a threat record$/i
+        )
+      }
+      if (s.recordId) expect(source, s.id).not.toHaveTextContent(s.recordId)
+      unmount()
+    }
   })
 })
 
@@ -231,7 +273,9 @@ describe('a use case’s status', () => {
 })
 
 describe('a story’s check question', () => {
-  beforeEach(() => useCityProgressStore.setState({ answeredStoryIds: [], visitedBuildingIds: [] }))
+  beforeEach(() =>
+    useCityProgressStore.setState({ answeredStoryIds: [], visitedBuildingIds: [], answers: {} })
+  )
   const lastStep = () => {
     const steps = within(screen.getByRole('group', { name: 'Story phases' })).getAllByRole('button')
     fireEvent.click(steps[steps.length - 1])
@@ -255,9 +299,32 @@ describe('a story’s check question', () => {
     expect(useCityProgressStore.getState().answeredStoryIds).toEqual(['power'])
   })
 
-  it('is left out for a story without one', () => {
-    openStory(story('cloud_backup'))
+  it('is announced on the last step of every story, and Done waits for the answer or a skip', () => {
+    for (const s of CITY_STORIES) {
+      const { unmount } = openStory(s)
+      expect(screen.queryByRole('button', { name: 'Answer one question' }), s.id).toBeNull()
+      lastStep()
+      expect(screen.getByRole('button', { name: 'Answer one question' }), s.id).toBeVisible()
+      expect(screen.queryByRole('button', { name: 'Done' }), s.id).toBeNull()
+      expect(screen.getByRole('button', { name: 'Skip the question' }), s.id).toBeVisible()
+      unmount()
+    }
+    openStory(story('power'))
+    lastStep()
+    fireEvent.click(screen.getByRole('button', { name: 'Answer one question' }))
+    expect(screen.getByTestId('check-question-header')).toHaveFocus()
+    const [first] = screen.getAllByRole('radio')
+    fireEvent.click(first)
+    expect(screen.queryByRole('button', { name: 'Done' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
+    expect(screen.getByRole('button', { name: 'Done' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: /Answer one|Skip the/ })).toBeNull()
+  })
+
+  it('is left out for a story without one, which then ends with Done', () => {
+    openStory({ ...story('cloud_backup'), id: 'no-such-story' })
     lastStep()
     expect(screen.queryByRole('region', { name: 'Check yourself' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Done' })).toBeVisible()
   })
 })
