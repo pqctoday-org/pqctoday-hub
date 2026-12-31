@@ -27,6 +27,7 @@ import { ReviewedBadge } from '../ui/ReviewedBadge'
 import { RevisionDrilldownPanel } from '../ui/RevisionDrilldownPanel'
 import { useRevisions, byRecord } from '@/hooks/useRevisions'
 import { usePersonaStore } from '../../store/usePersonaStore'
+import { isCuriousReader } from '@/utils/curiousReader'
 import { useIsEmbedded } from '../../embed/EmbedProvider'
 import { Button } from '@/components/ui/button'
 
@@ -100,8 +101,7 @@ export const PKILearningView: React.FC = () => {
 
   const experienceLevel = usePersonaStore((s) => s.experienceLevel)
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
-  const isCuriousMode =
-    (experienceLevel === 'curious' || selectedPersona === 'curious') && !diveDeeper
+  const isCuriousMode = isCuriousReader(selectedPersona, experienceLevel) && !diveDeeper
 
   // This view used to open with its own utility row — back link on the left,
   // then Endorse/Flag/Share/WIP/Reviewed/Glossary/Guide on the right. The

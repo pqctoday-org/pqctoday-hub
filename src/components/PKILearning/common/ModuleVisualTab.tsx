@@ -31,6 +31,7 @@ import {
 import { cn } from '@/lib/utils'
 import { applyGlossaryToChildren } from '@/utils/parseGlossary'
 import { usePersonaStore } from '../../../store/usePersonaStore'
+import { isCuriousReader } from '@/utils/curiousReader'
 import { useLearnDepthStore } from '../../../store/useLearnDepthStore'
 import { firstCheckQuestionForCategory } from '@/data/quizDataLoader'
 import { resolveModuleQuizCategory } from '@/data/moduleQuizCategory'
@@ -123,7 +124,7 @@ function ModuleVisualTabBody({
   const persistedDepth = useLearnDepthStore((s) => s.override)
   const setPersistedDepth = useLearnDepthStore((s) => s.setOverride)
   const resetPersistedDepth = useLearnDepthStore((s) => s.resetOverride)
-  const curious = experienceLevel === 'curious' || selectedPersona === 'curious'
+  const curious = isCuriousReader(selectedPersona, experienceLevel)
   const defaultVariant: PosterVariant = 'plain-language'
   const hasDualPoster = hasNonTechInfographic(moduleId)
   const defaultPosterVariant: PosterVariant = hasDualPoster ? defaultVariant : 'technical'
