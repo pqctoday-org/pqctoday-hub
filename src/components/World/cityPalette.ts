@@ -86,7 +86,7 @@ export const PALETTE = {
 export const WATER = {
   sea: '#5f92a8',
   river: '#6f9a90',
-  shallows: '#a5d2c8',
+  shallows: '#96c6c1',
   riverEdge: '#a3b792',
   foam: NEAR_WHITE,
 } as const
