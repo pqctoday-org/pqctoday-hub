@@ -4,7 +4,7 @@ import { TrustBoundaryMap } from '@/components/grammar'
 
 export const Sp80090PipelineMap: FC = () => (
   <TrustBoundaryMap
-    title="NIST SP 800-90A / 90B / 90C Random Bit Generator Pipeline"
+    title="NIST SP 800-90 (A, B, and C) Random Bit Generator Pipeline"
     description="Raw physical or non-physical noise is health-tested and conditioned under SP 800-90B, stretched by an SP 800-90A DRBG, and composed into RBG1/2/3/C under SP 800-90C. Click any stage to inspect."
     zones={[
       {

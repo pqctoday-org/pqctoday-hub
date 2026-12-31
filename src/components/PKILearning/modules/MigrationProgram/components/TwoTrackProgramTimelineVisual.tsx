@@ -36,7 +36,7 @@ export const TwoTrackProgramTimelineVisual: FC = () => (
       },
       {
         id: 'hndl-track',
-        label: 'Track 2A: HNDL Protection',
+        label: 'Track 2 (HNDL Protection)',
         scopeBadge: 'Confidentiality first',
         scopeTone: 'critical',
         milestones: [
@@ -60,7 +60,7 @@ export const TwoTrackProgramTimelineVisual: FC = () => (
       },
       {
         id: 'sig-track',
-        label: 'Track 2B: Signatures & PKI',
+        label: 'Track 2 (Signatures & PKI)',
         scopeBadge: 'Hardware & CA refresh',
         scopeTone: 'warn',
         milestones: [
