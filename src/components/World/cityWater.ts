@@ -3,7 +3,7 @@
 // waves. Both turn pale over the shallows and break in a thin line of foam where they meet the land, and
 // from low down they mirror the City. Where the land lies is measured once, from the City itself.
 import * as THREE from 'three'
-import { RIVER_MAX_Z, RIVER_MIN_Z, SHORE_X } from './cityLayout'
+import { LAND, RIVER_W, RIVER_Z, SHORE_X } from './cityLayout'
 import { WATER } from './cityPalette'
 
 /** The square of the world whose shores are measured: its middle, its side, and pixels along a side. */
@@ -73,11 +73,12 @@ const FRAGMENT_HEAD = /* glsl */ `
 const FRAGMENT_COLOR = /* glsl */ `
   {
     vec2 at = vWaterAt.xz;
-    // River up to where it opens into the bay, sea everywhere else.
-    waterRiver = (1.0 - smoothstep(${(SHORE_X - 6).toFixed(1)}, ${(SHORE_X + 16).toFixed(1)}, at.x))
-      * smoothstep(${(RIVER_MIN_Z - 8).toFixed(1)}, ${(RIVER_MIN_Z - 4).toFixed(1)}, at.y)
-      * (1.0 - smoothstep(${(RIVER_MAX_Z + 4).toFixed(1)}, ${(RIVER_MAX_Z + 8).toFixed(1)}, at.y))
-      * smoothstep(-175.0, -100.0, at.x);
+    // River between its banks, sea everywhere else. At both mouths the one runs out into the other in a
+    // rounded plume: quickly at the coast upstream, slowly into the bay.
+    float offMiddle = abs(at.y - ${RIVER_Z.toFixed(1)});
+    float past = max(max(${(LAND.minX + 6).toFixed(1)} - at.x, 0.0) / 12.0, max(at.x - ${(SHORE_X - 8).toFixed(1)}, 0.0) / 24.0);
+    waterRiver = (1.0 - smoothstep(0.0, 1.0, past * (0.8 + offMiddle * offMiddle / 90.0)))
+      * (1.0 - smoothstep(${(RIVER_W / 2 + 4).toFixed(1)}, ${(RIVER_W / 2 + 8).toFixed(1)}, offMiddle));
     vec2 shoreAt = (at - vec2(${SHORE.x.toFixed(1)}, ${SHORE.z.toFixed(1)})) / ${SHORE.side.toFixed(1)} + 0.5;
     waterAway = ${SHORE_REACH.toFixed(1)};
     if (shoreKnown > 0.5 && all(greaterThan(shoreAt, vec2(0.0))) && all(lessThan(shoreAt, vec2(1.0))))
@@ -102,7 +103,7 @@ const FRAGMENT_COLOR = /* glsl */ `
     float beyond = waterAway - 2.2 - 1.6 * lap - 2.2 * (lace - 0.5);
     float second = (1.0 - smoothstep(0.0, 0.32, abs(beyond))) * smoothstep(0.46, 0.62, lace) * 0.6;
     // Here and there a small crest breaks out at sea.
-    float crest = smoothstep(0.72, 0.86, lace) * smoothstep(0.35, 0.8, sea.x) * close * 0.35;
+    float crest = smoothstep(0.72, 0.86, lace) * smoothstep(0.35, 0.8, sea.x) * close * 0.2;
     waterFoam = shoreKnown * clamp(mix(edge * 0.85 + second, edge * 0.28, waterRiver), 0.0, 1.0) + crest * (1.0 - waterRiver);
     diffuseColor.rgb = mix(diffuseColor.rgb, ${glsl(WATER.foam)}, waterFoam);
   }
