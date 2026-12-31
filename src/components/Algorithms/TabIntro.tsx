@@ -17,7 +17,7 @@ export const TAB_INTRO: Record<AlgorithmTabId, string> = {
   support:
     'Each row is a protocol, the agreed way two systems talk securely. The four middle columns show how far its post-quantum versions have got, from 0 (no work yet) to 7 (published standard). KEM columns cover agreeing a secret key and Sig columns cover signatures; “hybrid” means a classical and a post-quantum algorithm used together.',
   landscape:
-    'Pick an industry to see what it protects with cryptography today, what a quantum computer could break, and which post-quantum algorithm would replace it. Each card is one use case, with links to its standards, lesson and threat scenarios.',
+    'Pick an industry to see what it protects with cryptography today, what a quantum computer could break, and which post-quantum algorithm would replace it. Each card is one use case, with links to its standards, lesson and threat scenarios. Mechanism, Construction and Parameter set start from the cryptography instead.',
   validation:
     'A strong algorithm can still be built badly. This tab shows known ways implementations leak secrets, lets you run known-answer tests (fixed inputs with a known correct result) in your browser, and lists what those tests do and do not cover.',
 }

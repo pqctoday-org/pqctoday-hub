@@ -421,8 +421,8 @@ export function AlgorithmsView({
       takeaway={PILOT_ALGORITHMS.takeaway}
       count={{
         value: algorithmData.length,
-        unit: 'algorithms',
-        title: `${catalogueFreshness.label}. This is the imported file date, not proof that every row was reviewed on that date.`,
+        unit: 'parameter sets',
+        title: `Each named size of an algorithm is one parameter set. ${catalogueFreshness.label}. This is the imported file date, not proof that every row was reviewed on that date.`,
       }}
       forYou={forYou}
       titleClassName="page-title"
@@ -932,7 +932,7 @@ export function AlgorithmsView({
     const tiles: StatTile[] = [
       {
         id: 'algorithms',
-        label: 'algorithms',
+        label: 'parameter sets',
         value: num(filteredAlgorithms.length),
         hint: filteredAlgorithms.length !== total ? `of ${num(total)}` : undefined,
         action: 'See the list ›',
@@ -941,7 +941,7 @@ export function AlgorithmsView({
       },
       {
         id: 'signatures',
-        label: 'signature schemes',
+        label: 'signature parameter sets',
         value: num(slots.countWith({ fn: 'Signature' })),
         action: 'Filter the list ›',
         pressed: filterFunction === 'Signature',
@@ -949,7 +949,7 @@ export function AlgorithmsView({
       },
       {
         id: 'kems',
-        label: 'KEMs',
+        label: 'KEM parameter sets',
         value: num(slots.countWith({ fn: 'KEM' })),
         action: 'Filter the list ›',
         pressed: filterFunction === 'KEM',
@@ -957,7 +957,7 @@ export function AlgorithmsView({
       },
       {
         id: 'final',
-        label: 'parameter sets in Final NIST standards',
+        label: 'in Final NIST standards',
         value: num(slots.countWith({ quickView: 'final-nist-standards' })),
         action: 'Filter the list ›',
         pressed: quickView === 'final-nist-standards',
@@ -977,7 +977,7 @@ export function AlgorithmsView({
         intro={<TabIntro tab="detailed" />}
         filters={slots.filters}
         activeFilters={slots.activeFilters}
-        tiles={tilesFor(tiles, `from ${num(total)} algorithm records`)}
+        tiles={tilesFor(tiles, `from ${num(total)} parameter sets`)}
         facets={slots.facets}
         facetsLabel="Filter the algorithms"
         main={

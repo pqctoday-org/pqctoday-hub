@@ -42,7 +42,7 @@ describe('Algorithms header count', () => {
       await new Promise<void>((resolve) => setTimeout(resolve, 0))
     })
     expect(
-      await screen.findByText(`${catalogue.length.toLocaleString('en-GB')} algorithms`)
+      await screen.findByText(`${catalogue.length.toLocaleString('en-GB')} parameter sets`)
     ).toBeInTheDocument()
     expect(screen.getByTestId('catalogue-row-counts')).toHaveTextContent(
       `${catalogue.length} catalog rows shown`
