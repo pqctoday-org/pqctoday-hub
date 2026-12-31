@@ -1160,6 +1160,8 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         title: 'The status does not match the plant',
         text: 'Operators see a status that does not match the real plant.',
         image: 'water_control-impact.webp',
+        imageAlt:
+          'The screen in the control room shows the tank well filled; the real tank outside is nearly empty.',
       },
       {
         phase: 'fix',
