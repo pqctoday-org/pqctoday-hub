@@ -35661,6 +35661,21 @@
       "unified": "converted",
       "admittedAt": "2026-12-31T16:34:41.022072+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "Evaluating-cryptographic-vulnerabilities-created-by-quantum",
+      "title": "Evaluating cryptographic vulnerabilities created by quantum computing in industrial control systems",
+      "url": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/jci3.12024",
+      "status": "downloaded",
+      "filename": "Evaluating-cryptographic-vulnerabilities-created-by-quantum.pdf",
+      "sizeBytes": 3463898,
+      "contentType": "application/pdf",
+      "sha256": "da680e59a9120a0082f7d95c55b5138034b5ac0d52fd0cfeacb9e4eaf173c535",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-31T16:57:04.893131+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [
