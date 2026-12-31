@@ -99,7 +99,11 @@ describe('the AI side', () => {
   it('lists the published records', async () => {
     show('?side=ai')
     await screen.findByRole('table')
-    expect(tags()).toHaveLength(AI_ATTACK_RECORDS.length)
+    // The table shows 25 rows a page; the header counts every record.
+    expect(tags()).toHaveLength(Math.min(25, AI_ATTACK_RECORDS.length))
+    expect(document.querySelector('[data-count]')).toHaveTextContent(
+      `${AI_ATTACK_RECORDS.length} AI attacks`
+    )
     expect(screen.getByText(/Not a complete list/)).toBeInTheDocument()
   })
 

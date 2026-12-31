@@ -61,8 +61,6 @@ const COLUMNS: DataColumn<AiAttackRecord>[] = [
         {r.industry}
       </span>
     ),
-    phone: 'meta',
-    phoneText: (r) => r.industry,
     className: 'min-w-[110px]',
   },
   {
@@ -75,8 +73,6 @@ const COLUMNS: DataColumn<AiAttackRecord>[] = [
     key: 'basis',
     header: 'Basis',
     render: (r) => <Chip family="category" word={AI_ATTACK_BASIS_LABEL[r.basis]} />,
-    phone: 'meta',
-    phoneText: (r) => AI_ATTACK_BASIS_LABEL[r.basis],
   },
   {
     key: 'source',
@@ -88,6 +84,7 @@ const COLUMNS: DataColumn<AiAttackRecord>[] = [
         word={aiAttackSourceLabel(r)}
       />
     ),
+    // The only detail on a phone card: a second one would be cut off.
     phone: 'meta',
     phoneText: aiAttackSourceLabel,
   },

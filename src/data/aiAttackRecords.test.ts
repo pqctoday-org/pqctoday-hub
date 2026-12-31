@@ -17,7 +17,33 @@ import { libraryData } from './libraryData'
  * AI library records added on the data branch, not yet in this checkout. Each is checked as soon as
  * the newest data file holds it; remove an id from here once it does.
  */
-const ARRIVE_WITH_DATA_BRANCH = new Set(['AI-0034', 'AI-0035'])
+const ARRIVE_WITH_DATA_BRANCH = new Set([
+  'AI-0034',
+  'AI-0035',
+  'AI-0036',
+  'AI-0037',
+  'AI-0038',
+  'AI-0039',
+  'AI-0040',
+  'AI-0041',
+  'AI-0042',
+  'AI-0043',
+  'AI-0044',
+  'AI-0045',
+  'AI-0046',
+  'AI-0047',
+  'AI-0048',
+  'AI-0049',
+  'AI-0050',
+  'AI-0051',
+  'AI-0052',
+  'AI-0053',
+  'AI-0054',
+  'AI-0056',
+  'AI-0057',
+  'AI-0058',
+  'AI-0059',
+])
 const SOURCE_IDS = new Set([
   ...libraryData.map((d) => d.referenceId),
   ...AI_DOCUMENTS.map((d) => d.referenceId),

@@ -216,6 +216,455 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     buildingIds: ['data-centre'],
     storyIds: ['server-ai'],
   },
+  {
+    id: 'AI-AERO-001',
+    title: 'Attackers who use AI get into airline passenger systems',
+    industry: 'Aerospace / Aviation',
+    date: '2026-09',
+    attackSummary:
+      'Anthropic says suspected members of a data-theft and extortion group used its AI model to scan for weak systems and break into them quickly. At one airline, they reached systems that hold passenger records.',
+    impact:
+      'Anthropic says the systems held tens of millions of passenger records; it does not say how many were copied.',
+    sourceTitle: 'Anthropic: Threat Intelligence Report, September 2026 (case GTG-50014)',
+    sourceUrl: 'https://www.anthropic.com/threat-intelligence-report-september-2026',
+    libraryRecordId: 'AI-0048',
+    basis: 'incident',
+    sourceKind: 'own-platform',
+    severity: 'High',
+    buildingIds: ['airport'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-AUTO-001',
+    title: "Attack disrupts Spain's vehicle registration services",
+    industry: 'Automotive / Connected Vehicles',
+    date: '2026-12',
+    attackSummary:
+      "Spain's Guardia Civil arrested a man suspected of attacking the national traffic authority. Investigators found signs of an offensive AI tool that can automate stages of a cyberattack.",
+    impact:
+      'Vehicle registration, ownership transfers and other public services were disrupted, affecting people, dealers and transport companies.',
+    sourceTitle:
+      'Ministry of the Interior, Spain: Guardia Civil arrest over the cyberattack on the DGT traffic authority (in Spanish)',
+    sourceUrl:
+      'https://www.interior.gob.es/opencms/es/detalle/articulo/La-Guardia-Civil-detiene-en-Barcelona-al-presunto-autor-del-ciberataque-que-ha-afectado-a-los-servicios-de-la-DGT/',
+    libraryRecordId: 'AI-0044',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'High',
+    developing: true,
+    buildingIds: ['street-car', 'government-defence-building'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-FINA-001',
+    title: 'A changed portrait opens 19 bank accounts',
+    industry: 'Finance & Banking',
+    date: '2025-10',
+    attackSummary:
+      'Hong Kong police broke up a group that used deepfake technology to replace the portraits on lost identity cards. The changed cards passed the face check of online banking systems.',
+    impact:
+      'The group opened 19 bank accounts and applied for loans and credit cards worth about HK$220,000.',
+    sourceTitle: 'Hong Kong Government: reply on identity theft, 3 June 2026',
+    sourceUrl: 'https://www.info.gov.hk/gia/general/202606/03/P2026060300535.htm',
+    libraryRecordId: 'AI-0049',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'High',
+    buildingIds: ['bank'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-FINA-002',
+    title: 'AI attack tool used to take data from financial institutions',
+    industry: 'Finance & Banking',
+    date: '2026-11',
+    attackSummary:
+      'The FBI says criminals have used ARTEX, a tool in which AI agents carry out many steps of a break-in. Its campaigns included attacks for money on South Korean financial institutions.',
+    impact: 'The FBI says personal information of about 67,000 people was taken.',
+    sourceTitle: 'FBI FLASH-20261113-001: Threat Overview of ARTEX',
+    sourceUrl: 'https://www.ic3.gov/CSA/2026/261113.pdf',
+    libraryRecordId: 'AI-0036',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'High',
+    buildingIds: ['bank'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-GOVE-002',
+    title: 'An AI-made video leads a court to cancel a town election',
+    industry: 'Government & Defense',
+    date: '2026-03',
+    attackSummary:
+      'Before a town election in France, a video made with an AI tool showed the outgoing mayor, with his face and voice, in invented scenes. It was sent to voters individually up to election day.',
+    impact:
+      "France's highest administrative court cancelled the election, citing the video and the very small gap in votes.",
+    sourceTitle: "Conseil d'État (France): decision of 4 December 2026 (in French)",
+    sourceUrl: 'https://www.conseil-etat.fr/fr/arianeweb/CE/decision/2026-12-04/516477',
+    libraryRecordId: 'AI-0051',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'Medium',
+    buildingIds: ['government-defence-building'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-TRAV-001',
+    title: 'A blended photo wins a genuine passport',
+    industry: 'Government Identity & Travel Documents',
+    date: '2026-11-06',
+    attackSummary:
+      "Taiwan's immigration agency says a man used AI to blend his face with another person's and applied for a passport in that person's name. An automatic gate noticed the face difference when he tried to leave.",
+    impact:
+      "He obtained a passport in another person's name; he was stopped at the border and the case was sent to prosecutors.",
+    sourceTitle: 'National Immigration Agency, Taiwan: news release, 7 November 2026 (in Chinese)',
+    sourceUrl: 'https://www.immigration.gov.tw/5385/7229/7238/420758/cp_news',
+    libraryRecordId: 'AI-0037',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'High',
+    buildingIds: ['passport-office-border-gate'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-TRAV-002',
+    title: "Travelers' customs declarations are exposed",
+    industry: 'Government Identity & Travel Documents',
+    date: '2026-12-22',
+    attackSummary:
+      "South Korea's customs service found abnormal access to its website for travelers' declarations. It judged this to be hacking that used AI.",
+    impact:
+      'The service estimates that information about 860,000 people was exposed, including names, birth dates and part of their passport numbers.',
+    sourceTitle: 'Korea Customs Service: press release, 25 December 2026 (in Korean)',
+    sourceUrl: 'https://www.korea.kr/common/download.do?fileId=198618928&tblKey=GMN',
+    libraryRecordId: 'AI-0038',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'High',
+    developing: true,
+    buildingIds: ['airport'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-HEAL-002',
+    title: 'AI coding tool used in extortion attempts on 17 organizations',
+    industry: 'Healthcare / Pharmaceutical',
+    date: '2025-08',
+    attackSummary:
+      'Anthropic says a criminal used its AI coding tool to scout networks, collect credentials and break in. The targets included organizations in healthcare and the emergency services.',
+    impact:
+      'At least 17 organizations were targeted, and the criminal threatened to publish stolen data, sometimes demanding more than USD 500,000.',
+    sourceTitle: 'Anthropic: Detecting and countering misuse of AI, August 2025',
+    sourceUrl: 'https://www.anthropic.com/news/detecting-countering-misuse-aug-2025',
+    libraryRecordId: 'AI-0047',
+    basis: 'incident',
+    sourceKind: 'own-platform',
+    severity: 'High',
+    buildingIds: ['hospital-pharmacy'],
+    storyIds: ['hospital-ai'],
+  },
+  {
+    id: 'AI-INSU-001',
+    title: 'AI-made consent recordings alleged in a USD 703 million claims case',
+    industry: 'Insurance',
+    date: '2025-06-30',
+    attackSummary:
+      'US prosecutors charged five people over false health insurance claims. They allege that the group used AI to make fake recordings of patients agreeing to receive products.',
+    impact:
+      'Prosecutors allege about USD 703 million in false claims, of which about USD 418 million was paid; the figures cover the whole scheme, not only the AI part.',
+    sourceTitle: 'US Department of Justice: National Health Care Fraud Takedown 2025',
+    sourceUrl:
+      'https://www.justice.gov/opa/pr/national-health-care-fraud-takedown-results-324-defendants-charged-connection-over-146',
+    libraryRecordId: 'AI-0039',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'High',
+    buildingIds: ['insurance-office'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-INSU-002',
+    title: "AI-made records answer an insurer's questions",
+    industry: 'Insurance',
+    date: '2026-02',
+    attackSummary:
+      'Two men pleaded guilty to a fraud on a US housing-support program. When insurance companies asked questions, they used AI to make false records.',
+    impact: 'The fraud took about USD 3.5 million; AI was used to hide it, not to start it.',
+    sourceTitle:
+      'US Department of Justice: guilty pleas in Minneapolis Medicaid fraud, 10 February 2026',
+    sourceUrl:
+      'https://www.justice.gov/opa/pr/fraud-tourists-plead-guilty-minneapolis-medicaid-fraud',
+    libraryRecordId: 'AI-0040',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'Medium',
+    buildingIds: ['insurance-office'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-LEGA-001',
+    title: 'A changed face on video asks for signing certificates',
+    industry: 'Legal / Notary / eSignature',
+    date: '2026-08',
+    attackSummary:
+      "Spanish police arrested a man suspected of using AI to change his face live on video calls so that it matched forged identity cards. He was trying to get electronic signature certificates in other people's names.",
+    impact: 'Police counted 38 attempts using more than 30 identities of real people.',
+    sourceTitle:
+      'Spanish Interior Ministry: National Police arrest over false signing certificates (in Spanish)',
+    sourceUrl:
+      'https://www.interior.gob.es/opencms/es/detalle/articulo/La-Policia-Nacional-detiene-a-un-ciberdelincuente-que-utilizaba-una-tecnica-pionera-mediante-IA-para-obtener-certificados-de-firma-electronica/',
+    libraryRecordId: 'AI-0043',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'High',
+    buildingIds: ['notary-law-office'],
+    storyIds: ['notary-ai'],
+  },
+  {
+    id: 'AI-MEDI-001',
+    title: 'A changed attack program cancels 46,800 streaming accounts',
+    industry: 'Media / Entertainment / DRM',
+    date: '2025-11',
+    attackSummary:
+      'Japanese police say a 15-year-old found a weakness in a video streaming service and attacked it with a program he had made and then changed with generative AI. The program sent false cancellation requests.',
+    impact:
+      "About 46,800 customer accounts were cancelled against their owners' wishes, disrupting the business.",
+    sourceTitle:
+      'National Police Agency, Japan: cyber threats in the first half of 2026 (in Japanese)',
+    sourceUrl:
+      'https://www.npa.go.jp/publications/statistics/cybersecurity/data/R8kami/R08_kami_cyber_jousei.pdf',
+    libraryRecordId: 'AI-0045',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'High',
+    buildingIds: ['cinema-broadcaster'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-MEDI-002',
+    title: 'An AI-made news reader appears on hijacked TV streams',
+    industry: 'Media / Entertainment / DRM',
+    date: '2023-12',
+    attackSummary:
+      'US and Israeli agencies say an Iranian cyber group got into internet television services without permission. It used them to show its own messages about the war in Gaza, with a news presenter made by AI.',
+    impact:
+      'The agencies say the operation affected a US-based internet television company; they do not say how many viewers saw it.',
+    sourceTitle:
+      'FBI, US Treasury and Israel National Cyber Directorate: New Tradecraft of Iranian Cyber Group, 30 October 2024',
+    sourceUrl: 'https://www.ic3.gov/CSA/2024/241030.pdf',
+    libraryRecordId: 'AI-0046',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'Medium',
+    buildingIds: ['cinema-broadcaster'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-RETA-001',
+    title: 'AI face videos beat a fair-sale check',
+    industry: 'Retail & E-Commerce',
+    date: '2025-09',
+    attackSummary:
+      'A buyer in China paid for photos of strangers and had them turned into moving faces with AI. The videos passed the face check of an online sale that limits how often each account may buy.',
+    impact:
+      'More than 60 bottles of a sought-after spirit were bought for resale, and a court sentenced the buyer and two helpers.',
+    sourceTitle:
+      'Zhejiang Political and Legal Affairs Commission: court case report, 22 September 2025 (in Chinese)',
+    sourceUrl: 'https://www.pazjw.gov.cn/shuoan/202509/t20250922_31244162.shtml',
+    libraryRecordId: 'AI-0052',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'Medium',
+    buildingIds: ['shop-till-card'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-RETA-002',
+    title: 'AI pictures of rotten fruit win refunds',
+    industry: 'Retail & E-Commerce',
+    date: '2026-06',
+    attackSummary:
+      'A man in China received good fruit from online shops, then used AI to make pictures in which it looked rotten. He sent them to customer service and got his money back without returning the goods.',
+    impact:
+      'He did this more than 100 times, for fruit worth more than RMB 16,000, and was sentenced to one year in prison.',
+    sourceTitle: "Rudong People's Procuratorate: court case report, 24 June 2026 (in Chinese)",
+    sourceUrl: 'https://ntrd.jsjc.gov.cn/zt/fzxw/202606/t20260624_1339471.shtml',
+    libraryRecordId: 'AI-0053',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'Low',
+    buildingIds: ['shop-till-card'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-PCIN-001',
+    title: 'AI-assisted intruders take millions of payment card records',
+    industry: 'Payment Card Industry',
+    date: '2026-09',
+    attackSummary:
+      'Anthropic says suspected members of an extortion group, who used its AI model to speed up break-ins, took data from a technology provider. They then put the stolen data on a public website to press the victim to pay.',
+    impact:
+      'More than a terabyte was taken, including millions of payment card records and hundreds of thousands of national identifiers.',
+    sourceTitle: 'Anthropic: Threat Intelligence Report, September 2026 (case GTG-50014)',
+    sourceUrl: 'https://www.anthropic.com/threat-intelligence-report-september-2026',
+    libraryRecordId: 'AI-0048',
+    basis: 'incident',
+    sourceKind: 'own-platform',
+    severity: 'High',
+    buildingIds: ['shop-till-card'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-TELE-001',
+    title: 'A cloned voice calls voters with the top trust mark',
+    industry: 'Telecommunications',
+    date: '2024-01',
+    attackSummary:
+      "Two days before a US primary election, voters received calls in an AI-made copy of the president's voice from a false number. One telephone company had given the calls the highest level of caller identity trust.",
+    impact:
+      'The calls told voters not to vote; the company agreed to pay a USD 1 million civil penalty.',
+    sourceTitle:
+      'US Federal Communications Commission: settlement with Lingo Telecom, 21 August 2024',
+    sourceUrl: 'https://docs.fcc.gov/public/attachments/DOC-404951A1.pdf',
+    libraryRecordId: 'AI-0054',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'High',
+    buildingIds: ['telecom-mast-exchange'],
+    storyIds: ['telecom-ai'],
+  },
+  {
+    id: 'AI-TELE-002',
+    title: 'A copied family voice on the phone robs older people',
+    industry: 'Telecommunications',
+    date: '2026-02-26',
+    attackSummary:
+      "China's Supreme People's Court describes a case in which a helper visited older people at home and phoned an accomplice. The accomplice used AI to copy a relative's voice, and the helper took the cash.",
+    impact:
+      'Three older people lost RMB 60,000 in total, and a court sentenced the helper to two years and one month in prison.',
+    sourceTitle:
+      "Supreme People's Court of China: typical fraud cases, 26 February 2026 (in Chinese)",
+    sourceUrl: 'https://www.court.gov.cn/zixun/xiangqing/490051.html',
+    libraryRecordId: 'AI-0056',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'Medium',
+    buildingIds: ['telecom-mast-exchange'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-EDUC-001',
+    title: 'Stolen identities and AI coursework collect student aid',
+    industry: 'Education / Research',
+    date: '2026-10-29',
+    attackSummary:
+      'The US Justice Department announced charges over a scheme that enrolls false students with stolen identities to collect student aid. It says fraudsters even use AI to complete the coursework, so that the payments continue.',
+    impact:
+      'The FBI has identified more than USD 32 million in losses in similar schemes; this is the whole fraud, not the AI part.',
+    sourceTitle: 'US Department of Justice: ghost student fraud indictments, 29 October 2026',
+    sourceUrl:
+      'https://www.justice.gov/opa/pr/justice-department-unveils-indictments-nationwide-ghost-student-fraud-scam-linked-kenyan',
+    libraryRecordId: 'AI-0041',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'High',
+    buildingIds: ['university-campus'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-SEMI-001',
+    title: 'Engineer convicted of stealing AI chip secrets',
+    industry: 'Semiconductors / Secure Elements',
+    date: '2026-01-29',
+    attackSummary:
+      'A US jury convicted a former Google engineer of copying trade secrets about the chips and software that run large AI models. AI technology was the thing stolen, not the method.',
+    impact:
+      'He took thousands of pages and was convicted on seven counts of economic espionage and seven of theft of trade secrets.',
+    sourceTitle: 'US Department of Justice: conviction for theft of AI technology, 30 January 2026',
+    sourceUrl:
+      'https://www.justice.gov/opa/pr/former-google-engineer-found-guilty-economic-espionage-and-theft-confidential-ai-technology',
+    libraryRecordId: 'AI-0042',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'High',
+    buildingIds: ['chip-factory'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-SEMI-002',
+    title: 'AI agents break into a semiconductor company',
+    industry: 'Semiconductors / Secure Elements',
+    date: '2026-11-12',
+    attackSummary:
+      'Unit 42, a security vendor, reports that attackers used the AI framework Cairn against at least 19 organizations, seven of them in the chip and advanced manufacturing supply chain. At one semiconductor company, they guessed a password that worked for several accounts.',
+    impact:
+      'Unit 42 says the attackers took user and email lists there and created administrator accounts in the production system.',
+    sourceTitle:
+      'Palo Alto Networks Unit 42: Attackers Use Autonomous AI to Target Semiconductor, Defense and Civil Society Sectors',
+    sourceUrl: 'https://unit42.paloaltonetworks.com/cairn-framework-ai-autonomous-attacks/',
+    libraryRecordId: 'AI-0058',
+    basis: 'incident',
+    sourceKind: 'vendor',
+    severity: 'High',
+    buildingIds: ['chip-factory'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-LOGI-001',
+    title: 'AI-assisted intruder enters a logistics company',
+    industry: 'Supply Chain / Logistics',
+    date: '2026-10-04',
+    attackSummary:
+      "CrowdStrike, a security vendor, reports an intrusion at a US logistics company that was almost certainly run with an AI agent or an AI-assisted framework under human guidance. The intruder worked through the company's single sign-on server.",
+    impact:
+      'CrowdStrike says the intruder copied the user directory, changed four passwords and made sign-in tickets for six other applications.',
+    sourceTitle: 'CrowdStrike: LLM-Assisted Campaign Against Apereo CAS',
+    sourceUrl:
+      'https://www.crowdstrike.com/en-us/blog/crowdstrike-observed-llm-assisted-campaign-against-apereo-cas/',
+    libraryRecordId: 'AI-0059',
+    basis: 'incident',
+    sourceKind: 'vendor',
+    severity: 'Medium',
+    buildingIds: ['container-port'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-RAIL-001',
+    title: 'A false picture of a broken bridge stops trains',
+    industry: 'Rail / Transit',
+    date: '2025-12',
+    attackSummary:
+      'A picture made with AI appeared to show damage to a railway bridge in Lancaster, England. The railway treated it like any unconfirmed warning and checked the bridge.',
+    impact:
+      'Trains were cancelled; the government says staff verify such reports quickly without lowering safety.',
+    sourceTitle: 'UK Parliament: Department for Transport written answer HL12767, 22 December 2025',
+    sourceUrl:
+      'https://questions-statements.parliament.uk/written-questions/detail/2025-12-08/hl12767',
+    libraryRecordId: 'AI-0057',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'Medium',
+    buildingIds: ['train-station-railway'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-CROS-001',
+    title: 'A false finance chief on video orders payments',
+    industry: 'Cross-Industry',
+    date: '2024-01',
+    attackSummary:
+      'An employee in Hong Kong was invited to a video meeting with a person who appeared to be the finance chief of the head office. Police believe the meeting was recorded in advance and made with deepfake technology from public videos.',
+    impact:
+      'The employee approved transfers to five bank accounts, a loss of about HK$200 million.',
+    sourceTitle: 'Hong Kong Government: reply on deepfake fraud, 26 June 2024',
+    sourceUrl: 'https://www.info.gov.hk/gia/general/202406/26/P2024062600192.htm',
+    libraryRecordId: 'AI-0050',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'High',
+    buildingIds: ['office-tower-every-organisation'],
+    storyIds: [],
+  },
 ]
 
 const DATE_RE = /^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/
