@@ -1240,14 +1240,15 @@ export const MainLayout = () => {
 
                 {/* Desktop location & My Work quick entry */}
                 <div className="hidden lg:flex min-w-0 items-center gap-5 pl-2">
-                  <span className="truncate text-sm font-semibold text-foreground">
+                  {/* Below xl there is no room for it ("A…"); the page's heading and the rail name the page. */}
+                  <span className="hidden truncate text-sm font-semibold text-foreground xl:block">
                     {currentLabel}
                   </span>
                   <Link
                     to="/learn?mode=journey&jview=my-work"
                     aria-current={isMyWorkRoute ? 'page' : undefined}
                     className={cn(
-                      'inline-flex h-14 items-center border-b-2 px-0.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring focus-visible:outline-solid',
+                      'inline-flex h-14 shrink-0 items-center whitespace-nowrap border-b-2 px-0.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring focus-visible:outline-solid',
                       isMyWorkRoute
                         ? 'border-primary font-bold text-primary-legible'
                         : 'border-transparent font-medium text-primary-legible hover:text-foreground'
