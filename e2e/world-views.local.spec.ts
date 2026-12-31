@@ -89,6 +89,107 @@ test('a story tells its break from its own cause and Escape closes only the stor
   await expect(explainer(page)).toBeVisible()
 })
 
+const focusedPlace = (page: Page) =>
+  page.evaluate(() => document.activeElement?.getAttribute('data-place') ?? null)
+
+async function tabTo(page: Page, matches: () => boolean, max = 90) {
+  for (let i = 0; i < max; i++) {
+    if (await page.evaluate(matches)) return
+    await page.keyboard.press('Tab')
+  }
+  throw new Error('Tab did not reach the control')
+}
+
+test('with the keyboard alone: list of places, building, story, question, and back out', async ({
+  page,
+}) => {
+  test.setTimeout(120_000)
+  await page.goto('/world?level=city')
+  await expect(page.getByRole('img', { name: 'The City in 3D' })).toBeVisible({ timeout: 60_000 })
+  await tabTo(page, () => document.activeElement?.textContent === 'Skip to the list of places')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('complementary', { name: 'All places in the City' })).toBeFocused()
+  await tabTo(page, () => document.activeElement?.getAttribute('data-place') === 'bank')
+  await page.keyboard.press('Enter')
+  const panel = page.locator('aside[data-world-building]')
+  await expect(panel).toBeFocused()
+  await tabTo(
+    page,
+    () =>
+      !!document.activeElement?.closest('[data-world-building]') &&
+      !!document.activeElement.textContent?.trim().startsWith('See what happens')
+  )
+  await page.keyboard.press('Enter')
+  const story = page.locator('aside[data-world-story]')
+  await expect(story).toBeFocused()
+  for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight')
+  await tabTo(page, () => document.activeElement instanceof HTMLInputElement)
+  await page.keyboard.press('Space')
+  await tabTo(page, () => document.activeElement?.textContent === 'Check answer')
+  await page.keyboard.press('Enter')
+  await expect(story.getByRole('status')).toContainText(/Correct|Not quite/)
+  await page.keyboard.press('Escape')
+  await expect(story).toHaveCount(0)
+  await expect(panel.getByRole('button', { name: /^See what happens/ }).first()).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+  expect(await focusedPlace(page)).toBe('bank')
+})
+
+test('Back goes from a story to its building, to the City, then to the page before', async ({
+  page,
+}) => {
+  test.setTimeout(120_000)
+  await page.goto('/faq')
+  await page.goto('/world?level=city')
+  await page.getByRole('button', { name: 'All places' }).click({ timeout: 60_000 })
+  await page.locator('[data-world-places] [data-place="bank"]').click()
+  const panel = page.locator('aside[data-world-building]')
+  await panel
+    .getByRole('button', { name: /^See what happens/ })
+    .first()
+    .click()
+  const story = page.locator('aside[data-world-story]')
+  await expect(story).toBeVisible()
+  await page.goBack()
+  await expect(story).toHaveCount(0)
+  await expect(panel).toBeVisible()
+  await page.goBack()
+  await expect(panel).toHaveCount(0)
+  await page.goForward()
+  await expect(panel).toBeVisible()
+  // Closing goes back as well: the next Back leaves the World instead of opening the Bank again.
+  await panel.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(panel).toHaveCount(0)
+  await page.goBack()
+  await expect(page).toHaveURL(/\/faq/)
+})
+
+test('a story found by search opens in one step, so one Back undoes it', async ({ page }) => {
+  await page.goto('/world?level=city')
+  await page.getByRole('button', { name: /^Search buildings/ }).click({ timeout: 60_000 })
+  await page.keyboard.type('Cloned voices')
+  await page.getByRole('option', { name: /Cloned voices/ }).click()
+  await expect(page.locator('aside[data-world-story]')).toBeFocused()
+  await expect(page).toHaveURL(/building=bank.*mode=ai.*story=bank-ai/)
+  await page.goBack()
+  await expect(page.locator('aside[data-world-building]')).toHaveCount(0)
+  await expect(page).toHaveURL(/\/world\?level=city$/)
+})
+
+for (const [form, address] of [
+  ['?story=', '/world?story=bank-ai'],
+  ['the older #', '/world?level=city&building=bank&mode=ai#bank-ai'],
+]) {
+  test(`a story link with ${form} opens the story over its building`, async ({ page }) => {
+    await page.goto(address)
+    const story = page.locator('aside[data-world-story]')
+    await expect(story).toBeVisible({ timeout: 60_000 })
+    await expect(page.locator('aside[data-world-building]')).toHaveAttribute('aria-label', 'Bank')
+    await expect(page).toHaveURL(/building=bank.*story=bank-ai/)
+  })
+}
+
 test('the Critical threats tour visits attacks and adds up on its last card', async ({ page }) => {
   await page.goto('/world?level=city')
   const start = page.getByRole('button', { name: /Tour the critical threats/ })
@@ -104,7 +205,12 @@ test('the Critical threats tour visits attacks and adds up on its last card', as
     await card.getByRole('button', { name: /Next stop|Finish/ }).click()
   }
   await expect(card).toContainText(new RegExp(`Critical attacks in ${total} buildings`))
+  // Map controls step aside for the tour, and come back when Escape ends it.
+  await expect(start).toBeHidden()
   await expect(card.getByRole('link', { name: 'Threats page' })).toHaveAttribute('href', '/threats')
+  await page.keyboard.press('Escape')
+  await expect(card).toHaveCount(0)
+  await expect(start).toBeFocused()
 })
 
 test('the Globe badges are buttons: Tab and Enter open a site card', async ({ page }) => {
