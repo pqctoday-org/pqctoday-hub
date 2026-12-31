@@ -115,6 +115,8 @@ export interface LibraryItem {
   dataQualityNotes?: string
   confidenceScore?: number
   status?: 'New' | 'Updated'
+  /** When the document joined the Library (ms), for one added with the latest data update. */
+  addedAtMs?: number
   /** Mathematical family / families (semicolon-separated in CSV). Sourced from enrichment dimension `Math Family`. */
   mathFamily?: string[]
   /** Standardisation-round lifecycle (`Standardised`, `Draft`, `Round 2`, etc.). Sourced from enrichment dimension `PQC Round`. */
@@ -790,11 +792,12 @@ const citationCounts = computeCitationCounts(currentItems, (d) =>
 )
 
 // ── New / Updated badge derivation (recency window) ──────────────────────────
-// A document is 'New' when its publication date is within the last
-// RECENCY_WINDOW_DAYS, else 'Updated' when its last-update date is. Evaluated at
+// A document is 'New' when it joined the Library with the latest data update (however old the
+// document itself is), or when its publication date is within the last
+// RECENCY_WINDOW_DAYS; else 'Updated' when its last-update date is. Evaluated at
 // load time as a rolling window (the catalog is static per deploy, so the badge
-// naturally ages out). This replaces the previous-CSV diff, which is inert with a
-// single CSV on disk; the diff result (statusMap) is kept as a fallback.
+// naturally ages out). The comparison with the previous data file (statusMap) says what
+// joined, and marks the remaining changed records 'Updated'.
 export const RECENCY_WINDOW_DAYS = 30
 
 export function parseDateMs(value: string | undefined): number | null {
@@ -816,6 +819,16 @@ export function computeRecencyStatus(
   return undefined
 }
 
+/** The mark of one document: joining the Library wins over any date the document carries. */
+export function changeStatusOf(
+  compared: ItemStatus,
+  recency: 'New' | 'Updated' | undefined,
+  dataDate: Date | undefined
+): Pick<LibraryItem, 'status' | 'addedAtMs'> {
+  if (compared === 'New') return { status: 'New', addedAtMs: dataDate?.getTime() }
+  return { status: recency ?? compared }
+}
+
 const nowMs = Date.now()
 
 // Inject status + citationCount, THEN build the dependency tree as the final step
@@ -825,7 +838,11 @@ const nowMs = Date.now()
 export const libraryData: LibraryItem[] = buildTree(
   currentItems.map((item) => ({
     ...item,
-    status: computeRecencyStatus(item, nowMs) ?? statusMap.get(item.referenceId),
+    ...changeStatusOf(
+      statusMap.get(item.referenceId),
+      computeRecencyStatus(item, nowMs),
+      parsedMetadata?.lastUpdate
+    ),
     citationCount: citationCounts.get(item.referenceId) ?? 0,
   }))
 )

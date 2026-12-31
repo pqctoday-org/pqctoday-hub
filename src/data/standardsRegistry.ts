@@ -39,6 +39,10 @@ export interface StandardRef {
   url?: string
   /** A row taken off the Library list: old citations still resolve, but nothing new should point at it */
   retired?: boolean
+  /** When the document was first published, as precise as its row says: YYYY, YYYY-MM or YYYY-MM-DD */
+  published?: string
+  /** The document that replaced a retired one, when its row names one */
+  supersededBy?: string
 }
 
 interface RawLibraryRow {
@@ -49,6 +53,8 @@ interface RawLibraryRow {
   authors_or_organization: string
   download_url?: string
   status?: string
+  initial_publication_date?: string
+  superseded_by?: string
 }
 
 // Load the current snapshot; reuse the bounded imports shared by Library consumers.
@@ -66,6 +72,8 @@ const { data: libraryRecords } = loadLatestCSV<RawLibraryRow, StandardRef>(
     deepLink: `/library?ref=${encodeURIComponent(row.reference_id)}`,
     url: row.download_url || undefined,
     retired: filterActive([row]).length === 0 || undefined,
+    published: row.initial_publication_date?.trim() || undefined,
+    supersededBy: row.superseded_by?.trim() || undefined,
   })
 )
 
@@ -123,6 +131,11 @@ export function findStandard(id: string): StandardRef | undefined {
 /** Every document a reader can open: the Library and the other collections, without retired rows. */
 export function openStandards(): StandardRef[] {
   return [...STANDARDS_MAP.values()].filter((s) => !s.retired)
+}
+
+/** Rows taken off the Library list: an old citation may still name one of them. */
+export function retiredStandards(): StandardRef[] {
+  return [...STANDARDS_MAP.values()].filter((s) => s.retired)
 }
 
 /** Check if a standard exists in the registry */
