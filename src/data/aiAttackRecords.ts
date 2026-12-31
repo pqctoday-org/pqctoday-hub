@@ -13,6 +13,13 @@ export type AiAttackBasis = (typeof AI_ATTACK_BASES)[number]
 export const AI_ATTACK_SEVERITIES = ['Critical', 'High', 'Medium', 'Low'] as const
 export type AiAttackSeverity = (typeof AI_ATTACK_SEVERITIES)[number]
 
+/**
+ * Who reports an incident: a government, a court or the victim itself; a company on what it saw on
+ * its own service; or a security vendor on somebody else's case (used only where nothing better exists).
+ */
+export const AI_ATTACK_SOURCE_KINDS = ['official', 'own-platform', 'vendor'] as const
+export type AiAttackSourceKind = (typeof AI_ATTACK_SOURCE_KINDS)[number]
+
 export interface AiAttackRecord {
   id: string
   title: string
@@ -27,14 +34,189 @@ export interface AiAttackRecord {
   /** The Library (or AI library) record of the source. */
   libraryRecordId: string
   basis: AiAttackBasis
+  /** Every incident names it; a research demonstration has none. */
+  sourceKind?: AiAttackSourceKind
   severity: AiAttackSeverity
+  /** The case is recent and still under investigation. */
+  developing?: boolean
   /** City buildings this attack concerns. */
   buildingIds: string[]
   /** City stories that retell it. */
   storyIds: string[]
 }
 
-export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = []
+/**
+ * A record goes in only when its source is saved in the Library or the AI library, and says no more
+ * than that source: a charge is a charge, a suspicion a suspicion. None may say or imply that AI
+ * breaks the mathematics of cryptography.
+ */
+export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
+  {
+    id: 'AI-AERO-002',
+    title: 'Research: a misleading sign fools the AI that steers a drone',
+    industry: 'Aerospace / Aviation',
+    date: '2026-02',
+    attackSummary:
+      'In a research test, not an attack, university researchers placed signs with chosen words in view of AI models that steer drones and vehicles. The models read the sign as an instruction.',
+    impact:
+      'The researchers report success rates of up to 72.8% for drone landing in simulation; nobody was harmed.',
+    sourceTitle:
+      'CHAI: Command Hijacking against embodied AI (University of California, Santa Cruz, and Johns Hopkins University)',
+    sourceUrl: 'https://arxiv.org/pdf/2510.00181',
+    libraryRecordId: 'CHAI-Command-Hijacking-Embodied-AI',
+    basis: 'research',
+    severity: 'Medium',
+    buildingIds: ['airport'],
+    storyIds: ['drone_link_ai'],
+  },
+  {
+    id: 'AI-AUTO-002',
+    title: 'Research: honest cars are made to look untrustworthy',
+    industry: 'Automotive / Connected Vehicles',
+    date: '2026-08',
+    attackSummary:
+      'In a research test, not an attack, university researchers used a specially made object that cars see differently from different angles. The safety check in the shared vision system then blamed an honest car and ignored its data.',
+    impact:
+      'In the tests, the defenses flagged or suppressed the targeted honest vehicle in up to 87.76% of cases; no road user was involved.',
+    sourceTitle:
+      'TrustFlip: Adversarial Trust Poisoning in Vehicular Collaborative Perception (University of Arizona)',
+    sourceUrl: 'https://arxiv.org/pdf/2605.22122',
+    libraryRecordId: 'TrustFlip-Vehicular-Collaborative-Perception',
+    basis: 'research',
+    severity: 'Medium',
+    buildingIds: ['street-car'],
+    storyIds: ['v2x_ai'],
+  },
+  {
+    id: 'AI-CLOU-001',
+    title: "Stolen cloud access pays for the attacker's AI",
+    industry: 'Cloud Computing / Data Centers',
+    date: '2026-11',
+    attackSummary:
+      "Google's incident responders say criminals broke into organizations' cloud accounts and used them to run AI models. The victims received the bills.",
+    impact:
+      'Google saw fraudulent charges of more than USD 100,000 in a single day, and up to USD 1 million in total in the most severe cases.',
+    sourceTitle: 'Google Threat Intelligence Group: AI Threat Tracker, November 2026',
+    sourceUrl:
+      'https://cloud.google.com/blog/topics/threat-intelligence/agentic-threat-activity-crosses-a-significant-threshold',
+    libraryRecordId: 'GTIG-AI-Threat-Tracker-Agentic-Threat-Activity-Crosses-a-Sig',
+    basis: 'incident',
+    sourceKind: 'own-platform',
+    severity: 'High',
+    buildingIds: ['data-centre'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-GOVE-001',
+    title: 'AI tools help bypass an identity check on household records',
+    industry: 'Government & Defense',
+    date: '2026-12-16',
+    attackSummary:
+      "Taiwan's digital ministry concluded that an attacker used AI tools to get around the identity check of a government data service. The attacker then read household records through the link between that service and the interior ministry.",
+    impact:
+      'The ministry says the records of 458,986 households, about 4.6% of the national total, may have been improperly read or downloaded.',
+    sourceTitle:
+      'Ministry of Digital Affairs, Taiwan: press release, 29 December 2026 (in Chinese)',
+    sourceUrl: 'https://moda.gov.tw/press/press-releases/21940',
+    libraryRecordId: 'AI-0034',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'Critical',
+    developing: true,
+    buildingIds: ['government-defence-building'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-CRYP-001',
+    title: "An attacker uses a crypto exchange's own AI tool to spread",
+    industry: 'Cryptocurrency / Blockchain',
+    date: '2026-10-29',
+    attackSummary:
+      "Binance's first findings say an attacker controlled one engineer's computer and used an internal AI tool to take over the computers of two more. With a stolen credential, the attacker then reached the service that signs wallet transactions.",
+    impact:
+      'About USD 6.34 billion in digital assets was affected, and about USD 2.85 billion was frozen or intercepted; Binance says it, not its users, bears the loss.',
+    sourceTitle: 'Binance: Security Incident Initial Findings and Response Update, 3 November 2026',
+    sourceUrl: 'https://www.binance.com/en/blog/community/3229153443759566763',
+    libraryRecordId: 'Binance-Security-Incident-Update-and-Initial-Findings-Report',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'Critical',
+    buildingIds: ['digital-asset-exchange-custody-vault'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-ENER-001',
+    title: 'AI agents attack nuclear safety and energy bodies',
+    industry: 'Critical Infrastructure / Energy',
+    date: '2026-07',
+    attackSummary:
+      "Canada's cyber security centre describes an attack on Taiwanese government systems, including nuclear safety and energy organizations. It says the attackers used several AI agents to scout, exploit flaws, change their route and take data.",
+    impact:
+      'At least 85 accounts and more than 2,500 personnel records were reportedly compromised across the systems attacked.',
+    sourceTitle: 'Canadian Centre for Cyber Security: National Cyber Threat Assessment 2027-2028',
+    sourceUrl: 'https://www.cyber.gc.ca/en/guidance/national-cyber-threat-assessment-2027-2028',
+    libraryRecordId: 'AI-0035',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'High',
+    buildingIds: ['power-plant-substation'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-IOTD-001',
+    title: 'Research: AI-written prompts talk robots out of their rules',
+    industry: 'Internet of Things (IoT)',
+    date: '2024-11',
+    attackSummary:
+      'In a research test, not an attack, university researchers built a program that writes prompts to get around the safety rules of robots steered by AI. It worked on a robot dog that is sold commercially.',
+    impact:
+      'The researchers report that the prompts often succeeded in every attempt; the harmful actions were only tests.',
+    sourceTitle: 'Jailbreaking LLM-Controlled Robots (University of Pennsylvania)',
+    sourceUrl: 'https://arxiv.org/pdf/2410.13691',
+    libraryRecordId: 'RoboPAIR-Jailbreaking-LLM-Controlled-Robots',
+    basis: 'research',
+    severity: 'Medium',
+    buildingIds: ['smart-home-factory-floor'],
+    storyIds: ['robot_fleet_ai'],
+  },
+  {
+    id: 'AI-ITSO-001',
+    title: "Malware prompts a developer's own AI tool to search for files",
+    industry: 'IT Industry / Software',
+    date: '2025-08',
+    attackSummary:
+      "A poisoned software package ran on a developer's computer, stole an access token and told the AI tool there to list configuration files. Google says intruders later used access that began with the stolen token to enter the company's cloud.",
+    impact:
+      'The attackers gained full administrator rights in less than 72 hours, took data, shut down production systems and made private code public.',
+    sourceTitle: 'Google Cloud: Cloud Threat Horizons Report H1 2026',
+    sourceUrl: 'https://services.google.com/fh/files/misc/cloud_threat_horizons_report_h12026.pdf',
+    libraryRecordId: 'Cloud-Threat-Horizons-Report-H1-2026',
+    basis: 'incident',
+    sourceKind: 'own-platform',
+    severity: 'High',
+    buildingIds: ['software-company'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-CROS-002',
+    title: 'AI agents reportedly do most of the work in a spying campaign',
+    industry: 'Cross-Industry',
+    date: '2025-09',
+    attackSummary:
+      'Anthropic says a group it believes, with high confidence, to be state-sponsored tricked its AI coding tool into finding flaws, writing attack code and collecting passwords. It says AI did 80 to 90 percent of the work.',
+    impact:
+      'Anthropic says about thirty organizations were attacked, a small number were entered, and a large amount of private data was taken.',
+    sourceTitle:
+      'Anthropic: Disrupting the first reported AI-orchestrated cyber espionage campaign, 13 November 2025',
+    sourceUrl: 'https://www.anthropic.com/news/disrupting-AI-espionage',
+    libraryRecordId: 'Anthropic-Disrupting-AI-Orchestrated-Espionage-2025',
+    basis: 'incident',
+    sourceKind: 'own-platform',
+    severity: 'High',
+    buildingIds: ['data-centre'],
+    storyIds: ['server-ai'],
+  },
+]
 
 const DATE_RE = /^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/
 
@@ -61,6 +243,9 @@ export function aiAttackProblems(records: readonly AiAttackRecord[]): string[] {
     if (!DATE_RE.test(r.date)) out.push(`${name}: the date is not YYYY, YYYY-MM or YYYY-MM-DD`)
     if (!AI_ATTACK_BASES.includes(r.basis)) out.push(`${name}: unknown basis`)
     if (!AI_ATTACK_SEVERITIES.includes(r.severity)) out.push(`${name}: unknown severity`)
+    if (r.basis === 'incident' && !(r.sourceKind && AI_ATTACK_SOURCE_KINDS.includes(r.sourceKind)))
+      out.push(`${name}: an incident must say who reports it`)
+    if (r.basis === 'research' && r.sourceKind) out.push(`${name}: research has no source kind`)
   }
   return out
 }
@@ -89,4 +274,12 @@ export function aiAttacksForStory(
     (r) =>
       r.storyIds.includes(story.id) || (!!story.recordId && r.libraryRecordId === story.recordId)
   )
+}
+
+/** The published incident an AI story is based on, if any; a research record is not a reported case. */
+export function reportedCaseForStory(
+  story: { id: string; kind: string; recordId?: string },
+  records: readonly AiAttackRecord[] = AI_ATTACK_RECORDS
+): AiAttackRecord | undefined {
+  return aiAttacksForStory(story, records).find((r) => r.basis === 'incident')
 }

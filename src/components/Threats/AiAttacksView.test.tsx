@@ -22,6 +22,7 @@ const record = (over: Partial<AiAttackRecord>): AiAttackRecord => ({
   sourceUrl: 'https://example.org/source',
   libraryRecordId: 'LIB-1',
   basis: 'incident',
+  sourceKind: 'vendor',
   severity: 'High',
   buildingIds: ['bank'],
   storyIds: [],
@@ -34,6 +35,7 @@ const RECORDS = [
     title: 'Second test attack',
     industry: 'Telecommunications',
     basis: 'research',
+    sourceKind: undefined,
     severity: 'Critical',
   }),
 ]
@@ -82,19 +84,33 @@ describe('the Quantum / AI switch', () => {
 })
 
 describe('the AI side', () => {
-  it.runIf(AI_ATTACK_RECORDS.length === 0)(
-    'says that nothing is published yet, and shows no list and no filters',
-    async () => {
-      show('?side=ai')
-      const empty = await screen.findByTestId('ai-attacks-empty')
-      expect(empty).toHaveTextContent(
-        'AI attack records are being reviewed; none are published yet.'
-      )
-      expect(screen.queryByRole('table')).not.toBeInTheDocument()
-      expect(screen.queryByRole('group', { name: 'Filter' })).not.toBeInTheDocument()
-      expect(document.querySelector('[data-count]')).toHaveTextContent('0 AI attacks')
-    }
-  )
+  it('labels who reports a case, and marks a recent one', () => {
+    show('?side=ai', [record({ developing: true }), RECORDS[1]])
+    const [vendor, research] = within(screen.getByRole('table'))
+      .getAllByRole('row')
+      .slice(1)
+      .reverse()
+    expect(vendor).toHaveTextContent('Vendor report')
+    expect(vendor).toHaveTextContent('Recent case, details may change')
+    expect(research).toHaveTextContent('Research paper')
+    expect(research).not.toHaveTextContent('details may change')
+  })
+
+  it('lists the published records', async () => {
+    show('?side=ai')
+    await screen.findByRole('table')
+    expect(tags()).toHaveLength(AI_ATTACK_RECORDS.length)
+    expect(screen.getByText(/Not a complete list/)).toBeInTheDocument()
+  })
+
+  it('says that nothing is published when there is no record, and shows no list and no filters', async () => {
+    show('?side=ai', [])
+    const empty = await screen.findByTestId('ai-attacks-empty')
+    expect(empty).toHaveTextContent('AI attack records are being reviewed; none are published yet.')
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Filter' })).not.toBeInTheDocument()
+    expect(document.querySelector('[data-count]')).toHaveTextContent('0 AI attacks')
+  })
 
   it('always says that AI does not break the mathematics, and keeps the first-screen order', () => {
     for (const records of [[], RECORDS]) {

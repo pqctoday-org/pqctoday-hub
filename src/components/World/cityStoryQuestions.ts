@@ -592,7 +592,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     correctId: 'd',
     explanation: 'AI finds and tests a weakness in the server and writes the code to get in.',
     answerFrom: ['AI finds and tests a weakness in a server and writes the code to get in.'],
-    storyTextHash: 'bc0d9e3a',
+    storyTextHash: '7cc102a4',
   },
   'telecom-ai': {
     prompt: 'Why were other providers less likely to spot the false calls?',

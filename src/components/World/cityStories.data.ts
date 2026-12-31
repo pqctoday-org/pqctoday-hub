@@ -1667,7 +1667,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     cause:
       'AI finds and exploits weaknesses in servers, letting the attacker take their databases.',
     gain: {
-      actor: 'Criminal group',
+      actor: 'Espionage group',
       gain: "They take private data from the organization's servers.",
     },
     steps: [

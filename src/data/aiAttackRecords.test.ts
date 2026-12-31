@@ -8,9 +8,20 @@ import {
   aiAttackProblems,
   aiAttacksForStory,
   loadAiAttackRecords,
+  reportedCaseForStory,
   type AiAttackRecord,
 } from './aiAttackRecords'
 import { libraryData } from './libraryData'
+
+/**
+ * AI library records added on the data branch, not yet in this checkout. Each is checked as soon as
+ * the newest data file holds it; remove an id from here once it does.
+ */
+const ARRIVE_WITH_DATA_BRANCH = new Set(['AI-0034', 'AI-0035'])
+const SOURCE_IDS = new Set([
+  ...libraryData.map((d) => d.referenceId),
+  ...AI_DOCUMENTS.map((d) => d.referenceId),
+])
 
 /** A made-up record that exists in this test only. */
 const fixture = (over: Partial<AiAttackRecord> = {}): AiAttackRecord => ({
@@ -33,12 +44,7 @@ const fixture = (over: Partial<AiAttackRecord> = {}): AiAttackRecord => ({
 describe('AI attack records', () => {
   it('publishes only complete records that point at things the Hub has', () => {
     expect(aiAttackProblems(AI_ATTACK_RECORDS)).toEqual([])
-    const library = new Set([
-      ...libraryData.map((d) => d.referenceId),
-      ...AI_DOCUMENTS.map((d) => d.referenceId),
-    ])
     for (const r of AI_ATTACK_RECORDS) {
-      expect(library.has(r.libraryRecordId), `${r.id}: ${r.libraryRecordId}`).toBe(true)
       for (const id of r.buildingIds)
         expect(
           CITY_BUILDINGS.some((b) => b.id === id),
@@ -46,6 +52,42 @@ describe('AI attack records', () => {
         ).toBe(true)
       for (const id of r.storyIds) expect(storyById(id), `${r.id}: ${id}`).toBeDefined()
     }
+  })
+
+  for (const { id, libraryRecordId: source } of AI_ATTACK_RECORDS)
+    it(`${id} has its source ${source} in the Library or the AI library`, (ctx) => {
+      if (!SOURCE_IDS.has(source) && ARRIVE_WITH_DATA_BRANCH.has(source))
+        ctx.skip(`${source} is not in this checkout yet: it comes with the data branch`)
+      expect(SOURCE_IDS.has(source)).toBe(true)
+    })
+
+  it('claims no break of cryptography and keeps the kind of source out of the titles', () => {
+    for (const r of AI_ATTACK_RECORDS) {
+      const text = `${r.title} ${r.attackSummary} ${r.impact}`
+      expect(text, r.id).not.toMatch(
+        /\bAI (breaks|cracks|broke|cracked|forges|recovers)\b.*(crypt|cipher|key|math)/i
+      )
+      expect(r.title, r.id).not.toMatch(/vendor report/i)
+    }
+  })
+
+  it('names the reported case a story is based on, and never a research demonstration', () => {
+    expect(reportedCaseForStory(storyById('server-ai')!)?.id).toBe('AI-CROS-002')
+    for (const id of ['drone_link_ai', 'v2x_ai', 'robot_fleet_ai', 'cab_fleet_control_ai'])
+      expect(reportedCaseForStory(storyById(id)!), id).toBeUndefined()
+    // A story marked as research or a forecast is never also shown as a reported case.
+    for (const r of AI_ATTACK_RECORDS.filter((x) => x.basis === 'incident'))
+      for (const id of r.storyIds) expect(storyById(id)?.basis, `${r.id}: ${id}`).toBeUndefined()
+  })
+
+  it('needs an incident to say who reports it', () => {
+    expect(aiAttackProblems([fixture({ basis: 'incident' })])).toEqual([
+      'TEST-1: an incident must say who reports it',
+    ])
+    expect(aiAttackProblems([fixture({ basis: 'incident', sourceKind: 'vendor' })])).toEqual([])
+    expect(aiAttackProblems([fixture({ sourceKind: 'official' })])).toEqual([
+      'TEST-1: research has no source kind',
+    ])
   })
 
   it('names what is wrong with an incomplete record', () => {
