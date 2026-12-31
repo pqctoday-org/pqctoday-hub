@@ -21,6 +21,7 @@ const record = (over: Partial<AiAttackRecord>): AiAttackRecord => ({
   sourceTitle: 'Source',
   sourceUrl: 'https://example.org/source',
   libraryRecordId: 'LIB-1',
+  aiPart: 'method',
   basis: 'incident',
   sourceKind: 'vendor',
   severity: 'High',
@@ -102,7 +103,7 @@ describe('the AI side', () => {
     // The table shows 25 rows a page; the header counts every record.
     expect(tags()).toHaveLength(Math.min(25, AI_ATTACK_RECORDS.length))
     expect(document.querySelector('[data-count]')).toHaveTextContent(
-      `${AI_ATTACK_RECORDS.length} AI attacks`
+      `${AI_ATTACK_RECORDS.length} AI cases`
     )
     expect(screen.getByText(/Not a complete list/)).toBeInTheDocument()
   })
@@ -110,10 +111,10 @@ describe('the AI side', () => {
   it('says that nothing is published when there is no record, and shows no list and no filters', async () => {
     show('?side=ai', [])
     const empty = await screen.findByTestId('ai-attacks-empty')
-    expect(empty).toHaveTextContent('AI attack records are being reviewed; none are published yet.')
+    expect(empty).toHaveTextContent('AI cases are being reviewed; none are published yet.')
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(screen.queryByRole('group', { name: 'Filter' })).not.toBeInTheDocument()
-    expect(document.querySelector('[data-count]')).toHaveTextContent('0 AI attacks')
+    expect(document.querySelector('[data-count]')).toHaveTextContent('0 AI cases')
   })
 
   it('always says that AI does not break the mathematics, and keeps the first-screen order', () => {
@@ -158,5 +159,64 @@ describe('the AI side', () => {
   it('says so when a link names a record that is not published', () => {
     show('?side=ai&open=NOPE-1', RECORDS)
     expect(screen.getByTestId('deeplink-notice-not-found')).toHaveTextContent('NOPE-1')
+  })
+})
+
+describe('links into the AI side', () => {
+  it('filters by a sector link, in the current name, an old name or a slug', () => {
+    const records = [
+      record({ id: 'OT', industry: 'Critical Infrastructure / OT' }),
+      record({ id: 'BANK' }),
+    ]
+    for (const sector of [
+      'Critical Infrastructure / OT',
+      'Critical Infrastructure / Energy',
+      'critical-infrastructure-ot',
+    ]) {
+      const { unmount } = show(`?side=ai&industry=${encodeURIComponent(sector)}`, records)
+      expect(tags(), sector).toEqual(['OT'])
+      unmount()
+    }
+  })
+
+  it('says so when a sector has no case, instead of silently showing every sector', () => {
+    show('?side=ai&industry=Water%20%2F%20Wastewater', RECORDS)
+    expect(screen.getByText(/No AI case for Water \/ Wastewater yet/)).toBeInTheDocument()
+    expect(tags()).toHaveLength(RECORDS.length)
+  })
+
+  it.each(['open', 'id', 'threat'])(
+    'opens the record a ?%s= link names, and closes it',
+    async (key) => {
+      show(`?side=ai&${key}=TEST-1`, RECORDS)
+      const viewer = await screen.findByLabelText('Record: First test attack')
+      fireEvent.click(within(viewer).getByRole('button', { name: 'Close' }))
+      await waitFor(() =>
+        expect(screen.queryByLabelText('Record: First test attack')).not.toBeInTheDocument()
+      )
+      for (const k of ['open', 'id', 'threat']) expect(query().has(k)).toBe(false)
+    }
+  )
+
+  it('tells a case in which AI was the target from one in which it was the method', async () => {
+    const records = [
+      record({ id: 'M' }),
+      record({ id: 'T', aiPart: 'target' }),
+      record({ id: 'B', aiPart: 'both' }),
+    ]
+    show('?side=ai&part=target', records)
+    expect(tags().sort()).toEqual(['B', 'T'])
+    expect(screen.getAllByText('AI was the target').length).toBeGreaterThan(0)
+  })
+
+  it('links the source on the page that has it, and lists it as related', async () => {
+    show('?side=ai&open=AI-SEMI-001')
+    const viewer = await screen.findByLabelText(/^Record: Engineer convicted/)
+    expect(within(viewer).getByRole('link', { name: 'Library record AI-0042' })).toHaveAttribute(
+      'href',
+      '/ai?id=AI%3AAI-0042'
+    )
+    expect(within(viewer).queryByText(/No linked records yet/)).not.toBeInTheDocument()
+    expect(within(viewer).getByText('AI was the target')).toBeInTheDocument()
   })
 })

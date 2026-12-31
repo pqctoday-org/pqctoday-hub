@@ -14,6 +14,7 @@
  */
 import { LIBRARY_CSV_SNAPSHOTS } from './generated/librarySnapshots.generated'
 import { loadLatestCSV } from './csvUtils'
+import { filterActive } from './loaderUtils'
 import {
   COLLECTION_LABEL,
   allCollectionReferences,
@@ -34,6 +35,10 @@ export interface StandardRef {
   deepLink: string
   /** Primary authoring organization */
   organization: string
+  /** The document's own address, when the row gives one */
+  url?: string
+  /** A row taken off the Library list: old citations still resolve, but nothing new should point at it */
+  retired?: boolean
 }
 
 interface RawLibraryRow {
@@ -42,6 +47,8 @@ interface RawLibraryRow {
   document_status: string
   document_type: string
   authors_or_organization: string
+  download_url?: string
+  status?: string
 }
 
 // Load the current snapshot; reuse the bounded imports shared by Library consumers.
@@ -57,6 +64,8 @@ const { data: libraryRecords } = loadLatestCSV<RawLibraryRow, StandardRef>(
     type: row.document_type ?? '',
     organization: row.authors_or_organization ?? '',
     deepLink: `/library?ref=${encodeURIComponent(row.reference_id)}`,
+    url: row.download_url || undefined,
+    retired: filterActive([row]).length === 0 || undefined,
   })
 )
 
@@ -68,6 +77,7 @@ function fromCollection(ref: CollectionReference): StandardRef {
     type: ref.kind,
     organization: ref.publisher,
     deepLink: ref.pageLink,
+    url: ref.url || undefined,
   }
 }
 
@@ -108,6 +118,11 @@ export function getStandard(id: string): StandardRef {
  */
 export function findStandard(id: string): StandardRef | undefined {
   return STANDARDS_MAP.get(id)
+}
+
+/** Every document a reader can open: the Library and the other collections, without retired rows. */
+export function openStandards(): StandardRef[] {
+  return [...STANDARDS_MAP.values()].filter((s) => !s.retired)
 }
 
 /** Check if a standard exists in the registry */

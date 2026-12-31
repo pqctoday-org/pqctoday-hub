@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The AI side of the Threats page: attacks in which AI helped the attacker, or in which the AI
- * inside a machine was the target. A record is published only when a saved source states it, so the
+ * The AI side of the Threats page: cases in which AI helped the attacker, or in which an AI system,
+ * its code or its designs were the target. A record is published only when a saved source states it, so the
  * list may be empty; the page says so rather than showing examples.
  */
+
+import { canonicalThreatIndustry } from './threatRowRules'
 
 /** A reported event, or something shown in research and not reported as an attack. */
 export const AI_ATTACK_BASES = ['incident', 'research'] as const
@@ -14,8 +16,15 @@ export const AI_ATTACK_SEVERITIES = ['Critical', 'High', 'Medium', 'Low'] as con
 export type AiAttackSeverity = (typeof AI_ATTACK_SEVERITIES)[number]
 
 /**
- * Who reports an incident: a government, a court or the victim itself; a company on what it saw on
- * its own service; or a security vendor on somebody else's case (used only where nothing better exists).
+ * What AI was in the case: the method the attacker used, the target (an AI system, its code, its
+ * designs or paid access to it), or both at once.
+ */
+export const AI_ATTACK_PARTS = ['method', 'target', 'both'] as const
+export type AiAttackPart = (typeof AI_ATTACK_PARTS)[number]
+
+/**
+ * Who reports an incident: a government or a court; an organization on itself, as the victim or on
+ * what it saw on its own service; or a security vendor on somebody else's case (used only where nothing better exists).
  */
 export const AI_ATTACK_SOURCE_KINDS = ['official', 'own-platform', 'vendor'] as const
 export type AiAttackSourceKind = (typeof AI_ATTACK_SOURCE_KINDS)[number]
@@ -33,6 +42,7 @@ export interface AiAttackRecord {
   sourceUrl: string
   /** The Library (or AI library) record of the source. */
   libraryRecordId: string
+  aiPart: AiAttackPart
   basis: AiAttackBasis
   /** Every incident names it; a research demonstration has none. */
   sourceKind?: AiAttackSourceKind
@@ -54,7 +64,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
   {
     id: 'AI-AERO-002',
     title: 'Research: a misleading sign fools the AI that steers a drone',
-    industry: 'Aerospace / Aviation',
+    industry: 'Aerospace / Aviation / Space',
     date: '2026-02',
     attackSummary:
       'In a research test, not an attack, university researchers placed signs with chosen words in view of AI models that steer drones and vehicles. The models read the sign as an instruction.',
@@ -64,6 +74,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
       'CHAI: Command Hijacking against embodied AI (University of California, Santa Cruz, and Johns Hopkins University)',
     sourceUrl: 'https://arxiv.org/pdf/2510.00181',
     libraryRecordId: 'CHAI-Command-Hijacking-Embodied-AI',
+    aiPart: 'target',
     basis: 'research',
     severity: 'Medium',
     buildingIds: ['airport'],
@@ -82,6 +93,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
       'TrustFlip: Adversarial Trust Poisoning in Vehicular Collaborative Perception (University of Arizona)',
     sourceUrl: 'https://arxiv.org/pdf/2605.22122',
     libraryRecordId: 'TrustFlip-Vehicular-Collaborative-Perception',
+    aiPart: 'target',
     basis: 'research',
     severity: 'Medium',
     buildingIds: ['street-car'],
@@ -100,6 +112,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceUrl:
       'https://cloud.google.com/blog/topics/threat-intelligence/agentic-threat-activity-crosses-a-significant-threshold',
     libraryRecordId: 'GTIG-AI-Threat-Tracker-Agentic-Threat-Activity-Crosses-a-Sig',
+    aiPart: 'target',
     basis: 'incident',
     sourceKind: 'own-platform',
     severity: 'High',
@@ -119,6 +132,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
       'Ministry of Digital Affairs, Taiwan: press release, 29 December 2026 (in Chinese)',
     sourceUrl: 'https://moda.gov.tw/press/press-releases/21940',
     libraryRecordId: 'AI-0034',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'Critical',
@@ -138,8 +152,9 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceTitle: 'Binance: Security Incident Initial Findings and Response Update, 3 November 2026',
     sourceUrl: 'https://www.binance.com/en/blog/community/3229153443759566763',
     libraryRecordId: 'Binance-Security-Incident-Update-and-Initial-Findings-Report',
+    aiPart: 'method',
     basis: 'incident',
-    sourceKind: 'official',
+    sourceKind: 'own-platform',
     severity: 'Critical',
     buildingIds: ['digital-asset-exchange-custody-vault'],
     storyIds: [],
@@ -147,7 +162,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
   {
     id: 'AI-ENER-001',
     title: 'AI agents attack nuclear safety and energy bodies',
-    industry: 'Critical Infrastructure / Energy',
+    industry: 'Critical Infrastructure / OT',
     date: '2026-07',
     attackSummary:
       "Canada's cyber security centre describes an attack on Taiwanese government systems, including nuclear safety and energy organizations. It says the attackers used several AI agents to scout, exploit flaws, change their route and take data.",
@@ -156,6 +171,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceTitle: 'Canadian Centre for Cyber Security: National Cyber Threat Assessment 2027-2028',
     sourceUrl: 'https://www.cyber.gc.ca/en/guidance/national-cyber-threat-assessment-2027-2028',
     libraryRecordId: 'AI-0035',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'High',
@@ -174,6 +190,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceTitle: 'Jailbreaking LLM-Controlled Robots (University of Pennsylvania)',
     sourceUrl: 'https://arxiv.org/pdf/2410.13691',
     libraryRecordId: 'RoboPAIR-Jailbreaking-LLM-Controlled-Robots',
+    aiPart: 'both',
     basis: 'research',
     severity: 'Medium',
     buildingIds: ['smart-home-factory-floor'],
@@ -191,6 +208,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceTitle: 'Google Cloud: Cloud Threat Horizons Report H1 2026',
     sourceUrl: 'https://services.google.com/fh/files/misc/cloud_threat_horizons_report_h12026.pdf',
     libraryRecordId: 'Cloud-Threat-Horizons-Report-H1-2026',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'own-platform',
     severity: 'High',
@@ -210,6 +228,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
       'Anthropic: Disrupting the first reported AI-orchestrated cyber espionage campaign, 13 November 2025',
     sourceUrl: 'https://www.anthropic.com/news/disrupting-AI-espionage',
     libraryRecordId: 'Anthropic-Disrupting-AI-Orchestrated-Espionage-2025',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'own-platform',
     severity: 'High',
@@ -219,7 +238,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
   {
     id: 'AI-AERO-001',
     title: 'Attackers who use AI get into airline passenger systems',
-    industry: 'Aerospace / Aviation',
+    industry: 'Aerospace / Aviation / Space',
     date: '2026-09',
     attackSummary:
       'Anthropic says suspected members of a data-theft and extortion group used its AI model to scan for weak systems and break into them quickly. At one airline, they reached systems that hold passenger records.',
@@ -228,6 +247,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceTitle: 'Anthropic: Threat Intelligence Report, September 2026 (case GTG-50014)',
     sourceUrl: 'https://www.anthropic.com/threat-intelligence-report-september-2026',
     libraryRecordId: 'AI-0048',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'own-platform',
     severity: 'High',
@@ -248,6 +268,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceUrl:
       'https://www.interior.gob.es/opencms/es/detalle/articulo/La-Guardia-Civil-detiene-en-Barcelona-al-presunto-autor-del-ciberataque-que-ha-afectado-a-los-servicios-de-la-DGT/',
     libraryRecordId: 'AI-0044',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'High',
@@ -267,6 +288,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceTitle: 'Hong Kong Government: reply on identity theft, 3 June 2026',
     sourceUrl: 'https://www.info.gov.hk/gia/general/202606/03/P2026060300535.htm',
     libraryRecordId: 'AI-0049',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'High',
@@ -284,6 +306,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceTitle: 'FBI FLASH-20261113-001: Threat Overview of ARTEX',
     sourceUrl: 'https://www.ic3.gov/CSA/2026/261113.pdf',
     libraryRecordId: 'AI-0036',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'High',
@@ -302,6 +325,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceTitle: "Conseil d'État (France): decision of 4 December 2026 (in French)",
     sourceUrl: 'https://www.conseil-etat.fr/fr/arianeweb/CE/decision/2026-12-04/516477',
     libraryRecordId: 'AI-0051',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'Medium',
@@ -320,6 +344,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceTitle: 'National Immigration Agency, Taiwan: news release, 7 November 2026 (in Chinese)',
     sourceUrl: 'https://www.immigration.gov.tw/5385/7229/7238/420758/cp_news',
     libraryRecordId: 'AI-0037',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'High',
@@ -338,6 +363,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceTitle: 'Korea Customs Service: press release, 25 December 2026 (in Korean)',
     sourceUrl: 'https://www.korea.kr/common/download.do?fileId=198618928&tblKey=GMN',
     libraryRecordId: 'AI-0038',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'High',
@@ -357,6 +383,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceTitle: 'Anthropic: Detecting and countering misuse of AI, August 2025',
     sourceUrl: 'https://www.anthropic.com/news/detecting-countering-misuse-aug-2025',
     libraryRecordId: 'AI-0047',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'own-platform',
     severity: 'High',
@@ -376,6 +403,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceUrl:
       'https://www.justice.gov/opa/pr/national-health-care-fraud-takedown-results-324-defendants-charged-connection-over-146',
     libraryRecordId: 'AI-0039',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'High',
@@ -395,6 +423,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceUrl:
       'https://www.justice.gov/opa/pr/fraud-tourists-plead-guilty-minneapolis-medicaid-fraud',
     libraryRecordId: 'AI-0040',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'Medium',
@@ -414,6 +443,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceUrl:
       'https://www.interior.gob.es/opencms/es/detalle/articulo/La-Policia-Nacional-detiene-a-un-ciberdelincuente-que-utilizaba-una-tecnica-pionera-mediante-IA-para-obtener-certificados-de-firma-electronica/',
     libraryRecordId: 'AI-0043',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'High',
@@ -434,6 +464,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceUrl:
       'https://www.npa.go.jp/publications/statistics/cybersecurity/data/R8kami/R08_kami_cyber_jousei.pdf',
     libraryRecordId: 'AI-0045',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'High',
@@ -453,6 +484,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
       'FBI, US Treasury and Israel National Cyber Directorate: New Tradecraft of Iranian Cyber Group, 30 October 2024',
     sourceUrl: 'https://www.ic3.gov/CSA/2024/241030.pdf',
     libraryRecordId: 'AI-0046',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'Medium',
@@ -472,6 +504,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
       'Zhejiang Political and Legal Affairs Commission: court case report, 22 September 2025 (in Chinese)',
     sourceUrl: 'https://www.pazjw.gov.cn/shuoan/202509/t20250922_31244162.shtml',
     libraryRecordId: 'AI-0052',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'Medium',
@@ -490,6 +523,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceTitle: "Rudong People's Procuratorate: court case report, 24 June 2026 (in Chinese)",
     sourceUrl: 'https://ntrd.jsjc.gov.cn/zt/fzxw/202606/t20260624_1339471.shtml',
     libraryRecordId: 'AI-0053',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'Low',
@@ -508,6 +542,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceTitle: 'Anthropic: Threat Intelligence Report, September 2026 (case GTG-50014)',
     sourceUrl: 'https://www.anthropic.com/threat-intelligence-report-september-2026',
     libraryRecordId: 'AI-0048',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'own-platform',
     severity: 'High',
@@ -527,6 +562,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
       'US Federal Communications Commission: settlement with Lingo Telecom, 21 August 2024',
     sourceUrl: 'https://docs.fcc.gov/public/attachments/DOC-404951A1.pdf',
     libraryRecordId: 'AI-0054',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'High',
@@ -546,6 +582,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
       "Supreme People's Court of China: typical fraud cases, 26 February 2026 (in Chinese)",
     sourceUrl: 'https://www.court.gov.cn/zixun/xiangqing/490051.html',
     libraryRecordId: 'AI-0056',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'Medium',
@@ -565,6 +602,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceUrl:
       'https://www.justice.gov/opa/pr/justice-department-unveils-indictments-nationwide-ghost-student-fraud-scam-linked-kenyan',
     libraryRecordId: 'AI-0041',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'High',
@@ -584,6 +622,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceUrl:
       'https://www.justice.gov/opa/pr/former-google-engineer-found-guilty-economic-espionage-and-theft-confidential-ai-technology',
     libraryRecordId: 'AI-0042',
+    aiPart: 'target',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'High',
@@ -603,6 +642,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
       'Palo Alto Networks Unit 42: Attackers Use Autonomous AI to Target Semiconductor, Defense and Civil Society Sectors',
     sourceUrl: 'https://unit42.paloaltonetworks.com/cairn-framework-ai-autonomous-attacks/',
     libraryRecordId: 'AI-0058',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'vendor',
     severity: 'High',
@@ -622,6 +662,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceUrl:
       'https://www.crowdstrike.com/en-us/blog/crowdstrike-observed-llm-assisted-campaign-against-apereo-cas/',
     libraryRecordId: 'AI-0059',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'vendor',
     severity: 'Medium',
@@ -641,6 +682,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceUrl:
       'https://questions-statements.parliament.uk/written-questions/detail/2025-12-08/hl12767',
     libraryRecordId: 'AI-0057',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'Medium',
@@ -659,6 +701,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceTitle: 'Hong Kong Government: reply on deepfake fraud, 26 June 2024',
     sourceUrl: 'https://www.info.gov.hk/gia/general/202406/26/P2024062600192.htm',
     libraryRecordId: 'AI-0050',
+    aiPart: 'method',
     basis: 'incident',
     sourceKind: 'official',
     severity: 'High',
@@ -678,8 +721,9 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceUrl:
       'https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/',
     libraryRecordId: 'AI-0060',
+    aiPart: 'target',
     basis: 'incident',
-    sourceKind: 'official',
+    sourceKind: 'own-platform',
     severity: 'High',
     developing: true,
     buildingIds: ['data-centre'],
@@ -697,8 +741,9 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceTitle: 'Orlando Health: cyber event updates',
     sourceUrl: 'https://www.orlandohealth.com/updates',
     libraryRecordId: 'AI-0061',
+    aiPart: 'method',
     basis: 'incident',
-    sourceKind: 'official',
+    sourceKind: 'own-platform',
     severity: 'Critical',
     developing: true,
     buildingIds: ['hospital-pharmacy'],
@@ -716,8 +761,9 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceTitle: 'College Board: security incident updates',
     sourceUrl: 'https://newsroom.collegeboard.org/securityupdates',
     libraryRecordId: 'AI-0062',
+    aiPart: 'method',
     basis: 'incident',
-    sourceKind: 'official',
+    sourceKind: 'own-platform',
     severity: 'High',
     developing: true,
     buildingIds: ['university-campus'],
@@ -735,8 +781,9 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceTitle: "Retool: When MFA isn't actually MFA, 13 September 2023",
     sourceUrl: 'https://retool.com/blog/mfa-isnt-mfa',
     libraryRecordId: 'AI-0063',
+    aiPart: 'method',
     basis: 'incident',
-    sourceKind: 'official',
+    sourceKind: 'own-platform',
     severity: 'High',
     buildingIds: ['digital-asset-exchange-custody-vault', 'software-company'],
     storyIds: [],
@@ -753,8 +800,9 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     sourceTitle: 'Cline: Post-mortem of the unauthorized npm release, 24 February 2026',
     sourceUrl: 'https://cline.bot/blog/post-mortem-unauthorized-cline-cli-npm',
     libraryRecordId: 'AI-0064',
+    aiPart: 'target',
     basis: 'incident',
-    sourceKind: 'official',
+    sourceKind: 'own-platform',
     severity: 'Medium',
     buildingIds: ['software-company'],
     storyIds: [],
@@ -785,6 +833,7 @@ export function aiAttackProblems(records: readonly AiAttackRecord[]): string[] {
     if (!/^https:\/\//.test(r.sourceUrl)) out.push(`${name}: the source address is not https`)
     if (!DATE_RE.test(r.date)) out.push(`${name}: the date is not YYYY, YYYY-MM or YYYY-MM-DD`)
     if (!AI_ATTACK_BASES.includes(r.basis)) out.push(`${name}: unknown basis`)
+    if (!AI_ATTACK_PARTS.includes(r.aiPart)) out.push(`${name}: unknown part of AI`)
     if (!AI_ATTACK_SEVERITIES.includes(r.severity)) out.push(`${name}: unknown severity`)
     if (r.basis === 'incident' && !(r.sourceKind && AI_ATTACK_SOURCE_KINDS.includes(r.sourceKind)))
       out.push(`${name}: an incident must say who reports it`)
@@ -793,14 +842,19 @@ export function aiAttackProblems(records: readonly AiAttackRecord[]): string[] {
   return out
 }
 
+/** Whether AI was the method (or the target) of a case; a case of both kinds counts in each. */
+export const aiHadPart = (r: Pick<AiAttackRecord, 'aiPart'>, part: 'method' | 'target'): boolean =>
+  r.aiPart === part || r.aiPart === 'both'
+
 /** The records in list order: most urgent first, then newest, then by id. */
 export function loadAiAttackRecords(
   records: readonly AiAttackRecord[] = AI_ATTACK_RECORDS
 ): AiAttackRecord[] {
   const rank = (r: AiAttackRecord) => AI_ATTACK_SEVERITIES.indexOf(r.severity)
-  return [...records].sort(
-    (a, b) => rank(a) - rank(b) || b.date.localeCompare(a.date) || a.id.localeCompare(b.id)
-  )
+  // One list of industry names for both sides of the page, so a sector link works on either.
+  return records
+    .map((r) => ({ ...r, industry: canonicalThreatIndustry(r.industry) }))
+    .sort((a, b) => rank(a) - rank(b) || b.date.localeCompare(a.date) || a.id.localeCompare(b.id))
 }
 
 export function aiAttackById(id: string): AiAttackRecord | undefined {

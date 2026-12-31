@@ -5,7 +5,7 @@
  * Close), the summary and NextAction are the viewer's own; this holds what is particular to a
  * threat.
  */
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ShieldAlert,
   Lock,
@@ -31,6 +31,7 @@ import {
   candidateResponseMaturityText,
   sitePriorityRationale,
 } from '@/data/threatEducationalAssessment'
+import { AI_ATTACK_RECORDS } from '@/data/aiAttackRecords'
 import { MODULE_CATALOG } from '../PKILearning/moduleData'
 import { threatStandardLinks } from '@/data/threatRelatedStandards'
 import {
@@ -38,6 +39,7 @@ import {
   getThreatRecordType,
   isImplementationAttack,
 } from '@/data/threatRecordTypes'
+import { threatSourceKindLine, threatSourceRecord } from '@/data/threatSourceRecord'
 import { ThreatResponsePractice } from '@/components/Threats/ThreatResponsePractice'
 import { getSocUseCases, getIrPlaybooks, getShorTier, SHOR_TIER_DEFS } from './threatClassification'
 import { formatSocCite, SOC_CTI_SECTION, SOC_LEARN_MODULE_HREF } from '@/data/socQuantumPlaybook'
@@ -53,7 +55,7 @@ import {
   sourceFactLines,
   sourceIdentityText,
 } from '@/data/threatClaimStatus'
-import type { ThreatDetailTab } from './threatsUrlParams'
+import { aiAttacksHref, type ThreatDetailTab } from './threatsUrlParams'
 import { classChipProps, severityChipProps } from './threatGrammar'
 import { ThreatWorldLinks } from './ThreatWorldLinks'
 
@@ -97,19 +99,39 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
 
   // Implementation-attack surface of the recommended PQC replacement(s) — cross-linked
   // from the single-source attack-profile data (no duplication of the Algorithms tab).
+  // The text also names what is being replaced ("from ECDSA to …") and symmetric ciphers that stay:
+  // those classical profiles are not pitfalls of the replacement.
   const replacementAttackProfiles = useMemo(
-    () => getAttackProfiles(threat.pqcReplacement),
+    () =>
+      getAttackProfiles(threat.pqcReplacement).filter((p) => !p.algorithm.endsWith('(Classical)')),
     [threat.pqcReplacement]
   )
 
+  // A record opens at its top. The tab bar below brings its chosen tab into view when it appears,
+  // which scrolls the viewer past the description; this effect runs after the tab bar's own.
+  const root = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const scroller = root.current?.closest('[data-slot="V6"]')?.parentElement
+    if (scroller) scroller.scrollTop = 0
+  }, [threat.threatId])
+
   return (
-    <div className="space-y-6" data-testid="threat-detail-body">
+    <div ref={root} className="space-y-6" data-testid="threat-detail-body">
       <p className="type-small leading-relaxed text-muted-foreground">
         <span className="font-semibold text-foreground/80">Why this site priority: </span>
         {sitePriorityRationale(threat)}
       </p>
 
       <ThreatWorldLinks threat={threat} />
+      {AI_ATTACK_RECORDS.some((r) => r.industry === threat.industry) && (
+        <Link
+          to={`${aiAttacksHref()}&industry=${encodeURIComponent(threat.industry)}`}
+          className="inline-flex items-center gap-1.5 type-body font-medium text-primary hover:underline max-md:min-h-touch"
+        >
+          <ArrowRight size={14} className="shrink-0" aria-hidden="true" />
+          <span>AI cases in this sector: {threat.industry}</span>
+        </Link>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="bg-muted/30 p-4 rounded-lg border border-border/50">
@@ -329,6 +351,8 @@ export const ThreatSourceAndTrust: React.FC<{ threat: ThreatItem }> = ({ threat 
   const lineage = useMemo(() => getThreatLineage(threat.threatId), [threat.threatId])
   const claimsLine = claimsCheckedText(lineage)
   const sourceFacts = sourceFactLines(threat)
+  const sourceKind = threatSourceKindLine(threat)
+  const sourceRecord = threatSourceRecord(threat)
   const standards = useMemo(() => threatStandardLinks(threat), [threat])
   const modules = useMemo(
     () =>
@@ -371,6 +395,22 @@ export const ThreatSourceAndTrust: React.FC<{ threat: ThreatItem }> = ({ threat 
           ) : (
             threat.mainSource && <p className="type-body text-foreground">{threat.mainSource}</p>
           )}
+          {sourceRecord && (
+            <p className="mt-1 type-small" data-testid="threat-source-record">
+              <Link
+                to={sourceRecord.record.deepLink}
+                className="inline-flex items-start gap-2 font-semibold text-primary hover:underline max-md:min-h-touch"
+              >
+                <Library size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <span>Library record of this source: {sourceRecord.record.title}</span>
+              </Link>
+              {sourceRecord.matchedBy === 'title' && (
+                <span className="block text-muted-foreground">
+                  The same title, saved from another address.
+                </span>
+              )}
+            </p>
+          )}
           <ul className="mt-2 space-y-1 type-small text-muted-foreground leading-relaxed">
             <li className="flex items-start gap-1.5">
               {lineage.sourceConfirmed ? (
@@ -382,12 +422,18 @@ export const ThreatSourceAndTrust: React.FC<{ threat: ThreatItem }> = ({ threat 
               ) : (
                 <CircleDashed size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
               )}
-              <span>{sourceIdentityText(lineage)}</span>
+              <span>{sourceIdentityText(lineage, threat)}</span>
             </li>
             {claimsLine && (
               <li className="flex items-start gap-1.5">
                 <ListChecks size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <span>{claimsLine}</span>
+              </li>
+            )}
+            {sourceKind && (
+              <li className="flex items-start gap-1.5">
+                <Landmark size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <span>{sourceKind}</span>
               </li>
             )}
             {sourceFacts.map((f) => (

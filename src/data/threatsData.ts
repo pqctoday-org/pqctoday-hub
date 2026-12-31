@@ -48,6 +48,8 @@ export interface ThreatData {
   confidenceScore?: number
   applicableIndustriesNormalized?: string[]
   lastVerified?: string
+  /** A copy of the cited document is saved, so the record was checked against the document itself. */
+  sourceSaved?: boolean
   status?: 'New' | 'Updated'
   /** Approved second sources (library referenceIds) and the claim columns
    *  each one states — from `secondary_source_ref` + `secondary_claims`,
@@ -182,6 +184,7 @@ function transformThreat(row: RawThreatRow): ThreatData | null {
     dataQualityNotes: row.data_quality_notes || undefined,
     confidenceScore: row.confidence_score ? Number(row.confidence_score) : undefined,
     lastVerified: row.last_verified || undefined,
+    sourceSaved: Boolean(row.local_file?.trim()) || undefined,
     threatClass: parseThreatClass(row.threat_class),
     sourceMirrorOf: row.source_mirror_of?.trim() || undefined,
     recordType: parseThreatRecordType(row.record_type?.trim() ?? null) ?? undefined,

@@ -1297,19 +1297,18 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
     },
     {
       key: 'horizon',
-      header: 'Class',
-      render: (t) => <Chip {...classChipProps(t)} />,
-      phone: 'meta',
-      phoneText: (t) => String(classChipProps(t).word),
-    },
-    {
-      key: 'tier',
-      header: 'Tier',
+      header: 'Class and tier',
       render: (t) => {
         const def = tierOf(t)
-        return <Chip family="category" word={def.short} title={`${def.label}: ${def.blurb}`} />
+        return (
+          <span className="flex flex-col items-start gap-1">
+            <Chip {...classChipProps(t)} />
+            <Chip family="category" word={def.short} title={`${def.label}: ${def.blurb}`} />
+          </span>
+        )
       },
-      phoneText: (t) => tierOf(t).short,
+      phone: 'meta',
+      phoneText: (t) => String(classChipProps(t).word),
     },
     {
       key: 'response',
@@ -1317,7 +1316,8 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
       render: (t) => (
         <span className="line-clamp-2 break-words">{t.pqcReplacement || NOT_YET_SPECIFIED}</span>
       ),
-      className: 'min-w-[150px]',
+      // Below 1280 px it would be cut off at the edge; the open record gives the whole text.
+      className: 'min-w-[150px] max-xl:hidden',
     },
   ]
   const bookmarkAction = (t: ThreatItem) => {

@@ -7,10 +7,13 @@ export const threatsHeading = {
 }
 /** The AI side of the Threats page (`?side=ai`). */
 export const threatsAiCopy = {
-  decision: 'Which AI-assisted attacks your people, processes and AI systems should be ready for.',
+  decision:
+    'Which attacks that use AI, or that aim at AI systems, your organization should be ready for.',
   framing: 'AI helps attackers succeed without breaking the mathematics of cryptography.',
   notice: 'About this content: educational — not a risk rating for your organization.',
-  empty: 'AI attack records are being reviewed; none are published yet.',
+  empty: 'AI cases are being reviewed; none are published yet.',
+  parts:
+    'Each case says what part AI had: the method the attacker used, or the target (an AI system, its code, its designs or access to it).',
   coverage:
     'Not a complete list: a case is shown only when its source is saved in our libraries. Research demonstrations are labelled and are not attacks.',
   severity:
