@@ -30,6 +30,10 @@ import { logEvent } from '../../utils/analytics'
 import { transitionMatchesHighlight, transitionRowId } from './highlightMatch'
 import { transitionGroupKey, transitionKnowledgeTag } from './transitionGroups'
 import { AlgoCtaStrip } from './AlgoCtaStrip'
+import { TableScrollCue } from './TableScrollCue'
+import { RowResourceLinks } from './RowResourceLinks'
+import { landscapeUsesOf } from './landscapeUses'
+import { isRejectedPath, leadingPathNames, pathGroups, pqcNameOf } from './transitionPaths'
 import { compareMissingLast, isMissingDataLabel } from '@/components/ui/missingData'
 import { SpacedMissingAwareText } from './MissingValueCue'
 import { AlgorithmCheckButton } from './AlgorithmCheckButton'
@@ -73,8 +77,6 @@ const HYBRID_FUNCTIONS = new Set<string>([
 ])
 
 export { transitionKnowledgeTag } from './transitionGroups'
-
-const pqcNameOf = (t: AlgorithmTransition) => t.pqc.split(/\s*\(/)[0].trim()
 
 interface TransitionRow {
   t: AlgorithmTransition
@@ -182,6 +184,15 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
           trailing={detail ? <AlgorithmCheckButton algorithm={detail} /> : null}
         />
         <div className="flex flex-wrap gap-3 pt-1">
+          {landscapeUsesOf(t).map((use) => (
+            <Link
+              key={use.href}
+              to={use.href}
+              className="type-small font-semibold text-primary-legible underline underline-offset-4"
+            >
+              Where industries use {use.family} →
+            </Link>
+          ))}
           <Link
             to="/compliance"
             className="type-small font-semibold text-primary-legible underline underline-offset-4"
@@ -331,9 +342,8 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
         (!!highlightAlgorithms &&
           Array.from(highlightAlgorithms).some((h) => transitionMatchesHighlight(r.t, h)))
 
-  /** The distinct successor names of a row with several paths. */
-  const pathNames = (r: TransitionRow) =>
-    Array.from(new Set((r.kids ?? [r]).map((k) => pqcNameOf(k.t)).filter(Boolean)))
+  /** The status groups of a row with several paths: standardized first, rejected ones last. */
+  const groupsOf = (r: TransitionRow) => pathGroups((r.kids ?? [r]).map((k) => k.t))
 
   const columns: DataColumn<TransitionRow>[] = [
     {
@@ -343,7 +353,10 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
       phone: 'title',
       phoneText: (r) =>
         r.kids
-          ? [r.t.classical, r.t.keySize].filter(Boolean).join(' ')
+          ? // The card's one line names only the most finished successors, never a rejected one.
+            `${[r.t.classical, r.t.keySize].filter(Boolean).join(' ')} → ${
+              leadingPathNames(r.kids.map((k) => k.t)).join(', ') || 'no selected replacement'
+            }`
           : `${r.t.classical} → ${pqcNameOf(r.t) || 'no reviewed replacement'}`,
       render: (r) => (
         <span className="flex flex-col items-start gap-1">
@@ -362,8 +375,17 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
         if (r.kids)
           return (
             <span className="flex flex-col gap-1">
-              <span className="font-semibold">{pathNames(r).join(' · ')}</span>
-              <span className="type-small text-muted-foreground">{r.kids.length} paths</span>
+              {groupsOf(r).map((g) => (
+                <span key={g.label} data-path-group={g.rejected ? 'rejected' : 'open'}>
+                  <span className="type-small text-muted-foreground" title={g.title}>
+                    {g.label}:
+                  </span>{' '}
+                  <span className={g.rejected ? 'text-muted-foreground' : 'font-semibold'}>
+                    {g.names.join(', ')}
+                  </span>
+                </span>
+              ))}
+              <RowResourceLinks names={leadingPathNames(r.kids.map((k) => k.t))} />
             </span>
           )
         const detail = pqcDetailMap.get(pqcNameOf(r.t).toLowerCase())
@@ -385,6 +407,7 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
                 </span>
               </span>
             )}
+            {!isRejectedPath(r.t) && r.t.pqc && <RowResourceLinks names={[pqcNameOf(r.t)]} />}
           </span>
         )
       },
@@ -421,8 +444,8 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
       className: 'w-[5.5rem]',
       phone: 'status',
       render: (r) => {
-        // Group header row: show one status only when all candidate paths share it; otherwise
-        // defer per-candidate status to the expanded rows so no row carries conflicting statuses.
+        // Group header row: one chip when all its paths share a status, otherwise how many paths have
+        // each status, so the closed row already says that some were not selected.
         if (r.kids) {
           const tiers = Array.from(
             new Map(r.kids.filter((k) => k.t.status).map((k) => [k.t.statusTier, k.t])).values()
@@ -439,8 +462,12 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
             )
           }
           return (
-            <span className="hidden type-small text-muted-foreground md:inline">
-              Per path ({r.kids.length})
+            <span className="hidden flex-col gap-0.5 type-small md:flex">
+              {groupsOf(r).map((g) => (
+                <span key={g.label} className={g.rejected ? 'text-muted-foreground' : undefined}>
+                  {g.count} {g.label}
+                </span>
+              ))}
             </span>
           )
         }
@@ -475,7 +502,7 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
       key: 'deprecation',
       header: 'Transition date',
       sortable: true,
-      className: 'min-w-[11rem]',
+      className: 'min-w-[8rem] xl:min-w-[11rem]',
       phone: 'meta',
       phoneText: (r) => r.t.deprecationDate || 'No reviewed transition date recorded',
       render: (r) => {
@@ -562,6 +589,7 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
       <DataTable
         title="Algorithm transition"
         aside={sortTool}
+        description={<TableScrollCue />}
         info={
           <>
             <strong>A migration path is not a drop-in replacement.</strong> A KEM establishes key

@@ -38,6 +38,7 @@ import { tierChip } from './algorithmChips'
 import { compareMissingLast } from '@/components/ui/missingData'
 import type { AlgorithmStatusTier } from '../../data/algorithmStatusTier'
 import { SpacedMissingAwareText } from './MissingValueCue'
+import { TableScrollCue } from './TableScrollCue'
 
 /**
  * What the RAM column can and cannot tell a reader.
@@ -542,6 +543,7 @@ function BrowseTable({
   return (
     <DataTable
       title="All algorithms"
+      description={<TableScrollCue />}
       aside={tools}
       info={
         <>

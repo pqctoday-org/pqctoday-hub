@@ -1240,8 +1240,9 @@ export const MainLayout = () => {
 
                 {/* Desktop location & My Work quick entry */}
                 <div className="hidden lg:flex min-w-0 items-center gap-5 pl-2">
+                  {/* Below xl there is no room for it ("A…"); the page's heading and the rail name the page. */}
                   <span
-                    className="truncate text-sm font-semibold text-foreground"
+                    className="hidden truncate text-sm font-semibold text-foreground xl:block"
                     title={currentLabel}
                   >
                     {currentLabel}

@@ -34,12 +34,15 @@ export type AlgorithmsTabFrameProps = {
    * and Detailed Comparison carry theirs on their own tables; the other tabs name theirs here.
    */
   mainTarget?: string
+  /** The plain sentences that open the tab's main block: what its table shows and how to read it. */
+  intro?: ReactNode
 } & Omit<ListPageProps, 'header' | 'notice' | 'tabs' | 'className'>
 
 export function AlgorithmsTabFrame({
   shell,
   tabNotice,
   mainTarget,
+  intro,
   main,
   ...slots
 }: AlgorithmsTabFrameProps) {
@@ -59,14 +62,17 @@ export function AlgorithmsTabFrame({
       nextAction={shell?.nextAction}
       className={shell?.className}
       main={
-        mainTarget ? (
-          // The same column the shape gives the main block, so the anchor changes no spacing.
-          <div data-workshop-target={mainTarget} className="flex min-w-0 flex-col gap-2">
-            {main}
-          </div>
-        ) : (
-          main
-        )
+        <>
+          {shell && intro}
+          {mainTarget ? (
+            // The same column the shape gives the main block, so the anchor changes no spacing.
+            <div data-workshop-target={mainTarget} className="flex min-w-0 flex-col gap-2">
+              {main}
+            </div>
+          ) : (
+            main
+          )}
+        </>
       }
       {...slots}
     />

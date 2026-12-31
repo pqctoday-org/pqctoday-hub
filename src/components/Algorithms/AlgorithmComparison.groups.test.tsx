@@ -39,8 +39,9 @@ describe('Transition Guide — one row per classical algorithm', () => {
     const names = Array.from(
       new Set(rsa.map((t) => t.pqc.split(/\s*\(/)[0].trim()).filter(Boolean))
     )
-    // The closed row names every successor once and shows no path of its own.
-    expect(screen.getAllByText(names.join(' · ')).length).toBeGreaterThan(0)
+    // The closed row names every successor and shows no path of its own.
+    const closed = document.querySelector('table')?.textContent ?? ''
+    for (const name of names) expect(closed).toContain(name)
     expect(screen.queryByText(/Public key:/)).not.toBeInTheDocument()
     fireEvent.click(
       screen.getAllByRole('button', { name: /^Show the \d+ paths of RSA 2048-bit/ })[0]

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { TableScrollCue } from './TableScrollCue'
 import { Cpu, ExternalLink } from 'lucide-react'
 import { Link } from 'react-router'
 import { Expander } from '@/components/grammar'
@@ -33,6 +34,7 @@ export function HardwareBenchmarkEvidence({ bare = false }: { bare?: boolean } =
         The M4 Pro ran inside a bench container with about 18% background CPU load. Each cell is one
         reported value; no run-to-run spread is recorded for these figures.
       </p>
+      <TableScrollCue className="mt-3" />
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[520px] text-left text-xs">
           <caption className="sr-only">

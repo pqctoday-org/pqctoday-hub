@@ -37,6 +37,7 @@ import {
 import type { IndustryUseCase } from '../../data/industryLandscapeData'
 import { parseGlossaryText } from '../../utils/parseGlossary'
 import { proofRefLabel } from '../../data/constructionRefLabels'
+import { TableScrollCue } from './TableScrollCue'
 
 /** Shown where an instantiation names no algorithm (the source does not name one). */
 export const NO_ALGORITHM_TEXT = 'no algorithm named in the source'
@@ -593,11 +594,14 @@ export function ConstructionsOverview({
         ● used today · ○ migration target · ◐ both. Constructions used only inside another one (for
         example key derivation inside HPKE) are not listed here.
       </p>
+      <TableScrollCue className="max-md:hidden" />
       <div className="hidden overflow-x-auto md:block">
         <table className="text-xs">
           <thead>
             <tr>
-              <th className="px-2 py-1 text-left font-medium text-muted-foreground">Industry</th>
+              <th className="sticky left-0 z-10 bg-card px-2 py-1 text-left font-medium text-muted-foreground">
+                Industry
+              </th>
               {used.map((c) => (
                 <th key={c.id} className="px-1 py-1 font-medium text-muted-foreground">
                   <Button
@@ -615,7 +619,7 @@ export function ConstructionsOverview({
           <tbody>
             {rows.map((ind) => (
               <tr key={ind} className="border-t border-border">
-                <td className="px-2 py-1 text-foreground">{ind}</td>
+                <td className="sticky left-0 z-10 bg-card px-2 py-1 text-foreground">{ind}</td>
                 {used.map((c) => {
                   const v = cell(ind, c.id)
                   return (
