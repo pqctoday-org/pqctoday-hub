@@ -1948,7 +1948,7 @@ export function SimulationView() {
         extra:
           fp.parallelWith && fp.parallelWith.length > 0 ? (
             <span
-              className="shrink-0 rounded-full bg-secondary/15 px-1.5 py-0.5 font-mono text-sim-micro font-bold text-secondary"
+              className="type-chip shrink-0 rounded-[4px] bg-secondary/15 px-1.5 py-0.5 font-mono font-bold text-secondary"
               title={`Runs ${fp.cadence} with ${fp.parallelWith
                 .map((id) => FRAMEWORK_PHASES[id].name)
                 .join(', ')} — work them together, not strictly in sequence.`}
@@ -4106,7 +4106,7 @@ export function SimulationView() {
               </span>
             </div>
             <div
-              title={`Illustrative game funds — ${availableBudgetM} available (earned ${budgetSecured}, spent ${spentBudgetM}, target ${budgetTarget}). Game units are not currency and do not represent program funding.`}
+              title={`Illustrative game funds — ${availableBudgetM} available`}
               className="flex flex-col gap-px px-2.5 py-1.5 text-left"
             >
               <span className="type-eyebrow font-mono text-sim-micro font-bold text-muted-foreground">
@@ -4777,7 +4777,7 @@ export function SimulationView() {
                   <div className="flex min-h-0 flex-col overflow-auto rounded-xl border border-border bg-card p-3">
                     <div className="mb-2 flex items-center justify-between">
                       <Eyebrow>Phase journey</Eyebrow>
-                      <span className="rounded-full bg-muted px-2 py-0.5 font-mono text-sim-chip font-bold text-muted-foreground">
+                      <span className="type-chip rounded-[4px] bg-muted px-2 py-0.5 font-mono font-bold text-muted-foreground">
                         0 → 7 → ◆
                       </span>
                     </div>
@@ -4801,7 +4801,7 @@ export function SimulationView() {
                 <div className="flex min-h-0 flex-col rounded-xl border border-border bg-card p-5">
                   <div className="mb-1 flex flex-wrap items-center gap-2.5">
                     <span
-                      className={`rounded-full px-2 py-0.5 font-mono text-sim-micro font-bold ${
+                      className={`type-chip rounded-[4px] px-2 py-0.5 font-mono font-bold ${
                         phaseCleared ? 'bg-success/15 text-success' : 'bg-primary/15 text-primary'
                       }`}
                     >
@@ -4816,7 +4816,7 @@ export function SimulationView() {
                       // W2c: be honest that an AI-delegated phase wasn't learned by the
                       // player — the maturity credit is real, the understanding isn't.
                       <>
-                        <span className="rounded-full bg-warning/15 px-2 py-0.5 font-mono text-sim-chip font-bold text-warning">
+                        <span className="type-chip rounded-[4px] bg-warning/15 px-2 py-0.5 font-mono font-bold text-warning">
                           RUN BY AI · UNVERIFIED
                         </span>
                         <Expander compact title="What this means">
@@ -5265,7 +5265,7 @@ export function SimulationView() {
                                           {earned ? 'passed ✓' : `${done}/${total} checks`}
                                         </span>
                                         {goal && (
-                                          <span className="shrink-0 rounded-full bg-warning/15 px-2 py-0.5 font-mono text-sim-chip font-bold text-warning">
+                                          <span className="type-chip shrink-0 rounded-[4px] bg-warning/15 px-2 py-0.5 font-mono font-bold text-warning">
                                             GOAL
                                           </span>
                                         )}
@@ -5854,7 +5854,7 @@ export function SimulationView() {
                                     </span>
                                   </span>
                                   <span
-                                    className={`rounded-full px-1.5 py-0.5 text-sim-micro font-bold ${
+                                    className={`type-chip rounded-[4px] px-1.5 py-0.5 font-bold ${
                                       readinessTrend.delta > 0
                                         ? 'bg-success/15 text-success'
                                         : 'bg-muted text-muted-foreground'
@@ -6282,7 +6282,7 @@ export function SimulationView() {
                                                 {track.label.split('—')[0].trim()}
                                               </span>
                                               {lead && (
-                                                <span className="shrink-0 rounded-full bg-secondary/20 px-1.5 py-0.5 font-mono text-sim-chip font-bold text-secondary">
+                                                <span className="type-chip shrink-0 rounded-[4px] bg-secondary/20 px-1.5 py-0.5 font-mono font-bold text-secondary">
                                                   lead
                                                 </span>
                                               )}

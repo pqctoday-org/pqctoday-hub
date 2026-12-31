@@ -355,11 +355,11 @@ export function MigrationKeyCard({ config, engine, onKeystoreChange, activeMode,
         </div>
         {quantumSafe !== null &&
           (quantumSafe ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-status-success/10 px-2 py-0.5 type-small font-semibold text-status-success">
+            <span className="type-chip inline-flex items-center gap-1 rounded-[4px] bg-status-success/10 px-2 py-0.5 font-semibold text-status-success">
               <ShieldCheck size={11} /> quantum-safe
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-full bg-status-error/10 px-2 py-0.5 type-small font-semibold text-status-error">
+            <span className="type-chip inline-flex items-center gap-1 rounded-[4px] bg-status-error/10 px-2 py-0.5 font-semibold text-status-error">
               <ShieldAlert size={11} /> at risk
             </span>
           ))}

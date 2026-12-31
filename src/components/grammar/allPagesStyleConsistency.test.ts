@@ -48,45 +48,10 @@ interface Violation {
  * enforced at strict zero across all six invariants.
  */
 const PENDING_REMEDIATION_LIMITS: Record<string, Partial<Record<StyleViolationKind, number>>> = {
-  Algorithms: {
-    legacyButtonVariant: 5,
-    pillReadOnlyBadge: 16,
-    longTitleTooltip: 4,
-  },
-  BusinessCenter: {
-    pillReadOnlyBadge: 3,
-  },
-  Compliance: {
-    inlineDomFontSize: 1,
-  },
-  Migrate: {
-    hardcodedTouchHeight: 1,
-    legacyButtonVariant: 1,
-    pillReadOnlyBadge: 2,
-  },
   PKILearning: {
     adHocPixelText: 55,
-    hardcodedTouchHeight: 1,
     legacyButtonVariant: 16,
     pillReadOnlyBadge: 42,
-  },
-  Playground: {
-    legacyButtonVariant: 31,
-    pillReadOnlyBadge: 17,
-    longTitleTooltip: 3,
-  },
-  Report: {
-    pillReadOnlyBadge: 3,
-    inlineDomFontSize: 1,
-  },
-  Simulation: {
-    pillReadOnlyBadge: 8,
-    longTitleTooltip: 1,
-    inlineDomFontSize: 3,
-  },
-  World: {
-    legacyButtonVariant: 8,
-    pillReadOnlyBadge: 4,
   },
 }
 

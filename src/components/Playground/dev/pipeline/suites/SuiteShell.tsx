@@ -124,7 +124,7 @@ export const SuiteShell = ({
             )}
             {running ? 'Running…' : runLabel}
           </Button>
-          <span className="inline-flex items-center gap-1 rounded-full border border-status-success/40 bg-status-success/10 px-2 py-0.5 type-small text-status-success">
+          <span className="type-chip inline-flex items-center gap-1 rounded-[4px] border border-status-success/40 bg-status-success/10 px-2 py-0.5 text-status-success">
             ✓ synced
           </span>
           <TabsList data-tour="pkcs-suite-view-tabs">

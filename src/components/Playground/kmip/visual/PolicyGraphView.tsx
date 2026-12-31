@@ -915,7 +915,7 @@ export function PolicyGraphView({
                   <Icon size={13} />
                   {rt.label}
                   {rt.badge ? (
-                    <span className="rounded-full bg-destructive px-1.5 type-small font-bold text-destructive-foreground">
+                    <span className="type-chip rounded-[4px] bg-destructive px-1.5 font-bold text-destructive-foreground">
                       {rt.badge}
                     </span>
                   ) : null}
@@ -1123,7 +1123,7 @@ export function PolicyGraphView({
             {yamlDirty && (
               <div className="mt-2 flex items-center gap-2">
                 <Button
-                  variant="gradient"
+                  variant="primary"
                   size="sm"
                   onClick={applyYamlDraft}
                   className="h-7 gap-1.5 px-2.5 type-small"

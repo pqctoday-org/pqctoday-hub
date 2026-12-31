@@ -55,7 +55,7 @@ export const renderPqcSupport = (support: string): React.ReactElement => {
   }
   return (
     <span
-      className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border ${badgeClass}`}
+      className={`type-chip inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] border ${badgeClass}`}
     >
       {support || 'Unknown'}
     </span>
@@ -66,7 +66,7 @@ export const renderQuantumTech = (quantumTech: string | undefined): React.ReactE
   if (!quantumTech) return null
   return (
     <span
-      className="type-small px-1.5 py-0.5 rounded-full font-bold border bg-status-info/10 text-status-info border-status-info/20"
+      className="type-chip px-1.5 py-0.5 rounded-[4px] font-bold border bg-status-info/10 text-status-info border-status-info/20"
       title="Quantum hardware technology"
     >
       {quantumTech}

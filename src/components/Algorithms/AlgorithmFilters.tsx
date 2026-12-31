@@ -163,7 +163,7 @@ function QuickViewSegmented({
         <Button
           key={id}
           type="button"
-          variant={active === id ? 'gradient' : 'ghost'}
+          variant={active === id ? 'primary' : 'ghost'}
           size="sm"
           onClick={() => onQuickView(id)}
           className="min-h-touch md:min-h-0 md:h-7 gap-1 px-2 text-xs"
@@ -272,12 +272,12 @@ export function AlgorithmFilters({
         {/* CNSA 2.0 lens toggle — primary-tinted when active */}
         {onToggleCnsaLens && (
           <Button
-            variant={cnsaLens ? 'gradient' : 'outline'}
+            variant={cnsaLens ? 'primary' : 'outline'}
             size="sm"
             onClick={onToggleCnsaLens}
             aria-pressed={cnsaLens}
             className="min-h-touch md:min-h-0 md:h-7 gap-1.5 px-2 text-xs"
-            title="Filter to the NSA CNSA 2.0 suite — ML-KEM-1024 / ML-DSA-87 required; SLH-DSA excluded"
+            aria-label="Filter to the NSA CNSA 2.0 suite (ML-KEM-1024 and ML-DSA-87 required; SLH-DSA excluded)"
           >
             <ShieldCheck size={13} aria-hidden="true" />
             CNSA 2.0
@@ -287,12 +287,12 @@ export function AlgorithmFilters({
         {/* Research-gap toggle — narrows to algorithms with an incomplete data row */}
         {onToggleResearchGapOnly && (
           <Button
-            variant={researchGapOnly ? 'gradient' : 'outline'}
+            variant={researchGapOnly ? 'primary' : 'outline'}
             size="sm"
             onClick={onToggleResearchGapOnly}
             aria-pressed={researchGapOnly}
             className="min-h-touch md:min-h-0 md:h-7 gap-1.5 px-2 text-xs"
-            title="Filter to algorithms with at least one 'Research needed' field"
+            aria-label="Filter to algorithms with at least one Research needed field"
           >
             <Lightbulb size={13} aria-hidden="true" />
             Research needed
@@ -349,7 +349,7 @@ export function AlgorithmFilters({
           {roleDefaults.map(({ key, label }) => (
             <span
               key={key}
-              className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-muted px-2.5 py-1 text-xs text-foreground"
+              className="type-chip inline-flex items-center gap-1 rounded-[4px] border border-primary/30 bg-muted px-2.5 py-1 text-foreground"
             >
               Role default: {label}
               <Button

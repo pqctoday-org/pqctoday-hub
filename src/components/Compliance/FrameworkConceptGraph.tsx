@@ -118,6 +118,7 @@ function ConceptNode({ data }: NodeProps) {
   const colors = colorsFor(d.sourceType, d.isCenter)
   return (
     <div
+      className="type-small"
       style={{
         width: NODE_WIDTH,
         minHeight: NODE_MIN_HEIGHT,
@@ -125,7 +126,6 @@ function ConceptNode({ data }: NodeProps) {
         border: `2px ${colors.borderStyle} ${colors.border}`,
         borderRadius: 6,
         padding: '6px 10px',
-        fontSize: 12,
         lineHeight: 1.3,
         color: colors.text,
         display: 'flex',
@@ -137,7 +137,7 @@ function ConceptNode({ data }: NodeProps) {
     >
       <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
       <div style={{ fontWeight: d.isCenter ? 600 : 500, wordBreak: 'break-word' }}>{d.label}</div>
-      <div style={{ fontSize: 10, opacity: 0.7, marginTop: 2 }}>{kindOf(d)}</div>
+      <div className="type-chip mt-0.5 opacity-70">{kindOf(d)}</div>
       {d.primaryUrl ? (
         <a
           href={d.primaryUrl}

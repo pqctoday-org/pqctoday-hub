@@ -140,7 +140,7 @@ export const LearnStepper = ({ steps }: LearnStepperProps) => {
       {/* Mark as Read — manual override for users who skim or use screen readers */}
       <div className="flex justify-end mt-6">
         {allDone ? (
-          <div className="flex items-center gap-2 px-6 py-3 min-h-[44px] rounded-lg bg-status-success/15 border border-status-success/30 text-status-success text-sm font-semibold">
+          <div className="flex items-center gap-2 px-6 py-3 min-h-touch rounded-lg bg-status-success/15 border border-status-success/30 text-status-success text-sm font-semibold">
             <CheckCircle size={16} />
             Reading Complete!
           </div>

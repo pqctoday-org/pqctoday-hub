@@ -650,7 +650,7 @@ export function DecisionSection({
               </span>
               {assessRec && (
                 <span
-                  className="shrink-0 rounded-full bg-secondary/15 px-2 py-0.5 font-mono text-sim-chip font-bold text-secondary"
+                  className="type-chip shrink-0 rounded-[4px] bg-secondary/15 px-2 py-0.5 font-mono font-bold text-secondary"
                   title="Flagged by your assessment"
                 >
                   ★ Assess · {assessRec.category}

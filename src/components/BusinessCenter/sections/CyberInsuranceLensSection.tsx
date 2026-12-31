@@ -288,7 +288,7 @@ export function CyberInsuranceLensSection() {
                   <div key={gap.scenario} className="flex items-center justify-between gap-2">
                     <span className="text-xs text-foreground">{gap.scenarioLabel}</span>
                     <span
-                      className={`type-small font-medium px-2 py-0.5 rounded-full border ${cfg.className}`}
+                      className={`type-chip font-medium px-2 py-0.5 rounded-[4px] border ${cfg.className}`}
                     >
                       {cfg.label}
                     </span>

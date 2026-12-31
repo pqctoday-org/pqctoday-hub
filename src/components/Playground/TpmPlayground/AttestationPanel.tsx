@@ -446,7 +446,7 @@ export function AttestationPanel({ isWasmReady }: Props) {
               {MLDSA_AK_SPECS.map((spec) => (
                 <Button
                   key={spec.label}
-                  variant={ak.label === spec.label ? 'gradient' : 'outline'}
+                  variant={ak.label === spec.label ? 'primary' : 'outline'}
                   size="sm"
                   onClick={() => setAk(spec)}
                 >
@@ -464,14 +464,14 @@ export function AttestationPanel({ isWasmReady }: Props) {
             <div className="type-eyebrow text-muted-foreground font-mono">Operation</div>
             <div className="flex gap-2 mt-2">
               <Button
-                variant={operation === 'quote' ? 'gradient' : 'outline'}
+                variant={operation === 'quote' ? 'primary' : 'outline'}
                 size="sm"
                 onClick={() => setOperation('quote')}
               >
                 TPM2_Quote
               </Button>
               <Button
-                variant={operation === 'certify' ? 'gradient' : 'outline'}
+                variant={operation === 'certify' ? 'primary' : 'outline'}
                 size="sm"
                 onClick={() => setOperation('certify')}
               >
@@ -520,7 +520,7 @@ export function AttestationPanel({ isWasmReady }: Props) {
           />
         </div>
 
-        <Button variant="gradient" onClick={run} disabled={!isWasmReady || busy || tpmBusy}>
+        <Button variant="primary" onClick={run} disabled={!isWasmReady || busy || tpmBusy}>
           <Play className="h-4 w-4 mr-2" />
           {busy ? 'Running…' : `Run ${operation === 'quote' ? 'Quote' : 'Certify'}`}
         </Button>

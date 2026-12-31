@@ -74,7 +74,7 @@ function CapabilityWarning({
         </div>
       </div>
       <div className="flex gap-2">
-        <Button variant="gradient" size="sm" onClick={onContinue} className="flex-1">
+        <Button variant="primary" size="sm" onClick={onContinue} className="flex-1">
           Continue Anyway
         </Button>
         <Button variant="outline" size="sm" onClick={onFallback} className="flex-1">

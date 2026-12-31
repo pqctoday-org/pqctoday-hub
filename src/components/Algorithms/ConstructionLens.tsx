@@ -90,7 +90,7 @@ export function StatusBadge({ status }: { status: StandardsStatus }) {
 export function OutlookBadge({ outlook }: { outlook: PqcOutlook }) {
   return (
     <span
-      className={`rounded-full border px-2 py-0.5 type-small font-medium ${OUTLOOK_CHIP[outlook]}`}
+      className={`type-chip rounded-[4px] border px-2 py-0.5 font-medium ${OUTLOOK_CHIP[outlook]}`}
       data-testid={`outlook-${outlook}`}
     >
       {PQC_OUTLOOK_LABEL[outlook]}
@@ -127,7 +127,7 @@ export function ConstructionChip({
       {id}
       {count !== undefined && (
         <span
-          className={`ml-1 rounded-full px-1 type-small tabular-nums ${
+          className={`type-chip ml-1 rounded-[4px] px-1 tabular-nums ${
             active ? 'bg-primary-foreground/20' : 'bg-foreground/10'
           }`}
           title={countTitle}

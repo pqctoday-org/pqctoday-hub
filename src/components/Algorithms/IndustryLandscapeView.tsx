@@ -180,7 +180,7 @@ function MarketSizeBadge({ m }: { m: IndustryMarketSize }) {
     // library is for — so attribution stays visible without an outbound link.
     <span
       title={`${m.figureAsStated} — ${m.mainSource} (${m.regionScope} ${metric}, ${m.marketSizeYear})`}
-      className="inline-flex max-w-full flex-wrap items-center gap-x-1 rounded-full bg-primary/10 px-2 py-0.5 text-left text-xs font-medium leading-snug text-primary"
+      className="type-chip inline-flex max-w-full flex-wrap items-center gap-x-1 rounded-[4px] bg-primary/10 px-2 py-0.5 text-left font-medium leading-snug text-primary"
     >
       {formatMarketSize(m.marketSizeUsd)}
       <span className="font-normal">
@@ -676,7 +676,7 @@ function UseCaseCard({
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <span
-            className={`shrink-0 rounded-full px-2 py-0.5 type-small font-medium ${STATUS_STYLE[uc.migrationStatus]}`}
+            className={`type-chip shrink-0 rounded-[4px] px-2 py-0.5 font-medium ${STATUS_STYLE[uc.migrationStatus]}`}
           >
             {STATUS_LABEL[uc.migrationStatus]}
           </span>
@@ -1110,8 +1110,8 @@ function CyberOpportunityBadge({ industry }: { industry: string }) {
   if (!est) return null
   return (
     <span
-      title={`Estimated cybersecurity-opportunity range — ${est.confidence} confidence. Basis: ${est.basis}. Not an official statistic: mixes ENISA sector data with lower-rigor semi-official surveys, self-computed. See INDUSTRY-CYBER-OPPORTUNITY-RANKING-REPORT-08172026.md.`}
-      className="inline-flex items-center gap-1 rounded-full bg-status-info/10 px-2 py-0.5 text-xs font-medium text-status-info"
+      aria-label={`Estimated cybersecurity opportunity range (${est.confidence} confidence). Basis: ${est.basis}`}
+      className="type-chip inline-flex items-center gap-1 rounded-[4px] bg-status-info/10 px-2 py-0.5 font-medium text-status-info"
     >
       Est. cyber opportunity: {formatMarketSizeRange(est.lo, est.hi)}
       <span className="font-normal">({est.confidence} confidence)</span>
@@ -1597,8 +1597,8 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                   </span>
                   {mechanismDef.cycloneDxFamilies.length > 0 ? (
                     <span
-                      className="inline-flex items-center gap-1 rounded bg-primary/10 px-2 py-0.5 text-xs text-primary"
-                      title={`CycloneDX ${CYCLONEDX_REGISTRY.specVersion} cryptography registry algorithmFamily (registry data ${CYCLONEDX_REGISTRY.verifiedAgainst})`}
+                      className="type-chip inline-flex items-center gap-1 rounded-[4px] bg-primary/10 px-2 py-0.5 text-primary"
+                      title={`CycloneDX ${CYCLONEDX_REGISTRY.specVersion} algorithmFamily (${CYCLONEDX_REGISTRY.verifiedAgainst})`}
                     >
                       CycloneDX: {mechanismDef.cycloneDxFamilies.join(', ')}
                     </span>

@@ -43,7 +43,7 @@ export function AlgorithmCompareBar({
 
           {/* Locked function type — set by the first pick */}
           {compareType && (
-            <span className="hidden sm:flex items-center gap-1 type-small sm:text-xs bg-primary/10 text-primary border border-primary/30 rounded-full px-2 py-0.5 whitespace-nowrap">
+            <span className="hidden sm:flex items-center gap-1 type-chip bg-primary/10 text-primary border border-primary/30 rounded-[4px] px-2 py-0.5 whitespace-nowrap">
               <Lock size={10} aria-hidden="true" />
               <span className="font-semibold">{compareType} only</span>
             </span>
@@ -51,7 +51,7 @@ export function AlgorithmCompareBar({
 
           {/* Baseline chip (locked) */}
           {baselineName && (
-            <span className="flex items-center gap-1 type-small sm:text-xs bg-muted text-foreground border border-primary/50 rounded-full px-2 sm:px-2.5 py-0.5 whitespace-nowrap">
+            <span className="flex items-center gap-1 type-chip bg-muted text-foreground border border-primary/50 rounded-[4px] px-2 sm:px-2.5 py-0.5 whitespace-nowrap">
               <span className="font-semibold text-primary uppercase hidden sm:inline">
                 Baseline
               </span>
@@ -82,7 +82,7 @@ export function AlgorithmCompareBar({
             {Array.from({ length: emptySlots }).map((_, i) => (
               <span
                 key={`slot-${i}`}
-                className="type-small sm:text-xs text-muted-foreground border border-dashed border-border rounded-full px-2 sm:px-3 py-0.5 select-none whitespace-nowrap"
+                className="type-chip text-muted-foreground border border-dashed border-border rounded-[4px] px-2 sm:px-3 py-0.5 select-none whitespace-nowrap"
               >
                 + add
               </span>
@@ -100,7 +100,7 @@ export function AlgorithmCompareBar({
             Clear
           </Button>
           <Button
-            variant="gradient"
+            variant="primary"
             size="sm"
             disabled={!canCompare}
             onClick={onCompare}
