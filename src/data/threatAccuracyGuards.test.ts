@@ -60,10 +60,16 @@ describe('Threats accuracy guards', () => {
   })
 
   it('does not publish superseded 2033 CNSA dates in active threat records', () => {
-    const currentCnsaRows = threatsData.filter((threat) => /CNSA 2\.0/i.test(threat.description))
+    // A record counts when its text or its named source is the CNSA 2.0 guidance.
+    const currentCnsaRows = threatsData.filter((threat) =>
+      /CNSA 2\.0/i.test(`${threat.description} ${threat.mainSource}`)
+    )
     expect(currentCnsaRows.length).toBeGreaterThan(0)
     for (const threat of currentCnsaRows) {
-      expect(threat.description, threat.threatId).not.toMatch(/\b2033\b/)
+      expect(
+        `${threat.description} ${threat.cryptoAtRisk} ${threat.pqcReplacement}`,
+        threat.threatId
+      ).not.toMatch(/\b2033\b/)
     }
   })
 
@@ -90,11 +96,18 @@ describe('Threats accuracy guards', () => {
   })
 
   it('does not retain the known expired future-tense statements', () => {
-    const textById = new Map(threatsData.map((threat) => [threat.threatId, threat.description]))
-    expect(textById.get('IT-002')).not.toMatch(/will start accepting|late 2025 or in 2026/i)
-    expect(textById.get('IT-003')).not.toMatch(/first validated modules expected/i)
-    expect(textById.get('CRIT-001')).not.toMatch(/consultation through end-2025/i)
-    expect(textById.get('CRYPTO-002')).not.toMatch(/Ethereum plans to use/i)
+    const expired = [
+      /will start accepting|late 2025 or in 2026/i,
+      /first validated modules expected/i,
+      /consultation through end-2025/i,
+      /Ethereum plans to use/i,
+    ]
+    expect(threatsData.length).toBeGreaterThan(0)
+    for (const threat of threatsData) {
+      for (const phrase of expired) {
+        expect(threat.description, threat.threatId).not.toMatch(phrase)
+      }
+    }
   })
 
   it('publishes only the official URL for the current CNSA FAQ library entry', () => {
