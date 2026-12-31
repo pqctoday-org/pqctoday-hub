@@ -35346,6 +35346,21 @@
       "identity": "MATCH",
       "file": "AI-0059.html",
       "status": "downloaded"
+    },
+    {
+      "refId": "AI-0038",
+      "filename": "AI-0038.pdf",
+      "sizeBytes": 152866,
+      "contentType": "application/pdf",
+      "url": "https://www.korea.kr/common/download.do?fileId=198618928&tblKey=GMN",
+      "sha256": "e3093e25ee32074f31269bdaa5699c514a5c66f8158987cc9a3b09c918966902",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-31T13:55:12.681609+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "UNCONFIRMED",
+      "file": "AI-0038.pdf",
+      "status": "downloaded"
     }
   ],
   "archivedEntries": [
