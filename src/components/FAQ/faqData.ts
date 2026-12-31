@@ -908,7 +908,7 @@ export const FAQ_DATA: FAQCategory[] = [
         id: 'world-globe',
         question: 'What is the World page (/world)?',
         answer:
-          'The World page (/world) opens on an interactive City of everyday buildings showing the cryptography behind each industry’s services, what a quantum computer or AI-assisted attack changes, and how far each has moved to post-quantum algorithms. You can switch to the 3D Globe (or a 2D atlas and sites directory on phones) to explore 637 verified real-world infrastructure sites and 72 routes across 61 layers, each backed by source quotes and linked to Hub timelines, compliance frameworks, leaders, vendors, and learning modules.',
+          'The World page (/world) opens on an interactive City of everyday buildings showing the cryptography behind each industry’s services, what a quantum computer or AI-assisted attack changes, and how far each has moved to post-quantum algorithms. You can switch to the 3D Globe (or a 2D atlas and sites directory on phones) to explore 652 infrastructure sites (120 of them illustrative country or region points) and 72 illustrative routes across 61 layers, each backed by source quotes and linked to Hub timelines, compliance frameworks, leaders, vendors, and learning modules.',
         deepLink: '/world',
       },
       {

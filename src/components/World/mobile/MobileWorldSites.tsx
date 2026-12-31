@@ -485,7 +485,7 @@ export function MobileWorldSites({
             }}
             placeholder={
               subView === 'routes'
-                ? 'Search submarine cables, QKD & shipping routes…'
+                ? 'Search submarine cables & shipping routes…'
                 : 'Search sites, places, layers…'
             }
             className="type-field min-h-touch w-full rounded-xl border border-border bg-card pl-9 pr-3 text-foreground placeholder:text-fg2 focus-visible:outline-2 focus-visible:outline-ring"

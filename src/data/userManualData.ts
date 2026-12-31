@@ -92,7 +92,7 @@ export const pageManuals: Record<PageId, PageManual> = {
       },
       {
         heading: 'Globe View: Infrastructure Layers & Country Presence',
-        body: 'Switch to Globe to inspect real-world infrastructure pins and corridors (submarine cables, QKD backbones, HSM sites, PKI authorities, chip fabs, quantum hardware makers, and AI security labs). The Globe opens with a clean core infrastructure preset and a one-click Show all 61 layers toggle. Click any highlighted jurisdiction — including national drawers, the European Union drawer, or Global & International — to inspect its Timeline milestones, Compliance frameworks, and Leaders, or open any pin to read its verified source quote.',
+        body: 'Switch to Globe to inspect real-world infrastructure pins and corridors (submarine cables, HSM sites, PKI authorities, chip fabs, quantum hardware makers, and AI security labs). The Globe opens with a clean core infrastructure preset and a one-click Show all 61 layers toggle. Click any highlighted jurisdiction — including national drawers, the European Union drawer, or Global & International — to inspect its Timeline milestones, Compliance frameworks, and Leaders, or open any pin to read its verified source quote.',
       },
       {
         heading: 'Phone 2D Atlas, Map, Tour & Sites',
