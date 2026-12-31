@@ -33,15 +33,45 @@ export function storyTextHash(story: CityStory): string {
   )
 }
 
-/** Shown stories that have no question, each with the reason. A new story goes here or gets one. */
-export const STORIES_WITHOUT_QUESTION: Readonly<Record<string, string>> = {
-  cloud_backup:
-    'The fix names several methods for different parts of the backup, and the story does not say enough about each for one clear answer.',
-  instant_payment:
-    'The story does not say which detail makes the systems accept the false instructions, so no single answer is certain.',
-}
-
 export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
+  cloud_backup: {
+    prompt: 'How can the group open backup archives that it copied years ago?',
+    options: [
+      { id: 'a', label: 'An employee gives it the password of the offsite vault' },
+      { id: 'b', label: 'The backups were stored without any encryption' },
+      { id: 'c', label: 'The backup software installs a false update' },
+      {
+        id: 'd',
+        label:
+          'A future quantum computer recovers the private key from the recorded backup transfer',
+      },
+    ],
+    correctId: 'd',
+    explanation:
+      'A future quantum computer could recover the private key from the copied transfer, so the group could decrypt what was sent. Changing the keys later does not protect a copy already taken: the transfer needs post-quantum protection before it is sent.',
+    answerFrom: [
+      'A future quantum computer recovers the private key from a recorded backup transfer, letting the attacker decrypt the captured archive.',
+      'Backup transfers copied in transit years ago become readable.',
+    ],
+    storyTextHash: '05e2419b',
+  },
+  instant_payment: {
+    prompt: 'What could have caught the false payments sent from inside the bank?',
+    options: [
+      { id: 'a', label: 'Stronger encryption on the payment network' },
+      { id: 'b', label: 'Checking each outgoing payment against rules the bank has set' },
+      { id: 'c', label: 'A post-quantum signature on every payment' },
+      { id: 'd', label: 'Longer passwords for the bank’s customers' },
+    ],
+    correctId: 'b',
+    explanation:
+      'The payments were sent in the bank’s own name through its own gateway, so encryption would only have hidden them on the way and a signature would have passed them as genuine. Payment controls look at the payment itself and can spot one that is out of character.',
+    answerFrom: [
+      "Payment instructions are sent in the bank's own name from inside its network.",
+      'each outgoing payment is checked, as it is sent, against rules the bank has set, so one that is out of character can be spotted.',
+    ],
+    storyTextHash: '39767467',
+  },
   power: {
     prompt: 'How does the attacker get the substation equipment to obey?',
     options: [

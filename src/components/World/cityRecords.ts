@@ -1,14 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// A record of the site by its own title and publisher, for the City's links.
+// A record of the site by its own title and publisher, for the City's source lines and links.
 // A record's id is what the address needs; a reader is shown the document's name instead.
 import { libraryHref, resolveLibraryRef } from '@/components/Algorithms/libraryRef'
+import { AI_DOCUMENTS } from '@/data/aiReferencesData'
 import { libraryData, type LibraryItem } from '@/data/libraryData'
+import { collectionLink } from '@/data/referenceCollections'
+import { retiredThreats, threatsData } from '@/data/threatsData'
+import { threatHeadline } from './cityThreats'
 
 export interface NamedRecord {
   title: string
-  /** Who published the document. */
+  /** Who published the document; absent for the site's own Threats records. */
   publisher?: string
   href: string
+  /** Where the site keeps the record: "in the Library". */
+  place: string
 }
 
 const LIBRARY = new Map<string, LibraryItem>()
@@ -17,6 +23,8 @@ const addItem = (item: LibraryItem): void => {
   item.children?.forEach(addItem)
 }
 libraryData.forEach(addItem)
+const THREATS = new Map(threatsData.map((t) => [t.threatId, t]))
+const AI_DOCS = new Map(AI_DOCUMENTS.map((d) => [d.referenceId, d]))
 
 /** A document the Library holds, or undefined: nothing is named that the Library does not name. */
 export function libraryRecord(ref: string): NamedRecord | undefined {
@@ -26,6 +34,7 @@ export function libraryRecord(ref: string): NamedRecord | undefined {
     title: item.documentTitle,
     publisher: item.authorsOrOrganization || undefined,
     href: libraryHref(ref),
+    place: 'in the Library',
   }
 }
 
@@ -39,4 +48,29 @@ export function publisherInWords(publisher: string): string {
   const list = names.length > 1 ? names : names[0].length > 60 ? names[0].split(/\s*,\s*/) : names
   if (list.length > 2) return `${list[0]} and others`
   return list.join(' and ')
+}
+
+/** The record a story is based on: a threat, a document of the AI library or one of the Library. */
+export function storyRecord(recordId: string): NamedRecord {
+  const href = `/threats?open=${encodeURIComponent(recordId)}`
+  const threat = THREATS.get(recordId)
+  if (threat) return { title: threatHeadline(threat), href, place: 'on the Threats page' }
+  // A record retired since keeps its address: the Threats page says what happened to it.
+  if (retiredThreats.has(recordId))
+    return { title: 'A record since withdrawn', href, place: 'on the Threats page' }
+  const doc = AI_DOCS.get(recordId)
+  if (doc)
+    return {
+      title: doc.title,
+      publisher: doc.publisher || undefined,
+      href: collectionLink('ai', recordId),
+      place: 'in the AI library',
+    }
+  return (
+    libraryRecord(recordId) ?? {
+      title: 'Search the Library for this document',
+      href: libraryHref(recordId),
+      place: 'in the Library',
+    }
+  )
 }

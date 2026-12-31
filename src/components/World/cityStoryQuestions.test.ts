@@ -5,7 +5,6 @@ import { storiesInBuilding } from './cityProgress'
 import { CITY_STORIES, type CityStory } from './cityStories'
 import {
   questionForStory,
-  STORIES_WITHOUT_QUESTION,
   STORY_QUESTIONS,
   storyTextHash,
   type StoryQuestion,
@@ -28,13 +27,9 @@ const AI_OVERCLAIM = [
 ]
 
 describe('City story questions', () => {
-  it('cover every shown story, or say why one has no question', () => {
-    const listed = [...Object.keys(STORY_QUESTIONS), ...Object.keys(STORIES_WITHOUT_QUESTION)]
-    expect([...listed].sort()).toEqual(CITY_STORIES.map((s) => s.id).sort())
-    for (const [id, reason] of Object.entries(STORIES_WITHOUT_QUESTION)) {
-      expect(reason.length, id).toBeGreaterThan(20)
-      expect(questionForStory(id), id).toBeUndefined()
-    }
+  it('cover every shown story: none is told without one', () => {
+    expect(Object.keys(STORY_QUESTIONS).sort()).toEqual(CITY_STORIES.map((s) => s.id).sort())
+    for (const s of CITY_STORIES) expect(questionForStory(s.id), s.id).toBeDefined()
   })
 
   it.each(entries)('%s: four different options, exactly one of them right', (id, q) => {

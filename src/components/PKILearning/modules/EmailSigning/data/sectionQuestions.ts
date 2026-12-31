@@ -46,7 +46,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Hash-based SLH-DSA is more conservative for 30-year PDF archives because it relies only on hash functions, while lattice-based ML-DSA is smaller and much faster.',
       'NIST standardized ML-DSA (FIPS 204) as its primary signature standard and SLH-DSA (FIPS 205) on a different math approach as a backup if ML-DSA proves vulnerable.',
       'The UK National Cyber Security Centre notes that hash-based signatures like SLH-DSA are unsuitable for general use because their signatures are large and much slower than ML-DSA.',
-      'ETSI TS 119 312 recommends pure ML-DSA and pure SLH-DSA for PDF signatures, and recommends hash-based schemes such as SLH-DSA for long-term archive time-stamping.',
+      'ETSI TS 119 312 V2.2.1 lists both for PDF signatures, but says ML-DSA should be combined with a classical signature; for time-stamps kept for more than 20 years, it recommends SLH-DSA, LMS, XMSS or a hybrid scheme.',
     ],
   },
   {
