@@ -163,3 +163,42 @@ test('on a phone, a story link opens the story, and the tabs work with the arrow
   await page.reload()
   await expect(page.getByText(/^Stop 3 of/i).first()).toBeVisible()
 })
+
+test('on a phone, every tour stop starts with its map in view and nothing over the header', async ({
+  page,
+}) => {
+  test.setTimeout(120_000)
+  await page.goto('/world?level=city')
+  await page.getByRole('tab', { name: 'Tour' }).tap()
+  const map = page.locator('[data-mobile-world-tour] [data-city-picture-map]')
+  await expect(map).toBeVisible()
+  const total = await page.getByRole('button', { name: /^Jump to stop / }).count()
+  expect(total).toBeGreaterThan(5)
+  const header = page.getByRole('tablist', { name: 'World views' })
+
+  for (let stop = 1; stop <= total; stop++) {
+    await expect(page.getByText(`Stop ${stop} of ${total}`).first()).toBeVisible()
+    // The whole map is below the header and above the bottom of the screen.
+    await expect
+      .poll(async () => {
+        const [m, h] = [await map.boundingBox(), await header.boundingBox()]
+        return !!m && !!h && m.y >= h.y + h.height && m.y + m.height <= 844
+      })
+      .toBe(true)
+    // Scrolled, the header is still what a finger or an eye finds at every point of itself.
+    await page.mouse.wheel(0, 260)
+    const covered = await header.evaluate((el) => {
+      const box = el.parentElement!.getBoundingClientRect()
+      const hits: string[] = []
+      for (let x = box.left + 6; x < box.right; x += 12)
+        for (let y = box.top + 6; y < box.bottom; y += 12) {
+          const at = document.elementFromPoint(x, y)
+          if (at && !el.parentElement!.contains(at)) hits.push(at.outerHTML.slice(0, 80))
+        }
+      return hits
+    })
+    expect(covered, `stop ${stop}`).toEqual([])
+    await page.getByRole('button', { name: /^(Next stop|Finish tour)$/ }).tap()
+  }
+  await expect(page.getByRole('heading', { name: /critical stops visited/ })).toBeFocused()
+})

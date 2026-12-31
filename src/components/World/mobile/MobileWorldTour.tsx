@@ -48,10 +48,9 @@ export function MobileWorldTour({
 }: MobileWorldTourProps) {
   const [localIndex, setLocalIndex] = useState(0)
   const index = controlledIndex ?? localIndex
-  const setIndex = (next: number | ((prev: number) => number)) => {
-    const resolved = typeof next === 'function' ? next(index) : next
-    if (onChangeIndex) onChangeIndex(resolved)
-    else setLocalIndex(resolved)
+  const setIndex = (next: number) => {
+    if (onChangeIndex) onChangeIndex(next)
+    else setLocalIndex(next)
   }
 
   const flyToRef = useRef<((x: number, z: number) => void) | null>(null)
@@ -76,6 +75,26 @@ export function MobileWorldTour({
     }
   }, [building, done])
 
+  // Another stop starts at the top, with the map in view; the reader was at the buttons below it.
+  const root = useRef<HTMLDivElement>(null)
+  const shownIndex = useRef(index)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const focusHeading = useRef(false)
+  useEffect(() => {
+    if (shownIndex.current === index) return
+    shownIndex.current = index
+    let scroller = root.current?.parentElement ?? null
+    while (scroller && !(scroller.scrollTop > 0)) scroller = scroller.parentElement
+    if (scroller) scroller.scrollTop = 0
+    // "Next stop" is out of sight now, or gone on the last stop: focus follows to the stop's name.
+    if (focusHeading.current) heading.current?.focus({ preventScroll: true })
+    focusHeading.current = false
+  }, [index])
+  const turnTo = (next: number) => {
+    focusHeading.current = true
+    setIndex(next)
+  }
+
   const totalAttacks = useMemo(() => stops.reduce((n, s) => n + s.threats.length, 0), [stops])
   const totalUnderway = useMemo(() => stops.reduce((n, s) => n + s.underway.length, 0), [stops])
 
@@ -88,7 +107,7 @@ export function MobileWorldTour({
   }
 
   return (
-    <div className="space-y-3 p-3 pb-24" data-mobile-world-tour>
+    <div ref={root} className="space-y-3 p-3 pb-24" data-mobile-world-tour>
       {/* 2D CityPictureMap with tour route overlay + interactive stop jump strip */}
       <section className="rounded-2xl border border-border bg-card p-3">
         <div className="mb-1.5 flex items-center justify-between text-xs">
@@ -163,7 +182,9 @@ export function MobileWorldTour({
 
       {done ? (
         <section className="space-y-3 rounded-2xl border border-border bg-card p-4">
-          <h2 className="type-section-title">All {stops.length} critical stops visited</h2>
+          <h2 ref={heading} tabIndex={-1} className="type-section-title outline-none">
+            All {stops.length} critical stops visited
+          </h2>
           <p className="text-sm text-fg2">
             You walked through {totalAttacks} published Critical attack record
             {totalAttacks === 1 ? '' : 's'}
@@ -190,7 +211,7 @@ export function MobileWorldTour({
             <Button type="button" variant="default" className="flex-1" onClick={onGoToMap}>
               Explore 2D Map
             </Button>
-            <Button type="button" variant="outline" className="flex-1" onClick={() => setIndex(0)}>
+            <Button type="button" variant="outline" className="flex-1" onClick={() => turnTo(0)}>
               Restart tour
             </Button>
           </div>
@@ -212,7 +233,9 @@ export function MobileWorldTour({
                 <p className="type-eyebrow">
                   Stop {index + 1} of {stops.length}
                 </p>
-                <h2 className="type-section-title">{nameOf(stop.buildingId)}</h2>
+                <h2 ref={heading} tabIndex={-1} className="type-section-title outline-none">
+                  {nameOf(stop.buildingId)}
+                </h2>
               </div>
             </div>
 
@@ -300,7 +323,7 @@ export function MobileWorldTour({
             variant="outline"
             className="flex-1 gap-1"
             disabled={index === 0}
-            onClick={() => setIndex((i) => Math.max(0, i - 1))}
+            onClick={() => turnTo(Math.max(0, index - 1))}
           >
             <ChevronLeft className="h-4 w-4" aria-hidden />
             Previous
@@ -309,7 +332,7 @@ export function MobileWorldTour({
             type="button"
             variant="default"
             className="flex-1 gap-1"
-            onClick={() => setIndex((i) => Math.min(stops.length, i + 1))}
+            onClick={() => turnTo(Math.min(stops.length, index + 1))}
           >
             {index + 1 === stops.length ? 'Finish tour' : 'Next stop'}
             <ChevronRight className="h-4 w-4" aria-hidden />
