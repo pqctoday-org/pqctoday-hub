@@ -104,6 +104,10 @@ describe('critical threats tour', () => {
     }
   })
 
+  it('does not tell recorded traffic decrypted later as forged controller software', () => {
+    expect(THREAT_STORY['CRIT-002']).toBeUndefined()
+  })
+
   it('follows one route that never crosses itself', () => {
     const p = tour.map((s) => at(s.buildingId))
     for (let i = 0; i < p.length - 1; i++)

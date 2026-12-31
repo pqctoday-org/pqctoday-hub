@@ -68,6 +68,24 @@ describe("the Globe's own scenes", () => {
     }
   })
 
+  it('do not claim that origin checks or BGPsec stop route leaks', () => {
+    const { normal } = GLOBE_LAYER_OUTCOMES['internet-exchanges']
+    expect(normal!.impact).toMatch(/Neither .* designed to stop route leaks/)
+  })
+
+  it('keep TLS-based and pre-shared-key protocols apart, and cite forged firmware correctly', () => {
+    for (const layer of ['grid-operators', 'grid-interconnectors', 'hydro-generation']) {
+      const { normal, quantum } = GLOBE_LAYER_OUTCOMES[layer]
+      const dnp3 = normal!.impact.split('. ').find((s) => s.includes('DNP3'))
+      expect(dnp3, layer).toMatch(/pre-shared keys/)
+      expect(dnp3, layer).not.toMatch(/TLS|X\.509|ECDH/)
+      // CRIT-002 is about recorded traffic decrypted later, not about forged signatures.
+      const hrefs = quantum!.sources.map((s) => s.href).join(' ')
+      expect(hrefs, layer).not.toContain('CRIT-002')
+      expect(hrefs, layer).toContain('US-CISA-PQC-OT-2024')
+    }
+  })
+
   it('reach the Globe card in place of the missing room outcome', () => {
     for (const { layer, mode, outcome } of scenes) {
       expect(crypto[layer][mode as 'normal' | 'quantum'], `${layer} ${mode}`).toBe(outcome)
