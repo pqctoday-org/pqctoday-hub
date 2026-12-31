@@ -2443,7 +2443,8 @@ export function TourStopStory({
   if (!story)
     return (
       <p className="mt-2 text-sm text-fg2">
-        {why ?? 'No story here yet.'} The panel for {placeName} shows what its cryptography protects.
+        {why ?? 'No story here yet.'} The panel for {placeName} shows what its cryptography
+        protects.
       </p>
     )
   return (

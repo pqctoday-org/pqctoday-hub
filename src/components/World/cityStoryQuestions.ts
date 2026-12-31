@@ -1194,7 +1194,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
       {
         id: 'c',
         label: 'Move the cargo without a ship',
-        why: 'The document says who owns the goods. It does not move them.',
+        why: 'The document gives its holder the right to claim the goods. It does not move them.',
       },
       {
         id: 'd',
@@ -1206,35 +1206,35 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     explanation:
       'A signature protects both sides: it shows who signed, and it stops the signer from denying it. When it can be faked, both are lost.',
     answerFrom: ['a signer could deny having signed it'],
-    storyTextHash: '75ce756a',
+    storyTextHash: 'ff281df4',
   },
   'satellite-q': {
-    prompt: 'What is a hybrid signature in this story?',
+    prompt: 'What does the attacker start from to sign false code?',
     options: [
       {
         id: 'a',
-        label: 'Two copies of the same conventional signature',
-        why: 'Two copies of the same old signature would both fall to the same attack.',
+        label: 'The operator’s password',
+        why: 'No account is taken over. The attack recovers a key by calculation.',
       },
-      { id: 'b', label: 'A post-quantum algorithm used together with today’s one' },
+      { id: 'b', label: 'The public key that checks the updates' },
       {
         id: 'c',
-        label: 'A signature shared by two satellites',
-        why: 'Sharing between satellites is not what the word means.',
+        label: 'The original code of the satellite’s software',
+        why: 'The attacker brings their own code. What is missing is a valid signature.',
       },
       {
         id: 'd',
-        label: 'A post-quantum algorithm with today’s one removed',
-        why: 'Leaving out today’s algorithms would not be a hybrid. A hybrid keeps both.',
+        label: 'A seat in the control room',
+        why: 'The key can be worked out anywhere. The attacker does not have to be in the building.',
       },
     ],
     correctId: 'b',
     explanation:
-      'The fix uses a post-quantum algorithm and a conventional one together, so the update stays protected while either of them holds.',
+      'A public key only checks signatures, so it is no secret today. A large enough quantum computer could turn it into the private key that makes them.',
     answerFrom: [
-      'Updates carry hybrid signatures: a post-quantum algorithm is used together with today’s one.',
+      'From the public key that checks the update, a large enough quantum computer could work out the private key that signs it.',
     ],
-    storyTextHash: '37929efe',
+    storyTextHash: '0d89d99f',
   },
   broadcast_ca: {
     prompt: 'Why does the block list not stop the pirate receiver?',
