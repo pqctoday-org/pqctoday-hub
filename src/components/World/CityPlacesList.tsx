@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Every place in the City as a plain list of buttons: the way in for keyboards and screen readers,
 // which cannot reach the buildings drawn in 3D. It stays open beside the building it opens.
+import { useMemo } from 'react'
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
@@ -8,12 +9,15 @@ import { CITY_GROUPS, GROUP_SWATCH, type CityBuilding } from './cityBuildings'
 import { useReadingPanel } from './useReadingPanel'
 import { READING_CARD } from './worldCardLayout'
 import { aiStoriesInWords } from './cityAiStories'
-import { exposureInWords, type BreakMode } from './worldCrypto'
+import { buildingThreats } from './cityThreats'
+import { QuantumLevels } from './QuantumLevels'
+import { exposureInWords, type BreakMode, type QuantumFocus } from './worldCrypto'
 
 export function CityPlacesList({
   buildings,
   casesOf,
   mode = 'normal',
+  quantumFocus = 'all',
   selectedId,
   onSelect,
   onClose,
@@ -22,11 +26,20 @@ export function CityPlacesList({
   casesOf: (b: CityBuilding) => IndustryUseCase[]
   /** In AI mode the list says what each place's AI stories rest on, not its quantum counts. */
   mode?: BreakMode
+  /** In quantum mode each place says its level for this filter, or for both attacks. */
+  quantumFocus?: QuantumFocus
   selectedId: string | null
   onSelect: (id: string) => void
   onClose: () => void
 }) {
   const ref = useReadingPanel(onClose)
+  const threats = useMemo(
+    () =>
+      mode === 'quantum'
+        ? new Map(buildings.map((b) => [b.id, buildingThreats(b, casesOf(b))]))
+        : null,
+    [mode, buildings, casesOf]
+  )
   return (
     <aside
       ref={ref}
@@ -82,6 +95,13 @@ export function CityPlacesList({
                         ? aiStoriesInWords(b)
                         : exposureInWords(casesOf(b))}
                     </span>
+                    {threats && (
+                      <QuantumLevels
+                        cases={casesOf(b)}
+                        bt={threats.get(b.id)}
+                        focus={quantumFocus}
+                      />
+                    )}
                   </Button>
                 </li>
               ))}

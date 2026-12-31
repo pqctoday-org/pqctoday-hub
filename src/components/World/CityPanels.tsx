@@ -79,6 +79,7 @@ import { CITY_LIGHTS, type CityLight } from './cityLight'
 import type { CityLink } from './cityLinks'
 import type { WorldSearchEntry } from './worldSearch'
 import { READING_CARD, STORY_PANEL, readingArea, type SidePanel } from './worldCardLayout'
+import { QuantumLevels } from './QuantumLevels'
 import { useReadingPanel } from './useReadingPanel'
 import { threatIdsForStory } from './threatWorldTargets'
 import { worldStoryHref } from './worldHref'
@@ -114,6 +115,7 @@ import {
   serviceCountsInWords,
   type QuantumFocus,
 } from './worldCrypto'
+import { quantumFocusLevel } from './quantumFocusLevels'
 import { PERSONAS } from '@/data/learningPersonas'
 import { isPersonaId } from '@/data/personaIds'
 import { getCrqcForecast } from '@/components/PKILearning/modules/QuantumThreats/data/quantumConstants'
@@ -564,6 +566,7 @@ export function HoverCard({
                 services.
               </p>
               <ThreatStatusLine bt={threats} />
+              <QuantumLevels cases={cases} bt={threats} />
             </>
           )}
           {mode === 'ai' && <IllustrativeStory b={building} mode="ai" />}
@@ -684,8 +687,11 @@ function ThreatsSection({
   openStory,
   quantumFocus = 'all',
   onClearQuantumFocus,
+  exposed,
 }: {
   bt: BuildingThreats
+  /** The place's own services are exposed to the attack the filter is about. */
+  exposed: boolean
   highlightThreatId?: string | null
   openStory?: (s: CityStory) => void
   quantumFocus?: QuantumFocus
@@ -731,8 +737,9 @@ function ThreatsSection({
       {!filteringAttacks && <ThreatStatusLine bt={bt} />}
       {filteringAttacks && shownAttacks === 0 && (
         <p className="mt-1.5 text-xs text-fg2">
-          Unmigrated cryptography here faces {focusLabel?.toLowerCase()} risk, though no separate
-          sector attack article is published yet on the Threats page.
+          {exposed
+            ? `Unmigrated cryptography here faces ${focusLabel?.toLowerCase()} risk, though no separate sector attack article is published yet on the Threats page.`
+            : 'No service here is exposed to this attack, and the Threats page has no attack scenario of this kind for it.'}
         </p>
       )}
       {main.map((ind) => {
@@ -1089,6 +1096,9 @@ export function BuildingPanel({
                       {serviceCountsInWords(cases)}
                     </p>
                     <ExposureBar cases={cases} />
+                    {mode === 'quantum' && (
+                      <QuantumLevels cases={cases} bt={threats} focus={quantumFocus} />
+                    )}
                     {brokenCount > 0 && (
                       <p className="mt-1 text-xs text-fg2">{COUNT_IS_UPPER_LIMIT}</p>
                     )}
@@ -1192,6 +1202,7 @@ export function BuildingPanel({
               openStory={openStory}
               quantumFocus={quantumFocus}
               onClearQuantumFocus={onClearQuantumFocus}
+              exposed={quantumFocusLevel(cases, threats, quantumFocus) !== null}
             />
           )}
           {mode === 'ai' && !tower && <AiReferencesSection cases={cases} />}
