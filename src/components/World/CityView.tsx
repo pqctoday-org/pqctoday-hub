@@ -192,7 +192,12 @@ const PARKED = ':parked'
 const kindOf = (p: Piece) => (p.parked ? `${p.model}${PARKED}` : p.model)
 
 /** How much wider a moving thing's soft shadow is than the thing itself; 1.3 for road vehicles. */
-const SHADOW_SPREAD: Partial<Record<string, number>> = { fly: 0.8, walk: 1.5, paddle: 0.95, jet: 0.75 }
+const SHADOW_SPREAD: Partial<Record<string, number>> = {
+  fly: 0.8,
+  walk: 1.5,
+  paddle: 0.95,
+  jet: 0.75,
+}
 /** Half the width of a place's round marker, and of the emblem on the PQC Today tower. */
 const MARKER_RADIUS = 1.9
 const EMBLEM_RADIUS = 3.2

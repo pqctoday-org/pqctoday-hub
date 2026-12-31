@@ -63,7 +63,7 @@ export const PALETTE = {
   /** The water itself; the sky it reflects makes it lighter. */
   water: '#92b2be',
   /** The sea as it looks in the flat map picture, to carry on around its edges. */
-  pictureSea: '#a0cadd',
+  pictureSea: '#70a9c1',
   rail: WARM_STONE,
   sleeper: BUILDING_COLOR['notary-law-office'],
   steel: BUILDING_COLOR['street-car'],
