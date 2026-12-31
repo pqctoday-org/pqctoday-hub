@@ -63,4 +63,34 @@ describe('joining a model’s still parts', () => {
     )
     expect(face.dot(normal)).toBeCloseTo(1)
   })
+
+  it('keeps the texture places, colours and surfaces the points carry', () => {
+    const root = new THREE.Group()
+    const rich = box('#ff0000', 0)
+    const count = rich.geometry.getAttribute('position').count
+    // Packed the way the models are: half red, as whole numbers.
+    const packed = new Uint16Array(count * 4).fill(65535)
+    for (let i = 0; i < count; i++) packed[i * 4] = 32768
+    rich.geometry.setAttribute('color', new THREE.BufferAttribute(packed, 4, true))
+    const surface = new Uint8Array(count * 4)
+    for (let i = 0; i < count; i++) surface.set([2, 100, 7, 9], i * 4)
+    rich.geometry.setAttribute('_surface', new THREE.BufferAttribute(surface, 4))
+    ;(rich.material as THREE.MeshStandardMaterial).vertexColors = true
+    const uv = rich.geometry.getAttribute('uv').clone()
+    const plain = box('#00ff00', 5)
+    plain.geometry.deleteAttribute('uv')
+    root.add(rich, plain)
+    mergeStillParts(root)
+    expect(meshes(root)).toHaveLength(1)
+    const { geometry } = meshes(root)[0]
+    const at = (name: string, i: number, n: number) =>
+      Array.from({ length: n }, (_, k) => geometry.getAttribute(name).getComponent(i, k))
+    expect(at('uv', 1, 2)).toEqual([uv.getX(1), uv.getY(1)])
+    expect(at('uv', count + 1, 2)).toEqual([0, 0])
+    expect(at('color', 0, 3)).toEqual([expect.closeTo(0.5, 3), 0, 0])
+    expect(at('color', count, 3)).toEqual([0, 1, 0])
+    expect(at('_surface', 0, 4)).toEqual([2, 100, 7, 9])
+    // A part that carries no surface is plain paint under an open sky.
+    expect(at('_surface', count, 4)).toEqual([0, 255, 0, 0])
+  })
 })

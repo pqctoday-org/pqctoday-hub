@@ -32,6 +32,8 @@ export const PALETTE = {
   shadow: '#27343f',
   pad: '#eef0e6',
   wall: '#f7f8fa',
+  /** Window glass by day: dark, with the sky in it. */
+  glass: '#5d7a8c',
   quantum: '#ad6d64',
   protected: '#4b9a8c',
   link: {
