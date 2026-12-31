@@ -7,6 +7,7 @@ import { countSovereignCountries } from '@/data/timelineCountries'
 import { libraryData, libraryMetadata } from '@/data/libraryData'
 import { complianceFrameworks, complianceMetadata } from '@/data/complianceData'
 import { softwareData, softwareMetadata } from '@/data/migrateData'
+import { isThreatScenario } from '@/data/threatRecordTypes'
 import { threatsData, threatsMetadata } from '@/data/threatsData'
 import { leadersData, leadersMetadata } from '@/data/leadersData'
 import { quizQuestions } from '@/data/quizDataLoader'
@@ -33,7 +34,9 @@ const TIMELINE_COUNTRY_COUNT = countSovereignCountries(timelineData)
 const TIMELINE_ORG_COUNT = new Set(
   timelineData.flatMap((c) => c.bodies.flatMap((b) => b.events.map((e) => e.orgName)))
 ).size
-const THREAT_SECTOR_COUNT = new Set(threatsData.map((t) => t.industry)).size
+// Attack scenarios only, the records the Threats page lists and counts.
+const ATTACK_SCENARIOS = threatsData.filter(isThreatScenario)
+const THREAT_SECTOR_COUNT = new Set(ATTACK_SCENARIOS.map((t) => t.industry)).size
 // A product can sit on several layers ("Hardware,Security Stack"); count each layer once.
 const MIGRATE_LAYER_COUNT = new Set(
   softwareData.flatMap((p) =>
@@ -92,7 +95,7 @@ export function DataFoundationSection() {
       algorithms: algorithmCount !== null ? algorithmCount : '…',
       compliance: complianceFrameworks.length,
       migrate: softwareData.length,
-      threats: threatsData.length,
+      threats: ATTACK_SCENARIOS.length,
       leaders: leadersData.length,
       quiz: quizQuestions.length,
       sources: trustedSources.length,

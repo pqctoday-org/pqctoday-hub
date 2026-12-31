@@ -135,7 +135,7 @@ const DATA_FOUNDATION_META: Record<DataFoundationKey, Omit<DataFoundationRow, 'r
     sources: 'NIST, BSI, ANSSI, ETSI, DORA, NIS2 & more',
   },
   migrate: { dataset: 'Migrate Products', sources: 'Infrastructure layers' },
-  threats: { dataset: 'Threat Landscape', sources: 'Industry sectors' },
+  threats: { dataset: 'Attack Scenarios', sources: 'Industry sectors' },
   leaders: { dataset: 'Industry Leaders', sources: 'Public, Private, Academic' },
   quiz: { dataset: 'Quiz Questions', sources: 'All PQC topic areas' },
   sources: { dataset: 'Authoritative Sources', sources: 'Gov, Academic, Industry' },

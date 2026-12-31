@@ -115,7 +115,7 @@ export function ApplicabilityPanel({
     threats: () => (
       <Section
         key="threats"
-        title="Threats"
+        title="Attack scenarios"
         results={threats}
         dropped={droppedCounts.threats}
         seeAll={seeAllLink('threats', profile)}

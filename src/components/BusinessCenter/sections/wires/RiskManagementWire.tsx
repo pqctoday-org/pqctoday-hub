@@ -265,7 +265,7 @@ function TrackedThreatsBlock() {
         <div className="flex items-center gap-2">
           <ShieldAlert size={14} className="text-muted-foreground" />
           <span className="type-eyebrow font-semibold text-muted-foreground">
-            Tracked threats from /threats ({tracked.length})
+            Tracked records from /threats ({tracked.length})
           </span>
         </div>
         <RoleButton emphasis="quiet" dense onClick={() => navigate('/threats')}>

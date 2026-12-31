@@ -11,6 +11,7 @@ vi.mock('../data/threatsData', () => ({
     { industry: 'Finance', criticality: 'High', threatId: 'T2' },
     { industry: 'Healthcare', criticality: 'Medium', threatId: 'T3' },
     { industry: 'Government', criticality: 'Low', threatId: 'T4' },
+    { industry: 'Energy', criticality: 'High', threatId: 'T5', recordType: 'educational guidance' },
   ],
 }))
 

@@ -88,6 +88,7 @@ import {
 import type { SoftwareItem } from '@/types/MigrateTypes'
 import { classifyProductDomain, type DomainId } from '@/data/migrationAssets'
 import { matchesIndustry } from '@/data/industryMatch'
+import { isThreatScenario } from '@/data/threatRecordTypes'
 import { threatsData } from '@/data/threatsData'
 import { isPqcReady, isFips1403Certified } from '@/data/kpiCatalog'
 import {
@@ -385,7 +386,9 @@ function supplyChainMatrixSample() {
     else vendorsByDomain.set(domain, [item])
   }
 
-  const industryThreats = threatsData.filter((t) => matchesIndustry(t.industry, industry))
+  const industryThreats = threatsData.filter(
+    (t) => isThreatScenario(t) && matchesIndustry(t.industry, industry)
+  )
 
   const domainStats = computeDomainStats(vendorsByDomain, industryThreats, true, null)
   const matrixEntries = computeMatrixEntries(domainStats)
@@ -520,13 +523,14 @@ const SECTOR_TO_INDUSTRY: Record<DemoSector, string> = {
 
 function demoKpiExecData(sector: DemoSector): ExecutiveModuleData {
   const industry = SECTOR_TO_INDUSTRY[sector]
-  const industryThreats = threatsData.filter((t) => t.industry === industry)
+  const scenarios = threatsData.filter(isThreatScenario)
+  const industryThreats = scenarios.filter((t) => t.industry === industry)
   const pqcReadyCount = softwareData.filter((i) => isPqcReady(i)).length
   const fipsValidatedCount = softwareData.filter((i) => isFips1403Certified(i)).length
   return {
     threatsByIndustry: new Map(),
-    criticalThreatCount: threatsData.filter((t) => t.criticality === 'Critical').length,
-    totalThreatCount: threatsData.length,
+    criticalThreatCount: scenarios.filter((t) => t.criticality === 'Critical').length,
+    totalThreatCount: scenarios.length,
     industryThreats,
     vendorsByDomain: new Map(),
     fipsValidatedCount,

@@ -138,7 +138,7 @@ export function useExecutiveData(
     }
 
     // Generate narrative
-    const industryCount = new Set(threatsData.map((t) => t.industry)).size
+    const industryCount = new Set(scenarios.map((t) => t.industry)).size
     const landscapeContext = `Across the broader landscape, ${criticalThreats} critical or high-severity quantum threats span ${industryCount} industries, and ${algorithmsAtRisk} algorithms in common use require migration to post-quantum alternatives before NIST's 2030 deprecation target. ${migrationToolsAvailable} PQC-ready software tools are available to support your transition.`
 
     let riskNarrative: string

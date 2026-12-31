@@ -26,6 +26,7 @@ import { TIER_ORDER, TIER_META } from './applicabilityEngine'
 import { INDUSTRY_TO_THREATS_MAP } from '../data/personaConfig'
 import { resolveToNaicsSet } from '../data/sectorVocabularyData'
 import { threatsData } from '../data/threatsData'
+import { isThreatScenario } from '../data/threatRecordTypes'
 import { threatsIndustryHref } from '../components/Threats/threatsUrlParams'
 import { resolveCountryParam, timelineData, timelineEventPageUrl } from '../data/timelineData'
 
@@ -221,7 +222,7 @@ const PERSONA_LENS_SOURCE: Record<PersonaId, PersonaLens> = {
 
 const SECTION_NOUN: Record<SectionId, string> = {
   frameworks: 'frameworks',
-  threats: 'threats',
+  threats: 'attack scenarios',
   library: 'library documents',
   timeline: 'timeline milestones',
 }
@@ -260,7 +261,7 @@ function limitsNote(lens: PersonaLens): string {
   }
   if (flat.threatsMax !== undefined) {
     sentences.push(
-      `Threats are cut to ${flat.threatsMax} (highest tier first, then most critical).`
+      `Attack scenarios are cut to ${flat.threatsMax} (highest tier first, then most critical).`
     )
   }
   if (lens.libraryCategories && lens.libraryCategories.length > 0) {
@@ -524,8 +525,12 @@ export function seeAllLink(section: SectionId, profile: UserProfile): SeeAllLink
         : Object.prototype.hasOwnProperty.call(INDUSTRY_TO_THREATS_MAP, industry)
           ? (INDUSTRY_TO_THREATS_MAP[industry] ?? []) // eslint-disable-line security/detect-object-injection
           : [industry]
-      // The page's own helper: null when the filter would land on no published threat.
-      return { href: threatsIndustryHref(labels.join(','), threatsData) ?? '/threats', label }
+      // The page's own helper: null when the filter would land on no published attack scenario.
+      return {
+        href:
+          threatsIndustryHref(labels.join(','), threatsData.filter(isThreatScenario)) ?? '/threats',
+        label,
+      }
     }
     case 'library':
       return { href: '/library?prefs=off', label }

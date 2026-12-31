@@ -31,7 +31,7 @@ import type { PersonaId } from '../../data/learningPersonas'
 import { CardGrid, Chip, RoleButton, verbLabel } from '@/components/grammar'
 import { softwareData } from '../../data/migrateData'
 import { productMatchesIndustry } from '../../data/industryMatch'
-import { ASSESS_TO_THREATS_INDUSTRY } from './ReportThreatsAppendix'
+import { reportThreatsFor } from './ReportThreatsAppendix'
 import { ReportLockedOverlay } from './redesign/ReportLockedOverlay'
 import { KpiEmptyState, KpiPreviewSkeleton } from './redesign/ReportKpiStates'
 import { ReportVerdictBlock } from './redesign/ReportVerdictBlock'
@@ -263,10 +263,8 @@ export const ReportContent: React.FC<AssessReportProps> = ({
 
   const hiddenForIndustryCount = useMemo(() => {
     if (!hiddenThreats.length || !industry) return 0
-    // eslint-disable-next-line security/detect-object-injection
-    const threatIndustryNames = ASSESS_TO_THREATS_INDUSTRY[industry] ?? []
     const industryThreatIds = new Set(
-      threatsData.filter((t) => threatIndustryNames.includes(t.industry)).map((t) => t.threatId)
+      reportThreatsFor(industry, threatsData).map((t) => t.threatId)
     )
     return hiddenThreats.filter((id) => industryThreatIds.has(id)).length
   }, [industry, hiddenThreats, threatsData])

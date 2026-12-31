@@ -10,6 +10,7 @@ import {
   verbLabel,
   type DataColumn,
 } from '@/components/grammar'
+import { isThreatScenario } from '@/data/threatRecordTypes'
 import type { ThreatData } from '../../data/threatsData'
 import { useThreatsData } from '../../hooks/useThreatsData'
 import { INDUSTRY_TO_THREATS_MAP } from '@/data/personaConfig'
@@ -18,6 +19,13 @@ import { INDUSTRY_TO_THREATS_MAP } from '@/data/personaConfig'
  *  the same map the Threats page uses, so a sector shows the same threats on
  *  both pages. */
 export const ASSESS_TO_THREATS_INDUSTRY: Record<string, string[]> = INDUSTRY_TO_THREATS_MAP
+
+/** The attack scenarios of an assessment industry: the records the Threats page lists and counts. */
+export function reportThreatsFor(industry: string, threats: readonly ThreatData[]): ThreatData[] {
+  // eslint-disable-next-line security/detect-object-injection
+  const names = ASSESS_TO_THREATS_INDUSTRY[industry] ?? []
+  return threats.filter((t) => isThreatScenario(t) && names.includes(t.industry))
+}
 
 interface ReportThreatsAppendixProps {
   industry: string
@@ -46,13 +54,10 @@ export const ReportThreatsAppendix: React.FC<ReportThreatsAppendixProps> = ({
   const { data: threatsData } = useThreatsData()
   const hiddenSet = useMemo(() => new Set(hiddenThreatIds), [hiddenThreatIds])
 
-  const industryThreats = useMemo(() => {
-    // eslint-disable-next-line security/detect-object-injection
-    const threatIndustryNames = ASSESS_TO_THREATS_INDUSTRY[industry] ?? []
-    return threatsData.filter(
-      (t) => threatIndustryNames.includes(t.industry) && !hiddenSet.has(t.threatId)
-    )
-  }, [industry, hiddenSet, threatsData])
+  const industryThreats = useMemo(
+    () => reportThreatsFor(industry, threatsData).filter((t) => !hiddenSet.has(t.threatId)),
+    [industry, hiddenSet, threatsData]
+  )
 
   const columns: DataColumn<ThreatData>[] = [
     {
@@ -123,7 +128,7 @@ export const ReportThreatsAppendix: React.FC<ReportThreatsAppendixProps> = ({
 
   return (
     <DataTable
-      title="Industry threats"
+      title="Industry attack scenarios"
       hideTitle
       columns={columns}
       rows={industryThreats}
@@ -132,7 +137,7 @@ export const ReportThreatsAppendix: React.FC<ReportThreatsAppendixProps> = ({
         userAlgorithms?.length ? threatMatchesAlgorithms(t.cryptoAtRisk, userAlgorithms) : false
       }
       printAll
-      emptyThing="threats for this industry"
+      emptyThing="attack scenarios for this industry"
       emptyReason="not-recorded"
     />
   )
