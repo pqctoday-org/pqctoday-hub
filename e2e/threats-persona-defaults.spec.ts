@@ -100,15 +100,17 @@ test('phone Threats runner stays within the viewport and exposes progressive sea
     await page.goto('/threats')
 
     // The phone's one filter row: the Filters sheet button and the search (grammar rule 114);
-    // the list grows 25 rows at a time from its footer.
+    // the list says how many it shows, and shows them all.
     await expect(page.getByRole('searchbox', { name: 'Search threats' })).toBeVisible({
       timeout: 15000,
     })
     await expect(
       page.locator('[data-filter-part]').getByRole('button', { name: /Filters/ })
     ).toBeVisible()
-    await expect(page.getByText(/^Showing 1–25 of \d+/)).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Show 25 more' })).toBeVisible()
+    await expect(page.getByTestId('threat-list-status')).toHaveText(
+      /^Showing (\d+) of \1 threat scenarios$/
+    )
+    await expect(page.getByRole('button', { name: 'Show 25 more' })).toHaveCount(0)
 
     const overflow = await page.evaluate(() => ({
       clientWidth: document.documentElement.clientWidth,

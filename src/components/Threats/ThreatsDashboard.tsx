@@ -160,6 +160,7 @@ import {
 } from '@/data/threatRecordTypes'
 import { aiAttackById } from '@/data/aiAttackRecords'
 import { ThreatSeverityNote } from './ThreatSeverityNote'
+import { ThreatListStatus } from './ThreatListStatus'
 import { ThreatSideSwitch } from './ThreatSideSwitch'
 
 const AiAttacksView = lazy(() =>
@@ -503,6 +504,8 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
         country?: string | null
         /** Also switch the role's default narrowing off (?prefs=off), in the same write. */
         prefsOff?: boolean
+        /** Drop the trust-tier filter (?tier=), in the same write. */
+        tierOff?: boolean
       },
       { push = false }: { push?: boolean } = {}
     ) => {
@@ -553,6 +556,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
           if (country) next.set('country', country)
           else next.delete('country')
           if (overrides.prefsOff) next.set('prefs', 'off')
+          if (overrides.tierOff) next.delete('tier')
           // `?open=` is the one record key; the old `?id=` and `?threat=` are dropped on every write.
           if (id) next.set('open', id)
           else next.delete('open')
@@ -1145,6 +1149,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
     setSelectedNice(null)
     setSelectedProf(null)
     setSelectedCountry(null)
+    if (showOnlyThreats) setShowOnlyThreats(false)
     syncFiltersToUrl({
       industry: [],
       criticality: 'All',
@@ -1157,6 +1162,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
       prof: null,
       country: null,
       prefsOff: alsoRole,
+      tierOff: true,
     })
   }
   const clearAllFilters = () => clearFilters(false)
@@ -1176,20 +1182,6 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
     syncFiltersToUrl({ recordType: view })
     logEvent('Threats', 'Filter Record View', view)
   }
-
-  const activeFilterWords = [
-    selectedIndustries.length > 0 ? `Industry: ${selectedIndustries.join(', ')}` : null,
-    selectedCriticality !== 'All' ? `Severity: ${selectedCriticality}` : null,
-    selectedClass !== 'All' ? `Class: ${selectedClass.toUpperCase()}` : null,
-    recordTypeFilterLabel,
-    searchQuery ? `Search: ${searchQuery}` : null,
-    protocolLens ? `Protocol: ${protocolLens}` : null,
-    selectedNice ? `NICE area: ${selectedNice}` : null,
-    selectedProf ? `Proficiency: ${selectedProf}` : null,
-    selectedCountry ? `Geography: ${selectedCountry}` : null,
-  ]
-    .filter(Boolean)
-    .join(' · ')
 
   // ── At a glance (block 4): the doors into the list, each counting the rows its press leaves ──
   const severityCount = (level: string) =>
@@ -1238,6 +1230,138 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
     syncFiltersToUrl({ criticality: next })
     logEvent('Threats', 'Filter Criticality', next)
   }
+
+  // ── Lens (D): NICE area, Role, Industry, Geography, Proficiency ──
+  const lensChoices = useMemo(
+    () => ({
+      nice: threatLensOptions(threatsData, 'nice'),
+      prof: threatLensOptions(threatsData, 'prof'),
+      country: threatLensOptions(threatsData, 'country'),
+    }),
+    []
+  )
+
+  // An industry saved with the reader's role filters the list without a word in the address: say so.
+  const industryIsSaved = selectedIndustries.length > 0 && !searchParams.get('industry')
+  // ── The filters in force, as removable pills ──
+  const activeFilters: ActiveFilter[] = [
+    ...selectedIndustries.map((ind) => ({
+      id: `industry:${ind}`,
+      label: `${industryIsSaved ? 'From your saved industry' : 'Industry'}: ${ind}`,
+      onClear: () => {
+        const ids = selectedIndustries.filter((x) => x !== ind)
+        setSelectedIndustries(ids)
+        syncFiltersToUrl({ industry: ids })
+      },
+    })),
+    ...(selectedCriticality !== 'All'
+      ? [
+          {
+            id: 'severity',
+            label: `Severity: ${selectedCriticality}`,
+            onClear: () => chooseSeverity(null),
+          },
+        ]
+      : []),
+    ...(selectedClass !== 'All'
+      ? [
+          {
+            id: 'class',
+            label: `Class: ${selectedClass.toUpperCase()}`,
+            onClear: () => {
+              setSelectedClass('All')
+              syncFiltersToUrl({ threatClass: 'All' })
+            },
+          },
+        ]
+      : []),
+    ...(recordTypeFilterLabel
+      ? [
+          {
+            id: 'record-type',
+            label: recordTypeFilterLabel,
+            onClear: () => {
+              setSelectedRecordType(DEFAULT_THREAT_RECORD_TYPE)
+              syncFiltersToUrl({ recordType: DEFAULT_THREAT_RECORD_TYPE })
+            },
+          },
+        ]
+      : []),
+    ...(searchQuery
+      ? [
+          {
+            id: 'q',
+            label: `Search: ${searchQuery}`,
+            onClear: () => {
+              setSearchQuery('')
+              syncFiltersToUrl({ q: '' })
+            },
+          },
+        ]
+      : []),
+    ...(protocolLens
+      ? [
+          {
+            id: 'protocol',
+            label: `Protocol: ${protocolLens}`,
+            onClear: () => {
+              setProtocolLens(null)
+              syncFiltersToUrl({ protocol: null })
+            },
+          },
+        ]
+      : []),
+    ...(selectedNice
+      ? [
+          {
+            id: 'nice',
+            label: `NICE area: ${lensChoices.nice.find((o) => o.id === selectedNice)?.label ?? selectedNice}`,
+            onClear: () => {
+              setSelectedNice(null)
+              syncFiltersToUrl({ nice: null })
+            },
+          },
+        ]
+      : []),
+    ...(selectedProf
+      ? [
+          {
+            id: 'prof',
+            label: `Proficiency: ${lensChoices.prof.find((o) => o.id === selectedProf)?.label ?? selectedProf}`,
+            onClear: () => {
+              setSelectedProf(null)
+              syncFiltersToUrl({ prof: null })
+            },
+          },
+        ]
+      : []),
+    ...(selectedCountry
+      ? [
+          {
+            id: 'country',
+            label: `Geography: ${lensChoices.country.find((o) => o.id === selectedCountry)?.label ?? selectedCountry}`,
+            onClear: () => {
+              setSelectedCountry(null)
+              syncFiltersToUrl({ country: null })
+            },
+          },
+        ]
+      : []),
+    ...(showOnlyThreats
+      ? [{ id: 'mine', label: 'My threats only', onClear: () => setShowOnlyThreats(false) }]
+      : []),
+    ...(tierFilter.length > 0
+      ? [
+          {
+            id: 'tier',
+            label: `Trust tier: ${tierFilter.join(', ')}`,
+            onClear: () => syncFiltersToUrl({ tierOff: true }),
+          },
+        ]
+      : []),
+  ]
+
+  const activeFilterWords = activeFilters.map((f) => f.label).join(' · ')
 
   const rowTitle = (t: ThreatItem) => threatTitle(t).title
   const openTag = selectedThreat?.threatId ?? null
@@ -1522,9 +1646,58 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
       </Button>
     </div>
   )
+  const listTotal = threatsData.filter((t) => inThreatRecordView(t, shownRecordType)).length
   const listBlock = (
     <div className="flex flex-col gap-2">
+      <ThreatListStatus
+        shown={filteredAndSortedData.length}
+        total={listTotal}
+        noun={
+          showsBackground
+            ? 'background records'
+            : shownRecordType === null
+              ? 'scenarios and background records'
+              : 'threat scenarios'
+        }
+        filters={activeFilters}
+        onClearAll={clearAllFilters}
+      />
       {!simEmbed && <ThreatSeverityNote />}
+      {tierLegend}
+      {showsBackground && backgroundControl}
+      {viewMode === 'table' ? (
+        <DataTable
+          title={listTitle}
+          hideTitle={false}
+          aside={listTools}
+          columns={threatColumns}
+          rows={filteredAndSortedData}
+          getTag={(t) => t.threatId}
+          onOpen={openByTag}
+          openTag={openTag}
+          rowAttrs={threatRowAttrs}
+          emptyThing={listThing}
+          activeFilter={activeFilterWords || undefined}
+          onClearFilters={clearAction}
+        />
+      ) : (
+        <RecordList
+          title={listTitle}
+          hideTitle={false}
+          aside={listTools}
+          rows={filteredAndSortedData}
+          // Every record at once: 25 at a time hid half of a short list behind a button far below.
+          pageSize={threatsData.length}
+          groupBy={sortField === 'industry' ? (threat) => threat.industry : undefined}
+          toRow={richRow}
+          onOpen={openByTag}
+          openTag={openTag}
+          emptyThing={listThing}
+          activeFilter={activeFilterWords || undefined}
+          onClearFilters={clearAction}
+        />
+      )}
+      {!showsBackground && backgroundControl}
       {!simEmbed && (
         <div
           data-testid="implementation-attacks-callout"
@@ -1541,41 +1714,6 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
           </Link>
         </div>
       )}
-      {tierLegend}
-      {showsBackground && backgroundControl}
-      {viewMode === 'table' ? (
-        <DataTable
-          title={listTitle}
-          hideTitle={false}
-          aside={listTools}
-          columns={threatColumns}
-          rows={filteredAndSortedData}
-          getTag={(t) => t.threatId}
-          onOpen={openByTag}
-          openTag={openTag}
-          pageSize={25}
-          rowAttrs={threatRowAttrs}
-          emptyThing={listThing}
-          activeFilter={activeFilterWords || undefined}
-          onClearFilters={clearAction}
-        />
-      ) : (
-        <RecordList
-          title={listTitle}
-          hideTitle={false}
-          aside={listTools}
-          rows={filteredAndSortedData}
-          total={filteredAndSortedData.length}
-          groupBy={sortField === 'industry' ? (threat) => threat.industry : undefined}
-          toRow={richRow}
-          onOpen={openByTag}
-          openTag={openTag}
-          emptyThing={listThing}
-          activeFilter={activeFilterWords || undefined}
-          onClearFilters={clearAction}
-        />
-      )}
-      {!showsBackground && backgroundControl}
     </div>
   )
 
@@ -1628,15 +1766,6 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
     </ChartBlockBoundary>
   )
 
-  // ── Lens (D): NICE area, Role, Industry, Geography, Proficiency ──
-  const lensChoices = useMemo(
-    () => ({
-      nice: threatLensOptions(threatsData, 'nice'),
-      prof: threatLensOptions(threatsData, 'prof'),
-      country: threatLensOptions(threatsData, 'country'),
-    }),
-    []
-  )
   const lensDimension = (key: 'nice' | 'prof' | 'country', chosen: string | null) => {
     // eslint-disable-next-line security/detect-object-injection -- key is one of the three lens keys
     const choices = lensChoices[key]
@@ -1916,112 +2045,6 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
   ]
   const facetColumn = <FacetColumn groups={facetGroups} label="Filter the threats" />
 
-  // ── The filters in force, as removable pills ──
-  const activeFilters: ActiveFilter[] = [
-    ...selectedIndustries.map((ind) => ({
-      id: `industry:${ind}`,
-      label: `Industry: ${ind}`,
-      onClear: () => {
-        const ids = selectedIndustries.filter((x) => x !== ind)
-        setSelectedIndustries(ids)
-        syncFiltersToUrl({ industry: ids })
-      },
-    })),
-    ...(selectedCriticality !== 'All'
-      ? [
-          {
-            id: 'severity',
-            label: `Severity: ${selectedCriticality}`,
-            onClear: () => chooseSeverity(null),
-          },
-        ]
-      : []),
-    ...(selectedClass !== 'All'
-      ? [
-          {
-            id: 'class',
-            label: `Class: ${selectedClass.toUpperCase()}`,
-            onClear: () => {
-              setSelectedClass('All')
-              syncFiltersToUrl({ threatClass: 'All' })
-            },
-          },
-        ]
-      : []),
-    ...(recordTypeFilterLabel
-      ? [
-          {
-            id: 'record-type',
-            label: recordTypeFilterLabel,
-            onClear: () => {
-              setSelectedRecordType(DEFAULT_THREAT_RECORD_TYPE)
-              syncFiltersToUrl({ recordType: DEFAULT_THREAT_RECORD_TYPE })
-            },
-          },
-        ]
-      : []),
-    ...(searchQuery
-      ? [
-          {
-            id: 'q',
-            label: `Search: ${searchQuery}`,
-            onClear: () => {
-              setSearchQuery('')
-              syncFiltersToUrl({ q: '' })
-            },
-          },
-        ]
-      : []),
-    ...(protocolLens
-      ? [
-          {
-            id: 'protocol',
-            label: `Protocol: ${protocolLens}`,
-            onClear: () => {
-              setProtocolLens(null)
-              syncFiltersToUrl({ protocol: null })
-            },
-          },
-        ]
-      : []),
-    ...(selectedNice
-      ? [
-          {
-            id: 'nice',
-            label: `NICE area: ${lensChoices.nice.find((o) => o.id === selectedNice)?.label ?? selectedNice}`,
-            onClear: () => {
-              setSelectedNice(null)
-              syncFiltersToUrl({ nice: null })
-            },
-          },
-        ]
-      : []),
-    ...(selectedProf
-      ? [
-          {
-            id: 'prof',
-            label: `Proficiency: ${lensChoices.prof.find((o) => o.id === selectedProf)?.label ?? selectedProf}`,
-            onClear: () => {
-              setSelectedProf(null)
-              syncFiltersToUrl({ prof: null })
-            },
-          },
-        ]
-      : []),
-    ...(selectedCountry
-      ? [
-          {
-            id: 'country',
-            label: `Geography: ${lensChoices.country.find((o) => o.id === selectedCountry)?.label ?? selectedCountry}`,
-            onClear: () => {
-              setSelectedCountry(null)
-              syncFiltersToUrl({ country: null })
-            },
-          },
-        ]
-      : []),
-  ]
-
   const filtersSheet = (
     <FilterDrawer
       filterContent={
@@ -2155,7 +2178,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
         <div data-notice>
           <PersonaDefaultsBanner
             matchedCount={filteredAndSortedData.length}
-            totalCount={threatsData.filter((t) => inThreatRecordView(t, shownRecordType)).length}
+            totalCount={listTotal}
             noun="threat"
             onReset={() => {
               personaDefaults.resetToFullSet()
@@ -2280,7 +2303,6 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
           )
         }
         filters={filters}
-        activeFilters={{ filters: activeFilters, onClearAll: clearAllFilters }}
         roleNarrowing={
           selectedPersona && personaDefaultActive
             ? {

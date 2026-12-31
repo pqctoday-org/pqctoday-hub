@@ -38,6 +38,7 @@ import {
   aiAttackSourceLabel,
 } from './aiAttackLabels'
 import { getIndustryIcon } from './threatsHelper'
+import { ThreatListStatus } from './ThreatListStatus'
 import { ThreatSideSwitch } from './ThreatSideSwitch'
 import { aiAttacksHref, resolveIndustryParam, threatIdParam } from './threatsUrlParams'
 
@@ -283,7 +284,6 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
           />
         ) : undefined
       }
-      activeFilters={{ filters: activeFilters, onClearAll: clearAll }}
       main={
         <div className="flex flex-col gap-2">
           {records.length === 0 ? (
@@ -310,6 +310,13 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
             </div>
           ) : (
             <>
+              <ThreatListStatus
+                shown={rows.length}
+                total={records.length}
+                noun="AI cases"
+                filters={activeFilters}
+                onClearAll={clearAll}
+              />
               <p className="type-small text-muted-foreground">
                 {threatsAiCopy.parts} {threatsAiCopy.coverage} {threatsAiCopy.severity}
               </p>
@@ -330,7 +337,6 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
                 getTag={(r) => r.id}
                 onOpen={(id) => write({ open: id }, true)}
                 openTag={openRecord?.id ?? null}
-                pageSize={25}
                 emptyThing="AI cases"
                 activeFilter={activeFilters.map((f) => f.label).join(' · ') || undefined}
                 onClearFilters={activeFilters.length > 0 ? clearAll : undefined}

@@ -100,8 +100,10 @@ describe('the AI side', () => {
   it('lists the published records', async () => {
     show('?side=ai')
     await screen.findByRole('table')
-    // The table shows 25 rows a page; the header counts every record.
-    expect(tags()).toHaveLength(Math.min(25, AI_ATTACK_RECORDS.length))
+    expect(tags()).toHaveLength(AI_ATTACK_RECORDS.length)
+    expect(screen.getByTestId('threat-list-status')).toHaveTextContent(
+      `Showing ${AI_ATTACK_RECORDS.length} of ${AI_ATTACK_RECORDS.length} AI cases`
+    )
     expect(document.querySelector('[data-count]')).toHaveTextContent(
       `${AI_ATTACK_RECORDS.length} AI cases`
     )
@@ -218,5 +220,17 @@ describe('links into the AI side', () => {
     )
     expect(within(viewer).queryByText(/No linked records yet/)).not.toBeInTheDocument()
     expect(within(viewer).getByText('AI was the target')).toBeInTheDocument()
+  })
+})
+
+describe('the first line of the AI list', () => {
+  it('says what is shown, names the filter, and Clear filters shows every case', () => {
+    show('?side=ai&industry=Telecommunications', RECORDS)
+    const line = screen.getByTestId('threat-list-status')
+    expect(line).toHaveTextContent('Showing 1 of 2 AI cases, filtered by:')
+    expect(line).toHaveTextContent('Industry: Telecommunications')
+    fireEvent.click(within(line).getByRole('button', { name: 'Clear filters' }))
+    expect(tags()).toHaveLength(2)
+    expect(line).toHaveTextContent('Showing 2 of 2 AI cases')
   })
 })
