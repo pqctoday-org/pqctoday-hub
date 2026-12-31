@@ -418,8 +418,8 @@ export const PAGE_PERSONA_NOTES: Record<string, PagePersonaNotes> = {
   },
   '/threats': {
     executive:
-      'Pick your sector in "Your Exposure" to narrow the teaching catalog. The Mosca result is the latest safe-start year produced by example assumptions—not a compliance deadline; replace X, Y and Z with your organisation’s figures.',
-    grc: 'Open a threat dossier to inspect its Evidence section: source identity, claims checked, caveats, second sources and last-verified date. Evidence sorting is available only in the Researcher table view.',
+      'Pick your sector in "Your Exposure" to see how many threat scenarios concern it. The Mosca result is the latest safe-start year produced by example assumptions—not a compliance deadline; replace X, Y and Z with your organisation’s figures.',
+    grc: 'Open a threat dossier to inspect its Evidence section: source identity, claims checked, caveats, second sources and last-verified date. Policy, guidance and milestone records are under "Background records", apart from the threats.',
     developer:
       'The "By protocol" chips — TLS / HTTPS, SSH, VPN / IPsec and more — filter threats by what you build on, and say whether each match is stated in the record or inferred; each dossier separates At-Risk Cryptography from its site-derived Candidate response.',
     architect:
@@ -430,7 +430,7 @@ export const PAGE_PERSONA_NOTES: Record<string, PagePersonaNotes> = {
       'Each threat opens with an Evidence section showing source identity, checked claims, caveats, second sources and last verification; where a replacement has attack notes, the dossier links to Implementation Attacks on /algorithms.',
     ops: 'Each threat\'s Educational detection and response section has a "Detection / SOC" tab and an "Incident Response" tab; use the Industry filter for your sector and the Site priority chips as teaching order, not as an assessment of your estate.',
     curious:
-      'A line above the catalog explains what the records represent. Pick a sector in the "Your Exposure" section to narrow the list, then open any card for a plain-language scenario, candidate response and evidence.',
+      'Each entry is a story of what an attacker could do; switch between Quantum and AI at the top. Pick a sector in the "Your Exposure" section to narrow the list, then open any card for a plain-language scenario, candidate response and evidence.',
   },
   '/playground': {
     executive:

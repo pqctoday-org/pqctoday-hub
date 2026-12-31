@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * ThreatsEmbed — renders the Quantum Threats dashboard inside the simulation (under
+ * ThreatsEmbed — renders the quantum side of the Threats page inside the simulation (under
  * the "● Simulation mode" header) instead of navigating the player out to /threats.
  *
  * ThreatsDashboard is URL-driven (filters sync via useSearchParams) and renders the
