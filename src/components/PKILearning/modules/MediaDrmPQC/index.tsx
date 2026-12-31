@@ -4,10 +4,12 @@ import type { FC } from 'react'
 import { KeyRound, FileSearch, Stamp } from 'lucide-react'
 import { MediaDrmIntroduction } from './components/MediaDrmIntroduction'
 import { MediaDrmExercises } from './components/MediaDrmExercises'
+import { MediaDrmBoundaryVisual } from './components/MediaDrmVisuals'
 import { KeyLadderExplorer } from './workshop/KeyLadderExplorer'
 import { SpecVsQuantum } from './workshop/SpecVsQuantum'
 import { ProvenanceAlgorithmCheck } from './workshop/ProvenanceAlgorithmCheck'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -62,6 +64,13 @@ export const MediaDrmPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
     questions={SECTION_QUESTIONS}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<MediaDrmBoundaryVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
+    )}
     description="The AACS key ladder, CI Plus content control, the MovieLabs ECP specification, streaming licenses and C2PA Content Credentials: what each published edition says, compared with NIST IR 8547."
     learn={(api) => <MediaDrmIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

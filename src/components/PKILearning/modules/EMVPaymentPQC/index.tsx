@@ -22,6 +22,8 @@ import { MigrationRiskMatrix } from './workshop/MigrationRiskMatrix'
 import { SettlementExposureModeller } from './workshop/SettlementExposureModeller'
 import { SectorRegulationTimeline } from './workshop/SectorRegulationTimeline'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
+import { EmvTransactionSequenceVisual } from './components/EMVPaymentVisuals'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -153,6 +155,13 @@ export const EMVPaymentPQCModule: FC = () => (
     questions={SECTION_QUESTIONS}
     description="Card authentication, tokenization, authorization networks and POS terminals; interbank settlement rails, bank key management and key blocks; and the sector regulation that sets the migration pace."
     learn={(api) => <EMVPaymentIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<EmvTransactionSequenceVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
+    )}
     exercises={(api) => (
       <EMVPaymentExercises
         onNavigateToWorkshop={api.goToWorkshop}

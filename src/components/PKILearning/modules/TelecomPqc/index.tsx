@@ -3,6 +3,8 @@
 import type { FC } from 'react'
 import { ClipboardCheck, Gauge, Globe, ListChecks } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
+import { TelecomNetworkBoundaryVisual } from './components/TelecomPqcVisuals'
 import { TelecomIntroduction } from './components/TelecomIntroduction'
 import { TelecomExercises } from './components/TelecomExercises'
 import { RoamingPartnerPlanner } from './workshop/RoamingPartnerPlanner'
@@ -79,6 +81,13 @@ export const TelecomPqcModule: FC = () => (
     manifest={manifest}
     description="Learn how telecom operators plan a rolling post-quantum cryptography (PQC) migration across roaming links, base station security gateways, core networks, and vendor roadmaps."
     learn={(api) => <TelecomIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<TelecomNetworkBoundaryVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
+    )}
     exercises={(api) => <TelecomExercises onOpenStep={(step) => api.goToWorkshop(step)} />}
     workshopParts={PARTS}
     renderWorkshopStep={(index, configKey) => {

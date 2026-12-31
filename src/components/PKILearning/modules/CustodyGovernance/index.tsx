@@ -3,8 +3,10 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Scale } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 import { CustodyGovernanceIntroduction } from './components/CustodyGovernanceIntroduction'
+import { HardwarePolicyDecisionTreeVisual } from './components/CustodyGovernanceVisuals'
 import {
   CustodyGovernanceExercises,
   type CustodyGovernanceWorkshopConfig,
@@ -33,6 +35,13 @@ export const CustodyGovernanceModule: FC = () => (
   <ModuleShell
     manifest={manifest}
     questions={SECTION_QUESTIONS}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<HardwarePolicyDecisionTreeVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
+    )}
     description="How a digital-asset custody design is evaluated, regulated, insured, and audited — six evaluation questions with authority checks, jurisdiction-scoped regulatory control maps, and assurance boundaries."
     learn={(api) => (
       <CustodyGovernanceIntroduction onNavigateToWorkshop={(step) => api.goToWorkshop(step)} />

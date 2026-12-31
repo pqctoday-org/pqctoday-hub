@@ -4,10 +4,12 @@ import type { FC } from 'react'
 import { Clock, GitCompareArrows, KeyRound } from 'lucide-react'
 import { TrustServicesIntroduction } from './components/TrustServicesIntroduction'
 import { TrustServicesExercises } from './components/TrustServicesExercises'
+import { TrustServicesLtvTimelineVisual } from './components/TrustServicesVisuals'
 import { SignatureLongevityCalculator } from './workshop/SignatureLongevityCalculator'
 import { SupersessionExplorer } from './workshop/SupersessionExplorer'
 import { HybridSuitePicker } from './workshop/HybridSuitePicker'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -62,6 +64,13 @@ export const TrustServicesPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
     questions={SECTION_QUESTIONS}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<TrustServicesLtvTimelineVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
+    )}
     description="Qualified signatures, timestamping and proof of existence, long-term validation and re-timestamping, trust service provider conformity, and the ETSI cryptographic suites that gained post-quantum modes in June 2026."
     learn={(api) => <TrustServicesIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

@@ -41,6 +41,7 @@ import {
   SEVERITY_LABELS,
 } from '../data/emvConstants'
 import { RoleButton } from '@/components/grammar'
+import { EmvRegulationLadderVisual, EmvTransactionSequenceVisual } from './EMVPaymentVisuals'
 
 // The local CollapsibleSection this module used to declare was replaced by the
 // shared, anchored LearnSection (2026-07-30) so that industry deep links can
@@ -135,35 +136,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
           </div>
         </div>
 
-        <div className="glass-panel p-4">
-          <h3 className="type-block-title mb-3">Four-Party Payment Model</h3>
-          <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground">
-            <span className="px-3 py-1.5 rounded border border-primary/30 bg-primary/10 text-primary font-medium">
-              Cardholder
-            </span>
-            <ArrowRight size={16} className="text-muted-foreground" />
-            <span className="px-3 py-1.5 rounded border border-status-warning/30 bg-status-warning/10 text-status-warning font-medium">
-              Merchant
-            </span>
-            <ArrowRight size={16} className="text-muted-foreground" />
-            <span className="px-3 py-1.5 rounded border border-accent/30 bg-accent/10 text-accent font-medium">
-              Acquirer
-            </span>
-            <ArrowRight size={16} className="text-muted-foreground" />
-            <span className="px-3 py-1.5 rounded border border-status-info/30 bg-status-info/10 text-status-info font-medium">
-              Network
-            </span>
-            <ArrowRight size={16} className="text-muted-foreground" />
-            <span className="px-3 py-1.5 rounded border border-status-success/30 bg-status-success/10 text-status-success font-medium">
-              Issuer
-            </span>
-          </div>
-          <p className="text-xs text-muted-foreground mt-3 text-center">
-            The four parties are the cardholder, the merchant, the acquirer (the merchant&apos;s
-            bank) and the issuer (the cardholder&apos;s bank); the network connects them. Every
-            transaction traverses this chain. Cryptography protects each link.
-          </p>
-        </div>
+        <EmvTransactionSequenceVisual />
         <SectionQuestions section="emv-ecosystem" />
       </LearnSection>
 
@@ -658,6 +631,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
           because the library does not yet hold a substantive PQC source for either; this note will
           be narrowed further once one is acquired, not expanded from general knowledge.
         </p>
+        <EmvRegulationLadderVisual />
         <SectionQuestions section="sector-regulation" />
       </LearnSection>
 
