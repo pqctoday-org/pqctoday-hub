@@ -347,14 +347,17 @@ test('the Globe says what it shows, opens an example place, and its switch cover
   await expect(place.getByRole('link').first()).toBeVisible()
   const levels = page.getByRole('navigation', { name: 'World levels' })
   const label = globe.locator('#zoom-level')
+  const atRest = await levels.boundingBox()
   for (const panel of ['', '#toggle-layers']) {
     if (panel) await globe.locator(panel).click()
     await expect(async () => {
       const [a, b] = [await levels.boundingBox(), await label.boundingBox()]
       expect(a!.y + a!.height).toBeLessThanOrEqual(b!.y)
       if (panel) {
+        // Opening Layers leaves the switch where it was, with the panel below it.
         const layers = await globe.locator('#layers-panel').boundingBox()
-        expect(a!.x).toBeGreaterThanOrEqual(layers!.x + layers!.width)
+        expect(a).toEqual(atRest)
+        expect(a!.y + a!.height).toBeLessThanOrEqual(layers!.y)
       }
     }).toPass()
   }
@@ -539,17 +542,73 @@ test('a Globe scene with no City room shows its sources, and quantum makers list
   )
 })
 
-test('the Globe leaves out a record no source backs yet and keeps a verified one', async ({
+test('the Globe search finds a place in a layer that is off, once, and turns the layer on', async ({
+  page,
+}) => {
+  await page.goto('/world?level=globe')
+  const globe = page.frameLocator('iframe')
+  await globe.locator('#toggle-records').click({ timeout: 60_000 })
+  await expect(globe.locator('#category-public-services')).not.toBeChecked()
+  await globe.getByRole('searchbox', { name: 'Search map records' }).fill('Mercamadrid')
+  const results = globe.locator('#inventory').getByRole('button')
+  await expect(results).toHaveCount(1)
+  await expect(results).toContainText('layer is off')
+  await results.click()
+  await expect(globe.locator('#record-detail h3').first()).toHaveText('Mercamadrid')
+  await expect(globe.locator('#record-detail')).toContainText(
+    'Why it matters: Mercamadrid is on this map as a food supply hub in Spain.'
+  )
+  await expect(globe.locator('#category-public-services')).toBeChecked()
+  // One organisation listed as two kinds of site is one result.
+  await globe
+    .getByRole('searchbox', { name: 'Search map records' })
+    .fill('ETH Zurich cybersecurity')
+  await expect(results.filter({ hasText: /^ETH Zurich/ })).toHaveCount(1)
+})
+
+test('a flag card opens on a list with records and says what the country is doing', async ({
+  page,
+}) => {
+  await page.goto('/world?level=globe&country=Germany')
+  const card = page.frameLocator('iframe').locator('#country-record-detail')
+  await expect(card.locator('.country-summary')).toContainText(
+    /^The next post-quantum deadline on record for Germany is 20\d\d: “/,
+    { timeout: 60_000 }
+  )
+  await expect(card.locator('[data-presence-tab][aria-pressed="true"]')).not.toHaveText(/ 0$/)
+  await expect(card.locator('#country-resource-items li').first()).toBeVisible()
+})
+
+test('a marker and a flag say what they are before they are selected', async ({ page }) => {
+  await page.goto('/world?level=globe')
+  const globe = page.frameLocator('iframe')
+  await expect(globe.locator('#crypto-legend')).toContainText(
+    'Flag: a country’s post-quantum work',
+    {
+      timeout: 60_000,
+    }
+  )
+  const label = globe.locator('.map-label')
+  await globe.locator('#pins .pin[role="button"]').first().dispatchEvent('pointerenter')
+  await expect(label).toBeVisible()
+  await expect(label.locator('span').last()).not.toBeEmpty()
+  await globe.locator('#pins .pin[role="button"]').first().dispatchEvent('pointerleave')
+  await expect(label).toBeHidden()
+  await globe.locator('[data-flag-action]').first().dispatchEvent('pointerenter')
+  await expect(label).toContainText('Country flag')
+})
+
+test('the Globe search says so when a place is not on the map, and keeps a verified one', async ({
   page,
 }) => {
   await page.goto('/world?level=globe')
   const globe = page.frameLocator('iframe')
   await globe.locator('#toggle-records').click({ timeout: 60_000 })
   const search = globe.getByRole('searchbox', { name: 'Search map records' })
-  const results = globe.locator('#map-records-panel').getByRole('button')
-  // Gemini 4 Argon: no saved page places this model at its pin, so the Globe leaves it out
-  await search.fill('Gemini 4 Argon')
-  await expect(results.filter({ hasText: /Gemini 4 Argon/ })).toHaveCount(0)
+  const results = globe.locator('#inventory').getByRole('button')
+  await search.fill('Atlantis Data Harbour')
+  await expect(results).toHaveCount(0)
+  await expect(globe.locator('#inventory')).toContainText('matches this search')
   await search.fill('Cisco')
   await expect(results.filter({ hasText: /Cisco/ }).first()).toBeVisible()
 })
