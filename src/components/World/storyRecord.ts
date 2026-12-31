@@ -4,6 +4,7 @@
 import { libraryHref, resolveLibraryRef } from '@/components/Algorithms/libraryRef'
 import { AI_DOCUMENTS } from '@/data/aiReferencesData'
 import { libraryData, type LibraryItem } from '@/data/libraryData'
+import { collectionLink } from '@/data/referenceCollections'
 import { retiredThreats, threatsData } from '@/data/threatsData'
 import { threatHeadline } from './cityThreats'
 
@@ -49,7 +50,7 @@ export function storyRecord(recordId: string): StoryRecord {
     return {
       title: doc.title,
       from: from(doc.publisher, 'AI library'),
-      href: `/ai?open=${encodeURIComponent(recordId)}`,
+      href: collectionLink('ai', recordId),
     }
   const item = LIBRARY.get(resolveLibraryRef(recordId) ?? recordId)
   return {
