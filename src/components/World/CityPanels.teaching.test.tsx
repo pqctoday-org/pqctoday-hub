@@ -267,7 +267,9 @@ describe('a use case’s status', () => {
 })
 
 describe('a story’s check question', () => {
-  beforeEach(() => useCityProgressStore.setState({ answeredStoryIds: [], visitedBuildingIds: [] }))
+  beforeEach(() =>
+    useCityProgressStore.setState({ answeredStoryIds: [], visitedBuildingIds: [], answers: {} })
+  )
   const lastStep = () => {
     const steps = within(screen.getByRole('group', { name: 'Story phases' })).getAllByRole('button')
     fireEvent.click(steps[steps.length - 1])

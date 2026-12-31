@@ -95,7 +95,14 @@ import {
   type CityStory,
   type CityStoryStep,
 } from './cityStories'
-import { THREAT_STORY, relatedStory, storyBuilding, storyById, type TourStop } from './cityTour'
+import {
+  THREAT_STORY,
+  relatedStory,
+  storyBuilding,
+  storyById,
+  untoldThreats,
+  type TourStop,
+} from './cityTour'
 import { tourSentence } from './cityTourText'
 import { BUILDING_PURPOSE } from './cityPurpose'
 import {
@@ -2156,8 +2163,8 @@ export function StoryViewer({
 }
 
 /**
- * For a stop whose attacks have no story of their own: another story of the same place, said to be
- * another attack, or where to look when the place has none.
+ * For a stop's attacks that have no story of their own: another story of the same place, said to be
+ * another attack, or where to look when the place has none at all.
  */
 export function TourStopStory({
   stop,
@@ -2168,7 +2175,8 @@ export function TourStopStory({
   placeName: string
   openStory: (s: CityStory) => void
 }) {
-  if (stop.threats.some((t) => Object.hasOwn(THREAT_STORY, t.threatId))) return null
+  const untold = untoldThreats(stop)
+  if (untold.length === 0) return null
   const story = relatedStory(stop, ALL_BUILDINGS)
   if (!story)
     return (
@@ -2178,7 +2186,14 @@ export function TourStopStory({
     )
   return (
     <div className="mt-2 grid gap-1" data-tour-related-story>
-      <p className="text-xs text-fg2">Another quantum attack at this place, as a story:</p>
+      <p className="text-xs text-fg2">
+        {untold.length === stop.threats.length
+          ? untold.length === 1
+            ? 'No story shows this attack yet.'
+            : 'No story shows these attacks yet.'
+          : `No story shows “${untold.map(threatHeadline).join('” or “')}” yet.`}{' '}
+        Another attack at this place, as a story:
+      </p>
       <BuildingStoryButton story={story} emphasis="secondary" openStory={openStory} />
     </div>
   )
