@@ -26,8 +26,6 @@ export interface CityBuilding {
   name: string
   /** Runtime model files (public/models/world/city/<name>.glb), placed side by side. */
   models: string[]
-  /** Where the camera stops when a visitor opens it, if the usual distance leaves it hidden. */
-  viewFrom?: { y: number; z: number }
   /** Width the models are scaled to, in city units. */
   size: number
   /** Everyday life, the industries that keep it running, or what everyone shares. */
@@ -105,7 +103,7 @@ export const CITY_BUILDINGS: CityBuilding[] = [
     size: 11,
     group: 'life',
     color: BUILDING_COLOR['digital-asset-exchange-custody-vault'],
-    x: 10,
+    x: 50,
     z: -14,
     rooms: ['control-digital-asset-custody'],
     useCaseIds: [
@@ -164,7 +162,7 @@ export const CITY_BUILDINGS: CityBuilding[] = [
     group: 'support',
     color: BUILDING_COLOR['data-centre'],
     x: 50,
-    z: -54,
+    z: -74,
     rooms: ['data-center', 'control-cloud', 'control-hsm'],
     useCaseIds: [
       'cloud-backup',
@@ -185,7 +183,6 @@ export const CITY_BUILDINGS: CityBuilding[] = [
     name: 'Government & defence building',
     models: ['capitol'],
     size: 14,
-    viewFrom: { y: 30, z: 40 },
     group: 'support',
     color: BUILDING_COLOR['government-defence-building'],
     x: -10,
@@ -298,7 +295,7 @@ export const CITY_BUILDINGS: CityBuilding[] = [
     group: 'support',
     color: BUILDING_COLOR['chip-factory'],
     x: 70,
-    z: -54,
+    z: -74,
     rooms: ['control-semiconductor'],
     useCaseIds: [
       'semis-security-ic-certification',
@@ -358,7 +355,7 @@ export const CITY_BUILDINGS: CityBuilding[] = [
     group: 'life',
     color: BUILDING_COLOR['passport-office-border-gate'],
     x: 10,
-    z: -54,
+    z: -14,
     rooms: ['control-government-id'],
     useCaseIds: [
       'id-eudi-wallet',
@@ -375,8 +372,8 @@ export const CITY_BUILDINGS: CityBuilding[] = [
     size: 10,
     group: 'support',
     color: BUILDING_COLOR['telecom-mast-exchange'],
-    x: 30,
-    z: -54,
+    x: 70,
+    z: -14,
     rooms: ['control-telecom'],
     useCaseIds: [
       'telco-air-interface',
@@ -427,7 +424,7 @@ export const CITY_BUILDINGS: CityBuilding[] = [
     group: 'support',
     color: BUILDING_COLOR['power-plant-substation'],
     x: 60,
-    z: -74,
+    z: -54,
     rooms: ['control-utility', 'control-nuclear', 'control-pipeline'],
     useCaseIds: [
       'energy-der-ev-charging',
@@ -470,7 +467,7 @@ export const CITY_BUILDINGS: CityBuilding[] = [
   },
   {
     id: 'water-treatment-plant-dam',
-    name: 'Water treatment plant & dam',
+    name: 'Water utility',
     models: ['water-plant'],
     size: 14,
     group: 'support',
@@ -490,7 +487,7 @@ export const PQC_TODAY_TOWER: CityBuilding = {
   size: 12,
   group: 'shared',
   color: BUILDING_COLOR['pqc-today'],
-  x: -10,
+  x: -50,
   z: -14,
   rooms: [
     'persona-executive',

@@ -8,7 +8,7 @@ import { ALL_BUILDINGS, CITY_BUILDINGS, type CityBuilding } from './cityBuilding
 import { certificateBuildings, cityLinks, type CityLink } from './cityLinks'
 import { buildingThreats, type BuildingThreats } from './cityThreats'
 import { criticalTour, notToured, type TourStop } from './cityTour'
-import { isQuantumExposed } from './worldCrypto'
+import { isQuantumExposed, matchesQuantumFocus } from './worldCrypto'
 
 const NAME_MAP = new Map(ALL_BUILDINGS.map((b) => [b.id, b.name]))
 
@@ -20,6 +20,7 @@ export interface CitySummaryCounts {
   totalServices: number
   exposedServices: number
   productionPqcServices: number
+  /** Buildings each quantum filter highlights, counted with the filter's own rule. */
   hndlBuildings: number
   hnflBuildings: number
   pqcBuildings: number
@@ -67,9 +68,9 @@ export function useCityFacts() {
       totalServices += cases.length
       exposedServices += brokenCount
       productionPqcServices += prodCount
-      if (bt.decryptLater) hndlBuildings += 1
-      if (bt.forgeLater) hnflBuildings += 1
-      if (prodCount > 0) pqcBuildings += 1
+      if (matchesQuantumFocus(cases, bt, 'hndl')) hndlBuildings += 1
+      if (matchesQuantumFocus(cases, bt, 'hnfl')) hnflBuildings += 1
+      if (matchesQuantumFocus(cases, bt, 'pqc')) pqcBuildings += 1
     }
     const links = cityLinks(CITY_BUILDINGS, casesOf)
     const certificates = certificateBuildings(CITY_BUILDINGS, casesOf).length

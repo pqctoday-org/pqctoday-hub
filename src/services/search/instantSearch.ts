@@ -19,7 +19,7 @@ import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
 import instantEntityTuples from '@/data/generated/instantSearchEntities.generated.json'
 import { toolSearchEntries } from './toolSearchEntries'
 import { pageSearchEntries } from './pageSearchEntries'
-import { worldSearchEntries } from './worldSearchEntries'
+import { worldSearchEntriesOrNone } from './worldSearchEntries'
 import type { SearchResult } from './SearchIndex'
 import {
   computeExactMatchScore,
@@ -103,7 +103,7 @@ function indexEntityAliases(entityIndex: Map<string, string[]>, chunk: RAGChunk)
 async function buildInstantState(): Promise<InstantIndexState> {
   const [pages, world, glossaryTerms, algorithms] = await Promise.all([
     pageSearchEntries(),
-    worldSearchEntries(),
+    worldSearchEntriesOrNone(),
     loadGlossary(),
     loadPQCAlgorithmsData(),
   ])

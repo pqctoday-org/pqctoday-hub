@@ -11,8 +11,10 @@ import type { CityBuilding } from '../cityBuildings'
 import { CityPictureMap } from '../CityPictureMap'
 import { placePicture } from '../cityPlaces'
 import type { CityStory } from '../cityStories'
+import { TourStopStory } from '../CityPanels'
 import { threatHeadline, threatsUrl } from '../cityThreats'
 import { THREAT_STORY, storyById, type TourStop } from '../cityTour'
+import { tourSentence } from '../cityTourText'
 import type { BreakMode } from '../worldCrypto'
 
 const EMPTY_EXPOSURE = new Map<string, number>()
@@ -233,6 +235,9 @@ export function MobileWorldTour({
                       >
                         {threatHeadline(t)}
                       </Link>
+                      <p className="mt-1 text-foreground" data-tour-sentence>
+                        {tourSentence(t)}
+                      </p>
                       <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-fg2">
                         <span>{THREAT_RECORD_TYPE_LABELS[getThreatRecordType(t)]}</span>
                         {story && (
@@ -252,6 +257,11 @@ export function MobileWorldTour({
                   )
                 })}
               </ul>
+              <TourStopStory
+                stop={stop}
+                placeName={nameOf(stop.buildingId)}
+                openStory={onOpenStory}
+              />
             </div>
 
             {stop.underway.length > 0 && (

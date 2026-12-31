@@ -213,6 +213,67 @@ test('the Critical threats tour visits attacks and adds up on its last card', as
   await expect(start).toBeFocused()
 })
 
+test('Back from the end of the tour goes to the last stop, then to the one before', async ({
+  page,
+}) => {
+  test.setTimeout(180_000)
+  await page.goto('/world?level=city')
+  await page.getByRole('button', { name: /Tour the critical threats/ }).click({ timeout: 60_000 })
+  const card = page.getByRole('region', { name: 'Critical threats tour' })
+  const total = Number((await card.innerText()).match(/stop 1 of (\d+)/i)?.[1])
+  const names: string[] = []
+  for (let i = 0; i < total; i++) {
+    await expect(card).toContainText(new RegExp(`stop ${i + 1} of ${total}`, 'i'))
+    // Every stop says in one sentence what the attack does, and leads to a story or says what to open.
+    await expect(card.locator('[data-tour-sentence]').first()).toHaveText(/\S.*\.$/)
+    names.push(await card.getByRole('heading', { level: 2 }).innerText())
+    await card.getByRole('button', { name: /Next stop|Finish/ }).click()
+  }
+  await expect(card).toContainText(new RegExp(`Critical attacks in ${total} buildings`))
+  for (let i = total - 1; i >= 0; i--) {
+    await page.goBack()
+    await expect(card).toContainText(new RegExp(`stop ${i + 1} of ${total}`, 'i'))
+    // eslint-disable-next-line security/detect-object-injection -- i counts the array's own places
+    await expect(card.getByRole('heading', { level: 2 })).toHaveText(names[i])
+  }
+})
+
+for (const width of [1440, 1024])
+  test(`at ${width}px an open story leaves the view switch and the top bar within reach`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/world?level=city&building=bank&mode=ai&story=bank-ai')
+    const story = page.locator('aside[data-world-story]')
+    await expect(story).toBeVisible({ timeout: 60_000 })
+    const box = (await story.boundingBox())!
+    expect(box.x + box.width).toBeLessThanOrEqual(width)
+    expect(box.y + box.height).toBeLessThanOrEqual(800)
+    // A trial click fails when anything lies over the target.
+    for (const name of ['Protected', 'Quantum breaks it', 'AI-assisted attack'])
+      await page.getByRole('radio', { name, exact: true }).first().click({ trial: true })
+    await page
+      .getByRole('link', { name: /^World/ })
+      .first()
+      .click({ trial: true })
+    // No link of the top bar is cut short.
+    const cut = await page
+      .locator('header a, nav a')
+      .evaluateAll((links) =>
+        links
+          .filter((a) =>
+            [a, ...a.querySelectorAll('*')].some(
+              (el) =>
+                getComputedStyle(el).textOverflow === 'ellipsis' &&
+                el.scrollWidth > el.clientWidth + 1 &&
+                el.clientWidth > 0
+            )
+          )
+          .map((a) => a.textContent)
+      )
+    expect(cut).toEqual([])
+  })
+
 test('the Globe badges are buttons: Tab and Enter open a site card', async ({ page }) => {
   await page.goto('/world?level=globe&mode=quantum')
   const globe = page.frameLocator('iframe')
