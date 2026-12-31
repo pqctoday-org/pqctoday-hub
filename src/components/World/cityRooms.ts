@@ -92,7 +92,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
       attack: 'decryptLater',
       indicator: 'Mission data disclosed',
       impact:
-        'Recorded ground-link sessions yield their payload after classical ECDH is broken. Unreleased imagery is readable.',
+        'Recorded ground-link sessions yield their payload once a quantum computer breaks today’s key exchange (ECDH). Unreleased imagery is readable.',
       gain: {
         actor: 'State intelligence service',
         gain: 'They gain access to secret satellite imagery before it is ever released.',
@@ -119,7 +119,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
       attack: 'decryptLater',
       indicator: 'Travel history exposed',
       impact:
-        'Recorded telematics sessions give up precise trip histories after classical ECDH is broken.',
+        'Recorded telematics sessions give up precise trip histories once a quantum computer breaks today’s key exchange (ECDH).',
       gain: {
         actor: 'State intelligence service',
         gain: 'They track where drivers travel and use those private routes for surveillance or leverage.',
@@ -199,7 +199,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
       attack: 'decryptLater',
       indicator: 'Research subjects exposed',
       impact:
-        'Recorded transfers of research data become readable after classical ECDH is broken. Participant confidentiality is lost.',
+        'Recorded transfers of research data become readable once a quantum computer breaks today’s key exchange (ECDH). Participant confidentiality is lost.',
       gain: {
         actor: 'Competitor',
         gain: 'They obtain unpublished research findings and private study data.',
@@ -307,7 +307,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
       attack: 'decryptLater',
       indicator: 'Patient history disclosed',
       impact:
-        'Recorded transfers of patient records become readable after classical ECDH is broken. Sensitive histories are exposed.',
+        'Recorded transfers of patient records become readable once a quantum computer breaks today’s key exchange (ECDH). Sensitive histories are exposed.',
       gain: {
         actor: 'Criminal group',
         gain: 'They hold private medical histories to extort patients or the hospital.',
@@ -324,7 +324,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
     },
   },
   'control-hsm': {
-    title: 'HSM production and service',
+    title: 'Making and servicing key vaults',
     normal: {
       indicator: 'Module identity verified',
       impact:
@@ -334,10 +334,10 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
       attack: 'forgeLater',
       indicator: 'Customer signatures forged',
       impact:
-        'Signatures verify under a customer’s HSM-held RSA key although the HSM audit log contains no matching operations.',
+        'Forged signatures pass the check for a customer’s RSA key, which never left its key vault. The vault’s own log shows no such signing.',
       gain: {
         actor: 'State intelligence service',
-        gain: 'They sign messages as the customer without leaving any trace in the HSM log.',
+        gain: 'They sign messages as the customer without leaving any trace in the vault’s log.',
       },
     },
     ai: {
@@ -577,7 +577,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
       attack: 'decryptLater',
       indicator: 'Checkout session disclosed',
       impact:
-        'Recorded checkout sessions become readable after classical ECDH is broken. Customers’ addresses and order details are exposed.',
+        'Recorded checkout sessions become readable once a quantum computer breaks today’s key exchange (ECDH). Customers’ addresses and order details are exposed.',
       gain: {
         actor: 'Fraudster',
         gain: 'They collect customer addresses and purchase histories for targeted scams.',
@@ -685,7 +685,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
       attack: 'decryptLater',
       indicator: 'Call content disclosed',
       impact:
-        'A recorded network link between telecom sites, protected only by classical ECDH key exchange, is decrypted. Private calls carried on that link can be heard.',
+        'A recorded network link between telecom sites, protected only by today’s ECDH key exchange, is decrypted. Private calls carried on that link can be heard.',
       gain: {
         actor: 'State intelligence service',
         gain: 'They listen to recorded private phone calls and gather sensitive intelligence.',
@@ -739,7 +739,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
       attack: 'decryptLater',
       indicator: 'Usage histories exposed',
       impact:
-        'Recorded meter-report transfers protected by classical ECDH become readable, revealing household water-use patterns.',
+        'Recorded meter-report transfers protected by today’s ECDH key exchange become readable, revealing household water-use patterns.',
       gain: {
         actor: 'Criminal group',
         gain: 'They see when homes are empty from water-use patterns and plan burglaries.',

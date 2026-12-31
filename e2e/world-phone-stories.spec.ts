@@ -29,49 +29,49 @@ const AI = 'See what happens: AI-assisted attack'
 const STORIES = [
   {
     building: 'Street & car',
-    useCase: /Telematics & connected-car APIs — authentication/,
+    useCase: /Connected cars: proving who is connected/,
     kind: QUANTUM,
     title: 'The cabs obey a false control center',
   },
   {
     building: 'Street & car',
-    useCase: /Telematics & connected-car APIs — authentication/,
+    useCase: /Connected cars: proving who is connected/,
     kind: AI,
     title: 'The real control center sends false orders',
   },
   {
     building: 'Street & car',
-    useCase: /ECU secure boot & OTA update signing/,
+    useCase: /Car software updates/,
     kind: AI,
     title: 'A harmful update carries the genuine signature',
   },
   {
     building: 'Street & car',
-    useCase: /V2X message signing/,
+    useCase: /Warnings between vehicles/,
     kind: AI,
     title: 'Honest cabs are voted out',
   },
   {
     building: 'Smart home & factory floor',
-    useCase: /Robot fleet command authentication/,
+    useCase: /Commands to factory robots/,
     kind: QUANTUM,
     title: 'The robots obey a false controller',
   },
   {
     building: 'Smart home & factory floor',
-    useCase: /Robot fleet command authentication/,
+    useCase: /Commands to factory robots/,
     kind: AI,
     title: 'A robot is talked into it',
   },
   {
     building: 'Airport',
-    useCase: /Drone command link and identification/,
+    useCase: /Drone commands and identity/,
     kind: QUANTUM,
     title: 'Recorded drone flights are read later',
   },
   {
     building: 'Airport',
-    useCase: /Drone command link and identification/,
+    useCase: /Drone commands and identity/,
     kind: AI,
     title: 'A false sign lands the drone',
   },
@@ -101,10 +101,10 @@ for (const { building, useCase, kind, title } of STORIES) {
 }
 
 const MARKERS = [
-  { marker: /^Cabs/, useCase: 'Telematics & connected-car APIs — authentication' },
-  { marker: /^Rovers/, useCase: 'Robot fleet command authentication' },
-  { marker: /^Robots/, useCase: 'Robot fleet command authentication' },
-  { marker: /^Drones/, useCase: 'Drone command link and identification' },
+  { marker: /^Cabs/, useCase: 'Connected cars: proving who is connected' },
+  { marker: /^Rovers/, useCase: 'Commands to factory robots' },
+  { marker: /^Robots/, useCase: 'Commands to factory robots' },
+  { marker: /^Drones/, useCase: 'Drone commands and identity' },
 ]
 
 for (const { marker, useCase } of MARKERS) {

@@ -161,29 +161,37 @@ describe('a story’s header and source', () => {
     expect(screen.queryByRole('link', { name: alsoTitle })).toBeNull()
   })
 
-  it('names every link of every story by a title, never by a record id', () => {
+  it('names every link on every step, the next steps included, by a title, never by a record id', () => {
     // "AUTO-003", "US-CISA-PQC-OT-2024", "arXiv-2603-28728": no space, dashes, and a digit or a second dash.
     const looksLikeAnId = /^(?=.*-)(?=.*\d|.*-.*-)[A-Za-z0-9][\w.-]*$/
     for (const id of ['AUTO-003', 'US-CISA-PQC-OT-2024', 'FBI-IC3-PSA241203-Criminals-Use'])
       expect(id).toMatch(looksLikeAnId)
+    const generic =
+      /primary publication|second source|technical source document|cryptographic spec|sector driver document|search the library|since withdrawn|^a threat record$/i
+    let nextStepBlocks = 0
     for (const s of CITY_STORIES) {
       const { unmount } = openStory(s)
       const source = [...document.querySelectorAll('p')].find((p) =>
         p.textContent?.startsWith('Source: ')
       )
       expect(source, s.id).toBeDefined()
-      const links = [...document.querySelectorAll('a')].map((a) => a.textContent?.trim() ?? '')
-      expect(links.length, s.id).toBeGreaterThan(0)
-      for (const text of links) {
-        expect(text, s.id).not.toBe('')
-        expect(text, s.id).not.toMatch(looksLikeAnId)
-        expect(text, s.id).not.toMatch(
-          /primary publication|second source|technical source document|search the library|since withdrawn|^a threat record$/i
-        )
-      }
       if (s.recordId) expect(source, s.id).not.toHaveTextContent(s.recordId)
+      for (const n of s.steps.keys()) {
+        fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Step ${n + 1}:`) }))
+        const links = [...document.querySelectorAll('a')].map((a) => a.textContent?.trim() ?? '')
+        expect(links.length, s.id).toBeGreaterThan(0)
+        for (const text of links) {
+          const where = `${s.id} step ${n + 1}`
+          expect(text, where).not.toBe('')
+          expect(text, where).not.toMatch(looksLikeAnId)
+          expect(text, where).not.toMatch(generic)
+        }
+      }
+      if (screen.queryByRole('region', { name: 'What to do next' })) nextStepBlocks += 1
       unmount()
     }
+    // The last step of a story ends with its next steps wherever it belongs to a service.
+    expect(nextStepBlocks).toBeGreaterThan(CITY_STORIES.length / 2)
   })
 })
 
@@ -297,12 +305,12 @@ describe('a use case’s status', () => {
   it('says no more than the record supports, and stays out of AI mode', () => {
     const { unmount } = card('quantum')
     expect(
-      screen.getByText('We have no reviewed evidence of a migration for this use yet.')
+      screen.getByText(/^We have no reviewed evidence yet that this service is moving/)
     ).toBeInTheDocument()
     expect(screen.getByText(/could break the public-key cryptography used here/)).toBeVisible()
     unmount()
     card('ai')
-    expect(screen.queryByText(/reviewed evidence of a migration/)).toBeNull()
+    expect(screen.queryByText(/no reviewed evidence/)).toBeNull()
     expect(screen.queryByText(/could break the public-key cryptography used here/)).toBeNull()
   })
 })

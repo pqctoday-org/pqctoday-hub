@@ -61,7 +61,9 @@ import {
   type CityBuilding,
   type CityGroup,
 } from './cityBuildings'
-import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
+import { CityText } from './CityText'
+import { serviceName, servicePlain } from './cityServiceWords'
+import { algorithmInWords, algorithmShort, constructionInWords, protocolInWords } from './cityWords'
 import { CITY_ROOMS, type AttackerGain, type CityRoom } from './cityRooms'
 import { logWorldRoomOpened } from '@/utils/analytics'
 import { placePicture, roomPicture } from './cityPlaces'
@@ -83,7 +85,6 @@ import { useReadingPanel } from './useReadingPanel'
 import { threatIdsForStory } from './threatWorldTargets'
 import { worldStoryHref } from './worldHref'
 import { publisherInWords, storyRecord } from './cityRecords'
-import { CityText } from './CityText'
 import { BuildingQuestionCount, CityProgressLine, StoryCheck } from './CityProgressParts'
 import { questionForStory } from './cityStoryQuestions'
 import {
@@ -206,13 +207,13 @@ function ThreatStatusLine({ bt }: { bt: BuildingThreats }) {
   if (bt.status === 'none')
     return (
       <p className="mt-1.5">
-        <TagChip>No published threat article yet</TagChip>
+        <TagChip>No threat record published yet</TagChip>
       </p>
     )
   if (bt.status === 'no-attack')
     return (
       <p className="mt-1.5">
-        <TagChip>Guidance on record · no attack article yet</TagChip>
+        <TagChip>Guidance published · no attack scenario yet</TagChip>
       </p>
     )
   return (
@@ -300,7 +301,7 @@ const STAKE_ROWS: { mode: BreakMode; label: string }[] = [
   { mode: 'ai', label: 'AI-assisted attack' },
 ]
 
-/** Which of the two quantum attacks an outcome or story shows, in the Threats page's own words. */
+/** Which of the two quantum attacks an outcome or story shows. */
 function AttackKindTag({ kind }: { kind: 'decryptLater' | 'forgeLater' }) {
   const k = ATTACK_KIND_TEXT[kind]
   return (
@@ -315,7 +316,7 @@ function WhoGains({ gain }: { gain: AttackerGain }) {
   return (
     <span className="mt-1 block rounded-lg border-2 border-dashed border-border px-2 py-1 text-xs text-fg2">
       <span className="font-bold text-foreground">Who gains: {gain.actor}. </span>
-      {gain.gain}
+      <CityText>{gain.gain}</CityText>
     </span>
   )
 }
@@ -359,7 +360,7 @@ function StakeRows({ id, room, mode }: { id: string; room: CityRoom; mode: Break
               )}
               {m === 'quantum' && o.attack && <AttackKindTag kind={o.attack} />}
               <span className="font-semibold">{o.indicator}. </span>
-              {o.impact}
+              <CityText>{o.impact}</CityText>
               {current && o.gain && <WhoGains gain={o.gain} />}
               {current && m === 'ai' && <AiLessons />}
             </dd>
@@ -400,10 +401,14 @@ function RoleRows({ id, room }: { id: string; room: CityRoom }) {
           frameClassName="mb-1.5 rounded-lg border border-border"
         />
       )}
-      <p className="font-semibold">{PERSONAS[persona].description}</p>
+      <p className="font-semibold">
+        <CityText>{PERSONAS[persona].description}</CityText>
+      </p>
       <ul className="mt-1 grid list-disc gap-0.5 pl-4">
         {room.duties?.map((duty) => (
-          <li key={duty}>{duty}</li>
+          <li key={duty}>
+            <CityText>{duty}</CityText>
+          </li>
         ))}
       </ul>
     </div>
@@ -537,8 +542,8 @@ export function HoverCard({
       </div>
       {tower ? (
         <p className="mt-1.5 text-fg2">
-          The PQC team: eight roles that plan and run the move to post-quantum cryptography. Click
-          to see what each role does.
+          Eight roles that plan and run the move to post-quantum cryptography, which is made to
+          resist quantum computers. Click to see what each role does.
         </p>
       ) : (
         <>
@@ -709,7 +714,7 @@ function ThreatsSection({
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs text-foreground">
           <span>
             Filtered to <span className="font-bold">{focusLabel}</span> ({shownAttacks} of{' '}
-            {totalAttacks} published {totalAttacks === 1 ? 'article' : 'articles'})
+            {totalAttacks} published {totalAttacks === 1 ? 'attack scenario' : 'attack scenarios'})
           </span>
           {onClearQuantumFocus && (
             <Button
@@ -727,7 +732,7 @@ function ThreatsSection({
       {filteringAttacks && shownAttacks === 0 && (
         <p className="mt-1.5 text-xs text-fg2">
           {exposed
-            ? `Unmigrated cryptography here faces ${focusLabel?.toLowerCase()} risk, though no separate sector attack article is published yet on the Threats page.`
+            ? `The cryptography used here is exposed to this, but the Threats page has no attack scenario of this kind for this place yet.`
             : 'No service here is exposed to this attack, and the Threats page has no attack scenario of this kind for it.'}
         </p>
       )}
@@ -832,9 +837,10 @@ function DependencySection({
         </p>
       )}
       <p className="mt-1 text-xs text-fg2">
-        Linked through the protocols its services use.
+        Places are linked when their services use the same kind of secure connection, certificate or
+        key store.
         {unlisted &&
-          ' Some of its services list no protocol, and power, water and most network links are not recorded yet, so links may be missing.'}
+          ' Not every service names one, and power and water are not recorded yet, so links may be missing.'}
       </p>
     </section>
   )
@@ -842,7 +848,7 @@ function DependencySection({
 
 /** The services in parts that add up to the whole bar; the sentence beside it says the same. */
 function ExposureBar({ cases }: { cases: IndustryUseCase[] }) {
-  const { total, exposed, exposedInPilot, moved } = serviceCounts(cases)
+  const { total, exposed, exposedInPilot, moved, movedInPart } = serviceCounts(cases)
   if (total === 0) return null
   const width = (n: number) => ({ width: `${(n / total) * 100}%` })
   return (
@@ -852,7 +858,10 @@ function ExposureBar({ cases }: { cases: IndustryUseCase[] }) {
       aria-label="The same counts as a bar"
       data-service-bar
     >
-      {moved > 0 && <div className="h-full bg-status-success" style={width(moved)} />}
+      {moved > movedInPart && (
+        <div className="h-full bg-status-success" style={width(moved - movedInPart)} />
+      )}
+      {movedInPart > 0 && <div className="h-full bg-primary" style={width(movedInPart)} />}
       {exposedInPilot > 0 && <div className="h-full bg-primary/60" style={width(exposedInPilot)} />}
       {exposed > exposedInPilot && (
         <div className="h-full bg-destructive" style={width(exposed - exposedInPilot)} />
@@ -1113,7 +1122,8 @@ export function BuildingPanel({
                   {filterPqc && (
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs text-foreground">
                       <span>
-                        Showing <span className="font-bold">already post-quantum</span> only
+                        Showing only services where some products already use post-quantum
+                        cryptography
                       </span>
                       {onClearQuantumFocus && (
                         <Button
@@ -1150,10 +1160,10 @@ export function BuildingPanel({
                                 plain={mode === 'ai'}
                               />
                               <span className="min-w-0 flex-1 text-foreground">
-                                {u.useCaseLabel}
+                                {serviceName(u)}
                               </span>
                               <span className="ml-auto flex shrink-0 items-center gap-1.5">
-                                <TagChip>{subjectKind}</TagChip>
+                                {subjectKind !== 'Service' && <TagChip>{subjectKind}</TagChip>}
                                 {rowStory && (
                                   <Images
                                     className="h-4 w-4 shrink-0 text-fg2"
@@ -1202,7 +1212,7 @@ export function BuildingPanel({
                 : 'What to do about it'}
             </h3>
             <p className="text-sm text-foreground">
-              {rolePrompt && !tower ? rolePrompt.decision : advice}
+              <CityText>{rolePrompt && !tower ? rolePrompt.decision : advice}</CityText>
             </p>
             {rolePrompt && !tower && (
               <>
@@ -1263,7 +1273,8 @@ export function BuildingPanel({
             <div className="mt-2">
               <Expander title="What this shows, and its limits" defaultOpen={false}>
                 <LearningFrame
-                  {...learningFrameForBuilding(building.name, cases, brokenCount, building.id)}
+                  {...learningFrameForBuilding(building.name, cases, brokenCount)}
+                  layout="stack"
                   className="mt-1.5"
                 />
               </Expander>
@@ -1322,6 +1333,14 @@ function UseCaseMark({
   plain?: boolean
 }) {
   const icon = 'mt-0.5 h-4 w-4 shrink-0'
+  if (!plain && classifyUseCaseCrypto(u) === 'production-hybrid-kem')
+    return (
+      <ShieldHalf
+        role="img"
+        className={`${icon} text-heading`}
+        aria-label="Post-quantum for agreeing on keys, not yet for signatures"
+      />
+    )
   if (!plain && u.migrationStatus === 'production')
     return (
       <ShieldCheck
@@ -1369,10 +1388,10 @@ function UseCaseMark({
 
 /** How far the use has come, said of the use: the algorithms' own standards may be final. */
 const MIGRATION_STATUS_FOR_USE: Record<IndustryUseCase['migrationStatus'], string> = {
-  production: 'Post-quantum protection is in production for this use.',
+  production: 'Some products already use post-quantum protection here. Check yours.',
   pilot: 'Post-quantum protection is being tested for this use.',
   draft: 'Standards for adopting post-quantum algorithms in this use are still being drafted.',
-  none: 'We have no reviewed evidence of a migration for this use yet.',
+  none: 'We have no reviewed evidence yet that this service is moving to post-quantum protection.',
 }
 
 function NextLinkItem({ link, kind }: { link: NextLink; kind: string }) {
@@ -1410,13 +1429,17 @@ export function NextStepsBlock({
         {n.source && (
           <NextLinkItem
             link={n.source}
-            kind={useCase.sourceCitationType === 'driver' ? 'Policy driver' : 'Primary source'}
+            kind={
+              useCase.sourceCitationType === 'driver'
+                ? 'The rule or report behind this'
+                : 'Main source'
+            }
           />
         )}
         {n.mechanismSources.slice(0, 2).map((ms) => (
-          <NextLinkItem key={ms.href} link={ms} kind="Mechanism spec" />
+          <NextLinkItem key={ms.href} link={ms} kind="Technical document" />
         ))}
-        <NextLinkItem link={n.record} kind="Record" />
+        <NextLinkItem link={n.record} kind="Full record" />
       </ul>
     </section>
   )
@@ -1474,16 +1497,21 @@ function AlgorithmRow({ label, values }: { label: string; values: string[] }) {
           const e = Object.hasOwn(ALGORITHM_EXPLANATIONS, name)
             ? ALGORITHM_EXPLANATIONS[name]
             : undefined
-          if (!e) return <span key={name}>{name}</span>
+          if (!e) return <span key={name}>{algorithmInWords(name)}</span>
           return (
-            <Expander key={name} title={name} compact>
-              <p className="mt-1 text-xs text-foreground">{e.plain}</p>
-              <p className="mt-1 text-xs text-fg2">{e.whyItMattersForPqc}</p>
+            <Expander key={name} title={algorithmInWords(name)} compact>
+              <p className="mt-1 text-xs text-foreground">
+                <CityText>{e.plain}</CityText>
+              </p>
+              <p className="mt-1 text-xs text-fg2">
+                <CityText>{e.whyItMattersForPqc}</CityText>
+              </p>
               <Link
                 className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline"
                 to={`/algorithms?tab=landscape&mechanism=${encodeURIComponent(name)}`}
               >
-                Where {name} is used <ArrowUpRight className="h-3 w-3" aria-hidden />
+                Where {algorithmShort(name)} is used{' '}
+                <ArrowUpRight className="h-3 w-3" aria-hidden />
               </Link>
             </Expander>
           )
@@ -1492,9 +1520,6 @@ function AlgorithmRow({ label, values }: { label: string; values: string[] }) {
     </div>
   )
 }
-
-const PROTOCOL_NAMES = new Map(PROTOCOL_MATRIX.map((p) => [p.id, p.name]))
-const protocolName = (id: string) => PROTOCOL_NAMES.get(id) ?? id
 
 function ProtocolRow({ label, protocolIds }: { label: string; protocolIds: string[] }) {
   if (!protocolIds.length) return null
@@ -1508,7 +1533,7 @@ function ProtocolRow({ label, protocolIds }: { label: string; protocolIds: strin
             to={protocolHref(id)}
             className="inline-flex items-center gap-0.5 rounded-full border border-border bg-muted/60 px-2 py-0.5 text-xs font-medium text-primary hover:border-primary/50 hover:underline"
           >
-            {protocolName(id)}
+            {protocolInWords(id)}
             <ArrowUpRight className="h-3 w-3" aria-hidden />
           </Link>
         ))}
@@ -1545,7 +1570,7 @@ function PlainListRow({ label, values }: { label: string; values: string[] }) {
       <dt className="text-xs font-bold text-fg2">{label}</dt>
       <dd className="mt-0.5 flex flex-wrap gap-1 text-xs text-foreground">
         {values.map((v) => (
-          <TagChip key={v}>{v}</TagChip>
+          <TagChip key={v}>{constructionInWords(v)}</TagChip>
         ))}
       </dd>
     </div>
@@ -1553,7 +1578,7 @@ function PlainListRow({ label, values }: { label: string; values: string[] }) {
 }
 
 const CERTIFICATION_IN_WORDS: Record<string, string> = {
-  mandated: 'required by the cited rules',
+  mandated: 'required by the rules named as sources',
   'de-facto': 'common practice, not required',
 }
 
@@ -1567,17 +1592,18 @@ function CertificationBlock({ u }: { u: IndustryUseCase }) {
       ? certificationLevelInWords(u.fipsCertificationLevel)
       : '140-3'
   const asked = [
-    { name: `FIPS ${level}`, value: u.fipsCertification },
-    {
-      name: namedScheme(u.ccScheme) ? `Common Criteria (${u.ccScheme})` : 'Common Criteria',
-      value: u.ccCertification,
-    },
-    { name: 'PCI', value: u.pciCertification },
+    { name: `FIPS ${level} (US tests of cryptographic products)`, value: u.fipsCertification },
+    { name: 'Common Criteria (an international security evaluation)', value: u.ccCertification },
+    { name: 'PCI (rules of the payment card industry)', value: u.pciCertification },
   ].filter((c) => Object.hasOwn(CERTIFICATION_IN_WORDS, c.value))
+  const scheme =
+    Object.hasOwn(CERTIFICATION_IN_WORDS, u.ccCertification) && namedScheme(u.ccScheme)
+      ? u.ccScheme
+      : ''
   if (asked.length === 0 && !u.certificationFuture) return null
   return (
     <section className="mt-2.5 rounded-xl border border-border bg-background/60 p-2.5 text-xs">
-      <h4 className={eyebrow}>Certificates asked for</h4>
+      <h4 className={eyebrow}>{asked.length ? 'Certificates asked for' : 'Certificates'}</h4>
       <dl className="grid gap-1">
         {asked.map((c) => (
           <div key={c.name}>
@@ -1585,18 +1611,28 @@ function CertificationBlock({ u }: { u: IndustryUseCase }) {
             <dd className="inline text-fg2">{CERTIFICATION_IN_WORDS[c.value]}</dd>
           </div>
         ))}
-        {u.certificationFuture && (
-          <div>
-            <dt className="inline font-bold text-foreground">What is changing: </dt>
-            <dd className="inline text-fg2">{certificationChangeInWords(u.certificationFuture)}</dd>
-          </div>
-        )}
       </dl>
       {asked.length > 1 && u.certificationLogic === 'any-of' && (
         <p className="mt-1 text-fg2">Any one of these is enough.</p>
       )}
       {asked.length > 1 && u.certificationLogic === 'all-of' && (
         <p className="mt-1 text-fg2">All of these are needed.</p>
+      )}
+      {(scheme || u.certificationFuture) && (
+        <Expander title="Details for specialists" compact>
+          {scheme && (
+            <p className="mt-1 text-fg2">
+              <span className="font-bold text-foreground">Common Criteria scheme: </span>
+              <CityText>{scheme}</CityText>
+            </p>
+          )}
+          {u.certificationFuture && (
+            <p className="mt-1 text-fg2">
+              <span className="font-bold text-foreground">What is changing: </span>
+              <CityText>{certificationChangeInWords(u.certificationFuture)}</CityText>
+            </p>
+          )}
+        </Expander>
       )}
     </section>
   )
@@ -1614,38 +1650,61 @@ function UseCaseCryptoVerdict({ u }: { u: IndustryUseCase }) {
     case 'production-hybrid-kem':
       return (
         <p className="mt-2 rounded-xl border-2 border-primary/50 bg-primary/10 p-2 text-sm text-foreground">
-          Hybrid post-quantum key exchange is in production to protect confidentiality against
-          harvest-now-decrypt-later; authentication signatures still use classical certificates.
+          Partly protected. In some products, agreeing on a key is already post-quantum, so what is
+          recorded there today stays secret. The signatures that prove who is who are not yet.
         </p>
       )
     case 'production-full':
       return (
         <p className="mt-2 rounded-xl border-2 p-2 text-sm bg-status-success text-status-success">
-          Moved to post-quantum cryptography in production. “Cryptography today” lists what it
-          replaces.
+          Some products already use post-quantum cryptography for this service. Others may not yet,
+          so check yours.
         </p>
       )
     case 'legacy-symmetric':
       return (
         <p className="mt-2 rounded-xl border border-border bg-caution p-2 text-sm text-caution-foreground">
-          Uses legacy symmetric cryptography (such as 3DES) with constrained effective key strength
-          — upgrade to AES-256 alongside post-quantum key management.
+          {u.classicalMechanisms.includes('3DES')
+            ? 'Still uses Triple DES, an old kind of encryption with one shared key. It needs replacing with AES, with or without quantum computers.'
+            : 'The radio link is encrypted with one shared key. A quantum computer weakens such encryption but does not break it; longer keys keep it safe.'}
         </p>
       )
     case 'symmetric-safe':
       return (
-        <p className="mt-2 rounded-xl border-2 p-2 text-sm bg-status-success text-status-success">
-          Protected by symmetric or hash-based cryptography. {WHAT_STILL_HOLDS}
+        <p className="mt-2 rounded-xl border border-border bg-muted/60 p-2 text-sm text-foreground">
+          The record names no key here that a quantum computer could break. {WHAT_STILL_HOLDS}
         </p>
       )
     case 'policy-or-unmapped':
       return (
         <p className="mt-2 rounded-xl border border-border bg-muted/60 p-2 text-sm text-fg2">
-          Governance, policy, or inventory scope — inspect the underlying technical protocols, keys,
-          and certificates this program governs.
+          The record names no public-key cryptography in use today, so this is not counted as
+          exposed. That does not mean it has been checked and found safe.
         </p>
       )
   }
+}
+
+/** The published record in its own technical words, for a reader who wants them. */
+function TechnicalRecord({ u }: { u: IndustryUseCase }) {
+  return (
+    <div className="mt-2.5" data-technical-record>
+      <Expander title="The published record, for specialists">
+        <p className="mt-1.5 text-sm font-semibold text-foreground">
+          <CityText>{u.useCaseLabel}</CityText>
+        </p>
+        {u.summary && (
+          <p className="mb-2 mt-1 text-sm text-foreground">
+            <CityText>{u.summary}</CityText>
+          </p>
+        )}
+        <dl>
+          <ParamRow label="Key types and sizes today" params={u.classicalParameters} />
+          <ParamRow label="Key types and sizes after the change" params={u.pqcParameters} />
+        </dl>
+      </Expander>
+    </div>
+  )
 }
 
 export function UseCaseCard({
@@ -1667,6 +1726,7 @@ export function UseCaseCard({
 }) {
   const minor: IndustryThreats | undefined = useCaseThreats(threats, u.useCaseId)
   const subjectKind = classifyUseCaseSubjectKind(u)
+  const plain = servicePlain(u.useCaseId)
   const assistantQuestion =
     u.pqcMechanisms.length > 0
       ? `How does ${u.useCaseLabel} in ${u.industry} migrate from ${u.classicalMechanisms.join(', ') || 'classical cryptography'} to ${u.pqcMechanisms.join(', ')}?`
@@ -1683,7 +1743,12 @@ export function UseCaseCard({
         <TagChip>{subjectKind}</TagChip>
         <span className="text-xs text-fg2">{u.industry}</span>
       </div>
-      <h3 className="type-block-title">{u.useCaseLabel}</h3>
+      <h3 className="type-block-title">{serviceName(u)}</h3>
+      {plain && (
+        <p className="mt-1 text-sm text-foreground" data-service-plain>
+          {plain}
+        </p>
+      )}
       {mode === 'ai' ? (
         <div className="mb-2" />
       ) : (
@@ -1691,7 +1756,9 @@ export function UseCaseCard({
           <UseCaseMark u={u} broken={broken} />
           <span
             className={
-              u.migrationStatus === 'production' ? 'text-status-success' : 'text-foreground'
+              classifyUseCaseCrypto(u) === 'production-full'
+                ? 'text-status-success'
+                : 'text-foreground'
             }
           >
             {MIGRATION_STATUS_FOR_USE[u.migrationStatus]}
@@ -1718,18 +1785,25 @@ export function UseCaseCard({
           ))}
         </div>
       )}
-      {u.summary && <p className="mb-3 text-sm text-foreground">{u.summary}</p>}
       <dl>
-        <ProtocolRow label="Protocols today" protocolIds={u.protocolsCurrent} />
+        <ProtocolRow
+          label="Secure connections and formats today"
+          protocolIds={u.protocolsCurrent}
+        />
         <AlgorithmRow label="Cryptography today" values={u.classicalMechanisms} />
-        <ParamRow label="Keys and parameters today" params={u.classicalParameters} />
         <AlgorithmRow label="Post-quantum replacement" values={u.pqcMechanisms} />
-        <ParamRow label="Post-quantum parameters" params={u.pqcParameters} />
-        <PlainListRow label="Post-quantum constructions" values={u.pqcConstructions} />
-        <ProtocolRow label="Protocols after migration" protocolIds={u.protocolsTarget} />
+        <PlainListRow
+          label="How the new cryptography is put together"
+          values={u.pqcConstructions}
+        />
+        <ProtocolRow
+          label="Secure connections and formats after the change"
+          protocolIds={u.protocolsTarget}
+        />
       </dl>
       {mode !== 'ai' && <UseCaseCryptoVerdict u={u} />}
       <CertificationBlock u={u} />
+      <TechnicalRecord u={u} />
       {mode === 'quantum' && minor && (minor.attacks.length > 0 || minor.other.length > 0) && (
         <section className="mt-3">
           <h4 className={eyebrow}>On the Threats page ({minor.industry})</h4>
@@ -1743,7 +1817,7 @@ export function UseCaseCard({
       )}
       {/* R-Ladder Level 3: Actions & Hub next steps before Level 5 Limits */}
       <NextStepsBlock useCase={u} />
-      <LearningFrame {...learningFrameForUseCase(u, broken)} className="mt-3" />
+      <LearningFrame {...learningFrameForUseCase(u, broken)} layout="stack" className="mt-3" />
     </div>
   )
 }
@@ -2497,6 +2571,7 @@ export function Legend({
     ? searchEntries.map((e) => ({
         id: e.id,
         label: e.label,
+        keywords: e.alsoFoundBy,
         trailing: (
           <span className="ml-3 text-xs text-fg2">
             {SEARCH_KIND_LABEL[e.kind]} · {e.detail}
@@ -2788,6 +2863,7 @@ export function QuantumExplainer({
       <p className="font-display text-base font-semibold text-heading">
         Two ways a quantum computer hurts you
       </p>
+      <p className="mt-1 text-fg2">{ATTACK_KIND_TEXT.crqc}</p>
       <ul className="mt-2 grid gap-2">
         <li className="flex gap-2">
           <Eye className="mt-0.5 h-5 w-5 shrink-0 text-heading" aria-hidden />
@@ -2816,12 +2892,13 @@ export function QuantumExplainer({
         {WHAT_STILL_HOLDS}
       </p>
       <p className="mt-2 text-xs text-fg2">
-        {ATTACK_KIND_TEXT.crqc} The redder a building, the more of its services use cryptography a
-        quantum computer breaks. A green shield marks a service already moved to post-quantum
-        cryptography.
+        The redder a building, the more of its services use cryptography a quantum computer could
+        break. A green shield marks a service where some products already use post-quantum
+        cryptography, made to resist such a computer. A half shield means it is being tested, or
+        only partly changed.
       </p>
       <p className="mt-2 text-xs text-fg2">
-        When: {FORECAST.label}.{' '}
+        When: <CityText>{FORECAST.label}</CityText>.{' '}
         <Link className="text-primary hover:underline" to="/threats">
           Forecast and deadlines on the Threats page
         </Link>{' '}

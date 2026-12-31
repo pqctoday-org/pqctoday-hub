@@ -5,7 +5,9 @@ import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
 import { matchesAllWords } from '@/utils/searchMatch'
 import type { CityBuilding } from './cityBuildings'
+import { serviceName } from './cityServiceWords'
 import { CITY_STORIES, storyBuilding } from './cityStories'
+import { algorithmInWords } from './cityWords'
 
 export type WorldSearchKind = 'building' | 'service' | 'protocol' | 'algorithm' | 'story'
 
@@ -13,6 +15,8 @@ export interface WorldSearchEntry {
   id: string
   kind: WorldSearchKind
   label: string
+  /** Another name it is found by, not shown: a service's name in its published record. */
+  alsoFoundBy?: string
   detail: string
   buildingIds: string[]
   /** Present when kind === 'building', 'service' or 'story'. */
@@ -40,7 +44,7 @@ export function buildWorldSearchIndex(
       id: `building:${b.id}`,
       kind: 'building',
       label: b.name,
-      detail: cases.length ? `${cases.length} services` : 'PQC roles',
+      detail: cases.length ? `${cases.length} services` : 'the team and its roles',
       buildingIds: [b.id],
       targetBuildingId: b.id,
     })
@@ -49,7 +53,8 @@ export function buildWorldSearchIndex(
       entries.push({
         id: `service:${u.useCaseId}`,
         kind: 'service',
-        label: u.useCaseLabel,
+        label: serviceName(u),
+        alsoFoundBy: u.useCaseLabel,
         detail: b.name,
         buildingIds: [b.id],
         targetBuildingId: b.id,
@@ -90,7 +95,7 @@ export function buildWorldSearchIndex(
   for (const [protoId, bIds] of [...byProtocol.entries()].sort((a, b) =>
     a[0].localeCompare(b[0])
   )) {
-    const label = PROTOCOL_NAMES.get(protoId) ?? protoId
+    const label = PROTOCOL_NAMES.get(protoId) ?? 'Another protocol'
     entries.push({
       id: `protocol:${protoId}`,
       kind: 'protocol',
@@ -104,7 +109,7 @@ export function buildWorldSearchIndex(
     entries.push({
       id: `algorithm:${algo}`,
       kind: 'algorithm',
-      label: algo,
+      label: algorithmInWords(algo),
       detail: `${bIds.size} ${bIds.size === 1 ? 'building' : 'buildings'}`,
       buildingIds: [...bIds],
     })
@@ -129,7 +134,7 @@ export function filterWorldSearch(
     story: 4,
   }
   return entries
-    .filter((e) => matchesAllWords([e.label, e.detail], rawQuery))
+    .filter((e) => matchesAllWords([e.label, e.detail, e.alsoFoundBy ?? ''], rawQuery))
     .sort((a, b) => {
       const aStarts = a.label.toLowerCase().startsWith(q) ? 0 : 1
       const bStarts = b.label.toLowerCase().startsWith(q) ? 0 : 1

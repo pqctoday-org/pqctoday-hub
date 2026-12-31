@@ -6,9 +6,10 @@
 //
 // Navigation: the level, the open building and the open story live in the address (?level=,
 // ?building=, ?story=), so reload and shared links keep the visitor's place. Opening one of them adds
-// a step to the browser's history: Back goes from a story to its building, then to the City, then to
-// the page before. Mode, filters and services rewrite the current step (useWorldAddress.ts). Older
-// links that name a room (?room=) open the building that room belongs to, where the room is drawn.
+// a step to the browser's history: Back goes from a story to its service, then to its building, then
+// to the City, then to the page before. Mode and filters rewrite the current step
+// (useWorldAddress.ts). Older links that name a room (?room=) open the building that room belongs to,
+// where the room is drawn.
 //
 // Memory: only one level lives at a time. The city is a lazily loaded chunk and releases its 3D
 // scene when left; the Globe frame is mounted only while the Globe is shown.

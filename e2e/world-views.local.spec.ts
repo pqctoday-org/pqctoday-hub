@@ -65,7 +65,7 @@ test('a story tells its break from its own cause and Escape closes only the stor
   await expect(explainer(page)).toBeVisible({ timeout: 60_000 })
   await page
     .locator('aside[data-world-building]')
-    .getByRole('button', { name: /OTA update/ })
+    .getByRole('button', { name: /Car software updates/ })
     .first()
     .click()
   const trigger = page.getByRole('button', { name: /See what happens/ }).first()
@@ -252,7 +252,7 @@ test('Back undoes one step at a time: story, service, place', async ({ page }) =
   const services = panel.getByRole('heading', { name: /^What cryptography protects here/ })
   await expect(services).toBeVisible()
   await panel
-    .getByRole('button', { name: /OTA update|over-the-air/i })
+    .getByRole('button', { name: /Car software updates/ })
     .first()
     .click()
   const back = panel.getByRole('button', { name: 'All services' })
@@ -578,9 +578,9 @@ test('a slow 3D City offers the flat map, keeps it on reload and gives a way bac
   // With a service open, another machine or place opens in one click.
   const panel = page.getByRole('heading', { level: 3 })
   await map.locator('[data-map-machine="cab"]').click()
-  await expect(panel.filter({ hasText: 'Telematics' })).toBeVisible()
+  await expect(panel.filter({ hasText: 'Connected cars' })).toBeVisible()
   await map.locator('[data-map-machine="rover"]').click()
-  await expect(panel.filter({ hasText: 'Robot fleet' })).toBeVisible()
+  await expect(panel.filter({ hasText: 'Commands to factory robots' })).toBeVisible()
   await map.getByRole('button', { name: 'Inspect Insurance office' }).click()
   await expect(page).toHaveURL(/building=insurance-office(?!.*usecase)/)
 

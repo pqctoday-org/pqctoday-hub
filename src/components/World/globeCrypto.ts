@@ -10,6 +10,7 @@ import { CITY_ROOMS, type RoomOutcome } from './cityRooms'
 import { GLOBE_LAYER_OUTCOMES, type GlobeOutcome } from './globeLayerOutcomes'
 import { buildingThreats, threatHeadline, threatsUrl } from './cityThreats'
 import { isQuantumBroken, isQuantumExposed } from './worldCrypto'
+import { serviceName } from './cityServiceWords'
 import { landscapeHref, nextSteps } from './worldNext'
 
 /** The place the Globe's first-visit card opens as its example: the euro area's large-value payment system. */
@@ -358,7 +359,7 @@ export function globeCrypto(useCases: IndustryUseCase[]): Record<string, GlobeLa
         const steps = nextSteps(u, 2)
         return {
           id: u.useCaseId,
-          label: u.useCaseLabel,
+          label: serviceName(u),
           href: landscapeHref(u.useCaseId),
           learn: steps.learn,
           tools: steps.tools.length ? steps.tools : undefined,
