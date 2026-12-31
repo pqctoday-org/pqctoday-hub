@@ -90,7 +90,11 @@ describe('ThreatViewerHost — Detection & Response (UX-1 / UX-2)', () => {
   it('labels the site-mapped material as educational and does not render unproven generated enrichment', () => {
     renderDialog(threat({}))
     expect(screen.getByText(/Educational Detection & Response Examples/i)).toBeInTheDocument()
-    expect(screen.getByText(/self-published Applied Quantum/i)).toBeInTheDocument()
+    expect(screen.getByText(/from the self-published/i)).toBeInTheDocument()
+    // The framework it quotes is one click away.
+    expect(
+      screen.getByRole('link', { name: 'Applied Quantum PQC Migration Framework v3.0' })
+    ).toHaveAttribute('href', expect.stringMatching(/^\/library\?/))
     expect(screen.queryByText('Threat Analysis')).not.toBeInTheDocument()
   })
   it('lists the source use cases for a decrypt-later threat, each with its v3.0 page', () => {
@@ -212,7 +216,7 @@ describe('ThreatViewerHost — shareable links (UX-3)', () => {
 
 describe('ThreatViewerHost — source caveat (claim ledger)', () => {
   const caveat =
-    /doesn't itself state the quantum-specific points above — those are our analysis\. \(checked 2026-09-16\)/
+    /doesn't itself state the quantum-specific points above — those are our analysis\. \(checked 16 Sep 2026\)/
 
   it('shows the caveat with its date when the description verdict is undeterminable', () => {
     renderDialog(threat({ threatId: 'CAV-UND', sourceUrl: 'https://example.org' }))
@@ -248,12 +252,14 @@ describe('ThreatViewerHost — Evidence panel shows lineage, not scores (ruling 
       })
     )
     expect(
-      screen.getByText('Source document: confirmed to be the cited document')
+      screen.getByText('We confirmed that the link opens the document named here.')
     ).toBeInTheDocument()
     expect(
-      screen.getByText('Maintenance-pipeline claims check: 2 supported · 1 could not be confirmed')
+      screen.getByText(
+        '3 claims checked against the source; 2 found there, 1 not found there (our own analysis).'
+      )
     ).toBeInTheDocument()
-    expect(screen.getByText('Last verified 2026-09-20')).toBeInTheDocument()
+    expect(screen.getByText('Record last checked on 20 Sep 2026')).toBeInTheDocument()
     expect(screen.queryByText(/confidence score|accuracy/i)).not.toBeInTheDocument()
     expect(screen.queryByText('92%')).not.toBeInTheDocument()
     expect(screen.queryByText('87')).not.toBeInTheDocument()
@@ -261,9 +267,9 @@ describe('ThreatViewerHost — Evidence panel shows lineage, not scores (ruling 
 
   it('says "not yet confirmed" for a row the ledger has not matched, and omits last verified when absent', () => {
     renderDialog(threat({ threatId: 'NOT-IN-LEDGER', sourceUrl: 'https://example.org' }))
-    expect(screen.getByText('Source document: not yet confirmed')).toBeInTheDocument()
-    expect(screen.queryByText(/Claims checked/)).not.toBeInTheDocument()
-    expect(screen.queryByText(/Last verified/)).not.toBeInTheDocument()
+    expect(screen.getByText('The source document is not yet confirmed.')).toBeInTheDocument()
+    expect(screen.queryByText(/claims? checked/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Record last checked/)).not.toBeInTheDocument()
   })
 
   it('shows peer review and vetting body as plain facts, only when present', () => {
@@ -276,13 +282,13 @@ describe('ThreatViewerHost — Evidence panel shows lineage, not scores (ruling 
       })
     )
     expect(screen.getByText('Peer reviewed: yes')).toBeInTheDocument()
-    expect(screen.getByText('Vetting body: IETF; NIST')).toBeInTheDocument()
+    expect(screen.getByText('Reviewed or issued by: IETF; NIST')).toBeInTheDocument()
   })
 
   it('omits peer review and vetting body when the row has none', () => {
     renderDialog(threat({ threatId: 'LIN-1', sourceUrl: 'https://example.org' }))
     expect(screen.queryByText(/Peer reviewed:/)).not.toBeInTheDocument()
-    expect(screen.queryByText(/Vetting body:/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Reviewed or issued by:/)).not.toBeInTheDocument()
   })
 
   it('labels a mirror copy with the original publisher', () => {
@@ -332,7 +338,7 @@ describe('ThreatViewerHost — actions and CTA (UX-19)', () => {
     expect(screen.getByRole('heading', { name: /Evidence/i })).toBeInTheDocument()
   })
 
-  it('reflects bookmark state on the Save button and skips openSource for url_needs_review', () => {
+  it('reflects bookmark state on the Save button and still opens a source whose address is under review', () => {
     renderDialog(
       threat({
         threatId: 'FIN-001',
@@ -340,7 +346,10 @@ describe('ThreatViewerHost — actions and CTA (UX-19)', () => {
         sourceUrlQuality: 'url_needs_review',
       })
     )
-    expect(screen.queryByRole('link', { name: /Open cited source/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Open cited source/i })).toHaveAttribute(
+      'href',
+      'https://example.org/review'
+    )
     const saveBtn = screen.getByRole('button', { name: /Save/i })
     expect(saveBtn).toHaveAttribute('aria-pressed', 'false')
     fireEvent.click(saveBtn)
@@ -418,7 +427,9 @@ describe('ThreatViewerHost — opening, sources and links', () => {
   it('does not say "not yet confirmed" beside a review date', () => {
     renderDialog(threat({ lastVerified: '2026-12-31', sourceSaved: true }))
     expect(screen.queryByText(/not yet confirmed/)).not.toBeInTheDocument()
-    expect(screen.getByText('Source document: saved copy checked on 2026-12-31')).toBeVisible()
+    expect(
+      screen.getByText('We keep a copy of the source and read the record against it.')
+    ).toBeVisible()
   })
 
   it('lists no classical algorithm among the pitfalls of the replacement', () => {

@@ -35,6 +35,8 @@ export function threatSortFieldParam(value: string | null): SortField {
 export function threatSortDirParam(value: string | null, sortValue?: string | null): SortDirection {
   if (value === 'desc') return 'desc'
   if (value === 'asc') return 'asc'
+  // "Newest first" is an order of its own: a link that names it means just that.
+  if (sortValue === 'newest') return 'desc'
   return sortValue ? 'asc' : DEFAULT_SORT.dir
 }
 
