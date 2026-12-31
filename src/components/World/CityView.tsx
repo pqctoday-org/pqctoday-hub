@@ -424,10 +424,8 @@ export function CityView({
   onTourRef.current = tour !== null
   const modeBeforeTour = useRef<BreakMode | null>(null)
   const tourView = useRef({ on: false, wasDone: false })
-  // The address takes one change at a time: the view waits until the address names the open place.
-  const settled = initialBuildingId === selectedId
+  // Together with the place that opens or closes, so that both are one step of the browser's history.
   useEffect(() => {
-    if (!settled) return
     const view = tourView.current
     if (touring && !view.on) {
       if (mode !== 'quantum') {
@@ -439,7 +437,7 @@ export function CityView({
     tourView.current = { on: touring, wasDone: tourDone }
     // Only the start and the end of the tour change the view.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [touring, tourDone, settled])
+  }, [touring, tourDone])
   const linkedIds = useMemo(() => {
     if (tourDone) return new Set(tourStops.map((s) => s.buildingId))
     if (showLinks) return new Set(CITY_BUILDINGS.map((b) => b.id))
@@ -567,10 +565,10 @@ export function CityView({
     Object.assign(sun.shadow.camera, { left: -165, right: 165, top: 145, bottom: -145, far: 430 })
     scene.add(sun)
 
-    /** With reduced motion nothing else moves the drones' shadows when the sun changes place. */
-    let shadeStillPieces = () => {}
     // Land, river, streets with lane markings, and the railway out to the port. Every flat slab shares
     // one box shape, and all slabs of one colour are one draw call.
+    /** With reduced motion nothing else moves the drones' shadows when the sun changes place. */
+    let shadeStillPieces = () => {}
     const evening = createEvening({
       reflections: pmrem,
       scene,
@@ -1435,13 +1433,13 @@ export function CityView({
       /** `swing`: a limb that turns about its own hinge, as a share of the leg's angle.
        *  `spin`: a rotor that turns continuously about its own Y axis, in rad/s. */
       meshes: { inst: THREE.InstancedMesh; world: THREE.Matrix4; swing?: number; spin?: number }[]
+    }
+    const movingVehicles: MovingInstanced[] = []
     shadeStillPieces = () => {
       if (!reducedMotion) return
       for (const { kind, shade, pieces } of movingVehicles)
         if (kind === 'fly') pieces.forEach((p, i) => shade?.(i, p.x, p.y, p.z, p.turn, 0))
     }
-    }
-    const movingVehicles: MovingInstanced[] = []
     const roadGraph = buildRoadGraph()
     const roadVehicles: RoadVehicle[] = []
     const riverMinZ = RIVER_MIN_Z + 10
@@ -2272,6 +2270,11 @@ export function CityView({
           links={pictureLinks}
           exposure={facts.exposure}
           mode={mode}
+          focusLevels={
+            mode === 'quantum' && isAttackFocus(quantumFocus)
+              ? { focus: quantumFocus, sets: facts.focusLevels[quantumFocus] }
+              : undefined
+          }
           selectedId={selectedId}
           isFaded={(b) =>
             (filter !== 'all' && b.group !== filter && b.group !== 'shared') ||
@@ -2280,11 +2283,6 @@ export function CityView({
           onSelectBuilding={(id) => {
             setHover(null)
             setSelectedId(id)
-          focusLevels={
-            mode === 'quantum' && isAttackFocus(quantumFocus)
-              ? { focus: quantumFocus, sets: facts.focusLevels[quantumFocus] }
-              : undefined
-          }
             setUseCaseId(null)
           }}
           onSelectMachine={(machine) => {
