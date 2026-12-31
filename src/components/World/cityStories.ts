@@ -19,6 +19,8 @@ export interface CityStoryStep {
   text: string
   /** File in /images/world/stories/. Absent until the step's picture is drawn. */
   image?: string
+  /** What the picture shows beyond the step's words, for readers who cannot see it. Added after the words. */
+  imageAlt?: string
   /** The fix step only: the PQC Today role that works on it, and the lesson that teaches it. */
   role?: PersonaId
   lesson?: string

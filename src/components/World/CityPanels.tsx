@@ -2299,7 +2299,7 @@ export function StoryViewer({
             <ZoomablePicture
               key={step.image}
               src={`${STORY_IMAGE_DIR}${step.image}`}
-              alt={`${step.title}. ${step.text}`}
+              alt={[`${step.title}. ${step.text}`, step.imageAlt].filter(Boolean).join(' ')}
               label={`${story.title} — ${step.title}`}
               frameClassName="mx-auto max-w-full rounded-2xl border border-border bg-muted"
               // Sized by its width, so its place is kept before the picture has arrived. Smaller where
