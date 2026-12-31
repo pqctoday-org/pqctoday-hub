@@ -40,6 +40,15 @@ const PUBLISHER_FROM_DOCUMENT: Readonly<Record<string, string>> = {
     'US Cybersecurity and Infrastructure Security Agency',
   'ETSI-TR-119-476': 'ETSI',
   'TRAKS-ERTMS-Key-Management-ACSAC-2017': 'University of Birmingham',
+  'The-Discontinuation-of-TradeLens-and-What-Can-Be-Learned-Cry': 'German Aerospace Center',
+  'Secure-Satellite-Software-Defined-Payloads-with-High-Assuran': 'Cryspen and Parsimoni',
+  'ZIP-302-Standardized-Memo-Field-Format': 'Zcash Improvement Proposals',
+  'Verifiable-Credential-Forgery-Defense-v1-0': 'W3C draft specification',
+  'E-Skimming-Skimming-Online-Customer-Payment-Data-From-Websit':
+    'US Cybersecurity and Infrastructure Security Agency',
+  'Bangladesh-Bank-Cyber-Heist-Incident-Analysis': 'Georgia Institute of Technology',
+  'FAA-Request-for-Information-Post-Quantum-Cryptography-Suppor':
+    'US Federal Aviation Administration',
 }
 
 /** A document the Library holds, or undefined: nothing is named that the Library does not name. */
@@ -63,7 +72,7 @@ export function documentRecord(ref: string): NamedRecord | undefined {
     title: moved.title,
     publisher: moved.publisher || undefined,
     href: moved.pageLink,
-     
+
     place: COLLECTION_PLACE[moved.collection],
   }
 }

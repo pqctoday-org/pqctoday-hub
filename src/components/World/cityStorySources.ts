@@ -516,13 +516,21 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         says: {
           normal:
-            'The study describes an update that is checked by its signature before it is used (section II.B). It also reports research that satellites in orbit often lack proper protection.',
+            'The paper describes satellite software that is checked by its signature when it is installed. It says the space link standard does not specify secure updates, so users have to “roll their own solutions”.',
+          impact:
+            'The paper names “malicious payloads affecting the satellite” as a risk of satellites that run software from several sources.',
+          fix: 'The paper reports a proof of concept for satellite software updates signed with ML-DSA. It does not say that the software has flown.',
+        },
+      },
+      {
+        recordId: 'NIST IR 8547',
+        says: {
           breach:
-            'The study says a large enough quantum computer would make RSA and elliptic-curve methods insecure (section II.C).',
-          fix: 'The study says quantum-safe algorithms shall be used together with the conventional ones, for example as hybrid signatures.',
+            'NIST says its earlier signature methods, which include RSA and elliptic-curve signatures, are vulnerable to a large enough quantum computer. It does not write about satellites.',
         },
       },
     ],
+    retells: [],
   },
   vehicle_update_ai: {
     sources: [
@@ -690,10 +698,16 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         says: {
           normal:
-            'The FAA describes the broadcasts. The two sources differ about today: the FAA writes that the broadcasts already have classical authentication, while the paper says they use no cryptography.',
+            'The FAA describes the broadcasts, and writes that they already have classical authentication. The avionics paper disagrees.',
           breach: 'The FAA writes that a powerful quantum computer would break today’s standards.',
           attacker:
             'The FAA names “quantum-enabled identity spoofing” of aircraft broadcasts as the danger to counter.',
+        },
+      },
+      {
+        recordId: 'DLR-CEAS-Agile-Post-Quantum-Secure-Cryptography-in-Avionics',
+        says: {
+          normal: 'The paper says the broadcasts use no cryptography.',
           fix: 'The avionics paper says all aircraft communication should be encrypted or signed.',
         },
       },
@@ -962,11 +976,38 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
     sources: [
       {
         says: {
-          fix: 'The paper concludes that it is crucial to standardize a quantum-resistant signature for such documents. We have read only its summary.',
+          normal:
+            'The paper says a bill of lading confirms that the carrier received the goods, and that it gives its holder the right to claim them.',
+          breach:
+            'The paper says a large quantum computer would break many of the public-key methods that are considered secure today.',
+          attacker:
+            'The paper says that when a signature method is broken, an attacker can forge signatures.',
+          impact:
+            'The paper says forged signatures would corrupt “the integrity of the system”. That a signer could deny having signed is our explanation.',
+          fix: 'The paper says such systems have to be post-quantum secure, and names ML-DSA among the signature methods that NIST has standardized.',
+        },
+      },
+      {
+        recordId: 'DCSA-Implementing-Digital-Signatures-for-Transport-Documents',
+        says: {
+          normal:
+            'The shipping industry’s guide says the shipping line signs the transport document when it is issued, and that the platform checks both the certificate and the signature.',
+          breach:
+            'The guide says RS256, a signature method that uses RSA, “is typical”. It does not discuss quantum computers.',
+          attacker:
+            'The guide has the platform check that the sender matches the name in the certificate.',
+          fix: 'The guide says the industry body behind it does not plan to standardize the signature method.',
+        },
+      },
+      {
+        recordId: 'NIST IR 8547',
+        says: {
+          breach:
+            'NIST says the algorithms in its earlier signature standard, which include RSA, are vulnerable to a large enough quantum computer.',
         },
       },
     ],
-    retells: ['breach', 'attacker', 'impact'],
+    retells: [],
   },
   cab_fleet_control_ai: {
     sources: [
@@ -1049,7 +1090,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         says: {
           normal:
-            'ZIP 302 describes the short note as an “encrypted memo field”. ZIP 2005 says the encrypted entry is published on the ledger. The exchange and its customers are our example.',
+            'ZIP 2005 says the encrypted entry is published on the ledger. The exchange and its customers are our example.',
           breach:
             'ZIP 2005 says the encryption of these entries is subject to “Harvest Now, Decrypt Later” attacks, and that the key can be found for a known address (security analysis).',
           attacker:
@@ -1072,6 +1113,12 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
         recordId: 'FIPS 203',
         says: {
           fix: 'ML-KEM is the US federal standard for setting up a shared secret key that is designed to resist a quantum computer.',
+        },
+      },
+      {
+        recordId: 'ZIP-302-Standardized-Memo-Field-Format',
+        says: {
+          normal: 'ZIP 302 describes the short note as an “encrypted memo field”.',
         },
       },
     ],
