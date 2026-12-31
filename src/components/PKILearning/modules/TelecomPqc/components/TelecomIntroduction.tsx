@@ -25,6 +25,7 @@ import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import { READING_SECTIONS, type ReadingSection } from '../data/readingSections'
 import { EXTERNAL_SOURCES, SOURCE_CLAIMS, type ExternalSourceId } from '../data/sourceClaims'
+import { TelecomEvidenceLadderVisual, TelecomNetworkBoundaryVisual } from './TelecomPqcVisuals'
 
 interface Props {
   onNavigateToWorkshop: (step?: number) => void
@@ -141,6 +142,9 @@ const Section: FC<{ section: ReadingSection } & Props> = ({ section, onNavigateT
           {block.table === 'gsma-series' && <GsmaSeriesTable />}
         </div>
       ))}
+
+      {section.id === 'roaming' && <TelecomNetworkBoundaryVisual />}
+      {section.id === 'who-publishes-what' && <TelecomEvidenceLadderVisual />}
 
       <div className="flex items-start gap-2 rounded-lg border border-primary/30 bg-primary/5 p-4">
         <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />

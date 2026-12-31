@@ -11,6 +11,8 @@ import { FiveGExercises } from './components/FiveGExercises'
 import type { SimulationConfig } from './components/FiveGExercises'
 import { useModuleStore } from '@/store/useModuleStore'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
+import { FiveGKeyBoundaryVisual } from './components/FiveGVisuals'
 import { LearningFrame } from '@/components/grammar'
 import { WorkshopStepHeader } from '../../common/WorkshopStepHeader'
 import { WorkshopStartOver, WorkshopStepFooter } from '../../common/WorkshopStepNav'
@@ -192,6 +194,13 @@ export const FiveGModule: React.FC = () => {
       title="5G Security Architecture"
       description="Master 3GPP security: Privacy, Authentication, and Provisioning."
       learn={(api) => <FiveGIntroduction onNavigateToSimulate={() => api.goToWorkshop()} />}
+      visual={(api) => (
+        <ModuleVisualTab
+          moduleId={manifest.id}
+          diagram={<FiveGKeyBoundaryVisual />}
+          onOpenWorkshop={() => api.goToWorkshop()}
+        />
+      )}
       workshop={workshopContent}
       exercises={(api) => (
         <FiveGExercises

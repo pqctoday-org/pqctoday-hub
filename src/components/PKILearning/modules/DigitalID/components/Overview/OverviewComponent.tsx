@@ -15,6 +15,7 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Button } from '@/components/ui/button'
+import { EudiPqcReadinessLadderVisual, EudiTrustBoundaryVisual } from '../DigitalIDVisuals'
 
 interface OverviewComponentProps {
   onNavigateTo: (stepId: string) => void
@@ -193,6 +194,9 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
             </div>
           </div>
         </div>
+        <div className="mt-4">
+          <EudiTrustBoundaryVisual />
+        </div>
         <SectionQuestions section="trust-framework" />
       </section>
 
@@ -303,6 +307,9 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
           secure elements in phones. Which proof system a credential format uses is left to the
           wallet&apos;s own technical specifications.
         </p>
+        <div className="mt-4">
+          <EudiPqcReadinessLadderVisual />
+        </div>
         <SectionQuestions section="pqc-readiness" />
       </section>
 

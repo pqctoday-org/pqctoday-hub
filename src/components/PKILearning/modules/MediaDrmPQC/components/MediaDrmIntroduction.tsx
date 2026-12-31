@@ -32,6 +32,7 @@ import {
   COSE_PQ_DOCUMENTS,
 } from '../data/provenanceData'
 import { LINKS } from '../data/leverData'
+import { MediaDrmBoundaryVisual, MediaEditionClaimLadderVisual } from './MediaDrmVisuals'
 
 interface Props {
   onNavigateToWorkshop: (step?: number) => void
@@ -170,6 +171,8 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
             The text of this edition does not mention quantum computing.
           </p>
         </div>
+
+        <MediaDrmBoundaryVisual />
 
         <Button variant="outline" onClick={() => onNavigateToWorkshop()} className="text-sm">
           Walk the ladder in the Workshop <ArrowRight size={14} className="ml-1" />
@@ -432,6 +435,8 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
           which NIST table lists that kind of primitive, and who the documents say can change or
           revoke something.
         </p>
+        <MediaEditionClaimLadderVisual />
+
         <Button variant="outline" onClick={() => onNavigateToWorkshop(1)} className="text-sm">
           Compare the editions in the Workshop <ArrowRight size={14} className="ml-1" />
         </Button>

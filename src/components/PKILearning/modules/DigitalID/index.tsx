@@ -12,7 +12,9 @@ import { AttestationIssuerComponent } from './components/AttestationIssuer/Attes
 import { QESProviderComponent } from './components/QESProvider/QESProviderComponent'
 import { RelyingPartyComponent } from './components/RelyingParty/RelyingPartyComponent'
 import { OverviewComponent } from './components/Overview/OverviewComponent'
+import { EudiTrustBoundaryVisual } from './components/DigitalIDVisuals'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { LearningFrame } from '@/components/grammar'
 import { WorkshopStepHeader } from '../../common/WorkshopStepHeader'
 import { WorkshopStartOver, WorkshopStepFooter } from '../../common/WorkshopStepNav'
@@ -304,6 +306,13 @@ export const DigitalIDModule: React.FC<{ onBack?: () => void }> = ({ onBack }) =
       questions={SECTION_QUESTIONS}
       title="EUDI Digital Identity Wallet"
       description="Explore the European Digital Identity ecosystem: Issuance, Presentation, and Signing."
+      visual={(api) => (
+        <ModuleVisualTab
+          moduleId={manifest.id}
+          diagram={<EudiTrustBoundaryVisual />}
+          onOpenWorkshop={() => api.goToWorkshop()}
+        />
+      )}
       learn={(api) => <OverviewComponent onNavigateTo={() => api.goToWorkshop()} />}
       workshop={workshopContent}
       exercises={(api) => (
