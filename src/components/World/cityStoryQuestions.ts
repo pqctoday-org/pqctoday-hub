@@ -102,28 +102,28 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
       {
         id: 'a',
         label: "By reading an operator's password in messages recorded years earlier",
-        why: 'Nothing is read from old recordings here. The attacker forges a new command.',
+        why: 'Nothing is read from old recordings here. The attacker sends new commands.',
       },
       {
         id: 'b',
         label: 'By persuading an operator to send the command',
-        why: 'No operator is persuaded. The equipment takes the command by itself, because it looks genuine.',
+        why: 'No operator is persuaded. The equipment takes the commands by itself, because they seem to come from the control center.',
       },
-      { id: 'c', label: 'By forging a control command that is accepted as genuine' },
+      { id: 'c', label: 'By posing as the control center with its recovered key' },
       {
         id: 'd',
         label: "By cutting the substation's network connection",
-        why: 'The connection stays up. The attacker needs it to send the command.',
+        why: 'The connection stays up. The attacker needs it to send the commands.',
       },
     ],
     correctId: 'c',
     explanation:
-      'The recovered private key lets the attacker forge control commands, and the substation accepts them as genuine.',
+      'The recovered private key lets the attacker pose as the control center, and the substation accepts the commands.',
     answerFrom: [
-      'A future quantum computer recovers the private key behind a grid operator’s ECDSA signature, letting the attacker forge control commands.',
-      'A forged control command is accepted as genuine.',
+      'letting the attacker pose as the control center',
+      'The attacker poses as the control center and sends command after command.',
     ],
-    storyTextHash: 'ca71165e',
+    storyTextHash: 'f50bda8e',
   },
   bitcoin: {
     prompt: "What does the quantum computer work from to find the wallet's private key?",
@@ -208,7 +208,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       'Meters get post-quantum certificates, for example signed with ML-DSA, and the utility’s systems learn to check them.',
     ],
-    storyTextHash: '4b73f8cd',
+    storyTextHash: '4274a327',
   },
   medical_device: {
     prompt: "What can the attacker do with the maker's private key?",
@@ -264,7 +264,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       'The maker signs vehicle software with a post-quantum signature such as ML-DSA or LMS.',
     ],
-    storyTextHash: '1e636fda',
+    storyTextHash: 'a3e3e355',
   },
   iot_firmware: {
     prompt: 'Why can one recovered key affect sensors at many sites?',
@@ -352,7 +352,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
       'With the recovered key, the attacker changes contracts and signs them as the real signer.',
       'An altered document carries a signature that checks out.',
     ],
-    storyTextHash: '806a2e58',
+    storyTextHash: 'd1233f5c',
   },
   ehr_exchange: {
     prompt: 'Why can patient records sent years ago be read?',
@@ -467,7 +467,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       'The criminals use the recovered key to make cards that offline terminals accept as genuine.',
     ],
-    storyTextHash: '9148886b',
+    storyTextHash: '601406c5',
   },
   v2x: {
     prompt: 'Why can cars no longer rely on the warning system?',
@@ -524,7 +524,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       "With the recovered zone key, the group signs its own answers for the bank's domain.",
     ],
-    storyTextHash: '7e56ecae',
+    storyTextHash: '7fa0dcdc',
   },
   cloud_kms: {
     prompt: 'Why does recovering the wrapping key expose the company’s data?',
@@ -552,7 +552,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       'A locked data key that was captured earlier can now be opened, and so can any captured data it protects.',
     ],
-    storyTextHash: '7284e172',
+    storyTextHash: 'ad21fc19',
   },
   secure_mail: {
     prompt: 'Which key lets the attacker read the captured email?',
@@ -580,7 +580,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       'A future quantum computer recovers the recipient’s RSA private key from their public key, letting the attacker decrypt email captured years earlier.',
     ],
-    storyTextHash: '8cceb9b0',
+    storyTextHash: 'd0a8c0b2',
   },
   signed_code: {
     prompt: 'How does the altered program get onto machines everywhere?',
@@ -694,7 +694,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
       "The maker's genuine key signs an update that already contains the attacker's code, and every check passes.",
       'The attacker slips code into the update before it is signed, and the release system signs it as usual.',
     ],
-    storyTextHash: '790a3435',
+    storyTextHash: 'c9c4e25c',
   },
   water_control: {
     prompt: 'What do the operators see while the attacker is on the control link?',
@@ -720,7 +720,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     explanation:
       'The attacker changes commands and reports on the connection, and the altered reports pass as genuine.',
     answerFrom: ['Operators see a status that does not match the real plant.'],
-    storyTextHash: 'da3d1abf',
+    storyTextHash: '2759cc9e',
   },
   suci_privacy: {
     prompt: 'What does the recovered network key reveal in old registrations?',
@@ -834,7 +834,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
       'The counterfeiters print a real lot number on their pens, so a check of the number alone finds nothing wrong.',
       'Every package of the same batch has the same number.',
     ],
-    storyTextHash: '4a777559',
+    storyTextHash: 'a7a47d1e',
   },
   private_messaging: {
     prompt: 'Why does end-to-end encryption not keep the message private?',
@@ -888,9 +888,9 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     explanation:
       'The hub checks the certificate, and a forged certificate signed with the maker’s own key passes that check.',
     answerFrom: [
-      'The attacker builds devices that carry certificates signed with the recovered key, so smart-home hubs let them in.',
+      'The attacker builds counterfeit devices with certificates signed with the recovered key.',
     ],
-    storyTextHash: '2fc5e729',
+    storyTextHash: '5eef21b8',
   },
   routing_origin: {
     prompt: 'What does the forged origin record make networks do?',
@@ -947,7 +947,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       'To replace the archived contract too, the attacker would also have to attack the time-stamping authority and the archive.',
     ],
-    storyTextHash: 'df06dbfa',
+    storyTextHash: 'b42b1acb',
   },
   'bank-ai': {
     prompt: 'What stops a cloned voice from being enough to get into an account?',
@@ -972,9 +972,9 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     correctId: 'a',
     explanation: 'AI can copy a voice, but it cannot copy the key in the customer’s own phone.',
     answerFrom: [
-      'It asks for something that a caller cannot copy, such as a passkey on the customer’s own phone.',
+      'with something a caller cannot copy, such as a passkey on the customer’s own phone',
     ],
-    storyTextHash: 'cd026caf',
+    storyTextHash: 'c8fc090c',
   },
   'passport-ai': {
     prompt: 'What helps stop a blended photo from getting into a passport?',
@@ -1002,7 +1002,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       'The passport photo is taken live in front of a trusted attendant, not sent in by the applicant.',
     ],
-    storyTextHash: '550e9ce1',
+    storyTextHash: '35fae95e',
   },
   'server-ai': {
     prompt: 'How does the AI get into the server?',
@@ -1222,7 +1222,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       'Nobody could be sure that a document is genuine, and a signer could deny having signed it.',
     ],
-    storyTextHash: '16ac3cb7',
+    storyTextHash: '75ce756a',
   },
   'satellite-q': {
     prompt: 'What is a hybrid signature in this story?',
@@ -1275,8 +1275,10 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     correctId: 'd',
     explanation:
       'The card checks each device number against the list, and a pirate receiver with a new number is not on it.',
-    answerFrom: ['A pirate receiver with a new number is not on the list, so it gets the program.'],
-    storyTextHash: 'd0519515',
+    answerFrom: [
+      'A pirate receiver with a new number is not on the list, so the list does not stop it.',
+    ],
+    storyTextHash: '811f3686',
   },
   insurance_claims: {
     prompt: 'When does the attacker record the insurance claims, and when can they read them?',
@@ -1474,7 +1476,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
       'Work stops, and every robot that trusted the key must be checked.',
       'With the recovered key, the attacker joins as the controller and sends commands.',
     ],
-    storyTextHash: '36e60d4a',
+    storyTextHash: '05a51700',
   },
   robot_fleet_ai: {
     prompt:
@@ -1617,7 +1619,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       'Highly sensitive data comes first, because it can be collected now and decrypted later.',
     ],
-    storyTextHash: '7918e4a0',
+    storyTextHash: 'fb4cbdbc',
   },
   interbank_payment: {
     prompt: 'Why does the settlement system accept the attacker’s instruction?',
@@ -1674,7 +1676,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
       'Before my first payment, others see only my address.',
       'Sending that payment puts my public key on the blockchain for anyone to see.',
     ],
-    storyTextHash: 'e7e46b95',
+    storyTextHash: '0fe80370',
   },
   online_checkout: {
     prompt: 'How does the attacker manage to read card numbers that were sent encrypted?',
