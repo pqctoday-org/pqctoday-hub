@@ -65,6 +65,11 @@ export interface CryptoMechanismFamily {
    * where a reader might otherwise look for the missing PQC chip.
    */
   quantumSafeNote?: string
+  /**
+   * The kind of scheme in a few words, for a reader who meets the bare name ("LMS") for the first
+   * time. The one place this wording lives.
+   */
+  schemeKind?: string
 }
 
 /**
@@ -497,6 +502,7 @@ export const CRYPTO_MECHANISMS: CryptoMechanismFamily[] = [
     registryMembers: ['LMS-SHA256 (H20/W8)'],
     cycloneDxFamilies: ['LMS'],
     oids: [],
+    schemeKind: 'stateful hash-based signature',
     // Stateful: firmware/code signing profiles only (SP 800-208, CNSA 2.0),
     // never general-purpose protocol authentication.
     replaces: ['RSA-sig', 'ECDSA'],
@@ -508,6 +514,7 @@ export const CRYPTO_MECHANISMS: CryptoMechanismFamily[] = [
     registryMembers: ['XMSS-SHA2_20'],
     cycloneDxFamilies: ['XMSS'],
     oids: [],
+    schemeKind: 'stateful hash-based signature',
     // Stateful: firmware/code signing profiles only (SP 800-208, CNSA 2.0),
     // never general-purpose protocol authentication.
     replaces: ['RSA-sig', 'ECDSA'],

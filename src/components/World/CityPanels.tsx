@@ -20,6 +20,7 @@ import { usePersonaStore } from '@/store/usePersonaStore'
 import { Link, useSearchParams } from 'react-router'
 import {
   ArrowUpRight,
+  Bot,
   Bug,
   ChevronLeft,
   ChevronRight,
@@ -43,6 +44,7 @@ import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { THREAT_RECORD_TYPE_LABELS, getThreatRecordType } from '@/data/threatRecordTypes'
 import { canonicalThreatIndustry } from '@/data/threatRowRules'
 import { threatsData, type ThreatData } from '@/data/threatsData'
+import { migrationPaths, replacementText } from '@/data/migrationPath'
 import type { BreakMode } from './CityView'
 import { CITY_GROUPS, GROUP_SWATCH, type CityBuilding, type CityGroup } from './cityBuildings'
 import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
@@ -59,7 +61,9 @@ import {
 } from './cityThreats'
 import type { CityLink } from './cityLinks'
 import type { WorldSearchEntry } from './worldSearch'
+import { READING_CARD } from './worldCardLayout'
 import {
+  RESEARCH_BASIS_LABEL,
   STORY_IMAGE_DIR,
   STORY_KIND_HINT,
   STORY_KIND_LABEL,
@@ -72,6 +76,7 @@ import { ALGORITHM_EXPLANATIONS } from '@/data/algorithmExplanations'
 import {
   HOW_THE_FIX_STOPS_IT,
   WHAT_STILL_HOLDS,
+  WHY_IT_BREAKS,
   classifyUseCaseCrypto,
   classifyUseCaseSubjectKind,
   type QuantumFocus,
@@ -95,6 +100,10 @@ import {
 } from './worldNext'
 
 const eyebrow = 'type-eyebrow mb-1'
+
+/** Said in place of the kind's hint, which describes a reported or future attack and names AI. */
+const RESEARCH_BASIS_HINT =
+  'Drawn from security research or a forecast, not from a reported malicious attack.'
 
 const THREAT_ID_SET = new Set(threatsData.map((t) => t.threatId))
 const AI_REF_SET = new Set(AI_DOCUMENTS.map((d) => d.referenceId))
@@ -904,6 +913,10 @@ export function BuildingPanel({
     return true
   }
   const visibleBuildingStories = buildingStories.filter(matchesStoryMode)
+  const aiStoryCount = [
+    ...buildingStories,
+    ...cases.flatMap((u) => storiesFor(u.useCaseId)),
+  ].filter((s) => s.kind === 'ai').length
   const hasVisibleStory = (useCaseId: string) => storiesFor(useCaseId).some(matchesStoryMode)
   const [params] = useSearchParams()
   const hasRoomDeepLink =
@@ -948,6 +961,14 @@ export function BuildingPanel({
                 {mode === 'quantum' &&
                   ' This building holds no service of its own, so it stays protected here: it teaches how to protect the others.'}
               </p>
+            ) : mode === 'ai' ? (
+              // Quantum readiness says nothing about an AI-assisted attack: count the stories instead.
+              <p className="text-xs text-fg2">
+                <span className="font-semibold text-foreground">{cases.length} items</span> ·{' '}
+                {aiStoryCount === 0
+                  ? 'no AI-assisted attack story listed here yet'
+                  : `${aiStoryCount} AI-assisted attack ${aiStoryCount === 1 ? 'story' : 'stories'}`}
+              </p>
             ) : (
               <div>
                 <p className="text-xs text-fg2">
@@ -982,6 +1003,7 @@ export function BuildingPanel({
                     onClick={() => openStory(s)}
                   >
                     <Images className="h-4 w-4 shrink-0" aria-hidden /> See what happens: {s.title}
+                    {s.basis === 'research' && ` (${RESEARCH_BASIS_LABEL.toLowerCase()})`}
                   </RoleButton>
                 ))}
                 {onOpenGlobe && (
@@ -1139,7 +1161,8 @@ export function BuildingPanel({
   if (embedded) return <div data-world-building>{body}</div>
   return (
     <aside
-      className="glass-panel absolute bottom-3 right-3 top-3 z-20 flex w-[min(390px,92vw)] flex-col overflow-hidden"
+      // Below 1400px the mode switch reaches over the panel, so the panel starts under it.
+      className="glass-panel absolute bottom-3 right-3 top-3 z-20 flex w-[min(390px,92vw)] max-[1400px]:top-[4.25rem] flex-col overflow-hidden"
       aria-label={building.name}
       data-world-building
     >
@@ -1195,6 +1218,14 @@ const MIGRATION_TEXT: Record<IndustryUseCase['migrationStatus'], string> = {
   pilot: 'Post-quantum protection is being tested.',
   draft: 'Post-quantum standards are being drafted.',
   none: 'No post-quantum migration under way yet.',
+}
+
+/** The same status beside named, already published algorithm standards. */
+const MIGRATION_STATUS_FOR_USE: Record<IndustryUseCase['migrationStatus'], string> = {
+  production: 'Post-quantum protection is in production for this use.',
+  pilot: 'Post-quantum protection is being tested for this use.',
+  draft: 'Standards for adopting post-quantum algorithms in this use are still being drafted.',
+  none: 'We have no reviewed evidence of a migration for this use yet.',
 }
 
 function NextLinkItem({ link, kind }: { link: NextLink; kind: string }) {
@@ -1526,6 +1557,7 @@ export function UseCaseCard({
             >
               <Images className="h-4 w-4 shrink-0" aria-hidden /> See what happens
               {stories.length > 1 && `: ${STORY_KIND_LABEL[s.kind]}`}
+              {s.basis === 'research' && ` (${RESEARCH_BASIS_LABEL.toLowerCase()})`}
             </RoleButton>
           ))}
         </div>
@@ -1560,6 +1592,35 @@ export function UseCaseCard({
   )
 }
 
+/** Today's algorithms, what replaces each with its standard, and how far the move has come. */
+function MigrationLine({ useCase }: { useCase: IndustryUseCase }) {
+  const paths = migrationPaths(useCase)
+  if (paths.length === 0) return null
+  // The algorithms' standards may be final while the sector's own are not: say whose status it is.
+  const status = MIGRATION_STATUS_FOR_USE[useCase.migrationStatus]
+  const proposed = useCase.pqcClaimBasis === 'proposed'
+  return (
+    <div className="grid gap-1 text-sm text-foreground" data-migration-line>
+      {paths.map((p) => (
+        <p key={p.group}>
+          {paths.length > 1 && <span className="font-bold">{p.label}. </span>}
+          <span className="font-semibold">Today:</span>{' '}
+          {p.today.length > 0 ? p.today.join(', ') : 'none recorded for this use yet'}{' '}
+          <span aria-hidden>→</span>{' '}
+          <span className="font-semibold">
+            {proposed && p.replacements.length > 0 ? 'Proposed for this use' : 'Replacement'}:
+          </span>{' '}
+          {p.replacements.length > 0
+            ? p.replacements.map(replacementText).join(', ')
+            : 'none recorded for this use yet'}
+          {paths.length === 1 && ` · ${status}`}
+        </p>
+      ))}
+      {paths.length > 1 && <p>{status}</p>}
+    </div>
+  )
+}
+
 /** Who at PQC Today works on a story's fix, the lesson that teaches it, and how far migration has come. */
 function FixLinks({
   step,
@@ -1571,17 +1632,17 @@ function FixLinks({
   useCase?: IndustryUseCase
 }) {
   const lesson = step.lesson ? learnLink(step.lesson) : undefined
-  const fixDetail =
-    story.quantumAttack || useCase
-      ? [
-          story.quantumAttack ? HOW_THE_FIX_STOPS_IT[story.quantumAttack] : '',
-          useCase ? MIGRATION_TEXT[useCase.migrationStatus] : '',
-        ]
-          .filter(Boolean)
-          .join(' ')
-      : ''
+  // Only a quantum break is fixed by moving to the replacement algorithms.
+  const path = story.kind === 'quantum' && useCase && migrationPaths(useCase).length > 0
+  const fixDetail = [
+    story.quantumAttack ? HOW_THE_FIX_STOPS_IT[story.quantumAttack] : '',
+    useCase && !path ? MIGRATION_TEXT[useCase.migrationStatus] : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
   return (
     <div className="mt-2 space-y-2 rounded-xl border-2 border-border p-2.5">
+      {path && <MigrationLine useCase={useCase} />}
       {fixDetail && <p className="text-xs text-fg2">{fixDetail}</p>}
       <ul className="grid gap-1">
         {step.role && (
@@ -1627,6 +1688,20 @@ function StoryProvenanceLine({ story }: { story: CityStory }) {
           Primary publication
           <ArrowUpRight className="h-3 w-3" aria-hidden />
         </a>{' '}
+        {story.citedSource.alsoUrl && (
+          <>
+            and{' '}
+            <a
+              href={story.citedSource.alsoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-0.5 font-medium text-primary hover:underline"
+            >
+              second source
+              <ArrowUpRight className="h-3 w-3" aria-hidden />
+            </a>{' '}
+          </>
+        )}
         (archived {story.citedSource.savedOn})
       </p>
     )
@@ -1650,15 +1725,12 @@ export function StoryViewer({
   fullScreen?: boolean
 }) {
   // A story with its own fifth step says what protects it there; the others read it off the record.
-  const fix =
+  const fixFrom =
     !story.steps.some((s) => s.phase === 'fix') &&
     useCase &&
     useCase.pqcMechanisms.length > 0 &&
-    story.kind !== 'other' &&
-    story.kind !== 'ai'
-      ? `The fix: ${useCase.pqcMechanisms.join(', ')}. ${
-          story.quantumAttack ? `${HOW_THE_FIX_STOPS_IT[story.quantumAttack]} ` : ''
-        }${MIGRATION_TEXT[useCase.migrationStatus]}`
+    story.kind === 'quantum'
+      ? useCase
       : undefined
   const [i, setI] = useState(() => openingStep(story, mode))
   const step = story.steps[i]
@@ -1713,12 +1785,17 @@ export function StoryViewer({
             <div className="flex flex-wrap gap-1.5">
               <Chip family="origin" word="Sample" />
               <Chip family="category" word={STORY_KIND_LABEL[story.kind]} />
+              {story.basis === 'research' && (
+                <Chip family="category" tone="warn" word={RESEARCH_BASIS_LABEL} />
+              )}
               {story.quantumAttack && (
                 <TagChip>{ATTACK_KIND_TEXT[story.quantumAttack].label}</TagChip>
               )}
             </div>
             <h2 className="type-section-title mt-1">{story.title}</h2>
-            <p className="text-xs text-fg2">{STORY_KIND_HINT[story.kind]}</p>
+            <p className="text-xs text-fg2">
+              {story.basis === 'research' ? RESEARCH_BASIS_HINT : STORY_KIND_HINT[story.kind]}
+            </p>
           </div>
           <Button
             variant="ghost"
@@ -1759,10 +1836,14 @@ export function StoryViewer({
             </p>
           )}
           {step.phase === 'fix' && <FixLinks step={step} story={story} useCase={useCase} />}
-          {step.phase === 'impact' && fix && (
-            <p className="mt-2 rounded-xl border-2 border-border p-2 text-sm text-foreground">
-              {fix}
-            </p>
+          {step.phase === 'impact' && fixFrom && (
+            <div className="mt-2 space-y-2 rounded-xl border-2 border-border p-2">
+              <p className="text-sm font-bold text-foreground">The fix</p>
+              <MigrationLine useCase={fixFrom} />
+              {story.quantumAttack && (
+                <p className="text-xs text-fg2">{HOW_THE_FIX_STOPS_IT[story.quantumAttack]}</p>
+              )}
+            </div>
           )}
           {(step.phase === 'attacker' || step.phase === 'impact') && story.gain && (
             <p className="mt-2 text-sm">
@@ -2209,6 +2290,11 @@ const AI_ATTACK_WAYS = [
     label: 'Impersonate a person',
     text: 'AI imitates a trusted voice, face or writing style, so a real person approves or signs the wrong thing.',
   },
+  {
+    icon: Bot,
+    label: 'Fool a machine’s AI',
+    text: 'In tests and simulations, researchers have shown that misleading objects, signs or wording can trick the AI guiding a vehicle, robot or drone into a wrong decision. No key is broken.',
+  },
 ]
 
 function useReadingPanel(onClose: () => void, shown = true) {
@@ -2234,9 +2320,6 @@ const READING_PANEL =
   'md:fixed md:inset-y-3 md:right-3 md:z-panel md:w-[min(560px,calc(100vw-1.5rem))] md:rounded-[6px] ' +
   'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-panel max-md:max-h-[88dvh] max-md:rounded-t-[6px] max-md:border-b-0'
 
-const EXPLAINER_PANEL =
-  'glass-panel absolute left-1/2 top-16 z-40 w-[min(480px,92vw)] -translate-x-1/2 p-3 text-sm outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid'
-
 export function AiExplainer({
   onClose,
   hidden = false,
@@ -2253,14 +2336,14 @@ export function AiExplainer({
       ref={ref as never}
       tabIndex={embedded ? undefined : -1}
       hidden={hidden}
-      className={embedded ? 'text-sm' : EXPLAINER_PANEL}
+      className={embedded ? 'text-sm' : READING_CARD}
       aria-label={embedded ? undefined : 'How an AI-assisted attack gets past cryptography'}
     >
       <p className="font-display text-base font-semibold text-heading">
         AI does not break the mathematics
       </p>
       <p className="mt-1 text-fg2">
-        It helps an attacker get around the cryptography, in three ways:
+        The City’s stories show four ways attackers succeed without breaking the cryptography:
       </p>
       <ul className="mt-2 grid gap-2">
         {AI_ATTACK_WAYS.map(({ icon: Icon, label, text }) => (
@@ -2274,8 +2357,8 @@ export function AiExplainer({
         ))}
       </ul>
       <p className="mt-2 text-xs text-fg2">
-        These are illustrative stories: the Threats page has no AI-attack records yet. Each one
-        names which of the three ways is used and who gains.{' '}
+        These are illustrative stories; the Threats page does not list AI attacks yet. Each one
+        shows how such an attack could work and who would gain.{' '}
         <Link className="text-primary hover:underline" to="/ai">
           AI &amp; cryptography references
         </Link>
@@ -2304,7 +2387,7 @@ export function QuantumExplainer({
       ref={ref as never}
       tabIndex={embedded ? undefined : -1}
       hidden={hidden}
-      className={embedded ? 'text-sm' : EXPLAINER_PANEL}
+      className={embedded ? 'text-sm' : READING_CARD}
       aria-label={embedded ? undefined : 'How a quantum computer breaks cryptography'}
     >
       <p className="font-display text-base font-semibold text-heading">
@@ -2331,7 +2414,9 @@ export function QuantumExplainer({
         quantum computer breaks. A green shield marks a service already moved to post-quantum
         cryptography.
       </p>
-      <p className="mt-2 text-xs text-fg2">What still holds: {WHAT_STILL_HOLDS}</p>
+      <p className="mt-2 text-xs text-fg2">
+        {WHY_IT_BREAKS} What still holds: {WHAT_STILL_HOLDS}
+      </p>
       <p className="mt-2 text-xs text-fg2">
         When: {FORECAST.label}.{' '}
         <Link className="text-primary hover:underline" to="/threats">
