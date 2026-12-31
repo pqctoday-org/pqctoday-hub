@@ -19,6 +19,7 @@ const CHECK_MS = 200
  * must not hide the buildings. It is large again from this many pixels, so that it does not flicker.
  */
 const LARGE_FROM = 15
+const FAR_OFF = 1e5
 /** What may lie over the City, in the page's own terms. */
 const PANELS = '.glass-panel, aside, [data-world-intro]'
 
@@ -163,7 +164,15 @@ export function createNames(city: {
     if (labels.size === 0) return
     const first = (id: string) => (id === selected ? 0 : id === hovered ? 1 : 2)
     seen.sort((a, b) => first(a.m.id) - first(b.m.id) || a.far - b.far)
-    const taken = [...seen.map(({ x, y, r }) => markerBox({ x, y, r: r + 0.5 })), ...panels]
+    const taken = [
+      ...seen.map(({ x, y, r }) => markerBox({ x, y, r: r + 0.5 })),
+      ...panels,
+      // Past each edge of the view: a name stays whole or is left out.
+      { x0: -FAR_OFF, x1: 0, y0: -FAR_OFF, y1: FAR_OFF },
+      { x0: width, x1: FAR_OFF, y0: -FAR_OFF, y1: FAR_OFF },
+      { x0: -FAR_OFF, x1: FAR_OFF, y0: -FAR_OFF, y1: 0 },
+      { x0: -FAR_OFF, x1: FAR_OFF, y0: height, y1: FAR_OFF },
+    ]
     const asks: LabelAsk[] = []
     for (const { m, x, y, r, size } of seen) {
       const l = labels.get(m.id)
