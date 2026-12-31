@@ -211,6 +211,9 @@ export interface Piece {
   y?: number
   /** Stretch upwards (towers vary in height). */
   tall?: number
+  /** Larger or smaller all round, and lighter or darker (red, green, blue): no two trees are the same. */
+  size?: number
+  tint?: [number, number, number]
   /** A machine you can select: what it is called and the use case whose stories it opens. */
   opens?: MachineLink
   /** How far it moves each way from its place: robots pace along x, drones fly a loop. */
@@ -271,6 +274,35 @@ function seeded(seed: number) {
 const S = 0
 const N = Math.PI
 
+/** Height of a park's lawn and paths above the kerb. */
+export const PARK_LAWN = 0.22
+/** The trees on a park's lawn, clear of its paths. */
+const PARK_TREES = [
+  ['tree-oak', -3.87, -1.61],
+  ['tree', -0.65, 1.29],
+  ['tree-oak', 2.9, -1.81],
+  ['tree', 4.52, 1.61],
+  ['tree', -4.19, 1.94],
+] as const
+
+/** Three numbers from 0 to 1 for a place, always the same ones. */
+function chanceAt(x: number, z: number): [number, number, number] {
+  const rand = seeded(Math.round(x * 97) * 7919 + Math.round(z * 89) * 104729)
+  return [rand(), rand(), rand()]
+}
+
+/** A tree's own size and shade, by where it stands. */
+function grown(p: Piece): Piece {
+  if (!p.model.startsWith('tree')) return p
+  const [size, light, warm] = chanceAt(p.x, p.z)
+  const shade = 0.88 + 0.24 * light
+  return {
+    ...p,
+    size: 0.86 + 0.28 * size,
+    tint: [shade * (0.88 + 0.2 * warm), shade, shade * (1.12 - 0.2 * warm)],
+  }
+}
+
 function fillLot(lot: Lot, rand: () => number): Piece[] {
   const at = (model: string, dx: number, dz: number, turn = S, extra: Partial<Piece> = {}) => ({
     model,
@@ -330,14 +362,20 @@ function fillLot(lot: Lot, rand: () => number): Piece[] {
         tree(0, 0.3),
         tree(6, -0.5),
       ]
-    case 'park':
+    case 'park': {
+      const turn = rand() < 0.5 ? S : N
+      const way = Math.cos(turn)
       return [
-        at('park', 0, 0, rand() < 0.5 ? S : N, { width: 12 }),
+        at('park', 0, 0, turn, { width: 12 }),
+        ...PARK_TREES.map(([model, dx, dz]) =>
+          at(model, way * dx, way * dz, dx + dz, { y: KERB + PARK_LAWN })
+        ),
         tree(-5.5, -5.5),
         tree(5.5, -5.2),
         tree(-5.2, 5.6),
         tree(5.6, 5.4),
       ]
+    }
     case 'industrial':
       return [
         at('warehouse', 0, -3.2, rand() < 0.5 ? S : N),
@@ -526,5 +564,5 @@ export function cityPieces(): Piece[] {
         z: z + (rand() - 0.5) * 4,
         turn: rand() * 6,
       })
-  return pieces
+  return pieces.map(grown)
 }

@@ -82,7 +82,9 @@ import {
   deckHeight,
   deckSlope,
   type MachineLink,
+  type Piece,
 } from './cityLayout'
+import { LOW_DETAIL_HIDES, cityFurniture } from './cityFurniture'
 import { createRipples, createSky, createSoftShadows, groundFootprint } from './cityLook'
 import { mergeStillParts } from './cityMerge'
 import { createSurfaces, type CitySurfaces, type Surface } from './citySurfaces'
@@ -709,7 +711,7 @@ export function CityView({
     scene.add(train)
 
     // One soft shadow for the train and one for each moving thing, all in a single draw call.
-    const allPieces = cityPieces()
+    const allPieces = [...cityPieces(), ...cityFurniture()]
     const movingShadows = createSoftShadows(
       1 + allPieces.filter((p) => MOVING_MODELS.has(p.model)).length,
       { core: 0.35, corner: 3, strength: 0.58 }
@@ -1298,6 +1300,9 @@ export function CityView({
     const riverMinZ = RIVER_MIN_Z + 10
     const riverMaxZ = 56
 
+    let low = false
+    /** Left out when the City is drawn at its simplest. */
+    const extras: THREE.InstancedMesh[] = []
     // The ordinary city: each kind of piece is one instanced draw, however many stand in the town.
     const byModel = new Map<string, ReturnType<typeof cityPieces>>()
     for (const p of allPieces) byModel.set(p.model, [...(byModel.get(p.model) ?? []), p])
@@ -1330,8 +1335,10 @@ export function CityView({
           const isRover = name === 'delivery-rover'
           const isFlyer = name === 'drone'
           const isOrbit = name === 'satellite-leo'
+          const scaleOf = (p: Piece) =>
+            (p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE) * (p.size ?? 1)
           const instances = pieces.map((p) => {
-            const s = p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE
+            const s = scaleOf(p)
             const y = name === 'boat' ? -0.3 : onRoad ? deckHeight(p.x, p.z) : (p.y ?? KERB)
             const pitch = onRoad ? Math.atan(-Math.sin(p.turn) * deckSlope(p.x, p.z)) : 0
             return new THREE.Matrix4()
@@ -1347,6 +1354,13 @@ export function CityView({
             if (!mesh.isMesh) return
             const inst = new THREE.InstancedMesh(mesh.geometry, mesh.material, instances.length)
             instances.forEach((m, i) => inst.setMatrixAt(i, m.clone().multiply(mesh.matrixWorld)))
+            pieces.forEach(({ tint }, i) => {
+              if (tint) inst.setColorAt(i, new THREE.Color(...tint))
+            })
+            if (LOW_DETAIL_HIDES.has(name)) {
+              inst.visible = !low
+              extras.push(inst)
+            }
             inst.castShadow = !MOVING_MODELS.has(name) && !isOrbit
             inst.receiveShadow = true
             scene.add(inst)
@@ -1358,10 +1372,15 @@ export function CityView({
             })
           })
           redrawShadows()
-          if (!MOVING_MODELS.has(name) && !isOrbit && name !== 'lamp') {
+          if (
+            !MOVING_MODELS.has(name) &&
+            !isOrbit &&
+            name !== 'lamp' &&
+            !LOW_DETAIL_HIDES.has(name)
+          ) {
             const foot = groundFootprint(src, size.y * 0.06)
             pieces.forEach((p) => {
-              const s = p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE
+              const s = scaleOf(p)
               const y = (p.y ?? KERB) + 0.05
               if (isTree(name)) {
                 const wide = Math.max(size.x, size.z) * s * 0.9
@@ -1440,7 +1459,7 @@ export function CityView({
               scene.add(orbitLink)
             }
             const groupPieces = pieces.map((p, i) => {
-              const s = p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE
+              const s = scaleOf(p)
               const speed = isMovingBoat
                 ? 2.6 + (i % 3) * 0.5
                 : name === 'bus'
@@ -1665,18 +1684,18 @@ export function CityView({
     const scratchOut = new THREE.Matrix4()
     let lastTickNow = trainStart
     const checkQuality = createQualityCheck()
-    let low = false
     const reduceDetail = (to: 'reduced' | 'low') => {
       const { pixelRatio, shadowMap, surfaces: detail } = CITY_QUALITY[to]
       surfaces.setDetail(detail)
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, pixelRatio))
+      for (const mesh of extras) mesh.visible = to !== 'low'
+      redrawShadows()
       if (sun.shadow.mapSize.x === shadowMap) return
       sun.shadow.mapSize.set(shadowMap, shadowMap)
       // The next frame makes a new shadow map at the new size.
       sun.shadow.map?.depthTexture?.dispose()
       sun.shadow.map?.dispose()
       sun.shadow.map = null
-      redrawShadows()
     }
     // Time spent not drawing, taken off the clock so everything carries on from where it stopped.
     let pausedMs = 0
