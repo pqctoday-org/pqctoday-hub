@@ -15,6 +15,10 @@ import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { RoleButton } from '@/components/grammar'
+import {
+  ImplSecurityAssuranceLadderVisual,
+  ImplSecurityDecisionTreeVisual,
+} from './ImplSecurityVisuals'
 
 interface ImplSecurityIntroductionProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -185,6 +189,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
           should resist timing attacks with constant-time code, which is why the comparison and the
           key selection must not branch.
         </p>
+        <ImplSecurityDecisionTreeVisual />
         <SectionQuestions section="fo-implicit-rejection" />
       </section>
 
@@ -318,6 +323,8 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
             recorded as <strong>Unverified / Evidence Gap</strong> — never as low risk.
           </p>
         </div>
+
+        <ImplSecurityAssuranceLadderVisual />
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">

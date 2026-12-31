@@ -24,6 +24,10 @@ import {
 } from '@/components/PKILearning/modules/PQCRiskManagement/data/cnsaLabels'
 import { SchemeForUseSection } from './SchemeForUseSection'
 import { RoleButton } from '@/components/grammar'
+import {
+  StatefulLabEvidenceLadderVisual,
+  StatefulSignerBoundaryVisual,
+} from './StatefulSigsVisuals'
 
 interface StatefulSigsIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -129,66 +133,7 @@ const Step1WhyAndMerkle: React.FC = () => (
             overall public key. To sign, you use the next unused OTS leaf and provide an
             authentication path from that leaf to the root.
           </p>
-          <div className="p-4">
-            <div className="space-y-3 text-center">
-              <div className="text-xs font-bold text-primary mb-2">
-                Merkle Signature Tree (height = 3, 8 leaves)
-              </div>
-              {/* Root */}
-              <div className="flex justify-center">
-                <div className="px-3 py-1.5 rounded bg-primary/20 text-primary text-xs font-bold border border-primary/30">
-                  Root (Public Key)
-                </div>
-              </div>
-              <div className="text-muted-foreground text-xs">&darr;</div>
-              {/* Level 1 */}
-              <div className="flex justify-center gap-8">
-                <div className="px-3 py-1.5 rounded bg-muted text-foreground text-xs font-medium border border-border">
-                  H(0,1)
-                </div>
-                <div className="px-3 py-1.5 rounded bg-muted text-foreground text-xs font-medium border border-border">
-                  H(2,3)
-                </div>
-              </div>
-              <div className="text-muted-foreground text-xs">&darr;</div>
-              {/* Level 2 */}
-              <div className="flex justify-center gap-4">
-                <div className="px-2 py-1 rounded bg-muted text-foreground type-small font-medium border border-border">
-                  H(0)
-                </div>
-                <div className="px-2 py-1 rounded bg-muted text-foreground type-small font-medium border border-border">
-                  H(1)
-                </div>
-                <div className="px-2 py-1 rounded bg-muted text-foreground type-small font-medium border border-border">
-                  H(2)
-                </div>
-                <div className="px-2 py-1 rounded bg-muted text-foreground type-small font-medium border border-border">
-                  H(3)
-                </div>
-              </div>
-              <div className="text-muted-foreground text-xs">&darr;</div>
-              {/* Leaves */}
-              <div className="flex justify-center gap-2 flex-wrap">
-                {['OTS-0', 'OTS-1', 'OTS-2', 'OTS-3', 'OTS-4', 'OTS-5', 'OTS-6', 'OTS-7'].map(
-                  (label, i) => (
-                    <div
-                      key={label}
-                      className={`px-2 py-1 rounded type-small font-bold border ${
-                        i === 0
-                          ? 'bg-success/10 text-success border-success/30'
-                          : 'bg-muted/50 text-muted-foreground border-border'
-                      }`}
-                    >
-                      {label}
-                    </div>
-                  )
-                )}
-              </div>
-              <p className="type-small text-muted-foreground">
-                Green = next available OTS key. Each leaf can only be used ONCE.
-              </p>
-            </div>
-          </div>
+          <StatefulSignerBoundaryVisual />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">
@@ -850,6 +795,7 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
               </p>
             </div>
           </div>
+          <StatefulLabEvidenceLadderVisual />
           <p className="text-xs text-muted-foreground">
             Sources: NIST ACVP specification for LMS and CAVP prerequisites page (October 2026);{' '}
             <Link to="/library?ref=NIST-FIPS140-3-IG-PQC" className="text-primary hover:underline">

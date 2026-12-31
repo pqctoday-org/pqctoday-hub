@@ -2,6 +2,7 @@
 import type { FC } from 'react'
 import { Layers, Blocks, BarChart3, CircuitBoard, ArrowLeftRight } from 'lucide-react'
 import { AccelerationIntroduction } from './components/AccelerationIntroduction'
+import { AccelDecisionGateVisual } from './components/PQCHardwareAccelVisuals'
 import { AccelerationExercises, type SimulationConfig } from './components/AccelerationExercises'
 import { AccelerationModelExplainer } from './workshop/AccelerationModelExplainer'
 import { BuildingBlocksExplainer } from './workshop/BuildingBlocksExplainer'
@@ -10,6 +11,7 @@ import { FpgaLimitsLab } from './workshop/FpgaLimitsLab'
 import { OffloadLab } from './workshop/OffloadLab'
 import type { ModelId } from './data/models'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -96,6 +98,13 @@ export const PQCHardwareAccelerationModule: FC = () => (
     title="PQC Hardware Acceleration"
     description="How post-quantum signatures are accelerated on CPUs, GPUs, FPGAs, ASICs and NPUs — backed by common CPU measurements across seven platforms and focused Arm/KV260 acceleration experiments."
     learn={(api) => <AccelerationIntroduction onNavigateToWorkshop={() => api.goToWorkshop()} />}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<AccelDecisionGateVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
+    )}
     exercises={(api) => (
       <AccelerationExercises
         onNavigateToSimulate={() => api.goToWorkshop()}

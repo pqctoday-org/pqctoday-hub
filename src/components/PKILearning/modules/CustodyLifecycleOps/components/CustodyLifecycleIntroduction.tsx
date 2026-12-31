@@ -23,6 +23,10 @@ import {
 } from '@/components/PKILearning/common/ReaderSection'
 import { ClaimLine, ReadingNote } from './ClaimLine'
 import { TAKEAWAYS_MATRIX } from '../data/lifecycleOpsData'
+import {
+  CustodyAccessBoundaryVisual,
+  CustodyRevokeRotateTreeVisual,
+} from './CustodyLifecycleVisuals'
 
 interface IntroductionProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -192,6 +196,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
                 issuers/exchanges for freezes → rotate the control plane.
               </li>
             </ul>
+            <CustodyRevokeRotateTreeVisual />
           </ReaderSubsection>
           <ReaderSubsection
             subsectionId="rotation-and-revocation-sources"
@@ -494,6 +499,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
             signer, which takes quorums, clear signing and timelocks.
           </li>
         </ul>
+        <CustodyAccessBoundaryVisual />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <ClaimLine id="DA-23.1a" chip="PKCS#11 v3.2 Per-Use Auth" />
           <ClaimLine id="DA-23.1b" chip="PKCS#11 SO PIN-Reset" />

@@ -3,6 +3,7 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { KeyRound, GitBranch, ShieldAlert, Fingerprint, Network } from 'lucide-react'
 import { StatefulSigsIntroduction } from './components/StatefulSigsIntroduction'
+import { StatefulSignerBoundaryVisual } from './components/StatefulSigsVisuals'
 import { StatefulSigsExercises } from './components/StatefulSigsExercises'
 import { LMSKeyGenDemo } from './workshop/LMSKeyGenDemo'
 import { XMSSKeyGenDemo } from './workshop/XMSSKeyGenDemo'
@@ -10,6 +11,7 @@ import { StateManagementVisualizer } from './workshop/StateManagementVisualizer'
 import { SLHDSALiveDemo } from './workshop/SLHDSALiveDemo'
 import { ThresholdSigningDemo } from './workshop/ThresholdSigningDemo'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -95,6 +97,13 @@ export const StatefulSignaturesModule: FC = () => (
     title="Stateful Hash Signatures (LMS/XMSS)"
     description="Master hash-based digital signatures — LMS and XMSS standardized in NIST SP 800-208, with security based on hash function properties rather than new hardness assumptions."
     learn={(api) => <StatefulSigsIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<StatefulSignerBoundaryVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
+    )}
     exercises={(api) => (
       <StatefulSigsExercises
         onNavigateToWorkshop={api.goToWorkshop}
