@@ -212,6 +212,8 @@ describe('shared parts, mockup look', () => {
       const rule = css.match(new RegExp(`\\.${name} \\{([^}]*)\\}`))?.[1] ?? ''
       expect(rule, name).toMatch(/font-variant-numeric:\s*tabular-nums/)
     }
-    expect(css).toMatch(/min-width:\s*48em\)\s*\{\s*\.type-hero-stat\s*\{\s*font-size:\s*3\.4286rem/)
+    expect(css).toMatch(
+      /min-width:\s*48em\)\s*\{\s*\.type-hero-stat\s*\{\s*font-size:\s*3\.4286rem/
+    )
   })
 })
