@@ -33,7 +33,7 @@ export const DATA_FILENAMES: GeneratedDataFilenames = {
   leaders: 'leaders_12212026.csv',
   compliance: 'compliance_12292026_r14.csv',
   algorithms: 'algorithms_transitions_12312026.csv',
-  authoritativeSources: 'trusted_sources_12312026_r19.csv',
+  authoritativeSources: 'trusted_sources_12312026_r25.csv',
   certificationXref: 'migrate_certification_xref_12282026_r5.csv',
   hsmCapabilityXref: 'migrate_hsm_capability_xref_12262026.csv',
   quiz: 'pqcquiz_12302026.csv',
