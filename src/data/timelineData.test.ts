@@ -123,19 +123,21 @@ describe('computeTimelineConfidence', () => {
   }
 
   it('scores a fully-evidenced recent point event at 100', () => {
-    const recent = new Date()
-    const ymd = `${recent.getFullYear()}-01-01`
+    // A fixed reference date: on 1 January the local year can start before the UTC source date does.
     expect(
-      computeTimelineConfidence({
-        ...base,
-        source_url_quality: 'url_authoritative',
-        peer_reviewed: 'yes',
-        vetting_body: 'NIST',
-        SourceDate: ymd,
-        local_file: 'public/timeline/x.html',
-        StartYear: String(recent.getFullYear()),
-        EndYear: String(recent.getFullYear()),
-      })
+      computeTimelineConfidence(
+        {
+          ...base,
+          source_url_quality: 'url_authoritative',
+          peer_reviewed: 'yes',
+          vetting_body: 'NIST',
+          SourceDate: '2026-01-01',
+          local_file: 'public/timeline/x.html',
+          StartYear: '2026',
+          EndYear: '2026',
+        },
+        new Date('2026-07-01T12:00:00Z')
+      )
     ).toBe(100)
   })
 
