@@ -3,7 +3,9 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Timer, ShieldAlert, Cpu, ClipboardCheck } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { ImplSecurityIntroduction } from './components/ImplSecurityIntroduction'
+import { ImplSecurityDecisionTreeVisual } from './components/ImplSecurityVisuals'
 import { ImplSecurityExercises } from './components/ImplSecurityExercises'
 import { TimingLeakInspector } from './workshop/TimingLeakInspector'
 import { FoRejectionLab } from './workshop/FoRejectionLab'
@@ -80,6 +82,13 @@ export const PqcImplementationSecurityModule: FC = () => (
     questions={SECTION_QUESTIONS}
     description="Identify and mitigate timing, cache, power/EM, and fault-injection side channels across ML-KEM, ML-DSA, and SLH-DSA, and scope verifiable TVLA, FIPS 140-3, and EUCC evaluation evidence."
     learn={(api) => <ImplSecurityIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<ImplSecurityDecisionTreeVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
+    )}
     exercises={(api) => (
       <ImplSecurityExercises
         onNavigateToWorkshop={api.goToWorkshop}

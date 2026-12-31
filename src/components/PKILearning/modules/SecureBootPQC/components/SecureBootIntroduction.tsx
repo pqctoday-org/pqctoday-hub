@@ -19,6 +19,7 @@ import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { LabTestsSummary } from './LabTestsSummary'
 import { TagChip, RoleButton } from '@/components/grammar'
+import { SecureBootAssuranceLadderVisual, SecureBootTrustBoundaryVisual } from './SecureBootVisuals'
 
 interface SecureBootIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -252,6 +253,8 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             ))}
           </div>
         </div>
+
+        <SecureBootTrustBoundaryVisual />
       </CollapsibleSection>
 
       {/* Section 2: ML-DSA-65 Firmware Signing */}
@@ -909,6 +912,8 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             of your UEFI PQC migration procedure.
           </p>
         </div>
+
+        <SecureBootAssuranceLadderVisual />
 
         <div className="p-4" data-testid="tpm-or-caliptra">
           <div className="text-sm font-bold text-foreground mb-2">TPM or Caliptra?</div>

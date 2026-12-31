@@ -13,6 +13,7 @@ import {
 import { useModuleStore } from '@/store/useModuleStore'
 import { BlockchainCryptoIntroduction } from './components/BlockchainCryptoIntroduction'
 import { BlockchainExercises } from './components/BlockchainExercises'
+import { ChainAddressExposureTreeVisual } from './components/DigitalAssetsVisuals'
 import { BitcoinFlow } from './flows/BitcoinFlow'
 import { EthereumFlow } from './flows/EthereumFlow'
 import { SolanaFlow } from './flows/SolanaFlow'
@@ -24,6 +25,7 @@ import {
   type WorkshopFrame,
   type WorkshopPart,
 } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { workshopPartsFromManifest } from '@/components/PKILearning/common/workshopParts'
 import manifest from './manifest'
 
@@ -137,6 +139,13 @@ export const DigitalAssetsModule: React.FC = () => {
       questions={SECTION_QUESTIONS}
       title="Blockchain Cryptography"
       description="Master the cryptographic primitives of major blockchains and understand quantum threats."
+      visual={(api) => (
+        <ModuleVisualTab
+          moduleId={manifest.id}
+          diagram={<ChainAddressExposureTreeVisual />}
+          onOpenWorkshop={() => api.goToWorkshop()}
+        />
+      )}
       learn={(api) => (
         <BlockchainCryptoIntroduction onNavigateToWorkshop={() => api.goToWorkshop()} />
       )}

@@ -2,10 +2,12 @@
 import { useEffect, type FC } from 'react'
 import { Sigma, FlaskConical } from 'lucide-react'
 import { Introduction } from './components/Introduction'
+import { FheCustodyBoundaryVisual } from './components/HomomorphicEncryptionVisuals'
 import { FheExercises } from './components/FheExercises'
 import { FheHsmFlows } from './workshop/FheHsmFlows'
 import { FheConceptsWorkshop } from './workshop/FheConceptsWorkshop'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 import { canUseFheAdvancedPath, defaultFheLearnPath } from './learnPath'
 import { usePersonaStore } from '@/store/usePersonaStore'
@@ -76,6 +78,13 @@ export const HomomorphicEncryptionModule: FC = () => {
             api.goToWorkshop(step)
             api.openWorkshopStep(step, { family, view })
           }}
+        />
+      )}
+      visual={(api) => (
+        <ModuleVisualTab
+          moduleId={manifest.id}
+          diagram={<FheCustodyBoundaryVisual />}
+          onOpenWorkshop={() => api.goToWorkshop()}
         />
       )}
       exercises={(api) => (

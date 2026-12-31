@@ -11,8 +11,10 @@ import {
   Trash2,
 } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 import { CustodyLifecycleIntroduction } from './components/CustodyLifecycleIntroduction'
+import { CustodyRevokeRotateTreeVisual } from './components/CustodyLifecycleVisuals'
 import {
   CustodyLifecycleExercises,
   type CustodyLifecycleWorkshopConfig,
@@ -137,6 +139,13 @@ export const CustodyLifecycleOpsModule: FC = () => (
   <ModuleShell
     manifest={manifest}
     questions={SECTION_QUESTIONS}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<CustodyRevokeRotateTreeVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
+    )}
     description="How digital-asset custody keys are created, guarded, watched, recovered, and retired in daily operation — DKG & refresh, rotation vs sweeps, recovery & inheritance, ceremonies, monitoring, access separation, backup & DR, and safe decommissioning."
     learn={(api) => (
       <CustodyLifecycleIntroduction onNavigateToWorkshop={(step) => api.goToWorkshop(step)} />

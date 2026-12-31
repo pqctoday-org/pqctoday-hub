@@ -4,12 +4,14 @@ import type { FC } from 'react'
 import { Radio, Hash, Globe, Network, Server } from 'lucide-react'
 import { QKDIntroduction } from './components/QKDIntroduction'
 import { QKDExercises } from './components/QKDExercises'
+import { QkdBb84SequenceVisual } from './components/QKDVisuals'
 import { BB84Simulator } from './workshop/BB84Simulator'
 import { PostProcessingDemo } from './workshop/PostProcessingDemo'
 import { DeploymentExplorer } from './workshop/DeploymentExplorer'
 import { ProtocolIntegrationDemo } from './workshop/ProtocolIntegrationDemo'
 import { HSMKeyDerivationDemo } from './workshop/HSMKeyDerivationDemo'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -91,6 +93,13 @@ export const QKDModule: FC = () => (
   <ModuleShell
     manifest={manifest}
     questions={SECTION_QUESTIONS}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<QkdBb84SequenceVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
+    )}
     description="Explore QKD fundamentals, BB84 protocol simulation, classical post-processing, global deployments, QKD with classical protocols, and HSM key derivation."
     learn={(api) => <QKDIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

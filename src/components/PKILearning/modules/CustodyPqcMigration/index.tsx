@@ -3,8 +3,10 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { ShieldAlert, Route, KeyRound, Cpu } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 import { CustodyPqcIntroduction } from './components/CustodyPqcIntroduction'
+import { CustodyMigrationSwimlaneVisual } from './components/CustodyPqcVisuals'
 import {
   CustodyPqcExercises,
   type CustodyPqcWorkshopConfig,
@@ -81,6 +83,13 @@ export const CustodyPqcMigrationModule: FC = () => (
   <ModuleShell
     manifest={manifest}
     questions={SECTION_QUESTIONS}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<CustodyMigrationSwimlaneVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
+    )}
     description="What a quantum attacker changes for digital-asset custody and how to migrate — HSM/MPC/enclave quantum deltas, PQ threshold MPC research, SLIP-39 seed backups, hardware wallet claims, PQ smart accounts, and phased migration."
     learn={(api) => (
       <CustodyPqcIntroduction onNavigateToWorkshop={(step) => api.goToWorkshop(step)} />
