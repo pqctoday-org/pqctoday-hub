@@ -417,7 +417,7 @@ export function parseTimelineCSV(
       libraryRefs: splitList(row.library_refs),
       updatedBy: splitList(row.updated_by),
       relatedStandards: splitList(row.related_standards),
-      industries: splitList(row.industries),
+      industries: splitList(row.industries)?.map(canonicalThreatIndustry),
       moduleIds: splitList(row.module_ids),
       sourceClass: (row.source_class?.trim() as TimelineEvent['sourceClass']) || undefined,
       complianceRefs: [],
@@ -741,6 +741,7 @@ export function getCountryLastVerified(country: CountryData): string | undefined
  * then any event's title (old links and hand-written links keep working).
  */
 import { COUNTRY_ALIASES } from './countryAliases'
+import { canonicalThreatIndustry } from './threatRowRules'
 
 /** The value written to `?event=` for an event: its event_id, else its title. */
 export function eventLinkKey(event: Pick<TimelineEvent, 'eventId' | 'title'>): string {
