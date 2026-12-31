@@ -112,6 +112,7 @@ import {
 } from './cityStories'
 import {
   THREAT_STORY,
+  WHY_NO_STORY,
   relatedStory,
   storyBuilding,
   storyById,
@@ -2434,6 +2435,7 @@ export function TourStopStory({
 }) {
   const untold = untoldThreats(stop)
   if (untold.length === 0) return null
+  const why = untold.length === 1 ? WHY_NO_STORY[untold[0].threatId] : undefined
   const story = relatedStory(stop, ALL_BUILDINGS)
   if (!story)
     return (
@@ -2444,11 +2446,13 @@ export function TourStopStory({
   return (
     <div className="mt-2 grid gap-1" data-tour-related-story>
       <p className="text-xs text-fg2">
-        {untold.length === stop.threats.length
-          ? untold.length === 1
-            ? 'No story shows this attack yet.'
-            : 'No story shows these attacks yet.'
-          : `No story shows “${untold.map(threatHeadline).join('” or “')}” yet.`}{' '}
+        {why
+          ? why
+          : untold.length === stop.threats.length
+            ? untold.length === 1
+              ? 'No story shows this attack yet.'
+              : 'No story shows these attacks yet.'
+            : `No story shows “${untold.map(threatHeadline).join('” or “')}” yet.`}{' '}
         Another attack at this place, as a story:
       </p>
       <BuildingStoryButton story={story} emphasis="secondary" openStory={openStory} />

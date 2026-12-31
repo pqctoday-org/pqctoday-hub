@@ -47,7 +47,6 @@ export const EXACT_NAMES: readonly string[] = [
   'a secret contract on a shared ledger becomes readable',
   'an old recording shows how the plant is run',
   'harmful software passes the start-up check',
-  'recorded licences unlock the films',
   'the cabs obey a false control center',
   'the real control center sends false orders',
   'a harmful update carries the genuine signature',

@@ -13,7 +13,7 @@ import { placePicture } from '../cityPlaces'
 import type { CityStory } from '../cityStories'
 import { TourStopStory } from '../CityPanels'
 import { threatHeadline, threatsUrl } from '../cityThreats'
-import { THREAT_STORY, storyById, type TourStop } from '../cityTour'
+import { THREAT_STORY, WHY_NO_STORY, storyById, type TourStop } from '../cityTour'
 import { tourSentence } from '../cityTourText'
 import type { BreakMode } from '../worldCrypto'
 
@@ -261,6 +261,9 @@ export function MobileWorldTour({
                       <p className="mt-1 text-foreground" data-tour-sentence>
                         {tourSentence(t)}
                       </p>
+                      {!story && WHY_NO_STORY[t.threatId] && (
+                        <p className="mt-1 text-xs text-fg2">{WHY_NO_STORY[t.threatId]}</p>
+                      )}
                       <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-fg2">
                         <span>{THREAT_RECORD_TYPE_LABELS[getThreatRecordType(t)]}</span>
                         {story && (
