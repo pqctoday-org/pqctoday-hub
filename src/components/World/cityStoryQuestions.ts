@@ -911,6 +911,106 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     ],
     storyTextHash: '4e91cbea',
   },
+  roaming_link: {
+    prompt: 'What does the attacker read in the recorded roaming messages?',
+    options: [
+      { id: 'a', label: 'Photos stored on the traveler’s phone' },
+      { id: 'b', label: 'Subscriber profiles, call data and session keys' },
+      { id: 'c', label: 'The code that unlocks the traveler’s phone' },
+      { id: 'd', label: 'The price list of the operator’s shop' },
+    ],
+    correctId: 'b',
+    explanation:
+      'The messages between the two operators carry subscriber profiles, call data and session keys, and the recovered keys make them readable.',
+    answerFrom: [
+      'Subscriber profiles, call data and session keys are exposed.',
+      'A quantum computer recovers the keys for that link, and the messages become readable.',
+    ],
+    storyTextHash: 'a45e5d85',
+  },
+  online_banking: {
+    prompt:
+      'Why should banks protect highly sensitive data before a powerful quantum computer exists?',
+    options: [
+      { id: 'a', label: 'Phones stop working with HTTPS on a fixed date' },
+      { id: 'b', label: 'Customers must open new accounts first' },
+      { id: 'c', label: 'A quantum computer is needed to run the new methods' },
+      { id: 'd', label: 'Data collected now can be decrypted later' },
+    ],
+    correctId: 'd',
+    explanation:
+      'An attacker can store encrypted data now and decrypt it later, so protection added later does not help data already collected.',
+    answerFrom: [
+      'Highly sensitive data comes first, because it can be collected now and decrypted later.',
+    ],
+    storyTextHash: '34d557e9',
+  },
+  interbank_payment: {
+    prompt: 'Why does the settlement system accept the attacker’s instruction?',
+    options: [
+      { id: 'a', label: 'It carries a signature that passes the check' },
+      { id: 'b', label: 'A bank employee confirms it by phone' },
+      { id: 'c', label: 'The system does not check signatures' },
+      { id: 'd', label: 'It arrives on the bank’s own computer' },
+    ],
+    correctId: 'a',
+    explanation:
+      'The system accepts messages with a valid signature, and the bank’s recovered key gives the forged message one.',
+    answerFrom: [
+      'The settlement system accepts only messages with a valid signature. With the recovered key, a forged message carries a valid signature.',
+    ],
+    storyTextHash: '18d24c86',
+  },
+  ethereum_account: {
+    prompt: 'What puts an Ethereum account’s public key where an attacker can find it?',
+    options: [
+      { id: 'a', label: 'Receiving ether for the first time' },
+      { id: 'b', label: 'Choosing a short password' },
+      { id: 'c', label: 'Sending its first payment' },
+      { id: 'd', label: 'Looking up its balance' },
+    ],
+    correctId: 'c',
+    explanation:
+      'Before the first payment others see only the address. Sending a payment puts the public key on the blockchain.',
+    answerFrom: [
+      'Before my first payment, others see only my address.',
+      'Sending that payment puts my public key on the blockchain for anyone to see.',
+    ],
+    storyTextHash: 'a5cbb36f',
+  },
+  online_checkout: {
+    prompt: 'How does the attacker manage to read card numbers that were sent encrypted?',
+    options: [
+      { id: 'a', label: 'By asking the customer to type them again' },
+      { id: 'b', label: 'By reading them from the shop’s printed receipts' },
+      { id: 'c', label: 'By recording the traffic and decrypting it later' },
+      { id: 'd', label: 'By guessing the numbers one at a time' },
+    ],
+    correctId: 'c',
+    explanation:
+      'The attacker gathered the encrypted data first, and a quantum computer later recovers the keys that open it.',
+    answerFrom: [
+      'The attacker gathered encrypted data before they could read it, waiting for quantum computers to mature.',
+      'A quantum computer recovers the keys of that connection, and the card number inside becomes readable.',
+    ],
+    storyTextHash: '88d30440',
+  },
+  backdated_timestamp: {
+    prompt: 'What can the attacker do with the time-stamping service’s private key?',
+    options: [
+      { id: 'a', label: 'Read the text of every document that was stamped' },
+      { id: 'b', label: 'Give a new document a date in the past' },
+      { id: 'c', label: 'Change the clock in the notary’s office' },
+      { id: 'd', label: 'Delete genuine documents from the archive' },
+    ],
+    correctId: 'b',
+    explanation:
+      'With the service’s key the attacker signs a time stamp that carries any date, so a new document looks old.',
+    answerFrom: [
+      'The attacker writes a new document and signs a time stamp for it that carries a date in the past.',
+    ],
+    storyTextHash: 'fc58c527',
+  },
 }
 
 /** A story's question, ready for Check yourself; undefined when the story has none. */

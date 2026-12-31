@@ -316,6 +316,37 @@ describe('city stories', () => {
     }
   })
 
+  it('tell six threats from the Threats page, each rated Critical or High, in five pictures', () => {
+    const told: Record<string, string> = {
+      roaming_link: 'TELCO-005',
+      online_banking: 'FIN-003',
+      interbank_payment: 'AUS-FIN-002',
+      ethereum_account: 'CRYPTO-002',
+      online_checkout: 'RETAIL-001',
+      backdated_timestamp: 'LEG-003',
+    }
+    const phases = ['normal', 'breach', 'attacker', 'impact', 'fix']
+    for (const [id, threatId] of Object.entries(told)) {
+      const s = CITY_STORIES.find((x) => x.id === id)
+      expect(s?.recordId, id).toBe(threatId)
+      const threat = threatsData.find((t) => t.threatId === threatId)
+      expect(['Critical', 'High'], threatId).toContain(threat?.criticality)
+      expect(
+        s?.steps.map((x) => x.phase),
+        id
+      ).toEqual(phases)
+    }
+    // Their pictures, and the redrawn airport ones, keep to the size every new picture has.
+    for (const id of [...Object.keys(told), 'airport-q'])
+      for (const phase of phases) {
+        const name = `${id}-${phase}.webp`
+        const b = readFileSync(join(process.cwd(), 'public/images/world/stories', name))
+        expect(b.length, name).toBeLessThanOrEqual(150_000)
+        expect(b.readUInt16LE(26) & 0x3fff, name).toBe(960)
+        expect(b.readUInt16LE(28) & 0x3fff, name).toBe(640)
+      }
+  })
+
   it('tell the broadcast story from the CI Plus record, with five pictures of the right size', () => {
     const s = CITY_STORIES.find((x) => x.id === 'broadcast_ca')
     expect(s?.useCaseId).toBe('media-broadcast')
