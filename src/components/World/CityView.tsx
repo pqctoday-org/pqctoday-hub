@@ -28,7 +28,7 @@ import {
 } from './cityPalette'
 import { logWorldBuildingOpened, logWorldStoryOpened } from '@/utils/analytics'
 import { hasUnlistedProtocols } from './cityLinks'
-import { storiesForBuilding, storiesForUseCase, type CityStory } from './cityStories'
+import { storiesForBuilding, storiesForUseCase, storyById, type CityStory } from './cityStories'
 import { globeLayersOf } from './globeCrypto'
 import { useCityFacts } from './useCityFacts'
 import {
@@ -38,8 +38,10 @@ import {
   type BreakMode,
   type QuantumFocus,
 } from './worldCrypto'
+import { useFollowAddress } from './useFollowAddress'
 import { personaBuildingIds, roleDecisionForBuilding } from './worldPersona'
 import { CityPictureMap } from './CityPictureMap'
+import { CityPlacesList } from './CityPlacesList'
 import {
   CITY_QUALITY,
   createQualityCheck,
@@ -154,6 +156,8 @@ interface Props {
   initialBuildingId?: string | null
   /** A use case to open inside that building on arrival (e.g. from Industry Landscape). */
   initialUseCaseId?: string | null
+  /** A story to open on arrival, over its building. */
+  initialStoryId?: string | null
   /** A room scene to auto-expand inside that building on arrival (e.g. from legacy ?room=). */
   initialRoomId?: string | null
   /** A threat record to highlight inside that building on arrival (e.g. from Threats). */
@@ -162,10 +166,13 @@ interface Props {
   onSelectBuilding?: (id: string | null) => void
   /** Told when the open service card changes, so the address can name ?usecase=. */
   onSelectUseCase?: (id: string | null) => void
+  /** Told when a story opens or closes, so the address can name ?story=. */
+  onSelectStory?: (id: string | null) => void
   /** Opens the Globe on the real-world sites of a building. */
   onOpenGlobe?: (buildingId: string) => void
   /** The World's first-visit card is on screen: the banner behind it steps aside. */
   introOpen?: boolean
+  onCloseIntro?: () => void
   /** Opens that card again, from the Protected view's banner. */
   onHowItWorks?: () => void
   /** Start the critical-threats tour, asked for from outside the City; `onTourStarted` clears it. */
@@ -180,12 +187,15 @@ export function CityView({
   onChangeQuantumFocus,
   initialBuildingId = null,
   initialUseCaseId = null,
+  initialStoryId = null,
   initialRoomId = null,
   highlightThreatId = null,
   onSelectBuilding,
   onSelectUseCase,
+  onSelectStory,
   onOpenGlobe,
   introOpen = false,
+  onCloseIntro,
   onHowItWorks,
   tourRequested = false,
   onTourStarted,
@@ -225,7 +235,9 @@ export function CityView({
   const [selectedId, setSelectedId] = useState<string | null>(initialBuildingId)
   const arrivalRef = useRef(initialBuildingId)
   const [useCaseId, setUseCaseId] = useState<string | null>(initialUseCaseId)
-  const [story, setStory] = useState<CityStory | null>(null)
+  const [story, setStory] = useState<CityStory | null>(
+    () => storyById(initialStoryId ?? '') ?? null
+  )
   const [filter, setFilter] = useState<GroupFilter>('all')
   const [searchHighlight, setSearchHighlight] = useState<{
     label: string
@@ -235,6 +247,7 @@ export function CityView({
   const [showLinks, setShowLinks] = useState(false)
   const [tour, setTour] = useState<number | null>(null)
   const [explainer, setExplainer] = useState(false)
+  const [placesOpen, setPlacesOpen] = useState(false)
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   // Focus goes back to "How it works" when an explainer opened from it closes.
   const howItWorks = useRef<HTMLButtonElement>(null)
@@ -248,21 +261,22 @@ export function CityView({
 
   // The address can change while the city stays open (browser Back or Forward, the City button):
   // open the building it names. A change the city reported itself is already shown.
-  const [named, setNamed] = useState(initialBuildingId)
-  const [namedUseCase, setNamedUseCase] = useState(initialUseCaseId)
   const reportedRef = useRef(initialBuildingId)
   const reportedUseCaseRef = useRef(initialUseCaseId)
-  if (named !== initialBuildingId || namedUseCase !== initialUseCaseId) {
-    setNamed(initialBuildingId)
-    setNamedUseCase(initialUseCaseId)
-    if (initialBuildingId !== selectedId) setSelectedId(initialBuildingId)
-    setUseCaseId(initialUseCaseId)
-  }
+  const reportedStoryRef = useRef(initialStoryId)
+  useFollowAddress(initialBuildingId, selectedId, setSelectedId)
+  useFollowAddress(initialUseCaseId, useCaseId, setUseCaseId)
+  useFollowAddress(initialStoryId, story?.id ?? null, (id) => setStory(storyById(id ?? '') ?? null))
   useEffect(() => {
     if (initialBuildingId === reportedRef.current) return
     reportedRef.current = initialBuildingId
     const b = ALL_BUILDINGS.find((x) => x.id === initialBuildingId)
     if (b) flyToRef.current?.(b.x, b.z)
+    // Back or Forward during the tour: the card follows to that stop, or the tour ends.
+    const at = facts.tourStops.findIndex((s) => s.buildingId === initialBuildingId)
+    setTour((t) => (t === null || at < 0 ? null : at))
+    // Only the address moves the tour.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialBuildingId])
   useEffect(() => {
     if (selectedId === reportedRef.current) return
@@ -274,6 +288,13 @@ export function CityView({
     reportedUseCaseRef.current = useCaseId
     onSelectUseCase?.(useCaseId)
   }, [useCaseId, onSelectUseCase])
+
+  useEffect(() => {
+    const id = story?.id ?? null
+    if (id === reportedStoryRef.current) return
+    reportedStoryRef.current = id
+    onSelectStory?.(id)
+  }, [story, onSelectStory])
 
   // Measurement: each building and story the visitor opens, however they got to it.
   useEffect(() => {
@@ -1954,6 +1975,7 @@ export function CityView({
   // Tour: each stop glides to its building and opens its panel.
   const goTour = (i: number | null) => {
     setTour(i)
+    setPlacesOpen(false)
     setStory(null)
     setUseCaseId(null)
     if (i === null) return
@@ -1981,7 +2003,9 @@ export function CityView({
   const openCase = useCaseId ? useCases.get(useCaseId) : undefined
   const stop = tour !== null ? tourStops[tour] : undefined
   // One card at a time: an explainer or the first-visit card takes the place of the tour card.
-  const cardOpen = introOpen || (explainer && mode !== 'normal')
+  const explainerOpen = explainer && mode !== 'normal'
+  const placesShown = placesOpen && !introOpen && !explainerOpen
+  const cardOpen = introOpen || explainerOpen || placesShown
   const closeExplainer = () => {
     if (mode !== 'normal') sessionStorage.setItem(EXPLAINER_KEY[mode], '1')
     setExplainer(false)
@@ -1997,25 +2021,34 @@ export function CityView({
     setExplainer(true)
   }
 
+  const openPlaces = () => {
+    if (introOpen) onCloseIntro?.()
+    if (explainerOpen) closeExplainer()
+    setPlacesOpen(true)
+  }
+
+  /** Opens a place by name: ends a tour or story, and shows its group if another is filtered. */
+  const goToBuilding = (id: string, useCase: string | null = null) => {
+    const b = ALL_BUILDINGS.find((x) => x.id === id)
+    setTour(null)
+    setStory(null)
+    setSearchHighlight(null)
+    if (b && filter !== 'all' && b.group !== filter && b.group !== 'shared') setFilter('all')
+    if (b) flyToRef.current?.(b.x, b.z)
+    setSelectedId(id)
+    setUseCaseId(useCase)
+  }
+
   const handleSelectSearch = (entry: WorldSearchEntry) => {
     setTour(null)
     setStory(null)
-    if (entry.kind === 'building' && entry.targetBuildingId) {
-      setSearchHighlight(null)
-      const b = ALL_BUILDINGS.find((x) => x.id === entry.targetBuildingId)
-      if (b && filter !== 'all' && b.group !== filter && b.group !== 'shared') setFilter('all')
-      if (b) flyToRef.current?.(b.x, b.z)
-      setSelectedId(entry.targetBuildingId)
-      setUseCaseId(null)
-      return
-    }
-    if (entry.kind === 'service' && entry.targetBuildingId && entry.targetUseCaseId) {
-      setSearchHighlight(null)
-      const b = ALL_BUILDINGS.find((x) => x.id === entry.targetBuildingId)
-      if (b && filter !== 'all' && b.group !== filter && b.group !== 'shared') setFilter('all')
-      if (b) flyToRef.current?.(b.x, b.z)
-      setSelectedId(entry.targetBuildingId)
-      setUseCaseId(entry.targetUseCaseId)
+    if (entry.targetBuildingId) {
+      goToBuilding(entry.targetBuildingId, entry.targetUseCaseId ?? null)
+      const found = entry.targetStoryId ? storyById(entry.targetStoryId) : undefined
+      if (found) {
+        if (found.kind !== 'other') onChangeMode?.(found.kind)
+        setStory(found)
+      }
       return
     }
     // Protocol or Algorithm: highlight every building that uses or migrates to it.
@@ -2042,6 +2075,14 @@ export function CityView({
 
   return (
     <div className="relative h-full w-full overflow-hidden">
+      <Button
+        type="button"
+        variant="outline"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:bg-card focus:px-4 focus:py-2"
+        onClick={openPlaces}
+      >
+        Skip to the list of places
+      </Button>
       {flatMap ? (
         <CityPictureMap
           buildings={ALL_BUILDINGS}
@@ -2068,7 +2109,21 @@ export function CityView({
           cameraActionRef={cameraActionRef}
         />
       ) : (
-        <div ref={mountRef} className="absolute inset-0" />
+        <>
+          <div
+            ref={mountRef}
+            className="absolute inset-0 outline-none"
+            role="img"
+            aria-label="The City in 3D"
+            aria-describedby="world-scene-description"
+            tabIndex={-1}
+            data-world-scene
+          />
+          <p id="world-scene-description" className="sr-only">
+            A miniature city of {ALL_BUILDINGS.length} places. The list of places opens the same
+            buildings with a keyboard or a screen reader.
+          </p>
+        </>
       )}
       {hover?.machine && !story && (
         <p
@@ -2089,7 +2144,7 @@ export function CityView({
           y={hover.y}
         />
       )}
-      {!explainer && !introOpen && (
+      {!explainer && !introOpen && !placesShown && (
         <div
           data-testid="city-context-banner"
           data-building-open={selected ? 'true' : 'false'}
@@ -2349,6 +2404,7 @@ export function CityView({
         showLinks={showLinks}
         setShowLinks={setShowLinks}
         onTour={() => goTour(0)}
+        onPlaces={openPlaces}
         touring={tour !== null}
         buildings={ALL_BUILDINGS}
         selectedId={selectedId}
@@ -2359,17 +2415,7 @@ export function CityView({
         roleLabel={roleLabel}
         roleFilter={roleFilter}
         onToggleRoleFilter={() => setRoleFilter((v) => !v)}
-        onGo={(id) => {
-          const b = ALL_BUILDINGS.find((x) => x.id === id)
-          // Going to a building ends a tour or story, and shows its group if another is filtered.
-          setTour(null)
-          setStory(null)
-          setSearchHighlight(null)
-          if (b && filter !== 'all' && b.group !== filter && b.group !== 'shared') setFilter('all')
-          if (b) flyToRef.current?.(b.x, b.z)
-          setSelectedId(id)
-          setUseCaseId(null)
-        }}
+        onGo={(id) => goToBuilding(id)}
       />
       {selected && (
         <BuildingPanel
@@ -2382,16 +2428,8 @@ export function CityView({
           links={facts.links}
           nameOf={nameOf}
           rolePrompt={selectedRolePrompt}
-          onSelectBuilding={(id) => {
-            const target = ALL_BUILDINGS.find((x) => x.id === id)
-            setTour(null)
-            setStory(null)
-            if (target && filter !== 'all' && target.group !== filter && target.group !== 'shared')
-              setFilter('all')
-            if (target) flyToRef.current?.(target.x, target.z)
-            setSelectedId(id)
-            setUseCaseId(null)
-          }}
+          onSelectBuilding={(id) => goToBuilding(id)}
+          takeFocus={tour === null}
           certificateCount={facts.certificates}
           totalBuildings={CITY_BUILDINGS.length}
           unlisted={hasUnlistedProtocols(casesOf(selected))}
@@ -2443,6 +2481,17 @@ export function CityView({
           openStory={setStory}
         />
       )}
+      {placesShown && (
+        <div className={readingCardArea(!!selected)}>
+          <CityPlacesList
+            buildings={ALL_BUILDINGS}
+            casesOf={casesOf}
+            selectedId={selectedId}
+            onSelect={(id) => goToBuilding(id)}
+            onClose={() => setPlacesOpen(false)}
+          />
+        </div>
+      )}
       {explainer && mode !== 'normal' && (
         <div className={readingCardArea(!!selected)}>
           {mode === 'quantum' ? (
@@ -2454,6 +2503,7 @@ export function CityView({
       )}
       {story && (
         <StoryViewer
+          key={story.id}
           story={story}
           useCase={story.useCaseId ? useCases.get(story.useCaseId) : undefined}
           mode={mode}

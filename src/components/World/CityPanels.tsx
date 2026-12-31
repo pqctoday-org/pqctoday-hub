@@ -3,7 +3,6 @@
 // building panel, use-case card, picture-story viewer, the critical-threats tour card, the legend
 // and the first-time explainer of the two quantum attack types.
 import { useEffect, useRef, useState } from 'react'
-import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 import {
   CHIP_FAMILIES,
   Chip,
@@ -16,6 +15,7 @@ import {
   TagChip,
 } from '@/components/grammar'
 import { AskAssistantButton } from '@/components/ui/AskAssistantButton'
+import { ShareButton } from '@/components/ui/ShareButton'
 import { useCityProgressStore } from '@/store/useCityProgressStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { Link, useSearchParams } from 'react-router'
@@ -26,16 +26,19 @@ import {
   Bug,
   ChevronLeft,
   ChevronRight,
+  CircleDashed,
   Eye,
   Footprints,
   Globe,
   Images,
   KeyRound,
+  List,
   Maximize2,
   Network,
   PenLine,
   ShieldCheck,
   ShieldHalf,
+  ShieldX,
   UserRound,
   X,
 } from 'lucide-react'
@@ -48,7 +51,13 @@ import { canonicalThreatIndustry } from '@/data/threatRowRules'
 import { threatsData, type ThreatData } from '@/data/threatsData'
 import { migrationPaths, replacementText } from '@/data/migrationPath'
 import type { BreakMode } from './CityView'
-import { CITY_GROUPS, GROUP_SWATCH, type CityBuilding, type CityGroup } from './cityBuildings'
+import {
+  ALL_BUILDINGS,
+  CITY_GROUPS,
+  GROUP_SWATCH,
+  type CityBuilding,
+  type CityGroup,
+} from './cityBuildings'
 import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
 import { CITY_ROOMS, type AttackerGain, type CityRoom } from './cityRooms'
 import { logWorldRoomOpened } from '@/utils/analytics'
@@ -64,6 +73,8 @@ import {
 import type { CityLink } from './cityLinks'
 import type { WorldSearchEntry } from './worldSearch'
 import { READING_CARD, readingArea } from './worldCardLayout'
+import { useReadingPanel } from './useReadingPanel'
+import { worldStoryHref } from './worldHref'
 import { BuildingQuestionCount, CityProgressLine, StoryCheck } from './CityProgressParts'
 import {
   STORY_BASIS_HINT,
@@ -75,7 +86,7 @@ import {
   type CityStory,
   type CityStoryStep,
 } from './cityStories'
-import { THREAT_STORY, storyById, type TourStop } from './cityTour'
+import { THREAT_STORY, storyBuilding, storyById, type TourStop } from './cityTour'
 import { ALGORITHM_EXPLANATIONS } from '@/data/algorithmExplanations'
 import {
   HOW_THE_FIX_STOPS_IT,
@@ -471,7 +482,8 @@ function PlacePicture({
         src={pic.src}
         alt={pic.alt}
         label={building.name}
-        imgClassName="block aspect-[3/2] w-full object-contain"
+        // On a short screen the picture gives way to the services below it.
+        imgClassName="block aspect-[3/2] w-full object-contain [@media(max-height:950px)]:aspect-auto [@media(max-height:950px)]:h-[20dvh]"
       />
     </figure>
   )
@@ -834,6 +846,28 @@ function ExposureBar({
   )
 }
 
+function BuildingStoryButton({
+  story: s,
+  emphasis,
+  openStory,
+}: {
+  story: CityStory
+  emphasis: 'primary' | 'secondary'
+  openStory: (s: CityStory) => void
+}) {
+  return (
+    <RoleButton
+      emphasis={emphasis}
+      dense
+      className="h-auto w-full justify-start gap-2 whitespace-normal text-left"
+      onClick={() => openStory(s)}
+    >
+      <Images className="h-4 w-4 shrink-0" aria-hidden /> See what happens: {s.title}
+      {s.basis && ` (${STORY_BASIS_LABEL[s.basis].toLowerCase()})`}
+    </RoleButton>
+  )
+}
+
 export function BuildingPanel({
   building,
   cases,
@@ -858,6 +892,7 @@ export function BuildingPanel({
   onClose,
   rolePrompt,
   embedded = false,
+  takeFocus = true,
   children,
 }: {
   building: CityBuilding
@@ -886,8 +921,16 @@ export function BuildingPanel({
   rolePrompt?: { roleLabel: string; decision: string } | null
   /** Render inline inside a MobileSheet without the floating desktop chrome. */
   embedded?: boolean
+  /** False during the tour, whose card keeps the focus while buildings open beside it. */
+  takeFocus?: boolean
   children?: React.ReactNode
 }) {
+  // Opening a service, or going back from one, removes the button that was pressed.
+  const panel = useReadingPanel(onClose, {
+    shown: !embedded,
+    subject: `${building.id}${children ? '|service' : ''}`,
+    takeFocus,
+  })
   const recordVisit = useCityProgressStore((s) => s.recordVisit)
   useEffect(() => recordVisit(building.id), [building.id, recordVisit])
   const tower = building.id === 'pqc-today'
@@ -914,7 +957,7 @@ export function BuildingPanel({
     if (mode === 'ai') return s.kind === 'ai'
     return true
   }
-  const visibleBuildingStories = buildingStories.filter(matchesStoryMode)
+  const [firstStory, ...moreStories] = buildingStories.filter(matchesStoryMode)
   const aiStoryCount = [
     ...buildingStories,
     ...cases.flatMap((u) => storiesFor(u.useCaseId)),
@@ -995,36 +1038,6 @@ export function BuildingPanel({
                 />
               </div>
             )}
-            {(visibleBuildingStories.length > 0 || onOpenGlobe) && (
-              <div className="grid gap-1.5 pt-0.5">
-                {visibleBuildingStories.map((s, idx) => (
-                  <RoleButton
-                    key={s.id}
-                    emphasis={idx === 0 ? 'primary' : 'secondary'}
-                    dense
-                    className="w-full justify-start gap-2"
-                    onClick={() => openStory(s)}
-                  >
-                    <Images className="h-4 w-4 shrink-0" aria-hidden /> See what happens: {s.title}
-                    {s.basis && ` (${STORY_BASIS_LABEL[s.basis].toLowerCase()})`}
-                  </RoleButton>
-                ))}
-                {onOpenGlobe && (
-                  <Button
-                    variant="outline"
-                    type="button"
-                    size="sm"
-                    className="w-full justify-start gap-2"
-                    onClick={onOpenGlobe}
-                  >
-                    <Globe className="h-4 w-4 shrink-0" aria-hidden />{' '}
-                    {embedded
-                      ? 'See real-world sites like this'
-                      : 'See real-world sites on the Globe'}
-                  </Button>
-                )}
-              </div>
-            )}
           </section>
 
           {/* R-Ladder Level 2: What cryptography protects here (Services, Long-lived records, Hardware / ID, Policy) */}
@@ -1076,7 +1089,7 @@ export function BuildingPanel({
                             >
                               <UseCaseMark
                                 u={u}
-                                broken={mode === 'quantum' && broken(u)}
+                                broken={mode === 'quantum' ? broken(u) : undefined}
                                 plain={mode === 'ai'}
                               />
                               <span className="min-w-0 flex-1 text-foreground">
@@ -1100,6 +1113,45 @@ export function BuildingPanel({
                 </section>
               )
             })()}
+          {(firstStory || onOpenGlobe) && (
+            <section className="mb-3 grid gap-1.5" aria-label="Stories and real-world sites">
+              {firstStory && (
+                <BuildingStoryButton story={firstStory} emphasis="primary" openStory={openStory} />
+              )}
+              {moreStories.length > 0 && (
+                <Expander
+                  key={`stories-${building.id}-${mode}`}
+                  title={`More stories (${moreStories.length})`}
+                  compact
+                >
+                  <div className="grid gap-1.5 pt-1.5">
+                    {moreStories.map((s) => (
+                      <BuildingStoryButton
+                        key={s.id}
+                        story={s}
+                        emphasis="secondary"
+                        openStory={openStory}
+                      />
+                    ))}
+                  </div>
+                </Expander>
+              )}
+              {onOpenGlobe && (
+                <Button
+                  variant="outline"
+                  type="button"
+                  size="sm"
+                  className="w-full justify-start gap-2"
+                  onClick={onOpenGlobe}
+                >
+                  <Globe className="h-4 w-4 shrink-0" aria-hidden />{' '}
+                  {embedded
+                    ? 'See real-world sites like this'
+                    : 'See real-world sites on the Globe'}
+                </Button>
+              )}
+            </section>
+          )}
           {mode === 'quantum' && !tower && (
             <ThreatsSection
               bt={threats}
@@ -1168,8 +1220,10 @@ export function BuildingPanel({
   if (embedded) return <div data-world-building>{body}</div>
   return (
     <aside
+      ref={panel}
+      tabIndex={-1}
       // Below 1400px the mode switch reaches over the panel, so the panel starts under it.
-      className="glass-panel absolute bottom-3 right-3 top-3 z-20 flex w-[min(390px,92vw)] max-[1400px]:top-[4.25rem] flex-col overflow-hidden"
+      className="glass-panel absolute bottom-3 right-3 top-3 z-20 flex w-[min(390px,92vw)] max-[1400px]:top-[4.25rem] flex-col overflow-hidden outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid"
       aria-label={building.name}
       data-world-building
     >
@@ -1203,29 +1257,53 @@ function UseCaseMark({
   plain = false,
 }: {
   u: IndustryUseCase
-  broken: boolean
+  /** Whether a quantum computer breaks it; left out where the view does not say. */
+  broken?: boolean
   /** A bullet only: quantum migration says nothing about an AI-assisted attack. */
   plain?: boolean
 }) {
+  const icon = 'mt-0.5 h-4 w-4 shrink-0'
   if (!plain && u.migrationStatus === 'production')
     return (
       <ShieldCheck
-        className="mt-0.5 h-4 w-4 shrink-0 text-status-success"
+        role="img"
+        className={`${icon} text-status-success`}
         aria-label="Already post-quantum"
       />
     )
   if (!plain && u.migrationStatus === 'pilot')
     return (
       <ShieldHalf
-        className="mt-0.5 h-4 w-4 shrink-0 text-heading"
-        aria-label="Post-quantum being tested"
+        role="img"
+        className={`${icon} text-heading`}
+        aria-label={
+          broken
+            ? 'Post-quantum being tested; still broken by a quantum computer'
+            : 'Post-quantum being tested'
+        }
+      />
+    )
+  // Exposure is a shape and a name, never the colour alone.
+  if (!plain && broken)
+    return (
+      <ShieldX
+        role="img"
+        className={`${icon} text-status-error`}
+        aria-label="Broken by a quantum computer"
+      />
+    )
+  if (!plain && broken === false)
+    return (
+      <CircleDashed
+        role="img"
+        className={`${icon} text-fg2`}
+        aria-label="Not counted as quantum-exposed"
       />
     )
   return (
     <span
-      className={`mt-1.5 inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-border ${broken ? 'bg-destructive' : 'bg-muted'}`}
-      aria-label={broken ? 'Broken by a quantum computer' : undefined}
-      aria-hidden={!broken}
+      className="mt-1.5 inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-border bg-muted"
+      aria-hidden
     />
   )
 }
@@ -1733,6 +1811,7 @@ export function StoryViewer({
   mode,
   onClose,
   fullScreen = false,
+  returnFocus,
 }: {
   story: CityStory
   /** The service the story shows, when it shows one: its record says how far the fix has come. */
@@ -1741,6 +1820,8 @@ export function StoryViewer({
   onClose: () => void
   /** Full-viewport swipeable overlay for phone screens. */
   fullScreen?: boolean
+  /** Where focus goes when the story closes and the button that opened it has been drawn anew. */
+  returnFocus?: () => HTMLElement | null | undefined
 }) {
   // A story with its own fifth step says what protects it there; the others read it off the record.
   const fixFrom =
@@ -1753,7 +1834,7 @@ export function StoryViewer({
   const [i, setI] = useState(() => openingStep(story, mode))
   const step = story.steps[i]
   const last = story.steps.length - 1
-  const panel = useReadingPanel(onClose)
+  const panel = useReadingPanel(onClose, { returnFocus })
   const touchStartX = useRef<number | null>(null)
   useEffect(() => {
     // The arrow keys step the story while focus is in it; the page keeps them everywhere else.
@@ -1816,6 +1897,12 @@ export function StoryViewer({
             <p className="text-xs text-fg2">
               {story.basis ? STORY_BASIS_HINT[story.basis] : STORY_KIND_HINT[story.kind]}
             </p>
+            <ShareButton
+              title={story.title}
+              url={worldStoryHref(story, storyBuilding(story, ALL_BUILDINGS))}
+              copyLabel="Copy link to this story"
+              buttonClassName="-ml-2 max-md:min-h-touch"
+            />
           </div>
           <Button
             variant="ghost"
@@ -1998,9 +2085,15 @@ export function TourCard({
   onLeave: () => void
   openStory: (s: CityStory) => void
 }) {
+  // The button that starts the tour is drawn anew when the tour ends.
+  const card = useReadingPanel(onLeave, {
+    returnFocus: () => document.querySelector<HTMLElement>('[data-tour-start]'),
+  })
   return (
     <div
-      className={`glass-panel pointer-events-auto absolute bottom-3 z-40 mx-auto max-w-[560px] p-3 max-md:bottom-[calc(var(--mobile-nav-height,64px)+0.75rem)] ${readingArea(panelOpen)}`}
+      ref={card as React.RefObject<HTMLDivElement>}
+      tabIndex={-1}
+      className={`glass-panel pointer-events-auto absolute bottom-3 z-40 mx-auto max-w-[560px] p-3 outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid max-md:bottom-[calc(var(--mobile-nav-height,64px)+0.75rem)] ${readingArea(panelOpen)}`}
       role="region"
       aria-label="Critical threats tour"
     >
@@ -2129,6 +2222,7 @@ const SEARCH_KIND_LABEL: Record<WorldSearchEntry['kind'], string> = {
   service: 'Service',
   protocol: 'Protocol',
   algorithm: 'Algorithm',
+  story: 'Story',
 }
 
 export function Legend({
@@ -2137,6 +2231,7 @@ export function Legend({
   showLinks,
   setShowLinks,
   onTour,
+  onPlaces,
   touring,
   buildings,
   selectedId,
@@ -2156,6 +2251,8 @@ export function Legend({
   showLinks: boolean
   setShowLinks: (v: boolean) => void
   onTour: () => void
+  /** Opens the list of every place, which needs no pointer. */
+  onPlaces?: () => void
   touring: boolean
   /** Every building, for opening one without the 3D view (keyboard and screen readers). */
   buildings: CityBuilding[]
@@ -2218,8 +2315,18 @@ export function Legend({
       >
         <div className="pt-2">
           {!touring && (
-            <RoleButton emphasis="primary" className="mb-2.5 w-full gap-2" onClick={onTour}>
+            <RoleButton
+              emphasis="primary"
+              className="mb-2.5 w-full gap-2"
+              onClick={onTour}
+              data-tour-start
+            >
               <Footprints className="h-4 w-4" aria-hidden /> Tour the critical threats
+            </RoleButton>
+          )}
+          {onPlaces && (
+            <RoleButton emphasis="secondary" className="mb-2.5 w-full gap-2" onClick={onPlaces}>
+              <List className="h-4 w-4" aria-hidden /> All places
             </RoleButton>
           )}
           <CityProgressLine />
@@ -2253,8 +2360,8 @@ export function Legend({
           <FilterDropdown
             className="mb-2 w-full"
             noContainer
-            ariaLabel="Search buildings, services, protocols, or algorithms"
-            defaultLabel="Search places, TLS, RSA, ML-KEM…"
+            ariaLabel="Search buildings, services, stories, protocols, or algorithms"
+            defaultLabel="Search places, stories, TLS, ML-KEM…"
             hideDefaultOption
             searchable
             selectedId={selectedId ? `building:${selectedId}` : 'All'}
@@ -2326,24 +2433,6 @@ const AI_ATTACK_WAYS = [
   },
 ]
 
-function useReadingPanel(onClose: () => void, shown = true) {
-  const ref = useRef<HTMLElement>(null)
-  const [opener] = useState(() =>
-    document.activeElement instanceof HTMLElement ? document.activeElement : null
-  )
-  useEffect(() => {
-    const node = ref.current
-    node?.focus()
-    return () => {
-      const active = document.activeElement
-      const lost = !active || active === document.body || (node?.contains(active) ?? false)
-      if (lost && opener?.isConnected) opener.focus()
-    }
-  }, [opener])
-  useOverlayEscape(shown, onClose, { rootRef: ref })
-  return ref
-}
-
 const READING_PANEL =
   'flex flex-col overflow-hidden bg-card text-card-foreground border border-border shadow-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ' +
   'md:fixed md:inset-y-3 md:right-3 md:z-panel md:w-[min(560px,calc(100vw-1.5rem))] md:rounded-[6px] ' +
@@ -2353,12 +2442,19 @@ const READING_PANEL =
 function ExplainerActions({
   onClose,
   onAboutWorld,
+  embedded,
 }: {
   onClose: () => void
   onAboutWorld?: () => void
+  embedded: boolean
 }) {
   return (
-    <div className="sticky bottom-0 mt-2 flex flex-wrap items-center gap-3 bg-card pt-1">
+    // The bar covers the scrolling area's own padding too, so no text shows below or beside it.
+    <div
+      className={`sticky z-10 mt-2 flex flex-wrap items-center gap-3 border-t border-border bg-card pt-2 ${
+        embedded ? '-bottom-4 -mx-4 -mb-4 px-4 pb-4' : '-bottom-3 -mx-3 -mb-3 px-3 pb-3'
+      }`}
+    >
       <RoleButton emphasis="primary" className="flex-1" onClick={onClose}>
         Got it
       </RoleButton>
@@ -2388,7 +2484,7 @@ export function AiExplainer({
   hidden?: boolean
   embedded?: boolean
 }) {
-  const ref = useReadingPanel(onClose, !hidden && !embedded)
+  const ref = useReadingPanel(onClose, { shown: !hidden && !embedded })
   const Tag = embedded ? 'div' : 'aside'
   return (
     <Tag
@@ -2423,7 +2519,7 @@ export function AiExplainer({
         </Link>
       </p>
       <AiLessons />
-      <ExplainerActions onClose={onClose} onAboutWorld={onAboutWorld} />
+      <ExplainerActions onClose={onClose} onAboutWorld={onAboutWorld} embedded={embedded} />
     </Tag>
   )
 }
@@ -2440,7 +2536,7 @@ export function QuantumExplainer({
   hidden?: boolean
   embedded?: boolean
 }) {
-  const ref = useReadingPanel(onClose, !hidden && !embedded)
+  const ref = useReadingPanel(onClose, { shown: !hidden && !embedded })
   const Tag = embedded ? 'div' : 'aside'
   return (
     <Tag
@@ -2500,7 +2596,7 @@ export function QuantumExplainer({
           <NextLinkItem link={QUANTUM_LESSON} kind="Learn" />
         </ul>
       )}
-      <ExplainerActions onClose={onClose} onAboutWorld={onAboutWorld} />
+      <ExplainerActions onClose={onClose} onAboutWorld={onAboutWorld} embedded={embedded} />
     </Tag>
   )
 }

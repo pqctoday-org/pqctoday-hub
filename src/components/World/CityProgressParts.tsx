@@ -1,19 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What a visitor has learned in the City, on screen: a story's check question, and the counts of
 // questions answered and places visited.
-import { useState } from 'react'
 import { CheckYourself } from '@/components/grammar'
 import { useCityProgressStore } from '@/store/useCityProgressStore'
 import { CITY_BUILDINGS, type CityBuilding } from './cityBuildings'
 import { cityProgress, storiesInBuilding } from './cityProgress'
 import { questionForStory } from './cityStoryQuestions'
 
-/** The story's check question, shown on its last step. Nothing for a story without one. */
+/** The story's check question, shown on its last step with any answer already given. Nothing for a story without one. */
 export function StoryCheck({ storyId }: { storyId: string }) {
   const question = questionForStory(storyId)
   const recordAnswer = useCityProgressStore((s) => s.recordAnswer)
-  const [picked, setPicked] = useState<Record<string, string[]>>({})
-  const [checked, setChecked] = useState<Record<string, boolean>>({})
+  const answer = useCityProgressStore((s) => s.answers[storyId])
+  const setAnswer = useCityProgressStore((s) => s.setAnswer)
   if (!question) return null
   return (
     <div className="mt-3" data-story-check>
@@ -24,11 +23,11 @@ export function StoryCheck({ storyId }: { storyId: string }) {
         controller={{
           index: 0,
           onIndexChange: () => {},
-          picked,
-          onPick: (q, ids) => setPicked({ [q.id]: ids }),
-          checked,
-          onCheck: (q) => {
-            setChecked({ [q.id]: true })
+          picked: { [question.id]: answer?.picked ?? [] },
+          onPick: (_, picked) => setAnswer(storyId, { picked, checked: false }),
+          checked: { [question.id]: answer?.checked ?? false },
+          onCheck: () => {
+            setAnswer(storyId, { picked: answer?.picked ?? [], checked: true })
             recordAnswer(storyId)
           },
         }}

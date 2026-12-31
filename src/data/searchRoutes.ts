@@ -260,6 +260,10 @@ export function chunkToRoute(chunk: SearchChunk): string {
       return '/learn'
     }
 
+    // The City's buildings and stories always carry their own link.
+    case 'world':
+      return '/world?level=city'
+
     default:
       return '/'
   }
@@ -330,6 +334,8 @@ export const SOURCE_LABELS: Record<string, string> = {
   // them, so no query could reach them. Populated from ROUTE_META by
   // services/search/pageSearchEntries.ts.
   page: 'Pages',
+  // The City's buildings and picture stories, from services/search/worldSearchEntries.ts.
+  world: 'World',
 }
 
 /**

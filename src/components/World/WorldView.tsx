@@ -4,9 +4,11 @@
 // view: a building opens its panel in place, with drawings of its rooms and what their cryptography
 // protects, without leaving the city.
 //
-// Navigation: the level and the open building live in the address (?level=, ?building=), so
-// browser Back, reload and shared links keep the visitor's place. Older links that name a room
-// (?room=) open the building that room belongs to, where the room is drawn.
+// Navigation: the level, the open building and the open story live in the address (?level=,
+// ?building=, ?story=), so reload and shared links keep the visitor's place. Opening one of them adds
+// a step to the browser's history: Back goes from a story to its building, then to the City, then to
+// the page before. Mode, filters and services rewrite the current step (useWorldAddress.ts). Older
+// links that name a room (?room=) open the building that room belongs to, where the room is drawn.
 //
 // Memory: only one level lives at a time. The city is a lazily loaded chunk and releases its 3D
 // scene when left; the Globe frame is mounted only while the Globe is shown.
@@ -122,10 +124,12 @@ function WorldScene() {
     rawSite,
     rawVendor,
     rawLayer,
-    setParams,
+    activeStoryId,
+    rewrite,
     go,
     selectBuilding,
     selectUseCase,
+    selectStory,
   } = useWorldParams()
   // Bumped to reload the Globe at its starting view when Globe is chosen again.
   const [frameRun, setFrameRun] = useState(0)
@@ -327,32 +331,26 @@ function WorldScene() {
         if (now.win === event.source && ('country' in data || 'site' in data)) {
           if (data.country !== undefined) now.country = data.country || null
           if (data.site !== undefined) now.site = data.site || null
-          setParams(
-            (prev) => {
-              const p = new URLSearchParams(prev)
-              if (typeof data.country === 'string' && data.country) p.set('country', data.country)
-              else if (data.country === null) p.delete('country')
-              if (typeof data.site === 'string' && data.site) p.set('site', data.site)
-              else if (data.site === null) p.delete('site')
-              return p
-            },
-            { replace: true }
-          )
+          rewrite((prev) => {
+            const p = new URLSearchParams(prev)
+            if (typeof data.country === 'string' && data.country) p.set('country', data.country)
+            else if (data.country === null) p.delete('country')
+            if (typeof data.site === 'string' && data.site) p.set('site', data.site)
+            else if (data.site === null) p.delete('site')
+            return p
+          })
         }
         return
       }
       if (data?.type === 'pqc-world-site-opened') {
         if (isId(data.site) && isId(data.layer)) logWorldGlobeSiteOpened(data.site, data.layer)
         if (isId(data.site)) {
-          setParams(
-            (prev) => {
-              const p = new URLSearchParams(prev)
-              p.set('site', data.site!)
-              p.delete('country')
-              return p
-            },
-            { replace: true }
-          )
+          rewrite((prev) => {
+            const p = new URLSearchParams(prev)
+            p.set('site', data.site!)
+            p.delete('country')
+            return p
+          })
         }
         return
       }
@@ -383,12 +381,14 @@ function WorldScene() {
       window.removeEventListener('message', onMessage)
       window.removeEventListener('keydown', forwardEscape)
     }
-  }, [go, navigate, onGlobe, setParams])
+  }, [go, navigate, onGlobe, rewrite])
 
   const goLevel = (l: WorldLevel) => {
     // Globe again restarts it at its starting view; City again closes the open building.
     if (l === 'globe' && onGlobe && !sitesOf && !rawLayer) setFrameRun((n) => n + 1)
-    else if (!(l === 'city' && level === 'city' && !buildingId)) go({ level: l })
+    else if (l === 'city' && level === 'city') {
+      if (buildingId) selectBuilding(null)
+    } else go({ level: l })
   }
 
   return (
@@ -427,12 +427,15 @@ function WorldScene() {
             onChangeQuantumFocus={setQuantumFocus}
             initialBuildingId={activeBuildingId}
             initialUseCaseId={activeUseCaseId}
+            initialStoryId={activeStoryId}
             initialRoomId={activeRoomId}
             highlightThreatId={highlightThreatId}
             onSelectBuilding={selectBuilding}
             onSelectUseCase={selectUseCase}
+            onSelectStory={selectStory}
             onOpenGlobe={(id) => go({ level: 'globe', sites: id })}
             introOpen={introShown}
+            onCloseIntro={intro.close}
             onHowItWorks={intro.show}
             tourRequested={tourRequested}
             onTourStarted={() => setTourRequested(false)}

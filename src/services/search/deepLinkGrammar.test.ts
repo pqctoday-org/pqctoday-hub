@@ -123,6 +123,7 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'mechanism',
     'construction',
     'usecase',
+    'landscapeQ',
     'param',
   ],
   '/library': [
@@ -280,6 +281,9 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'vendor',
     'layer',
     'role',
+    'story',
+    'tab',
+    'stop',
   ],
 }
 

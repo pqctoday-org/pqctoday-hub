@@ -14,9 +14,9 @@ const open = (query: string) =>
   }).result
 
 describe('opening another place while a service is open', () => {
-  it('opens the new place and its service together', () => {
+  it('opens the new place and its service together', async () => {
     const world = open(`${cab}&mode=quantum`)
-    act(() => {
+    await act(async () => {
       world.current.selectBuilding('airport')
       world.current.selectUseCase('aero-drone-link')
     })
@@ -25,9 +25,9 @@ describe('opening another place while a service is open', () => {
     expect(world.current.mode).toBe('quantum')
   })
 
-  it('opens a place without a service', () => {
+  it('opens a place without a service', async () => {
     const world = open(cab)
-    act(() => {
+    await act(async () => {
       world.current.selectBuilding('bank')
       world.current.selectUseCase(null)
     })

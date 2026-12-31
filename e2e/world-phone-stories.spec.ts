@@ -123,3 +123,43 @@ for (const { marker, useCase } of MARKERS) {
     await expect(page.locator('[data-world-story]').first()).toBeVisible()
   })
 }
+
+test('on a phone, Back goes from a story to its building, then to the list', async ({ page }) => {
+  await page.goto('/world?level=city')
+  const bank = page.locator('[data-place="bank"]')
+  await bank.tap()
+  const sheet = page.getByTestId('mobile-world-building-sheet')
+  await sheet
+    .getByRole('button', { name: /^See what happens/ })
+    .first()
+    .tap()
+  const story = page.locator('[data-world-story]')
+  await expect(story).toBeFocused()
+  await expect(page).toHaveURL(/story=/)
+  await page.goBack()
+  await expect(story).toHaveCount(0)
+  await expect(sheet).toBeVisible()
+  await page.goBack()
+  await expect(sheet).toHaveCount(0)
+  await expect(page.getByRole('tab', { name: 'Places' })).toBeVisible()
+  await expect(bank).toBeFocused()
+})
+
+test('on a phone, a story link opens the story, and the tabs work with the arrow keys', async ({
+  page,
+}) => {
+  await page.goto('/world?story=bank-ai')
+  const story = page.locator('[data-world-story]')
+  await expect(story).toBeVisible()
+  await expect(page).toHaveURL(/building=bank/)
+  await story.getByRole('button', { name: 'Close story' }).tap()
+  await page.keyboard.press('Escape')
+  await page.getByRole('tab', { name: 'Places' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('tab', { name: 'Tour' })).toBeFocused()
+  await page.getByRole('button', { name: /^Jump to stop 3/ }).tap()
+  await expect(page).toHaveURL(/tab=tour&stop=3|stop=3&tab=tour/)
+  await page.reload()
+  await expect(page.getByText(/^Stop 3 of/i).first()).toBeVisible()
+})

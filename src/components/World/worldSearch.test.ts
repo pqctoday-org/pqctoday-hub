@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS, type CityBuilding } from './cityBuildings'
+import { CITY_STORIES } from './cityStories'
 import { buildWorldSearchIndex, filterWorldSearch } from './worldSearch'
 
 const useCases = new Map(loadIndustryLandscape().useCases.map((u) => [u.useCaseId, u]))
@@ -32,5 +33,20 @@ describe('worldSearch', () => {
   it('supports multi-word non-contiguous queries via matchesAllWords', () => {
     const hits = filterWorldSearch(index, 'bank services')
     expect(hits.some((e) => e.kind === 'building' && e.targetBuildingId === 'bank')).toBe(true)
+  })
+
+  it('finds every shown story by its title, with the building and service it opens in', () => {
+    expect(index.filter((e) => e.kind === 'story')).toHaveLength(CITY_STORIES.length)
+    const [hit] = filterWorldSearch(index, 'Cloned voices open')
+    expect(hit).toMatchObject({
+      kind: 'story',
+      targetStoryId: 'bank-ai',
+      targetBuildingId: 'bank',
+      detail: 'Bank',
+    })
+    const cabs = index.find((e) => e.targetStoryId === 'cab_fleet_control')!
+    expect(ALL_BUILDINGS.find((b) => b.id === cabs.targetBuildingId)!.useCaseIds).toContain(
+      cabs.targetUseCaseId
+    )
   })
 })

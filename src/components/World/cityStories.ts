@@ -3,6 +3,7 @@
 // what happens next. They are illustrations, labelled as such; the records behind a building are
 // its use cases and the Threats page.
 import type { BreakMode } from './CityView'
+import type { CityBuilding } from './cityBuildings'
 import type { AttackerGain } from './cityRooms'
 import type { PersonaId } from '@/data/learningPersonas'
 import { CITY_STORIES as RAW_STORIES } from './cityStories.data'
@@ -97,6 +98,19 @@ export function storiesForUseCase(id: string): CityStory[] {
 
 export function storiesForBuilding(buildingId: string): CityStory[] {
   return CITY_STORIES.filter((s) => s.buildingId === buildingId)
+}
+
+export function storyById(id: string): CityStory | undefined {
+  return CITY_STORIES.find((s) => s.id === id)
+}
+
+/** The building a story happens in: its own, or the one holding its use case. */
+export function storyBuilding(
+  s: CityStory,
+  buildings: readonly CityBuilding[]
+): string | undefined {
+  if (s.buildingId) return s.buildingId
+  return buildings.find((b) => s.useCaseId && b.useCaseIds.includes(s.useCaseId))?.id
 }
 
 /** The step a story opens on: the first break in quantum mode for a quantum or crypto story,
