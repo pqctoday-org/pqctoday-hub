@@ -12,6 +12,7 @@ import {
   type MutableRefObject,
   type PointerEvent,
 } from 'react'
+import { ShieldX } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { CityBuilding } from './cityBuildings'
 import type { MachineLink } from './cityLayout'
@@ -380,7 +381,7 @@ export function CityPictureMap({
               type="button"
               variant="ghost"
               data-map-building={b.id}
-              aria-label={`Inspect ${b.name}`}
+              aria-label={`Inspect ${b.name}${exposed ? ', exposed to a quantum computer' : ''}`}
               aria-pressed={selected}
               className={`group absolute flex h-auto min-h-0 min-w-touch gap-0 whitespace-normal p-0 hover:bg-transparent -translate-x-1/2 cursor-pointer flex-col items-center rounded-lg focus-visible:outline-none ${
                 faded ? 'opacity-40' : ''
@@ -412,10 +413,19 @@ export function CityPictureMap({
                 style={{ height: (yEnd - yTop) * h }}
               />
               {overview ? (
-                <span
-                  className={`-mt-3 h-2.5 w-2.5 rounded-full border-2 bg-card ${border}`}
-                  aria-hidden
-                />
+                // Exposed places are a shield, the others a dot: the colour is not the only sign.
+                exposed ? (
+                  <ShieldX
+                    className="-mt-3 h-3.5 w-3.5 rounded-full bg-card text-status-error"
+                    data-map-exposed
+                    aria-hidden
+                  />
+                ) : (
+                  <span
+                    className={`-mt-3 h-2.5 w-2.5 rounded-full border-2 bg-card ${border}`}
+                    aria-hidden
+                  />
+                )
               ) : (
                 <span
                   className={`-mt-2 w-max rounded-md border-2 bg-card px-1 text-center text-xs font-semibold leading-tight text-foreground group-focus-visible:ring-2 group-focus-visible:ring-primary ${border} ${
@@ -423,6 +433,13 @@ export function CityPictureMap({
                   }`}
                   style={{ maxWidth: clamp(w * NEXT_DOOR, 72, 92) }}
                 >
+                  {exposed && (
+                    <ShieldX
+                      data-map-exposed
+                      className="mr-0.5 inline h-3 w-3 align-[-0.125em] text-status-error"
+                      aria-hidden
+                    />
+                  )}
                   {mapName(b.name)}
                 </span>
               )}

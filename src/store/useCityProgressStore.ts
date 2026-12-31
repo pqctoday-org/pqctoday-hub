@@ -1,15 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * What a visitor has done in the World's City: the stories whose check question they answered
- * (right or wrong) and the buildings they opened. Ids only, kept on this device.
+ * (right or wrong) and the buildings they opened. Ids only, kept on this device. The answers
+ * themselves last until the page is closed or reloaded.
  */
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { guardedJSONStorage } from './guardedStorage'
 
+export interface StoryAnswer {
+  picked: string[]
+  checked: boolean
+}
+
 interface CityProgressState {
   answeredStoryIds: string[]
   visitedBuildingIds: string[]
+  /** What was chosen, by story, so the question looks the same when the visitor comes back to it. */
+  answers: Record<string, StoryAnswer>
+  setAnswer: (storyId: string, answer: StoryAnswer) => void
   recordAnswer: (storyId: string) => void
   recordVisit: (buildingId: string) => void
 }
@@ -26,6 +35,9 @@ export const useCityProgressStore = create<CityProgressState>()(
     (set) => ({
       answeredStoryIds: [],
       visitedBuildingIds: [],
+      answers: {},
+      setAnswer: (storyId, answer) =>
+        set((s) => ({ answers: { ...s.answers, [storyId]: answer } })),
       recordAnswer: (storyId) =>
         set((s) => ({ answeredStoryIds: withId(s.answeredStoryIds, storyId) })),
       recordVisit: (buildingId) =>

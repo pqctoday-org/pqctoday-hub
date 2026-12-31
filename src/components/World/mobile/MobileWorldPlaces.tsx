@@ -2,7 +2,7 @@
 // Phone Atlas view for the World: illustrated cards for every City building, filtered by group
 // and reacting live to the Protected / Quantum / AI mode switch.
 import { useMemo, useState } from 'react'
-import { ChevronRight, Eye, PenLine, Search, ShieldCheck, X } from 'lucide-react'
+import { ChevronRight, Eye, Images, PenLine, Search, ShieldCheck, X } from 'lucide-react'
 import { Chip, ChoiceChips, FacetPill, TagChip } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -12,7 +12,7 @@ import { placePicture } from '../cityPlaces'
 import { CITY_ROOMS } from '../cityRooms'
 import { ATTACK_KIND_TEXT, type BuildingThreats } from '../cityThreats'
 import { isQuantumExposed, type BreakMode } from '../worldCrypto'
-import { buildWorldSearchIndex, filterWorldSearch } from '../worldSearch'
+import { buildWorldSearchIndex, filterWorldSearch, type WorldSearchEntry } from '../worldSearch'
 
 type PlaceFilter = 'all' | CityGroup
 
@@ -26,6 +26,7 @@ interface MobileWorldPlacesProps {
   roleFilter?: boolean
   onToggleRoleFilter?: () => void
   onSelectBuilding: (id: string) => void
+  onOpenStory: (entry: WorldSearchEntry) => void
 }
 
 function firstRoomOutcome(b: CityBuilding, mode: BreakMode) {
@@ -42,6 +43,7 @@ export function MobileWorldPlaces({
   roleFilter,
   onToggleRoleFilter,
   onSelectBuilding,
+  onOpenStory,
 }: MobileWorldPlacesProps) {
   const [group, setGroup] = useState<PlaceFilter>('all')
   const [query, setQuery] = useState('')
@@ -52,6 +54,18 @@ export function MobileWorldPlaces({
     const matches = filterWorldSearch(searchIndex, query, 50)
     return new Set(matches.flatMap((m) => m.buildingIds))
   }, [searchIndex, query])
+
+  const foundStories = useMemo(
+    () =>
+      query.trim()
+        ? filterWorldSearch(
+            searchIndex.filter((e) => e.kind === 'story'),
+            query,
+            5
+          )
+        : [],
+    [searchIndex, query]
+  )
 
   const filtered = useMemo(() => {
     return buildings.filter((b) => {
@@ -74,8 +88,8 @@ export function MobileWorldPlaces({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search places, services, TLS, RSA, ML-KEM…"
-          aria-label="Search places, services, protocols, or algorithms"
+          placeholder="Search places, stories, TLS, RSA, ML-KEM…"
+          aria-label="Search places, services, stories, protocols, or algorithms"
           className="type-field min-h-touch w-full rounded-xl border border-border bg-card pl-9 pr-11 text-foreground placeholder:text-fg2 focus-visible:outline-2 focus-visible:outline-primary"
         />
         {query && (
@@ -111,6 +125,30 @@ export function MobileWorldPlaces({
         )}
       </div>
 
+      {foundStories.length > 0 && (
+        <section aria-label="Stories found">
+          <h2 className="type-eyebrow mb-1">Stories</h2>
+          <ul className="grid gap-1.5">
+            {foundStories.map((s) => (
+              <li key={s.id}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  data-story={s.targetStoryId}
+                  className="h-auto min-h-touch w-full justify-start gap-2 whitespace-normal text-left"
+                  onClick={() => onOpenStory(s)}
+                >
+                  <Images className="h-4 w-4 shrink-0" aria-hidden />
+                  <span className="min-w-0 flex-1">
+                    {s.label} <span className="text-xs font-normal text-fg2">· {s.detail}</span>
+                  </span>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {filtered.length === 0 ? (
         <EmptyState
           title="No places match your active filters"
@@ -140,6 +178,7 @@ export function MobileWorldPlaces({
                 <Button
                   type="button"
                   variant="ghost"
+                  data-place={b.id}
                   onClick={() => onSelectBuilding(b.id)}
                   className="flex h-auto w-full items-start justify-start gap-3 whitespace-normal rounded-2xl border border-border bg-card p-3 text-left font-normal transition-colors hover:border-primary hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >

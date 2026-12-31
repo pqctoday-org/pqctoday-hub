@@ -124,7 +124,8 @@ export function MobileWorldTour({
           />
         </div>
         <div
-          className="mt-2 flex flex-wrap items-center justify-center gap-1.5"
+          className="mt-2 flex flex-wrap items-center justify-center"
+          role="group"
           aria-label="Tour stops"
         >
           {stops.map((s, i) => {
@@ -140,7 +141,7 @@ export function MobileWorldTour({
                 aria-label={`Jump to stop ${i + 1}: ${label}`}
                 aria-current={isCurrent ? 'step' : undefined}
                 onClick={() => setIndex(i)}
-                className="h-6 w-6 min-h-0 min-w-0 rounded-full p-0"
+                className="min-h-touch min-w-touch rounded-full p-0"
               >
                 <span
                   aria-hidden
