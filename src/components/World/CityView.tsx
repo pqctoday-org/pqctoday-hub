@@ -39,6 +39,7 @@ import { CityPictureMap } from './CityPictureMap'
 import { CityPlacesList } from './CityPlacesList'
 import {
   CITY_QUALITY,
+  createFrameSpacer,
   createQualityCheck,
   readCityChoice,
   saveCityChoice,
@@ -467,7 +468,8 @@ export function CityView({
     }
 
     const pmrem = new THREE.PMREMGenerator(renderer)
-    const envTarget = pmrem.fromScene(new RoomEnvironment(), 0.04)
+    // The same size as the sky's reflections below, so that glass and walls share their programs.
+    const envTarget = pmrem.fromScene(new RoomEnvironment(), 0.04, 0.1, 100, { size: 128 })
     scene.environment = envTarget.texture
     // Sun, sky and reflections together stay below full brightness, or pale colours turn plain white.
     scene.environmentIntensity = 0.15
@@ -941,10 +943,12 @@ export function CityView({
         for (const mat of fadeable.get(b.id) ?? []) {
           if (mat.userData.baseTransparent === undefined)
             mat.userData.baseTransparent = mat.transparent
-          mat.transparent = faded || mat.userData.baseTransparent === true
+          const transparent = faded || mat.userData.baseTransparent === true
+          // Only this one needs another program; the rest is set as it is drawn.
+          if (mat.transparent !== transparent) mat.needsUpdate = true
+          mat.transparent = transparent
           mat.opacity = faded ? 0.1 : 1
           mat.depthWrite = !faded
-          mat.needsUpdate = true
         }
       }
       for (const l of linkLines) l.mesh.visible = ids.has(l.from) || (sel !== null && l.to === sel)
@@ -1690,7 +1694,9 @@ export function CityView({
       const near = ALL_BUILDINGS.find((b) => b.x === x && b.z === z)?.viewFrom
       viewOffset = near ? new THREE.Vector3(0, near.y, near.z) : VIEW_OFFSET
       const to = new THREE.Vector3(x, 0, z)
-      if (reducedMotion) {
+      // A City drawn at its simplest shows a few frames a second: a glide would only be a few jumps.
+      if (reducedMotion || low) {
+        flight = null
         controls.target.copy(to)
         camera.position.copy(to.clone().add(viewOffset))
         return
@@ -1745,8 +1751,10 @@ export function CityView({
     // Time spent not drawing, taken off the clock so everything carries on from where it stopped.
     let pausedMs = 0
     let resumed = false
+    const leaveOut = createFrameSpacer()
     const tick = (frameTime: number) => {
       frame = requestAnimationFrame(tick)
+      if (low && !resumed && leaveOut(frameTime)) return
       if (resumed) {
         resumed = false
         pausedMs = frameTime - lastTickNow

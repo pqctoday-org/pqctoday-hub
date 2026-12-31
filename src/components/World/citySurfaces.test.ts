@@ -46,6 +46,9 @@ describe('the City’s surfaces', () => {
     expect(a.customProgramCacheKey()).toBe(b.customProgramCacheKey())
     expect(a.customProgramCacheKey()).not.toBe(ground.customProgramCacheKey())
     const before = [a.customProgramCacheKey(), a.version] as const
+    // Leaving out the relief is a switch in the same program; plain colours need another one.
+    surfaces.setDetail('light')
+    expect([a.customProgramCacheKey(), a.version]).toEqual(before)
     surfaces.setDetail('flat')
     expect(a.customProgramCacheKey()).not.toBe(before[0])
     expect(a.version).toBeGreaterThan(before[1])

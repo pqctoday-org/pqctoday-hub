@@ -12,6 +12,9 @@ export const REDUCE_FPS = 30
 /** The first moments after the models arrive are always uneven, so they do not count. */
 export const SETTLE_MS = 2000
 export const MEASURE_MS = 4000
+/** Frames this long, one after the other, are hopelessly slow: no need to measure for longer. */
+export const HOPELESS_MS = 200
+const HOPELESS_FRAMES = 5
 
 /**
  * How finely the City is drawn: the most screen pixels per CSS pixel, the shadow map's side, and how
@@ -34,6 +37,8 @@ export function createSpeedCheck(slowBelow = SLOW_FPS) {
   let start: number | null = null
   let from: number | null = null
   let frames = 0
+  let last = 0
+  let hopeless = 0
   let result: CitySpeed = 'measuring'
   return (now: number, paused: boolean): CitySpeed => {
     if (result !== 'measuring') return result
@@ -46,12 +51,17 @@ export function createSpeedCheck(slowBelow = SLOW_FPS) {
     if (now - start < SETTLE_MS) return result
     if (from === null) {
       from = now
+      last = now
       frames = 0
+      hopeless = 0
       return result
     }
     frames++
     const ms = now - from
-    if (ms >= MEASURE_MS) result = (frames * 1000) / ms < slowBelow ? 'slow' : 'ok'
+    hopeless = now - last > HOPELESS_MS ? hopeless + 1 : 0
+    last = now
+    if (hopeless >= HOPELESS_FRAMES) result = 'slow'
+    else if (ms >= MEASURE_MS) result = (frames * 1000) / ms < slowBelow ? 'slow' : 'ok'
     return result
   }
 }
@@ -70,6 +80,25 @@ export function createQualityCheck() {
     reduced = true
     check = createSpeedCheck()
     return 'reduce'
+  }
+}
+
+/**
+ * For a City that takes long to draw: whether to leave this frame out, so that at least as much time goes
+ * to the page itself and its buttons answer at once. Give it every frame's time.
+ */
+export function createFrameSpacer() {
+  let drawnAt: number | null = null
+  let cost: number | null = null
+  return (now: number): boolean => {
+    if (drawnAt !== null) {
+      // The frame after a drawn one comes when the drawing is done.
+      cost ??= Math.min(1000, now - drawnAt)
+      if (cost > 50 && now - drawnAt < 2 * cost) return true
+    }
+    drawnAt = now
+    cost = null
+    return false
   }
 }
 
