@@ -72,6 +72,23 @@ describe('the next steps after a story', () => {
   it('give the full list after a quantum story', () => {
     expect(next('qualified_signature')).toMatch(/Technical document|Try it|Products/)
   })
+  it.each(['qualified_signature', 'bank-ai'])(
+    'stay closed below the question until they are opened: %s',
+    (id) => {
+      next(id)
+      const block = screen.getByRole('region', { name: 'What to do next' })
+      const question = document.querySelector('[data-story-check]')!
+      expect(
+        question.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+      const toggle = within(block).getByRole('button', { name: 'What to do next' })
+      expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      expect(within(block).queryAllByRole('link')).toHaveLength(0)
+      fireEvent.click(toggle)
+      expect(toggle).toHaveAttribute('aria-expanded', 'true')
+      expect(within(block).getAllByRole('link').length).toBeGreaterThan(0)
+    }
+  )
 })
 
 describe('the words of a story', () => {
