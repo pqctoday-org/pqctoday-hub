@@ -183,6 +183,34 @@ for (const width of [1440, 1024])
     }
   })
 
+for (const width of [1440, 1024])
+  test(`on a first visit at ${width} px no name is under the card or another name`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => localStorage.removeItem('pqc-world-intro-storage'))
+    await page.setViewportSize({ width, height: width === 1440 ? 900 : 768 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/world?level=city')
+    await expect(page.locator('[data-world-intro]')).toBeVisible({ timeout: 60_000 })
+    await expect(page.getByRole('progressbar', { name: 'Loading places' })).toHaveCount(0, {
+      timeout: 120_000,
+    })
+    const names = () =>
+      page.evaluate(() => {
+        const shown = [...document.querySelectorAll<HTMLElement>('[data-city-name]')]
+          .filter((el) => el.style.visibility === 'visible')
+          .map((el) => el.getBoundingClientRect())
+        const card = document.querySelector('[data-world-intro]')!.getBoundingClientRect()
+        const meet = (a: DOMRect, b: DOMRect) =>
+          a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+        const clashes = shown.filter(
+          (a, i) => meet(a, card) || shown.slice(i + 1).some((b) => meet(a, b))
+        )
+        return { most: shown.length >= 16, clashes: clashes.length }
+      })
+    await expect.poll(names, { timeout: 30_000 }).toEqual({ most: true, clashes: 0 })
+  })
+
 test('Back goes from a story to its building, to the City, then to the page before', async ({
   page,
 }) => {
