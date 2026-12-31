@@ -6,7 +6,7 @@ import { ALL_BUILDINGS } from '../cityBuildings'
 import { storiesForUseCase } from '../cityStories'
 import { WorldView } from '../WorldView'
 import { MAP_MACHINES } from '../mapMachines'
-import { matchesCountry } from './MobileWorldSites'
+import { matchesCountry } from '../globePlaceNames'
 import { shownWorldSites } from '@/data/worldSourcesData'
 
 vi.mock('../worldScreen', () => ({

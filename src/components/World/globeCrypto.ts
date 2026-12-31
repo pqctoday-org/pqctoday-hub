@@ -4,6 +4,7 @@
 // same records the City shows: the Industry Landscape use cases of that building and its room.
 import { CRYPTO_MECHANISMS, type MechanismKind } from '@/data/cryptoMechanisms'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
+import type { ThreatData } from '@/data/threatsData'
 import { worldLayers } from '@/data/worldSourcesData'
 import { ALL_BUILDINGS } from './cityBuildings'
 import { CITY_ROOMS, type RoomOutcome } from './cityRooms'
@@ -318,6 +319,83 @@ function whyItMatters(layer: string, exposed: number, total: number, noRing?: bo
   return `${kind} Why it matters: ${rely.charAt(0).toLowerCase()}${rely.slice(1)} on public-key cryptography that a large quantum computer could break, and ${exposed === 1 ? 'needs' : 'need'} a post-quantum replacement.`
 }
 
+/** The use cases a kind of site runs: the ones its link names, or all of its building's. */
+export function layerUseCases(
+  layer: string,
+  byId: ReadonlyMap<string, IndustryUseCase>
+): IndustryUseCase[] {
+  // eslint-disable-next-line security/detect-object-injection
+  const link = GLOBE_LAYER_LINKS[layer]
+  const b = link && BUILDING.get(link.building)
+  if (!b) return []
+  const found = (ids: readonly string[]) =>
+    ids.map((id) => byId.get(id)).filter((u): u is IndustryUseCase => !!u)
+  const all = found(b.useCaseIds)
+  const fits = (u: IndustryUseCase) => !!link.pick?.some((p) => u.useCaseId.startsWith(p))
+  // A record named exactly comes before ones that only start the same way, in the order listed,
+  // so a card's first four services are the ones the link names.
+  const rank = (u: IndustryUseCase) => {
+    const exact = link.pick?.indexOf(u.useCaseId) ?? -1
+    return exact >= 0 ? exact : 100 + (link.pick?.findIndex((p) => u.useCaseId.startsWith(p)) ?? 0)
+  }
+  const picked = link.pick ? all.filter(fits).sort((x, y) => rank(x) - rank(y)) : all
+  return [...found(link.also ?? []), ...picked]
+}
+
+/** The Threats page records of a kind of site's building, attacks first, and its main industry. */
+export function layerThreatRecords(
+  layer: string,
+  byId: ReadonlyMap<string, IndustryUseCase>
+): { records: ThreatData[]; attacks: ReadonlySet<ThreatData>; industry?: string } {
+  // eslint-disable-next-line security/detect-object-injection
+  const link = GLOBE_LAYER_LINKS[layer]
+  const b = link && BUILDING.get(link.building)
+  if (!b) return { records: [], attacks: new Set() }
+  const all = b.useCaseIds.map((id) => byId.get(id)).filter((u): u is IndustryUseCase => !!u)
+  const bt = buildingThreats(b, all)
+  return {
+    records: [...bt.attacks, ...bt.other],
+    attacks: new Set(bt.attacks),
+    industry: bt.industries.find((i) => !i.minor)?.industry,
+  }
+}
+
+/** One use case, as the Globe's cards list it. */
+export function describeUse(u: IndustryUseCase): GlobeUse {
+  const steps = nextSteps(u, 2)
+  return {
+    id: u.useCaseId,
+    label: u.useCaseLabel,
+    href: landscapeHref(u.useCaseId),
+    learn: steps.learn,
+    tools: steps.tools.length ? steps.tools : undefined,
+    source: steps.source,
+    today: u.classicalMechanisms.map(mechanism),
+    fix: u.pqcMechanisms.map(mechanism),
+    status: isQuantumBroken(u) ? MIGRATION[u.migrationStatus] : NOTHING_TO_REPLACE,
+    exposed: isQuantumExposed(u),
+  }
+}
+
+/** Standards still being drafted is not a migration started: only a pilot or production counts. */
+export const notStarted = (u: IndustryUseCase): boolean =>
+  u.migrationStatus === 'none' || u.migrationStatus === 'draft'
+
+/** One threat record, as the Globe's cards list it. */
+export function describeThreat(
+  r: ThreatData,
+  attack: boolean,
+  industry?: string
+): GlobeLayerCrypto['threats'][number] {
+  return {
+    id: r.threatId,
+    title: threatHeadline(r),
+    criticality: r.criticality,
+    attack,
+    href: threatsUrl(industry ?? r.industry, r.threatId),
+  }
+}
+
 /** What protects each kind of Globe site, from the Industry Landscape and the City's rooms. */
 export function globeCrypto(useCases: IndustryUseCase[]): Record<string, GlobeLayerCrypto> {
   const byId = new Map(useCases.map((u) => [u.useCaseId, u]))
@@ -325,50 +403,17 @@ export function globeCrypto(useCases: IndustryUseCase[]): Record<string, GlobeLa
   for (const [layer, link] of Object.entries(GLOBE_LAYER_LINKS)) {
     const b = BUILDING.get(link.building)
     if (!b) continue
-    const all = b.useCaseIds.map((id) => byId.get(id)).filter((u): u is IndustryUseCase => !!u)
-    const fits = (u: IndustryUseCase) => !!link.pick?.some((p) => u.useCaseId.startsWith(p))
-    const also = (link.also ?? [])
-      .map((id) => byId.get(id))
-      .filter((u): u is IndustryUseCase => !!u)
-    // A record named exactly comes before ones that only start the same way, in the order listed,
-    // so a card's first four services are the ones the link names.
-    const rank = (u: IndustryUseCase) => {
-      const exact = link.pick?.indexOf(u.useCaseId) ?? -1
-      return exact >= 0
-        ? exact
-        : 100 + (link.pick?.findIndex((p) => u.useCaseId.startsWith(p)) ?? 0)
-    }
-    const picked = link.pick ? all.filter(fits).sort((a, b) => rank(a) - rank(b)) : all
-    const cases = [...also, ...picked]
-    const bt = buildingThreats(b, all)
-    const records = [...bt.attacks, ...bt.other]
-    const mainIndustry = bt.industries.find((i) => !i.minor)?.industry
+    const cases = layerUseCases(layer, byId)
+    const { records, attacks, industry: mainIndustry } = layerThreatRecords(layer, byId)
     const exposed = cases.filter(isQuantumExposed)
-    // Standards still being drafted is not a migration started: only a pilot or production counts.
-    const unstarted = exposed.filter(
-      (u) => u.migrationStatus === 'none' || u.migrationStatus === 'draft'
-    ).length
+    const unstarted = exposed.filter(notStarted).length
     const room = link.room === null ? undefined : CITY_ROOMS[link.room ?? b.rooms[0]]
     // eslint-disable-next-line security/detect-object-injection
     const own = GLOBE_LAYER_OUTCOMES[layer]
     // eslint-disable-next-line security/detect-object-injection
     out[layer] = {
       building: { id: b.id, name: b.name },
-      uses: cases.slice(0, 4).map((u) => {
-        const steps = nextSteps(u, 2)
-        return {
-          id: u.useCaseId,
-          label: u.useCaseLabel,
-          href: landscapeHref(u.useCaseId),
-          learn: steps.learn,
-          tools: steps.tools.length ? steps.tools : undefined,
-          source: steps.source,
-          today: u.classicalMechanisms.map(mechanism),
-          fix: u.pqcMechanisms.map(mechanism),
-          status: isQuantumBroken(u) ? MIGRATION[u.migrationStatus] : NOTHING_TO_REPLACE,
-          exposed: isQuantumExposed(u),
-        }
-      }),
+      uses: cases.slice(0, 4).map(describeUse),
       note: [whyItMatters(layer, exposed.length, cases.length, link.noRing), link.note]
         .filter(Boolean)
         .join(' '),
@@ -377,13 +422,7 @@ export function globeCrypto(useCases: IndustryUseCase[]): Record<string, GlobeLa
       migrated: cases.filter((u) => u.migrationStatus === 'production').length,
       unstarted,
       level: link.noRing ? 'none' : exposureLevel(exposed.length, unstarted, cases.length),
-      threats: records.slice(0, 4).map((r) => ({
-        id: r.threatId,
-        title: threatHeadline(r),
-        criticality: r.criticality,
-        attack: bt.attacks.includes(r),
-        href: threatsUrl(mainIndustry ?? r.industry, r.threatId),
-      })),
+      threats: records.slice(0, 4).map((r) => describeThreat(r, attacks.has(r), mainIndustry)),
       threatsTotal: records.length,
       threatsHref: mainIndustry ? threatsUrl(mainIndustry) : undefined,
       normal: own?.normal ?? room?.normal,

@@ -21,7 +21,7 @@ import { ALL_BUILDINGS, CITY_BUILDINGS } from '../cityBuildings'
 import { hasUnlistedProtocols } from '../cityLinks'
 import type { MachineLink } from '../cityLayout'
 import { storiesForBuilding, storiesForUseCase, storyById, type CityStory } from '../cityStories'
-import { globeLayersOf } from '../globeCrypto'
+import { GLOBE_EXAMPLE_SITE, globeLayersOf } from '../globeCrypto'
 import { useCityFacts } from '../useCityFacts'
 import { WORLD_INTRO_TITLE, useWorldIntro } from '../useWorldIntro'
 import { useWorldParams, WORLD_BREAK_MODES } from '../useWorldParams'
@@ -446,7 +446,14 @@ export function MobileWorldView() {
         maxHeightClassName="max-h-[74dvh]"
         testId="mobile-world-intro-sheet"
       >
-        <WorldIntroSheetBody onSelect={intro.close} onTour={takeTour} />
+        <WorldIntroSheetBody
+          level={tab === 'sites' ? 'globe' : 'city'}
+          onSelect={() => {
+            intro.close()
+            if (tab === 'sites') go({ level: 'globe', site: GLOBE_EXAMPLE_SITE })
+          }}
+          onTour={takeTour}
+        />
       </MobileSheet>
 
       {/* Mode Explainer MobileSheet */}
