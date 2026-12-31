@@ -98,6 +98,7 @@ describe('every grammar key is classified (resource vs view/filter)', () => {
       'sq',
     ],
     '/algorithms': [
+      'landscapeQ',
       'tab',
       'quickview',
       'compare',
