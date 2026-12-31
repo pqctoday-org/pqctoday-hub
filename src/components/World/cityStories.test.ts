@@ -73,7 +73,6 @@ const RESEARCH_WITHOUT_AI = 'cab_fleet_control_ai'
 const AWAITING_PICTURES = new Set<string>([
   'ledger_contract',
   'ledger_copy',
-  'ot_remote_link',
   'secure_boot_ot',
   'os_update',
 ])
