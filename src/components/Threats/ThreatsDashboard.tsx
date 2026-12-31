@@ -193,14 +193,16 @@ const plural = (n: number, one: string, many = `${one}s`) =>
   `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`
 
 /** The notice for an `?industry=` value naming sectors the page knows but
- *  has no published threat for (every record drafted, awaiting a source);
- *  null when any named sector has published threats, or none is known. */
+ *  has no published threat for (every record drafted, awaiting a source), or
+ *  naming no sector the page knows; null when any has published threats. */
 function awaitingSourceNotice(param: string | null): string | null {
   if (!param) return null
   const known = resolveIndustryParam(
     param,
     [...knownThreatIndustries].map((industry) => ({ industry }))
   )
+  if (known.length === 0)
+    return `This link names a sector the page does not have: "${param}". Showing all sectors.`
   const awaiting = known.filter((ind) => !threatsData.some((t) => t.industry === ind))
   // Only when NONE of the named sectors has a published threat — the case the
   // page used to answer by silently showing everything. A mixed list (Energy's

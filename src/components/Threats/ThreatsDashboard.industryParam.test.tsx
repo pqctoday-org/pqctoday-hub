@@ -70,6 +70,17 @@ describe('ThreatsDashboard sectors awaiting a source (NAV-2)', () => {
     (ind) => !threatsData.some((t) => t.industry === ind)
   )
 
+  it('says so when a link names a sector the page does not have', async () => {
+    render(
+      <MemoryRouter initialEntries={['/threats?industry=Nonsense']}>
+        <ThreatsDashboard />
+      </MemoryRouter>
+    )
+    expect(
+      await screen.findByText(/names a sector the page does not have: "Nonsense"/)
+    ).toBeInTheDocument()
+  })
+
   it.runIf(awaiting.length > 0)(
     'a link to a sector with no published threat says so instead of silently showing all',
     () => {
