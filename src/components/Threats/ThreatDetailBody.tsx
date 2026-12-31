@@ -43,7 +43,7 @@ import { threatSourceKindLine, threatSourceRecord } from '@/data/threatSourceRec
 import { ThreatResponsePractice } from '@/components/Threats/ThreatResponsePractice'
 import { getSocUseCases, getIrPlaybooks, getShorTier, SHOR_TIER_DEFS } from './threatClassification'
 import { formatSocCite, SOC_CTI_SECTION, SOC_LEARN_MODULE_HREF } from '@/data/socQuantumPlaybook'
-import { getAttackProfiles } from '@/data/implementationAttackProfiles'
+import { getReplacementAttackProfiles } from '@/data/implementationAttackProfiles'
 import { attackProfileId } from '@/components/Algorithms/attackDeepLink'
 import { NOT_YET_SPECIFIED } from '@/data/threatRowRules'
 import {
@@ -99,11 +99,8 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
 
   // Implementation-attack surface of the recommended PQC replacement(s) — cross-linked
   // from the single-source attack-profile data (no duplication of the Algorithms tab).
-  // The text also names what is being replaced ("from ECDSA to …") and symmetric ciphers that stay:
-  // those classical profiles are not pitfalls of the replacement.
   const replacementAttackProfiles = useMemo(
-    () =>
-      getAttackProfiles(threat.pqcReplacement).filter((p) => !p.algorithm.endsWith('(Classical)')),
+    () => getReplacementAttackProfiles(threat.pqcReplacement),
     [threat.pqcReplacement]
   )
 
