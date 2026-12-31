@@ -121,6 +121,8 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
           impact:
             'CISA says attackers may misrepresent what a system really does to those who monitor it.',
           fix: 'CISA advises strong network separation, quantum-resistant algorithms where appropriate, and planning the change into equipment upgrades. It names no algorithm: ML-DSA is our example.',
+          normal:
+            'CISA lists remote connections over the internet among the places where these systems may use public-key methods. Many links inside a plant have no such protection and can be falsified today, without a quantum computer: that is our own addition.',
         },
       },
     ],
@@ -211,7 +213,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
           breach:
             'The Cloud Security Alliance says that if a data key is locked with RSA or elliptic curves, a future quantum attacker may reach the keys below it.',
           impact: 'The article says a traditional key at the top leaves the whole chain exposed.',
-          fix: 'The article says to start with the key at the top, and names ML-KEM, ML-DSA and SLH-DSA as the new standards. It does not say that any cloud service offers this for imported keys.',
+          fix: 'The article says to start with the key at the top, and names ML-KEM, ML-DSA and SLH-DSA as the new standards. It does not write about keys that customers bring: that part is our own explanation.',
         },
       },
     ],
@@ -371,6 +373,13 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
           fix: 'US rules for national security systems, not for cars, allow ML-DSA and LMS for signing firmware.',
         },
       },
+      {
+        recordId: 'Uptane-Standard-2-1-0',
+        says: {
+          attacker:
+            'Uptane, a standard for car updates, spreads the signing over several roles, so that losing one key does not necessarily affect the security of the whole system.',
+        },
+      },
     ],
   },
   ehr_exchange: {
@@ -444,14 +453,14 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
     sources: [
       {
         says: {
-          breach:
-            'NIST warns that attackers collect encrypted data now and plan to decrypt it once quantum computers are powerful enough. It calls this “harvest now, decrypt later” (executive summary).',
+          fix: 'The US National Security Agency lists ML-KEM-1024 for all classification levels.',
         },
       },
       {
-        recordId: 'NSA CNSA 2.0 FAQ',
+        recordId: 'NIST IR 8547',
         says: {
-          fix: 'The US National Security Agency lists ML-KEM-1024 for all classification levels.',
+          breach:
+            'NIST warns that attackers collect encrypted data now and plan to decrypt it once quantum computers are powerful enough, and names government secrets among the data at risk (executive summary and section 2).',
         },
       },
     ],
@@ -591,7 +600,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         recordId: 'ETSI-TS-119-312-V2-2-1-Electronic-Signatures-and-Trust-Infra',
         says: {
-          fix: 'ETSI’s list of algorithms recommends ML-DSA and SLH-DSA for signatures, and expects archives to renew, at regular times, the evidence that protects stored signatures.',
+          fix: 'ETSI’s list of algorithms says ML-DSA should be combined with a traditional signature, while SLH-DSA may be used alone (clauses 6.2.2.5 and 6.4.1). It expects archives to renew, at regular times, the evidence that protects stored signatures.',
         },
       },
     ],
@@ -628,13 +637,15 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
     sources: [
       {
         says: {
-          fix: 'The specification says it has no method to replace root, brand or device certificates; only the operator’s own certificate can be updated easily (section 9.3.5). It is from 2015 and says nothing about quantum computers.',
+          fix: 'The specification says it has no method to replace root, brand or device certificates (section 9.3.5). It is from 2015 and says nothing about quantum computers, so the post-quantum change is our own explanation.',
           attacker:
             'The specification lists secrets that every licensed device has to hold (table 5.2). The attack is our own explanation.',
+          impact:
+            'The specification describes the list of blocked devices, and blocking by single device, model or brand (section 5.5). The pirate receiver is our own example.',
         },
       },
     ],
-    retells: ['normal', 'impact'],
+    retells: ['normal'],
   },
   v2x_ai: {
     sources: [
@@ -764,19 +775,19 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         says: {
           normal:
-            'The US agency CISA says industrial control systems may use public-key methods to sign messages and check signatures.',
+            'The US agency CISA says industrial control systems may use public-key methods to prove who a device is and to check signatures. Many do not. That this substation does is our example.',
           attacker:
             'CISA says attackers with a quantum computer could manipulate important messages between devices.',
           impact:
-            'CISA warns of extensive damage to critical infrastructure and threats to human safety.',
-          fix: 'CISA advises separating networks, using quantum-resistant algorithms where appropriate, and planning them into upgrades. It names no algorithm.',
+            'CISA warns of extensive damage to critical infrastructure and threats to human safety. It writes about industrial systems in general, not about power supply.',
+          fix: 'CISA advises strong separation of networks, quantum-resistant algorithms where appropriate, and planning them into upgrades. It names no algorithm.',
         },
       },
       {
         recordId: 'Fries-ITU-T-X509-Day-PQC-Transition-IEC-62351',
         says: {
           breach:
-            'An expert on the security standard for power systems says it relies on RSA and ECDSA signatures.',
+            'An expert on the security standard for power systems says parts of it rely on RSA and ECDSA signatures to set up a protected connection.',
           fix: 'The same expert says work on the change is still going on in the standards group.',
         },
       },
@@ -816,7 +827,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         recordId: 'ETSI-TS-119-312-V2-2-1-Electronic-Signatures-and-Trust-Infra',
         says: {
-          fix: 'The European standards body ETSI includes ML-DSA and SLH-DSA in its list of algorithms for electronic signatures.',
+          fix: 'The European standards body ETSI recommends both. It says ML-DSA should be combined with a traditional signature and not used alone, while SLH-DSA may be used alone (clauses 6.2.2.5 and 6.4.1).',
         },
       },
     ],
@@ -836,7 +847,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
         says: {
           attacker:
             'EMVCo, the body behind the chip card standard, says breaking a key of the card issuer or the payment system would allow fake cards for offline payments. It thinks this unlikely before 2040.',
-          fix: 'EMVCo says the ultimate protection would be to go online, and that public-key cryptography is only really needed offline.',
+          fix: 'EMVCo says the ultimate protection would be to go online, and that public-key cryptography is only really needed offline. It says it will follow the work on quantum-resistant standards.',
         },
       },
     ],
@@ -883,7 +894,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         recordId: 'SLSA-v1-2-Build-Track-Basics',
         says: {
-          fix: 'SLSA, a public framework for safe software builds, asks for exactly these controls at its level 3.',
+          fix: 'SLSA, a public framework for safe software builds, asks for these controls at its level 3.',
         },
       },
     ],
@@ -893,7 +904,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         says: {
           attacker:
-            'The FBI says criminals get in directly or by hiding skimming code in a script that another company supplies to the shop.',
+            'The sheet says criminals get in directly or by hiding skimming code in a script that another company supplies to the shop.',
         },
       },
       {
@@ -918,7 +929,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
         says: {
           normal:
             'The Matter standard says this certificate proves who made a device, so that only trustworthy devices are let in (section 2.6).',
-          fix: 'Version 1.6 of the standard, from June 2026, does not mention post-quantum cryptography.',
+          fix: 'Version 1.6 of the standard, from June 2026, defines no post-quantum method. A note in it expects a first post-quantum phase soon (section 5.1.5.2).',
         },
       },
     ],
@@ -929,7 +940,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
         says: {
           fix: 'The study says a trusted service that takes the photo, instead of the applicant sending one, can reduce the likelihood of blended photos.',
           impact:
-            'The study says over 1,000 such documents have been found in circulation in the European Union.',
+            'The study quotes an expert who says over 1,000 such documents have been found in circulation in the European Union.',
         },
       },
     ],
@@ -940,16 +951,18 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         says: {
           fix: 'The report says the attacks used familiar ways in, such as stolen passwords, unpatched devices and exposed services. The advice is ours.',
+          attacker:
+            'The report says the group targeted a Southeast Asian government agency and took citizen records. It does not say how the group got into that agency.',
         },
       },
     ],
-    retells: ['breach', 'attacker', 'impact'],
+    retells: ['breach', 'impact'],
   },
   'port-q': {
     sources: [
       {
         says: {
-          fix: 'The paper concludes that it is crucial to standardize a quantum-resistant signature for such documents. We have read only its summary. ML-DSA is our example.',
+          fix: 'The paper concludes that it is crucial to standardize a quantum-resistant signature for such documents. We have read only its summary.',
         },
       },
     ],
@@ -984,7 +997,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         says: {
           impact:
-            'A paper from the Bank for International Settlements warns of substantial financial and reputational damage if nothing is done.',
+            'A paper published by the Bank for International Settlements, which gives its authors’ own view, warns of potentially substantial financial and reputational damage if nothing is done.',
           fix: 'The paper sees an urgent need for quantum-resistant methods, above all for highly sensitive data.',
         },
       },
@@ -1003,10 +1016,12 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
         says: {
           breach: 'ETSI lists RSA and ECDSA among the methods for time stamps today (table A.8).',
           impact: 'That a stolen key also spoils genuine time stamps is our own explanation.',
+          normal:
+            'ETSI describes the digital fingerprint of a message that is placed in a time stamp (clause 9.2). What the stamp proves is our own explanation.',
         },
       },
     ],
-    retells: ['normal', 'fix'],
+    retells: ['fix'],
   },
 }
 

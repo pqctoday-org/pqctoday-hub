@@ -43,6 +43,37 @@ function fixLine(id: string) {
   return document.querySelector('[data-migration-line]')
 }
 
+describe('who gains in a story', () => {
+  it('is called our example in every quantum story, because no source names that person', () => {
+    for (const s of CITY_STORIES.filter((x) => x.kind === 'quantum')) {
+      const { unmount } = openStory(s)
+      for (const n of [3, 4]) {
+        fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Step ${n}:`) }))
+        expect(screen.getByText(/^Who gains/).textContent, `${s.id} step ${n}`).toMatch(
+          /^Who gains, in our example: /
+        )
+      }
+      unmount()
+    }
+  })
+})
+
+describe('the next steps after a story', () => {
+  const next = (id: string) => {
+    openStory(story(id))
+    fireEvent.click(screen.getByRole('button', { name: /^Step 5:/ }))
+    return screen.getByRole('region', { name: 'What to do next' }).textContent ?? ''
+  }
+  it('give no post-quantum steps where the cryptography did not fail', () => {
+    const text = next('pharma_trace')
+    expect(text).toContain('Full record')
+    expect(text).not.toMatch(/Technical document|Try it|Products|Main source/)
+  })
+  it('give the full list after a quantum story', () => {
+    expect(next('qualified_signature')).toMatch(/Technical document|Try it|Products/)
+  })
+})
+
 describe('the words of a story', () => {
   it('explain each abbreviation of the glossary where it first stands, on every step', async () => {
     // A word is a button once the glossary, loaded on first use, is in.
@@ -90,7 +121,7 @@ describe('the fix step', () => {
 
   it('names today’s algorithms, the replacement with its standard, and the status', () => {
     expect(fixLine('medical_device')).toHaveTextContent(
-      'Today: RSA, ECDSA → Replacement: ML-DSA (FIPS 204), LMS (stateful hash-based signature, NIST SP 800-208) · Standards for adopting post-quantum algorithms in this use are still being drafted.'
+      'Today: RSA, ECDSA → Proposed for this use: ML-DSA (FIPS 204), LMS (stateful hash-based signature, NIST SP 800-208) · Standards for adopting post-quantum algorithms in this use are still being drafted.'
     )
   })
 
@@ -106,8 +137,29 @@ describe('the fix step', () => {
     }
   })
 
+  // The records of both services list key exchange and signatures.
+  it('names only a signature where the attack forges one', () => {
+    const line = fixLine('tpm_attest')
+    expect(line).toHaveTextContent('ML-DSA')
+    expect(line).not.toHaveTextContent(/Key exchange|ML-KEM/)
+  })
+
+  it('names only key exchange where the attack reads a recording', () => {
+    const line = fixLine('secure_mail')
+    expect(line).toHaveTextContent('ML-KEM')
+    expect(line).not.toHaveTextContent(/Signatures|ML-DSA/)
+  })
+
+  it('writes the name of a standard in one piece', () => {
+    expect(fixLine('passport_gate')).toHaveTextContent('FN-DSA (FIPS 206, in development)')
+  })
+
   it('says when the replacement is only proposed', () => {
     expect(fixLine('v2x')).toHaveTextContent('Proposed for this use: ML-DSA (FIPS 204)')
+  })
+
+  it('does not say that a method has been chosen where the story says none has', () => {
+    expect(fixLine('routing_origin')).not.toHaveTextContent('Replacement')
   })
 
   it('says nothing about post-quantum adoption where the fix is not cryptography', () => {
