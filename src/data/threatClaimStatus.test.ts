@@ -141,7 +141,9 @@ describe('threat lineage — the Evidence panel (ruling R2)', () => {
       rows: { 'P-1': { claims: { threat_description: { verdict: 'supported' } } } },
     })
     expect(l.notChecked).toBe(2)
-    expect(claimsCheckedText(l)).toBe('1 claim checked against the source; 2 not checked yet.')
+    expect(claimsCheckedText(l)).toBe(
+      '1 claim checked against the source and found there; 2 not checked yet.'
+    )
   })
 
   it('"contradicted" counts as could-not-be-confirmed — never as a disagreement', () => {
