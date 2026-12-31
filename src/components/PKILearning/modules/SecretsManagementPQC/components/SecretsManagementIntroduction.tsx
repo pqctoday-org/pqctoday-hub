@@ -6,6 +6,7 @@ import { Key, Shield, RefreshCw, Cloud, Terminal, ArrowRight, Lock } from 'lucid
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
 import { TagChip, RoleButton } from '@/components/grammar'
+import { SecretsEnvelopeBoundaryMap, VaultDynamicSecretSequence } from './SecretsManagementVisuals'
 
 // Local CollapsibleSection replaced by the shared anchored LearnSection (2026-07-30).
 
@@ -186,6 +187,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
             records that Vault documents no ML-KEM seal).
           </p>
         </div>
+        <SecretsEnvelopeBoundaryMap />
         <SectionQuestions section="secrets-vs-keys" />
       </LearnSection>
 
@@ -344,47 +346,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
         </p>
 
         {/* Rotation flow */}
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
-          <div className="text-sm font-bold text-foreground mb-3">Dynamic Secret Flow (Vault)</div>
-          <div className="space-y-2 text-center">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div className="p-2 rounded bg-primary/10 text-primary type-small font-bold">
-                Application Pod (K8s)
-              </div>
-              <div className="p-2 rounded bg-primary/10 text-primary type-small font-bold">
-                Vault Agent Sidecar
-              </div>
-              <div className="p-2 rounded bg-secondary/10 text-secondary type-small font-bold">
-                HashiCorp Vault Server
-              </div>
-            </div>
-            <div className="text-muted-foreground text-xs">
-              &darr; Vault Agent authenticates via K8s SA JWT &darr;
-            </div>
-            <div className="p-2 rounded bg-muted text-foreground type-small font-bold">
-              Vault Issues Scoped Token (TTL = 24h) — Auth via an RS256 or ES256 K8s JWT (Kubernetes
-              1.38 adds ML-DSA signing behind a feature gate)
-            </div>
-            <div className="text-muted-foreground text-xs">
-              &darr; Token presented to DB secrets engine &darr;
-            </div>
-            <div className="p-2 rounded bg-status-success/10 text-status-success type-small font-bold border border-status-success/20">
-              Dynamic DB Credentials Generated (TTL = 8h, unique per lease)
-            </div>
-            <div className="text-muted-foreground text-xs">
-              &darr; Credentials written to /vault/secrets/ tmpfs &darr;
-            </div>
-            <div className="p-2 rounded bg-primary/10 text-primary type-small font-bold">
-              Application Reads Credentials from tmpfs (never stored in env vars)
-            </div>
-            <div className="text-muted-foreground text-xs">
-              &darr; On expiry (or at shutdown if agent-revoke-on-shutdown is set) &darr;
-            </div>
-            <div className="p-2 rounded bg-status-error/10 text-status-error type-small font-bold border border-status-error/20">
-              Vault Revokes Lease → DB User Dropped Automatically
-            </div>
-          </div>
-        </div>
+        <VaultDynamicSecretSequence />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="bg-muted/50 rounded-lg p-4 border border-border">

@@ -15,6 +15,7 @@ import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { formatBytes } from '@/lib/format/units'
 import { COOKIE_LIMIT_BYTES, SIZE_ROWS, base64urlLength } from '../data/workshopData'
+import { WebCryptoCookieSizeVisual, WebCryptoRuntimeGateVisual } from './WebCryptoPQCVisuals'
 
 interface Props {
   onNavigateToWorkshop: () => void
@@ -258,6 +259,7 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
             </p>
           </div>
         </div>
+        <WebCryptoRuntimeGateVisual />
         <SectionQuestions section="native-first-javascript-fallback" />
       </ReaderSection>
 
@@ -315,6 +317,7 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
           {formatBytes(COOKIE_LIMIT_BYTES)}. Step 3 of the workshop sets each size against that
           limit.
         </p>
+        <WebCryptoCookieSizeVisual />
         <SectionQuestions section="hybrid-kems-hpke-and-tokens" />
       </ReaderSection>
 
