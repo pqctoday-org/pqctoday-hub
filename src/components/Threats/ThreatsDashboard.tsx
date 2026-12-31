@@ -1467,6 +1467,11 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
             {rowTitle(t)}
           </span>
           {changeChipProps(t) && <Chip {...changeChipProps(t)!} className="self-start" />}
+          {/* The class column is not shown beside an open record: the kind that needs no quantum
+              computer still says so. */}
+          {selectedThreat && isImplementationAttack(t) && (
+            <Chip {...classChipProps(t)} className="self-start" />
+          )}
           <code className="type-code text-muted-foreground">{t.threatId}</code>
           {lensMark(t)}
         </span>

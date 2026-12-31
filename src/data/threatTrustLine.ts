@@ -8,7 +8,7 @@
  */
 import { formatDate } from '@/lib/format'
 import { findLibraryItemByRef, type LibraryItem } from './libraryData'
-import { getThreatLineage, type ThreatLineage } from './threatClaimStatus'
+import { CHECKED_CLAIM_COLUMNS, getThreatLineage, type ThreatLineage } from './threatClaimStatus'
 import { threatSourceRecord } from './threatSourceRecord'
 import type { ThreatItem } from './threatsData'
 
@@ -42,11 +42,16 @@ export function trustLineFor(f: TrustFacts): string {
     out.push(
       `Last checked on ${day(f.lastVerified)}, before this version of the source came out: a new check is due.`
     )
-  else if (f.lineage.unconfirmed > 0)
-    out.push(
-      `Checked against its source on ${day(f.lastVerified)}: the source does not state every point, and the rest is our own analysis.`
-    )
   else out.push(`Checked against its source on ${day(f.lastVerified)}.`)
+  if (f.lineage.unconfirmed > 0)
+    out.push('The source does not state every point; the rest is our own analysis.')
+  const { notChecked } = f.lineage
+  if (f.lastVerified && notChecked > 0)
+    out.push(
+      notChecked === CHECKED_CLAIM_COLUMNS.length
+        ? 'Its main claims are not yet checked one by one.'
+        : `${notChecked} of its ${CHECKED_CLAIM_COLUMNS.length} main claims ${notChecked === 1 ? 'is' : 'are'} not yet checked.`
+    )
   if (f.libraryUnreviewed)
     out.push('Not reviewed yet: the summary of the source document in our Library.')
   if (f.sourceMayChange) out.push('We are looking for a stronger source for this record.')

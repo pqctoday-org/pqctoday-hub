@@ -148,20 +148,22 @@ describe('threat lineage — the Evidence panel (ruling R2)', () => {
     expect(claimsCheckedText(lineageFor('L-1', LEDGER))).not.toMatch(/contradict|disagree/i)
   })
 
-  it('WEAK, an absent row, or an absent file → not yet confirmed, no claims line', () => {
+  it('WEAK, an absent row, or an absent file → not yet confirmed, claims not yet checked', () => {
     for (const l of [
       lineageFor('L-2', LEDGER),
       lineageFor('NOPE', LEDGER),
       lineageFor('L-1', null),
     ]) {
       expect(sourceIdentityText(l)).toBe('The source document is not yet confirmed.')
-      expect(claimsCheckedText(l)).toBeNull()
+      expect(claimsCheckedText(l)).toBe(
+        'Its three main claims are not yet checked one by one against the source.'
+      )
     }
   })
 
   it('no text it produces carries a percentage or a confidence number', () => {
     const l = lineageFor('L-1', LEDGER)
-    for (const t of [sourceIdentityText(l), claimsCheckedText(l) ?? '']) {
+    for (const t of [sourceIdentityText(l), claimsCheckedText(l)]) {
       expect(t).not.toMatch(/%|confidence|accuracy/i)
     }
   })

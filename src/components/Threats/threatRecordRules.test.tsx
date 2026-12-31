@@ -11,6 +11,7 @@ import '@testing-library/jest-dom'
 import { AI_ATTACK_RECORDS } from '@/data/aiAttackRecords'
 import { libraryData } from '@/data/libraryData'
 import { allCollectionReferences } from '@/data/referenceCollections'
+import { THREAT_CLAIM_STATUS } from '@/data/threatClaimStatus'
 import { threatsData } from '@/data/threatsData'
 import { AiAttackViewer } from './AiAttackViewer'
 import { aiDefence, aiLessons } from './aiDefence'
@@ -65,6 +66,49 @@ describe.each(threatsData.map((t) => [t.threatId, t] as const))('threat %s', (_i
     // One trust line, and the documents it names by title.
     expect(trustNote()).toHaveLength(1)
     expect(page.textContent).not.toMatch(INTERNAL)
+  })
+})
+
+/**
+ * What is NOT established about a record, read from the data's own fields, and the words that must
+ * tell the reader. Every case is asserted both ways, so a record never claims a gap it does not have.
+ */
+describe('open points about a source reach the reader', () => {
+  const claimsOf = (id: string) => THREAT_CLAIM_STATUS?.rows?.[id]?.claims ?? {}
+  const verdict = (id: string, claim: string) =>
+    new Map(Object.entries(claimsOf(id))).get(claim)?.verdict?.toLowerCase()
+  const MAIN = ['threat_description', 'crypto_at_risk', 'pqc_replacement']
+
+  it.each(threatsData.map((t) => [t.threatId, t] as const))('%s', (id, threat) => {
+    render(
+      <MemoryRouter>
+        <ThreatViewerHost threat={threat} onClose={noop} />
+      </MemoryRouter>
+    )
+    const page = document.body.textContent ?? ''
+    const top = trustNote()[0].textContent ?? ''
+    const verdicts = MAIN.map((c) => verdict(id, c))
+    const notFound = verdicts.filter((v) => v === 'undeterminable' || v === 'contradicted').length
+    const open = verdicts.filter((v) => v !== 'supported').length - notFound
+
+    // The source document itself is not confirmed.
+    expect(/not separately confirmed that the link|not yet confirmed/.test(page)).toBe(
+      verdict(id, 'main_source') !== 'match'
+    )
+    // Claims nobody has checked, all of them or some: in the top line and beside the source.
+    expect(/not yet checked/.test(top)).toBe(open > 0 || !threat.lastVerified)
+    expect(/three main claims are not yet checked/.test(page)).toBe(open === MAIN.length)
+    expect(page.includes(`; ${open} not checked yet`)).toBe(open > 0 && open < MAIN.length)
+    // Claims the source does not state.
+    expect(/our own analysis/.test(top)).toBe(notFound > 0)
+    expect(page.includes(`${notFound} not found there`)).toBe(notFound > 0)
+    const stated = threat.secondarySources?.some((s) => s.claims.includes('threat_description'))
+    expect(page.includes("doesn't itself state the quantum-specific points")).toBe(
+      ['undeterminable', 'contradicted'].includes(verdicts[0] ?? '') && !stated
+    )
+    // Never checked at all, out of date, or a source we want to replace.
+    if (!threat.lastVerified) expect(top).toMatch(/^Not yet checked against its source/)
+    expect(/stronger source/.test(top)).toBe(threat.sourceUrlQuality === 'url_needs_review')
   })
 })
 

@@ -268,7 +268,9 @@ describe('ThreatViewerHost — Evidence panel shows lineage, not scores (ruling 
   it('says "not yet confirmed" for a row the ledger has not matched, and omits last verified when absent', () => {
     renderDialog(threat({ threatId: 'NOT-IN-LEDGER', sourceUrl: 'https://example.org' }))
     expect(screen.getByText('The source document is not yet confirmed.')).toBeInTheDocument()
-    expect(screen.queryByText(/claims? checked/)).not.toBeInTheDocument()
+    expect(
+      screen.getByText('Its three main claims are not yet checked one by one against the source.')
+    ).toBeInTheDocument()
     expect(screen.queryByText(/Record last checked/)).not.toBeInTheDocument()
   })
 
@@ -428,7 +430,9 @@ describe('ThreatViewerHost — opening, sources and links', () => {
     renderDialog(threat({ lastVerified: '2026-12-31', sourceSaved: true }))
     expect(screen.queryByText(/not yet confirmed/)).not.toBeInTheDocument()
     expect(
-      screen.getByText('We keep a copy of the source and read the record against it.')
+      screen.getByText(
+        'We keep a copy of the source and read the record against it. We have not separately confirmed that the link opens the document named here.'
+      )
     ).toBeVisible()
   })
 

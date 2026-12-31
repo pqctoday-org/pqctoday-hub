@@ -450,12 +450,10 @@ export const ThreatSourceAndTrust: React.FC<{ threat: ThreatItem }> = ({ threat 
               )}
               <span>{sourceIdentityText(lineage, threat)}</span>
             </li>
-            {claimsLine && (
-              <li className="flex items-start gap-1.5">
-                <ListChecks size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
-                <span>{claimsLine}</span>
-              </li>
-            )}
+            <li className="flex items-start gap-1.5">
+              <ListChecks size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span>{claimsLine}</span>
+            </li>
             {sourceKind && (
               <li className="flex items-start gap-1.5">
                 <Landmark size={12} className="mt-0.5 shrink-0" aria-hidden="true" />

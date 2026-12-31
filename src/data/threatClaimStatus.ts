@@ -145,19 +145,21 @@ export function sourceIdentityText(
 ): string {
   if (lineage.sourceConfirmed) return 'We confirmed that the link opens the document named here.'
   if (!checked.lastVerified) return 'The source document is not yet confirmed.'
-  return checked.sourceSaved
+  const read = checked.sourceSaved
     ? 'We keep a copy of the source and read the record against it.'
     : 'We read the source online; we keep no copy of it.'
+  return `${read} We have not separately confirmed that the link opens the document named here.`
 }
 
 /**
- * "3 of 3 claims checked: the source states them.", or null when no claim has been checked yet. The
- * claims are the description, the cryptography at risk and the candidate response. A reader is told
+ * How many of the three main claims were checked one by one, and with what result. It always says
+ * so when some, or all, are not checked yet. The claims are the description, the cryptography at risk and the candidate response. A reader is told
  * when AI did the second reading, never left to assume that a person did.
  */
-export function claimsCheckedText(lineage: ThreatLineage): string | null {
+export function claimsCheckedText(lineage: ThreatLineage): string {
   const checked = lineage.supported + lineage.unconfirmed
-  if (checked === 0) return null
+  if (checked === 0)
+    return 'Its three main claims are not yet checked one by one against the source.'
   const claims = (n: number) => `${n} claim${n === 1 ? '' : 's'}`
   const parts = [`${claims(checked)} checked against the source`]
   if (lineage.unconfirmed)

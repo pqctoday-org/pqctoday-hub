@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import { threatsData } from './threatsData'
 import { lineageFor } from './threatClaimStatus'
-import { publishedAfter, threatTrustLine, trustLineFor, type TrustFacts } from './threatTrustLine'
+import { publishedAfter, trustLineFor, type TrustFacts } from './threatTrustLine'
 
 const base: TrustFacts = {
   lastVerified: '2026-12-20',
-  lineage: lineageFor('NONE', null),
+  lineage: { ...lineageFor('NONE', null), sourceConfirmed: true, supported: 3, notChecked: 0 },
   libraryUnreviewed: false,
   sourceMayChange: false,
 }
@@ -39,8 +38,22 @@ describe('the one trust line of a threat', () => {
       'Not yet checked against its source.'
     )
   })
-  it('every published record has one that starts with its check', () => {
-    for (const t of threatsData)
-      expect(threatTrustLine(t), t.threatId).toMatch(/^(Checked|Last checked|Not yet checked)/)
+  it('says when the main claims, or some of them, are not checked one by one', () => {
+    expect(trustLineFor({ ...base, lineage: lineageFor('NONE', null) })).toBe(
+      'Checked against its source on 20 Dec 2026. Its main claims are not yet checked one by one.'
+    )
+    expect(
+      trustLineFor({ ...base, lineage: { ...base.lineage, supported: 2, notChecked: 1 } })
+    ).toMatch(/1 of its 3 main claims is not yet checked\./)
+  })
+  it('keeps every open point when a new check is due as well', () => {
+    const line = trustLineFor({
+      ...base,
+      published: '2026-12-29',
+      lineage: { ...base.lineage, supported: 1, unconfirmed: 1, notChecked: 1 },
+    })
+    expect(line).toMatch(/a new check is due/)
+    expect(line).toMatch(/our own analysis/)
+    expect(line).toMatch(/not yet checked/)
   })
 })
