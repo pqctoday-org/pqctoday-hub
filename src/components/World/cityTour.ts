@@ -5,8 +5,10 @@
 // visited exactly once and that the route never crosses itself).
 import type { ThreatData } from '@/data/threatsData'
 import type { CityBuilding } from './cityBuildings'
-import { CITY_STORIES, type CityStory } from './cityStories'
+import { storyBuilding, storyById } from './cityStories'
 import { isAttack } from './cityThreats'
+
+export { storyBuilding, storyById }
 
 /** The picture story that shows a Critical or High attack record, only where the story is about the
  *  same system; records without one are listed only. */
@@ -47,16 +49,6 @@ export function notToured(
     for (const t of list)
       if (t.criticality === 'Critical' && !told.has(t.threatId)) left.set(t.threatId, t)
   return [...left.values()]
-}
-
-export function storyById(id: string): CityStory | undefined {
-  return CITY_STORIES.find((s) => s.id === id)
-}
-
-/** The building a story happens in: its own, or the one holding its use case. */
-export function storyBuilding(s: CityStory, buildings: CityBuilding[]): string | undefined {
-  if (s.buildingId) return s.buildingId
-  return buildings.find((b) => s.useCaseId && b.useCaseIds.includes(s.useCaseId))?.id
 }
 
 type Point = { id: string; x: number; z: number }

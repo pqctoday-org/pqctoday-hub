@@ -57,6 +57,8 @@ describe('PQC City & World Globe reader (worldCityReader)', () => {
       expect(hit, story.id).not.toBeNull()
       expect(validateDeepLink(hit!.deepLink), hit!.deepLink).toBeNull()
       expect(hit!.value.toLowerCase()).toContain('illustrative')
+      const link = new URL(hit!.deepLink, 'https://example.test')
+      expect([link.searchParams.get('story'), link.hash]).toEqual([story.id, ''])
     }
 
     for (const b of CITY_BUILDINGS) {

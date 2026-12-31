@@ -2,7 +2,11 @@
 // What "broken by a quantum computer" means across the World, in one place for the City and the Globe.
 // The rules for one use case are shared with the Industry Landscape (src/data/quantumExposure.ts).
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
-import { useCaseHasDecryptLaterRisk, useCaseHasForgeLaterRisk } from '@/data/quantumExposure'
+import {
+  isQuantumExposed,
+  useCaseHasDecryptLaterRisk,
+  useCaseHasForgeLaterRisk,
+} from '@/data/quantumExposure'
 
 export {
   QUANTUM_BROKEN,
@@ -28,6 +32,12 @@ export const QUANTUM_FOCUS_OPTIONS: readonly {
   { id: 'hnfl', label: 'Plan migration (Forge later)', shortLabel: 'Forge later' },
   { id: 'pqc', label: 'Already PQC', shortLabel: 'Already PQC' },
 ]
+
+/** How exposed a place is, said rather than coloured: "3 of 7 services quantum-exposed". */
+export function exposureInWords(cases: readonly IndustryUseCase[]): string {
+  if (cases.length === 0) return 'The PQC team: eight roles'
+  return `${cases.filter(isQuantumExposed).length} of ${cases.length} ${cases.length === 1 ? 'service' : 'services'} quantum-exposed`
+}
 
 export function hasConfidentialityExposure(cases: readonly IndustryUseCase[]): boolean {
   return cases.some(useCaseHasDecryptLaterRisk)
