@@ -20,6 +20,11 @@ test.beforeEach(async ({ page }) => {
       'pqc-version-storage',
       JSON.stringify({ state: { lastSeenVersion: '99.0.0' }, version: 0 })
     )
+    // Not a first visit: the World's introduction card stays closed.
+    localStorage.setItem(
+      'pqc-world-intro-storage',
+      JSON.stringify({ state: { hasSeenWorldIntro: true }, version: 1 })
+    )
     // The software renderer is slow, so the City would offer its flat map: keep 3D here.
     if (!sessionStorage.getItem('world-city-view-choice') && !location.hash.includes('no-choice'))
       sessionStorage.setItem('world-city-view-choice', '3d')

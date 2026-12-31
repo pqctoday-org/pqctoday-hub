@@ -15,6 +15,11 @@ test.beforeEach(async ({ page }) => {
       'pqc-version-storage',
       JSON.stringify({ state: { lastSeenVersion: '99.0.0' }, version: 0 })
     )
+    // Not a first visit: the World's introduction card stays closed.
+    localStorage.setItem(
+      'pqc-world-intro-storage',
+      JSON.stringify({ state: { hasSeenWorldIntro: true }, version: 1 })
+    )
   })
 })
 

@@ -42,6 +42,7 @@ import { personaBuildingIds, roleDecisionForBuilding } from './worldPersona'
 import { CityPictureMap } from './CityPictureMap'
 import { createSpeedCheck, readCityChoice, saveCityChoice, type CityChoice } from './citySpeed'
 import { buildWorldSearchIndex, type WorldSearchEntry } from './worldSearch'
+import { readingCardArea } from './worldCardLayout'
 
 import {
   AIRPORT_ROAD_X,
@@ -130,6 +131,13 @@ interface Props {
   onSelectUseCase?: (id: string | null) => void
   /** Opens the Globe on the real-world sites of a building. */
   onOpenGlobe?: (buildingId: string) => void
+  /** The World's first-visit card is on screen: the banner behind it steps aside. */
+  introOpen?: boolean
+  /** Opens that card again, from the Protected view's banner. */
+  onHowItWorks?: () => void
+  /** Start the critical-threats tour, asked for from outside the City; `onTourStarted` clears it. */
+  tourRequested?: boolean
+  onTourStarted?: () => void
 }
 
 export function CityView({
@@ -144,6 +152,10 @@ export function CityView({
   onSelectBuilding,
   onSelectUseCase,
   onOpenGlobe,
+  introOpen = false,
+  onHowItWorks,
+  tourRequested = false,
+  onTourStarted,
 }: Props) {
   const mountRef = useRef<HTMLDivElement>(null)
   const modeRef = useRef<BreakMode>(mode)
@@ -1666,6 +1678,14 @@ export function CityView({
     setSelectedId(stop.buildingId)
   }
 
+  useEffect(() => {
+    if (!tourRequested) return
+    goTour(0)
+    onTourStarted?.()
+    // Only the request starts the tour; goTour is new on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tourRequested])
+
   const hoverBuilding = hover ? ALL_BUILDINGS.find((b) => b.id === hover.id) : undefined
   const selected = selectedId ? ALL_BUILDINGS.find((b) => b.id === selectedId) : undefined
   const openCase = useCaseId ? useCases.get(useCaseId) : undefined
@@ -1771,7 +1791,7 @@ export function CityView({
           y={hover.y}
         />
       )}
-      {!explainer && (
+      {!explainer && !introOpen && (
         <div
           data-testid="city-context-banner"
           data-building-open={selected ? 'true' : 'false'}
@@ -1815,6 +1835,17 @@ export function CityView({
                   quantum-vulnerable public keys ({facts.summary.productionPqcServices} already
                   post-quantum).
                 </span>
+                {onHowItWorks && (
+                  <Button
+                    variant="link"
+                    type="button"
+                    className="h-auto p-0 text-xs font-bold"
+                    data-world-how-it-works
+                    onClick={onHowItWorks}
+                  >
+                    How it works
+                  </Button>
+                )}
                 {onChangeMode && (
                   <Button
                     variant="link"
@@ -2075,10 +2106,15 @@ export function CityView({
           openStory={setStory}
         />
       )}
-      {explainer && mode === 'quantum' && (
-        <QuantumExplainer onClose={closeExplainer} hidden={!!story} />
+      {explainer && mode !== 'normal' && (
+        <div className={readingCardArea(!!selected)}>
+          {mode === 'quantum' ? (
+            <QuantumExplainer onClose={closeExplainer} hidden={!!story} />
+          ) : (
+            <AiExplainer onClose={closeExplainer} hidden={!!story} />
+          )}
+        </div>
       )}
-      {explainer && mode === 'ai' && <AiExplainer onClose={closeExplainer} hidden={!!story} />}
       {story && (
         <StoryViewer
           story={story}

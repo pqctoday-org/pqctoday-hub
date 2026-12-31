@@ -21,7 +21,9 @@ import { ALL_BUILDINGS } from './cityBuildings'
 import { globeCrypto, globeLayersOf, type GlobeLayerCrypto } from './globeCrypto'
 import { globeRecordCards, type GlobeRecordCard } from './globeRecordCards'
 import { useWorldParams, WORLD_BREAK_MODES, type WorldLevel } from './useWorldParams'
+import { useWorldIntro } from './useWorldIntro'
 import type { BreakMode } from './worldCrypto'
+import { WorldIntroCard } from './WorldIntro'
 import { useWorldScreen } from './worldScreen'
 
 const CityView = lazy(() => import('./CityView').then((m) => ({ default: m.CityView })))
@@ -103,6 +105,7 @@ export function WorldView() {
 function WorldScene() {
   const navigate = useNavigate()
   const {
+    params,
     level,
     mode,
     setMode,
@@ -190,6 +193,26 @@ function WorldScene() {
     }
   }, [onGlobe])
   const globePanel = panelOpen && onGlobe
+
+  // The first-visit card. When it closes, focus goes back to "How it works" unless it already moved on.
+  const intro = useWorldIntro(params, `${level}|${mode}|${activeBuildingId ?? ''}`)
+  const introShown = intro.open && !globePanel
+  const [tourRequested, setTourRequested] = useState(false)
+  const introWasShown = useRef(false)
+  useEffect(() => {
+    if (introShown) introWasShown.current = true
+    else if (introWasShown.current) {
+      introWasShown.current = false
+      const active = document.activeElement
+      if (!active || active === document.body)
+        boxRef.current?.querySelector<HTMLElement>('[data-world-how-it-works]')?.focus()
+    }
+  }, [introShown])
+  const takeTour = () => {
+    intro.close()
+    setTourRequested(true)
+    if (level !== 'city') go({ level: 'city' })
+  }
 
   // The Globe reads what cryptography protects from the Hub's own records, and follows the same
   // Protected / Quantum / AI switch as the City.
@@ -409,6 +432,10 @@ function WorldScene() {
             onSelectBuilding={selectBuilding}
             onSelectUseCase={selectUseCase}
             onOpenGlobe={(id) => go({ level: 'globe', sites: id })}
+            introOpen={introShown}
+            onHowItWorks={intro.show}
+            tourRequested={tourRequested}
+            onTourStarted={() => setTourRequested(false)}
           />
         </Suspense>
       )}
@@ -441,12 +468,29 @@ function WorldScene() {
         </div>
       )}
 
-      {onGlobe && !globePanel && (
+      {introShown && (
+        <WorldIntroCard
+          panelOpen={!onGlobe && !!activeBuildingId}
+          onSelect={intro.close}
+          onTour={takeTour}
+        />
+      )}
+
+      {onGlobe && !globePanel && !introShown && (
         <p className="glass-panel pointer-events-none absolute left-1/2 top-[3.6rem] z-30 max-w-[min(620px,80vw)] -translate-x-1/2 px-3 py-1 text-center text-xs text-fg2">
           <span className="font-semibold text-heading">
             Real-world footprint: the infrastructure the world runs on.
           </span>{' '}
-          Select a site to inspect its jurisdiction, vendor, and cryptographic protection.
+          Select a site to inspect its jurisdiction, vendor, and cryptographic protection.{' '}
+          <Button
+            variant="link"
+            type="button"
+            className="pointer-events-auto h-auto p-0 text-xs font-bold"
+            data-world-how-it-works
+            onClick={intro.show}
+          >
+            How it works
+          </Button>
         </p>
       )}
 

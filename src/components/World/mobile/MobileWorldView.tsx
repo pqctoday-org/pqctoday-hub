@@ -23,7 +23,9 @@ import type { MachineLink } from '../cityLayout'
 import { storiesForBuilding, storiesForUseCase, type CityStory } from '../cityStories'
 import { globeLayersOf } from '../globeCrypto'
 import { useCityFacts } from '../useCityFacts'
+import { WORLD_INTRO_TITLE, useWorldIntro } from '../useWorldIntro'
 import { useWorldParams, WORLD_BREAK_MODES } from '../useWorldParams'
+import { WorldIntroSheetBody } from '../WorldIntro'
 import {
   QUANTUM_FOCUS_OPTIONS,
   isQuantumExposed,
@@ -47,6 +49,7 @@ const TABS: { id: MobileWorldTab; label: string }[] = [
 
 export function MobileWorldView() {
   const {
+    params,
     level,
     mode,
     setMode,
@@ -77,6 +80,7 @@ export function MobileWorldView() {
   const [explainerOpen, setExplainerOpen] = useState(false)
   const [roleFilter, setRoleFilter] = useState(false)
   const [tourIndex, setTourIndex] = useState(0)
+  const intro = useWorldIntro(params, `${level}|${mode}|${activeBuildingId ?? ''}`)
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const roleLabel = selectedPersona ? PERSONAS[selectedPersona].label : null
   const roleBuildingSet = useMemo(
@@ -163,6 +167,12 @@ export function MobileWorldView() {
     }
   }
 
+  const takeTour = () => {
+    intro.close()
+    setTourIndex(0)
+    handleSelectTab('tour')
+  }
+
   const shareUrl = selected
     ? `/world?level=city&building=${selected.id}${useCaseId ? `&usecase=${encodeURIComponent(useCaseId)}` : ''}${mode !== 'normal' ? `&mode=${mode}` : ''}${mode === 'quantum' && quantumFocus !== 'all' ? `&focus=${quantumFocus}` : ''}`
     : undefined
@@ -190,14 +200,24 @@ export function MobileWorldView() {
                 </span>{' '}
                 use quantum-vulnerable public keys ({facts.summary.productionPqcServices} PQC).
               </span>
-              <Button
-                type="button"
-                variant="link"
-                className="h-auto shrink-0 p-0 text-xs font-bold"
-                onClick={() => setMode('quantum')}
-              >
-                Try Quantum →
-              </Button>
+              <span className="flex shrink-0 flex-col items-end gap-1">
+                <Button
+                  type="button"
+                  variant="link"
+                  className="h-auto p-0 text-xs font-bold"
+                  onClick={intro.show}
+                >
+                  How it works
+                </Button>
+                <Button
+                  type="button"
+                  variant="link"
+                  className="h-auto p-0 text-xs font-bold"
+                  onClick={() => setMode('quantum')}
+                >
+                  Try Quantum →
+                </Button>
+              </span>
             </>
           ) : (
             <>
@@ -380,6 +400,17 @@ export function MobileWorldView() {
             ) : undefined}
           </BuildingPanel>
         )}
+      </MobileSheet>
+
+      {/* First-visit card, reopened from "How it works" */}
+      <MobileSheet
+        open={intro.open && !selected && !story}
+        onClose={intro.close}
+        title={WORLD_INTRO_TITLE}
+        maxHeightClassName="max-h-[74dvh]"
+        testId="mobile-world-intro-sheet"
+      >
+        <WorldIntroSheetBody onSelect={intro.close} onTour={takeTour} />
       </MobileSheet>
 
       {/* Mode Explainer MobileSheet */}
