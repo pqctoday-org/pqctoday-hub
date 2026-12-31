@@ -13,7 +13,8 @@ export const CRYPTO_FAMILY_ITEMS = [
   { id: 'All', label: 'All Families' },
   { id: 'Lattice', label: 'Lattice' },
   { id: 'Code-based', label: 'Code-based' },
-  { id: 'Hash-based', label: 'Hash-based' },
+  // FAEST and AIMer rest on symmetric ciphers, not on a hash tree; NIST lists FAEST as symmetric-based.
+  { id: 'Hash-based', label: 'Hash- or symmetric-based' },
   // P2.1 (2026-05-22): renamed from 'Hybrid' to 'Composite (math)' to
   // disambiguate from protocol-level "hybrid signature". The loader maps
   // legacy CSV 'Hybrid' → 'Composite' so this id matches the data.
@@ -67,16 +68,17 @@ export const REGION_ITEMS = [
   { id: 'Global', label: 'Global' },
 ]
 
+// The words are the ones the row chips (`tierChip`) and the legend use. The ids stay: links carry them.
 export const STATUS_ITEMS = [
   { id: 'All', label: 'All Statuses' },
-  { id: 'published-standard', label: 'Published standard' },
+  { id: 'published-standard', label: 'Final' },
   { id: 'selected-for-standardization', label: 'Selected; standard pending' },
-  { id: 'standards-draft', label: 'Draft standard' },
-  { id: 'candidate', label: 'Active candidate' },
-  { id: 'regional-standard', label: 'Regional recommendation or selection' },
-  { id: 'not-selected', label: 'Withdrawn, eliminated, or not selected' },
+  { id: 'standards-draft', label: 'Draft' },
+  { id: 'candidate', label: 'Candidate' },
+  { id: 'regional-standard', label: 'Listed in guidance, or national winner' },
+  { id: 'not-selected', label: 'Not selected or withdrawn' },
   { id: 'non-standardized', label: 'Outside a standards track' },
-  { id: 'unverified', label: 'Evidence not yet verified' },
+  { id: 'unverified', label: 'Not verified' },
 ]
 
 export const LEVEL_ITEMS = [

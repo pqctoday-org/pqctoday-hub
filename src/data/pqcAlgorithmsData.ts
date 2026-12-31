@@ -365,8 +365,9 @@ export function formatLinkQuality(algo: AlgorithmDetail): string {
  * never the internal id (e.g. 'round2-candidate').
  */
 export function statusTierLabel(tier: AlgorithmStatusTier): string {
-  if (tier === 'final') return 'Published standard'
-  if (tier === 'regional') return 'Regional recommendation or selection'
+  if (tier === 'final') return 'Final'
+  if (tier === 'regional') return 'Listed in guidance, or national winner'
+  if (tier === 'round4-not-selected' || tier === 'eliminated') return 'Not selected or withdrawn'
   return tierBadge(tier)?.label ?? tier
 }
 

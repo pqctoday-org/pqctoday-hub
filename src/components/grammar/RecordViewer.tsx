@@ -45,6 +45,8 @@ export interface ViewerRecord {
   tag: string
   /** The record's type chip text, e.g. "Threat". */
   typeLabel: string
+  /** V3: leave the raw ID out of the metadata block (a record nobody looks up by its ID). */
+  hideTag?: boolean
   /** V1: the status chip, if the type has one. */
   status?: ChipProps
   /** V1: more chips after the status chip (a freshness chip). */
@@ -412,7 +414,7 @@ export function RecordViewer({
           >
             <div className="flex flex-wrap items-center gap-2">
               <Chip family="category" word={R.typeLabel} />
-              <code className="type-code text-muted-foreground">{R.tag}</code>
+              {!R.hideTag && <code className="type-code text-muted-foreground">{R.tag}</code>}
             </div>
             {(R.issuedBy || R.date) && (
               <p>

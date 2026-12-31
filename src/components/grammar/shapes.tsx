@@ -193,6 +193,12 @@ export interface ListPageProps {
   facets?: React.ReactNode
   /** The facet column's name (default "Filter the list"). */
   facetsLabel?: string
+  /** Keep the facet column in view beside a long list; it scrolls on its own when it is taller than the window. */
+  stickyFacets?: boolean
+  /** Put the Split Preview button at the top right of the main column, beside the intro, instead of on a line of its own. */
+  inlinePreviewToggle?: boolean
+  /** A keyboard link to the main block, shown on focus: the filters before it can be fifty stops. */
+  skipToMain?: string
   /** The main block: `RecordList`, `DataTable`, `CardGrid` or a chart and its list. Its tools sit in its heading's `aside`. */
   main: React.ReactNode
   /** R-Next (ladder level 3): `NextAction` following the main answer. */
@@ -216,6 +222,9 @@ export function ListPage({
   tiles,
   facets,
   facetsLabel = 'Filter the list',
+  stickyFacets = false,
+  inlinePreviewToggle = false,
+  skipToMain,
   main,
   nextAction,
   sections,
@@ -226,33 +235,53 @@ export function ListPage({
   useFirstScreenCheck(ref, 'list')
   const phone = useIsMobileShell()
   const [splitPreview, setSplitPreview] = React.useState(false)
+  const mainRef = React.useRef<HTMLDivElement>(null)
   const inForce = phone ? withRoleNarrowing(activeFilters, roleNarrowing) : activeFilters
+  const previewToggle =
+    viewer !== undefined && !phone ? (
+      <div
+        className={cn(
+          'hidden xl:flex justify-end',
+          inlinePreviewToggle && 'xl:absolute xl:right-0 xl:top-0'
+        )}
+      >
+        {/* eslint-disable-next-line no-restricted-syntax -- compact 28px grammar view-layout toggle pill */}
+        <button
+          type="button"
+          data-split-preview-toggle
+          aria-pressed={splitPreview}
+          onClick={() => setSplitPreview((v) => !v)}
+          className={cn(
+            'inline-flex h-7 items-center gap-1.5 rounded-[4px] border px-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+            splitPreview
+              ? 'border-highlight-border bg-highlight text-foreground'
+              : 'border-border bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground'
+          )}
+        >
+          <span>Split Preview</span>
+        </button>
+      </div>
+    ) : null
+  const skipLink = skipToMain ? (
+    // eslint-disable-next-line no-restricted-syntax -- an in-page anchor would change the address the page reads its filters from
+    <button
+      type="button"
+      data-skip-to-main
+      className="sr-only focus:not-sr-only focus:self-start focus:rounded-[4px] focus:border focus:border-border focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-medium"
+      onClick={() => mainRef.current?.focus()}
+    >
+      {skipToMain}
+    </button>
+  ) : null
   const content = (
     <>
+      {skipLink}
       <Slot name="filters">{filters}</Slot>
       <Slot name="activeFilters">
         {inForce && inForce.filters.length > 0 ? <ActiveFilters {...inForce} /> : null}
       </Slot>
       <Slot name="tiles">{tiles}</Slot>
-      {viewer !== undefined && !phone && (
-        <div className="hidden xl:flex justify-end">
-          {/* eslint-disable-next-line no-restricted-syntax -- compact 28px grammar view-layout toggle pill */}
-          <button
-            type="button"
-            data-split-preview-toggle
-            aria-pressed={splitPreview}
-            onClick={() => setSplitPreview((v) => !v)}
-            className={cn(
-              'inline-flex h-7 items-center gap-1.5 rounded-[4px] border px-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
-              splitPreview
-                ? 'border-highlight-border bg-highlight text-foreground'
-                : 'border-border bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground'
-            )}
-          >
-            <span>Split Preview</span>
-          </button>
-        </div>
-      )}
+      {!inlinePreviewToggle && previewToggle}
       <div
         data-shape-slot="main"
         data-split-preview={splitPreview && Boolean(viewer) ? 'true' : undefined}
@@ -271,12 +300,27 @@ export function ListPage({
           <aside
             aria-label={facetsLabel}
             data-shape-slot="facets"
-            className="lg:border-r lg:border-border lg:pr-4"
+            className={cn(
+              'lg:border-r lg:border-border lg:pr-4',
+              stickyFacets &&
+                'lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto'
+            )}
           >
             {facets}
           </aside>
         )}
-        <div className="flex min-w-0 flex-col gap-2">{main}</div>
+        <div
+          ref={mainRef}
+          tabIndex={skipToMain ? -1 : undefined}
+          className={cn(
+            'flex min-w-0 flex-col gap-2',
+            skipToMain && 'scroll-mt-20 focus:outline-none',
+            inlinePreviewToggle && 'xl:relative'
+          )}
+        >
+          {inlinePreviewToggle && previewToggle}
+          {main}
+        </div>
         {splitPreview && viewer && (
           <div className="hidden xl:block xl:border-l xl:border-border xl:pl-5 [&_[data-record-viewer]]:xl:static [&_[data-record-viewer]]:xl:w-full [&_[data-record-viewer]]:xl:border-0 [&_[data-record-viewer]]:xl:max-h-[calc(100dvh-9rem)]">
             {viewer}

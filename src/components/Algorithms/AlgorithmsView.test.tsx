@@ -387,7 +387,7 @@ describe('AlgorithmsView', () => {
           developer: /explicit maturity filters/,
           architect: /Use the Transition tab/,
           researcher: /Validation › Implementation Attacks has the side-channel/,
-          ops: /Start with Published standard/,
+          ops: /Start with the Final status filter/,
         }
         expect(await screen.findByText(hintMarkers[persona])).toBeInTheDocument()
         unmount()

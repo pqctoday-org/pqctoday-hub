@@ -5,7 +5,7 @@ export function AlgorithmStatusDetails({ name }: { name: string }) {
   const assertions = getAlgorithmStatusAssertions(name)
   if (!assertions.length) return null
   return (
-    <details className="text-[10px] font-normal normal-case text-muted-foreground">
+    <details className="type-small font-normal normal-case text-muted-foreground">
       <summary className="cursor-pointer">Status context</summary>
       <ul className="space-y-2 p-2 max-w-md">
         {assertions.map((a) => (
@@ -21,7 +21,10 @@ export function AlgorithmStatusDetails({ name }: { name: string }) {
               </p>
             )}
             {a.evidenceState === 'needs-review' && (
-              <p>Exact national/parameter scope needs further source review.</p>
+              <p>
+                The source does not settle which countries and parameter sets this covers; read it
+                before relying on it.
+              </p>
             )}
             <a className="underline" href={a.sourceUrl} target="_blank" rel="noopener noreferrer">
               Source

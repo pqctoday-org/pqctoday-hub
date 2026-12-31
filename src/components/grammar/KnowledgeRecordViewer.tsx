@@ -52,6 +52,12 @@ export interface ViewerExtra {
   nextAction?: NextActionProps
   /** V3: one more line under the identity line. */
   identityNote?: string
+  /** V3: the type in the page's own words, for a record whose file type is a table name. */
+  typeLabel?: string
+  /** V3: leave out the raw ID, for a record a reader never looks up by it. */
+  hideTag?: boolean
+  /** V4: leave out the review line; the page's own panel says what each fact rests on. */
+  hideProvenance?: boolean
   /** V9: whether the page already keeps this record (Save then shows as pressed). */
   saved?: boolean
   /** The Endorse and Flag addresses the page prepared (they carry the record's own details); without them the viewer builds the plain ones. */
@@ -153,7 +159,9 @@ export function toViewerRecord(
     .map(([k, v]) => ({ key: k, value: factValue(k, v) }))
   return {
     tag: rec.id,
-    typeLabel: sentenceCase(rec.kind || recordTypeInfo(rec.type)?.type || rec.type),
+    hideTag: extra?.hideTag,
+    typeLabel:
+      extra?.typeLabel ?? sentenceCase(rec.kind || recordTypeInfo(rec.type)?.type || rec.type),
     title: rec.label || null,
     titleFromSummary: !rec.label,
     status: extra?.status,
@@ -165,11 +173,13 @@ export function toViewerRecord(
     // The page's own summary wins when it gives one (a page holds the full text; the file's extract is cut short).
     summary: extra?.summary || rec.extract,
     nextAction: extra?.nextAction,
-    provenance: {
-      reviewed: Boolean(rec.verified),
-      verified: rec.verified ?? null,
-      sourceHref: extra?.sourceHref,
-    },
+    provenance: extra?.hideProvenance
+      ? undefined
+      : {
+          reviewed: Boolean(rec.verified),
+          verified: rec.verified ?? null,
+          sourceHref: extra?.sourceHref,
+        },
     facts: [...own, ...(extra?.facts ?? [])],
     detail: extra?.detail,
     sourceAndTrust: extra?.sourceAndTrust,

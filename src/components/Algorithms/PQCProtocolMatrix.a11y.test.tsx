@@ -56,8 +56,8 @@ describe('PQCProtocolMatrix — structure and wording', () => {
     // Every tone uses a theme colour token, never an opacity suffix on the
     // `.bg-status-*` component classes (those emit no CSS).
     for (const c of cells) expect(c.className).not.toMatch(/(bg|border)-status-[a-z]+\//)
-    expect(within(table).getAllByText(/I-D|WG Doc|RFC Ed Queue|IESG|WG LC/).length).toBeGreaterThan(
-      0
-    )
+    expect(
+      within(table).getAllByText(/Individual draft|Working group|RFC Editor queue|IESG/).length
+    ).toBeGreaterThan(0)
   })
 })

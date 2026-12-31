@@ -80,9 +80,9 @@ describe('one text per field across surfaces', () => {
   })
 
   it('names maturity tiers in reader words, never internal ids', () => {
-    expect(statusTierLabel('final')).toBe('Published standard')
+    expect(statusTierLabel('final')).toBe('Final')
     expect(statusTierLabel('round2-candidate')).toBe('Candidate')
-    expect(statusTierLabel('regional')).toBe('Regional recommendation or selection')
+    expect(statusTierLabel('regional')).toBe('Listed in guidance, or national winner')
   })
 })
 

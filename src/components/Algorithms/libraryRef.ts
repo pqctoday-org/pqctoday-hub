@@ -32,8 +32,7 @@ const SPEC_ALIASES: Record<string, string> = {
   // pre-quantum spec as if it were the cited v3.0 CSD01. Falls through to the
   // `?q=` search fallback below, which is honestly labeled as a search.
   'Signal-PQXDH-Rev3': 'Signal-PQXDH-Spec',
-  // Library only has the UEFI 2.10 write-up cached; 2.11 (current) adds no PQC
-  // content of its own, so the underlying PQC-readiness story is identical.
+  // The record's id still says 2.10; its document is UEFI Specification Release 2.11.
   'UEFI-2.11': 'UEFI-SPEC-2.10-SecureBoot',
   '3GPP-TR-33.938': '3GPP-PQC-Study-2025',
   // Per-cell references (DimensionRef.id) use the space-separated vendor form that

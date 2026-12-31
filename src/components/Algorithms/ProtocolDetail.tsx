@@ -16,7 +16,6 @@ import {
 import {
   PROTOCOL_MATRIX,
   DRAFT_STAGE_LEVEL,
-  DRAFT_STAGE_SHORT,
   type DeploymentPosture,
   type DimensionRef,
   type DimensionStatus,
@@ -31,6 +30,7 @@ import {
 } from '../../data/pqcProtocolMatrix'
 import { KnowledgeRecordViewer, RoleButton, type ViewerExtra } from '@/components/grammar'
 import { SpecLink } from './SpecLink'
+import { specOwner, stageLabel, type SpecOwner } from './protocolStageWords'
 import { resolveToolLink, toolLinkLabel, toolLinkTitle } from './matrixToolLink'
 import { SuccessorButton } from './SuccessorButton'
 import { replacedRows, successorOf } from './protocolMatrixState'
@@ -44,21 +44,6 @@ interface ProtocolDetailProps {
   /** Opens another protocol in the same viewer (the successor of a deprecated row, or a
    *  row it replaces). Omit to leave those names as plain text. */
   onSelectProtocol?: (row: ProtocolMatrixRow) => void
-}
-
-function dimensionLabel(value: DimensionStatusValue): string {
-  switch (value) {
-    case 'rfc':
-      return '✓ RFC'
-    case 'draft':
-      return '⊳ Draft'
-    case 'experimental':
-      return '⚠ Experimental'
-    case 'none':
-      return '✗ None'
-    case 'na':
-      return '— N/A'
-  }
 }
 
 function dimensionTone(value: DimensionStatusValue): string {
@@ -140,6 +125,7 @@ function testabilityTone(value: TestabilityValue): string {
 
 interface DimensionPanelProps {
   label: string
+  owner: SpecOwner
   status: DimensionStatus
 }
 
@@ -182,11 +168,10 @@ function DimensionRefRow({ cellRef }: { cellRef: DimensionRef }) {
   )
 }
 
-function DimensionPanel({ label, status }: DimensionPanelProps) {
+function DimensionPanel({ label, status, owner }: DimensionPanelProps) {
   const useStage = Boolean(status.stage)
   const toneClass = useStage ? dimensionStageTone(status) : dimensionTone(status.value)
-  const stageLevel = status.stage ? DRAFT_STAGE_LEVEL[status.stage] : null
-  const stageLabel = status.stage ? DRAFT_STAGE_SHORT[status.stage] : null
+  const stage = stageLabel(status, owner)
   return (
     <div className="rounded-2xl border border-border bg-card/50 p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
@@ -194,15 +179,14 @@ function DimensionPanel({ label, status }: DimensionPanelProps) {
         <span
           className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium ${toneClass}`}
         >
-          {stageLabel ? (
+          {stage.level !== null && (
             <>
-              <span className="font-semibold tabular-nums">{stageLevel}</span>
+              <span className="font-semibold tabular-nums">{stage.level}</span>
               <span>·</span>
-              <span>{stageLabel}</span>
             </>
-          ) : (
-            dimensionLabel(status.value)
           )}
+          {stage.mark && <span aria-hidden="true">{stage.mark}</span>}
+          <span>{stage.word}</span>
         </span>
       </div>
       {status.stageNote && useStage && (
@@ -345,25 +329,25 @@ function PlaygroundCard({ tool }: { tool: PlaygroundTool }) {
       </div>
       <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 type-small">
         <span className="text-muted-foreground">
-          pKEM:{' '}
+          Pure KEM:{' '}
           <span className={testabilityTone(tool.testability.pureKem)}>
             {testabilityLabel(tool.testability.pureKem)}
           </span>
         </span>
         <span className="text-muted-foreground">
-          hKEM:{' '}
+          Hybrid KEM:{' '}
           <span className={testabilityTone(tool.testability.hybridKem)}>
             {testabilityLabel(tool.testability.hybridKem)}
           </span>
         </span>
         <span className="text-muted-foreground">
-          pSig:{' '}
+          Pure signature:{' '}
           <span className={testabilityTone(tool.testability.pureSig)}>
             {testabilityLabel(tool.testability.pureSig)}
           </span>
         </span>
         <span className="text-muted-foreground">
-          hSig:{' '}
+          Hybrid signature:{' '}
           <span className={testabilityTone(tool.testability.hybridSig)}>
             {testabilityLabel(tool.testability.hybridSig)}
           </span>
@@ -425,6 +409,7 @@ export function ProtocolDetail({ protocol, onSelectProtocol }: ProtocolDetailPro
         : undefined,
     [protocol]
   )
+  const owner = specOwner(protocol)
   const successor = successorOf(protocol)
   const replaces = useMemo(() => replacedRows(protocol), [protocol])
 
@@ -503,10 +488,18 @@ export function ProtocolDetail({ protocol, onSelectProtocol }: ProtocolDetailPro
       <section>
         <h3 className="type-block-title mb-2">Standardization status</h3>
         <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-          <DimensionPanel label="Pure KEM" status={protocol.dimensions.pureKem} />
-          <DimensionPanel label="Hybrid KEM" status={protocol.dimensions.hybridKem} />
-          <DimensionPanel label="Pure Signature" status={protocol.dimensions.pureSig} />
-          <DimensionPanel label="Hybrid Signature" status={protocol.dimensions.hybridSig} />
+          <DimensionPanel label="Pure KEM" status={protocol.dimensions.pureKem} owner={owner} />
+          <DimensionPanel label="Hybrid KEM" status={protocol.dimensions.hybridKem} owner={owner} />
+          <DimensionPanel
+            label="Pure Signature"
+            status={protocol.dimensions.pureSig}
+            owner={owner}
+          />
+          <DimensionPanel
+            label="Hybrid Signature"
+            status={protocol.dimensions.hybridSig}
+            owner={owner}
+          />
         </div>
       </section>
 

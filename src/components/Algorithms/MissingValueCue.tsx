@@ -1,17 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { isMissingDataLabel } from '@/components/ui/missingData'
-import { NeedsDataCue } from '@/components/ui/NeedsDataCue'
+
+/** What an empty cell means, in words a reader can use. The data keeps its own state names. */
+const READER_WORDS: Record<string, string> = {
+  'Research needed': 'Not recorded yet',
+  'Not applicable': 'Does not apply',
+}
 
 /**
- * Renders a value's text; when it is one of the missing-data words (e.g. "Not measured"),
- * separates the italic label from the "Needs data" cue with a real space and flex gap so
- * neither visual layout nor copied/screen-reader text collapses into "Not measuredNeeds data".
+ * A value's text; when it is one of the missing-data words, the reader's word for it in muted italics,
+ * so it never reads as a measured value.
  */
 export function SpacedMissingAwareText({ text }: { text: string }) {
   if (!isMissingDataLabel(text)) return <>{text}</>
+  const word = text.trim()
   return (
-    <span className="inline-flex flex-wrap items-center gap-x-1 gap-y-0.5">
-      <span className="italic text-muted-foreground">{text}</span> <NeedsDataCue />
+    <span className="italic text-muted-foreground" data-testid="missing-value">
+      {/* eslint-disable-next-line security/detect-object-injection -- one of four fixed words */}
+      {Object.hasOwn(READER_WORDS, word) ? READER_WORDS[word] : word}
     </span>
   )
 }

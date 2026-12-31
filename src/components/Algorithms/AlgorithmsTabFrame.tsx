@@ -48,6 +48,9 @@ export function AlgorithmsTabFrame({
 }: AlgorithmsTabFrameProps) {
   return (
     <ListPage
+      stickyFacets
+      inlinePreviewToggle
+      skipToMain="Skip to the list"
       header={shell?.header ?? null}
       notice={
         shell?.notice || tabNotice ? (

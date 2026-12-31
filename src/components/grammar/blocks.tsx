@@ -139,7 +139,17 @@ export interface DataSelect<T> {
   header?: string
 }
 
+/** What a reader opened in a table: the rows with their children shown, and how many rows are listed. */
+export interface TableLayout {
+  open: readonly string[]
+  shown: number
+}
+
 export interface DataTableProps<T> extends BlockBase {
+  /** Start with this layout (a page that brings the reader back to the table they left). */
+  restore?: TableLayout
+  /** Called with the layout whenever it changes, so the page can keep it. */
+  onLayoutChange?: (layout: TableLayout) => void
   columns: DataColumn<T>[]
   rows: T[]
   getTag: (row: T) => string
@@ -232,10 +242,15 @@ export function DataTable<T>({
   childrenLabel,
   flowing = false,
   expandWhen,
+  restore,
+  onLayoutChange,
   ...frame
 }: DataTableProps<T>) {
-  const [shown, setShown] = React.useState(pageSize ?? Number.POSITIVE_INFINITY)
-  const [openRows, setOpenRows] = React.useState<ReadonlySet<string>>(new Set())
+  const [shown, setShown] = React.useState(restore?.shown ?? pageSize ?? Number.POSITIVE_INFINITY)
+  const [openRows, setOpenRows] = React.useState<ReadonlySet<string>>(new Set(restore?.open))
+  React.useEffect(() => {
+    onLayoutChange?.({ open: [...openRows], shown })
+  }, [onLayoutChange, openRows, shown])
   // A marked row (a link, a highlight) or a row whose children a link opens is always on the page,
   // even past the 25 shown: the list grows to reach the last one.
   const lastMarked = allRows.reduce(
@@ -434,7 +449,7 @@ export function DataTable<T>({
                     <RoleButton
                       emphasis="quiet"
                       dense
-                      className="type-eyebrow h-auto whitespace-normal p-0 text-left !no-underline underline-offset-2 hover:!underline"
+                      className="type-eyebrow h-auto whitespace-normal p-0 text-left !text-[length:inherit] !no-underline underline-offset-2 hover:!underline"
                       onClick={() => onSort(c.key)}
                     >
                       {c.header}
@@ -572,6 +587,8 @@ export function CompareBlock({ fields, columns, onRemove, ...frame }: CompareBlo
 export interface StatTile {
   id: string
   label: string
+  /** Shown in place of `label` where the strip is narrow; a screen reader still hears `label`. */
+  shortLabel?: string
   value: string
   hint?: string
   /** A short cue word for a tile past its threshold, drawn under the value ("Review cue"). */
@@ -605,7 +622,7 @@ export interface StatTilesProps extends BlockBase {
 
 /** The whole tile as a compact inline metric control (filtering button or link). */
 const tileControlClass =
-  'inline-flex min-h-[2.25rem] max-md:min-h-touch items-baseline gap-1.5 rounded-[4px] border border-transparent bg-transparent px-2.5 py-1 text-left transition-colors hover:border-border hover:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight'
+  'inline-flex min-h-[2.25rem] max-md:min-h-touch items-center gap-1.5 rounded-[4px] border border-transparent bg-transparent px-2.5 py-1 text-left transition-colors hover:border-border hover:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight'
 
 export function StatTiles({
   tiles,
@@ -635,7 +652,16 @@ export function StatTiles({
               >
                 {t.value}
               </span>
-              <span className="text-xs text-muted-foreground">{t.label}</span>
+              {t.shortLabel ? (
+                <>
+                  <span className="text-xs text-muted-foreground" aria-hidden="true">
+                    {t.shortLabel}
+                  </span>
+                  <span className="sr-only">{t.label}</span>
+                </>
+              ) : (
+                <span className="text-xs text-muted-foreground">{t.label}</span>
+              )}
               {t.hint && <span className="sr-only">{t.hint}</span>}
               {t.cue && (
                 <span className="type-eyebrow text-status-warning" data-stat-cue>

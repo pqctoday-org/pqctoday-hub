@@ -6,8 +6,6 @@ import {
   PROTOCOL_MATRIX,
   PROTOCOL_MATRIX_LAST_UPDATED,
   TRANSPORT_ISSUES,
-  DRAFT_STAGE_LEVEL,
-  DRAFT_STAGE_SHORT,
   stageCollapseAt,
   granularityForPersona,
   type DeploymentPosture,
@@ -62,6 +60,7 @@ import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { useScrollToDeepLinkTarget, deepLinkSelector } from '@/hooks/useScrollToDeepLinkTarget'
 import { resolveToolLink, toolLinkLabel, toolLinkTitle } from './matrixToolLink'
 import { SpecLink } from './SpecLink'
+import { specOwner, stageLabel, stageText, type SpecOwner } from './protocolStageWords'
 import { SuccessorButton } from './SuccessorButton'
 import {
   matrixSortParam,
@@ -82,6 +81,8 @@ import {
 
 interface DimensionBadgeProps {
   status: DimensionStatus
+  /** Who specifies the protocol: only IETF work is placed on the 0 to 7 scale. */
+  owner: SpecOwner
   /** When true, drop the per-cell ref chips + stage caption — chip tooltip + modal carry them. */
   compact?: boolean
   /** Transport-layer blocker names to surface in the compact tooltip (heatmap mode only). */
@@ -97,21 +98,6 @@ export function shortRefLabel(id: string): string {
   if (id.startsWith('draft-ietf-')) return id.slice('draft-ietf-'.length)
   if (id.startsWith('draft-')) return id.slice('draft-'.length)
   return id
-}
-
-function dimensionLabel(value: DimensionStatusValue): string {
-  switch (value) {
-    case 'rfc':
-      return '✓ RFC'
-    case 'draft':
-      return '⊳ Draft'
-    case 'experimental':
-      return '⚠ Experimental'
-    case 'none':
-      return '✗ None'
-    case 'na':
-      return '— N/A'
-  }
 }
 
 function dimensionTone(value: DimensionStatusValue): string {
@@ -231,14 +217,14 @@ function DimensionRefChip({ cellRef }: { cellRef: DimensionRef }) {
 
 function DimensionBadge({
   status,
+  owner,
   compact = false,
   blockerNames,
   granularity = 'full',
 }: DimensionBadgeProps) {
   const useStage = Boolean(status.stage)
   const toneClass = useStage ? dimensionStageTone(status, granularity) : dimensionTone(status.value)
-  const stageLabel = status.stage ? DRAFT_STAGE_SHORT[status.stage] : null
-  const stageLevel = status.stage ? DRAFT_STAGE_LEVEL[status.stage] : null
+  const label = stageLabel(status, owner)
   // Persona-collapsed tier — exposed via data-attr so E2E can assert palette
   // count without scraping Tailwind class strings (see plan §Risks #2).
   const stageTier = status.stage ? stageCollapseAt(status.stage, granularity) : null
@@ -263,15 +249,14 @@ function DimensionBadge({
           title={tooltip}
           data-stage-tier={stageTier ?? undefined}
         >
-          {stageLabel ? (
+          {label.level !== null && (
             <>
-              <span className="font-semibold tabular-nums">{stageLevel}</span>
+              <span className="font-semibold tabular-nums">{label.level}</span>
               <span className="opacity-50">·</span>
-              <span>{stageLabel}</span>
             </>
-          ) : (
-            dimensionLabel(status.value)
           )}
+          {label.mark && <span aria-hidden="true">{label.mark}</span>}
+          <span>{label.word}</span>
         </span>
         <DeploymentBadge status={status} />
       </div>
@@ -818,10 +803,12 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
     header,
     className: 'w-[128px] max-w-[128px]',
     phone: key === 'pureKem' || key === 'hybridKem' ? 'meta' : undefined,
-    phoneText: (p) => dimensionLabel(p.dimensions[key].value),
+    // The card puts the column's name before this.
+    phoneText: (p) => stageText(p.dimensions[key], specOwner(p)),
     render: (p) => (
       <DimensionBadge
         status={p.dimensions[key]}
+        owner={specOwner(p)}
         compact
         blockerNames={effectiveBlockers(p.id)}
         granularity={effectiveGranularity}
@@ -954,11 +941,11 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
 
   // ── The facet column: Status, availability, and the deprecated rows (with counts) ──
   const STATUS_CHOICES: { id: DimensionStatusValue; label: string }[] = [
-    { id: 'rfc', label: 'RFC (published)' },
+    { id: 'rfc', label: 'Final (RFC or other standard)' },
     { id: 'draft', label: 'Draft' },
     { id: 'experimental', label: 'Experimental' },
-    { id: 'none', label: 'None' },
-    { id: 'na', label: 'N/A' },
+    { id: 'none', label: 'None yet' },
+    { id: 'na', label: 'N/A (does not apply)' },
   ]
   const AVAILABILITY_CHOICES = (Object.keys(AVAILABILITY_LABELS) as AvailabilityFilter[]).filter(
     (id) => id !== 'all'
@@ -1093,6 +1080,7 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
     {
       id: 'tracked',
       label: 'protocols tracked',
+      shortLabel: isPhone ? 'protocols' : undefined,
       value: String(filteredRows.length),
       hint: filteredRows.length !== shownTotal ? `of ${shownTotal}` : undefined,
       action: 'See the list ›',
@@ -1102,6 +1090,7 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
     {
       id: 'final',
       label: 'with a final spec',
+      shortLabel: isPhone ? 'final' : undefined,
       value: String(rowsWith(['rfc'], 'all').length),
       action: 'Filter the list ›',
       pressed: statusFilter.length === 1 && statusFilter[0] === 'rfc',
@@ -1110,6 +1099,7 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
     {
       id: 'draft',
       label: 'with a draft spec',
+      shortLabel: isPhone ? 'draft' : undefined,
       value: String(rowsWith(['draft'], 'all').length),
       action: 'Filter the list ›',
       pressed: statusFilter.length === 1 && statusFilter[0] === 'draft',
@@ -1118,6 +1108,7 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
     {
       id: 'deployment',
       label: 'with reviewed deployment evidence',
+      shortLabel: isPhone ? 'deployed' : undefined,
       value: String(rowsWith([], 'has-deployment').length),
       action: 'Filter the list ›',
       pressed: availabilityFilter === 'has-deployment',
@@ -1257,6 +1248,7 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
                   <span className="type-small w-24 shrink-0 text-muted-foreground">{label}</span>
                   <DimensionBadge
                     status={p.dimensions[key]}
+                    owner={specOwner(p)}
                     compact
                     blockerNames={effectiveBlockers(p.id)}
                     granularity={effectiveGranularity}
@@ -1282,7 +1274,7 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
     {
       id: 'ietf-stage-scale',
       title: 'IETF stage scale and legend',
-      summary: 'What the stages 0 to 7 and the coarse RFC, Draft, Exp, None and N/A marks mean',
+      summary: 'What the stages 1 to 7 and the words Final, Draft, None and N/A mean',
       content: (
         <div className="flex flex-col gap-3">
           {personaGranularity !== 'full' && (
@@ -1413,9 +1405,8 @@ function StageLegend() {
         <span className="text-muted-foreground">IETF stage</span>
         <div
           className="inline-flex overflow-hidden rounded-md border border-border type-small tabular-nums"
-          aria-label="IETF maturity stages 0 through 7"
+          aria-label="IETF maturity stages 1 through 7"
         >
-          <span className="bg-muted px-1.5 py-0.5 text-muted-foreground">0</span>
           <span className="bg-status-error/15 px-1.5 py-0.5 text-status-error">1</span>
           <span className="bg-status-warning/10 px-1.5 py-0.5 text-status-warning">2</span>
           <span className="bg-status-warning/20 px-1.5 py-0.5 text-status-warning">3</span>
@@ -1424,16 +1415,16 @@ function StageLegend() {
           <span className="bg-status-success/15 px-1.5 py-0.5 text-status-success">6</span>
           <span className="bg-status-success/30 px-1.5 py-0.5 text-status-success">7</span>
         </div>
-        <span className="text-muted-foreground">0 None → 7 RFC</span>
-        <span className="ml-2 text-muted-foreground">Coarse fallback</span>
+        <span className="text-muted-foreground">1 need identified → 7 RFC</span>
+        <span className="ml-2 text-muted-foreground">Specified outside the IETF</span>
         <span className="rounded border border-status-success/30 bg-status-success/15 px-1.5 py-0.5 text-status-success">
-          ✓ RFC
+          Final
         </span>
         <span className="rounded border border-primary/30 bg-primary/15 px-1.5 py-0.5 text-primary">
-          ⊳ Draft
+          Draft
         </span>
         <span className="rounded border border-status-warning/30 bg-status-warning/15 px-1.5 py-0.5 text-status-warning">
-          ⚠ Exp
+          Experimental
         </span>
         <span className="rounded border border-status-error/30 bg-status-error/10 px-1.5 py-0.5 text-status-error">
           ✗ None
@@ -1442,11 +1433,17 @@ function StageLegend() {
           — N/A
         </span>
       </div>
-      <Expander compact title="What stages 0–7 mean">
+      <Expander compact title="What the marks and stages mean">
         <dl className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 type-small text-muted-foreground">
           <div>
-            <dt className="inline font-semibold text-foreground">0:</dt>{' '}
-            <dd className="inline">No PQC track</dd>
+            <dt className="inline font-semibold text-foreground">None:</dt>{' '}
+            <dd className="inline">The protocol could use it, but no specification exists</dd>
+          </div>
+          <div>
+            <dt className="inline font-semibold text-foreground">N/A:</dt>{' '}
+            <dd className="inline">
+              Does not apply: the protocol has no such step, or it will not get post-quantum work
+            </dd>
           </div>
           <div>
             <dt className="inline font-semibold text-foreground">1:</dt>{' '}
@@ -1514,9 +1511,10 @@ function StageLegend() {
           </li>
         </ol>
         <p>
-          The 0–7 colors track exactly this order (IESG review correctly outranks IETF Last Call).
-          Non-IETF rows — OASIS PKCS#11 / KMIP, Signal, Sigstore — sit off this ladder and use the
-          coarse RFC / Draft / Exp colors instead.
+          The stage colors follow this order (IESG review outranks IETF Last Call). Protocols
+          specified outside the IETF, such as the TPM (TCG), PKCS #11 and KMIP (OASIS), are not on
+          this ladder: their cells name the body and say Final, Draft or Experimental, with no
+          number.
         </p>
       </div>
     </div>

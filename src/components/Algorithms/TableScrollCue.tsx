@@ -20,10 +20,16 @@ function scrollBoxOf(table: Element): HTMLElement | null {
   return null
 }
 
-/** The scrolling box of the table nearest to the cue: the closest ancestor of the cue that holds one. */
+/**
+ * The scrolling box of the table nearest to the cue: in the closest ancestor of the cue that holds
+ * one, the first table after the cue (a page may have smaller tables before it), otherwise the first.
+ */
 function findBox(from: HTMLElement): HTMLElement | null {
   for (let el = from.parentElement; el && el.tagName !== 'MAIN'; el = el.parentElement) {
-    const table = el.querySelector('table')
+    const tables = [...el.querySelectorAll('table')]
+    const table =
+      tables.find((t) => from.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) ??
+      tables[0]
     if (table) return scrollBoxOf(table)
   }
   return null

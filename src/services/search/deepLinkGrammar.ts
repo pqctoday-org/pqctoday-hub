@@ -130,6 +130,7 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'construction',
       'usecase',
       'landscapeQ',
+      'migration',
       'param',
     ],
     description: 'Algorithms',
