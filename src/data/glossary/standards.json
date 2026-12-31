@@ -202,7 +202,7 @@
     "relatedModule": "/threats",
     "complexity": "advanced",
     "category": "standard",
-    "industries": "Critical Infrastructure / Energy; Internet of Things (IoT)",
+    "industries": "Critical Infrastructure / Energy & OT; Internet of Things (IoT)",
     "place": "PQC-REGION-GLOBAL",
     "module_ids": "ot-pqc"
   },
@@ -516,7 +516,7 @@
     "relatedModule": "/learn/energy-utilities-pqc",
     "complexity": "intermediate",
     "category": "standard",
-    "industries": "Critical Infrastructure / Energy"
+    "industries": "Critical Infrastructure / Energy & OT"
   },
   {
     "id": "iec-61850",
@@ -526,7 +526,7 @@
     "relatedModule": "/learn/energy-utilities-pqc",
     "complexity": "intermediate",
     "category": "standard",
-    "industries": "Critical Infrastructure / Energy",
+    "industries": "Critical Infrastructure / Energy & OT",
     "place": "PQC-REGION-GLOBAL"
   },
   {
@@ -537,7 +537,7 @@
     "relatedModule": "/learn/ot-pqc",
     "complexity": "intermediate",
     "category": "standard",
-    "industries": "Critical Infrastructure / Energy"
+    "industries": "Critical Infrastructure / Energy & OT"
   },
   {
     "id": "ieee-2030-5",
@@ -547,7 +547,7 @@
     "relatedModule": "/learn/energy-utilities-pqc",
     "complexity": "intermediate",
     "category": "standard",
-    "industries": "Critical Infrastructure / Energy"
+    "industries": "Critical Infrastructure / Energy & OT"
   },
   {
     "id": "gina",
@@ -588,7 +588,7 @@
     "relatedModule": "/learn/aerospace-pqc",
     "complexity": "advanced",
     "category": "standard",
-    "industries": "Aerospace / Aviation"
+    "industries": "Aerospace / Aviation / Space"
   },
   {
     "id": "do-178c",
@@ -598,7 +598,7 @@
     "relatedModule": "/learn/aerospace-pqc",
     "complexity": "advanced",
     "category": "standard",
-    "industries": "Aerospace / Aviation"
+    "industries": "Aerospace / Aviation / Space"
   },
   {
     "id": "do-326a",
@@ -608,7 +608,7 @@
     "relatedModule": "/learn/aerospace-pqc",
     "complexity": "advanced",
     "category": "standard",
-    "industries": "Aerospace / Aviation",
+    "industries": "Aerospace / Aviation / Space",
     "place": "PQC-REGION-EU;US"
   },
   {
@@ -620,7 +620,7 @@
     "relatedModule": "/learn/aerospace-pqc",
     "complexity": "advanced",
     "category": "standard",
-    "industries": "Aerospace / Aviation; Government & Defense",
+    "industries": "Aerospace / Aviation / Space; Government & Defense",
     "place": "US"
   },
   {
@@ -674,7 +674,7 @@
     "relatedModule": "/learn/automotive-pqc",
     "complexity": "advanced",
     "category": "standard",
-    "industries": "Automotive / Connected Vehicles; Critical Infrastructure / Energy",
+    "industries": "Automotive / Connected Vehicles; Critical Infrastructure / Energy & OT",
     "place": "PQC-REGION-GLOBAL"
   },
   {

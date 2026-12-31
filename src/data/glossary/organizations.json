@@ -104,7 +104,7 @@
     "relatedModule": "/threats",
     "complexity": "beginner",
     "category": "organization",
-    "industries": "Critical Infrastructure / Energy; Government & Defense",
+    "industries": "Critical Infrastructure / Energy & OT; Government & Defense",
     "place": "US",
     "module_ids": "standards-bodies"
   },
@@ -340,7 +340,7 @@
     "category": "organization",
     "relatedModule": "/learn/standards-bodies",
     "place": "SG",
-    "industries": "Critical Infrastructure / Energy; Government & Defense"
+    "industries": "Critical Infrastructure / Energy & OT; Government & Defense"
   },
   {
     "id": "mas",
@@ -429,7 +429,7 @@
     "relatedModule": "/learn/standards-bodies",
     "complexity": "beginner",
     "category": "organization",
-    "industries": "Automotive / Connected Vehicles; Critical Infrastructure / Energy"
+    "industries": "Automotive / Connected Vehicles; Critical Infrastructure / Energy & OT"
   },
   {
     "id": "omb",

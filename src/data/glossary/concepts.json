@@ -380,7 +380,7 @@
     "relatedModule": "/learn/ot-pqc",
     "complexity": "intermediate",
     "category": "concept",
-    "industries": "Critical Infrastructure / Energy; Water / Wastewater"
+    "industries": "Critical Infrastructure / Energy & OT; Water / Wastewater"
   },
   {
     "id": "v2x-communication",
@@ -897,7 +897,7 @@
     "relatedModule": "/learn/energy-utilities-pqc",
     "complexity": "beginner",
     "category": "concept",
-    "industries": "Critical Infrastructure / Energy"
+    "industries": "Critical Infrastructure / Energy & OT"
   },
   {
     "id": "pem",
@@ -1295,7 +1295,7 @@
     "relatedModule": "/learn/ot-pqc",
     "complexity": "intermediate",
     "category": "concept",
-    "industries": "Critical Infrastructure / Energy"
+    "industries": "Critical Infrastructure / Energy & OT"
   },
   {
     "id": "programmable-logic-controller",
@@ -1305,7 +1305,7 @@
     "relatedModule": "/learn/ot-pqc",
     "complexity": "intermediate",
     "category": "concept",
-    "industries": "Critical Infrastructure / Energy"
+    "industries": "Critical Infrastructure / Energy & OT"
   },
   {
     "id": "remote-terminal-unit",
@@ -1315,7 +1315,7 @@
     "relatedModule": "/learn/ot-pqc",
     "complexity": "intermediate",
     "category": "concept",
-    "industries": "Critical Infrastructure / Energy"
+    "industries": "Critical Infrastructure / Energy & OT"
   },
   {
     "id": "human-machine-interface",
@@ -1325,7 +1325,7 @@
     "relatedModule": "/learn/ot-pqc",
     "complexity": "intermediate",
     "category": "concept",
-    "industries": "Critical Infrastructure / Energy"
+    "industries": "Critical Infrastructure / Energy & OT"
   },
   {
     "id": "electronic-control-unit",
@@ -1781,7 +1781,7 @@
     "relatedModule": "/learn/ot-pqc",
     "complexity": "intermediate",
     "category": "concept",
-    "industries": "Critical Infrastructure / Energy"
+    "industries": "Critical Infrastructure / Energy & OT"
   },
   {
     "id": "ied",
@@ -1792,7 +1792,7 @@
     "relatedModule": "/learn/ot-pqc",
     "complexity": "intermediate",
     "category": "concept",
-    "industries": "Critical Infrastructure / Energy"
+    "industries": "Critical Infrastructure / Energy & OT"
   },
   {
     "id": "biometric-template",
@@ -1883,7 +1883,7 @@
     "relatedModule": "/learn/aerospace-pqc",
     "complexity": "advanced",
     "category": "concept",
-    "industries": "Aerospace / Aviation"
+    "industries": "Aerospace / Aviation / Space"
   },
   {
     "id": "rad-hardened-processor",
@@ -1893,7 +1893,7 @@
     "relatedModule": "/learn/aerospace-pqc",
     "complexity": "advanced",
     "category": "concept",
-    "industries": "Aerospace / Aviation; Critical Infrastructure / Energy; Semiconductors / Secure Elements"
+    "industries": "Aerospace / Aviation / Space; Critical Infrastructure / Energy & OT; Semiconductors / Secure Elements"
   },
   {
     "id": "line-replaceable-unit",
@@ -1904,7 +1904,7 @@
     "relatedModule": "/learn/aerospace-pqc",
     "complexity": "intermediate",
     "category": "concept",
-    "industries": "Aerospace / Aviation"
+    "industries": "Aerospace / Aviation / Space"
   },
   {
     "id": "training-data-poisoning",
