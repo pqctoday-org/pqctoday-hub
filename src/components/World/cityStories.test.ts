@@ -30,13 +30,7 @@ const CITES_ITS_SOURCE = new Map<string, string>([])
 const RESEARCH_WITHOUT_AI = 'cab_fleet_control_ai'
 
 /** Pictures not drawn or not yet seen by the owner: held back until then. Empty before the release. */
-const AWAITING_PICTURES = new Set<string>([
-  'ledger_contract',
-  'ledger_copy',
-  'ot_remote_link',
-  'secure_boot_ot',
-  'os_update',
-])
+const AWAITING_PICTURES = new Set<string>([])
 
 /** Waiting for a saved copy of their source. Shrinks only. */
 const AWAITING_A_RECORD = new Set(['charging'])
