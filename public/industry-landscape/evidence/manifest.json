@@ -3115,6 +3115,21 @@
       "identity": "MATCH",
       "file": "draft-ietf-kitten-pkinit-pqc-00.html",
       "status": "downloaded"
+    },
+    {
+      "refId": "gov-nss-authentication",
+      "filename": "NSA-CNSA-2.0.pdf",
+      "sizeBytes": 586858,
+      "contentType": "application/pdf",
+      "url": "https://media.defense.gov/2025/May/30/2003728741/-1/-1/0/CSA_CNSA_2.0_ALGORITHMS.PDF",
+      "sha256": "5abe0a74a66d146b6e617ffad981ecf35bd608714aa8d1441c8f444e9c322c55",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-31T14:01:44.329594+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "MATCH",
+      "file": "NSA-CNSA-2.0.pdf",
+      "status": "downloaded"
     }
   ],
   "archivedEntries": [
