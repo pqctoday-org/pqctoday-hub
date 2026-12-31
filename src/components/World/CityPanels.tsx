@@ -16,10 +16,12 @@ import {
   TagChip,
 } from '@/components/grammar'
 import { AskAssistantButton } from '@/components/ui/AskAssistantButton'
+import { useCityProgressStore } from '@/store/useCityProgressStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { Link, useSearchParams } from 'react-router'
 import {
   ArrowUpRight,
+  Atom,
   Bot,
   Bug,
   ChevronLeft,
@@ -61,9 +63,11 @@ import {
 } from './cityThreats'
 import type { CityLink } from './cityLinks'
 import type { WorldSearchEntry } from './worldSearch'
-import { READING_CARD } from './worldCardLayout'
+import { READING_CARD, readingArea } from './worldCardLayout'
+import { BuildingQuestionCount, CityProgressLine, StoryCheck } from './CityProgressParts'
 import {
-  RESEARCH_BASIS_LABEL,
+  STORY_BASIS_HINT,
+  STORY_BASIS_LABEL,
   STORY_IMAGE_DIR,
   STORY_KIND_HINT,
   STORY_KIND_LABEL,
@@ -100,10 +104,6 @@ import {
 } from './worldNext'
 
 const eyebrow = 'type-eyebrow mb-1'
-
-/** Said in place of the kind's hint, which describes a reported or future attack and names AI. */
-const RESEARCH_BASIS_HINT =
-  'Drawn from security research or a forecast, not from a reported malicious attack.'
 
 const THREAT_ID_SET = new Set(threatsData.map((t) => t.threatId))
 const AI_REF_SET = new Set(AI_DOCUMENTS.map((d) => d.referenceId))
@@ -888,6 +888,8 @@ export function BuildingPanel({
   embedded?: boolean
   children?: React.ReactNode
 }) {
+  const recordVisit = useCityProgressStore((s) => s.recordVisit)
+  useEffect(() => recordVisit(building.id), [building.id, recordVisit])
   const tower = building.id === 'pqc-today'
   const { protectedCount, testing } = protection(cases)
   const brokenCount = cases.filter(broken).length
@@ -929,6 +931,7 @@ export function BuildingPanel({
       {embedded && (
         <div className="mb-3 flex flex-wrap items-center gap-1.5">
           <GroupChip group={building.group} />
+          <BuildingQuestionCount building={building} />
         </div>
       )}
       {children ?? (
@@ -1003,7 +1006,7 @@ export function BuildingPanel({
                     onClick={() => openStory(s)}
                   >
                     <Images className="h-4 w-4 shrink-0" aria-hidden /> See what happens: {s.title}
-                    {s.basis === 'research' && ` (${RESEARCH_BASIS_LABEL.toLowerCase()})`}
+                    {s.basis && ` (${STORY_BASIS_LABEL[s.basis].toLowerCase()})`}
                   </RoleButton>
                 ))}
                 {onOpenGlobe && (
@@ -1071,7 +1074,11 @@ export function BuildingPanel({
                               className="flex h-auto w-full items-start justify-start gap-2 whitespace-normal px-2 py-1.5 text-left text-sm"
                               onClick={() => openUseCase(u.useCaseId)}
                             >
-                              <UseCaseMark u={u} broken={mode === 'quantum' && broken(u)} />
+                              <UseCaseMark
+                                u={u}
+                                broken={mode === 'quantum' && broken(u)}
+                                plain={mode === 'ai'}
+                              />
                               <span className="min-w-0 flex-1 text-foreground">
                                 {u.useCaseLabel}
                               </span>
@@ -1171,6 +1178,7 @@ export function BuildingPanel({
           <h2 className="type-section-title">{building.name}</h2>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <GroupChip group={building.group} />
+            <BuildingQuestionCount building={building} />
           </div>
         </div>
         <Button
@@ -1189,15 +1197,24 @@ export function BuildingPanel({
   )
 }
 
-function UseCaseMark({ u, broken }: { u: IndustryUseCase; broken: boolean }) {
-  if (u.migrationStatus === 'production')
+function UseCaseMark({
+  u,
+  broken,
+  plain = false,
+}: {
+  u: IndustryUseCase
+  broken: boolean
+  /** A bullet only: quantum migration says nothing about an AI-assisted attack. */
+  plain?: boolean
+}) {
+  if (!plain && u.migrationStatus === 'production')
     return (
       <ShieldCheck
         className="mt-0.5 h-4 w-4 shrink-0 text-status-success"
         aria-label="Already post-quantum"
       />
     )
-  if (u.migrationStatus === 'pilot')
+  if (!plain && u.migrationStatus === 'pilot')
     return (
       <ShieldHalf
         className="mt-0.5 h-4 w-4 shrink-0 text-heading"
@@ -1213,14 +1230,7 @@ function UseCaseMark({ u, broken }: { u: IndustryUseCase; broken: boolean }) {
   )
 }
 
-const MIGRATION_TEXT: Record<IndustryUseCase['migrationStatus'], string> = {
-  production: 'Already post-quantum in production.',
-  pilot: 'Post-quantum protection is being tested.',
-  draft: 'Post-quantum standards are being drafted.',
-  none: 'No post-quantum migration under way yet.',
-}
-
-/** The same status beside named, already published algorithm standards. */
+/** How far the use has come, said of the use: the algorithms' own standards may be final. */
 const MIGRATION_STATUS_FOR_USE: Record<IndustryUseCase['migrationStatus'], string> = {
   production: 'Post-quantum protection is in production for this use.',
   pilot: 'Post-quantum protection is being tested for this use.',
@@ -1534,14 +1544,20 @@ export function UseCaseCard({
         <span className="text-xs text-fg2">{u.industry}</span>
       </div>
       <h3 className="type-block-title">{u.useCaseLabel}</h3>
-      <p className="mb-2 mt-1 flex items-center gap-1.5 text-sm font-semibold">
-        <UseCaseMark u={u} broken={broken} />
-        <span
-          className={u.migrationStatus === 'production' ? 'text-status-success' : 'text-foreground'}
-        >
-          {MIGRATION_TEXT[u.migrationStatus]}
-        </span>
-      </p>
+      {mode === 'ai' ? (
+        <div className="mb-2" />
+      ) : (
+        <p className="mb-2 mt-1 flex items-start gap-1.5 text-sm font-semibold">
+          <UseCaseMark u={u} broken={broken} />
+          <span
+            className={
+              u.migrationStatus === 'production' ? 'text-status-success' : 'text-foreground'
+            }
+          >
+            {MIGRATION_STATUS_FOR_USE[u.migrationStatus]}
+          </span>
+        </p>
+      )}
       {stories.length > 0 && (
         <div className="mb-3 grid gap-2">
           {stories.map((s) => (
@@ -1557,7 +1573,7 @@ export function UseCaseCard({
             >
               <Images className="h-4 w-4 shrink-0" aria-hidden /> See what happens
               {stories.length > 1 && `: ${STORY_KIND_LABEL[s.kind]}`}
-              {s.basis === 'research' && ` (${RESEARCH_BASIS_LABEL.toLowerCase()})`}
+              {s.basis && ` (${STORY_BASIS_LABEL[s.basis].toLowerCase()})`}
             </RoleButton>
           ))}
         </div>
@@ -1572,7 +1588,7 @@ export function UseCaseCard({
         <PlainListRow label="Post-quantum constructions" values={u.pqcConstructions} />
         <ProtocolRow label="Protocols after migration" protocolIds={u.protocolsTarget} />
       </dl>
-      <UseCaseCryptoVerdict u={u} />
+      {mode !== 'ai' && <UseCaseCryptoVerdict u={u} />}
       <CertificationBlock u={u} />
       {mode === 'quantum' && minor && (minor.attacks.length > 0 || minor.other.length > 0) && (
         <section className="mt-3">
@@ -1636,7 +1652,9 @@ function FixLinks({
   const path = story.kind === 'quantum' && useCase && migrationPaths(useCase).length > 0
   const fixDetail = [
     story.quantumAttack ? HOW_THE_FIX_STOPS_IT[story.quantumAttack] : '',
-    useCase && !path ? MIGRATION_TEXT[useCase.migrationStatus] : '',
+    useCase && !path && story.kind !== 'ai'
+      ? MIGRATION_STATUS_FOR_USE[useCase.migrationStatus]
+      : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -1741,6 +1759,8 @@ export function StoryViewer({
     // The arrow keys step the story while focus is in it; the page keeps them everywhere else.
     const onKey = (e: KeyboardEvent) => {
       if (!(e.target instanceof Node) || !panel.current?.contains(e.target)) return
+      // In the check question the arrow keys choose an answer.
+      if (e.target instanceof HTMLInputElement) return
       if (e.key === 'ArrowRight') setI((n) => Math.min(last, n + 1))
       if (e.key === 'ArrowLeft') setI((n) => Math.max(0, n - 1))
     }
@@ -1785,8 +1805,8 @@ export function StoryViewer({
             <div className="flex flex-wrap gap-1.5">
               <Chip family="origin" word="Sample" />
               <Chip family="category" word={STORY_KIND_LABEL[story.kind]} />
-              {story.basis === 'research' && (
-                <Chip family="category" tone="warn" word={RESEARCH_BASIS_LABEL} />
+              {story.basis && (
+                <Chip family="category" tone="warn" word={STORY_BASIS_LABEL[story.basis]} />
               )}
               {story.quantumAttack && (
                 <TagChip>{ATTACK_KIND_TEXT[story.quantumAttack].label}</TagChip>
@@ -1794,7 +1814,7 @@ export function StoryViewer({
             </div>
             <h2 className="type-section-title mt-1">{story.title}</h2>
             <p className="text-xs text-fg2">
-              {story.basis === 'research' ? RESEARCH_BASIS_HINT : STORY_KIND_HINT[story.kind]}
+              {story.basis ? STORY_BASIS_HINT[story.basis] : STORY_KIND_HINT[story.kind]}
             </p>
           </div>
           <Button
@@ -1851,6 +1871,7 @@ export function StoryViewer({
             </p>
           )}
           <StoryProvenanceLine story={story} />
+          {i === last && <StoryCheck key={story.id} storyId={story.id} />}
           {i === last && story.kind === 'ai' && (
             <section className="mt-3" aria-label="What to do next">
               <h3 className={eyebrow}>What to do next</h3>
@@ -1951,6 +1972,7 @@ export function TourCard({
   threatCount,
   underwayCount,
   leftOut,
+  panelOpen,
   onBack,
   onNext,
   onSelectStop,
@@ -1968,6 +1990,8 @@ export function TourCard({
   underwayCount: number
   /** Critical records that are not attacks and sit outside the tour's buildings. */
   leftOut: number
+  /** A building panel is open on the right: the card keeps to the space beside it. */
+  panelOpen: boolean
   onBack: () => void
   onNext: () => void
   onSelectStop?: (index: number) => void
@@ -1976,7 +2000,7 @@ export function TourCard({
 }) {
   return (
     <div
-      className="glass-panel absolute bottom-3 left-1/2 z-40 w-[min(560px,calc(100%-1.5rem))] -translate-x-1/2 p-3 max-md:bottom-[calc(var(--mobile-nav-height,64px)+0.75rem)]"
+      className={`glass-panel pointer-events-auto absolute bottom-3 z-40 mx-auto max-w-[560px] p-3 max-md:bottom-[calc(var(--mobile-nav-height,64px)+0.75rem)] ${readingArea(panelOpen)}`}
       role="region"
       aria-label="Critical threats tour"
     >
@@ -2125,6 +2149,7 @@ export function Legend({
   roleFilter,
   onToggleRoleFilter,
   startCollapsed = false,
+  hidden = false,
 }: {
   filter: GroupFilter
   setFilter: (f: GroupFilter) => void
@@ -2145,6 +2170,8 @@ export function Legend({
   onToggleRoleFilter?: () => void
   /** Start closed, where the panel would cover part of the flat map. */
   startCollapsed?: boolean
+  /** Out of the way while a card (tour, explainer, first visit) has the space; comes back as it was. */
+  hidden?: boolean
 }) {
   const [userCollapsed, setUserCollapsed] = useState(startCollapsed)
   const collapsed = touring || userCollapsed
@@ -2177,6 +2204,7 @@ export function Legend({
 
   return (
     <div
+      hidden={hidden}
       className={`glass-panel absolute bottom-3 left-3 z-30 p-3 text-sm ${
         collapsed ? 'w-auto' : 'w-[min(360px,80vw)]'
       }`}
@@ -2194,6 +2222,7 @@ export function Legend({
               <Footprints className="h-4 w-4" aria-hidden /> Tour the critical threats
             </RoleButton>
           )}
+          <CityProgressLine />
           <ul className="mb-2 grid gap-1">
             {CITY_GROUPS.map((g) => (
               <li key={g.id} className="flex items-center gap-2">
@@ -2320,12 +2349,42 @@ const READING_PANEL =
   'md:fixed md:inset-y-3 md:right-3 md:z-panel md:w-[min(560px,calc(100vw-1.5rem))] md:rounded-[6px] ' +
   'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-panel max-md:max-h-[88dvh] max-md:rounded-t-[6px] max-md:border-b-0'
 
+/** "Got it" stays in sight however long the card is; "About the World" leads to the first-visit card. */
+function ExplainerActions({
+  onClose,
+  onAboutWorld,
+}: {
+  onClose: () => void
+  onAboutWorld?: () => void
+}) {
+  return (
+    <div className="sticky bottom-0 mt-2 flex flex-wrap items-center gap-3 bg-card pt-1">
+      <RoleButton emphasis="primary" className="flex-1" onClick={onClose}>
+        Got it
+      </RoleButton>
+      {onAboutWorld && (
+        <Button
+          variant="link"
+          type="button"
+          className="h-auto p-0 text-xs font-bold"
+          onClick={onAboutWorld}
+        >
+          About the World
+        </Button>
+      )}
+    </div>
+  )
+}
+
 export function AiExplainer({
   onClose,
+  onAboutWorld,
   hidden = false,
   embedded = false,
 }: {
   onClose: () => void
+  /** Opens the World's first-visit card in place of this one. */
+  onAboutWorld?: () => void
   hidden?: boolean
   embedded?: boolean
 }) {
@@ -2364,19 +2423,20 @@ export function AiExplainer({
         </Link>
       </p>
       <AiLessons />
-      <RoleButton emphasis="primary" className="mt-2 w-full" onClick={onClose}>
-        Got it
-      </RoleButton>
+      <ExplainerActions onClose={onClose} onAboutWorld={onAboutWorld} />
     </Tag>
   )
 }
 
 export function QuantumExplainer({
   onClose,
+  onAboutWorld,
   hidden = false,
   embedded = false,
 }: {
   onClose: () => void
+  /** Opens the World's first-visit card in place of this one. */
+  onAboutWorld?: () => void
   hidden?: boolean
   embedded?: boolean
 }) {
@@ -2409,13 +2469,21 @@ export function QuantumExplainer({
           </span>
         </li>
       </ul>
+      <div className="mt-2 flex gap-2">
+        <Atom className="mt-0.5 h-5 w-5 shrink-0 text-heading" aria-hidden />
+        <p>
+          <span className="font-semibold">Why it breaks. </span>
+          {WHY_IT_BREAKS}
+        </p>
+      </div>
+      <p className="mt-2 text-xs text-fg2">
+        <span className="font-semibold text-foreground">What still holds. </span>
+        {WHAT_STILL_HOLDS}
+      </p>
       <p className="mt-2 text-xs text-fg2">
         {ATTACK_KIND_TEXT.crqc} The redder a building, the more of its services use cryptography a
         quantum computer breaks. A green shield marks a service already moved to post-quantum
         cryptography.
-      </p>
-      <p className="mt-2 text-xs text-fg2">
-        {WHY_IT_BREAKS} What still holds: {WHAT_STILL_HOLDS}
       </p>
       <p className="mt-2 text-xs text-fg2">
         When: {FORECAST.label}.{' '}
@@ -2432,9 +2500,7 @@ export function QuantumExplainer({
           <NextLinkItem link={QUANTUM_LESSON} kind="Learn" />
         </ul>
       )}
-      <RoleButton emphasis="primary" className="mt-2 w-full" onClick={onClose}>
-        Got it
-      </RoleButton>
+      <ExplainerActions onClose={onClose} onAboutWorld={onAboutWorld} />
     </Tag>
   )
 }

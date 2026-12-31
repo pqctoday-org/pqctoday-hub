@@ -332,6 +332,15 @@ export const ACHIEVEMENT_CATALOG: AchievementDefinition[] = [
     condition: (s) => s.sectionsVisited.length >= 5,
   },
   {
+    id: 'city-questions-10',
+    title: 'City Learner',
+    description: 'Answered 10 check questions in the World’s City',
+    category: 'cross-feature',
+    rarity: 'common',
+    icon: 'Compass',
+    condition: (s) => s.cityQuestionsAnswered >= 10,
+  },
+  {
     id: 'full-journey',
     title: 'Full Journey',
     description: 'Used Learn, Assess, Migrate, Playground, Simulation, and the Assistant',

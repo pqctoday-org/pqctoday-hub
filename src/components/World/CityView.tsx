@@ -1690,10 +1690,18 @@ export function CityView({
   const selected = selectedId ? ALL_BUILDINGS.find((b) => b.id === selectedId) : undefined
   const openCase = useCaseId ? useCases.get(useCaseId) : undefined
   const stop = tour !== null ? tourStops[tour] : undefined
+  // One card at a time: an explainer or the first-visit card takes the place of the tour card.
+  const cardOpen = introOpen || (explainer && mode !== 'normal')
   const closeExplainer = () => {
     if (mode !== 'normal') sessionStorage.setItem(EXPLAINER_KEY[mode], '1')
     setExplainer(false)
   }
+  const aboutWorld = onHowItWorks
+    ? () => {
+        closeExplainer()
+        onHowItWorks()
+      }
+    : undefined
   const openExplainer = () => {
     reopenedByButton.current = true
     setExplainer(true)
@@ -1797,7 +1805,7 @@ export function CityView({
           data-building-open={selected ? 'true' : 'false'}
           className={
             selected
-              ? 'pointer-events-none absolute left-16 right-[calc(min(390px,92vw)+1.5rem)] top-16 z-30 flex flex-col items-center gap-1.5'
+              ? 'pointer-events-none absolute left-[4.75rem] right-[calc(min(390px,92vw)+1.5rem)] top-16 z-30 flex flex-col items-center gap-1.5'
               : 'pointer-events-none absolute left-1/2 top-16 z-30 flex max-w-[min(740px,92vw)] -translate-x-1/2 flex-col items-center gap-1.5'
           }
         >
@@ -1872,6 +1880,7 @@ export function CityView({
                   type="button"
                   className="h-auto p-0 text-xs font-bold"
                   ref={howItWorks}
+                  data-world-how-it-works
                   onClick={openExplainer}
                 >
                   How it works
@@ -1888,6 +1897,7 @@ export function CityView({
                   type="button"
                   className="h-auto p-0 text-xs font-bold"
                   ref={howItWorks}
+                  data-world-how-it-works
                   onClick={openExplainer}
                 >
                   How it works
@@ -2008,6 +2018,7 @@ export function CityView({
       <Legend
         key={flatMap ? 'flat' : '3d'}
         startCollapsed={flatMap}
+        hidden={cardOpen || tour !== null}
         filter={filter}
         setFilter={setFilter}
         showLinks={showLinks}
@@ -2089,8 +2100,9 @@ export function CityView({
           ) : undefined}
         </BuildingPanel>
       )}
-      {tour !== null && (
+      {tour !== null && !cardOpen && (
         <TourCard
+          panelOpen={!!selected}
           stop={stop}
           index={tour}
           total={tourStops.length}
@@ -2109,9 +2121,9 @@ export function CityView({
       {explainer && mode !== 'normal' && (
         <div className={readingCardArea(!!selected)}>
           {mode === 'quantum' ? (
-            <QuantumExplainer onClose={closeExplainer} hidden={!!story} />
+            <QuantumExplainer onClose={closeExplainer} onAboutWorld={aboutWorld} hidden={!!story} />
           ) : (
-            <AiExplainer onClose={closeExplainer} hidden={!!story} />
+            <AiExplainer onClose={closeExplainer} onAboutWorld={aboutWorld} hidden={!!story} />
           )}
         </div>
       )}

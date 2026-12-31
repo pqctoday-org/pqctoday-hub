@@ -52,6 +52,8 @@ export interface ActivitySnapshot {
   modulesWithAllLearnSections: string[]
   deepDiveModuleIds: string[]
   quizQuestionsCorrect: number
+  /** Check questions answered in the World's City, right or wrong. */
+  cityQuestionsAnswered: number
 
   // Cross-feature exploration
   playgroundOperationCount: number

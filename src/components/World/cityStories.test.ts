@@ -228,20 +228,23 @@ describe('city stories', () => {
   })
 
   it('say when a story comes from research or a forecast, not from a reported attack', () => {
-    const research = CITY_STORIES.filter((s) => s.basis === 'research')
-    expect(research.map((s) => s.id).sort()).toEqual([
+    const withBasis = (basis: string) =>
+      CITY_STORIES.filter((s) => s.basis === basis)
+        .map((s) => s.id)
+        .sort()
+    expect(withBasis('research')).toEqual([
       'cab_fleet_control_ai',
       'drone_link_ai',
       'robot_fleet_ai',
       'v2x_ai',
-      'vehicle_update_ai',
     ])
+    expect(withBasis('forecast')).toEqual(['vehicle_update_ai'])
     const says = /\bnot (on )?a reported attack\b/
     for (const s of CITY_STORIES)
       expect(
         s.steps.some((x) => says.test(x.text)),
         s.id
-      ).toBe(s.basis === 'research')
+      ).toBe(s.basis !== undefined)
     for (const id of SOURCE_WITHOUT_AI) {
       const s = CITY_STORIES.find((x) => x.id === id)!
       const mentions = [s.cause, ...s.steps.map((x) => x.text)].join(' ').match(/\bAI\b/g)

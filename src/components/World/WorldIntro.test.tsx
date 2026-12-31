@@ -93,6 +93,24 @@ describe('the first-visit card on desktop', () => {
     }
   })
 
+  it('is reachable from both explainers, and Map controls make room for either card', async () => {
+    useWorldIntroStore.setState({ hasSeenWorldIntro: true })
+    sessionStorage.clear()
+    for (const mode of ['quantum', 'ai']) {
+      const { unmount } = renderWorld(`/world?level=city&mode=${mode}`)
+      const about = await screen.findByRole('button', { name: 'About the World' })
+      expect(screen.queryByRole('button', { name: 'Map controls' })).toBeNull()
+      fireEvent.click(about)
+      expect(card(), mode).toHaveFocus()
+      expect(screen.queryByRole('button', { name: 'About the World' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Map controls' })).toBeNull()
+      fireEvent.click(screen.getByRole('button', { name: 'Select a building' }))
+      expect(screen.getByRole('button', { name: 'Map controls' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'How it works' })).toHaveFocus()
+      unmount()
+    }
+  })
+
   it('counts as seen once the visitor chooses another mode', async () => {
     renderWorld()
     fireEvent.click(screen.getByRole('radio', { name: 'Quantum breaks it' }))
@@ -112,6 +130,15 @@ describe('the first-visit card on a phone', () => {
     await waitFor(() => expect(screen.queryByTestId('mobile-world-intro-sheet')).toBeNull())
     expect(screen.getByRole('tab', { name: 'Tour' })).toHaveAttribute('aria-selected', 'true')
     fireEvent.click(screen.getByRole('button', { name: 'How it works' }))
+    expect(await screen.findByTestId('mobile-world-intro-sheet')).toBeInTheDocument()
+  })
+
+  it('opens from the explainer sheet too', async () => {
+    screenSize.desktop = false
+    useWorldIntroStore.setState({ hasSeenWorldIntro: true })
+    renderWorld('/world?mode=ai')
+    fireEvent.click(await screen.findByRole('button', { name: 'How it works' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'About the World' }))
     expect(await screen.findByTestId('mobile-world-intro-sheet')).toBeInTheDocument()
   })
 })

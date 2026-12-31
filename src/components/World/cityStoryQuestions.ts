@@ -825,7 +825,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       'With AI help, the attacker finds a weakness in the update service and slips the file in before it is signed.',
     ],
-    storyTextHash: '04746004',
+    storyTextHash: '361fa1c4',
   },
   v2x_ai: {
     prompt: "In this research-based scenario, what does a signature prove about a cab's message?",

@@ -1,10 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
+import { useCityProgressStore } from '@/store/useCityProgressStore'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS } from './cityBuildings'
-import { AiExplainer, BuildingPanel, QuantumExplainer, StoryViewer } from './CityPanels'
+import {
+  AiExplainer,
+  BuildingPanel,
+  QuantumExplainer,
+  StoryViewer,
+  UseCaseCard,
+} from './CityPanels'
 import { CITY_STORIES, storiesForBuilding, storiesForUseCase, type CityStory } from './cityStories'
 import { buildingThreats } from './cityThreats'
 import { isQuantumExposed, type BreakMode } from './worldCrypto'
@@ -63,6 +70,11 @@ describe('a story’s header and source', () => {
     expect(screen.getByText('Research demonstration')).toBeInTheDocument()
     expect(screen.queryByText(/An attacker uses AI/)).toBeNull()
     unmount()
+    const view = openStory(story('vehicle_update_ai'))
+    expect(screen.getByText('Forecast')).toBeInTheDocument()
+    expect(screen.queryByText('Research demonstration')).toBeNull()
+    expect(screen.getByText(/based on a threat assessment/)).toBeInTheDocument()
+    view.unmount()
     openStory(story('bank-ai'))
     expect(screen.queryByText('Research demonstration')).toBeNull()
     expect(screen.getByText(/An attacker uses AI/)).toBeInTheDocument()
@@ -104,6 +116,7 @@ describe('the explainers', () => {
   it('sit beside an open building panel, never under it', () => {
     expect(readingCardArea(true)).toContain('right-[calc(min(390px,92vw)+1.5rem)]')
     expect(readingCardArea(false)).toContain('right-3')
+    for (const open of [true, false]) expect(readingCardArea(open)).toContain('left-[4.75rem]')
   })
 })
 
@@ -143,5 +156,76 @@ describe('the building summary', () => {
     expect(screen.queryByLabelText('Service PQC readiness breakdown')).toBeNull()
     expect(screen.queryByText(/quantum-exposed/)).toBeNull()
     expect(screen.getByText(/1 AI-assisted attack story/)).toBeInTheDocument()
+  })
+
+  it('records the visit and counts the questions answered there', () => {
+    useCityProgressStore.setState({ answeredStoryIds: ['bank-ai'], visitedBuildingIds: [] })
+    panel('normal')
+    expect(screen.getByText(/^1 of \d+ questions answered$/)).toBeInTheDocument()
+    expect(useCityProgressStore.getState().visitedBuildingIds).toEqual(['bank'])
+  })
+})
+
+describe('a use case’s status', () => {
+  const card = (mode: BreakMode) => {
+    const building = ALL_BUILDINGS.find((b) => b.useCaseIds.includes('auto-v2x'))!
+    const useCase = useCases.get('auto-v2x')!
+    return render(
+      <MemoryRouter>
+        <UseCaseCard
+          useCase={useCase}
+          broken
+          mode={mode}
+          stories={[]}
+          threats={buildingThreats(building, [useCase])}
+          onBack={() => {}}
+          openStory={() => {}}
+        />
+      </MemoryRouter>
+    )
+  }
+
+  it('says no more than the record supports, and stays out of AI mode', () => {
+    const { unmount } = card('quantum')
+    expect(
+      screen.getByText('We have no reviewed evidence of a migration for this use yet.')
+    ).toBeInTheDocument()
+    expect(screen.getByText(/could break the public-key cryptography used here/)).toBeVisible()
+    unmount()
+    card('ai')
+    expect(screen.queryByText(/reviewed evidence of a migration/)).toBeNull()
+    expect(screen.queryByText(/could break the public-key cryptography used here/)).toBeNull()
+  })
+})
+
+describe('a story’s check question', () => {
+  beforeEach(() => useCityProgressStore.setState({ answeredStoryIds: [], visitedBuildingIds: [] }))
+  const lastStep = () => {
+    const steps = within(screen.getByRole('group', { name: 'Story phases' })).getAllByRole('button')
+    fireEvent.click(steps[steps.length - 1])
+  }
+
+  it('comes on the last step, and counts once its answer is checked', () => {
+    openStory(story('power'))
+    expect(screen.queryByRole('region', { name: 'Check yourself' })).toBeNull()
+    lastStep()
+    expect(screen.getByRole('region', { name: 'Check yourself' })).not.toHaveTextContent(
+      /Question 1 of 1/
+    )
+    const [first] = screen.getAllByRole('radio')
+    fireEvent.click(first)
+    // Arrow keys choose an answer here; they must not turn the story's page.
+    fireEvent.keyDown(first, { key: 'ArrowLeft' })
+    expect(first).toBeInTheDocument()
+    expect(useCityProgressStore.getState().answeredStoryIds).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
+    expect(screen.getByRole('status')).toHaveTextContent(/^(Correct|Not quite)\./)
+    expect(useCityProgressStore.getState().answeredStoryIds).toEqual(['power'])
+  })
+
+  it('is left out for a story without one', () => {
+    openStory(story('cloud_backup'))
+    lastStep()
+    expect(screen.queryByRole('region', { name: 'Check yourself' })).toBeNull()
   })
 })

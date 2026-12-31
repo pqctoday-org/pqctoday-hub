@@ -23,12 +23,14 @@ export interface CityStoryStep {
   lesson?: string
 }
 
+export type StoryBasis = 'research' | 'forecast'
+
 export interface CityStory {
   id: string
   title: string
   kind: StoryKind
-  /** 'research': shown in research or drawn from a forecast, not taken from a reported attack. */
-  basis?: 'research'
+  /** Shown in research, or drawn from a forecast: not taken from a reported attack. */
+  basis?: StoryBasis
   steps: CityStoryStep[]
   /** The use case the story shows, or the building when it shows a whole service. */
   useCaseId?: string
@@ -59,8 +61,19 @@ export const STORY_KIND_HINT: Record<StoryKind, string> = {
   other: 'The cryptography holds; something around it fails.',
 }
 
-/** The label of a story whose `basis` is research, beside its kind. */
-export const RESEARCH_BASIS_LABEL = 'Research demonstration'
+/** The label of a story that has a `basis`, beside its kind. */
+export const STORY_BASIS_LABEL: Record<StoryBasis, string> = {
+  research: 'Research demonstration',
+  forecast: 'Forecast',
+}
+
+/** Shown under the title in place of the kind's hint. */
+export const STORY_BASIS_HINT: Record<StoryBasis, string> = {
+  research:
+    'An illustrative scenario based on security research, not on a reported malicious attack.',
+  forecast:
+    'An illustrative scenario based on a threat assessment, not on a reported malicious attack.',
+}
 
 /** Stories held back until the source they retell is saved and checked: kept in the data, never shown. */
 export const HELD_STORIES: ReadonlySet<string> = new Set(['charging'])

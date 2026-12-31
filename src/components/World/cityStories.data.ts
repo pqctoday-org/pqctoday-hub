@@ -2342,7 +2342,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     id: 'vehicle_update_ai',
     title: 'A harmful update carries the genuine signature',
     kind: 'ai',
-    basis: 'research',
+    basis: 'forecast',
     useCaseId: 'auto-secure-boot',
     recordId: 'NCSC-AI-Cyber-Threat-2027',
     cause:

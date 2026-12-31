@@ -91,8 +91,8 @@ describe('City story questions', () => {
       ).toBe(true)
   })
 
-  it('present a research story as research, never as a reported attack', () => {
-    const research = CITY_STORIES.filter((s) => s.basis === 'research' && questionForStory(s.id))
+  it('present a story from research or a forecast as such, never as a reported attack', () => {
+    const research = CITY_STORIES.filter((s) => s.basis && questionForStory(s.id))
     expect(research.length).toBeGreaterThan(0)
     for (const s of research)
       expect(questionForStory(s.id)?.prompt, s.id).toMatch(/research-based|illustrative/)

@@ -167,6 +167,11 @@ export function MobileWorldView() {
     }
   }
 
+  const aboutWorld = () => {
+    setExplainerOpen(false)
+    intro.show()
+  }
+
   const takeTour = () => {
     intro.close()
     setTourIndex(0)
@@ -422,9 +427,15 @@ export function MobileWorldView() {
         testId="mobile-world-explainer-sheet"
       >
         {mode === 'quantum' && (
-          <QuantumExplainer embedded onClose={() => setExplainerOpen(false)} />
+          <QuantumExplainer
+            embedded
+            onClose={() => setExplainerOpen(false)}
+            onAboutWorld={aboutWorld}
+          />
         )}
-        {mode === 'ai' && <AiExplainer embedded onClose={() => setExplainerOpen(false)} />}
+        {mode === 'ai' && (
+          <AiExplainer embedded onClose={() => setExplainerOpen(false)} onAboutWorld={aboutWorld} />
+        )}
       </MobileSheet>
 
       {/* Full-screen swipeable StoryViewer */}
