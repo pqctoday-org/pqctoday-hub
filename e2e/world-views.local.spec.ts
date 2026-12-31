@@ -136,6 +136,81 @@ test('with the keyboard alone: list of places, building, story, question, and ba
   expect(await focusedPlace(page)).toBe('bank')
 })
 
+for (const width of [1440, 1024])
+  test(`every place opened at ${width} px stands in clear view, free of the panels`, async ({
+    page,
+  }) => {
+    test.setTimeout(300_000)
+    await page.setViewportSize({ width, height: width === 1440 ? 900 : 768 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/world?level=city')
+    await expect(page.getByRole('img', { name: 'The City in 3D' })).toBeVisible({ timeout: 60_000 })
+    await expect(page.getByRole('progressbar', { name: 'Loading places' })).toHaveCount(0, {
+      timeout: 120_000,
+    })
+    // Below 1280 px the map controls start closed.
+    const all = page.getByRole('button', { name: 'All places' })
+    if (!(await all.isVisible())) await page.getByRole('button', { name: 'Map controls' }).click()
+    await all.click()
+    const seen = () =>
+      page.evaluate(() => {
+        const view = document.querySelector<HTMLElement>('[data-world-scene]')!
+        const place = JSON.parse(view.dataset.cityPlace ?? 'null') as {
+          id: string
+          box: [number, number, number, number]
+          hidden: number
+        } | null
+        if (!place) return null
+        const at = view.getBoundingClientRect()
+        const [left, top, right, bottom] = place.box
+        // The City itself is on top in the whole box: no panel, card, list or button.
+        let covered = 0
+        for (let i = 0; i <= 8; i++)
+          for (let j = 0; j <= 8; j++) {
+            const hit = document.elementFromPoint(
+              at.left + left + ((right - left) * i) / 8,
+              at.top + top + ((bottom - top) * j) / 8
+            )
+            if (hit?.tagName !== 'CANVAS' && hit !== view) covered++
+          }
+        return { id: place.id, covered, clear: place.hidden <= 0.12, wide: right - left > 60 }
+      })
+    for (const { id } of ALL_BUILDINGS) {
+      await page.locator(`[data-place="${id}"]`).click()
+      await expect
+        .poll(seen, { message: id, timeout: 30_000 })
+        .toEqual({ id, covered: 0, clear: true, wide: true })
+    }
+  })
+
+for (const width of [1440, 1024])
+  test(`on a first visit at ${width} px no name is under the card or another name`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => localStorage.removeItem('pqc-world-intro-storage'))
+    await page.setViewportSize({ width, height: width === 1440 ? 900 : 768 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/world?level=city')
+    await expect(page.locator('[data-world-intro]')).toBeVisible({ timeout: 60_000 })
+    await expect(page.getByRole('progressbar', { name: 'Loading places' })).toHaveCount(0, {
+      timeout: 120_000,
+    })
+    const names = () =>
+      page.evaluate(() => {
+        const shown = [...document.querySelectorAll<HTMLElement>('[data-city-name]')]
+          .filter((el) => el.style.visibility === 'visible')
+          .map((el) => el.getBoundingClientRect())
+        const card = document.querySelector('[data-world-intro]')!.getBoundingClientRect()
+        const meet = (a: DOMRect, b: DOMRect) =>
+          a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+        const clashes = shown.filter(
+          (a, i) => meet(a, card) || shown.slice(i + 1).some((b) => meet(a, b))
+        )
+        return { most: shown.length >= 16, clashes: clashes.length }
+      })
+    await expect.poll(names, { timeout: 30_000 }).toEqual({ most: true, clashes: 0 })
+  })
+
 test('Back goes from a story to its building, to the City, then to the page before', async ({
   page,
 }) => {

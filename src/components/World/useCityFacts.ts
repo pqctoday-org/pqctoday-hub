@@ -8,6 +8,12 @@ import { ALL_BUILDINGS, CITY_BUILDINGS, type CityBuilding } from './cityBuilding
 import { certificateBuildings, cityLinks, type CityLink } from './cityLinks'
 import { buildingThreats, type BuildingThreats } from './cityThreats'
 import { criticalTour, notToured, type TourStop } from './cityTour'
+import {
+  QUANTUM_ATTACK_FOCUSES,
+  quantumFocusLevel,
+  type QuantumAttackFocus,
+  type QuantumFocusSets,
+} from './quantumFocusLevels'
 import { isQuantumExposed, matchesQuantumFocus } from './worldCrypto'
 
 const NAME_MAP = new Map(ALL_BUILDINGS.map((b) => [b.id, b.name]))
@@ -34,6 +40,8 @@ export interface CityFacts {
   tourStops: TourStop[]
   tourLeftOut: number
   summary: CitySummaryCounts
+  /** The buildings each quantum attack filter highlights, on two separate levels. */
+  focusLevels: Record<QuantumAttackFocus, QuantumFocusSets>
 }
 
 export function useCityFacts() {
@@ -55,8 +63,10 @@ export function useCityFacts() {
     let totalServices = 0
     let exposedServices = 0
     let productionPqcServices = 0
-    let hndlBuildings = 0
-    let hnflBuildings = 0
+    const focusLevels = {
+      hndl: { scenario: new Set<string>(), exposed: new Set<string>() },
+      hnfl: { scenario: new Set<string>(), exposed: new Set<string>() },
+    }
     let pqcBuildings = 0
     for (const b of ALL_BUILDINGS) {
       const cases = casesOf(b)
@@ -68,8 +78,11 @@ export function useCityFacts() {
       totalServices += cases.length
       exposedServices += brokenCount
       productionPqcServices += prodCount
-      if (matchesQuantumFocus(cases, bt, 'hndl')) hndlBuildings += 1
-      if (matchesQuantumFocus(cases, bt, 'hnfl')) hnflBuildings += 1
+      for (const f of QUANTUM_ATTACK_FOCUSES) {
+        const level = quantumFocusLevel(cases, bt, f)
+        // eslint-disable-next-line security/detect-object-injection -- both keys are fixed unions
+        if (level) focusLevels[f][level].add(b.id)
+      }
       if (matchesQuantumFocus(cases, bt, 'pqc')) pqcBuildings += 1
     }
     const links = cityLinks(CITY_BUILDINGS, casesOf)
@@ -83,11 +96,11 @@ export function useCityFacts() {
       totalServices,
       exposedServices,
       productionPqcServices,
-      hndlBuildings,
-      hnflBuildings,
+      hndlBuildings: focusLevels.hndl.scenario.size + focusLevels.hndl.exposed.size,
+      hnflBuildings: focusLevels.hnfl.scenario.size + focusLevels.hnfl.exposed.size,
       pqcBuildings,
     }
-    return { threats, exposure, links, certificates, tourStops, tourLeftOut, summary }
+    return { threats, exposure, links, certificates, tourStops, tourLeftOut, summary, focusLevels }
   }, [casesOf])
 
   return { useCases, casesOf, facts, nameOf: buildingNameOf }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
-import { threatsData } from '@/data/threatsData'
+import { threatsData, type ThreatData } from '@/data/threatsData'
 import { ALL_BUILDINGS } from './cityBuildings'
 import { storyBuilding } from './cityStories'
 import { isAttack } from './cityThreats'
@@ -45,5 +45,21 @@ describe('a stop whose attacks have no story', () => {
       expect(storyBuilding(story!, ALL_BUILDINGS)).toBe(building)
     }
     expect(relatedStory(stop('bank', 'FIN-002'), ALL_BUILDINGS)?.quantumAttack).toBe('decryptLater')
+  })
+
+  it('does not take an implementation attack for a “read later” one', () => {
+    const at = (threatClass: 'hndl' | 'hnfl', recordType: ThreatData['recordType']): TourStop => ({
+      buildingId: 'bank',
+      threats: [{ ...threatsData[0], threatId: 'T', recordType, threatClass }],
+      underway: [],
+    })
+    const story = (s: TourStop) => relatedStory(s, ALL_BUILDINGS)
+    const first = story({ buildingId: 'bank', threats: [], underway: [] })
+    expect(first).toBeDefined()
+    // Its class plays no part: the stop offers the place's first quantum story either way.
+    for (const c of ['hndl', 'hnfl'] as const)
+      expect(story(at(c, 'implementation vulnerability'))?.id).toBe(first!.id)
+    expect(story(at('hndl', 'threat scenario'))?.quantumAttack).toBe('decryptLater')
+    expect(story(at('hnfl', 'threat scenario'))?.quantumAttack).toBe('forgeLater')
   })
 })

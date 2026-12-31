@@ -76,4 +76,32 @@ describe('implementation attacks in the City', () => {
     expect(screen.getByText(threatHeadline(quantum))).toBeInTheDocument()
     expect(screen.queryByText(threatHeadline(timing))).toBeNull()
   })
+
+  it('alone, leaves a building without exposed services outside the filter, and says so', () => {
+    const timing = record('T-1', 'implementation vulnerability', 'hndl')
+    render(
+      <MemoryRouter>
+        <BuildingPanel
+          building={bank}
+          cases={cases.map((u) => ({ ...u, classicalMechanisms: [] }))}
+          broken={isQuantumExposed}
+          threats={buildingThreats(bank, cases, [timing])}
+          mode="quantum"
+          quantumFocus="hndl"
+          links={[]}
+          nameOf={(id) => id}
+          certificateCount={0}
+          totalBuildings={1}
+          unlisted={false}
+          storiesFor={() => []}
+          buildingStories={[]}
+          openUseCase={() => {}}
+          openStory={() => {}}
+          onClose={() => {}}
+        />
+      </MemoryRouter>
+    )
+    expect(screen.getByText(/^No service here is exposed to this attack/)).toBeInTheDocument()
+    expect(screen.queryByText(/^Decrypt later: /)).toBeNull()
+  })
 })

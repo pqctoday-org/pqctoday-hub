@@ -23,6 +23,8 @@ import { makeBuildingBadgeCanvas } from './cityIcons'
 import { EVENING, GROUP_RING_COLOR, LIGHT_COLOR, PALETTE, TRAIN_PALETTE } from './cityPalette'
 import { logWorldBuildingOpened, logWorldStoryOpened } from '@/utils/analytics'
 import { hasUnlistedProtocols } from './cityLinks'
+import { aiStoryBuildingIds } from './cityAiStories'
+import { focusCountsInWords, focusCountsShort, isAttackFocus } from './quantumFocusLevels'
 import { storiesForBuilding, storiesForUseCase, storyById, type CityStory } from './cityStories'
 import { globeLayersOf } from './globeCrypto'
 import { useCityFacts } from './useCityFacts'
@@ -56,6 +58,7 @@ import type { AddressStep } from './useWorldAddress'
 import {
   PLACES_DOCK,
   ROOMY_WIDTH,
+  freeCityArea,
   readingArea,
   readingCardArea,
   type SidePanel,
@@ -292,11 +295,13 @@ export function CityView({
     y: number
   } | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(initialBuildingId)
-  const arrivalRef = useRef(initialBuildingId)
   const [useCaseId, setUseCaseId] = useState<string | null>(initialUseCaseId)
   const [story, setStory] = useState<CityStory | null>(
     () => storyById(initialStoryId ?? '') ?? null
   )
+  const sidePanel: SidePanel = story ? 'story' : selectedId ? 'building' : 'none'
+  const sidePanelRef = useRef(sidePanel)
+  sidePanelRef.current = sidePanel
   const [filter, setFilter] = useState<GroupFilter>('all')
   const [searchHighlight, setSearchHighlight] = useState<{
     label: string
@@ -389,6 +394,7 @@ export function CityView({
         )
       )
     }
+    if (mode === 'ai') sets.push(new Set(aiStoryBuildingIds().keys()))
     if (searchHighlight) sets.push(searchHighlight.ids)
     if (roleFilter && roleBuildingSet) sets.push(roleBuildingSet)
     if (sets.length === 0) return null
@@ -479,7 +485,8 @@ export function CityView({
     // beyond the furthest building, so no place is dulled by it.
     const sky = createSky(PALETTE.sky, PALETTE.zenith, PALETTE.sky)
     scene.background = sky
-    scene.fog = new THREE.Fog(PALETTE.sky, 330, 950)
+    const fog = new THREE.Fog(PALETTE.sky, 330, 950)
+    scene.fog = fog
 
     const camera = new THREE.PerspectiveCamera(40, mount.clientWidth / mount.clientHeight, 1, 1600)
     camera.position.set(4, 142, 162)
@@ -807,8 +814,9 @@ export function CityView({
       contactsOf.set(id, [...(contactsOf.get(id) ?? []), lay])
     }
 
-    /** How far a shadow falls from what casts it, for each unit of height. */
-    const sunLean = { x: -sun.position.x / sun.position.y, z: -sun.position.z / sun.position.y }
+    /** How far a shadow falls from what casts it, for each unit of height, by day or in the evening. */
+    const sunLean = (axis: 'x' | 'z') =>
+      -sun.position.getComponent(axis === 'x' ? 0 : 2) / sun.position.y
 
     for (const b of ALL_BUILDINGS) {
       const g = new THREE.Group()
@@ -856,6 +864,7 @@ export function CityView({
         pivot.position.set(0, 30, 0)
         pivot.add(disc)
         g.add(pivot)
+        badges.set(b.id, [pivot])
         names.addMarker(b.id, pivot, EMBLEM_RADIUS)
       }
       g.traverse((o) => {
@@ -933,6 +942,11 @@ export function CityView({
       hnfl: 0xd97706, // vivid amber — Plan migration (Forge later)
       pqc: 0x1d724c, // vivid emerald — Already PQC
     }
+    /** Under Decrypt later or Forge later: only exposed, with no named attack scenario. */
+    const exposedOnly = (id: string) => {
+      const { mode: m, quantumFocus: q } = viewRef.current
+      return m === 'quantum' && isAttackFocus(q) && facts.focusLevels[q].exposed.has(id)
+    }
     const applyView = () => {
       const {
         filter: f,
@@ -946,8 +960,11 @@ export function CityView({
       for (const b of ALL_BUILDINGS) {
         const groupFaded = f !== 'all' && b.group !== f && b.group !== 'shared'
         const focusFaded = hi !== null && !hi.has(b.id)
-        const faded = groupFaded || focusFaded
+        // The open place stays solid, whatever the filter.
+        const faded = b.id !== sel && (groupFaded || focusFaded)
         const highlighted = !faded && hi !== null
+        // A place with a named scenario is raised and ringed; one that is only exposed has a light pad.
+        const soft = highlighted && exposedOnly(b.id)
 
         // Neutralize pad colour on faded buildings; boost pad & ring colour on highlighted matches.
         const accentMat = accents.get(b.id)
@@ -956,6 +973,7 @@ export function CityView({
             accentMat.color.set(PALETTE.pad)
           } else if (highlighted && activeFocusColor !== null) {
             accentMat.color.setHex(activeFocusColor)
+            if (soft) accentMat.color.lerp(new THREE.Color(PALETTE.pad), 0.6)
           }
         }
         const ringMesh = rings.get(b.id)
@@ -966,7 +984,8 @@ export function CityView({
             curMode === 'quantum' && f === 'all' && hi === null && b.useCaseIds.length > 0
           ringMesh.visible =
             showExposure ||
-            (!faded && ((f !== 'all' && (b.group === f || b.group === 'shared')) || hi !== null))
+            (!faded &&
+              ((f !== 'all' && (b.group === f || b.group === 'shared')) || (hi !== null && !soft)))
           if (highlighted && activeFocusColor !== null) {
             ringMat.color.setHex(activeFocusColor)
           } else if (showExposure) {
@@ -988,7 +1007,7 @@ export function CityView({
         // Gently elevate highlighted buildings so they pop above the dimmed city.
         const grp = groups.get(b.id)
         if (grp && hovered !== b.id) {
-          const y = highlighted ? 0.5 : 0
+          const y = highlighted && !soft ? 0.5 : 0
           if (grp.position.y !== y) redrawShadows()
           grp.position.y = y
         }
@@ -1262,7 +1281,14 @@ export function CityView({
               tex.colorSpace = THREE.SRGBColorSpace
               tex.anisotropy = 4
               const rimMat = new THREE.MeshStandardMaterial({ color: b.color })
-              const faceMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4 })
+              const faceMat = new THREE.MeshStandardMaterial({
+                map: tex,
+                roughness: 0.4,
+                // From afar the face and its rim are too close to tell apart: the face wins.
+                polygonOffset: true,
+                polygonOffsetFactor: -1,
+                polygonOffsetUnits: -16,
+              })
               const badgeY = roofY + (TALL_MARKERS.has(b.id) ? 3.8 : 3.0)
               // The mast stands on whatever is under it: a dome, a flat roof or a yard.
               const down = new THREE.Raycaster(
@@ -1582,9 +1608,9 @@ export function CityView({
                 const drop = kind === 'fly' ? y - KERB : 0
                 movingShadows.set(
                   first + i,
-                  x + sunLean.x * drop,
+                  x + sunLean('x') * drop,
                   kind === 'boat' || kind === 'paddle' ? WATER_Y + 0.05 : y - drop + 0.05,
-                  z + sunLean.z * drop,
+                  z + sunLean('z') * drop,
                   size.x * s * spread,
                   size.z * s * (spread + 0.15),
                   turn,
@@ -1626,7 +1652,7 @@ export function CityView({
         } else if (m !== 'ai') {
           c = base.clone().lerp(new THREE.Color(PALETTE.protected), 0.2)
         }
-        // AI mode tints nothing: too few buildings have an AI attack record for a colour to mean anything.
+        // AI mode tints nothing: the places with an AI story stay solid and the others fade.
         mat.color.copy(c)
         evening.ownLight(mat, m === 'quantum' ? OWN_LIGHT.padExposed : OWN_LIGHT.pad)
       }
@@ -1659,7 +1685,7 @@ export function CityView({
       const g = id ? groups.get(id) : undefined
       if (!g) return
       const hi = viewRef.current.highlightIds
-      const baseLift = id && hi !== null && hi.has(id) ? 0.5 : 0
+      const baseLift = id && hi !== null && hi.has(id) && !exposedOnly(id) ? 0.5 : 0
       g.position.y = on ? baseLift + 0.6 : baseLift
       redrawShadows()
     }
@@ -1723,6 +1749,17 @@ export function CityView({
       ghosts,
       selected: () => viewRef.current.selectedId,
       markerOf: names.markerOf,
+      // The haze keeps its distance, so that the City is as clear from further away.
+      haze: (beyond) => {
+        fog.near = 330 + beyond
+        fog.far = 950 + beyond
+      },
+      freeArea: () =>
+        freeCityArea(
+          sidePanelRef.current,
+          { width: mount.clientWidth, height: mount.clientHeight },
+          window.innerWidth
+        ),
       // A City drawn at its simplest shows a few frames a second: a glide would only be a few jumps.
       jumps: () => reducedMotion || low,
     })
@@ -1733,9 +1770,8 @@ export function CityView({
       if (b) stage.show(b)
       else stage.home()
     }
-    // Arriving with a building named in the address: look at it.
-    const arrival = ALL_BUILDINGS.find((b) => b.id === arrivalRef.current)
-    stage.start(arrival)
+    // Arriving with a building open, from its address or from the flat map: look at it.
+    stage.start(ALL_BUILDINGS.find((b) => b.id === viewRef.current.selectedId))
     renameRef.current = () => names.attach(namesRef.current)
     names.attach(namesRef.current)
 
@@ -2100,17 +2136,17 @@ export function CityView({
 
   const hoverBuilding = hover ? ALL_BUILDINGS.find((b) => b.id === hover.id) : undefined
   const selected = selectedId ? ALL_BUILDINGS.find((b) => b.id === selectedId) : undefined
-  const sidePanel: SidePanel = story ? 'story' : selected ? 'building' : 'none'
   const openCase = useCaseId ? useCases.get(useCaseId) : undefined
   const stop = tour !== null ? tourStops[tour] : undefined
   // One card at a time: an explainer or the first-visit card takes the place of the tour card.
   const explainerOpen = explainer && mode !== 'normal'
   const placesShown = placesOpen && !introOpen && !explainerOpen
   const cardOpen = introOpen || explainerOpen || placesShown
-  // A card that opens or closes changes how much of the City is in sight.
+  // A card or panel that opens or closes changes how much of the City is in sight.
+  const touring = tour !== null
   useEffect(() => {
     stageRef.current?.reframe()
-  }, [introOpen, explainerOpen, placesShown, tour === null])
+  }, [introOpen, explainerOpen, placesShown, sidePanel, touring, mode, quantumFocus])
   const closeExplainer = () => {
     if (mode !== 'normal') sessionStorage.setItem(EXPLAINER_KEY[mode], '1')
     setExplainer(false)
@@ -2233,7 +2269,7 @@ export function CityView({
                 <span
                   key={b.id}
                   data-city-name={b.id}
-                  className={`invisible absolute left-0 top-0 w-min rounded-md border bg-card px-1 text-center text-xs font-semibold leading-tight text-foreground ${GROUP_BORDER[b.group]}`}
+                  className={`invisible absolute left-0 top-0 w-min rounded-md border bg-card px-1 text-center text-xs font-semibold leading-tight text-foreground data-[far]:w-max data-[far]:whitespace-nowrap data-[far]:rounded-sm data-[far]:border-transparent data-[far]:bg-card/80 data-[far]:px-0.5 data-[far]:text-[10px] data-[far]:leading-none ${GROUP_BORDER[b.group]}`}
                 >
                   {mapName(b.name)}
                 </span>
@@ -2337,8 +2373,8 @@ export function CityView({
                     Up to {facts.summary.exposedServices} of {facts.summary.totalServices} services
                     exposed
                   </span>{' '}
-                  · {facts.summary.hndlBuildings} places face Decrypt Later ·{' '}
-                  {facts.summary.hnflBuildings} face Forge Later.
+                  · Decrypt later: {focusCountsShort(facts.focusLevels.hndl)} · Forge later:{' '}
+                  {focusCountsShort(facts.focusLevels.hnfl)}.
                 </span>
                 <Button
                   variant="link"
@@ -2410,31 +2446,42 @@ export function CityView({
               <ChoiceChips
                 label="Filter quantum priority"
                 options={QUANTUM_FOCUS_OPTIONS.map((o) => {
-                  const count =
-                    o.id === 'hndl'
-                      ? facts.summary.hndlBuildings
-                      : o.id === 'hnfl'
-                        ? facts.summary.hnflBuildings
-                        : o.id === 'pqc'
-                          ? facts.summary.pqcBuildings
-                          : null
-                  return {
-                    value: o.id,
-                    label: count !== null ? `${o.label} (${count})` : o.label,
-                  }
+                  const { id } = o
+                  const label = isAttackFocus(id)
+                    ? `${o.label}: ${focusCountsShort(facts.focusLevels[id])}`
+                    : id === 'pqc'
+                      ? `${o.label} (${facts.summary.pqcBuildings})`
+                      : o.label
+                  return { value: id, label }
                 })}
                 value={quantumFocus}
                 onChange={(v) => onChangeQuantumFocus(v as QuantumFocus)}
               />
               {quantumFocus !== 'all' && highlightIds && (
                 <p className="flex items-center gap-2 px-2 pb-0.5 text-xs text-fg2">
-                  <span>
-                    Highlighting{' '}
-                    <span className="font-semibold text-foreground">
-                      {highlightIds.size} of {CITY_BUILDINGS.length}
-                    </span>{' '}
-                    places (others dimmed).
-                  </span>
+                  {isAttackFocus(quantumFocus) && !searchHighlight && !roleFilter ? (
+                    <span>
+                      {focusCountsInWords(
+                        quantumFocus,
+                        facts.focusLevels[quantumFocus],
+                        CITY_BUILDINGS.length
+                      )}
+                      {!flatMap && (
+                        <span className="block" data-focus-legend>
+                          In the City: strong colour and a ring = named scenario; pale, no ring =
+                          exposed only.
+                        </span>
+                      )}
+                    </span>
+                  ) : (
+                    <span>
+                      Highlighting{' '}
+                      <span className="font-semibold text-foreground">
+                        {highlightIds.size} of {CITY_BUILDINGS.length}
+                      </span>{' '}
+                      places (others dimmed).
+                    </span>
+                  )}
                   <Button
                     variant="link"
                     type="button"
@@ -2612,6 +2659,7 @@ export function CityView({
             buildings={ALL_BUILDINGS}
             casesOf={casesOf}
             mode={mode}
+            quantumFocus={quantumFocus}
             selectedId={selectedId}
             onSelect={(id) => goToBuilding(id)}
             onClose={() => setPlacesOpen(false)}
