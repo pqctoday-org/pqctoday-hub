@@ -31,7 +31,7 @@ describe('the stops of the Critical threats tour', () => {
       const place = ALL_BUILDINGS.find((b) => b.id === buildingId)!
       const here = storiesInBuilding(place).map((s) => s.id)
       const opened: CityStory[] = []
-      const { container } = render(
+      render(
         <MemoryRouter>
           <TourCard
             stop={stop}
@@ -56,7 +56,7 @@ describe('the stops of the Critical threats tour', () => {
       for (const s of opened) expect(here, s.id).toContain(s.id)
       // An attack without its own story is named as such, and another story is offered beside it.
       const untold = untoldThreats(stop)
-      const related = container.querySelector('[data-tour-related-story]')
+      const related = document.querySelector('[data-tour-related-story]')
       expect(!!related).toBe(untold.length > 0)
       const told = [...stop.threats, ...stop.underway].filter((t) =>
         Object.hasOwn(THREAT_STORY, t.threatId)

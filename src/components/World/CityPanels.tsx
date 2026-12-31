@@ -1791,7 +1791,8 @@ function FixLinks({
   const path = story.kind === 'quantum' && useCase && migrationPaths(useCase).length > 0
   const fixDetail = [
     story.quantumAttack ? HOW_THE_FIX_STOPS_IT[story.quantumAttack] : '',
-    useCase && !path && story.kind !== 'ai'
+    // How far post-quantum adoption has come says nothing about a fix that is not cryptography.
+    useCase && !path && story.kind === 'quantum'
       ? MIGRATION_STATUS_FOR_USE[useCase.migrationStatus]
       : '',
   ]
@@ -1937,7 +1938,8 @@ export function StoryViewer({
   const touchStartX = useRef<number | null>(null)
   const answered = useCityProgressStore((s) => s.answeredStoryIds.includes(story.id))
   // Until its question is answered, the last step's main button leads there; leaving is a choice.
-  const asks = i === last && !answered && questionForStory(story.id) !== undefined
+  const hasQuestion = i === last && questionForStory(story.id) !== undefined
+  const asks = hasQuestion && !answered
   const goToQuestion = () => {
     const check = panel.current?.querySelector<HTMLElement>('[data-story-check]')
     check?.scrollIntoView?.({ block: 'start' })
@@ -2047,7 +2049,10 @@ export function StoryViewer({
               alt={`${step.title}. ${step.text}`}
               label={`${story.title} — ${step.title}`}
               frameClassName="mx-auto max-w-full rounded-2xl border border-border bg-muted"
-              imgClassName="mx-auto block aspect-[3/2] max-h-[42dvh] w-auto max-w-full object-contain"
+              // Smaller where a question follows, so the text and the question come up the panel.
+              imgClassName={`mx-auto block aspect-[3/2] w-auto max-w-full object-contain ${
+                hasQuestion ? 'max-h-[26dvh]' : 'max-h-[42dvh]'
+              }`}
             />
           ) : step.phase !== 'attacker' ? null : (
             <div className="flex aspect-[3/1] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted p-4 text-center">
@@ -2082,6 +2087,11 @@ export function StoryViewer({
             </p>
           )}
           {i === last && <StoryCheck key={story.id} storyId={story.id} />}
+          {asks && (
+            <Button variant="ghost" type="button" onClick={onClose}>
+              Skip the question
+            </Button>
+          )}
           <StoryProvenanceLine story={story} />
           <StoryThreatsLine story={story} />
           {i === last && story.kind === 'ai' && (
@@ -2095,19 +2105,6 @@ export function StoryViewer({
           )}
         </div>
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-3">
-          {asks && (
-            <div
-              className="flex w-full flex-wrap items-center justify-between gap-2"
-              data-question-cue
-            >
-              <p className="text-sm font-semibold text-foreground">
-                One question to check what you learned
-              </p>
-              <RoleButton emphasis="primary" onClick={goToQuestion}>
-                Go to the question
-              </RoleButton>
-            </div>
-          )}
           <Button variant="outline" type="button" disabled={i === 0} onClick={() => setI(i - 1)}>
             <ChevronLeft className="h-4 w-4" aria-hidden /> Back
           </Button>
@@ -2148,9 +2145,9 @@ export function StoryViewer({
               Next <ChevronRight className="h-4 w-4" aria-hidden />
             </RoleButton>
           ) : asks ? (
-            <Button variant="ghost" type="button" onClick={onClose}>
-              Skip the question
-            </Button>
+            <RoleButton emphasis="primary" onClick={goToQuestion}>
+              Answer one question
+            </RoleButton>
           ) : (
             <RoleButton emphasis="primary" onClick={onClose}>
               Done

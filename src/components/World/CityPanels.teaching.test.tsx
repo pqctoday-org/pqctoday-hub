@@ -70,6 +70,12 @@ describe('the fix step', () => {
     expect(fixLine('v2x')).toHaveTextContent('Proposed for this use: ML-DSA (FIPS 204)')
   })
 
+  it('says nothing about post-quantum adoption where the fix is not cryptography', () => {
+    openStory(story('instant_payment'))
+    fireEvent.click(screen.getByRole('button', { name: /The protection/ }))
+    expect(screen.queryByText(/adopting post-quantum algorithms/)).toBeNull()
+  })
+
   it('offers no replacement line for an AI story: new algorithms do not fix it', () => {
     expect(fixLine('vehicle_update_ai')).toBeNull()
   })
@@ -126,12 +132,12 @@ describe('a story’s header and source', () => {
     for (const id of ['AUTO-003', 'US-CISA-PQC-OT-2024', 'FBI-IC3-PSA241203-Criminals-Use'])
       expect(id).toMatch(looksLikeAnId)
     for (const s of CITY_STORIES) {
-      const { container, unmount } = openStory(s)
-      const source = [...container.querySelectorAll('p')].find((p) =>
+      const { unmount } = openStory(s)
+      const source = [...document.querySelectorAll('p')].find((p) =>
         p.textContent?.startsWith('Source: ')
       )
       expect(source, s.id).toBeDefined()
-      const links = [...container.querySelectorAll('a')].map((a) => a.textContent?.trim() ?? '')
+      const links = [...document.querySelectorAll('a')].map((a) => a.textContent?.trim() ?? '')
       expect(links.length, s.id).toBeGreaterThan(0)
       for (const text of links) {
         expect(text, s.id).not.toBe('')
@@ -296,23 +302,23 @@ describe('a story’s check question', () => {
   it('is announced on the last step of every story, and Done waits for the answer or a skip', () => {
     for (const s of CITY_STORIES) {
       const { unmount } = openStory(s)
-      expect(screen.queryByText('One question to check what you learned'), s.id).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Answer one question' }), s.id).toBeNull()
       lastStep()
-      expect(screen.getByText('One question to check what you learned'), s.id).toBeVisible()
+      expect(screen.getByRole('button', { name: 'Answer one question' }), s.id).toBeVisible()
       expect(screen.queryByRole('button', { name: 'Done' }), s.id).toBeNull()
       expect(screen.getByRole('button', { name: 'Skip the question' }), s.id).toBeVisible()
       unmount()
     }
     openStory(story('power'))
     lastStep()
-    fireEvent.click(screen.getByRole('button', { name: 'Go to the question' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Answer one question' }))
     expect(screen.getByTestId('check-question-header')).toHaveFocus()
     const [first] = screen.getAllByRole('radio')
     fireEvent.click(first)
     expect(screen.queryByRole('button', { name: 'Done' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
     expect(screen.getByRole('button', { name: 'Done' })).toBeVisible()
-    expect(screen.queryByText('One question to check what you learned')).toBeNull()
+    expect(screen.queryByRole('button', { name: /Answer one|Skip the/ })).toBeNull()
   })
 
   it('is left out for a story without one, which then ends with Done', () => {
