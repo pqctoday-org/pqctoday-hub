@@ -12,6 +12,7 @@ import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteB
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
 import { SECURE_DELIVERY_SECTION } from '../data/secureDeliverySection'
 import { INTEGRATION_DELIVERY_SECTION } from '../data/integrationDeliverySection'
+import { CicdPipelineBoundaryMap, PlatformEvidenceLadderVisual } from './PlatformEngVisuals'
 
 // ── Local CollapsibleSection ──────────────────────────────────────────────────
 
@@ -196,6 +197,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             in an image, not the algorithms in use) with certificate checks and observed TLS
             handshakes.
           </p>
+
+          <CicdPipelineBoundaryMap />
         </CollapsibleSection>
         <SectionQuestions section="crypto-asset-discovery" />
       </div>
@@ -487,6 +490,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             applicable policy; these capability examples are not executable queries or proof of
             production coverage.
           </p>
+
+          <PlatformEvidenceLadderVisual />
         </CollapsibleSection>
         <SectionQuestions section="monitoring-posture" />
       </div>

@@ -3,6 +3,7 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Layers, ArrowRightLeft, KeyRound, Search, ClipboardCheck } from 'lucide-react'
 import { DatabaseEncryptionIntroduction } from './components/DatabaseEncryptionIntroduction'
+import { DatabaseKeyCustodyMap } from './components/DatabaseEncryptionVisuals'
 import { DatabaseEncryptionExercises } from './components/DatabaseEncryptionExercises'
 import { EncryptionLayerMapper } from './workshop/EncryptionLayerMapper'
 import { TDEMigrationPlanner } from './workshop/TDEMigrationPlanner'
@@ -10,6 +11,7 @@ import { BYOKKeyDesigner } from './workshop/BYOKKeyDesigner'
 import { QueryableEncryptionLab } from './workshop/QueryableEncryptionLab'
 import { DatabaseMigrationReadiness } from './workshop/DatabaseMigrationReadiness'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -91,6 +93,7 @@ export const DatabaseEncryptionPQCModule: FC = () => (
     questions={SECTION_QUESTIONS}
     description="Migrate database encryption to quantum-safe algorithms: TDE re-keying, BYOK/HYOK key ownership, queryable encryption compatibility, and fleet readiness assessment."
     learn={(api) => <DatabaseEncryptionIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<DatabaseKeyCustodyMap />} />}
     exercises={(api) => (
       <DatabaseEncryptionExercises
         onNavigateToWorkshop={api.goToWorkshop}

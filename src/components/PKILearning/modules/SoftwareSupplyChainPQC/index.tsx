@@ -4,10 +4,12 @@ import type { FC } from 'react'
 import { Users, FileSearch, Scale } from 'lucide-react'
 import { SoftwareSupplyChainIntroduction } from './components/SoftwareSupplyChainIntroduction'
 import { SoftwareSupplyChainExercises } from './components/SoftwareSupplyChainExercises'
+import { VerifierTransitionDecisionTree } from './components/SoftwareSupplyChainVisuals'
 import { RolesAndThresholds } from './workshop/RolesAndThresholds'
 import { ProvenanceChainCheck } from './workshop/ProvenanceChainCheck'
 import { TransitionPlanner } from './workshop/TransitionPlanner'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -62,6 +64,7 @@ export const SoftwareSupplyChainPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
     questions={SECTION_QUESTIONS}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<VerifierTransitionDecisionTree />} />}
     description="The signature links of a software supply chain read from their documents: a status map, the TUF and Uptane update frameworks, SLSA and in-toto provenance, and changing an algorithm after a verifier has shipped."
     learn={(api) => <SoftwareSupplyChainIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

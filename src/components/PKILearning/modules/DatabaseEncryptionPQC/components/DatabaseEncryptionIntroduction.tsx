@@ -16,6 +16,7 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
 import { RoleButton } from '@/components/grammar'
+import { DatabaseKeyCustodyMap, PqcByokSequenceVisual } from './DatabaseEncryptionVisuals'
 
 interface DatabaseEncryptionIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -323,6 +324,7 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
             cryptography on the connections to the database and the key manager.
           </p>
         </div>
+        <DatabaseKeyCustodyMap />
         <SectionQuestions section="encryption-layers" />
       </LearnSection>
 
@@ -378,27 +380,7 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
           </div>
         </div>
 
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
-          <div className="text-xs font-bold text-foreground mb-2">PQC BYOK Migration Path</div>
-          <div className="space-y-2 text-center font-mono text-xs">
-            <div className="p-2 rounded bg-muted border border-border text-foreground">
-              Cloud KMS provides ML-KEM public encapsulation key (ek); Customer generates 256-bit
-              customer master key (CMK) on-prem
-            </div>
-            <div className="text-muted-foreground">&darr;</div>
-            <div className="p-2 rounded bg-primary/10 border border-primary/20 text-primary">
-              Run ML-KEM.Encaps(ek) &rarr; shared_secret + KEM ciphertext
-            </div>
-            <div className="text-muted-foreground">&darr;</div>
-            <div className="p-2 rounded bg-muted border border-border text-foreground">
-              Wrap 256-bit CMK with shared_secret (AES-KWP); Upload KEM ciphertext + wrapped CMK
-            </div>
-            <div className="text-muted-foreground">&darr;</div>
-            <div className="p-2 rounded bg-muted/50 border border-border text-foreground">
-              Cloud KMS: decapsulates to recover shared_secret, unwraps CMK, uses it for DEKs
-            </div>
-          </div>
-        </div>
+        <PqcByokSequenceVisual />
 
         <p>
           HYOK with on-prem <InlineTooltip term="CMK">CMK</InlineTooltip> custody is one design for

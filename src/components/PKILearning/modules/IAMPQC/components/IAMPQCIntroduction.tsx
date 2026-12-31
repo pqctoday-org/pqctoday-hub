@@ -15,6 +15,7 @@ import { IAM_VENDORS, PQC_STATUS_LABELS, getVendorPqcStatus } from '../data/iamP
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
 import { RoleButton } from '@/components/grammar'
+import { KerberosPkinitScopeSequence, ZeroTrustIdentityBoundaryMap } from './IAMPQCVisuals'
 
 interface IAMPQCIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -318,6 +319,7 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
             </li>
           </ul>
         </div>
+        <KerberosPkinitScopeSequence />
         <SectionQuestions section="directory-services" />
       </LearnSection>
 
@@ -441,30 +443,7 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
           })}
         </div>
 
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
-          <div className="text-sm font-bold text-foreground mb-2">Architecture Flow</div>
-          <div className="space-y-2 text-center">
-            <div className="p-2 rounded bg-primary/10 text-primary type-small font-bold">
-              PQC-Signed Identity Assertion (ML-DSA-65 JWT / SAML)
-            </div>
-            <div className="text-muted-foreground">&darr;</div>
-            <div className="p-2 rounded bg-secondary/10 text-secondary type-small font-bold">
-              Hybrid TLS Channel (ML-KEM-768 + X25519)
-            </div>
-            <div className="text-muted-foreground">&darr;</div>
-            <div className="p-2 rounded bg-muted text-foreground type-small font-bold">
-              PQC Device Attestation (ML-DSA-44 Certificate)
-            </div>
-            <div className="text-muted-foreground">&darr;</div>
-            <div className="p-2 rounded bg-warning/10 text-warning type-small font-bold">
-              Policy Enforcement Point (HMAC-256 or ML-DSA authorization tokens)
-            </div>
-            <div className="text-muted-foreground">&darr;</div>
-            <div className="p-2 rounded bg-status-success/10 text-status-success type-small font-bold">
-              SLH-DSA Signed Audit Log (tamper-evident, non-repudiable)
-            </div>
-          </div>
-        </div>
+        <ZeroTrustIdentityBoundaryMap />
         <SectionQuestions section="zero-trust-identity" />
       </LearnSection>
 

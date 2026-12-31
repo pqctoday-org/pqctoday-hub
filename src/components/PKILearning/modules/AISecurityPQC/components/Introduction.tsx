@@ -18,6 +18,7 @@ import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteB
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { TagChip, RoleButton } from '@/components/grammar'
+import { AgentDelegationSequenceVisual, AiPipelineBoundaryMap } from './AISecurityVisuals'
 
 // ── Introduction Component ───────────────────────────────────────────────
 
@@ -93,6 +94,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> replaces ECDSA/RSA for digital
           signatures.
         </p>
+
+        <AiPipelineBoundaryMap />
+
         <ReadingCompleteButton />
         <SectionQuestions section="pipeline-threats" />
       </LearnSection>
@@ -282,23 +286,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         </p>
 
         <h3 className="type-block-title mt-4">Delegation Chains</h3>
-        <div className="glass-panel p-4">
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <TagChip className="px-3 py-1.5 bg-primary/20 text-primary">Human</TagChip>
-            <ArrowRight size={14} className="text-muted-foreground" />
-            <TagChip className="px-3 py-1.5 border-[1.5px] bg-chip-info-bg text-chip-info-fg border-chip-info-border">
-              Coordinator Agent
-            </TagChip>
-            <ArrowRight size={14} className="text-muted-foreground" />
-            <TagChip className="px-3 py-1.5 border-[1.5px] bg-chip-warn-bg text-chip-warn-fg border-chip-warn-border">
-              Task Agent
-            </TagChip>
-            <ArrowRight size={14} className="text-muted-foreground" />
-            <TagChip className="px-3 py-1.5 border-[1.5px] bg-chip-ok-bg text-chip-ok-fg border-chip-ok-border">
-              Service
-            </TagChip>
-          </div>
-          <p className="text-xs text-muted-foreground mt-2">
+        <div className="space-y-3">
+          <AgentDelegationSequenceVisual />
+          <p className="text-xs text-muted-foreground">
             In a delegation design like this one, each hop carries a signed{' '}
             <InlineTooltip term="Delegation Token">delegation token</InlineTooltip> — a
             cryptographic credential granting limited authority with scope, expiration, and a

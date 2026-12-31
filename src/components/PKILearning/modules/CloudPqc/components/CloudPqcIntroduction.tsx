@@ -15,6 +15,7 @@ import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { RoleButton } from '@/components/grammar'
+import { CloudEvidenceLadderVisual, CloudSharedResponsibilityMap } from './CloudPqcVisuals'
 
 interface CloudPqcIntroductionProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -99,6 +100,7 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
             </ul>
           </div>
         </div>
+        <CloudSharedResponsibilityMap />
         <SectionQuestions section="shared-responsibility" />
       </section>
 
@@ -264,6 +266,8 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
             subprocessor inheritance checks.
           </p>
         </div>
+
+        <CloudEvidenceLadderVisual />
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
