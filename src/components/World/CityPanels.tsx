@@ -82,7 +82,8 @@ import { QuantumLevels } from './QuantumLevels'
 import { useReadingPanel } from './useReadingPanel'
 import { threatIdsForStory } from './threatWorldTargets'
 import { worldStoryHref } from './worldHref'
-import { storyRecord } from './storyRecord'
+import { publisherInWords, storyRecord } from './cityRecords'
+import { CityText } from './CityText'
 import { BuildingQuestionCount, CityProgressLine, StoryCheck } from './CityProgressParts'
 import { questionForStory } from './cityStoryQuestions'
 import {
@@ -1760,14 +1761,18 @@ function MigrationLine({ useCase }: { useCase: IndustryUseCase }) {
         <p key={p.group}>
           {paths.length > 1 && <span className="font-bold">{p.label}. </span>}
           <span className="font-semibold">Today:</span>{' '}
-          {p.today.length > 0 ? p.today.join(', ') : 'none recorded for this use yet'}{' '}
+          <CityText>
+            {p.today.length > 0 ? p.today.join(', ') : 'none recorded for this use yet'}
+          </CityText>{' '}
           <span aria-hidden>→</span>{' '}
           <span className="font-semibold">
             {proposed && p.replacements.length > 0 ? 'Proposed for this use' : 'Replacement'}:
           </span>{' '}
-          {p.replacements.length > 0
-            ? p.replacements.map(replacementText).join(', ')
-            : 'none recorded for this use yet'}
+          <CityText>
+            {p.replacements.length > 0
+              ? p.replacements.map(replacementText).join(', ')
+              : 'none recorded for this use yet'}
+          </CityText>
           {paths.length === 1 && ` · ${status}`}
         </p>
       ))}
@@ -1801,7 +1806,11 @@ function FixLinks({
   return (
     <div className="mt-2 space-y-2 rounded-xl border-2 border-border p-2.5">
       {path && <MigrationLine useCase={useCase} />}
-      {fixDetail && <p className="text-xs text-fg2">{fixDetail}</p>}
+      {fixDetail && (
+        <p className="text-xs text-fg2">
+          <CityText>{fixDetail}</CityText>
+        </p>
+      )}
       <ul className="grid gap-1">
         {/* The general reader is a role on this site, not someone who works on a fix. */}
         {step.role && step.role !== 'curious' && (
@@ -1864,7 +1873,13 @@ function StoryProvenanceLine({ story }: { story: CityStory }) {
         <Link to={source.href} className="font-medium text-primary hover:underline">
           {source.title}
         </Link>{' '}
-        ({source.from})
+        (
+        {source.publisher && (
+          <>
+            <CityText>{publisherInWords(source.publisher)}</CityText>,{' '}
+          </>
+        )}
+        {source.place})
       </p>
     )
   }
@@ -2064,11 +2079,13 @@ export function StoryViewer({
             {phaseLabel[step.phase]} · step {i + 1} of {story.steps.length}
           </p>
           <p className="font-display text-base font-semibold text-foreground">{step.title}</p>
-          <p className="text-sm text-fg2">{step.text}</p>
+          <p className="text-sm text-fg2">
+            <CityText>{step.text}</CityText>
+          </p>
           {step.phase === 'breach' && story.cause && (
             <p className="mt-2 rounded-xl border-2 border-border p-2 text-sm text-foreground">
               <span className="font-bold">How it breaks: </span>
-              {story.cause}
+              <CityText>{story.cause}</CityText>
             </p>
           )}
           {step.phase === 'fix' && <FixLinks step={step} story={story} useCase={useCase} />}
@@ -2077,7 +2094,9 @@ export function StoryViewer({
               <p className="text-sm font-bold text-foreground">The fix</p>
               <MigrationLine useCase={fixFrom} />
               {story.quantumAttack && (
-                <p className="text-xs text-fg2">{HOW_THE_FIX_STOPS_IT[story.quantumAttack]}</p>
+                <p className="text-xs text-fg2">
+                  <CityText>{HOW_THE_FIX_STOPS_IT[story.quantumAttack]}</CityText>
+                </p>
               )}
             </div>
           )}
@@ -2210,7 +2229,7 @@ function TourRecord({ t, openStory }: { t: ThreatData; openStory: (s: CityStory)
       </Link>
       {isAttack(t) && (
         <p className="mt-1 text-foreground" data-tour-sentence>
-          {tourSentence(t)}
+          <CityText>{tourSentence(t)}</CityText>
         </p>
       )}
       <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-xs text-fg2">

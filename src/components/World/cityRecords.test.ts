@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { AI_DOCUMENTS } from '@/data/aiReferencesData'
 import { CITY_STORIES } from './cityStories'
-import { storyRecord } from './storyRecord'
+import { storyRecord } from './cityRecords'
 
 const AI_IDS = new Set(AI_DOCUMENTS.map((d) => d.referenceId))
 const cited = [...new Set(CITY_STORIES.flatMap((s) => s.recordId ?? []))]
