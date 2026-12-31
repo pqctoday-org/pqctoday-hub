@@ -40,6 +40,9 @@ import {
 } from '@/components/grammar'
 import { FilterDrawer } from '@/components/common/FilterDrawer'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { TabIntro } from './TabIntro'
+import { evidenceDocuments, landscapeSource } from './landscapeSource'
+import { LandscapeSourceLine } from './LandscapeSourceLine'
 import { AlgorithmsTabFrame, LensOnlyRow, type AlgorithmsShell } from './AlgorithmsTabFrame'
 import { formatDataSourceLine } from '@/lib/format'
 import {
@@ -108,6 +111,7 @@ import { PROTOCOL_MATRIX } from '../../data/pqcProtocolMatrix'
 import { INDUSTRY_ICONS, USE_CASE_ICONS } from './landscapeIcons'
 import { Button } from '../ui/button'
 import { libraryHref } from './libraryRef'
+import type { LibraryItem } from '../../data/libraryData'
 import { threatsData } from '../../data/threatsData'
 import { threatsIndustryHref } from '../Threats/threatsUrlParams'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
@@ -449,6 +453,7 @@ function CertificationRow({ uc }: { uc: IndustryUseCase }) {
 
   if (badges.length === 0) return null
   const anyOf = uc.certificationLogic === 'any-of' && badges.length > 1
+  const certificationDocs = evidenceDocuments(uc.hsmCertificationRefs, new Set())
 
   return (
     <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -457,6 +462,14 @@ function CertificationRow({ uc }: { uc: IndustryUseCase }) {
         <Expander compact title="What this means">
           Certification the cited standard names for the hardware protecting these keys — context
           from that source, not a compliance determination.
+          {certificationDocs.length > 0 && (
+            <span className="mt-1 flex flex-wrap items-center gap-1.5">
+              Named in:{' '}
+              {certificationDocs.map((doc) => (
+                <DocumentLink key={doc.referenceId} doc={doc} />
+              ))}
+            </span>
+          )}
         </Expander>
       </>
       {badges.map((b, i) => (
@@ -619,6 +632,21 @@ function AddressableStandardChip({ std }: { std: IndustryStandard }) {
   )
 }
 
+const libraryRecordHref = (referenceId: string) => `/library?ref=${encodeURIComponent(referenceId)}`
+
+/** A Library document behind a claim, under its own title. */
+function DocumentLink({ doc }: { doc: LibraryItem }) {
+  return (
+    <Link
+      to={libraryRecordHref(doc.referenceId)}
+      className="inline-flex items-center gap-1 rounded border border-border bg-card px-2 py-0.5 text-xs text-foreground hover:border-primary/60 hover:text-primary"
+    >
+      <BookMarked size={11} className="shrink-0 opacity-60" />
+      {doc.documentTitle}
+    </Link>
+  )
+}
+
 function UseCaseCard({
   uc,
   standards,
@@ -641,16 +669,14 @@ function UseCaseCard({
   industryDefaultModuleId?: string
 }) {
   const Icon = USE_CASE_ICONS[uc.useCaseIcon] ?? Lock
-  const rowModule =
-    uc.learnModuleId && uc.learnModuleId !== industryDefaultModuleId
-      ? MANIFEST_BY_ID[uc.learnModuleId]
-      : undefined
+  const learnModule = uc.learnModuleId ? MANIFEST_BY_ID[uc.learnModuleId] : undefined
+  // A row's own lesson, as against the one most rows of its industry share.
+  const ownModule = learnModule && uc.learnModuleId !== industryDefaultModuleId
   const tools = toolsForUseCase(uc)
-  // the cited document in the Library, else this sector's threats — or no
-  // link when every threat of the sector is drafted (awaiting a source)
-  const sourceHref = uc.sourceLibraryRef
-    ? libraryHref(uc.sourceLibraryRef)
-    : threatsIndustryHref(uc.industry, threatsData)
+  // The source line names a document: its link opens that document's Library record, or the document's own page when the Library does not hold it.
+  const source = landscapeSource(uc)
+  const sourceRecord = source.kind === 'document' ? source.record : source.related
+  const threatsHref = threatsIndustryHref(uc.industry, threatsData)
   const workshopTools = tools.filter((t) => !t.sandbox)
   const sandboxTools = tools.filter((t) => t.sandbox)
   // Show the arrow only when the migration actually moves protocols —
@@ -662,20 +688,26 @@ function UseCaseCard({
       s.industry === uc.industry &&
       (uc.relatedStandards.includes(s.standardId) || s.useCaseIds.includes(uc.useCaseId))
   )
+  const shownDocuments = new Set(relevantStandards.map((s) => s.libraryRef))
+  if (sourceRecord) shownDocuments.add(sourceRecord.referenceId)
+  const evidence = evidenceDocuments(uc.mechanismRefs, shownDocuments)
+  const products = uc.migrateProductRefs.map(
+    (id) => softwareData.find((p) => p.productId === id)?.softwareName ?? id
+  )
   return (
     <div
-      className="glass-panel p-4"
+      className="glass-panel min-w-0 p-4"
       data-use-case={uc.useCaseId}
       data-deeplink-id={`usecase-${uc.useCaseId}`}
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <Icon size={18} className="shrink-0 text-primary" />
           <h4 className="type-block-title">{uc.useCaseLabel}</h4>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex min-w-0 items-center gap-1">
           <span
-            className={`type-small shrink-0 rounded-[4px] px-2 py-0.5 font-medium ${STATUS_STYLE[uc.migrationStatus]}`}
+            className={`type-small min-w-0 rounded-[4px] px-2 py-0.5 font-medium ${STATUS_STYLE[uc.migrationStatus]}`}
           >
             {STATUS_LABEL[uc.migrationStatus]}
           </span>
@@ -743,6 +775,15 @@ function UseCaseCard({
         </div>
       )}
 
+      {evidence.length > 0 && (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5" data-testid="row-evidence">
+          <span className="type-eyebrow text-muted-foreground">Evidence</span>
+          {evidence.map((doc) => (
+            <DocumentLink key={doc.referenceId} doc={doc} />
+          ))}
+        </div>
+      )}
+
       <CertificationRow uc={uc} />
       <FutureCertificationNote uc={uc} />
 
@@ -769,16 +810,32 @@ function UseCaseCard({
         </div>
       )}
 
-      {rowModule && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5" data-testid="row-learn-module">
+      {learnModule && (
+        <div
+          className="mt-2 flex flex-wrap items-center gap-1.5"
+          data-testid={ownModule ? 'row-learn-module' : 'row-industry-lesson'}
+        >
           <span className="type-eyebrow text-muted-foreground">Learn</span>
           <Link
-            to={learnHref(rowModule.id, uc.industry)}
+            to={learnHref(learnModule.id, uc.industry)}
             className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2 py-0.5 text-xs font-medium text-foreground hover:border-primary/50"
-            title={`${rowModule.title} — ${rowModule.track} track`}
+            title={`${learnModule.title} — ${learnModule.track} track`}
           >
             <GraduationCapIcon className="h-3 w-3" aria-hidden />
-            {rowModule.title}
+            {learnModule.title}
+          </Link>
+        </div>
+      )}
+
+      {threatsHref && (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5" data-testid="row-threats-link">
+          <span className="type-eyebrow text-muted-foreground">Threats</span>
+          <Link
+            to={threatsHref}
+            className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2 py-0.5 text-xs font-medium text-foreground hover:border-primary/50"
+          >
+            <LandmarkIcon className="h-3 w-3" aria-hidden />
+            Threat scenarios for {uc.industry}
           </Link>
         </div>
       )}
@@ -796,51 +853,29 @@ function UseCaseCard({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-xs text-muted-foreground max-md:min-w-0">
-        {/* WS8a: hub-only routing. The cited document when the Library holds
-            it, otherwise the sector's threats evidence — these citations ARE
-            threats-corpus rows. Never an outbound link. */}
-        <div className="inline-flex max-w-[75%] min-w-0 items-center gap-1">
-          {sourceHref ? (
-            <Link
-              to={sourceHref}
-              className="inline-flex min-w-0 items-center gap-1 truncate hover:text-primary"
-              title={
-                uc.sourceLibraryRef
-                  ? `${uc.mainSource} — open the Library entry`
-                  : `${uc.mainSource} — not yet a Library entry; opens this sector's threat evidence`
-              }
-            >
-              <BookMarked size={10} className="shrink-0 opacity-60" />
-              <span className="truncate">{uc.mainSource}</span>
-            </Link>
-          ) : (
-            // no Library entry, and every threat of this sector is awaiting a
-            // source: name the document, link nowhere
-            <span
-              className="inline-flex min-w-0 items-center gap-1 truncate"
-              title={`${uc.mainSource} — not yet a Library entry`}
-            >
-              <BookMarked size={10} className="shrink-0 opacity-60" />
-              <span className="truncate">{uc.mainSource}</span>
-            </span>
-          )}
+        {/* WS8a: hub-only routing. The named document when the Library holds
+            it; otherwise the source's own page, marked external. Never a list page. */}
+        <div className="flex min-w-0 basis-full flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="type-eyebrow">Source</span>
+          <LandscapeSourceLine source={source} />
           {/* 2026-08-15: "if there is no specific crypto requirements, mention
               it" — this document does not itself name the row's mechanisms;
               the proof is a different document in mechanismRefs. Same role as
               the standards table's evidence badge: never let a governance
               citation read as if it were the technical spec. */}
-          {uc.sourceCitationType === 'driver' && (
-            <>
-              <span className="shrink-0 rounded bg-muted px-1 type-small font-semibold text-muted-foreground">
-                driver, not spec
-              </span>
-              <Expander compact title="What this means">
-                This document does not itself specify a cryptographic mechanism — it is cited as the
-                regulatory/institutional driver. The mechanism claim above is proven by a different
-                document.
-              </Expander>
-            </>
-          )}
+          {uc.sourceCitationType === 'driver' &&
+            sourceRecord?.referenceId === uc.sourceLibraryRef && (
+              <>
+                <span className="shrink-0 rounded bg-muted px-1 type-small font-semibold text-muted-foreground">
+                  driver, not spec
+                </span>
+                <Expander compact title="What this means">
+                  This document does not itself specify a cryptographic mechanism — it is cited as
+                  the regulatory/institutional driver. The mechanism claim above rests on the
+                  documents listed under Standards and Evidence.
+                </Expander>
+              </>
+            )}
         </div>
         {uc.migrateProductRefs.length > 0 && (
           <Link
@@ -849,16 +884,14 @@ function UseCaseCard({
                 ? `/migrate?product=${encodeURIComponent(uc.migrateProductRefs[0])}`
                 : `/migrate?productIds=${uc.migrateProductRefs.map(encodeURIComponent).join(',')}`
             }
-            className="inline-flex shrink-0 items-center gap-1 hover:text-primary"
-            aria-label={`Open in the migrate catalog: ${uc.migrateProductRefs
-              .map((id) => softwareData.find((p) => p.productId === id)?.softwareName ?? id)
-              .join(', ')}`}
+            className="inline-flex min-w-0 items-center gap-1 font-semibold text-primary-legible underline underline-offset-2"
+            aria-label={`Open in the migrate catalog: ${products.join(', ')}`}
           >
             <Code size={10} className="shrink-0 opacity-60" />
-            Implementation
+            Implementation: {products.join(', ')}
           </Link>
         )}
-        <span title="Last verified">{uc.lastVerified}</span>
+        <span>Last verified {uc.lastVerified}</span>
       </div>
     </div>
   )
@@ -2317,6 +2350,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
   return (
     <AlgorithmsTabFrame
       shell={shell}
+      intro={<TabIntro tab="landscape" />}
       tabNotice={notices}
       filters={filters}
       tiles={tiles}

@@ -4,8 +4,12 @@
 //
 // The Industry Landscape tile links to hub resources: Library, Learn modules,
 // workshop tools, sandbox scenarios, Protocol Support, migrate catalog,
-// Compliance, Threats. A source that cannot be reached through a hub resource
-// is cited as TEXT, not as an outbound link.
+// Compliance, Threats.
+//
+// One exception (2026-12-31): the source line. A source the Library does not
+// hold opens its own page, marked as external, because sending the reader to a
+// list of threats under a document's name was worse than leaving the Hub.
+// LandscapeSourceLine.tsx holds that one link; the view itself stays hub-only.
 //
 // Before this, three external `href=` shipped on the tile: the use-case source
 // (76 rows, only 20 of which had a Library entry), the market-size source
@@ -33,7 +37,7 @@ describe('industry landscape — hub-only routing', () => {
     expect(
       offenders,
       `IndustryLandscapeView must link only through hub routes (<Link to=…>). ` +
-        `Cite an unreachable source as text instead:\n` +
+        `A source the Library lacks goes through LandscapeSourceLine:\n` +
         offenders.map((o) => `  line ${o.n}: ${o.line}`).join('\n')
     ).toEqual([])
   })
@@ -52,5 +56,15 @@ describe('industry landscape — hub-only routing', () => {
     expect(src.includes('target="_blank"'), 'target="_blank" implies an external destination').toBe(
       false
     )
+  })
+
+  it('keeps the one outbound link in the source line, only when the Library lacks the document', () => {
+    const src = readFileSync(
+      join(process.cwd(), 'src/components/Algorithms/LandscapeSourceLine.tsx'),
+      'utf8'
+    )
+    expect(src.match(/\bhref=/g)).toHaveLength(1)
+    expect(src).toMatch(/source\.kind === 'external' \? \(\s*<a\s+href=\{source\.href\}/)
+    expect(src).toContain('external site')
   })
 })
