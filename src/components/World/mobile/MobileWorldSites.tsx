@@ -501,7 +501,7 @@ export function MobileWorldSites({
             </p>
           ) : (
             <>
-              <ul className="grid gap-2.5" data-testid="mobile-world-individual-sites">
+              <ul className="grid grid-cols-1 gap-2.5" data-testid="mobile-world-individual-sites">
                 {filteredSites.slice(0, visibleCount).map((s) => {
                   const link = GLOBE_LAYER_LINKS[s.layer]
                   const building = link
@@ -510,7 +510,7 @@ export function MobileWorldSites({
                   return (
                     <li
                       key={s.siteId}
-                      className="space-y-1.5 rounded-2xl border border-border bg-card p-3"
+                      className="min-w-0 space-y-1.5 rounded-2xl border border-border bg-card p-3"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
@@ -577,7 +577,7 @@ export function MobileWorldSites({
               No verified routes match this filter.
             </p>
           ) : (
-            <ul className="grid gap-2.5" data-testid="mobile-world-individual-routes">
+            <ul className="grid grid-cols-1 gap-2.5" data-testid="mobile-world-individual-routes">
               {filteredRoutes.map((r) => {
                 const link = GLOBE_LAYER_LINKS[r.layer]
                 const building = link
@@ -586,7 +586,7 @@ export function MobileWorldSites({
                 return (
                   <li
                     key={r.routeId}
-                    className="space-y-1.5 rounded-2xl border border-border bg-card p-3"
+                    className="min-w-0 space-y-1.5 rounded-2xl border border-border bg-card p-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -628,11 +628,14 @@ export function MobileWorldSites({
             records. Open any site&apos;s City building to inspect its rooms and use cases.
           </p>
 
-          <ul className="grid gap-2.5">
+          <ul className="grid grid-cols-1 gap-2.5">
             {layerEntries.map(([key, layerData]) => {
               const outcome = outcomeText(layerData, mode)
               return (
-                <li key={key} className="space-y-2 rounded-2xl border border-border bg-card p-3">
+                <li
+                  key={key}
+                  className="min-w-0 space-y-2 rounded-2xl border border-border bg-card p-3"
+                >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <h2 className="type-block-title text-foreground">{layerLabel(key)}</h2>
@@ -640,12 +643,21 @@ export function MobileWorldSites({
                     </div>
                     {mode === 'quantum' && layerData.exposed > 0 ? (
                       <span className="type-small inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-chip-critical-border bg-chip-critical-bg px-2 py-0.5 font-bold text-chip-critical-fg">
-                        {layerData.exposed}/{layerData.total} exposed
+                        {layerData.exposed} of {layerData.total} exposed
                       </span>
                     ) : (
-                      <span className="type-small inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-chip-ok-border bg-chip-ok-bg px-2 py-0.5 font-bold text-chip-ok-fg">
-                        <ShieldCheck className="h-3 w-3" aria-hidden />
-                        {layerData.migrated}/{layerData.total} PQC
+                      // Green with a tick only where every service has changed.
+                      <span
+                        className={`type-small inline-flex max-w-[45%] shrink-0 items-center gap-1 rounded-[4px] border px-2 py-0.5 font-bold ${
+                          layerData.migrated === layerData.total
+                            ? 'border-chip-ok-border bg-chip-ok-bg text-chip-ok-fg'
+                            : 'border-border bg-muted text-fg2'
+                        }`}
+                      >
+                        {layerData.migrated === layerData.total && (
+                          <ShieldCheck className="h-3 w-3" aria-hidden />
+                        )}
+                        {layerData.migrated} of {layerData.total} post-quantum
                       </span>
                     )}
                   </div>
@@ -696,7 +708,10 @@ export function MobileWorldSites({
                 ? card.title
                 : `${label}: ${card.title}`
               return (
-                <li key={key} className="space-y-2 rounded-2xl border border-border bg-card p-3">
+                <li
+                  key={key}
+                  className="min-w-0 space-y-2 rounded-2xl border border-border bg-card p-3"
+                >
                   <div className="flex items-start justify-between gap-2">
                     <h2 className="type-block-title text-foreground">{fullTitle}</h2>
                     <TagChip>Hub record</TagChip>
