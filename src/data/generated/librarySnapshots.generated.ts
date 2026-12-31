@@ -4,8 +4,8 @@
  * needed by the current-view/status-badge loader and must not grow boot JS.
  */
 import snapshot0 from '../library_01012027_r11.csv?raw'
-import snapshot1 from '../library_01012027_r10.csv?raw'
+import snapshot1 from '../library_12292026_r25.csv?raw'
 export const LIBRARY_CSV_SNAPSHOTS: Record<string, string> = {
   './library_01012027_r11.csv': snapshot0,
-  './library_01012027_r10.csv': snapshot1,
+  './library_12292026_r25.csv': snapshot1,
 }
