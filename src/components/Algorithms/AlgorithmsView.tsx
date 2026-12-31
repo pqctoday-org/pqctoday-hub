@@ -5,10 +5,11 @@
  * filter row, the At a glance tiles, the left facet column, the main block, named closed sections and
  * the one record viewer. Nothing sits between two slots.
  */
-import { useState, useMemo, useEffect, type ReactNode } from 'react'
+import { Fragment, useState, useMemo, useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { AlgorithmComparison } from './AlgorithmComparison'
 import { transitionGroupKey } from './transitionGroups'
+import { NIST_ASD_SYMMETRIC_NOTE, NIST_ASD_SYMMETRIC_SOURCES } from './transitionGuidance'
 import { AlgorithmDetailedComparison } from './AlgorithmDetailedComparison'
 import { PQCProtocolMatrix } from './PQCProtocolMatrix'
 import { IndustryLandscapeView } from './IndustryLandscapeView'
@@ -879,6 +880,23 @@ export function AlgorithmsView({
               onCloseRow={closeTransition}
               onClearFilters={slots.clearFilters}
             />
+            <p className="type-small text-muted-foreground">
+              {NIST_ASD_SYMMETRIC_NOTE} Sources:{' '}
+              {NIST_ASD_SYMMETRIC_SOURCES.map((s, i) => (
+                <Fragment key={s.href}>
+                  {i > 0 && ', '}
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-2 text-primary-legible font-semibold"
+                  >
+                    {s.label}
+                  </a>
+                </Fragment>
+              ))}
+              .
+            </p>
             {dataLine(transitionMetadata)}
             <AlgorithmCompareBar
               compareKeys={compareKeys}

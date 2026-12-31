@@ -36,6 +36,7 @@ import { AlgorithmCheckButton } from './AlgorithmCheckButton'
 import { jurisdictionStanceForRegion, type JurisdictionStance } from './cnsa20'
 import { isCertifiedTier } from '../../data/algorithmStatusTier'
 import { pairingNote, tierChip } from './algorithmChips'
+import { shownRegion } from './algorithmFilterOptions'
 import { transitionConsequence } from '@/data/algorithmConsequence'
 import {
   DATE_SOURCE_NOT_RECORDED_NOTE,
@@ -140,7 +141,7 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
         value: transitionReplacementLabel(t),
         full: true,
       },
-      { key: 'region', label: 'Region', value: t.region, full: true },
+      { key: 'region', label: 'Region', value: shownRegion(t.region), full: true },
       {
         key: 'deprecation',
         label: 'Transition date',
@@ -264,7 +265,7 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
             : year
         }
         case 'region':
-          value = row.region
+          value = shownRegion(row.region)
           break
         case 'status':
           value = row.status
@@ -394,14 +395,14 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
       sortable: true,
       className: 'w-[5.5rem]',
       phone: 'meta',
-      phoneText: (r) => r.t.region,
+      phoneText: (r) => shownRegion(r.t.region),
       render: (r) => {
         const stance = HYBRID_FUNCTIONS.has(r.t.function)
           ? jurisdictionStanceForRegion(r.t.region)
           : null
         return (
           <span className="flex flex-col items-start gap-1">
-            {r.t.region && <Chip family="category" word={r.t.region} />}
+            {r.t.region && <Chip family="category" word={shownRegion(r.t.region)} />}
             {stance && (
               <Chip
                 family="category"
@@ -508,7 +509,7 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
                 className="type-small text-muted-foreground"
                 title={DATE_SOURCE_NOT_RECORDED_NOTE}
               >
-                Date source not recorded for {r.t.region}
+                Date source not recorded for {shownRegion(r.t.region)}
               </span>
             )}
             <span className="type-small text-muted-foreground">

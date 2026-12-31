@@ -34,6 +34,7 @@ import { AlgoCtaStrip } from './AlgoCtaStrip'
 import { AlgorithmCheckButton } from './AlgorithmCheckButton'
 import { classifyCnsa20 } from './cnsa20'
 import { tierChip } from './algorithmChips'
+import { shownRegion } from './algorithmFilterOptions'
 import { StandardSizeBudget } from './StandardSizeBudget'
 import { WorldLinkPill } from '@/components/World/WorldLinkPill'
 import { worldMechanismForAlgorithm } from '@/components/World/worldCoverage'
@@ -148,7 +149,7 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
         value: formatAesEquivalent(algo),
         full: true,
       },
-      { key: 'region', label: 'Region', value: algo.region, full: true },
+      { key: 'region', label: 'Region', value: shownRegion(algo.region), full: true },
       { key: 'status', label: 'Status', value: algo.status, full: true },
       ...sizeFacts(algo),
     ].filter((f) => f.value),
