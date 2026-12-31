@@ -129,6 +129,8 @@ const MOVING_MODELS = new Set([
   'drone',
 ])
 
+/** How much wider a moving thing's soft shadow is than the thing itself; 1.3 for road vehicles. */
+const SHADOW_SPREAD: Partial<Record<string, number>> = { fly: 0.8, walk: 1.5, paddle: 0.95 }
 /** How strongly glass reflects the sky. Higher turns pale panels white. */
 const GLASS_SKY = 0.65
 
@@ -191,6 +193,9 @@ export function CityView({
   const [slow, setSlow] = useState(false)
   const flatMap = webglFallback || choice === 'flat'
   const offerFlatMap = slow && choice === null && !flatMap
+  /** Places whose models have arrived or failed, while some are still on their way. */
+  const [arriving, setArriving] = useState<{ ready: number; total: number } | null>(null)
+  const [partsMissing, setPartsMissing] = useState(false)
   const focusBackTo3d = useRef(false)
   const chooseView = (next: CityChoice) => {
     saveCityChoice(next)
@@ -875,6 +880,22 @@ export function CityView({
     }
     /** Models still on their way. */
     let loading = 0
+    const placesToLoad = ALL_BUILDINGS.filter((b) => b.models.length > 0)
+    let placesReady = 0
+    setPartsMissing(false)
+    setArriving({ ready: 0, total: placesToLoad.length })
+    const placeSettled = () => {
+      if (!alive) return
+      placesReady++
+      setArriving(
+        placesReady < placesToLoad.length
+          ? { ready: placesReady, total: placesToLoad.length }
+          : null
+      )
+    }
+    const reportMissing = () => {
+      if (alive) setPartsMissing(true)
+    }
     const model = (name: string) => {
       let p = cache.get(name)
       if (!p) {
@@ -1137,10 +1158,10 @@ export function CityView({
             applyView()
             redrawShadows()
           })
-          .catch(() => {
-            /* The pad stays clickable if a model cannot load. */
-          })
+          // The pad stays clickable if a model cannot load.
+          .catch(reportMissing)
       })
+      if (n > 0) void Promise.allSettled(b.models.map(model)).then(placeSettled)
     }
     // The modelled bridges stand at true size over the lake; a level road stands in if one cannot load.
     for (const bx of BRIDGE_XS) {
@@ -1158,6 +1179,7 @@ export function CityView({
         })
         .catch(() => {
           if (alive) levelBridge(bx)
+          reportMissing()
         })
     }
     // Sculpted organic North/South islands, Starbase launch islet, and sandy coastal headlands.
@@ -1172,7 +1194,7 @@ export function CityView({
         mergeStillParts(src)
         scene.add(src)
       })
-      .catch(() => {})
+      .catch(reportMissing)
     // Planted banks, trail and rocks, modelled in the City's own coordinates.
     model('lakeside')
       .then((src) => {
@@ -1185,7 +1207,7 @@ export function CityView({
         scene.add(src)
         redrawShadows()
       })
-      .catch(() => {})
+      .catch(reportMissing)
     const bats = buildBats()
     scene.add(bats.mesh)
     // Dynamic vehicle instances (street cars, buses, river boats) updated in place with zero extra draw calls.
@@ -1403,7 +1425,7 @@ export function CityView({
             if (MOVING_MODELS.has(name)) {
               const first = movingShadowCount
               movingShadowCount += groupPieces.length
-              const spread = kind === 'fly' ? 1 : kind === 'walk' ? 1.5 : 1.3
+              const spread = SHADOW_SPREAD[kind] ?? 1.3
               shade = (i, x, y, z, turn, slope) => {
                 const { s } = groupPieces[i]
                 const drop = kind === 'fly' ? y - KERB : 0
@@ -1433,7 +1455,7 @@ export function CityView({
             })
           }
         })
-        .catch(() => {})
+        .catch(reportMissing)
     }
 
     const applyMode = (m: BreakMode) => {
@@ -2132,6 +2154,41 @@ export function CityView({
               </>
             )}
           </p>
+          {!flatMap && arriving && (
+            <div
+              role="progressbar"
+              aria-label="Loading places"
+              aria-valuemin={0}
+              aria-valuemax={arriving.total}
+              aria-valuenow={arriving.ready}
+              className="glass-panel px-3 py-1 text-xs text-fg2"
+            >
+              Loading places {arriving.ready} of {arriving.total}
+            </div>
+          )}
+          {!flatMap && partsMissing && !offerFlatMap && (
+            <p className="glass-panel pointer-events-auto flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-3 py-1 text-center text-xs text-fg2">
+              <span role="status">
+                Parts of the 3D City did not load. The flat map shows every place.
+              </span>
+              <Button
+                variant="link"
+                type="button"
+                className="h-auto p-0 text-xs font-bold"
+                onClick={() => chooseView('flat')}
+              >
+                Use the flat map
+              </Button>
+              <Button
+                variant="link"
+                type="button"
+                className="h-auto p-0 text-xs font-bold"
+                onClick={() => setPartsMissing(false)}
+              >
+                Keep 3D
+              </Button>
+            </p>
+          )}
           {mode === 'quantum' && onChangeQuantumFocus && (
             <div className="glass-panel pointer-events-auto flex flex-col items-center gap-1 p-1">
               <ChoiceChips
