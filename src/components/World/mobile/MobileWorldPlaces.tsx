@@ -19,8 +19,8 @@ import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { CITY_GROUPS, GROUP_SWATCH, type CityBuilding, type CityGroup } from '../cityBuildings'
 import { aiStoriesInWords } from '../cityAiStories'
 import { placePicture } from '../cityPlaces'
+import { BUILDING_PURPOSE } from '../cityPurpose'
 import { storiesInBuilding } from '../cityProgress'
-import { CITY_ROOMS } from '../cityRooms'
 import type { BuildingThreats } from '../cityThreats'
 import { QuantumLevels } from '../QuantumLevels'
 import { isQuantumExposed, type BreakMode, type QuantumFocus } from '../worldCrypto'
@@ -41,10 +41,6 @@ interface MobileWorldPlacesProps {
   onToggleRoleFilter?: () => void
   onSelectBuilding: (id: string) => void
   onOpenStory: (entry: WorldSearchEntry) => void
-}
-
-function firstRoomOutcome(b: CityBuilding, mode: BreakMode) {
-  return b.rooms.map((r) => CITY_ROOMS[r]?.[mode]).find(Boolean)
 }
 
 /** How many services have moved. Only a place where all have is shown as a success, with a tick. */
@@ -202,7 +198,6 @@ export function MobileWorldPlaces({
             const protectedCount = cases.filter((u) => u.migrationStatus === 'production').length
             const exposedCount = cases.filter(isQuantumExposed).length
             const pic = placePicture(b.id)
-            const outcome = firstRoomOutcome(b, mode)
             const groupMeta = CITY_GROUPS.find((g) => g.id === b.group)
             const isTower = b.id === 'pqc-today'
             const storyCount = storiesInBuilding(b).length
@@ -284,12 +279,7 @@ export function MobileWorldPlaces({
                       )}
                     </div>
 
-                    {outcome && (
-                      <p className="line-clamp-2 text-xs text-fg2">
-                        <span className="font-semibold text-foreground">{outcome.indicator}.</span>{' '}
-                        {outcome.impact}
-                      </p>
-                    )}
+                    <p className="text-xs text-fg2">{BUILDING_PURPOSE[b.id]}</p>
                   </div>
                 </Button>
               </li>
