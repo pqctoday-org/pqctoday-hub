@@ -103,16 +103,18 @@ export function threatHeadline(t: ThreatData): string {
   return first.length > 110 ? `${first.slice(0, 107)}…` : first
 }
 
-/** The Threats page's own explanations of the two attack types. */
+/**
+ * The City's two names for what a quantum computer makes possible, each with one plain sentence and
+ * the term the Threats page and the glossary use, once. `crqc` says first what such a computer is.
+ */
 export const ATTACK_KIND_TEXT = {
   decryptLater: {
-    label: 'Record now, read later',
-    text: 'Attacker records encrypted traffic today and decrypts it once a CRQC exists.',
+    label: 'Decrypt later',
+    text: 'Someone copies encrypted data today, keeps it, and reads it once such a computer exists (“harvest now, decrypt later”).',
   },
   forgeLater: {
-    label: 'Fake a signature later',
-    text: 'Attacker waits for a CRQC, recovers a signing key, then forges signatures on new or old messages that verifiers still trusting that key will accept.',
+    label: 'Forge later',
+    text: 'Once such a computer exists, someone uses it to work out a secret signing key. They can then sign a false document or update, and everyone who still trusts that key accepts it (“harvest now, forge later”).',
   },
-  /** The glossary's plain definition. */
-  crqc: "Cryptographically Relevant Quantum Computer — a future quantum machine powerful enough to break today's public-key encryption and signatures (RSA, ECC).",
+  crqc: 'A quantum computer works in a different way from today’s computers. A large enough one does not exist yet. It could work out the secret keys behind much of today’s encryption and most digital signatures. Specialists call it a cryptographically relevant quantum computer (CRQC).',
 } as const
