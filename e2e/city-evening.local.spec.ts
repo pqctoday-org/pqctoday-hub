@@ -32,9 +32,9 @@ test.beforeEach(async ({ page }) => {
 const choice = (page: Page, name: 'Day' | 'Evening') =>
   page.getByRole('radiogroup', { name: 'Time of day in the City' }).getByRole('radio', { name })
 
-/** How bright the sea is at the top right of the scene, from 0 to 255. */
+/** How bright the sea is at the right of the scene, clear of the haze at the horizon, from 0 to 255. */
 async function seaBrightness(page: Page) {
-  const png = await page.screenshot({ clip: { x: 1300, y: 70, width: 60, height: 40 } })
+  const png = await page.screenshot({ clip: { x: 1300, y: 260, width: 60, height: 40 } })
   return page.evaluate(async (b64) => {
     const img = new Image()
     img.src = `data:image/png;base64,${b64}`
