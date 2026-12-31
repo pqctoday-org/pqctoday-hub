@@ -44,11 +44,13 @@ import {
 } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
+import { aiAttacksHref } from '@/components/Threats/threatsUrlParams'
+import { AI_ATTACK_RECORDS, aiAttacksForStory } from '@/data/aiAttackRecords'
 import { AI_DOCUMENTS } from '@/data/aiReferencesData'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { THREAT_RECORD_TYPE_LABELS, getThreatRecordType } from '@/data/threatRecordTypes'
 import { canonicalThreatIndustry } from '@/data/threatRowRules'
-import { threatsData, type ThreatData } from '@/data/threatsData'
+import { retiredThreats, threatsData, type ThreatData } from '@/data/threatsData'
 import { migrationPaths, replacementText } from '@/data/migrationPath'
 import type { BreakMode } from './CityView'
 import {
@@ -74,6 +76,7 @@ import type { CityLink } from './cityLinks'
 import type { WorldSearchEntry } from './worldSearch'
 import { READING_CARD, readingArea } from './worldCardLayout'
 import { useReadingPanel } from './useReadingPanel'
+import { threatIdsForStory } from './threatWorldTargets'
 import { worldStoryHref } from './worldHref'
 import { BuildingQuestionCount, CityProgressLine, StoryCheck } from './CityProgressParts'
 import {
@@ -120,7 +123,8 @@ const THREAT_ID_SET = new Set(threatsData.map((t) => t.threatId))
 const AI_REF_SET = new Set(AI_DOCUMENTS.map((d) => d.referenceId))
 
 function storyRecordHref(recordId: string): { href: string; collection: string } {
-  if (THREAT_ID_SET.has(recordId)) {
+  // A record retired since keeps its address: the Threats page says what happened to it.
+  if (THREAT_ID_SET.has(recordId) || retiredThreats.has(recordId)) {
     return {
       href: `/threats?open=${encodeURIComponent(recordId)}`,
       collection: 'Threats catalog',
@@ -1758,6 +1762,33 @@ function FixLinks({
   )
 }
 
+/** The Threats page's records this story retells, beside its source record, each on its side of the page. */
+function StoryThreatsLine({ story }: { story: CityStory }) {
+  const links = [
+    ...threatIdsForStory(story, THREAT_ID_SET)
+      .filter((id) => id !== story.recordId)
+      .map((id) => ({ id, href: `/threats?open=${encodeURIComponent(id)}` })),
+    ...aiAttacksForStory(story).map((r) => ({ id: r.id, href: aiAttacksHref(r.id) })),
+  ]
+  if (links.length === 0) return null
+  return (
+    <p
+      data-testid="story-threats-link"
+      className="mt-2.5 rounded-xl border border-border bg-muted/40 px-2.5 py-1.5 text-xs text-fg2"
+    >
+      <span className="font-semibold text-foreground">On the Threats page: </span>
+      {links.map((l, i) => (
+        <span key={l.id}>
+          {i > 0 && ', '}
+          <Link to={l.href} className="font-medium text-primary hover:underline">
+            {l.id}
+          </Link>
+        </span>
+      ))}
+    </p>
+  )
+}
+
 function StoryProvenanceLine({ story }: { story: CityStory }) {
   if (story.recordId) {
     const target = storyRecordHref(story.recordId)
@@ -1958,6 +1989,7 @@ export function StoryViewer({
             </p>
           )}
           <StoryProvenanceLine story={story} />
+          <StoryThreatsLine story={story} />
           {i === last && <StoryCheck key={story.id} storyId={story.id} />}
           {i === last && story.kind === 'ai' && (
             <section className="mt-3" aria-label="What to do next">
@@ -2147,7 +2179,7 @@ export function TourCard({
             <Link to="/threats" className="text-primary hover:underline">
               Threats page
             </Link>{' '}
-            lists every record.
+            lists every threat scenario, and keeps the other records apart as background.
           </p>
           <p className="mt-1 text-sm text-fg2">
             The lines show which shared services these buildings rely on. Switch on “Quantum breaks
@@ -2512,8 +2544,15 @@ export function AiExplainer({
         ))}
       </ul>
       <p className="mt-2 text-xs text-fg2">
-        These are illustrative stories; the Threats page does not list AI attacks yet. Each one
-        shows how such an attack could work and who would gain.{' '}
+        These are illustrative stories: each one shows how such an attack could work and who would
+        gain.{' '}
+        {AI_ATTACK_RECORDS.length === 0
+          ? 'AI attack records are being reviewed, and none are published yet on the '
+          : 'Reviewed AI attack records are on the '}
+        <Link className="text-primary hover:underline" to="/threats?side=ai">
+          AI side of the Threats page
+        </Link>
+        .{' '}
         <Link className="text-primary hover:underline" to="/ai">
           AI &amp; cryptography references
         </Link>

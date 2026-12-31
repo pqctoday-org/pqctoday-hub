@@ -168,7 +168,7 @@ export function MobileWorldTour({
             {totalUnderway > 0 ? ` and ${totalUnderway} underway migration milestones` : ''}.
             {leftOut > 0
               ? ` ${leftOut} other Critical non-attack record${leftOut === 1 ? '' : 's'} sit on the `
-              : ' Every record is listed on the '}
+              : ' Every record can be opened from the '}
             <Link to="/threats" className="font-semibold text-primary hover:underline">
               Threats page
             </Link>
