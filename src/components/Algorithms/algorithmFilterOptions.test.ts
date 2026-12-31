@@ -13,6 +13,8 @@ import {
   LEVEL_ITEMS,
   REGION_ITEMS,
   STATUS_ITEMS,
+  REGION_ALIASES,
+  shownRegion,
 } from './algorithmFilterOptions'
 import {
   passesAlgoFilterState,
@@ -111,6 +113,25 @@ describe('Algorithms filter values — status', () => {
   it('each one selects algorithms', () => {
     for (const status of ids(STATUS_ITEMS)) {
       expect(detailedMatches({ status }).length, `status=${status}`).toBeGreaterThan(0)
+    }
+  })
+})
+
+describe('Algorithms filter values — region', () => {
+  it('select every row of the country, whichever of the two values the row carries', () => {
+    for (const region of ids(REGION_ITEMS)) {
+      const detailed = algorithms.filter((a) => shownRegion(a.region) === region)
+      const paths = algorithmsData.filter((t) => shownRegion(t.region) === region)
+      expect(detailedMatches({ region }), region).toEqual(detailed)
+      expect(transitionMatches({ region }), region).toEqual(paths)
+      expect(detailed.length + paths.length, region).toBeGreaterThan(0)
+    }
+  })
+
+  it('older links with the replaced value select the same rows', () => {
+    for (const [from, to] of REGION_ALIASES) {
+      expect(detailedMatches({ region: from })).toEqual(detailedMatches({ region: to }))
+      expect(transitionMatches({ region: from })).toEqual(transitionMatches({ region: to }))
     }
   })
 })

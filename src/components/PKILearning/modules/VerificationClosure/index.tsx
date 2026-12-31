@@ -3,6 +3,8 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Trash2, ClipboardCheck, Archive } from 'lucide-react'
 import { VerificationClosureIntroduction } from './components/VerificationClosureIntroduction'
+import { VerificationVisibilityLadder } from './components/VerificationVisibilityLadder'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { VerificationClosureExercises } from './components/VerificationClosureExercises'
 import { DecommissionChecklist } from './workshop/DecommissionChecklist'
 import { CoveragePlanner } from './workshop/CoveragePlanner'
@@ -63,6 +65,7 @@ export const VerificationClosureModule: FC = () => (
     title="Decommissioning & Program Closure"
     description="Retire classical cryptography on a defensible schedule, prove the migration happened from observed behavior, and hand the program to business-as-usual."
     learn={(api) => <VerificationClosureIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<VerificationVisibilityLadder />} />}
     exercises={(api) => <VerificationClosureExercises onNavigateToWorkshop={api.goToWorkshop} />}
     workshopParts={PARTS}
     renderWorkshopStep={(index, configKey) => {

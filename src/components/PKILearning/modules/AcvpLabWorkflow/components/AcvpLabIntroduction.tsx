@@ -25,6 +25,7 @@ import { EVIDENCE_CLASSES, EVIDENCE_CLASS_IDS } from '@/data/validation/evidence
 import validationCounts from '@/data/validation/validation-counts.generated.json'
 import { Cite } from './Cite'
 import { ReviewStatusNotice } from './ReviewStatusNotice'
+import { AcvpProtocolSequenceVisual } from './AcvpProtocolSequenceVisual'
 import { CLAIM_LADDER, HUB_REACHABLE_MAX_RUNG } from '../data/evidenceLevels'
 import { RoleButton } from '@/components/grammar'
 
@@ -363,6 +364,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
           The ACVP specification’s minimal message flow has six exchanges{' '}
           <Cite s="acvpSpec" at="§12.4" />:
         </p>
+        <AcvpProtocolSequenceVisual />
         <ol className="space-y-2">
           {LIFECYCLE_STEPS.map((s, i) => (
             <li key={s.step} className="flex gap-3">

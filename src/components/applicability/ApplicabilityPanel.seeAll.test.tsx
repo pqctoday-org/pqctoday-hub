@@ -24,8 +24,8 @@ const SECTIONS: Array<{ id: SectionId; title: string; link: string; href: RegExp
   },
   {
     id: 'threats',
-    title: 'Threats',
-    link: 'See all threats',
+    title: 'Attack scenarios',
+    link: 'See all attack scenarios',
     href: /^\/threats\?industry=Finance/,
   },
   {
@@ -100,7 +100,9 @@ describe('See all links in the For You panel', () => {
 
   it('gives the link a 44px tap target on phones', () => {
     renderTab(profile, 'executive')
-    const anchor = within(sectionOf('Threats')).getByRole('link', { name: 'See all threats' })
+    const anchor = within(sectionOf('Attack scenarios')).getByRole('link', {
+      name: 'See all attack scenarios',
+    })
     expect(anchor.className).toMatch(/\bmin-h-touch\b/)
   })
 

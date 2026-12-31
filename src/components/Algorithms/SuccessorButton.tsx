@@ -23,9 +23,9 @@ export function SuccessorButton({
       type="button"
       variant="ghost"
       size="sm"
+      aria-label={`${from.name}: no PQC path → ${successor.name}`}
       onClick={() => onOpen(successor)}
       className="inline-flex h-auto w-fit items-center gap-1 rounded-md border border-status-warning/40 bg-status-warning/10 px-1.5 py-0 type-small font-medium text-status-warning hover:bg-status-warning/20 hover:text-status-warning"
-      title={`${from.name} has no post-quantum path of its own. ${successor.name} is where the migration goes — open it.`}
     >
       <ArrowRight size={9} />
       no PQC path → {successor.name}

@@ -11,6 +11,7 @@ vi.mock('../data/threatsData', () => ({
     { industry: 'Finance', criticality: 'High', threatId: 'T2' },
     { industry: 'Healthcare', criticality: 'Medium', threatId: 'T3' },
     { industry: 'Government', criticality: 'Low', threatId: 'T4' },
+    { industry: 'Energy', criticality: 'High', threatId: 'T5', recordType: 'educational guidance' },
   ],
 }))
 
@@ -127,7 +128,7 @@ describe('useExecutiveData', () => {
     const { result } = renderHook(() => useExecutiveData())
 
     expect(result.current.topActions).toHaveLength(5)
-    expect(result.current.topActions[0].link).toBe('/threats?criticality=Critical')
+    expect(result.current.topActions[0].link).toBe('/threats?severity=critical')
     expect(result.current.topActions[1].action).toContain('2 classical algorithms')
   })
 

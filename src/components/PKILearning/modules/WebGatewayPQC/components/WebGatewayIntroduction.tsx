@@ -12,14 +12,11 @@ import {
   ArrowRight,
   AlertTriangle,
   Lock,
-  Eye,
-  EyeOff,
   Server,
   Building2,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import {
-  TERMINATION_PATTERNS,
   GATEWAY_VENDORS,
   HANDSHAKE_MITIGATIONS,
   HANDSHAKE_MITIGATIONS_NOTE,
@@ -30,6 +27,7 @@ import { RoleButton } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { SourcedSectionPanel } from '@/components/PKILearning/common/SourcedSection'
 import { TERMINATION_POINT_SECTION } from '../data/terminationPointSection'
+import { WebGatewayHandshakeByteBar, WebGatewayTerminationMapVisual } from './WebGatewayVisuals'
 
 interface WebGatewayIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -80,33 +78,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             backends are migrated separately.
           </p>
 
-          <div className="p-4">
-            <div className="text-xs font-bold text-foreground mb-3">
-              Four TLS Termination Patterns
-            </div>
-            <div className="space-y-3">
-              {TERMINATION_PATTERNS.map((pattern) => (
-                <div key={pattern.id} className="flex items-start gap-3">
-                  <div className="shrink-0 mt-0.5">
-                    {pattern.wafCanInspect ? (
-                      <Eye size={14} className="text-status-success" />
-                    ) : (
-                      <EyeOff size={14} className="text-status-error" />
-                    )}
-                  </div>
-                  <div>
-                    <div className="text-sm font-medium text-foreground">{pattern.name}</div>
-                    <p className="text-xs text-muted-foreground">{pattern.description}</p>
-                    <div className="flex gap-4 mt-1 text-xs text-muted-foreground">
-                      <span>Certs: {pattern.certsRequired}</span>
-                      <span>WAF inspection: {pattern.wafCanInspect ? 'Yes' : 'No'}</span>
-                      <span>Gateway holds key: {pattern.gatewayHoldsKey ? 'Yes' : 'No'}</span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <WebGatewayTerminationMapVisual />
 
           <p className="text-xs text-muted-foreground italic">
             Try the{' '}
@@ -221,41 +193,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             and traffic, so measure rather than assume.
           </p>
 
-          <div className="p-4">
-            <div className="text-xs font-bold text-foreground mb-3">
-              Handshake Size Comparison (Full TLS 1.3, 2-cert chain)
-            </div>
-            <p className="type-small text-muted-foreground mb-2">
-              Retained OpenSSL 3.6.3 captures, 9 November 2026: seven handshake-layer messages,
-              including headers, leaf plus intermediate (root omitted); record/TCP/IP framing
-              excluded. Modeled certificate alternatives are compared separately in the workshop.
-            </p>
-            <div className="space-y-2">
-              {[
-                {
-                  label: 'Classical (X25519 + RSA-2048)',
-                  size: '2,233 B',
-                  color: 'bg-status-success',
-                },
-                {
-                  label: 'Hybrid (X25519MLKEM768 + RSA-2048)',
-                  size: '4,499 B',
-                  color: 'bg-status-warning',
-                },
-                {
-                  label: 'Pure PQC (ML-KEM-768 + ML-DSA-65)',
-                  size: '16,944 B',
-                  color: 'bg-status-error',
-                },
-              ].map((item) => (
-                <div key={item.label} className="flex items-center gap-3">
-                  <div className={`w-2 h-2 rounded-full ${item.color} shrink-0`} />
-                  <span className="text-xs text-foreground flex-1">{item.label}</span>
-                  <span className="text-xs font-mono text-foreground">{item.size}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <WebGatewayHandshakeByteBar />
 
           <div className="text-xs font-bold text-foreground mb-2">Key Mitigations</div>
           <p className="text-xs text-muted-foreground mb-2">{HANDSHAKE_MITIGATIONS_NOTE}</p>

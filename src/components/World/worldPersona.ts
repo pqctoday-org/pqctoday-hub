@@ -8,11 +8,7 @@ import { PERSONAS, type PersonaId } from '@/data/learningPersonas'
 import type { CityBuilding } from './cityBuildings'
 import { CITY_STORIES } from './cityStories'
 import { storyBuilding } from './cityTour'
-import {
-  classifyUseCaseSubjectKind,
-  hasAuthenticityExposure,
-  hasConfidentialityExposure,
-} from './worldCrypto'
+import { classifyUseCaseSubjectKind, hasConfidentialityExposure } from './worldCrypto'
 
 /** Natural sector noun phrase per building so prose never says "trust services everyone uses services". */
 export const BUILDING_SECTOR_NOUN: Record<string, string> = {
@@ -150,14 +146,16 @@ function summarizeBuildingCertSchemes(cases: readonly IndustryUseCase[]): string
         .filter((u) => u.fipsCertification === 'mandated' || u.fipsCertification === 'de-facto')
         .map((u) =>
           u.fipsCertificationLevel && u.fipsCertificationLevel !== 'not-specified'
-            ? `FIPS ${u.fipsCertificationLevel}`
+            ? `FIPS ${u.fipsCertificationLevel.replace(/ L(\d)/, ' Level $1')}`
             : 'FIPS 140-3'
         )
     ),
   ]
   if (fipsLevels.length) schemes.push(fipsLevels[0])
   if (cases.some((u) => u.ccCertification === 'mandated' || u.ccCertification === 'de-facto')) {
-    const ccScheme = cases.find((u) => u.ccScheme)?.ccScheme
+    const ccScheme = cases.find(
+      (u) => u.ccScheme && !/^not[ -]specified$/i.test(u.ccScheme)
+    )?.ccScheme
     schemes.push(ccScheme ? `Common Criteria (${ccScheme})` : 'Common Criteria')
   }
   if (cases.some((u) => u.pciCertification === 'mandated' || u.pciCertification === 'de-facto')) {
@@ -173,82 +171,56 @@ function summarizeBuildingCertSchemes(cases: readonly IndustryUseCase[]): string
   return schemes.length ? schemes.join(', ') : null
 }
 
-/** Concise role-specific decision prompt for BuildingPanel Level 1. */
+/** What one role can do about a place, in plain words. */
 export function roleDecisionForBuilding(
   persona: PersonaId | null | undefined,
-  buildingName: string,
   cases: readonly IndustryUseCase[],
   threats: { decryptLater: boolean; forgeLater: boolean } | undefined,
-  inboundCount: number,
-  brokenCount: number,
-  buildingId = ''
+  inboundCount: number
 ): RoleDecisionPrompt | null {
   if (!persona || cases.length === 0) return null
   const roleLabel = PERSONAS[persona].label
-  const sector = sectorNounForBuilding(buildingId, buildingName)
-  const protocols = [...new Set(cases.flatMap((u) => u.protocolsCurrent))].slice(0, 2).join(', ')
-  const pqc = [...new Set(cases.flatMap((u) => u.pqcMechanisms))].slice(0, 2).join(', ')
+  const pqc =
+    [...new Set(cases.flatMap((u) => u.pqcMechanisms))].slice(0, 2).join(' and ') ||
+    'post-quantum cryptography'
   const hasRecords = cases.some((u) => classifyUseCaseSubjectKind(u) === 'Long-lived records')
   const hasHardware = cases.some((u) => classifyUseCaseSubjectKind(u) === 'Hardware / ID')
-  const hndl = Boolean(threats?.decryptLater) || hasConfidentialityExposure(cases)
-  const hnfl = Boolean(threats?.forgeLater) || hasAuthenticityExposure(cases)
+  const readLater = Boolean(threats?.decryptLater) || hasConfidentialityExposure(cases)
   const certSchemes = summarizeBuildingCertSchemes(cases)
-  const futureCert = cases.find((u) => u.certificationFutureDate)?.certificationFutureDate
+  const ruleChange = cases.find((u) => u.certificationFutureDate)?.certificationFutureDate
+  const ruleNote = ruleChange ? ` (a rule change is dated ${ruleChange})` : ''
+  return { roleLabel, decision: decision() }
 
-  switch (persona) {
-    case 'executive':
-      return {
-        roleLabel,
-        decision:
-          hasRecords || hndl
-            ? `Assign an owner to inventory ${sector} services that transmit or archive confidential records (Decrypt Later risk) and require dated PQC deliverables and signing safeguards from vendors.`
-            : `Confirm budget, accountable ownership, and vendor contract milestones for upgrading signature and identity trust across ${brokenCount} exposed ${sector} item${brokenCount === 1 ? '' : 's'}.`,
-      }
-    case 'grc':
-      return {
-        roleLabel,
-        decision: certSchemes
-          ? `Verify ${certSchemes} certificate numbers${futureCert ? ` (noting the ${futureCert} scheme transition)` : ''}, map retention horizons where records outlive CRQC forecasts, and retain vendor CBOM/PQC evidence.`
-          : hndl
-            ? `Compare data-retention periods for ${sector} services against CRQC timelines, scope applicable regulatory mandates, and require verifiable vendor PQC evidence.`
-            : `Scope signature-integrity and audit-trail obligations for ${sector} operations, and set exit criteria for retiring classical RSA/ECC trust anchors.`,
-      }
-    case 'architect':
-      return {
-        roleLabel,
-        decision:
-          inboundCount >= 3
-            ? `Sequence ${protocols || 'core protocol'} upgrades to ${pqc || 'PQC'} early — ${inboundCount} other city sectors depend on this infrastructure — and size HSM/certificate capacity before cutover.`
-            : hasHardware
-              ? `Evaluate hardware lifecycle limits, key-store memory, and crypto-agility for ${sector} devices before committing to ${pqc || 'post-quantum'} parameter sets.`
-              : `Design hybrid-to-PQC transition paths for ${protocols || 'these services'} toward ${pqc || 'post-quantum primitives'}, separating session confidentiality from certificate authentication.`,
-      }
-    case 'developer':
-      return {
-        roleLabel,
-        decision: `Audit ${protocols || 'application'} libraries and CBOM dependencies for ${sector} workloads, test ${pqc || 'PQC'} key/signature sizes against packet and token limits, and validate against NIST KAT vectors.`,
-      }
-    case 'ops':
-      return {
-        roleLabel,
-        decision: `Verify live ${protocols || 'endpoint'} negotiation for ${pqc || 'PQC'} in ${sector} environments using packet/handshake telemetry, rehearse rollback, and monitor for silent classical downgrades.`,
-      }
-    case 'cert-engineer':
-      return {
-        roleLabel,
-        decision: certSchemes
-          ? `Validate ${pqc || 'target PQC'} implementations under ${certSchemes}${futureCert ? ` (tracking the ${futureCert} rule change)` : ''}, distinguishing ACVP algorithm certs from full module validation and checking Any-Of vs. All-Of scheme rules.`
-          : `Run ACVP known-answer tests, entropy health checks, and interface boundary reviews for ${pqc || 'target PQC algorithms'} in ${sector} cryptographic modules.`,
-      }
-    case 'researcher':
-      return {
-        roleLabel,
-        decision: `Compare ${pqc || 'candidate PQC'} parameter trade-offs, draft maturity, and ${hnfl && !hndl ? 'forgery-resistance assumptions' : 'hybrid security proofs'} across ${cases.length} ${sector} record${cases.length === 1 ? '' : 's'}.`,
-      }
-    case 'curious':
-      return {
-        roleLabel,
-        decision: `Open a ${sector} item or picture story below to see whether the risk is secret data recorded today (Decrypt Later) or forged digital signatures later (Forge Later).`,
-      }
+  function decision(): string {
+    switch (persona) {
+      case 'executive':
+        return hasRecords || readLater
+          ? 'Name an owner for the services here that send or keep confidential records, and ask each supplier for a dated plan for post-quantum cryptography.'
+          : 'Set a budget, an owner and supplier deadlines for replacing the signatures these services rely on.'
+      case 'grc':
+        if (certSchemes)
+          return `Check that the certificates asked for here are in place: ${certSchemes}${ruleNote}. Compare how long records must be kept with when a quantum computer may arrive.`
+        return readLater
+          ? 'Compare how long records here must be kept with when a quantum computer may arrive, and ask suppliers for proof of post-quantum support.'
+          : 'List which records and approvals here depend on digital signatures, and decide when the old signatures stop being accepted.'
+      case 'architect':
+        if (inboundCount >= 3)
+          return `${inboundCount} other places rely on this one: plan its move to ${pqc} early, and check that certificates and key hardware can hold the larger keys.`
+        return hasHardware
+          ? `Check whether the devices here can be updated and have room for larger keys before you choose ${pqc}.`
+          : `Plan the move to ${pqc} in two parts: first what keeps data secret, then what proves identity.`
+      case 'developer':
+        return `Find the cryptography libraries these services use, try the larger ${pqc} keys and signatures, and check your code against the test values NIST publishes.`
+      case 'ops':
+        return `Check on live connections that ${pqc} is really used, rehearse going back, and watch for connections that quietly return to the old cryptography.`
+      case 'cert-engineer':
+        return certSchemes
+          ? `Check products here against ${certSchemes}${ruleNote}, and tell a tested algorithm apart from a validated product.`
+          : `Test ${pqc} against known answers, and check the quality of its random numbers and where the tested product begins and ends.`
+      case 'researcher':
+        return `Compare the post-quantum options recorded for these ${cases.length} services: key sizes, how finished each standard is, and what its security rests on.`
+      default:
+        return 'Open a story to see which of two things can go wrong here: secrets recorded today and read later, or signatures faked later.'
+    }
   }
 }

@@ -4,7 +4,12 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import Papa from 'papaparse'
-import { REGION_ITEMS } from './AlgorithmFilters'
+import {
+  REGION_ALIASES,
+  REGION_ITEMS,
+  filterValueLabel,
+  shownRegion,
+} from './algorithmFilterOptions'
 
 const dataDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'data')
 
@@ -39,15 +44,9 @@ function parseRows(path: string): Record<string, string>[] {
   return data
 }
 
-// Grade-A remediation Phase 2 (PLAN-04-ALGORITHMS.md §6): the region filter
-// bar is shared across both Algorithms sub-tabs, but Detailed Comparison and
-// Transition Guide read from two DIFFERENT CSVs with two different `region`
-// vocabularies (see the comment above REGION_ITEMS in algorithmFilterOptions.ts
-// for the full history). This guard fails loudly — instead of silently
-// shipping a zero-result dropdown option — the moment either:
-//  (1) a REGION_ITEMS id stops matching any row in BOTH wired CSVs, or
-//  (2) a future CSV snapshot introduces a new distinct region value that
-//      REGION_ITEMS doesn't yet offer as a filter option.
+// The region filter is shared by the Transition Guide and the Detailed Comparison, which read two
+// files with two region vocabularies. This guard fails when an offered region matches no row in
+// either file, or when a file brings a region value the filter does not offer.
 describe('AlgorithmFilters REGION_ITEMS — drift guard', () => {
   const referenceRows = parseRows(
     findWiredCsv(/^pqc_complete_algorithm_reference_\d{8}(?:_r\d+)?\.csv$/)
@@ -61,17 +60,34 @@ describe('AlgorithmFilters REGION_ITEMS — drift guard', () => {
     transitionRows.map((r) => (r.Region || '').trim()).filter(Boolean)
   )
 
-  it('every non-"All" REGION_ITEMS id matches at least one row in the reference CSV or the transitions CSV', () => {
-    const offenders = REGION_ITEMS.filter((item) => item.id !== 'All').filter(
-      (item) => !referenceRegions.has(item.id) && !transitionRegions.has(item.id)
-    )
+  const dataRegions = [...new Set([...referenceRegions, ...transitionRegions])].sort()
+
+  it('every offered region matches at least one row of either file', () => {
+    const shown = new Set(dataRegions.map(shownRegion))
+    const offenders = REGION_ITEMS.filter((item) => item.id !== 'All' && !shown.has(item.id))
     expect(offenders.map((o) => o.id)).toEqual([])
   })
 
-  it('every distinct real region value in either wired CSV has a matching REGION_ITEMS id', () => {
-    const knownIds = new Set(REGION_ITEMS.map((item) => item.id))
-    const allRealRegions = new Set([...referenceRegions, ...transitionRegions])
-    const missing = [...allRealRegions].filter((region) => !knownIds.has(region))
-    expect(missing).toEqual([])
+  it('every distinct region value in the data maps to exactly one offered region and label', () => {
+    expect(dataRegions.length).toBeGreaterThan(0)
+    for (const region of dataRegions) {
+      const items = REGION_ITEMS.filter((item) => item.id === shownRegion(region))
+      expect(items, region).toHaveLength(1)
+      expect(filterValueLabel('region', region)).toBe(items[0].label)
+    }
+  })
+
+  it('offers each country once', () => {
+    const country = (label: string) => /\(([^)]+)\)/.exec(label)?.[1] ?? label
+    const national = REGION_ITEMS.map((i) => country(i.label))
+    for (const name of ['South Korea', 'China'])
+      expect(national.filter((n) => n.includes(name))).toEqual([name])
+  })
+
+  it('an alias never points at another alias and is never offered itself', () => {
+    for (const [from, to] of REGION_ALIASES) {
+      expect(shownRegion(to)).toBe(to)
+      expect(REGION_ITEMS.some((i) => i.id === from)).toBe(false)
+    }
   })
 })

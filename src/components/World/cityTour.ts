@@ -5,8 +5,10 @@
 // visited exactly once and that the route never crosses itself).
 import type { ThreatData } from '@/data/threatsData'
 import type { CityBuilding } from './cityBuildings'
-import { CITY_STORIES, type CityStory } from './cityStories'
+import { CITY_STORIES, storyBuilding, storyById, type CityStory } from './cityStories'
 import { isAttack } from './cityThreats'
+
+export { storyBuilding, storyById }
 
 /** The picture story that shows a Critical or High attack record, only where the story is about the
  *  same system; records without one are listed only. */
@@ -24,7 +26,12 @@ export const THREAT_STORY: Record<string, string> = {
   'CROSS-009': 'dnssec',
   'CROSS-010': 'routing_origin',
   'GOVID-001': 'passport_gate',
-  'CRIT-002': 'scada',
+  'TELCO-005': 'roaming_link',
+  'FIN-003': 'online_banking',
+  'AUS-FIN-002': 'interbank_payment',
+  'CRYPTO-002': 'ethereum_account',
+  'RETAIL-001': 'online_checkout',
+  'LEG-003': 'backdated_timestamp',
 }
 
 export interface TourStop {
@@ -33,6 +40,19 @@ export interface TourStop {
   threats: ThreatData[]
   /** The building's other Critical records (deadlines, milestones, guidance, evidence). */
   underway: ThreatData[]
+}
+
+/** A quantum story of the stop's building, for a stop whose own attacks have none: one of the same
+ *  kind of attack (read later, fake later) when there is one. */
+export function relatedStory(
+  stop: TourStop,
+  buildings: readonly CityBuilding[]
+): CityStory | undefined {
+  const here = CITY_STORIES.filter(
+    (s) => s.kind === 'quantum' && storyBuilding(s, buildings) === stop.buildingId
+  )
+  const wanted = stop.threats.some((t) => t.threatClass !== 'hnfl') ? 'decryptLater' : 'forgeLater'
+  return here.find((s) => s.quantumAttack === wanted) ?? here[0]
 }
 
 /** Critical records that are not attacks and are listed by no building the tour stops at: left out
@@ -47,16 +67,6 @@ export function notToured(
     for (const t of list)
       if (t.criticality === 'Critical' && !told.has(t.threatId)) left.set(t.threatId, t)
   return [...left.values()]
-}
-
-export function storyById(id: string): CityStory | undefined {
-  return CITY_STORIES.find((s) => s.id === id)
-}
-
-/** The building a story happens in: its own, or the one holding its use case. */
-export function storyBuilding(s: CityStory, buildings: CityBuilding[]): string | undefined {
-  if (s.buildingId) return s.buildingId
-  return buildings.find((b) => s.useCaseId && b.useCaseIds.includes(s.useCaseId))?.id
 }
 
 type Point = { id: string; x: number; z: number }

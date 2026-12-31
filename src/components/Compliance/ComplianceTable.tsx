@@ -1771,7 +1771,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
                             (isSecurityTargetType(record.type) ? (
                               <span
                                 className="flex items-center gap-1 type-small text-muted-foreground shrink-0 mt-0.5"
-                                title={`${pqcEvidenceLabel(record.type)}: ${pqcNames(record.pqcCoverage).join(', ')}`}
+                                aria-label={`${pqcEvidenceLabel(record.type)}: ${pqcNames(record.pqcCoverage).join(', ')}`}
                               >
                                 <FileText size={14} aria-hidden="true" />
                                 PQC in ST

@@ -485,7 +485,7 @@ export function MobileWorldSites({
             }}
             placeholder={
               subView === 'routes'
-                ? 'Search submarine cables, QKD & shipping routes…'
+                ? 'Search submarine cables & shipping routes…'
                 : 'Search sites, places, layers…'
             }
             className="type-field min-h-touch w-full rounded-xl border border-border bg-card pl-9 pr-3 text-foreground placeholder:text-fg2 focus-visible:outline-2 focus-visible:outline-ring"
@@ -639,11 +639,11 @@ export function MobileWorldSites({
                       <p className="text-xs text-fg2">{layerData.building.name}</p>
                     </div>
                     {mode === 'quantum' && layerData.exposed > 0 ? (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-chip-critical-border bg-chip-critical-bg px-2 py-0.5 text-xs font-bold text-chip-critical-fg">
+                      <span className="type-small inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-chip-critical-border bg-chip-critical-bg px-2 py-0.5 font-bold text-chip-critical-fg">
                         {layerData.exposed}/{layerData.total} exposed
                       </span>
                     ) : (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-chip-ok-border bg-chip-ok-bg px-2 py-0.5 text-xs font-bold text-chip-ok-fg">
+                      <span className="type-small inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-chip-ok-border bg-chip-ok-bg px-2 py-0.5 font-bold text-chip-ok-fg">
                         <ShieldCheck className="h-3 w-3" aria-hidden />
                         {layerData.migrated}/{layerData.total} PQC
                       </span>

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
+import { isThreatScenario } from '../data/threatRecordTypes'
 import type { ComplianceFramework } from '../data/complianceData'
 import type { ThreatData } from '../data/threatsData'
 import type { LibraryItem } from '../data/libraryData'
@@ -352,6 +353,18 @@ describe('applicableThreats', () => {
     country: 'Australia',
     region: 'apac',
   }
+
+  it('returns attack scenarios only, never a background record', () => {
+    const guidance = makeThreat({
+      threatId: 'AUS-GOV-002',
+      industry: 'Government / Defense',
+      recordType: 'educational guidance',
+    })
+    expect(applicableThreats(auGovProfile, [guidance])).toEqual([])
+    const published = applicableThreats({ industry: 'Finance & Banking', country: null })
+    expect(published.length).toBeGreaterThan(0)
+    for (const r of published) expect(isThreatScenario(r.item), r.item.threatId).toBe(true)
+  })
 
   it('classifies AUS-GOV-001 as Recognized for AU government profile', () => {
     // Threats have no enforcement-body authority concept (their `mainSource`

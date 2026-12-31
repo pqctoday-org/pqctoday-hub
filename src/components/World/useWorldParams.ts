@@ -1,16 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Shared World URL & deep-link parameter management (?level=, ?building=, ?room=, ?mode=, ?focus=,
-// ?sites=, ?country=, ?site=, ?vendor=, ?layer=, ?usecase=, ?threat=, ?module=, ?tool=, ?product=,
-// ?ref=, ?protocol=, ?mechanism=, ?industry=).
+// ?story=, ?sites=, ?country=, ?site=, ?vendor=, ?layer=, ?usecase=, ?threat=, ?module=, ?tool=,
+// ?product=, ?ref=, ?protocol=, ?mechanism=, ?industry=, ?light= for the City by day or in the evening,
+// and on phones ?tab= and ?stop=).
 // Used by both desktop WorldScene and phone MobileWorldView so every shared link and cross-page
-// deep link resolves identically on all screen sizes.
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
+// deep link resolves identically on all screen sizes. What adds a step to the browser's history and
+// what only rewrites the address is decided in useWorldAddress.
+import { useCallback, useEffect, useState } from 'react'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS } from './cityBuildings'
 import { CITY_ROOMS } from './cityRooms'
+import { isCityLight, readCityLight, saveCityLight, type CityLight } from './cityLight'
+import { storyBuilding, storyById } from './cityStories'
 import { globeLayersOf } from './globeCrypto'
 import { QUANTUM_FOCUS_OPTIONS, type BreakMode, type QuantumFocus } from './worldCrypto'
+import { useWorldAddress, type AddressStep } from './useWorldAddress'
 
 export type WorldLevel = 'globe' | 'city'
 
@@ -25,8 +29,11 @@ export const WORLD_BREAK_MODES: { id: BreakMode; label: string; shortLabel: stri
 
 const isRoom = (id: string | null): id is string => !!id && Object.hasOwn(CITY_ROOMS, id)
 
-/** The next address keeps the current Protected / Quantum / AI view and active Quantum sub-lens. */
+/** The next address keeps the current Protected / Quantum / AI view and active Quantum sub-lens, and
+ *  the City's time of day. */
 export function keepWorldMode(prev: URLSearchParams, next: URLSearchParams): URLSearchParams {
+  const light = prev.get('light')
+  if (isCityLight(light)) next.set('light', light)
   const mode = prev.get('mode')
   if (mode === 'quantum' || mode === 'ai') {
     next.set('mode', mode)
@@ -42,19 +49,26 @@ export function keepWorldMode(prev: URLSearchParams, next: URLSearchParams): URL
   return next
 }
 
+/** A phone keeps its tab and tour stop while places open and close over them. */
+function keepPhonePlace(prev: URLSearchParams, next: URLSearchParams): URLSearchParams {
+  for (const key of ['tab', 'stop']) {
+    const value = prev.get(key)
+    if (value) next.set(key, value)
+  }
+  return next
+}
+
+/** The story an older link names after the `#`, if it is one. */
+function storyInHash(hash: string): string | null {
+  try {
+    return storyById(decodeURIComponent(hash.slice(1)))?.id ?? null
+  } catch {
+    return null
+  }
+}
+
 export function useWorldParams() {
-  const [params, setParams] = useSearchParams()
-  // The open place and its service can change in the same moment. The router hands both changes the
-  // address from before the first one, so each starts from the last address written here instead.
-  const written = useRef(params)
-  written.current = params
-  const rewrite = useCallback(
-    (change: (prev: URLSearchParams) => URLSearchParams) => {
-      written.current = change(written.current)
-      setParams(written.current, { replace: true })
-    },
-    [setParams]
-  )
+  const { params, rewrite, hash, openedHere } = useWorldAddress()
   const rawLevel = params.get('level')
   const level: WorldLevel = isLevel(rawLevel) ? rawLevel : 'city'
   const rawBuilding = params.get('building')
@@ -79,11 +93,14 @@ export function useWorldParams() {
       site?: string
       vendor?: string
       layer?: string
+      /** The phone's tab: left as it is unless given; null is the first one. */
+      tab?: string | null
     }) => {
       setResolvedRoomId(null)
-      setParams((prev) => {
-        const p = new URLSearchParams()
-        p.set('level', next.level)
+      rewrite((prev) => {
+        const p = keepPhonePlace(prev, new URLSearchParams({ level: next.level }))
+        if (next.tab) p.set('tab', next.tab)
+        else if (next.tab === null) p.delete('tab')
         if (next.building) p.set('building', next.building)
         if (next.usecase) p.set('usecase', next.usecase)
         if (next.sites) p.set('sites', next.sites)
@@ -92,18 +109,49 @@ export function useWorldParams() {
         if (next.vendor) p.set('vendor', next.vendor)
         if (next.layer) p.set('layer', next.layer)
         return keepWorldMode(prev, p)
-      })
+      }, 'open')
     },
-    [setParams]
+    [rewrite]
   )
 
+  /** Open a building, or close it. `step` is for a view that closes it but is a step of its own. */
   const selectBuilding = useCallback(
-    (id: string | null) => {
+    (id: string | null, step: AddressStep = id ? 'open' : 'close') => {
       setResolvedRoomId(null)
       rewrite((prev) => {
-        const p = new URLSearchParams({ level: 'city' })
+        const p = keepPhonePlace(prev, new URLSearchParams({ level: 'city' }))
         if (id) p.set('building', id)
         return keepWorldMode(prev, p)
+      }, step)
+    },
+    [rewrite]
+  )
+
+  /** Open a story over what is shown, or close it. */
+  const selectStory = useCallback(
+    (id: string | null) => {
+      rewrite(
+        (prev) => {
+          const p = new URLSearchParams(prev)
+          if (id) p.set('story', id)
+          else p.delete('story')
+          return p
+        },
+        id ? 'open' : 'close'
+      )
+    },
+    [rewrite]
+  )
+
+  const setPhonePlace = useCallback(
+    (next: { tab?: string | null; stop?: number | null }) => {
+      rewrite((prev) => {
+        const p = new URLSearchParams(prev)
+        if (next.tab) p.set('tab', next.tab)
+        else if (next.tab === null) p.delete('tab')
+        if (next.stop) p.set('stop', String(next.stop))
+        else if (next.stop === null) p.delete('stop')
+        return p
       })
     },
     [rewrite]
@@ -125,18 +173,48 @@ export function useWorldParams() {
   useEffect(() => {
     if (!rawRoom) return
     if (isRoom(rawRoom)) setResolvedRoomId(rawRoom)
-    setParams(
-      (prev) => {
-        const p = new URLSearchParams({ level: 'city' })
-        if (roomHome) p.set('building', roomHome.id)
-        if (rawRoom.startsWith('persona-')) {
-          p.set('role', rawRoom.slice('persona-'.length))
-        }
-        return keepWorldMode(prev, p)
-      },
-      { replace: true }
-    )
-  }, [rawRoom, roomHome, setParams])
+    rewrite((prev) => {
+      const p = new URLSearchParams({ level: 'city' })
+      if (roomHome) p.set('building', roomHome.id)
+      if (rawRoom.startsWith('persona-')) {
+        p.set('role', rawRoom.slice('persona-'.length))
+      }
+      return keepWorldMode(prev, p)
+    })
+  }, [rawRoom, roomHome, rewrite])
+
+  // A story link opens the building the story happens in, in the story's own mode. Older links name the
+  // story after the `#`. A name no story has is dropped.
+  const rawStory = params.get('story')
+  const hashStory = rawStory === null && hash ? storyInHash(hash) : null
+  const story = storyById(rawStory ?? hashStory ?? '')
+  const storyId = story?.id ?? null
+  const needsStoryResolve =
+    !!story && (hashStory !== null || level !== 'city' || (!buildingId && !openedHere))
+  const unknownStory = rawStory !== null && !story
+
+  useEffect(() => {
+    if (unknownStory)
+      rewrite((prev) => {
+        const p = new URLSearchParams(prev)
+        p.delete('story')
+        return p
+      })
+  }, [unknownStory, rewrite])
+
+  useEffect(() => {
+    const linked = needsStoryResolve && storyId ? storyById(storyId) : undefined
+    if (!linked) return
+    rewrite((prev) => {
+      const p = new URLSearchParams({ level: 'city' })
+      const home = buildingId ?? storyBuilding(linked, ALL_BUILDINGS)
+      if (home) p.set('building', home)
+      if (linked.useCaseId) p.set('usecase', linked.useCaseId)
+      if (!prev.get('mode') && linked.kind !== 'other') p.set('mode', linked.kind)
+      p.set('story', linked.id)
+      return keepWorldMode(prev, p)
+    })
+  }, [needsStoryResolve, storyId, buildingId, rewrite])
 
   // Resolve links from other Hub pages (?usecase=, ?useCase=, ?threat=, ?module=, ?tool=, ?product=,
   // ?ref=, ?protocol=, ?mechanism=, ?industry=) to the City building that holds or cites that resource.
@@ -201,24 +279,21 @@ export function useWorldParams() {
           uc = resolved?.useCaseId
           targetMode = resolved?.mode
         }
-        setParams(
-          (prev) => {
-            const p = new URLSearchParams({ level: 'city' })
-            if (id) p.set('building', id)
-            if (uc) p.set('usecase', uc)
-            if (needsThreatResolve && rawThreat && id) p.set('threat', rawThreat)
-            const prevMode = prev.get('mode')
-            if (prevMode === 'quantum' || prevMode === 'ai') {
-              return keepWorldMode(prev, p)
-            }
-            if (targetMode && targetMode !== 'normal') {
-              p.set('mode', targetMode)
-              return p
-            }
+        rewrite((prev) => {
+          const p = new URLSearchParams({ level: 'city' })
+          if (id) p.set('building', id)
+          if (uc) p.set('usecase', uc)
+          if (needsThreatResolve && rawThreat && id) p.set('threat', rawThreat)
+          const prevMode = prev.get('mode')
+          if (prevMode === 'quantum' || prevMode === 'ai') {
             return keepWorldMode(prev, p)
-          },
-          { replace: true }
-        )
+          }
+          if (targetMode && targetMode !== 'normal') {
+            p.set('mode', targetMode)
+            return p
+          }
+          return keepWorldMode(prev, p)
+        })
       }
     )
     return () => {
@@ -237,7 +312,7 @@ export function useWorldParams() {
     rawProtocol,
     rawMechanism,
     rawIndustry,
-    setParams,
+    rewrite,
   ])
 
   const rawMode = params.get('mode')
@@ -256,34 +331,46 @@ export function useWorldParams() {
   const setQuantumFocus = useCallback(
     (next: QuantumFocus) => {
       if (next === quantumFocus) return
-      setParams(
-        (prev) => {
-          const p = new URLSearchParams(prev)
-          if (next === 'all') p.delete('focus')
-          else p.set('focus', next)
-          return p
-        },
-        { replace: true }
-      )
+      rewrite((prev) => {
+        const p = new URLSearchParams(prev)
+        if (next === 'all') p.delete('focus')
+        else p.set('focus', next)
+        return p
+      })
     },
-    [quantumFocus, setParams]
+    [quantumFocus, rewrite]
   )
 
   const setMode = useCallback(
     (next: BreakMode) => {
       if (next === mode) return
-      setParams(
-        (prev) => {
-          const p = new URLSearchParams(prev)
-          if (next === 'normal') p.delete('mode')
-          else p.set('mode', next)
-          if (next !== 'quantum') p.delete('focus')
-          return p
-        },
-        { replace: true }
-      )
+      rewrite((prev) => {
+        const p = new URLSearchParams(prev)
+        if (next === 'normal') p.delete('mode')
+        else p.set('mode', next)
+        if (next !== 'quantum') p.delete('focus')
+        return p
+      })
     },
-    [mode, setParams]
+    [mode, rewrite]
+  )
+
+  // The address wins, so a link shows what its sender saw; otherwise what was chosen for this visit.
+  const [chosenLight, setChosenLight] = useState(readCityLight)
+  const rawLight = params.get('light')
+  const light: CityLight = isCityLight(rawLight) ? rawLight : chosenLight
+  const setLight = useCallback(
+    (next: CityLight) => {
+      saveCityLight(next)
+      setChosenLight(next)
+      rewrite((prev) => {
+        const p = new URLSearchParams(prev)
+        if (next === 'day') p.delete('light')
+        else p.set('light', next)
+        return p
+      })
+    },
+    [rewrite]
   )
 
   const rawSites = params.get('sites')
@@ -303,17 +390,23 @@ export function useWorldParams() {
 
   return {
     params,
-    setParams,
+    rewrite,
     level,
     mode,
     setMode,
     quantumFocus,
     setQuantumFocus,
+    light,
+    setLight,
     buildingId,
     activeBuildingId,
     activeUseCaseId,
     activeRoomId: resolvedRoomId,
     highlightThreatId,
+    /** The open story; null until its link has been resolved to a building. */
+    activeStoryId: needsStoryResolve ? null : storyId,
+    rawTab: params.get('tab'),
+    rawStop: params.get('stop'),
     rawRoom,
     roomHome,
     sitesOf,
@@ -324,5 +417,7 @@ export function useWorldParams() {
     go,
     selectBuilding,
     selectUseCase,
+    selectStory,
+    setPhonePlace,
   }
 }

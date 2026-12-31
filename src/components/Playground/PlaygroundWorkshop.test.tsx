@@ -377,7 +377,7 @@ describe('WS8c — device fitness badge', () => {
     const badge = within(card as HTMLElement).getByText('Needs a desktop')
     // the chip sits in a span that names the missing capability
     expect(badge.parentElement).toHaveAttribute(
-      'title',
+      'aria-label',
       expect.stringContaining('SharedArrayBuffer')
     )
   })

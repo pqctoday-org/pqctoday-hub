@@ -5,6 +5,7 @@
  * a list, dates, a risk, planning or a name. Their tests ask the real engine from `/report`
  * (`src/services/assistant/reportQuestion.test.ts`).
  */
+import { CRITICAL_INFRASTRUCTURE_SECTOR } from '@/data/threatRowRules'
 import { FRAMEWORK_PHASES, type PhaseId } from '@/data/frameworkPhases'
 
 /**
@@ -13,7 +14,7 @@ import { FRAMEWORK_PHASES, type PhaseId } from '@/data/frameworkPhases'
  */
 const ASSISTANT_INDUSTRY: Record<string, string> = {
   Technology: 'IT Industry / Software',
-  'Energy & Utilities': 'Critical Infrastructure / Energy',
+  'Energy & Utilities': CRITICAL_INFRASTRUCTURE_SECTOR,
   Manufacturing: 'Cross-Industry',
   Other: 'Cross-Industry',
 }

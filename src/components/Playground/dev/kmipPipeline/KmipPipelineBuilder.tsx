@@ -1381,11 +1381,11 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
  *  code or a hand-edited custom script, placed next to the Builder/Code switch. */
 const KmipSyncStatusChip: React.FC<{ detached: boolean }> = ({ detached }) =>
   detached ? (
-    <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-status-warning/5 px-2 py-0.5 font-mono type-code text-status-warning">
+    <span className="inline-flex items-center gap-1 rounded-[4px] border border-warning/30 bg-status-warning/5 px-2 py-0.5 font-mono type-code text-status-warning">
       ● custom script
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono type-code text-muted-foreground">
+    <span className="inline-flex items-center gap-1 rounded-[4px] border px-2 py-0.5 font-mono type-code text-muted-foreground">
       ✓ synced
     </span>
   )

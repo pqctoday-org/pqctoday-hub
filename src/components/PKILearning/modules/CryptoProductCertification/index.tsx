@@ -8,6 +8,8 @@ import { CertIntroduction } from './components/CertIntroduction'
 import { CertExercises } from './components/CertExercises'
 import { STEP_COMPONENTS } from './workshop/stepRegistry'
 import { SECTION_COMPONENTS } from './components/sectionRegistry'
+import { SchemeRoutingDecisionVisual } from './components/SchemeRoutingDecisionVisual'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { ALL_EXERCISES } from './data/allExercises'
 import manifest from './manifest'
 
@@ -107,6 +109,7 @@ export const CryptoProductCertificationModule: FC = () => (
         onNavigateToWorkshop={() => api.goToWorkshop()}
       />
     )}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<SchemeRoutingDecisionVisual />} />}
     exercises={(api) => (
       <CertExercises
         exercises={ALL_EXERCISES}

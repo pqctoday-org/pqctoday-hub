@@ -93,14 +93,16 @@ export interface Lot {
  * The district map, one row per street-block row from north (top) to south across NORTH_GRID_Z + SOUTH_GRID_Z.
  * Codes: S suburb houses, R townhouse rows, M mid-rise flats above shops, D downtown offices, T tall towers,
  * I industrial sheds, K park, B a building you can open (placed from cityBuildings.ts), - taken by a larger site.
+ * A building you can open has nothing tall in the block south of it, the side the camera looks from: tall
+ * towers stand at the back or where only ordinary blocks are behind them.
  */
 const MAP = [
-  'S R B B B M - -', // z = -74: NW Hills, Hyde Park, UT Campus, Capitol, Dell Seton Medical, Mueller, Power Plant
-  'S R M K B B B B', // z = -54: Tarrytown, Clarksville, Westgate, Capitol Mall, Federal ID, Telecom, Data Centre, Taylor Fab
-  'S M B B B B I I', // z = -34: Westlake, West 6th, Notary/Law, Bank, Shared Trust HQ, Software Co, East 6th yards
-  'B T B B B T M K', // z = -14: Tom Miller Dam, Seaholm, Insurance, PQC Today, Custody Vault, Rainey St, East Cesar Chavez, Holly Shores
+  'S R B B B T B B', // z = -74: NW Hills, Hyde Park, UT Campus, Capitol, Dell Seton Medical, Mueller towers, Data Centre, Taylor Fab
+  'S M R K R D B -', // z = -54: Tarrytown, Clarksville, Judges' Hill, Capitol Mall, Medical District, Red River, Power Plant
+  'S T B B B B I I', // z = -34: Westlake, Seaholm towers, Notary/Law, Bank, Shared Trust HQ, Software Co, East 6th yards
+  'B B B K B K B B', // z = -14: Tom Miller Dam, PQC Today, Insurance, Republic Square, Federal ID, Waterloo, Custody Vault, Telecom
   'K K M B B B B -', // z =  32: Zilker Park, Auditorium Shores, South Lamar, SoCo Shop, Cinema/ACL, Street & Car, Giga Factory, Gulf Port
-  'S R R M D K I I', // z =  52: Barton Hills, South Manchaca, Travis Heights, St. Edward's, St. Elmo, McKinney greenbelt, SE freight yards
+  'S R R S R K I I', // z =  52: Barton Hills, South Manchaca, Travis Heights, Bouldin, St. Elmo, McKinney greenbelt, SE freight yards
 ]
 
 const FILL: Record<string, FillKind> = {
@@ -211,6 +213,9 @@ export interface Piece {
   y?: number
   /** Stretch upwards (towers vary in height). */
   tall?: number
+  /** Larger or smaller all round, and lighter or darker (red, green, blue): no two trees are the same. */
+  size?: number
+  tint?: [number, number, number]
   /** A machine you can select: what it is called and the use case whose stories it opens. */
   opens?: MachineLink
   /** How far it moves each way from its place: robots pace along x, drones fly a loop. */
@@ -244,11 +249,6 @@ export const MACHINES = {
     buildingId: 'smart-home-factory-floor',
     useCaseId: 'iot-robot-fleet',
   },
-  satellite: {
-    label: 'LEO satellite: its communications link',
-    buildingId: 'launch-site',
-    useCaseId: 'aero-satcom',
-  },
 } as const satisfies Record<string, MachineLink>
 
 /** Kayaks and paddleboards float at the lake's surface. */
@@ -270,6 +270,35 @@ function seeded(seed: number) {
 
 const S = 0
 const N = Math.PI
+
+/** Height of a park's lawn and paths above the kerb. */
+export const PARK_LAWN = 0.22
+/** The trees on a park's lawn, clear of its paths. */
+const PARK_TREES = [
+  ['tree-oak', -3.87, -1.61],
+  ['tree', -0.65, 1.29],
+  ['tree-oak', 2.9, -1.81],
+  ['tree', 4.52, 1.61],
+  ['tree', -4.19, 1.94],
+] as const
+
+/** Three numbers from 0 to 1 for a place, always the same ones. */
+function chanceAt(x: number, z: number): [number, number, number] {
+  const rand = seeded(Math.round(x * 97) * 7919 + Math.round(z * 89) * 104729)
+  return [rand(), rand(), rand()]
+}
+
+/** A tree's own size and shade, by where it stands. */
+function grown(p: Piece): Piece {
+  if (!p.model.startsWith('tree')) return p
+  const [size, light, warm] = chanceAt(p.x, p.z)
+  const shade = 0.88 + 0.24 * light
+  return {
+    ...p,
+    size: 0.86 + 0.28 * size,
+    tint: [shade * (0.88 + 0.2 * warm), shade, shade * (1.12 - 0.2 * warm)],
+  }
+}
 
 function fillLot(lot: Lot, rand: () => number): Piece[] {
   const at = (model: string, dx: number, dz: number, turn = S, extra: Partial<Piece> = {}) => ({
@@ -330,14 +359,20 @@ function fillLot(lot: Lot, rand: () => number): Piece[] {
         tree(0, 0.3),
         tree(6, -0.5),
       ]
-    case 'park':
+    case 'park': {
+      const turn = rand() < 0.5 ? S : N
+      const way = Math.cos(turn)
       return [
-        at('park', 0, 0, rand() < 0.5 ? S : N, { width: 12 }),
+        at('park', 0, 0, turn, { width: 12 }),
+        ...PARK_TREES.map(([model, dx, dz]) =>
+          at(model, way * dx, way * dz, dx + dz, { y: KERB + PARK_LAWN })
+        ),
         tree(-5.5, -5.5),
         tree(5.5, -5.2),
         tree(-5.2, 5.6),
         tree(5.6, 5.4),
       ]
+    }
     case 'industrial':
       return [
         at('warehouse', 0, -3.2, rand() < 0.5 ? S : N),
@@ -384,22 +419,25 @@ export function cityPieces(): Piece[] {
   }
   // Traffic: east–west avenues carry continuous lane traffic; north–south moving traffic runs along
   // the three bridged corridors (Pennybacker, Congress Ave, and I-35) so cars cross Lady Bird Lake on bridges.
+  // Their own chances, so that what stands on a lot does not move the cars. The traffic test drives this
+  // very fleet for minutes; another number needs that test to pass again.
+  const roadRand = seeded(8)
   const bridgeSet = new Set<number>(BRIDGE_XS)
   const cars = ['car-a', 'car-b', 'car-c', 'car-a', 'car-c']
   for (const st of cityStreets()) {
     const len = Math.hypot(st.x2 - st.x1, st.z2 - st.z1)
     const along = st.x1 === st.x2 ? 'z' : 'x'
     if (along === 'z' && !bridgeSet.has(st.x1)) continue
-    const count = rand() < (along === 'z' ? 0.55 : 0.78) ? 0 : 1
+    const count = roadRand() < (along === 'z' ? 0.55 : 0.78) ? 0 : 1
     for (let i = 0; i < count; i++) {
-      const t = 0.2 + rand() * 0.6
-      const dir = rand() < 0.5 ? 1 : -1
+      const t = 0.2 + roadRand() * 0.6
+      const dir = roadRand() < 0.5 ? 1 : -1
       const lane = (ROAD / 4) * dir
       const x = along === 'x' ? st.x1 + (st.x2 - st.x1) * t : st.x1 - lane
       const z = along === 'z' ? st.z1 + (st.z2 - st.z1) * t : st.z1 + lane
       // A kit car points along +x, so a turn of 0 drives east.
       const turn = along === 'x' ? (dir > 0 ? 0 : Math.PI) : dir > 0 ? -Math.PI / 2 : Math.PI / 2
-      if (len > 8) pieces.push({ model: cars[Math.floor(rand() * cars.length)], x, z, turn })
+      if (len > 8) pieces.push({ model: cars[Math.floor(roadRand() * cars.length)], x, z, turn })
     }
   }
   // CapMetro Rapid buses cruising along Cesar Chavez St and down Congress Avenue across the bridge.
@@ -499,18 +537,6 @@ export function cityPieces(): Piece[] {
       reach: { x: 5.5, z: 0 },
       opens: MACHINES.deliveryRover,
     })
-  // Three low-Earth-orbit flat-panel satellites gliding in formation high above the City.
-  for (let i = 0; i < 3; i++)
-    pieces.push({
-      model: 'satellite-leo',
-      x: 8,
-      z: -4,
-      y: 44,
-      turn: 0,
-      width: 6.8,
-      reach: { x: 88, z: 42 },
-      opens: MACHINES.satellite,
-    })
   // Tree belts along the railway, the western Hill Country edge (skipping Lady Bird Lake), and NE greenbelt.
   for (let x = LAND.minX + 6; x < SHORE_X - 10; x += 7)
     if (Math.abs(x - -60) > 12 && Math.abs(x - AIRPORT_ROAD_X) > 6)
@@ -526,5 +552,5 @@ export function cityPieces(): Piece[] {
         z: z + (rand() - 0.5) * 4,
         turn: rand() * 6,
       })
-  return pieces
+  return pieces.map(grown)
 }

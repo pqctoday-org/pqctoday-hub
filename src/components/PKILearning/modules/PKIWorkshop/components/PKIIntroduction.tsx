@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { PKICertificateLifecycleDiagram } from './PKICertificateLifecycleDiagram'
+import { MtcChainByteBudgetVisual } from './MtcChainByteBudgetVisual'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
 import { RoleButton, roleButtonClass } from '@/components/grammar'
@@ -338,6 +339,10 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           already trusts through predistributed log information, takes their place. It is an
           optional size optimization that only works with an up-to-date client.
         </p>
+
+        <div className="mb-4">
+          <MtcChainByteBudgetVisual />
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
           <div className="bg-destructive/5 rounded-lg p-3 border border-destructive/20">

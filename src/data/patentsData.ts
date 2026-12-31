@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { canonicalThreatIndustry } from './threatRowRules'
 import { loadLatestCSV, splitSemicolon } from './csvUtils'
 import { tagKey } from './patentFilters'
 import type {
@@ -236,7 +237,7 @@ export function transformRow(row: RawPatentRow): PatentItem | null {
     priorityYear: parseInt(row.priority_date?.slice(0, 4) ?? '0', 10) || 0,
     filingYear: parseInt(row.filing_date?.slice(0, 4) ?? '0', 10) || 0,
     moduleIds: splitSemicolon(row.module_ids),
-    industries: splitSemicolon(row.industries),
+    industries: splitSemicolon(row.industries).map(canonicalThreatIndustry),
     // Preserve null for missing/unparseable scores rather than coercing to 0 — an
     // unscored patent is not the same as one genuinely scored at the bottom.
     // parseFloat (not parseInt) because pqc_migration_score is a decimal string ("8.0").

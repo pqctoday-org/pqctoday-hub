@@ -424,34 +424,4 @@ export {
 export { withRoleNarrowing, type RoleNarrowing } from './roleNarrowing'
 
 // Shared code-based infographic primitives for Learn sections and Visual tabs
-export {
-  ClaimScopeLadder,
-  DecisionGateTree,
-  ProportionalByteBar,
-  ProtocolSequenceDiagram,
-  ScopedSwimlaneTimeline,
-  TrustBoundaryMap,
-  type ByteBarRow,
-  type ByteBarSegment,
-  type ClaimLadderRung,
-  type ClaimScopeLadderProps,
-  type DecisionGate,
-  type DecisionGateAnswer,
-  type DecisionGateTreeProps,
-  type DecisionScenario,
-  type MoscaOverlaySpec,
-  type ProportionalByteBarProps,
-  type ProtocolSequenceActor,
-  type ProtocolSequenceDiagramProps,
-  type ProtocolSequenceMessage,
-  type ProtocolSequenceVariant,
-  type ScopedSwimlaneTimelineProps,
-  type ScopedTimelineLane,
-  type ScopedTimelineMilestone,
-  type TrustBoundaryFlow,
-  type TrustBoundaryMapProps,
-  type TrustBoundaryNode,
-  type TrustBoundaryVariant,
-  type TrustBoundaryZone,
-  type TrustZoneKind,
-} from './infographics'
+export * from './infographics'

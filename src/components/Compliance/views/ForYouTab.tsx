@@ -193,7 +193,12 @@ export function ForYouTab({
           count: frameworks.length,
           hidden: hidden('frameworks'),
         },
-        { id: 'threats', label: 'Threats', count: threats.length, hidden: hidden('threats') },
+        {
+          id: 'threats',
+          label: 'Attack scenarios',
+          count: threats.length,
+          hidden: hidden('threats'),
+        },
         {
           id: 'library',
           label: 'Library documents',

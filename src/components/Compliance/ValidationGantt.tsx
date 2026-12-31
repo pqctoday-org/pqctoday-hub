@@ -203,7 +203,10 @@ export const ValidationGantt: React.FC<Props> = ({
                           left: `${leftPct}%`,
                           width: `${widthPct}%`,
                         }}
-                        title={`${fw.label}: ${fw.deadlinePhase} (${year}${past ? ', passed' : ''})${schedule}`}
+                        title={[
+                          `${fw.label}: ${fw.deadlinePhase}`,
+                          `(${year}${past ? ', passed' : ''})${schedule}`,
+                        ].join(' ')}
                       />
                       <span className="absolute right-2 inset-y-0 flex items-center type-code font-mono text-foreground/80 tabular-nums">
                         {past ? `${year} · passed` : year}

@@ -4,6 +4,7 @@ import type { FC } from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Trash2, Activity, ClipboardCheck, Archive } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { VerificationVisibilityLadder } from './VerificationVisibilityLadder'
 
 interface Props {
   onNavigateToWorkshop?: (step?: number) => void
@@ -130,6 +131,9 @@ export const VerificationClosureIntroduction: FC<Props> = ({ onNavigateToWorksho
           version, and Security Policy operational environment). A vendor marketing claim or a Hub
           sample export is never verification evidence.
         </p>
+        <div className="pt-2">
+          <VerificationVisibilityLadder />
+        </div>
       </Section>
 
       <Section id="verify-coverage" icon={ClipboardCheck} title="Coverage at estate scale">

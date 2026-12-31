@@ -21,6 +21,7 @@ import { LifecycleOutcomeExamples } from './LifecycleOutcomeExamples'
 import { WORLDWIDE_BODIES } from '../data/worldwideBodies'
 import { KPQC_CANDIDATES, CACR_CANDIDATES } from '../data/nationalCandidates'
 import { TagChip, RoleButton } from '@/components/grammar'
+import { PqcRollingTracksVisual } from './PqcRollingTracksVisual'
 
 interface CandidatesIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -71,6 +72,9 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
           operational question is not <em>which algorithm wins</em> but{' '}
           <em>how fast your stack can absorb the next one</em>.
         </p>
+        <div className="mb-4">
+          <PqcRollingTracksVisual />
+        </div>
         <div className="space-y-2">
           {LIFECYCLE_EVENTS.slice(0, 8).map((evt) => {
             const badge = EVENT_KIND_BADGE[evt.kind]

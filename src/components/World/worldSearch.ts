@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Unified World search index across Buildings, Services (use cases), Protocols, and Algorithms.
-// Pure functions derived directly from ALL_BUILDINGS, IndustryUseCase records, and PROTOCOL_MATRIX.
+// Unified World search index across Buildings, Services (use cases), Stories, Protocols, and Algorithms.
+// Pure functions derived directly from ALL_BUILDINGS, IndustryUseCase records, CITY_STORIES, and PROTOCOL_MATRIX.
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
 import { matchesAllWords } from '@/utils/searchMatch'
 import type { CityBuilding } from './cityBuildings'
+import { CITY_STORIES, storyBuilding } from './cityStories'
 
-export type WorldSearchKind = 'building' | 'service' | 'protocol' | 'algorithm'
+export type WorldSearchKind = 'building' | 'service' | 'protocol' | 'algorithm' | 'story'
 
 export interface WorldSearchEntry {
   id: string
@@ -14,10 +15,12 @@ export interface WorldSearchEntry {
   label: string
   detail: string
   buildingIds: string[]
-  /** Present when kind === 'building' or 'service'. */
+  /** Present when kind === 'building', 'service' or 'story'. */
   targetBuildingId?: string
-  /** Present when kind === 'service'. */
+  /** Present when kind === 'service', and for a story that shows a service. */
   targetUseCaseId?: string
+  /** Present when kind === 'story'. */
+  targetStoryId?: string
 }
 
 const PROTOCOL_NAMES = new Map(PROTOCOL_MATRIX.map((p) => [p.id, p.name]))
@@ -69,6 +72,21 @@ export function buildWorldSearchIndex(
     }
   }
 
+  for (const s of CITY_STORIES) {
+    const home = buildings.find((b) => b.id === storyBuilding(s, buildings))
+    if (!home) continue
+    entries.push({
+      id: `story:${s.id}`,
+      kind: 'story',
+      label: s.title,
+      detail: home.name,
+      buildingIds: [home.id],
+      targetBuildingId: home.id,
+      targetUseCaseId: s.useCaseId,
+      targetStoryId: s.id,
+    })
+  }
+
   for (const [protoId, bIds] of [...byProtocol.entries()].sort((a, b) =>
     a[0].localeCompare(b[0])
   )) {
@@ -95,7 +113,7 @@ export function buildWorldSearchIndex(
   return entries
 }
 
-/** Multi-word case-insensitive match returning buildings, protocols, algorithms, then services. */
+/** Multi-word case-insensitive match returning buildings, protocols, algorithms, services, then stories. */
 export function filterWorldSearch(
   entries: readonly WorldSearchEntry[],
   rawQuery: string,
@@ -108,6 +126,7 @@ export function filterWorldSearch(
     protocol: 1,
     algorithm: 2,
     service: 3,
+    story: 4,
   }
   return entries
     .filter((e) => matchesAllWords([e.label, e.detail], rawQuery))

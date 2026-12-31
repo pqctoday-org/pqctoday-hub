@@ -153,7 +153,6 @@ import {
   getGroupAbsences,
   getUngatedGroupablePaths,
   computeGroupDisplayPaths,
-  FOR_YOU_GROUP_BLURBS,
   RAIL_ICON_MAP,
   type RailRowTreatment,
 } from './railNav'
@@ -1241,14 +1240,17 @@ export const MainLayout = () => {
 
                 {/* Desktop location & My Work quick entry */}
                 <div className="hidden lg:flex min-w-0 items-center gap-5 pl-2">
-                  <span className="truncate text-sm font-semibold text-foreground">
+                  <span
+                    className="truncate text-sm font-semibold text-foreground"
+                    title={currentLabel}
+                  >
                     {currentLabel}
                   </span>
                   <Link
                     to="/learn?mode=journey&jview=my-work"
                     aria-current={isMyWorkRoute ? 'page' : undefined}
                     className={cn(
-                      'inline-flex h-14 items-center border-b-2 px-0.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring focus-visible:outline-solid',
+                      'inline-flex h-14 shrink-0 items-center whitespace-nowrap border-b-2 px-0.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring focus-visible:outline-solid',
                       isMyWorkRoute
                         ? 'border-primary font-bold text-primary-legible'
                         : 'border-transparent font-medium text-primary-legible hover:text-foreground'
@@ -1260,7 +1262,10 @@ export const MainLayout = () => {
 
                 {/* Right utility cluster: Assistant (solid teal), Search ⌘K, Role · Region, Bookmarks, Theme, More */}
                 <TopBarDensityProvider value={topBarDensity}>
-                  <div ref={topBarRef} className="ml-auto flex items-center gap-3 shrink-0">
+                  <div
+                    ref={topBarRef}
+                    className="ml-auto flex items-center gap-2 xl:gap-3 shrink-0"
+                  >
                     {/* eslint-disable-next-line no-restricted-syntax -- solid-teal Wave Equator top-bar Assistant action */}
                     <button
                       type="button"
@@ -1277,14 +1282,14 @@ export const MainLayout = () => {
                       <span>Assistant</span>
                     </button>
 
-                    <div className="hidden lg:flex items-center gap-3">
+                    <div className="hidden lg:flex items-center gap-1.5 xl:gap-3">
                       {/* eslint-disable-next-line no-restricted-syntax -- Wave Equator flat muted Search ⌘K trigger */}
                       <button
                         type="button"
                         onClick={openPalette}
                         aria-label="Search (⌘K)"
                         title="Search (⌘K)"
-                        className="inline-flex h-9 min-w-[164px] items-center justify-between gap-3 rounded-[6px] bg-muted px-3 text-sm text-muted-foreground transition-colors hover:bg-muted-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                        className="inline-flex h-9 min-w-[116px] items-center xl:min-w-[164px] justify-between gap-3 rounded-[6px] bg-muted px-3 text-sm text-muted-foreground transition-colors hover:bg-muted-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                       >
                         <span>Search</span>
                         <kbd className="font-mono text-xs text-muted-foreground">⌘K</kbd>
@@ -1311,7 +1316,6 @@ export const MainLayout = () => {
                         type="button"
                         onClick={() => setTheme(effectiveTheme === 'dark' ? 'light' : 'dark')}
                         aria-label={`Switch theme — currently ${hasSetThemePreference ? effectiveTheme : `system (${effectiveTheme})`}`}
-                        title={`Theme: ${hasSetThemePreference ? effectiveTheme : `System (${effectiveTheme})`} — click to toggle`}
                         className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] text-primary-legible transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                       >
                         <svg
@@ -1693,7 +1697,6 @@ export const MainLayout = () => {
                       aria-expanded={groupExpanded}
                       aria-controls={groupContentId}
                       aria-label={`${groupExpanded ? 'Hide' : 'Show'} ${group.label} (${renderedLinkCount})`}
-                      title={`${FOR_YOU_GROUP_BLURBS[group.id]} — click to ${groupExpanded ? 'hide' : 'show'}`}
                       className="flex min-h-[26px] w-full items-center justify-between gap-1 rounded-[4px] px-2.5 py-0.5 text-left type-small font-bold text-primary-legible transition-colors hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                     >
                       <span>{group.label}</span>

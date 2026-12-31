@@ -129,13 +129,14 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'mechanism',
       'construction',
       'usecase',
+      'landscapeQ',
       'param',
     ],
     description: 'Algorithms',
   },
   // The AI and Quantum references (2026-12-10): ?id=AI:<reference_id> / QT:<reference_id>
   // opens that document.
-  { path: exact('/ai'), queryKeys: ['id'], description: 'AI references' },
+  { path: exact('/ai'), queryKeys: ['id', 'open'], description: 'AI references' },
   { path: exact('/quantum'), queryKeys: ['id'], description: 'Quantum references' },
   {
     path: exact('/library'),
@@ -188,6 +189,11 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'severity',
       'nice',
       'prof',
+      // The AI side of the page, its basis filter (incident or research) and the part AI had
+      // (method or target).
+      'side',
+      'basis',
+      'part',
     ],
     description: 'Threats',
   },
@@ -335,7 +341,8 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
     // World: the Globe and the City. `level` picks the view, `building`/`room` open a City place,
     // `usecase`/`threat`/`module`/`tool`/`product`/`ref`/`protocol`/`mechanism`/`industry` resolve to
     // a City building, `mode` is Protected/Quantum/AI, `sites`/`country`/`site`/`vendor`/`layer` target
-    // the Globe, and `role` opens a PQC Today tower role.
+    // the Globe, and `role` opens a PQC Today tower role. `story` opens a City story over its building; `light` shows
+    // the City by day or in the evening; `tab` and `stop` keep a phone's tab and tour stop.
     path: exact('/world'),
     queryKeys: [
       'level',
@@ -358,6 +365,10 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'vendor',
       'layer',
       'role',
+      'story',
+      'light',
+      'tab',
+      'stop',
     ],
     description: 'World',
   },

@@ -2,6 +2,8 @@
 import { useState, useCallback, type FC } from 'react'
 import { Key, Lock, Shield, Layers, Search, Fingerprint, LockKeyhole } from 'lucide-react'
 import { HybridCryptoIntroduction } from './components/HybridCryptoIntroduction'
+import { HybridSignatureDecisionVisual } from './components/HybridSignatureDecisionVisual'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { HybridCryptoExercises } from './components/HybridCryptoExercises'
 import { HybridKeyGeneration } from './workshop/HybridKeyGeneration'
 import { HybridEncryptionDemo } from './workshop/HybridEncryptionDemo'
@@ -171,6 +173,9 @@ export const HybridCryptoModule: FC = () => {
       title="Hybrid & Composite Cryptography"
       description="Combine classical and PQC algorithms for defense in depth during the quantum transition."
       learn={(api) => <HybridCryptoIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+      visual={
+        <ModuleVisualTab moduleId={manifest.id} diagram={<HybridSignatureDecisionVisual />} />
+      }
       exercises={(api) => (
         <HybridCryptoExercises
           onNavigateToWorkshop={api.goToWorkshop}

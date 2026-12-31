@@ -329,7 +329,7 @@ export function RequestSimulator({
       )}
 
       <Button
-        variant="gradient"
+        variant="primary"
         className="w-full gap-1.5"
         onClick={onRun}
         disabled={running}

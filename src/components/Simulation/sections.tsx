@@ -5,6 +5,7 @@
  * columns, the "next move" decision card, and the End-Quarter report modal.
  * No store access — everything arrives via props.
  */
+import { CRITICAL_INFRASTRUCTURE_SECTOR } from '@/data/threatRowRules'
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -44,7 +45,7 @@ export const LANDSCAPE_INDUSTRY: Record<string, string> = {
   financial: 'Finance & Banking',
   retail: 'Retail & E-Commerce',
   telecom: 'Telecommunications',
-  energy: 'Critical Infrastructure / Energy',
+  energy: CRITICAL_INFRASTRUCTURE_SECTOR,
   healthcare: 'Healthcare / Pharmaceutical',
   government: 'Government & Defense',
 }
@@ -650,7 +651,7 @@ export function DecisionSection({
               </span>
               {assessRec && (
                 <span
-                  className="shrink-0 rounded-full bg-secondary/15 px-2 py-0.5 font-mono text-sim-chip font-bold text-secondary"
+                  className="shrink-0 rounded-[4px] bg-secondary/15 px-2 py-0.5 font-mono text-sim-chip font-bold text-secondary"
                   title="Flagged by your assessment"
                 >
                   ★ Assess · {assessRec.category}

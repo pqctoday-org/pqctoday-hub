@@ -118,7 +118,7 @@ export const RightPanelFAB: React.FC = () => {
         }
 
         <Button
-          variant="gradient"
+          variant="primary"
           onClick={() => {
             toggle('chat')
             logChatOpened()

@@ -29,7 +29,7 @@ import {
   type AlgorithmFilterKey,
   type AlgorithmTabId,
 } from '../../data/personaConfig'
-import { filterValueLabel } from './algorithmFilterOptions'
+import { filterValueLabel, shownRegion } from './algorithmFilterOptions'
 import {
   algoMatchesHighlight,
   findTransitionRows,
@@ -215,7 +215,7 @@ export function passesAlgoFilterState(
     if (group !== f.fn) return false
   }
   if (applyLevel && f.level !== 'All' && algo.securityLevel !== parseInt(f.level)) return false
-  if (f.region !== 'All' && algo.region !== f.region) return false
+  if (f.region !== 'All' && shownRegion(algo.region) !== shownRegion(f.region)) return false
   if (!matchesStatus(f.status, algo.status, algo.statusTier)) return false
   if (f.q) {
     const lexicalMatch = everyTokenIn(searchTokens(f.q), [
@@ -252,7 +252,7 @@ export function passesTransitionFilterState(
     const family = getCryptoFamilyFromPQCName(t.pqc)
     if (family !== f.family) return false
   }
-  if (f.region !== 'All' && t.region !== f.region) return false
+  if (f.region !== 'All' && shownRegion(t.region) !== shownRegion(f.region)) return false
   if (!matchesStatus(f.status, t.status, t.statusTier)) return false
   if (f.q) {
     const lexicalMatch = everyTokenIn(searchTokens(f.q), [
@@ -463,8 +463,8 @@ export function useAlgorithmExplorer(
   const [filterSecurityLevel, setFilterSecurityLevel] = useState(
     () => searchParams.get('level') || roleFilterDefault('level') || 'All'
   )
-  const [filterRegion, setFilterRegion] = useState(
-    () => searchParams.get('region') || roleFilterDefault('region') || 'All'
+  const [filterRegion, setFilterRegion] = useState(() =>
+    shownRegion(searchParams.get('region') || roleFilterDefault('region') || 'All')
   )
   const [filterStatus, setFilterStatus] = useState(() => {
     const status = searchParams.get('status') || roleFilterDefault('status') || 'All'

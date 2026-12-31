@@ -4,7 +4,6 @@ import { Bookmark } from 'lucide-react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import {
   draftThreatIndustries,
-  knownThreatIndustries,
   retiredThreats,
   threatsData,
   threatsMetadata,
@@ -59,7 +58,8 @@ import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { PERSONAS } from '@/data/learningPersonas'
 import { formatDate } from '@/lib/format'
-import { NOT_YET_SPECIFIED } from '@/data/threatRowRules'
+import { NOT_YET_SPECIFIED, THREAT_SECTORS } from '@/data/threatRowRules'
+import { sectorsFromLink, UNKNOWN_SECTOR_MESSAGE } from './threatSectorLink'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 
@@ -110,15 +110,16 @@ import {
   canonicalThreatParams,
   criticalityMatches,
   industryAnchorFromHash,
+  industriesLackRecordType,
   industryAnchorSlug,
   isShortThreatQuery,
   MEDIUM_OR_LOW,
   matchesThreatQuery,
   protocolLensSlug,
-  resolveIndustryParam,
   resolveProtocolParam,
   threatDetailTabParam,
   threatIdParam,
+  threatSideParam,
   threatsViewModeParam,
   wantsHorizonView,
   type ThreatDetailTab,
@@ -142,15 +143,28 @@ import {
   threatTouchesProtocol,
 } from '../../data/threatProtocolLens'
 import {
+  BACKGROUND_RECORDS,
+  BACKGROUND_RECORDS_LABEL,
   DEFAULT_THREAT_RECORD_TYPE,
   getThreatRecordType,
+  inThreatRecordView,
+  isBackgroundView,
+  isImplementationAttack,
+  isThreatScenario,
   resolveThreatRecordTypeParam,
   THREAT_RECORD_TYPE_LABELS,
   THREAT_RECORD_TYPES,
   type ThreatRecordType,
+  type ThreatRecordView,
 } from '@/data/threatRecordTypes'
+import { aiAttackById } from '@/data/aiAttackRecords'
+import { ThreatSeverityNote } from './ThreatSeverityNote'
+import { ThreatListStatus } from './ThreatListStatus'
+import { ThreatSideSwitch } from './ThreatSideSwitch'
 
-// Threat Detail Dialog Component - Moved outside to ./ThreatDetailDialog.tsx
+const AiAttacksView = lazy(() =>
+  import('./AiAttacksView').then((m) => ({ default: m.AiAttacksView }))
+)
 
 type ThreatsTab = 'list' | 'horizon'
 
@@ -167,41 +181,27 @@ const lensProtocols = lensProtocolsFor(threatsData)
 
 /** The Threats industry for records that apply to every sector. */
 const CROSS_INDUSTRY = 'Cross-Industry'
-const CROSS_INDUSTRY_COUNT = threatsData.filter((t) => t.industry === CROSS_INDUSTRY).length
 
-const RECORD_TYPE_BREAKDOWN = (() => {
-  let scenarios = 0
-  let guidance = 0
-  let policyStandards = 0
-  let other = 0
-  for (const t of threatsData) {
-    const rt = getThreatRecordType(t)
-    if (rt === 'threat scenario') scenarios += 1
-    else if (rt === 'educational guidance') guidance += 1
-    else if (rt === 'policy/deadline signal' || rt === 'standards/adoption milestone') {
-      policyStandards += 1
-    } else {
-      other += 1
-    }
-  }
-  const parts = [
-    `${scenarios} threat scenarios`,
-    `${guidance} educational guidance`,
-    `${policyStandards} policy & standards`,
-    ...(other > 0 ? [`${other} other`] : []),
-  ]
-  return `${threatsData.length.toLocaleString('en-GB')} catalog records (${parts.join(' · ')})`
-})()
+/** What the page lists and counts as threats. Everything else published is a background record. */
+const SCENARIOS = threatsData.filter(isThreatScenario)
+const HAS_IMPLEMENTATION_ATTACKS = SCENARIOS.some(isImplementationAttack)
+const SCENARIO_INDUSTRIES = new Set(SCENARIOS.map((t) => t.industry)).size
+const BACKGROUND_COUNT = threatsData.length - SCENARIOS.length
+
+const plural = (n: number, one: string, many = `${one}s`) =>
+  `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`
+
+/** The sectors a link names that have a published threat. */
+const publishedSectors = (param: string | null): string[] =>
+  sectorsFromLink(param).sectors.filter((s) => threatsData.some((t) => t.industry === s))
 
 /** The notice for an `?industry=` value naming sectors the page knows but
- *  has no published threat for (every record drafted, awaiting a source);
- *  null when any named sector has published threats, or none is known. */
+ *  has no published threat for (every record drafted, awaiting a source), or
+ *  naming no sector the page knows; null when any has published threats. */
 function awaitingSourceNotice(param: string | null): string | null {
   if (!param) return null
-  const known = resolveIndustryParam(
-    param,
-    [...knownThreatIndustries].map((industry) => ({ industry }))
-  )
+  const known = sectorsFromLink(param).sectors
+  if (known.length === 0) return UNKNOWN_SECTOR_MESSAGE
   const awaiting = known.filter((ind) => !threatsData.some((t) => t.industry === ind))
   // Only when NONE of the named sectors has a published threat — the case the
   // page used to answer by silently showing everything. A mixed list (Energy's
@@ -211,11 +211,31 @@ function awaitingSourceNotice(param: string | null): string | null {
     : null
 }
 
-export const ThreatsDashboard: React.FC<{
+interface ThreatsDashboardProps {
   simEmbed?: boolean
   /** Which tab to open on mount. The real page also seeds this from ?view=. */
   initialTab?: ThreatsTab
-}> = ({ simEmbed = false, initialTab = 'list' }) => {
+}
+
+/** The Threats page: its quantum side, or with `?side=ai` its AI side. The simulation shows quantum only. */
+export const ThreatsDashboard: React.FC<ThreatsDashboardProps> = (props) => {
+  const [params] = useSearchParams()
+  const linkedId = threatIdParam(params)
+  const ai =
+    !props.simEmbed &&
+    (threatSideParam(params) === 'ai' || (linkedId !== null && !!aiAttackById(linkedId)))
+  if (!ai) return <QuantumThreats {...props} />
+  return (
+    <Suspense fallback={null}>
+      <AiAttacksView />
+    </Suspense>
+  )
+}
+
+const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
+  simEmbed = false,
+  initialTab = 'list',
+}) => {
   // On a phone the page takes its 16 px side gutter; the simulation embed keeps its own layout.
   const phoneGutter = usePhoneGutter(simEmbed)
   // When embedded in the sim, the dashboard must NOT read/write the page URL (it
@@ -265,7 +285,7 @@ export const ThreatsDashboard: React.FC<{
   const initialIndustries = useMemo(() => {
     const param = searchParams.get('industry')
     // URL param takes precedence — supports comma-separated multi-industry
-    if (param) return resolveIndustryParam(param, threatsData)
+    if (param) return publishedSectors(param)
     // Map all home-page selected industries through the threats name mapping
     return (
       storeIndustries
@@ -302,9 +322,19 @@ export const ThreatsDashboard: React.FC<{
   const [selectedClass, setSelectedClass] = useState<string>(
     () => searchParams.get('class') ?? 'All'
   )
-  const [selectedRecordType, setSelectedRecordType] = useState<ThreatRecordType | null>(() =>
+  const [selectedRecordType, setSelectedRecordType] = useState<ThreatRecordView | null>(() =>
     resolveThreatRecordTypeParam(searchParams.get('type'))
   )
+  // Some industries have published records but no threat scenario, the page's default type: a link
+  // to one opened an empty list. Their list shows the background records, and a line above says so.
+  const scenarioLess =
+    selectedRecordType === DEFAULT_THREAT_RECORD_TYPE &&
+    industriesLackRecordType(selectedIndustries, DEFAULT_THREAT_RECORD_TYPE, threatsData)
+  const shownRecordType: ThreatRecordView | null = scenarioLess
+    ? BACKGROUND_RECORDS
+    : selectedRecordType
+  /** The list holds background records only, so nothing on the page may call or count them as threats. */
+  const showsBackground = isBackgroundView(shownRecordType)
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') ?? '')
   // UX-4: a sector filter used to hide every Cross-Industry record (NIST IR
   // 8547, OpenSSH, DNSSEC, …) with no way back short of clearing the sector.
@@ -413,7 +443,7 @@ export const ThreatsDashboard: React.FC<{
     const nextCross = searchParams.get('cross') === '1'
 
     if (indParam) {
-      const matches = resolveIndustryParam(indParam, threatsData)
+      const matches = publishedSectors(indParam)
       if (matches.length > 0) {
         setSelectedIndustries((prev) =>
           JSON.stringify(prev) !== JSON.stringify(matches) ? matches : prev
@@ -462,7 +492,7 @@ export const ThreatsDashboard: React.FC<{
         industry?: string[]
         criticality?: string
         threatClass?: string
-        recordType?: ThreatRecordType | null
+        recordType?: ThreatRecordView | null
         q?: string
         sort?: SortField
         dir?: SortDirection
@@ -475,6 +505,8 @@ export const ThreatsDashboard: React.FC<{
         country?: string | null
         /** Also switch the role's default narrowing off (?prefs=off), in the same write. */
         prefsOff?: boolean
+        /** Drop the trust-tier filter (?tier=), in the same write. */
+        tierOff?: boolean
       },
       { push = false }: { push?: boolean } = {}
     ) => {
@@ -525,6 +557,7 @@ export const ThreatsDashboard: React.FC<{
           if (country) next.set('country', country)
           else next.delete('country')
           if (overrides.prefsOff) next.set('prefs', 'off')
+          if (overrides.tierOff) next.delete('tier')
           // `?open=` is the one record key; the old `?id=` and `?threat=` are dropped on every write.
           if (id) next.set('open', id)
           else next.delete('open')
@@ -569,13 +602,24 @@ export const ThreatsDashboard: React.FC<{
 
   // Extract unique industries for filter
   const industryItems = useMemo(() => {
-    const unique = new Set(threatsData.map((d) => d.industry))
+    // Only industries the list on screen can show, plus the ones already picked.
+    const unique = new Set([
+      ...threatsData.filter((t) => inThreatRecordView(t, shownRecordType)).map((d) => d.industry),
+      ...selectedIndustries,
+    ])
     return Array.from(unique)
       .sort()
       .map((ind) => {
         return { id: ind, label: ind, icon: getIndustryIcon(ind, 16) }
       })
-  }, [])
+  }, [shownRecordType, selectedIndustries])
+  const crossIndustryCount = useMemo(
+    () =>
+      threatsData.filter(
+        (t) => t.industry === CROSS_INDUSTRY && inThreatRecordView(t, shownRecordType)
+      ).length,
+    [shownRecordType]
+  )
 
   /** One choice of the sort control: a field and its direction. */
   const chooseSort = (field: SortField, dir: SortDirection) => {
@@ -661,8 +705,7 @@ export const ThreatsDashboard: React.FC<{
         !threatMatchesClass(item, selectedClass as ThreatClass)
       )
         return false
-      if (skip !== 'type' && selectedRecordType && getThreatRecordType(item) !== selectedRecordType)
-        return false
+      if (skip !== 'type' && !inThreatRecordView(item, shownRecordType)) return false
       if (searchQuery) {
         // Lexical floor + semantic supplement.
         const query = searchQuery.toLowerCase()
@@ -690,7 +733,7 @@ export const ThreatsDashboard: React.FC<{
       selectedIndustries,
       selectedCriticality,
       selectedClass,
-      selectedRecordType,
+      shownRecordType,
       searchQuery,
       semanticIdSet,
       selectedNice,
@@ -735,7 +778,7 @@ export const ThreatsDashboard: React.FC<{
       byClass,
       byType,
       allClass: threatsData.filter((t) => passes(t, 'class')).length,
-      allType: threatsData.filter((t) => passes(t, 'type')).length,
+      background: threatsData.filter((t) => !isThreatScenario(t) && passes(t, 'type')).length,
     }
   }, [passes])
 
@@ -764,7 +807,7 @@ export const ThreatsDashboard: React.FC<{
   // duplicated here via a separate criticality-count sentence).
   const personaSummary = useMemo(() => {
     if (selectedPersona !== 'curious') return null
-    return `${threatsData.length} educational records spanning quantum-era threat scenarios, policy milestones, implementation weaknesses and migration guidance. Pick an industry below to see the ones closest to you.`
+    return `${plural(SCENARIOS.filter((t) => !isImplementationAttack(t)).length, 'scenario')} of what an attacker with a large quantum computer could do, each tied to a source. Pick an industry below to see the ones closest to you.`
   }, [selectedPersona])
 
   // Effective industries the page is scoped to (explicit selection, else persona default).
@@ -820,13 +863,13 @@ export const ThreatsDashboard: React.FC<{
     [syncFiltersToUrl]
   )
 
-  // Threats applicable to the scoped sector(s) — the hero's exposure set (sector
+  // Threat scenarios applicable to the scoped sector(s) — the hero's exposure set (sector
   // scope only; criticality/class/search filters don't shrink "your exposure").
   const heroApplicable = useMemo<ThreatItem[]>(
     () =>
       heroScopedIndustries.length > 0
-        ? threatsData.filter((t) => heroScopedIndustries.includes(t.industry))
-        : threatsData,
+        ? SCENARIOS.filter((t) => heroScopedIndustries.includes(t.industry))
+        : SCENARIOS,
     [heroScopedIndustries]
   )
 
@@ -839,29 +882,29 @@ export const ThreatsDashboard: React.FC<{
     if (simEmbed) return
     const { setPageActions, clearPageActions } = usePageActionsStore.getState()
     setPageActions({
-      title: 'Quantum Threats',
+      title: threatsHeading.title,
       dataSource: {
         name: threatsMetadata?.filename ?? 'quantum_threats_hsm_industries.csv',
         updated: threatsMetadata?.lastUpdate,
       },
       endorseUrl: buildEndorsementUrl({
         category: 'threat-endorsement',
-        title: 'Endorse: Quantum Threats Dashboard',
+        title: 'Endorse: Threats page',
         resourceType: 'Threats Page',
-        resourceId: 'Quantum Threats Dashboard',
+        resourceId: 'Threats page',
         resourceDetails:
-          '**Page:** Quantum Threats — Detailed analysis of quantum threats across industries, including criticality, at-risk cryptography, and PQC replacements.',
+          '**Page:** Threats — quantum threat scenarios by industry, with severity, at-risk cryptography and candidate PQC responses.',
         pageUrl: '/threats',
       }),
       endorseLabel: 'Threats Page',
       endorseResourceType: 'Threats',
       flagUrl: buildFlagUrl({
         category: 'threat-endorsement',
-        title: 'Flag: Quantum Threats Dashboard',
+        title: 'Flag: Threats page',
         resourceType: 'Threats Page',
-        resourceId: 'Quantum Threats Dashboard',
+        resourceId: 'Threats page',
         resourceDetails:
-          '**Page:** Quantum Threats — Detailed analysis of quantum threats across industries, including criticality, at-risk cryptography, and PQC replacements.',
+          '**Page:** Threats — quantum threat scenarios by industry, with severity, at-risk cryptography and candidate PQC responses.',
         pageUrl: '/threats',
       }),
       flagLabel: 'Threats Page',
@@ -883,7 +926,7 @@ export const ThreatsDashboard: React.FC<{
   const undoWidenRef = useRef<{
     params: string
     selectedIndustries: string[]
-    selectedRecordType: ThreatRecordType | null
+    selectedRecordType: ThreatRecordView | null
     personaScopeExtra: string | null
     myThreatsSessionOff: boolean
     protocolLens: string | null
@@ -914,7 +957,7 @@ export const ThreatsDashboard: React.FC<{
     deepLinkArrivalRef.current = threat.threatId
     // Read URL-backed filters from the URL itself: on a same-route link the
     // URL→state sync above has queued, not yet applied, its updates.
-    const urlIndustries = resolveIndustryParam(searchParams.get('industry'), threatsData)
+    const urlIndustries = publishedSectors(searchParams.get('industry'))
     const industries = urlIndustries.length > 0 ? urlIndustries : selectedIndustries
     const urlLens = resolveProtocolParam(searchParams.get('protocol'), lensProtocols)
     const exclusions: ThreatExclusion[] = threatExclusions(threat, {
@@ -970,8 +1013,11 @@ export const ThreatsDashboard: React.FC<{
         setSelectedClass('All')
         next.delete('class')
       } else if (ex === 'record-type') {
-        setSelectedRecordType(null)
-        next.set('type', 'all')
+        // To the list the record is in: the scenarios, or the background records.
+        const view = isThreatScenario(threat) ? DEFAULT_THREAT_RECORD_TYPE : BACKGROUND_RECORDS
+        setSelectedRecordType(view)
+        if (view === DEFAULT_THREAT_RECORD_TYPE) next.delete('type')
+        else next.set('type', view)
       } else if (ex === 'q') {
         setSearchQuery('')
         next.delete('q')
@@ -1062,7 +1108,7 @@ export const ThreatsDashboard: React.FC<{
     if (simEmbed) return
     const slug = industryAnchorFromHash(location.hash, threatsData)
     if (!slug) return
-    const label = [...knownThreatIndustries].find((ind) => industryAnchorSlug(ind) === slug)
+    const label = [...THREAT_SECTORS].find((ind) => industryAnchorSlug(ind) === slug)
     if (!label || !threatsData.some((t) => t.industry === label)) return
     setSelectedIndustries([label])
     syncFiltersToUrl({ industry: [label] })
@@ -1104,6 +1150,7 @@ export const ThreatsDashboard: React.FC<{
     setSelectedNice(null)
     setSelectedProf(null)
     setSelectedCountry(null)
+    if (showOnlyThreats) setShowOnlyThreats(false)
     syncFiltersToUrl({
       industry: [],
       criticality: 'All',
@@ -1116,30 +1163,26 @@ export const ThreatsDashboard: React.FC<{
       prof: null,
       country: null,
       prefsOff: alsoRole,
+      tierOff: true,
     })
   }
   const clearAllFilters = () => clearFilters(false)
 
+  const recordViewLabel = (view: ThreatRecordView | null): string =>
+    view === null
+      ? 'Threat scenarios and background records'
+      : view === BACKGROUND_RECORDS
+        ? BACKGROUND_RECORDS_LABEL
+        : THREAT_RECORD_TYPE_LABELS[view] // eslint-disable-line security/detect-object-injection -- closed union
   const recordTypeFilterLabel =
     selectedRecordType === DEFAULT_THREAT_RECORD_TYPE
       ? null
-      : selectedRecordType === null
-        ? 'Record type: All record types'
-        : `Record type: ${THREAT_RECORD_TYPE_LABELS[selectedRecordType]}`
-
-  const activeFilterWords = [
-    selectedIndustries.length > 0 ? `Industry: ${selectedIndustries.join(', ')}` : null,
-    selectedCriticality !== 'All' ? `Severity: ${selectedCriticality}` : null,
-    selectedClass !== 'All' ? `Class: ${selectedClass.toUpperCase()}` : null,
-    recordTypeFilterLabel,
-    searchQuery ? `Search: ${searchQuery}` : null,
-    protocolLens ? `Protocol: ${protocolLens}` : null,
-    selectedNice ? `NICE area: ${selectedNice}` : null,
-    selectedProf ? `Proficiency: ${selectedProf}` : null,
-    selectedCountry ? `Geography: ${selectedCountry}` : null,
-  ]
-    .filter(Boolean)
-    .join(' · ')
+      : `Showing: ${recordViewLabel(selectedRecordType)}`
+  const chooseRecordView = (view: ThreatRecordView) => {
+    setSelectedRecordType(view)
+    syncFiltersToUrl({ recordType: view })
+    logEvent('Threats', 'Filter Record View', view)
+  }
 
   // ── At a glance (block 4): the doors into the list, each counting the rows its press leaves ──
   const severityCount = (level: string) =>
@@ -1162,11 +1205,7 @@ export const ThreatsDashboard: React.FC<{
     severityTile(
       'all',
       'All',
-      selectedRecordType === 'threat scenario'
-        ? 'threat scenarios'
-        : selectedRecordType
-          ? THREAT_RECORD_TYPE_LABELS[selectedRecordType].toLowerCase()
-          : 'catalog records'
+      shownRecordType === null ? 'scenarios and background records' : 'threat scenarios'
     ),
     ...(['Critical', 'High'] as const)
       .filter((w) => CRITICALITY_LEVELS.includes(w))
@@ -1193,6 +1232,138 @@ export const ThreatsDashboard: React.FC<{
     logEvent('Threats', 'Filter Criticality', next)
   }
 
+  // ── Lens (D): NICE area, Role, Industry, Geography, Proficiency ──
+  const lensChoices = useMemo(
+    () => ({
+      nice: threatLensOptions(threatsData, 'nice'),
+      prof: threatLensOptions(threatsData, 'prof'),
+      country: threatLensOptions(threatsData, 'country'),
+    }),
+    []
+  )
+
+  // An industry saved with the reader's role filters the list without a word in the address: say so.
+  const industryIsSaved = selectedIndustries.length > 0 && !searchParams.get('industry')
+  // ── The filters in force, as removable pills ──
+  const activeFilters: ActiveFilter[] = [
+    ...selectedIndustries.map((ind) => ({
+      id: `industry:${ind}`,
+      label: `${industryIsSaved ? 'From your saved industry' : 'Industry'}: ${ind}`,
+      onClear: () => {
+        const ids = selectedIndustries.filter((x) => x !== ind)
+        setSelectedIndustries(ids)
+        syncFiltersToUrl({ industry: ids })
+      },
+    })),
+    ...(selectedCriticality !== 'All'
+      ? [
+          {
+            id: 'severity',
+            label: `Severity: ${selectedCriticality}`,
+            onClear: () => chooseSeverity(null),
+          },
+        ]
+      : []),
+    ...(selectedClass !== 'All'
+      ? [
+          {
+            id: 'class',
+            label: `Class: ${selectedClass.toUpperCase()}`,
+            onClear: () => {
+              setSelectedClass('All')
+              syncFiltersToUrl({ threatClass: 'All' })
+            },
+          },
+        ]
+      : []),
+    ...(recordTypeFilterLabel
+      ? [
+          {
+            id: 'record-type',
+            label: recordTypeFilterLabel,
+            onClear: () => {
+              setSelectedRecordType(DEFAULT_THREAT_RECORD_TYPE)
+              syncFiltersToUrl({ recordType: DEFAULT_THREAT_RECORD_TYPE })
+            },
+          },
+        ]
+      : []),
+    ...(searchQuery
+      ? [
+          {
+            id: 'q',
+            label: `Search: ${searchQuery}`,
+            onClear: () => {
+              setSearchQuery('')
+              syncFiltersToUrl({ q: '' })
+            },
+          },
+        ]
+      : []),
+    ...(protocolLens
+      ? [
+          {
+            id: 'protocol',
+            label: `Protocol: ${protocolLens}`,
+            onClear: () => {
+              setProtocolLens(null)
+              syncFiltersToUrl({ protocol: null })
+            },
+          },
+        ]
+      : []),
+    ...(selectedNice
+      ? [
+          {
+            id: 'nice',
+            label: `NICE area: ${lensChoices.nice.find((o) => o.id === selectedNice)?.label ?? selectedNice}`,
+            onClear: () => {
+              setSelectedNice(null)
+              syncFiltersToUrl({ nice: null })
+            },
+          },
+        ]
+      : []),
+    ...(selectedProf
+      ? [
+          {
+            id: 'prof',
+            label: `Proficiency: ${lensChoices.prof.find((o) => o.id === selectedProf)?.label ?? selectedProf}`,
+            onClear: () => {
+              setSelectedProf(null)
+              syncFiltersToUrl({ prof: null })
+            },
+          },
+        ]
+      : []),
+    ...(selectedCountry
+      ? [
+          {
+            id: 'country',
+            label: `Geography: ${lensChoices.country.find((o) => o.id === selectedCountry)?.label ?? selectedCountry}`,
+            onClear: () => {
+              setSelectedCountry(null)
+              syncFiltersToUrl({ country: null })
+            },
+          },
+        ]
+      : []),
+    ...(showOnlyThreats
+      ? [{ id: 'mine', label: 'My threats only', onClear: () => setShowOnlyThreats(false) }]
+      : []),
+    ...(tierFilter.length > 0
+      ? [
+          {
+            id: 'tier',
+            label: `Trust tier: ${tierFilter.join(', ')}`,
+            onClear: () => syncFiltersToUrl({ tierOff: true }),
+          },
+        ]
+      : []),
+  ]
+
+  const activeFilterWords = activeFilters.map((f) => f.label).join(' · ')
+
   const rowTitle = (t: ThreatItem) => threatTitle(t).title
   const openTag = selectedThreat?.threatId ?? null
   const openByTag = (tag: string) => {
@@ -1213,7 +1384,7 @@ export const ThreatsDashboard: React.FC<{
   const threatColumns: DataColumn<ThreatItem>[] = [
     {
       key: 'threat',
-      header: 'Threat',
+      header: showsBackground ? 'Record' : 'Threat',
       render: (t) => (
         <span className="flex flex-col gap-0.5">
           <span
@@ -1251,19 +1422,18 @@ export const ThreatsDashboard: React.FC<{
     },
     {
       key: 'horizon',
-      header: 'Class',
-      render: (t) => <Chip {...classChipProps(t)} />,
-      phone: 'meta',
-      phoneText: (t) => String(classChipProps(t).word),
-    },
-    {
-      key: 'tier',
-      header: 'Tier',
+      header: 'Class and tier',
       render: (t) => {
         const def = tierOf(t)
-        return <Chip family="category" word={def.short} title={`${def.label}: ${def.blurb}`} />
+        return (
+          <span className="flex flex-col items-start gap-1">
+            <Chip {...classChipProps(t)} />
+            <Chip family="category" word={def.short} title={`${def.label}: ${def.blurb}`} />
+          </span>
+        )
       },
-      phoneText: (t) => tierOf(t).short,
+      phone: 'meta',
+      phoneText: (t) => String(classChipProps(t).word),
     },
     {
       key: 'response',
@@ -1271,7 +1441,8 @@ export const ThreatsDashboard: React.FC<{
       render: (t) => (
         <span className="line-clamp-2 break-words">{t.pqcReplacement || NOT_YET_SPECIFIED}</span>
       ),
-      className: 'min-w-[150px]',
+      // Below 1280 px it would be cut off at the edge; the open record gives the whole text.
+      className: 'min-w-[150px] max-xl:hidden',
     },
   ]
   const bookmarkAction = (t: ThreatItem) => {
@@ -1307,7 +1478,18 @@ export const ThreatsDashboard: React.FC<{
       title: rowTitle(t),
       titleFromSummary: threatTitle(t).fromSummary,
       workshopTarget: `threats-card-${t.threatId}`,
-      before: <Chip family="category" word={isPhone ? 'Threat' : recordType} />,
+      before: (
+        <Chip
+          family="category"
+          word={
+            isPhone && !isImplementationAttack(t)
+              ? isThreatScenario(t)
+                ? 'Threat'
+                : 'Background'
+              : recordType
+          }
+        />
+      ),
       // Line 2 is the ID and the industry, then the summary; the source and the date are behind the expand.
       meta: [t.threatId, t.industry],
       metaLimit: 2,
@@ -1318,7 +1500,7 @@ export const ThreatsDashboard: React.FC<{
         <>
           {fresh && <Chip {...fresh} />}
           <Chip {...severityChipProps(t.criticality)} />
-          <Chip {...classChipProps(t)} />
+          {!isImplementationAttack(t) && <Chip {...classChipProps(t)} />}
           {lensMark(t)}
         </>
       ),
@@ -1330,7 +1512,7 @@ export const ThreatsDashboard: React.FC<{
               <>
                 <Chip family="category" word={recordType} />
                 {fresh && <Chip {...fresh} />}
-                <Chip {...classChipProps(t)} />
+                {!isImplementationAttack(t) && <Chip {...classChipProps(t)} />}
                 {lensMark(t)}
               </>
             )}
@@ -1430,13 +1612,93 @@ export const ThreatsDashboard: React.FC<{
     </p>
   )
   const listTitle =
-    selectedRecordType === 'threat scenario'
+    shownRecordType === DEFAULT_THREAT_RECORD_TYPE
       ? 'Threat scenarios'
-      : selectedRecordType
-        ? THREAT_RECORD_TYPE_LABELS[selectedRecordType]
-        : 'All catalog records'
+      : recordViewLabel(shownRecordType)
+  const listThing = showsBackground ? 'background records' : 'threats'
+  // The way to the records that are not threats, and back. Gone once no such record is published.
+  const backgroundControl = !simEmbed && BACKGROUND_COUNT > 0 && shownRecordType !== null && (
+    <div
+      data-testid="background-records-control"
+      className="type-small flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 px-3 py-2 text-muted-foreground"
+    >
+      <span>
+        {showsBackground
+          ? 'These are not attack scenarios. They are background: policy, guidance, milestones and similar.'
+          : `Also kept here, not counted as threats: ${plural(BACKGROUND_COUNT, 'background record')}.`}
+      </span>
+      <Button
+        type="button"
+        variant="link"
+        className="h-auto whitespace-normal p-0 text-left type-small font-semibold max-md:min-h-touch"
+        onClick={() => {
+          // An industry with no scenario would put the reader straight back on its background records.
+          if (scenarioLess) {
+            setSelectedIndustries([])
+            syncFiltersToUrl({ industry: [] })
+          } else chooseRecordView(showsBackground ? DEFAULT_THREAT_RECORD_TYPE : BACKGROUND_RECORDS)
+        }}
+      >
+        {showsBackground
+          ? scenarioLess
+            ? 'Show the threat scenarios of every industry'
+            : 'Back to the threat scenarios'
+          : BACKGROUND_RECORDS_LABEL}
+      </Button>
+    </div>
+  )
+  const listTotal = threatsData.filter((t) => inThreatRecordView(t, shownRecordType)).length
   const listBlock = (
     <div className="flex flex-col gap-2">
+      <ThreatListStatus
+        shown={filteredAndSortedData.length}
+        total={listTotal}
+        noun={
+          showsBackground
+            ? 'background records'
+            : shownRecordType === null
+              ? 'scenarios and background records'
+              : 'threat scenarios'
+        }
+        filters={activeFilters}
+        onClearAll={clearAllFilters}
+      />
+      {!simEmbed && <ThreatSeverityNote />}
+      {tierLegend}
+      {showsBackground && backgroundControl}
+      {viewMode === 'table' ? (
+        <DataTable
+          title={listTitle}
+          hideTitle={false}
+          aside={listTools}
+          columns={threatColumns}
+          rows={filteredAndSortedData}
+          getTag={(t) => t.threatId}
+          onOpen={openByTag}
+          openTag={openTag}
+          rowAttrs={threatRowAttrs}
+          emptyThing={listThing}
+          activeFilter={activeFilterWords || undefined}
+          onClearFilters={clearAction}
+        />
+      ) : (
+        <RecordList
+          title={listTitle}
+          hideTitle={false}
+          aside={listTools}
+          rows={filteredAndSortedData}
+          // Every record at once: 25 at a time hid half of a short list behind a button far below.
+          pageSize={threatsData.length}
+          groupBy={sortField === 'industry' ? (threat) => threat.industry : undefined}
+          toRow={richRow}
+          onOpen={openByTag}
+          openTag={openTag}
+          emptyThing={listThing}
+          activeFilter={activeFilterWords || undefined}
+          onClearFilters={clearAction}
+        />
+      )}
+      {!showsBackground && backgroundControl}
       {!simEmbed && (
         <div
           data-testid="implementation-attacks-callout"
@@ -1453,39 +1715,6 @@ export const ThreatsDashboard: React.FC<{
           </Link>
         </div>
       )}
-      {tierLegend}
-      {viewMode === 'table' ? (
-        <DataTable
-          title={listTitle}
-          hideTitle={false}
-          aside={listTools}
-          columns={threatColumns}
-          rows={filteredAndSortedData}
-          getTag={(t) => t.threatId}
-          onOpen={openByTag}
-          openTag={openTag}
-          pageSize={25}
-          rowAttrs={threatRowAttrs}
-          emptyThing="threats"
-          activeFilter={activeFilterWords || undefined}
-          onClearFilters={clearAction}
-        />
-      ) : (
-        <RecordList
-          title={listTitle}
-          hideTitle={false}
-          aside={listTools}
-          rows={filteredAndSortedData}
-          total={filteredAndSortedData.length}
-          groupBy={sortField === 'industry' ? (threat) => threat.industry : undefined}
-          toRow={richRow}
-          onOpen={openByTag}
-          openTag={openTag}
-          emptyThing="threats"
-          activeFilter={activeFilterWords || undefined}
-          onClearFilters={clearAction}
-        />
-      )}
     </div>
   )
 
@@ -1495,7 +1724,7 @@ export const ThreatsDashboard: React.FC<{
     .filter((r) => r.value > 0)
     .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label))
   const industryChartTitle = 'Threats by industry'
-  const showIndustryChart = !simEmbed && industryRows.length > 0
+  const showIndustryChart = !simEmbed && !showsBackground && industryRows.length > 0
   const industryChart = (
     <ChartBlockBoundary
       title={industryChartTitle}
@@ -1505,7 +1734,7 @@ export const ThreatsDashboard: React.FC<{
         category: 'threat-endorsement',
         title: 'Flag: Threats by industry',
         resourceType: 'Threats Page',
-        resourceId: 'Quantum Threats Dashboard',
+        resourceId: 'Threats page',
         resourceDetails: 'The Threats by industry chart could not load.',
         pageUrl: '/threats',
       })}
@@ -1520,7 +1749,7 @@ export const ThreatsDashboard: React.FC<{
           columns: ['Industry', 'Threats'],
           rows: industryRows.map((r) => [r.label, r.value]),
         }}
-        source={`Counted from ${industryRows.reduce((n, r) => n + r.value, 0).toLocaleString('en-GB')} threat records`}
+        source={`Counted from ${industryRows.reduce((n, r) => n + r.value, 0).toLocaleString('en-GB')} ${shownRecordType === null ? 'records' : 'threat scenarios'}`}
         selectedBar={selectedIndustries.length === 1 ? selectedIndustries[0] : null}
         onSelectBar={(label) => {
           const next =
@@ -1538,15 +1767,6 @@ export const ThreatsDashboard: React.FC<{
     </ChartBlockBoundary>
   )
 
-  // ── Lens (D): NICE area, Role, Industry, Geography, Proficiency ──
-  const lensChoices = useMemo(
-    () => ({
-      nice: threatLensOptions(threatsData, 'nice'),
-      prof: threatLensOptions(threatsData, 'prof'),
-      country: threatLensOptions(threatsData, 'country'),
-    }),
-    []
-  )
   const lensDimension = (key: 'nice' | 'prof' | 'country', chosen: string | null) => {
     // eslint-disable-next-line security/detect-object-injection -- key is one of the three lens keys
     const choices = lensChoices[key]
@@ -1668,39 +1888,6 @@ export const ThreatsDashboard: React.FC<{
   // ── The left column: the groups with counts; the same groups sit in the Filters sheet on a phone ──
   const facetGroups: FacetColumnGroup[] = [
     {
-      id: 'record-type',
-      title: 'Record type',
-      active: selectedRecordType !== DEFAULT_THREAT_RECORD_TYPE,
-      items: [
-        {
-          id: 'All',
-          label: 'All record types',
-          count: facetCounts.allType,
-          pressed: selectedRecordType === null,
-          onToggle: () => {
-            setSelectedRecordType(null)
-            syncFiltersToUrl({ recordType: null })
-          },
-        },
-        ...THREAT_RECORD_TYPES.map((type) => ({
-          id: type,
-          // `type` comes from the governed ThreatRecordType tuple.
-          label: THREAT_RECORD_TYPE_LABELS[type], // eslint-disable-line security/detect-object-injection
-          count: facetCounts.byType.get(type) ?? 0,
-          pressed: selectedRecordType === type,
-          onToggle: (on: boolean) => {
-            const next = on
-              ? type
-              : type === DEFAULT_THREAT_RECORD_TYPE
-                ? null
-                : DEFAULT_THREAT_RECORD_TYPE
-            setSelectedRecordType(next)
-            syncFiltersToUrl({ recordType: next })
-          },
-        })),
-      ],
-    },
-    {
       id: 'class',
       title: 'Class',
       active: selectedClass !== 'All',
@@ -1751,11 +1938,11 @@ export const ThreatsDashboard: React.FC<{
         })),
         ...(selectedIndustries.length > 0 &&
         !selectedIndustries.includes(CROSS_INDUSTRY) &&
-        CROSS_INDUSTRY_COUNT > 0
+        crossIndustryCount > 0
           ? [
               {
                 id: 'cross',
-                label: `${includeCrossIndustry ? 'Including' : '+ Include'} ${CROSS_INDUSTRY_COUNT} Cross-Industry threats`,
+                label: `${includeCrossIndustry ? 'Including' : '+ Include'} ${crossIndustryCount} Cross-Industry ${showsBackground ? 'records' : 'threats'}`,
                 pressed: includeCrossIndustry,
                 onToggle: (next: boolean) => {
                   setIncludeCrossIndustry(next)
@@ -1825,114 +2012,39 @@ export const ThreatsDashboard: React.FC<{
           },
         ]
       : []),
+    ...(BACKGROUND_COUNT > 0
+      ? [
+          {
+            id: 'background',
+            title: BACKGROUND_RECORDS_LABEL,
+            active: showsBackground,
+            defaultOpen: false,
+            items: [
+              {
+                id: 'all',
+                label: 'All background records',
+                count: facetCounts.background,
+                pressed: shownRecordType === BACKGROUND_RECORDS,
+                onToggle: (on: boolean) =>
+                  chooseRecordView(on ? BACKGROUND_RECORDS : DEFAULT_THREAT_RECORD_TYPE),
+              },
+              ...THREAT_RECORD_TYPES.filter(
+                (type) =>
+                  isBackgroundView(type) && threatsData.some((t) => getThreatRecordType(t) === type)
+              ).map((type) => ({
+                id: type,
+                // `type` comes from the governed ThreatRecordType tuple.
+                label: THREAT_RECORD_TYPE_LABELS[type], // eslint-disable-line security/detect-object-injection
+                count: facetCounts.byType.get(type) ?? 0,
+                pressed: shownRecordType === type,
+                onToggle: (on: boolean) => chooseRecordView(on ? type : BACKGROUND_RECORDS),
+              })),
+            ],
+          },
+        ]
+      : []),
   ]
   const facetColumn = <FacetColumn groups={facetGroups} label="Filter the threats" />
-
-  // ── The filters in force, as removable pills ──
-  const activeFilters: ActiveFilter[] = [
-    ...selectedIndustries.map((ind) => ({
-      id: `industry:${ind}`,
-      label: `Industry: ${ind}`,
-      onClear: () => {
-        const ids = selectedIndustries.filter((x) => x !== ind)
-        setSelectedIndustries(ids)
-        syncFiltersToUrl({ industry: ids })
-      },
-    })),
-    ...(selectedCriticality !== 'All'
-      ? [
-          {
-            id: 'severity',
-            label: `Severity: ${selectedCriticality}`,
-            onClear: () => chooseSeverity(null),
-          },
-        ]
-      : []),
-    ...(selectedClass !== 'All'
-      ? [
-          {
-            id: 'class',
-            label: `Class: ${selectedClass.toUpperCase()}`,
-            onClear: () => {
-              setSelectedClass('All')
-              syncFiltersToUrl({ threatClass: 'All' })
-            },
-          },
-        ]
-      : []),
-    ...(recordTypeFilterLabel
-      ? [
-          {
-            id: 'record-type',
-            label: recordTypeFilterLabel,
-            onClear: () => {
-              setSelectedRecordType(DEFAULT_THREAT_RECORD_TYPE)
-              syncFiltersToUrl({ recordType: DEFAULT_THREAT_RECORD_TYPE })
-            },
-          },
-        ]
-      : []),
-    ...(searchQuery
-      ? [
-          {
-            id: 'q',
-            label: `Search: ${searchQuery}`,
-            onClear: () => {
-              setSearchQuery('')
-              syncFiltersToUrl({ q: '' })
-            },
-          },
-        ]
-      : []),
-    ...(protocolLens
-      ? [
-          {
-            id: 'protocol',
-            label: `Protocol: ${protocolLens}`,
-            onClear: () => {
-              setProtocolLens(null)
-              syncFiltersToUrl({ protocol: null })
-            },
-          },
-        ]
-      : []),
-    ...(selectedNice
-      ? [
-          {
-            id: 'nice',
-            label: `NICE area: ${lensChoices.nice.find((o) => o.id === selectedNice)?.label ?? selectedNice}`,
-            onClear: () => {
-              setSelectedNice(null)
-              syncFiltersToUrl({ nice: null })
-            },
-          },
-        ]
-      : []),
-    ...(selectedProf
-      ? [
-          {
-            id: 'prof',
-            label: `Proficiency: ${lensChoices.prof.find((o) => o.id === selectedProf)?.label ?? selectedProf}`,
-            onClear: () => {
-              setSelectedProf(null)
-              syncFiltersToUrl({ prof: null })
-            },
-          },
-        ]
-      : []),
-    ...(selectedCountry
-      ? [
-          {
-            id: 'country',
-            label: `Geography: ${lensChoices.country.find((o) => o.id === selectedCountry)?.label ?? selectedCountry}`,
-            onClear: () => {
-              setSelectedCountry(null)
-              syncFiltersToUrl({ country: null })
-            },
-          },
-        ]
-      : []),
-  ]
 
   const filtersSheet = (
     <FilterDrawer
@@ -1978,7 +2090,11 @@ export const ThreatsDashboard: React.FC<{
       decision={PILOT_THREATS.decision}
       takeaway={PILOT_THREATS.takeaway}
       titleClassName="page-title"
-      count={{ value: threatsData.length, unit: 'catalog records' }}
+      count={{
+        value: SCENARIOS.length,
+        unit: SCENARIOS.length === 1 ? 'threat scenario' : 'threat scenarios',
+      }}
+      titleAside={<ThreatSideSwitch side="quantum" />}
       forYou={forYou}
     />
   )
@@ -1992,19 +2108,26 @@ export const ThreatsDashboard: React.FC<{
         more={
           <div className="flex flex-col gap-2">
             <p>
-              <span className="font-semibold text-foreground">What is in this catalog?</span>{' '}
-              Educational records drawn from threat scenarios, policy milestones, implementation
-              weaknesses and migration guidance. A record is not automatically an observed attack, a
+              <span className="font-semibold text-foreground">What is on this side?</span> Threat
+              scenarios: what an attacker with a cryptographically relevant quantum computer could
+              do to the cryptography an industry uses today. A scenario is not an observed attack, a
               prediction, or a requirement for your organization; open its Evidence section to see
               what the cited source actually supports.
             </p>
+            {HAS_IMPLEMENTATION_ATTACKS && (
+              <p>
+                A record labelled &ldquo;Implementation attack&rdquo; is different: it exploits how
+                an algorithm was implemented and does not need a quantum computer.
+              </p>
+            )}
+            {BACKGROUND_COUNT > 0 && (
+              <p>
+                Policy, guidance, milestones and similar records are not attack scenarios. They are
+                kept under &ldquo;{BACKGROUND_RECORDS_LABEL}&rdquo; and are not in the counts.
+              </p>
+            )}
             <p>
-              The catalog mixes threat scenarios with policy signals, implementation
-              vulnerabilities, migration constraints, milestones, evidence and guidance. Use the
-              record-type filter before comparing the site teaching-priority labels.
-            </p>
-            <p>
-              The catalog stays the same; role selection changes the explanation and suggested path,
+              The list stays the same; role selection changes the explanation and suggested path,
               not the evidence or severity of a record.
             </p>
             {personaSummary && <p>{personaSummary}</p>}
@@ -2019,6 +2142,17 @@ export const ThreatsDashboard: React.FC<{
             onDismiss={() => setSectorNotice(null)}
           />
         </div>
+      )}
+      {scenarioLess && (
+        <p
+          data-notice
+          role="status"
+          data-testid="all-record-types-notice"
+          className="mb-4 rounded-2xl border border-border bg-muted/30 p-3 text-sm text-foreground"
+        >
+          No threat scenario is published on this page for {selectedIndustries.join(', ')}. Showing
+          the background records instead: policy, guidance and milestones, not attack scenarios.
+        </p>
       )}
       {deepLinkNotice && (
         <div data-notice>
@@ -2045,7 +2179,7 @@ export const ThreatsDashboard: React.FC<{
         <div data-notice>
           <PersonaDefaultsBanner
             matchedCount={filteredAndSortedData.length}
-            totalCount={threatsData.length}
+            totalCount={listTotal}
             noun="threat"
             onReset={() => {
               personaDefaults.resetToFullSet()
@@ -2057,15 +2191,16 @@ export const ThreatsDashboard: React.FC<{
     </>
   )
 
-  const tiles = simEmbed ? null : (
-    <StatTiles
-      title="At a glance"
-      hideTitle={false}
-      aside={RECORD_TYPE_BREAKDOWN}
-      phoneLayout="two-column-actions"
-      tiles={glanceTiles}
-    />
-  )
+  const tiles =
+    simEmbed || showsBackground ? null : (
+      <StatTiles
+        title="At a glance"
+        hideTitle={false}
+        aside={`${plural(SCENARIOS.length, 'threat scenario')} in ${plural(SCENARIO_INDUSTRIES, 'industry', 'industries')}`}
+        phoneLayout="two-column-actions"
+        tiles={glanceTiles}
+      />
+    )
 
   // ── Closed sections after the list (owner decision 53): the clocks, Your Exposure, the CRQC horizon ──
   const clockCards: GridCard[] = (['hndl', 'hnfl'] as const).map((id) => ({
@@ -2104,7 +2239,7 @@ export const ThreatsDashboard: React.FC<{
       : [
           {
             id: 'exposure-clocks',
-            title: 'Two exposure clocks, several kinds of record',
+            title: 'Two exposure clocks',
             count: 2,
             content: <CardGrid title="Two exposure clocks" hideTitle cards={clockCards} />,
           },
@@ -2124,7 +2259,7 @@ export const ThreatsDashboard: React.FC<{
                 sector="All"
                 onSectorChange={handleHeroSector}
                 variant="strip"
-                stripHint={`Pick it to see the threats that apply to you, not all ${threatsData.length}.`}
+                stripHint={`Pick it to see the threats that apply to you, not all ${SCENARIOS.length}.`}
               />
             </div>
           )}
@@ -2169,7 +2304,6 @@ export const ThreatsDashboard: React.FC<{
           )
         }
         filters={filters}
-        activeFilters={{ filters: activeFilters, onClearAll: clearAllFilters }}
         roleNarrowing={
           selectedPersona && personaDefaultActive
             ? {

@@ -19,6 +19,20 @@ export function worldLearnHref(moduleId: string): string {
   return `/world?level=city&module=${encodeURIComponent(moduleId)}`
 }
 
+/** Open a City story: `?story=` is the canonical form. The building, service and mode it happens in go
+ *  along, so the page is right even while the story loads. */
+export function worldStoryHref(
+  story: { id: string; kind: string; useCaseId?: string },
+  buildingId?: string
+): string {
+  const p = new URLSearchParams({ level: 'city' })
+  if (buildingId) p.set('building', buildingId)
+  if (story.useCaseId) p.set('usecase', story.useCaseId)
+  if (story.kind === 'quantum' || story.kind === 'ai') p.set('mode', story.kind)
+  p.set('story', story.id)
+  return `/world?${p.toString()}`
+}
+
 /** Open the City's PQC Today tower at this role's room. */
 export function worldRoleHref(personaId: string): string {
   return `/world?level=city&building=pqc-today&role=${encodeURIComponent(personaId)}`

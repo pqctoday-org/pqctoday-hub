@@ -138,8 +138,8 @@ describe('ModuleStatusPanel', () => {
 
     const { container } = render(<ModuleStatusPanel engine={engine} />)
     fireEvent.click(
-      await screen.findByTitle(
-        'Deactivate classical-encryption (removes it — re-select the preset to bring it back)'
+      await screen.findByLabelText(
+        'Deactivate classical-encryption (re-select the preset to restore)'
       )
     )
 

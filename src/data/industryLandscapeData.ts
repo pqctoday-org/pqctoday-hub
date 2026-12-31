@@ -9,6 +9,7 @@
 // refresh — the eager glob below bundles every match into the JS chunk).
 
 import { loadLatestCSV, splitSemicolon, type CSVMetadata } from './csvUtils'
+import { canonicalThreatIndustry } from './threatRowRules'
 import { STANDALONE_CONSTRUCTION } from './cryptoConstructions'
 
 export interface IndustryUseCase {
@@ -480,7 +481,7 @@ function loadLandscape(): IndustryUseCase[] {
     (r) =>
       isActive(r.status)
         ? {
-            industry: r.industry,
+            industry: canonicalThreatIndustry(r.industry),
             useCaseId: r.use_case_id,
             useCaseLabel: r.use_case_label,
             useCaseIcon: r.use_case_icon,
@@ -546,7 +547,7 @@ function loadStandards(): IndustryStandard[] {
     (r) =>
       isActive(r.status)
         ? {
-            industry: r.industry,
+            industry: canonicalThreatIndustry(r.industry),
             standardId: r.standard_id,
             standardLabel: r.standard_label,
             standardsBody: r.standards_body,
@@ -589,7 +590,7 @@ function loadMarketSizes(): IndustryMarketSize[] {
       const usd = parseFloat(r.market_size_usd)
       if (!Number.isFinite(usd)) return null
       return {
-        industry: r.industry,
+        industry: canonicalThreatIndustry(r.industry),
         marketSizeUsd: usd,
         marketSizeYear: r.market_size_year,
         metricType: r.metric_type,

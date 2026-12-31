@@ -150,7 +150,6 @@ function StepRow({
               variant="outline"
               onClick={() => onSpotlight(step)}
               className="h-7 gap-1 px-2 type-small"
-              title="Jump to the Operate tab and highlight the control this step exercised"
               data-tour="pkcs-learn-spotlight"
             >
               <Crosshair size={12} /> Show me on Operate

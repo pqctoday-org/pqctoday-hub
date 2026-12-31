@@ -609,7 +609,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
               `${data.myFrameworks.length} framework${data.myFrameworks.length !== 1 ? 's' : ''} from /compliance`
             )
           if (data.criticalThreatCount > 0 && data.industry)
-            sources.push(`${data.industryThreats.length} industry threats`)
+            sources.push(`${data.industryThreats.length} industry attack scenarios`)
           if (data.migrationDeadlineYear)
             sources.push(`deadline ${data.migrationDeadlineYear} from /timeline`)
           if (sources.length === 0) return null

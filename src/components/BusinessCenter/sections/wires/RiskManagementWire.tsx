@@ -119,7 +119,7 @@ function HealthTile({ metrics }: { metrics: BusinessMetrics }) {
           {delta !== null && delta !== 0 && (
             <span
               className={`inline-flex items-center gap-0.5 type-small font-semibold ${delta > 0 ? 'text-status-error' : 'text-status-success'}`}
-              title={`Risk score changed ${delta > 0 ? '+' : ''}${delta} vs. previous assessment`}
+              aria-label={`Risk score changed ${delta > 0 ? '+' : ''}${delta} vs. previous assessment`}
             >
               {delta > 0 ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
               {delta > 0 ? '+' : ''}
@@ -265,7 +265,7 @@ function TrackedThreatsBlock() {
         <div className="flex items-center gap-2">
           <ShieldAlert size={14} className="text-muted-foreground" />
           <span className="type-eyebrow font-semibold text-muted-foreground">
-            Tracked threats from /threats ({tracked.length})
+            Tracked records from /threats ({tracked.length})
           </span>
         </div>
         <RoleButton emphasis="quiet" dense onClick={() => navigate('/threats')}>

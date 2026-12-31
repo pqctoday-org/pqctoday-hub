@@ -911,7 +911,7 @@ export function CommandBuilder({
       <Button
         onClick={handleExecute}
         disabled={isCommandDisabled}
-        variant="gradient"
+        variant="primary"
         className="w-full"
       >
         {isExecuting ? 'Executing...' : `Send ${commandType}`}

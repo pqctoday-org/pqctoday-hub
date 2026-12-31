@@ -229,7 +229,7 @@ export const CuriousGuide: React.FC = () => {
               <ChevronLeft size={14} />
             </Button>
             <Button
-              variant={isLastStep ? 'gradient' : 'outline'}
+              variant={isLastStep ? 'primary' : 'outline'}
               size="sm"
               onClick={handleNext}
               className="h-7 px-3 text-xs"

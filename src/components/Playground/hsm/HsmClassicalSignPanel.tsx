@@ -207,7 +207,7 @@ const RsaPanel = () => {
           ))}
           <Button
             data-tour="pkcs-op-sign-classical-rsa-keygen"
-            variant="gradient"
+            variant="primary"
             size="sm"
             onClick={handleGenKeys}
             disabled={loadingOp !== null}
@@ -324,7 +324,7 @@ const RsaPanel = () => {
             <div className="flex gap-2">
               <Button
                 data-tour="pkcs-op-sign-classical-rsa-sign"
-                variant="gradient"
+                variant="primary"
                 size="sm"
                 onClick={handleSign}
                 disabled={loadingOp !== null}
@@ -378,7 +378,7 @@ const RsaPanel = () => {
             <div className="flex gap-2">
               <Button
                 data-tour="pkcs-op-sign-classical-rsa-encrypt"
-                variant="gradient"
+                variant="primary"
                 size="sm"
                 onClick={handleEncrypt}
                 disabled={loadingOp !== null}
@@ -532,7 +532,7 @@ const EcdsaPanel = () => {
           ))}
           <Button
             data-tour="pkcs-op-sign-classical-ecdsa-keygen"
-            variant="gradient"
+            variant="primary"
             size="sm"
             onClick={handleGenKeys}
             disabled={loadingOp !== null}
@@ -647,7 +647,7 @@ const EcdsaPanel = () => {
           <div className="flex gap-2">
             <Button
               data-tour="pkcs-op-sign-classical-ecdsa-sign"
-              variant="gradient"
+              variant="primary"
               size="sm"
               onClick={handleSign}
               disabled={loadingOp !== null}
@@ -793,7 +793,7 @@ const EddsaPanel = () => {
           ))}
           <Button
             data-tour="pkcs-op-sign-classical-eddsa-keygen"
-            variant="gradient"
+            variant="primary"
             size="sm"
             onClick={handleGenKeys}
             disabled={loadingOp !== null}
@@ -851,7 +851,7 @@ const EddsaPanel = () => {
           <div className="flex gap-2">
             <Button
               data-tour="pkcs-op-sign-classical-eddsa-sign"
-              variant="gradient"
+              variant="primary"
               size="sm"
               onClick={handleSign}
               disabled={loadingOp !== null}

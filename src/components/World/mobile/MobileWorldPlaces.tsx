@@ -2,17 +2,30 @@
 // Phone Atlas view for the World: illustrated cards for every City building, filtered by group
 // and reacting live to the Protected / Quantum / AI mode switch.
 import { useMemo, useState } from 'react'
-import { ChevronRight, Eye, PenLine, Search, ShieldCheck, X } from 'lucide-react'
-import { Chip, ChoiceChips, FacetPill, TagChip } from '@/components/grammar'
+import {
+  Bot,
+  ChevronRight,
+  CircleDashed,
+  Eye,
+  Images,
+  PenLine,
+  Search,
+  ShieldCheck,
+  ShieldHalf,
+  X,
+} from 'lucide-react'
+import { ChoiceChips, FacetPill, TagChip } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { CITY_GROUPS, GROUP_SWATCH, type CityBuilding, type CityGroup } from '../cityBuildings'
+import { aiStoriesInWords } from '../cityAiStories'
 import { placePicture } from '../cityPlaces'
+import { storiesInBuilding } from '../cityProgress'
 import { CITY_ROOMS } from '../cityRooms'
 import { ATTACK_KIND_TEXT, type BuildingThreats } from '../cityThreats'
 import { isQuantumExposed, type BreakMode } from '../worldCrypto'
-import { buildWorldSearchIndex, filterWorldSearch } from '../worldSearch'
+import { buildWorldSearchIndex, filterWorldSearch, type WorldSearchEntry } from '../worldSearch'
 
 type PlaceFilter = 'all' | CityGroup
 
@@ -26,10 +39,30 @@ interface MobileWorldPlacesProps {
   roleFilter?: boolean
   onToggleRoleFilter?: () => void
   onSelectBuilding: (id: string) => void
+  onOpenStory: (entry: WorldSearchEntry) => void
 }
 
 function firstRoomOutcome(b: CityBuilding, mode: BreakMode) {
   return b.rooms.map((r) => CITY_ROOMS[r]?.[mode]).find(Boolean)
+}
+
+/** How many services have moved. Only a place where all have is shown as a success, with a tick. */
+function MovedCount({ moved, total }: { moved: number; total: number }) {
+  const state = moved === total ? 'all' : moved > 0 ? 'some' : 'none'
+  const Icon = { all: ShieldCheck, some: ShieldHalf, none: CircleDashed }[state]
+  return (
+    <span
+      data-moved={state}
+      className={`inline-flex items-center gap-1 font-semibold ${
+        state === 'all' ? 'text-status-success' : 'text-fg2'
+      }`}
+    >
+      <Icon className="h-3.5 w-3.5" aria-hidden />
+      {state === 'none'
+        ? `None of ${total} services post-quantum yet`
+        : `${moved} of ${total} services post-quantum`}
+    </span>
+  )
 }
 
 export function MobileWorldPlaces({
@@ -42,6 +75,7 @@ export function MobileWorldPlaces({
   roleFilter,
   onToggleRoleFilter,
   onSelectBuilding,
+  onOpenStory,
 }: MobileWorldPlacesProps) {
   const [group, setGroup] = useState<PlaceFilter>('all')
   const [query, setQuery] = useState('')
@@ -52,6 +86,18 @@ export function MobileWorldPlaces({
     const matches = filterWorldSearch(searchIndex, query, 50)
     return new Set(matches.flatMap((m) => m.buildingIds))
   }, [searchIndex, query])
+
+  const foundStories = useMemo(
+    () =>
+      query.trim()
+        ? filterWorldSearch(
+            searchIndex.filter((e) => e.kind === 'story'),
+            query,
+            5
+          )
+        : [],
+    [searchIndex, query]
+  )
 
   const filtered = useMemo(() => {
     return buildings.filter((b) => {
@@ -74,8 +120,8 @@ export function MobileWorldPlaces({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search places, services, TLS, RSA, ML-KEM…"
-          aria-label="Search places, services, protocols, or algorithms"
+          placeholder="Search places, stories, TLS, RSA, ML-KEM…"
+          aria-label="Search places, services, stories, protocols, or algorithms"
           className="type-field min-h-touch w-full rounded-xl border border-border bg-card pl-9 pr-11 text-foreground placeholder:text-fg2 focus-visible:outline-2 focus-visible:outline-primary"
         />
         {query && (
@@ -111,6 +157,30 @@ export function MobileWorldPlaces({
         )}
       </div>
 
+      {foundStories.length > 0 && (
+        <section aria-label="Stories found">
+          <h2 className="type-eyebrow mb-1">Stories</h2>
+          <ul className="grid gap-1.5">
+            {foundStories.map((s) => (
+              <li key={s.id}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  data-story={s.targetStoryId}
+                  className="h-auto min-h-touch w-full justify-start gap-2 whitespace-normal text-left"
+                  onClick={() => onOpenStory(s)}
+                >
+                  <Images className="h-4 w-4 shrink-0" aria-hidden />
+                  <span className="min-w-0 flex-1">
+                    {s.label} <span className="text-xs font-normal text-fg2">· {s.detail}</span>
+                  </span>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {filtered.length === 0 ? (
         <EmptyState
           title="No places match your active filters"
@@ -134,12 +204,14 @@ export function MobileWorldPlaces({
             const outcome = firstRoomOutcome(b, mode)
             const groupMeta = CITY_GROUPS.find((g) => g.id === b.group)
             const isTower = b.id === 'pqc-today'
+            const storyCount = storiesInBuilding(b).length
 
             return (
               <li key={b.id}>
                 <Button
                   type="button"
                   variant="ghost"
+                  data-place={b.id}
                   onClick={() => onSelectBuilding(b.id)}
                   className="flex h-auto w-full items-start justify-start gap-3 whitespace-normal rounded-2xl border border-border bg-card p-3 text-left font-normal transition-colors hover:border-primary hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
@@ -181,15 +253,15 @@ export function MobileWorldPlaces({
                       )}
 
                       {mode === 'normal' && cases.length > 0 && (
-                        <span className="inline-flex items-center gap-1 font-semibold text-status-success">
-                          <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
-                          {protectedCount}/{cases.length} post-quantum
-                        </span>
+                        <MovedCount moved={protectedCount} total={cases.length} />
                       )}
 
                       {mode === 'quantum' && cases.length > 0 && (
-                        <span className="font-semibold text-status-error">
-                          {exposedCount}/{cases.length} exposed
+                        <span
+                          className={`font-semibold ${exposedCount > 0 ? 'text-status-error' : 'text-fg2'}`}
+                        >
+                          {exposedCount > 0 ? 'Up to ' : ''}
+                          {exposedCount} of {cases.length} exposed
                         </span>
                       )}
 
@@ -210,7 +282,18 @@ export function MobileWorldPlaces({
                         </>
                       )}
 
-                      {mode === 'ai' && !isTower && <Chip family="origin" word="Sample" />}
+                      {mode === 'ai' && !isTower && (
+                        <span className="inline-flex items-center gap-1 font-semibold text-fg2">
+                          <Bot className="h-3.5 w-3.5" aria-hidden />
+                          {aiStoriesInWords(b)}
+                        </span>
+                      )}
+                      {mode !== 'ai' && storyCount > 0 && (
+                        <span className="inline-flex items-center gap-1 text-fg2">
+                          <Images className="h-3.5 w-3.5" aria-hidden />
+                          {storyCount} {storyCount === 1 ? 'story' : 'stories'}
+                        </span>
+                      )}
                     </div>
 
                     {outcome && (

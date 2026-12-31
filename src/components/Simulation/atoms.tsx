@@ -128,8 +128,8 @@ export function Ring({ level, sz = 30 }: { level: number; sz?: number }) {
         />
       </svg>
       <div
-        className="absolute inset-0 grid place-items-center font-mono font-extrabold"
-        style={{ fontSize: Math.max(10, sz * 0.3), color: col }}
+        className="type-code absolute inset-0 grid place-items-center font-extrabold"
+        style={{ color: col }}
       >
         {level}
       </div>
@@ -189,18 +189,10 @@ export function Radial({
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
-          <div
-            className="font-extrabold leading-none text-foreground"
-            style={{ fontSize: sz * 0.24 }}
-          >
+          <div className="type-stat font-extrabold leading-none text-foreground">
             {yearsToHorizon}y
           </div>
-          <div
-            className="mt-0.5 font-mono tracking-[0.1em] text-muted-foreground"
-            style={{ fontSize: Math.max(10, sz * 0.08) }}
-          >
-            TO Q-DAY
-          </div>
+          <div className="type-eyebrow mt-0.5 tracking-[0.1em] text-muted-foreground">TO Q-DAY</div>
         </div>
       </div>
     </div>

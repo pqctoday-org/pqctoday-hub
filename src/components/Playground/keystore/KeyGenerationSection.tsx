@@ -355,10 +355,10 @@ export const KeyGenerationSection: React.FC<KeyGenerationSectionProps> = ({
               Action
             </span>
             <Button
-              variant="ghost"
+              variant="primary"
               onClick={onGenerateKeys}
               disabled={loading}
-              className="w-full btn-primary flex items-center justify-center gap-2 h-[42px] text-sm shadow-lg shadow-primary/20"
+              className="w-full flex items-center justify-center gap-2 h-[42px] text-sm"
             >
               {loading ? <RefreshCw className="animate-spin" size={16} /> : <KeyIcon size={16} />}
               Generate Keys
@@ -420,10 +420,10 @@ export const KeyGenerationSection: React.FC<KeyGenerationSectionProps> = ({
               Action
             </span>
             <Button
-              variant="ghost"
+              variant="primary"
               onClick={onGenerateClassicalKeys}
               disabled={classicalLoading}
-              className="w-full btn-primary flex items-center justify-center gap-2 h-[42px] text-sm shadow-lg shadow-accent/20"
+              className="w-full flex items-center justify-center gap-2 h-[42px] text-sm"
             >
               {classicalLoading ? (
                 <RefreshCw className="animate-spin" size={16} />

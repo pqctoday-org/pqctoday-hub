@@ -1,0 +1,263 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { useCityProgressStore } from '@/store/useCityProgressStore'
+import { loadIndustryLandscape } from '@/data/industryLandscapeData'
+import { ALL_BUILDINGS } from './cityBuildings'
+import {
+  AiExplainer,
+  BuildingPanel,
+  QuantumExplainer,
+  StoryViewer,
+  UseCaseCard,
+} from './CityPanels'
+import { CITY_STORIES, storiesForBuilding, storiesForUseCase, type CityStory } from './cityStories'
+import { buildingThreats } from './cityThreats'
+import { isQuantumExposed, type BreakMode } from './worldCrypto'
+import { freeCityArea, readingCardArea } from './worldCardLayout'
+
+vi.mock('@/utils/analytics', () => ({ logWorldRoomOpened: vi.fn() }))
+
+const useCases = new Map(loadIndustryLandscape().useCases.map((u) => [u.useCaseId, u]))
+const story = (id: string) => CITY_STORIES.find((s) => s.id === id)!
+
+function openStory(s: CityStory) {
+  return render(
+    <MemoryRouter>
+      <StoryViewer
+        story={s}
+        useCase={s.useCaseId ? useCases.get(s.useCaseId) : undefined}
+        mode="quantum"
+        onClose={() => {}}
+      />
+    </MemoryRouter>
+  )
+}
+function fixLine(id: string) {
+  openStory(story(id))
+  fireEvent.click(screen.getByRole('button', { name: /The protection/ }))
+  return document.querySelector('[data-migration-line]')
+}
+
+describe('the fix step', () => {
+  it('names today’s algorithms, the replacement with its standard, and the status', () => {
+    expect(fixLine('medical_device')).toHaveTextContent(
+      'Today: RSA, ECDSA → Replacement: ML-DSA (FIPS 204), LMS (stateful hash-based signature, NIST SP 800-208) · Standards for adopting post-quantum algorithms in this use are still being drafted.'
+    )
+  })
+
+  it('keeps key exchange and signatures apart, and says when no replacement is named', () => {
+    const line = fixLine('cloud_backup')
+    expect(line).toHaveTextContent('Replacement: ML-KEM (FIPS 203)')
+    expect(line).toHaveTextContent(
+      'Signatures. Today: RSA → Replacement: none recorded for this use yet'
+    )
+  })
+
+  it('says when the replacement is only proposed', () => {
+    expect(fixLine('v2x')).toHaveTextContent('Proposed for this use: ML-DSA (FIPS 204)')
+  })
+
+  it('offers no replacement line for an AI story: new algorithms do not fix it', () => {
+    expect(fixLine('vehicle_update_ai')).toBeNull()
+  })
+})
+
+describe('a story’s header and source', () => {
+  it('marks research, and does not say an attacker uses AI there', () => {
+    const { unmount } = openStory(story('cab_fleet_control_ai'))
+    expect(screen.getByText('Research demonstration')).toBeInTheDocument()
+    expect(screen.queryByText(/An attacker uses AI/)).toBeNull()
+    unmount()
+    const view = openStory(story('vehicle_update_ai'))
+    expect(screen.getByText('Forecast')).toBeInTheDocument()
+    expect(screen.queryByText('Research demonstration')).toBeNull()
+    expect(screen.getByText(/based on a threat assessment/)).toBeInTheDocument()
+    view.unmount()
+    openStory(story('bank-ai'))
+    expect(screen.queryByText('Research demonstration')).toBeNull()
+    expect(screen.getByText(/An attacker uses AI/)).toBeInTheDocument()
+  })
+
+  it('names and links the reported case behind an AI story, and none behind a research one', () => {
+    const { unmount } = openStory(story('server-ai'))
+    const line = screen.getByTestId('story-reported-case')
+    expect(line).toHaveTextContent('Based on a reported case: AI agents reportedly do most')
+    expect(within(line).getByRole('link')).toHaveAttribute(
+      'href',
+      '/threats?side=ai&open=AI-CROS-002'
+    )
+    expect(screen.queryByTestId('story-threats-link')).toBeNull()
+    unmount()
+    openStory(story('drone_link_ai'))
+    expect(screen.getByText('Research demonstration')).toBeInTheDocument()
+    expect(screen.queryByTestId('story-reported-case')).toBeNull()
+    expect(
+      within(screen.getByTestId('story-threats-link')).getByRole('link', { name: 'AI-AERO-002' })
+    ).toBeInTheDocument()
+  })
+
+  it('links the second source when there is one', () => {
+    const { unmount } = openStory(story('airport-q'))
+    expect(screen.getByRole('link', { name: 'second source' })).toHaveAttribute(
+      'href',
+      story('airport-q').citedSource!.alsoUrl
+    )
+    unmount()
+    openStory(story('port-q'))
+    expect(screen.queryByRole('link', { name: 'second source' })).toBeNull()
+  })
+})
+
+describe('the explainers', () => {
+  it('name Shor and Grover and what each does', () => {
+    render(
+      <MemoryRouter>
+        <QuantumExplainer onClose={() => {}} />
+      </MemoryRouter>
+    )
+    expect(screen.getByText(/Shor’s algorithm/)).toHaveTextContent(/Grover’s algorithm/)
+  })
+
+  it('list as many ways around the cryptography as they announce', () => {
+    render(
+      <MemoryRouter>
+        <AiExplainer onClose={() => {}} />
+      </MemoryRouter>
+    )
+    expect(screen.getByText(/four ways/)).toBeInTheDocument()
+    for (const way of ['Find a flaw', 'Steal a key', 'Impersonate a person', 'Fool a machine’s AI'])
+      expect(screen.getByText(`${way}.`)).toBeInTheDocument()
+  })
+
+  it('sit beside an open building panel, never under it', () => {
+    expect(readingCardArea(true)).toContain('right-[calc(min(390px,92vw)+1.5rem)]')
+    expect(readingCardArea(false)).toContain('right-3')
+    for (const open of [true, false]) expect(readingCardArea(open)).toContain('left-[4.75rem]')
+  })
+
+  it('leave the same free part of the City as the 3D view frames a building in', () => {
+    const view = { width: 1220, height: 850 }
+    expect(freeCityArea('none', view)).toEqual({ left: 76, top: 64, width: 1132, height: 774 })
+    expect(freeCityArea('building', view).width).toBe(1220 - 76 - 390 - 24)
+    expect(freeCityArea('story', view).width).toBe(1220 - 76 - 560 - 24)
+    // A narrower view gives the story less, never under 380px.
+    expect(freeCityArea('story', { width: 700, height: 850 }, 768).width).toBe(700 - 76 - 380 - 24)
+  })
+})
+
+describe('the building summary', () => {
+  const panel = (mode: BreakMode) => {
+    const building = ALL_BUILDINGS.find((b) => b.id === 'bank')!
+    const cases = building.useCaseIds.map((id) => useCases.get(id)!).filter(Boolean)
+    return render(
+      <MemoryRouter>
+        <BuildingPanel
+          building={building}
+          cases={cases}
+          broken={isQuantumExposed}
+          threats={buildingThreats(building, cases)}
+          links={[]}
+          nameOf={(id) => id}
+          certificateCount={0}
+          totalBuildings={1}
+          unlisted={false}
+          mode={mode}
+          storiesFor={storiesForUseCase}
+          buildingStories={storiesForBuilding(building.id)}
+          openUseCase={() => {}}
+          openStory={() => {}}
+          onClose={() => {}}
+        />
+      </MemoryRouter>
+    )
+  }
+
+  it('shows the quantum bar in quantum mode, and counts AI stories in AI mode instead', () => {
+    const { unmount } = panel('quantum')
+    expect(document.querySelector('[data-service-bar]')).not.toBeNull()
+    expect(document.querySelector('[data-service-counts]')).toHaveTextContent(
+      /^8 services: up to 7 rely on public keys a quantum computer could break; 1 of those 7 is already testing a post-quantum replacement; 1 lists no such keys\.$/
+    )
+    unmount()
+    panel('ai')
+    expect(document.querySelector('[data-service-bar]')).toBeNull()
+    expect(document.querySelector('[data-service-counts]')).toBeNull()
+    expect(document.querySelector('[data-world-building]')).not.toHaveTextContent(
+      /quantum computer could break/
+    )
+    expect(screen.getByText('1 AI story, from reported attacks.')).toBeInTheDocument()
+  })
+
+  it('records the visit and counts the questions answered there', () => {
+    useCityProgressStore.setState({ answeredStoryIds: ['bank-ai'], visitedBuildingIds: [] })
+    panel('normal')
+    expect(screen.getByText(/^1 of \d+ questions answered$/)).toBeInTheDocument()
+    expect(useCityProgressStore.getState().visitedBuildingIds).toEqual(['bank'])
+  })
+})
+
+describe('a use case’s status', () => {
+  const card = (mode: BreakMode) => {
+    const building = ALL_BUILDINGS.find((b) => b.useCaseIds.includes('auto-v2x'))!
+    const useCase = useCases.get('auto-v2x')!
+    return render(
+      <MemoryRouter>
+        <UseCaseCard
+          useCase={useCase}
+          broken
+          mode={mode}
+          stories={[]}
+          threats={buildingThreats(building, [useCase])}
+          onBack={() => {}}
+          openStory={() => {}}
+        />
+      </MemoryRouter>
+    )
+  }
+
+  it('says no more than the record supports, and stays out of AI mode', () => {
+    const { unmount } = card('quantum')
+    expect(
+      screen.getByText('We have no reviewed evidence of a migration for this use yet.')
+    ).toBeInTheDocument()
+    expect(screen.getByText(/could break the public-key cryptography used here/)).toBeVisible()
+    unmount()
+    card('ai')
+    expect(screen.queryByText(/reviewed evidence of a migration/)).toBeNull()
+    expect(screen.queryByText(/could break the public-key cryptography used here/)).toBeNull()
+  })
+})
+
+describe('a story’s check question', () => {
+  beforeEach(() => useCityProgressStore.setState({ answeredStoryIds: [], visitedBuildingIds: [] }))
+  const lastStep = () => {
+    const steps = within(screen.getByRole('group', { name: 'Story phases' })).getAllByRole('button')
+    fireEvent.click(steps[steps.length - 1])
+  }
+
+  it('comes on the last step, and counts once its answer is checked', () => {
+    openStory(story('power'))
+    expect(screen.queryByRole('region', { name: 'Check yourself' })).toBeNull()
+    lastStep()
+    expect(screen.getByRole('region', { name: 'Check yourself' })).not.toHaveTextContent(
+      /Question 1 of 1/
+    )
+    const [first] = screen.getAllByRole('radio')
+    fireEvent.click(first)
+    // Arrow keys choose an answer here; they must not turn the story's page.
+    fireEvent.keyDown(first, { key: 'ArrowLeft' })
+    expect(first).toBeInTheDocument()
+    expect(useCityProgressStore.getState().answeredStoryIds).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
+    expect(screen.getByRole('status')).toHaveTextContent(/^(Correct|Not quite)\./)
+    expect(useCityProgressStore.getState().answeredStoryIds).toEqual(['power'])
+  })
+
+  it('is left out for a story without one', () => {
+    openStory(story('cloud_backup'))
+    lastStep()
+    expect(screen.queryByRole('region', { name: 'Check yourself' })).toBeNull()
+  })
+})

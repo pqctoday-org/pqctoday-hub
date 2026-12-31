@@ -14,6 +14,7 @@ import {
   Lock,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
+import { MultiJurisdictionDeadlinesVisual } from './MultiJurisdictionDeadlinesVisual'
 import { LearnStepper } from '@/components/PKILearning/LearnStepper'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import {
@@ -359,6 +360,7 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
             proposals or dates for submitting a plan. The date that binds you is the earliest
             requirement that applies to you, not the average.
           </p>
+          <MultiJurisdictionDeadlinesVisual />
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>

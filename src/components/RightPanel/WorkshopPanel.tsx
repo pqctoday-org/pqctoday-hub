@@ -15,7 +15,7 @@ import {
   VolumeX,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, RoleButton } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { useWorkshopStore } from '@/store/useWorkshopStore'
 import { useRightPanelStore } from '@/store/useRightPanelStore'
@@ -378,8 +378,8 @@ export const WorkshopPanel: React.FC = () => {
       )}
 
       <div className="flex flex-col gap-2">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           className="w-full"
           disabled={!activeFlow || !prereqsReady}
           onClick={() => {
@@ -398,7 +398,7 @@ export const WorkshopPanel: React.FC = () => {
         >
           <Play size={16} className="mr-2" />
           Start Workshop
-        </Button>
+        </RoleButton>
 
         {/* Video Mode playback — Mode (Preview vs Presentation) + Speed.
             Preview: each step plays for fixed STEP_DURATION_MS[speed] (5/10/20s).
@@ -422,7 +422,7 @@ export const WorkshopPanel: React.FC = () => {
               ).map((opt) => (
                 <Button
                   key={opt.value}
-                  variant={playbackMode === opt.value ? 'gradient' : 'outline'}
+                  variant={playbackMode === opt.value ? 'primary' : 'outline'}
                   size="sm"
                   className="flex-1 h-8 text-xs"
                   onClick={() => setPlaybackMode(opt.value)}
@@ -461,7 +461,7 @@ export const WorkshopPanel: React.FC = () => {
               ).map((opt) => (
                 <Button
                   key={opt.value}
-                  variant={playbackSpeed === opt.value ? 'gradient' : 'outline'}
+                  variant={playbackSpeed === opt.value ? 'primary' : 'outline'}
                   size="sm"
                   className="flex-1 h-8 text-xs"
                   onClick={() => setPlaybackSpeed(opt.value)}
@@ -489,7 +489,7 @@ export const WorkshopPanel: React.FC = () => {
             </div>
             <div className="flex gap-1.5">
               <Button
-                variant={!ttsEnabled ? 'gradient' : 'outline'}
+                variant={!ttsEnabled ? 'primary' : 'outline'}
                 size="sm"
                 disabled={!ttsAvailable}
                 className="flex-1 h-8 text-xs"
@@ -500,7 +500,7 @@ export const WorkshopPanel: React.FC = () => {
                 Off
               </Button>
               <Button
-                variant={ttsEnabled ? 'gradient' : 'outline'}
+                variant={ttsEnabled ? 'primary' : 'outline'}
                 size="sm"
                 disabled={!ttsAvailable}
                 className="flex-1 h-8 text-xs"
@@ -921,7 +921,7 @@ const BrowseAllFlows: React.FC<BrowseAllFlowsProps> = ({
           return (
             <li key={entry.id}>
               <Button
-                variant={isActive ? 'gradient' : 'outline'}
+                variant={isActive ? 'primary' : 'outline'}
                 size="sm"
                 onClick={() => onSelect(entry.id)}
                 className="w-full h-auto justify-start p-3 whitespace-normal text-left"

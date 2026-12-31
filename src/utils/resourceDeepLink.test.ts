@@ -39,6 +39,7 @@ describe('isResourceDeepLink', () => {
     ['/algorithms', '?tab=detailed'],
     ['/leaders', '?leader='],
     ['/', '?ref=FIPS%20203'],
+    ['/world', '?level=city&light=evening'],
   ])('%s%s is not a resource link', (path, search) => {
     expect(isResourceDeepLink(path, search)).toBe(false)
   })
@@ -98,6 +99,7 @@ describe('every grammar key is classified (resource vs view/filter)', () => {
       'sq',
     ],
     '/algorithms': [
+      'landscapeQ',
       'tab',
       'quickview',
       'compare',

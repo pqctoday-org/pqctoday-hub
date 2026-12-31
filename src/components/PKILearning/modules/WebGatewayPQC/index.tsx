@@ -4,12 +4,14 @@ import type { FC } from 'react'
 import { Network, Split, Calculator, RefreshCw, ClipboardCheck } from 'lucide-react'
 import { WebGatewayIntroduction } from './components/WebGatewayIntroduction'
 import { WebGatewayExercises } from './components/WebGatewayExercises'
+import { WebGatewayTerminationMapVisual } from './components/WebGatewayVisuals'
 import { TopologyBuilder } from './workshop/TopologyBuilder'
 import { TLSTerminationPatterns } from './workshop/TLSTerminationPatterns'
 import { HandshakeBudgetCalculator } from './workshop/HandshakeBudgetCalculator'
 import { CertRotationPlanner } from './workshop/CertRotationPlanner'
 import { VendorReadinessMatrix } from './workshop/VendorReadinessMatrix'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -89,6 +91,7 @@ export const WebGatewayPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
     questions={SECTION_QUESTIONS}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<WebGatewayTerminationMapVisual />} />}
     description="PQC deployment at the infrastructure edge — TLS termination patterns, certificate lifecycle at scale, and vendor migration paths."
     learn={(api) => (
       <WebGatewayIntroduction

@@ -65,6 +65,9 @@ const CITES_ITS_SOURCE = new Map([
   ],
 ])
 
+/** Its source describes an ordinary sign-in flaw: the story says so and claims no AI. */
+const SOURCE_WITHOUT_AI = new Set(['cab_fleet_control_ai'])
+
 /** Pictures not drawn or not yet seen by the owner. Empty before the release. */
 const AWAITING_PICTURES = new Set<string>([])
 
@@ -209,9 +212,9 @@ describe('city stories', () => {
       const text = [cause, ...s.steps.map((x) => x.text)].join(' ')
       expect(text, s.id).not.toMatch(/RSA-sig|RSA-kex/)
       if (s.kind === 'quantum') expect(cause, s.id).toMatch(/quantum computer/)
-      if (s.kind === 'ai') {
+      if (s.kind === 'ai') expect(text, s.id).not.toMatch(breaksMaths)
+      if (s.kind === 'ai' && !SOURCE_WITHOUT_AI.has(s.id)) {
         expect(cause, s.id).toMatch(/\bAI\b/)
-        expect(text, s.id).not.toMatch(breaksMaths)
         // An AI-assisted attack is named in the story itself, not only in its label.
         expect(
           s.steps
@@ -221,6 +224,32 @@ describe('city stories', () => {
         ).toBe(true)
       }
       if (s.kind === 'other') expect(cause, s.id).toMatch(/cryptography holds/)
+    }
+  })
+
+  it('say when a story comes from research or a forecast, not from a reported attack', () => {
+    const withBasis = (basis: string) =>
+      CITY_STORIES.filter((s) => s.basis === basis)
+        .map((s) => s.id)
+        .sort()
+    expect(withBasis('research')).toEqual([
+      'cab_fleet_control_ai',
+      'drone_link_ai',
+      'robot_fleet_ai',
+      'v2x_ai',
+    ])
+    expect(withBasis('forecast')).toEqual(['vehicle_update_ai'])
+    const says = /\bnot (on )?a reported attack\b/
+    for (const s of CITY_STORIES)
+      expect(
+        s.steps.some((x) => says.test(x.text)),
+        s.id
+      ).toBe(s.basis !== undefined)
+    for (const id of SOURCE_WITHOUT_AI) {
+      const s = CITY_STORIES.find((x) => x.id === id)!
+      const mentions = [s.cause, ...s.steps.map((x) => x.text)].join(' ').match(/\bAI\b/g)
+      expect(mentions, id).toHaveLength(1)
+      expect(s.steps.find((x) => x.phase === 'impact')?.text, id).toMatch(/does not mention AI/)
     }
   })
 
@@ -285,6 +314,37 @@ describe('city stories', () => {
       if (s.kind === 'quantum') expect(s.steps[q].phase).toBe('breach')
       else expect(q).toBe(0)
     }
+  })
+
+  it('tell six threats from the Threats page, each rated Critical or High, in five pictures', () => {
+    const told: Record<string, string> = {
+      roaming_link: 'TELCO-005',
+      online_banking: 'FIN-003',
+      interbank_payment: 'AUS-FIN-002',
+      ethereum_account: 'CRYPTO-002',
+      online_checkout: 'RETAIL-001',
+      backdated_timestamp: 'LEG-003',
+    }
+    const phases = ['normal', 'breach', 'attacker', 'impact', 'fix']
+    for (const [id, threatId] of Object.entries(told)) {
+      const s = CITY_STORIES.find((x) => x.id === id)
+      expect(s?.recordId, id).toBe(threatId)
+      const threat = threatsData.find((t) => t.threatId === threatId)
+      expect(['Critical', 'High'], threatId).toContain(threat?.criticality)
+      expect(
+        s?.steps.map((x) => x.phase),
+        id
+      ).toEqual(phases)
+    }
+    // Their pictures, and the redrawn airport ones, keep to the size every new picture has.
+    for (const id of [...Object.keys(told), 'airport-q'])
+      for (const phase of phases) {
+        const name = `${id}-${phase}.webp`
+        const b = readFileSync(join(process.cwd(), 'public/images/world/stories', name))
+        expect(b.length, name).toBeLessThanOrEqual(150_000)
+        expect(b.readUInt16LE(26) & 0x3fff, name).toBe(960)
+        expect(b.readUInt16LE(28) & 0x3fff, name).toBe(640)
+      }
   })
 
   it('tell the broadcast story from the CI Plus record, with five pictures of the right size', () => {

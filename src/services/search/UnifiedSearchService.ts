@@ -8,6 +8,7 @@ import { getTrustScore } from '@/data/trustScore'
 import type { TrustTier } from '@/data/trustScore'
 import { toolSearchEntries } from './toolSearchEntries'
 import { pageSearchEntries } from './pageSearchEntries'
+import { worldSearchEntriesOrNone } from './worldSearchEntries'
 import {
   computeExactMatchScore,
   disambiguateDuplicateTitles,
@@ -58,9 +59,11 @@ const STALE_INDEX_CACHE_KEY = 'pqc-search-index-v2'
  *   toolSearchEntries.ts.
  * - WS22 Stage 3 (2026-08-21): the page tier, from ROUTE_META. Four routed
  *   pages had zero chunks pointing at them — see pageSearchEntries.ts.
+ * - The World's City buildings and picture stories, see worldSearchEntries.ts.
  */
 async function withRegistryEntries(chunks: RAGChunk[]): Promise<RAGChunk[]> {
-  return [...chunks, ...toolSearchEntries(), ...(await pageSearchEntries())]
+  const [pages, world] = await Promise.all([pageSearchEntries(), worldSearchEntriesOrNone()])
+  return [...chunks, ...toolSearchEntries(), ...pages, ...world]
 }
 
 const MINISEARCH_CONFIG = {

@@ -17,6 +17,7 @@ import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { complianceFrameworks } from '@/data/complianceData'
 import { matchesIndustry } from '@/data/industryMatch'
+import { isThreatScenario } from '@/data/threatRecordTypes'
 import { threatsData } from '@/data/threatsData'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
@@ -201,11 +202,12 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
 
     const sectorThreats = threatsData.filter(
       (threat) =>
+        isThreatScenario(threat) &&
         (threat.criticality === 'Critical' || threat.criticality === 'High') &&
         breachThreatApplies(threat.industry, selectedIndustry, matchesIndustry)
     ).length
     items.push(
-      `The Hub threat catalogue lists ${sectorThreats} high or critical ${sectorThreats === 1 ? 'entry that applies' : 'entries that apply'} to ${selectedIndustry}, based on the Hub’s sector groups and including cross-industry entries.`
+      `The Hub threat catalogue lists ${sectorThreats} high or critical ${sectorThreats === 1 ? 'attack scenario that applies' : 'attack scenarios that apply'} to ${selectedIndustry}, based on the Hub’s sector groups and including cross-industry scenarios.`
     )
 
     if (data.country && data.migrationDeadlineYear) {

@@ -105,7 +105,7 @@ export function ModuleStatusPanel({ engine }: { engine: KmipEngine }) {
             variant="ghost"
             size="sm"
             onClick={() => deactivate(m.name)}
-            title={`Deactivate ${m.name} (removes it — re-select the preset to bring it back)`}
+            aria-label={`Deactivate ${m.name} (re-select the preset to restore)`}
             className="h-5 w-5 p-0 text-muted-foreground hover:text-destructive"
           >
             <X size={10} />

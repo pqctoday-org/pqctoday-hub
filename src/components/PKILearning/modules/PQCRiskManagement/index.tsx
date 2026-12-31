@@ -6,6 +6,8 @@ import { Clock, ClipboardList, Grid3X3, GitCompareArrows } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
 import manifest from './manifest'
 import { Introduction } from './components/Introduction'
+import { QuantumUrgencyLadder } from './components/QuantumUrgencyLadder'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { CRQCScenarioPlanner } from './components/CRQCScenarioPlanner'
 import { RiskRegisterBuilder } from './components/RiskRegisterBuilder'
 import { RiskHeatmapGenerator } from './components/RiskHeatmapGenerator'
@@ -97,6 +99,7 @@ export const PQCRiskManagementModule: FC = () => {
       questions={SECTION_QUESTIONS}
       description="Identify, quantify, and prioritize quantum computing risks to your organization’s cryptographic infrastructure."
       learn={(api) => <Introduction onNavigateToWorkshop={() => api.goToWorkshop()} />}
+      visual={<ModuleVisualTab moduleId={manifest.id} diagram={<QuantumUrgencyLadder />} />}
       exercises={(api) => (
         <PQCRiskManagementExercises onNavigateToWorkshop={(step) => api.goToWorkshop(step)} />
       )}

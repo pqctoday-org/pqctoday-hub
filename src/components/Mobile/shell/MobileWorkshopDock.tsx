@@ -234,7 +234,7 @@ export function MobileWorkshopDock() {
               {currentStep.tasks.map((task) => (
                 <li
                   key={task}
-                  className="flex min-h-[44px] items-center gap-2.5 rounded-lg border border-border/60 px-2.5 py-2"
+                  className="flex min-h-touch items-center gap-2.5 rounded-lg border border-border/60 px-2.5 py-2"
                 >
                   <span className="shrink-0 text-muted-foreground" aria-hidden="true">
                     •

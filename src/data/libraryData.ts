@@ -498,7 +498,7 @@ export function transformLibraryRow(row: RawLibraryRow): LibraryItem | null {
     supersededByRefs: parseSupersededBy(row.superseded_by),
     shortDescription: row.short_description,
     documentType: row.document_type,
-    applicableIndustries: splitSemicolon(row.applicable_industries),
+    applicableIndustries: splitSemicolon(row.applicable_industries).map(canonicalThreatIndustry),
     authorsOrOrganization: row.authors_or_organization,
     dependencies: row.dependencies,
     regionScope: row.region_scope,
@@ -843,6 +843,7 @@ export function getLibraryItemsForModule(moduleId: string): LibraryItem[] {
  * Returns undefined when the row has no registry entry.
  */
 import { conceptIdForStoreKey } from './conceptRegistry'
+import { canonicalThreatIndustry } from './threatRowRules'
 export function conceptIdForLibraryItem(item: { referenceId: string }): string | undefined {
   return conceptIdForStoreKey('library', item.referenceId)
 }

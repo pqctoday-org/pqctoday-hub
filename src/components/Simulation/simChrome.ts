@@ -148,7 +148,7 @@ export const REF_LABELS: Record<string, string> = {
   timeline: 'Migration Timeline',
   compliance: 'Compliance Center',
   'compliance-cert-check': 'FIPS / CC Cert Check',
-  threats: 'Quantum Threats',
+  threats: 'Threats',
   migrate: 'Migrate (products + CBOM)',
   library: 'Library',
   'assess-engine': 'Assessment Engine',

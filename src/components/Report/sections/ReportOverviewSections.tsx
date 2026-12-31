@@ -88,7 +88,7 @@ export const RiskScoreSection = ({
         <div className="flex items-center justify-center gap-2 mt-2 print:hidden">
           <span
             className={clsx(
-              'text-xs font-mono px-2 py-0.5 rounded-full',
+              'type-code font-mono px-2 py-0.5 rounded-[4px]',
               result.riskScore < previousRiskScore
                 ? 'bg-success/10 text-success-legible'
                 : 'bg-destructive/10 text-destructive'

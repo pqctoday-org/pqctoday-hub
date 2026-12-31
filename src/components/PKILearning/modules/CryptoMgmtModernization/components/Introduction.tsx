@@ -22,6 +22,7 @@ import {
   Package,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
+import { DualLoopCpmMap } from './DualLoopCpmMap'
 import { SourcedSectionPanel } from '@/components/PKILearning/common/SourcedSection'
 import { SYSTEMS_ENGINEERING_PRACTICE_SECTION } from '../data/systemsEngineeringPracticeSection'
 import { RoleButton } from '@/components/grammar'
@@ -704,6 +705,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>CPM is never &ldquo;done.&rdquo; It runs two nested loops at different cadences.</p>
+          <DualLoopCpmMap />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-muted/50 rounded-lg p-4 border border-primary/30">
               <div className="font-bold text-primary mb-2">Strategic annual loop — PDCA</div>

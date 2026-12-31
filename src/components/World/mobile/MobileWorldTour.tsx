@@ -11,8 +11,10 @@ import type { CityBuilding } from '../cityBuildings'
 import { CityPictureMap } from '../CityPictureMap'
 import { placePicture } from '../cityPlaces'
 import type { CityStory } from '../cityStories'
+import { TourStopStory } from '../CityPanels'
 import { threatHeadline, threatsUrl } from '../cityThreats'
 import { THREAT_STORY, storyById, type TourStop } from '../cityTour'
+import { tourSentence } from '../cityTourText'
 import type { BreakMode } from '../worldCrypto'
 
 const EMPTY_EXPOSURE = new Map<string, number>()
@@ -124,7 +126,8 @@ export function MobileWorldTour({
           />
         </div>
         <div
-          className="mt-2 flex flex-wrap items-center justify-center gap-1.5"
+          className="mt-2 flex flex-wrap items-center justify-center"
+          role="group"
           aria-label="Tour stops"
         >
           {stops.map((s, i) => {
@@ -140,7 +143,7 @@ export function MobileWorldTour({
                 aria-label={`Jump to stop ${i + 1}: ${label}`}
                 aria-current={isCurrent ? 'step' : undefined}
                 onClick={() => setIndex(i)}
-                className="h-6 w-6 min-h-0 min-w-0 rounded-full p-0"
+                className="min-h-touch min-w-touch rounded-full p-0"
               >
                 <span
                   aria-hidden
@@ -167,7 +170,7 @@ export function MobileWorldTour({
             {totalUnderway > 0 ? ` and ${totalUnderway} underway migration milestones` : ''}.
             {leftOut > 0
               ? ` ${leftOut} other Critical non-attack record${leftOut === 1 ? '' : 's'} sit on the `
-              : ' Every record is listed on the '}
+              : ' Every record can be opened from the '}
             <Link to="/threats" className="font-semibold text-primary hover:underline">
               Threats page
             </Link>
@@ -232,6 +235,9 @@ export function MobileWorldTour({
                       >
                         {threatHeadline(t)}
                       </Link>
+                      <p className="mt-1 text-foreground" data-tour-sentence>
+                        {tourSentence(t)}
+                      </p>
                       <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-fg2">
                         <span>{THREAT_RECORD_TYPE_LABELS[getThreatRecordType(t)]}</span>
                         {story && (
@@ -251,6 +257,11 @@ export function MobileWorldTour({
                   )
                 })}
               </ul>
+              <TourStopStory
+                stop={stop}
+                placeName={nameOf(stop.buildingId)}
+                openStory={onOpenStory}
+              />
             </div>
 
             {stop.underway.length > 0 && (

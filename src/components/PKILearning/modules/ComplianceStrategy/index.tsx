@@ -6,6 +6,8 @@ import { Globe, CheckSquare, CalendarRange, ShieldCheck } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
 import manifest from './manifest'
 import { Introduction } from './components/Introduction'
+import { MultiJurisdictionDeadlinesVisual } from './components/MultiJurisdictionDeadlinesVisual'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { JurisdictionMapper } from './components/JurisdictionMapper'
 import { AuditReadinessChecklist } from './components/AuditReadinessChecklist'
 import { ComplianceTimelineBuilder } from './components/ComplianceTimelineBuilder'
@@ -87,6 +89,9 @@ export const ComplianceStrategyModule: FC = () => {
       questions={SECTION_QUESTIONS}
       description="Navigate the complex landscape of PQC compliance requirements across jurisdictions and frameworks."
       learn={(api) => <Introduction onNavigateToWorkshop={() => api.goToWorkshop()} />}
+      visual={
+        <ModuleVisualTab moduleId={manifest.id} diagram={<MultiJurisdictionDeadlinesVisual />} />
+      }
       exercises={(api) => (
         <ComplianceStrategyExercises onNavigateToWorkshop={(step) => api.goToWorkshop(step)} />
       )}

@@ -91,15 +91,7 @@ const CustomTooltip = ({ active, payload }: CustomTooltipProps) => {
   if (!active || !payload?.length) return null
   const item = payload[0]
   return (
-    <div
-      style={{
-        background: 'hsl(var(--card))',
-        border: '1px solid hsl(var(--border))',
-        borderRadius: '0.5rem',
-        padding: '0.5rem 0.75rem',
-        fontSize: '0.8125rem',
-      }}
-    >
+    <div className="type-small rounded-lg border border-border bg-card px-3 py-2">
       <p style={{ color: 'hsl(var(--foreground))' }}>{item.payload?.name}</p>
       <p style={{ color: item.payload?.fill, fontWeight: 600 }}>{formatUSD(item.value ?? 0)}</p>
     </div>

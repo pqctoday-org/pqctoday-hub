@@ -4,18 +4,19 @@
  *
  * Three sub-blocks (each renders only if its source data is present):
  *   1. Tracked frameworks  — informational under Standards / Regulations.
- *   2. Industry threats    — top 3-5 from /threats filtered by metrics.industry.
+ *   2. Attack scenarios    — top 5 from /threats filtered by metrics.industry.
  *   3. Industry + country  — chips under Business Requirements.
  */
 import React, { useMemo } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ArrowRight, Briefcase, Calendar, ShieldAlert } from 'lucide-react'
 import { Chip, RoleButton } from '@/components/grammar'
-import { severityChipProps } from '@/components/Threats/threatGrammar'
+import { implementationAttackChip, severityChipProps } from '@/components/Threats/threatGrammar'
 import type { BusinessMetrics } from '../../hooks/useBusinessMetrics'
 import { selectApplicableFrameworks } from '../../hooks/useBusinessMetrics'
 import { FrameworkDeadlineList } from '../../widgets/FrameworkDeadlineList'
 import { HiddenFrameworksToggle } from '../../widgets/HiddenFrameworksToggle'
+import { isThreatScenario } from '@/data/threatRecordTypes'
 import type { ThreatData } from '@/data/threatsData'
 import { useThreatsData } from '@/hooks/useThreatsData'
 import { INDUSTRY_TO_THREATS_MAP } from '@/data/personaConfig'
@@ -117,24 +118,28 @@ function rankThreats(rows: ThreatData[]): ThreatData[] {
 function ThreatRows({ rows }: { rows: ThreatData[] }) {
   return (
     <div className="space-y-1.5">
-      {rows.map((t) => (
-        <Link
-          key={t.threatId}
-          to={`/threats?open=${encodeURIComponent(t.threatId)}`}
-          className="flex items-start gap-2 p-2 rounded border border-border bg-card/50 hover:border-primary/40 transition-colors"
-        >
-          <Chip {...severityChipProps(t.criticality)} className="shrink-0" />
-          <p className="text-xs text-foreground/85 leading-relaxed flex-1 min-w-0">
-            {t.description}
-          </p>
-        </Link>
-      ))}
+      {rows.map((t) => {
+        const attackLabel = implementationAttackChip(t)
+        return (
+          <Link
+            key={t.threatId}
+            to={`/threats?open=${encodeURIComponent(t.threatId)}`}
+            className="flex items-start gap-2 p-2 rounded border border-border bg-card/50 hover:border-primary/40 transition-colors"
+          >
+            <Chip {...severityChipProps(t.criticality)} className="shrink-0" />
+            {attackLabel && <Chip {...attackLabel} className="shrink-0" />}
+            <p className="text-xs text-foreground/85 leading-relaxed flex-1 min-w-0">
+              {t.description}
+            </p>
+          </Link>
+        )
+      })}
     </div>
   )
 }
 
 /**
- * The industry's own threats first, then the cross-industry threats under
+ * The industry's own attack scenarios first, then the cross-industry ones under
  * "Applies to every sector". A cross-industry row never appears under the
  * industry heading as well, so an industry with no rows of its own shows only
  * the cross-industry heading.
@@ -142,23 +147,23 @@ function ThreatRows({ rows }: { rows: ThreatData[] }) {
 function ThreatsBlock({ metrics }: { metrics: BusinessMetrics }) {
   const navigate = useNavigate()
   const { data: threatsData } = useThreatsData()
+  // Attack scenarios only, the records the Threats page lists and counts.
+  const scenarios = useMemo(() => threatsData.filter(isThreatScenario), [threatsData])
   const industry = metrics.industry
   const labels = useMemo(() => (industry ? threatLabelsFor(industry) : []), [industry])
   const own = useMemo(() => {
     if (labels.length === 0) return []
     const wanted = new Set(labels.map((l) => l.toLowerCase()))
     return rankThreats(
-      threatsData.filter(
-        (t) => !isCrossIndustry(t.industry) && wanted.has(t.industry.toLowerCase())
-      )
+      scenarios.filter((t) => !isCrossIndustry(t.industry) && wanted.has(t.industry.toLowerCase()))
     )
-  }, [labels, threatsData])
+  }, [labels, scenarios])
   // The rows the "Open Threats" link opens: /threats?industry=Cross-Industry
   // selects exactly these labels, so the list is built from the same resolution.
   const crossIndustry = useMemo(() => {
-    const crossLabels = new Set(resolveIndustryParam('Cross-Industry', threatsData))
-    return rankThreats(threatsData.filter((t) => crossLabels.has(t.industry)))
-  }, [threatsData])
+    const crossLabels = new Set(resolveIndustryParam('Cross-Industry', scenarios))
+    return rankThreats(scenarios.filter((t) => crossLabels.has(t.industry)))
+  }, [scenarios])
 
   if (!industry || (own.length === 0 && crossIndustry.length === 0)) return null
 
@@ -170,14 +175,14 @@ function ThreatsBlock({ metrics }: { metrics: BusinessMetrics }) {
             <div className="flex items-center gap-2">
               <ShieldAlert size={14} className="text-muted-foreground" />
               <span className="type-eyebrow font-semibold text-muted-foreground">
-                Threats · {industry} · top {own.length}
+                Attack scenarios · {industry} · top {own.length}
               </span>
             </div>
             <RoleButton
               emphasis="quiet"
               dense
               onClick={() =>
-                navigate(threatsIndustryHref(labels.join(','), threatsData) ?? '/threats')
+                navigate(threatsIndustryHref(labels.join(','), scenarios) ?? '/threats')
               }
             >
               Open Threats <ArrowRight size={12} className="ml-0.5" />
@@ -199,7 +204,7 @@ function ThreatsBlock({ metrics }: { metrics: BusinessMetrics }) {
               emphasis="quiet"
               dense
               onClick={() =>
-                navigate(threatsIndustryHref('Cross-Industry', threatsData) ?? '/threats')
+                navigate(threatsIndustryHref('Cross-Industry', scenarios) ?? '/threats')
               }
             >
               Open Threats <ArrowRight size={12} className="ml-0.5" />

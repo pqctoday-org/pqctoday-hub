@@ -13,6 +13,7 @@ import {
   Database,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { GhostCryptoDiscoveryMap } from './GhostCryptoDiscoveryMap'
 
 interface Props {
   onNavigateToWorkshop?: (step?: number) => void
@@ -166,6 +167,9 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <strong>cloud</strong> (KMS/cert APIs + cloud security posture management (CSPM) — no host
           to scan, provider-managed crypto, shared responsibility). Coverage = the union.
         </p>
+        <div className="pt-2">
+          <GhostCryptoDiscoveryMap />
+        </div>
         <Button
           variant="outline"
           size="sm"

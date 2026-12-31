@@ -66,7 +66,7 @@ export const BookmarksToCollection: FC<{ testId?: string }> = ({
         onClick={onSave}
         disabled={busy || bookmarkIds.length === 0}
         data-testid={`${testId}-save`}
-        title="Keeps your bookmarked records, with their state today, as a named collection"
+        aria-label={`Save ${bookmarkIds.length} bookmarked ${bookmarkIds.length === 1 ? 'record' : 'records'} as a named collection`}
       >
         <FolderInput size={14} aria-hidden="true" />
         Save {bookmarkIds.length} bookmark{bookmarkIds.length === 1 ? '' : 's'} as a collection

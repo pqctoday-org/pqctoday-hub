@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Filter, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
@@ -114,13 +115,13 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
                 >
                   Clear All
                 </Button>
-                <Button
-                  variant="gradient"
+                <RoleButton
+                  emphasis="primary"
                   onClick={() => setIsOpen(false)}
                   className="flex-1 font-bold"
                 >
                   Apply
-                </Button>
+                </RoleButton>
               </div>
             </div>
           </div>,

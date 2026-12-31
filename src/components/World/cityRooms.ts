@@ -32,7 +32,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
     normal: {
       indicator: 'Flight plans match',
       impact:
-        'The controller\u2019s flight strip matches the authenticated dispatch update and its recorded revision.',
+        'The controller\u2019s flight strip matches the dispatch update and its recorded revision.',
     },
     quantum: {
       attack: 'forgeLater',

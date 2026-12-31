@@ -37,7 +37,7 @@ const KNOWN_PAGE_LABELS = new Map<string, string>([
   ['simulation', 'PQC Migration Simulation'],
   ['sponsor', 'Sponsor PQC Today'],
   ['terms', 'Terms of Service'],
-  ['threats', 'Quantum Threats'],
+  ['threats', 'Threats'],
   ['timeline', 'Global Migration Timeline'],
   ['world', 'World'],
 ])

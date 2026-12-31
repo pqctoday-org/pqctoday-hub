@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useMemo } from 'react'
+import { isThreatScenario } from '@/data/threatRecordTypes'
 import { threatsData, type ThreatData } from '@/data/threatsData'
 import { softwareData } from '@/data/migrateData'
 import { complianceFrameworks, type ComplianceFramework } from '@/data/complianceData'
@@ -115,8 +116,10 @@ export function useExecutiveModuleData(selectedProductKeys?: string[]): Executiv
 
   return useMemo(() => {
     // ── Threats ────────────────────────────────────────────────────────────
+    // Attack scenarios only, the records the Threats page lists and counts.
+    const scenarios = threatsData.filter(isThreatScenario)
     const threatsByIndustry = new Map<string, ThreatData[]>()
-    for (const t of threatsData) {
+    for (const t of scenarios) {
       const existing = threatsByIndustry.get(t.industry)
       if (existing) {
         existing.push(t)
@@ -125,7 +128,7 @@ export function useExecutiveModuleData(selectedProductKeys?: string[]): Executiv
       }
     }
 
-    const criticalThreatCount = threatsData.filter(
+    const criticalThreatCount = scenarios.filter(
       (t) => t.criticality === 'Critical' || t.criticality === 'High'
     ).length
 
@@ -135,7 +138,7 @@ export function useExecutiveModuleData(selectedProductKeys?: string[]): Executiv
     // test matched zero threats for most Assess industries, leaving the
     // supply-chain matrix's Impact axis silently empty.
     const industryThreats = effectiveIndustry
-      ? threatsData.filter((t) => matchesIndustry(t.industry, effectiveIndustry))
+      ? scenarios.filter((t) => matchesIndustry(t.industry, effectiveIndustry))
       : []
 
     // ── Software / Vendors ────────────────────────────────────────────────
@@ -234,7 +237,7 @@ export function useExecutiveModuleData(selectedProductKeys?: string[]): Executiv
     return {
       threatsByIndustry,
       criticalThreatCount,
-      totalThreatCount: threatsData.length,
+      totalThreatCount: scenarios.length,
       industryThreats,
       vendorsByDomain,
       fipsValidatedCount,

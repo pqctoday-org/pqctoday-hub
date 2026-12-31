@@ -499,7 +499,7 @@ export function LessonPanel({
               />
             </div>
             <Button
-              variant="gradient"
+              variant="primary"
               size="sm"
               disabled={classicalBusy || modernizeBusy || classicalDone}
               onClick={onRunClassical}
@@ -531,7 +531,7 @@ export function LessonPanel({
           </p>
         </div>
         <Button
-          variant="gradient"
+          variant="primary"
           size="sm"
           disabled={!canModernize || classicalBusy || modernizeBusy || modernizeDone}
           onClick={onRunModernize}

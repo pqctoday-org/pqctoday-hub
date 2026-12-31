@@ -26,6 +26,7 @@ import {
   REGION_ITEMS,
   STATUS_ITEMS,
   filterValueLabel,
+  shownRegion,
 } from './algorithmFilterOptions'
 import { transitionGroupKey } from './transitionGroups'
 import {
@@ -201,7 +202,7 @@ export function useCatalogueSlots({
   const regions = useMemo(() => {
     const names = new Set<string>()
     const rows: { region: string }[] = tab === 'transition' ? x.transitionData : x.algorithmData
-    for (const r of rows) if (r.region) names.add(r.region)
+    for (const r of rows) if (r.region) names.add(shownRegion(r.region))
     return Array.from(names)
   }, [tab, x.transitionData, x.algorithmData])
   const regionFacets: FacetOption[] = regions

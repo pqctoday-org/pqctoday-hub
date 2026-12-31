@@ -19,6 +19,7 @@ import { TwoTrackSequencing } from './TwoTrackSequencing'
 import { SourcedSectionPanel } from '@/components/PKILearning/common/SourcedSection'
 import { COLLABORATION_SECTION } from '../data/collaborationSection'
 import { RoleButton } from '@/components/grammar'
+import { TwoTrackProgramTimelineVisual } from './TwoTrackProgramTimelineVisual'
 
 interface IntroductionProps {
   onNavigateToWorkshop: () => void
@@ -74,6 +75,7 @@ const Step1ProgramAndFramework: React.FC = () => (
             , which has a narrower federal civilian scope and excludes national security systems.
           </p>
         </div>
+        <TwoTrackProgramTimelineVisual />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <div className="text-xs font-bold text-primary mb-1">Program vs Project</div>

@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Filter, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 
@@ -117,13 +118,13 @@ export const MobileFilterDrawer: React.FC<MobileFilterDrawerProps> = ({
                 >
                   Clear All
                 </Button>
-                <Button
-                  variant="gradient"
+                <RoleButton
+                  emphasis="primary"
                   onClick={() => setIsOpen(false)}
                   className="flex-1 py-3 px-4 rounded-lg font-bold hover:brightness-110 transition-all"
                 >
                   Apply Filters
-                </Button>
+                </RoleButton>
               </div>
             </div>
           </div>,

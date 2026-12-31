@@ -566,7 +566,7 @@ export const ConformanceSuiteWorkbench = () => {
               variant="outline"
               size="sm"
               onClick={downloadReportJson}
-              title="Download the rows, counts and engine inventories as a JSON file"
+              aria-label="Download rows, counts, and engine inventories as JSON"
             >
               <Download className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
               Download JSON

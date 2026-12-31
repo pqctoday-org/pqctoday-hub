@@ -1217,7 +1217,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Proposed 3GPP post-quantum SUCI profiles encapsulate subscriber identities with ML-KEM before radio transmission.',
+        text: 'A 2025 research paper proposes using ML-KEM, in its earlier Kyber-512 form, to protect the subscriber identity before it is sent over the radio. It is a research proposal, not a 3GPP profile.',
         role: 'architect',
         lesson: '5g-security',
         image: 'suci_privacy-fix.webp',
@@ -1667,7 +1667,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     cause:
       'AI finds and exploits weaknesses in servers, letting the attacker take their databases.',
     gain: {
-      actor: 'Criminal group',
+      actor: 'Espionage group',
       gain: "They take private data from the organization's servers.",
     },
     steps: [
@@ -1960,10 +1960,12 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     buildingId: 'airport',
     citedSource: {
       url: 'https://sam.gov/api/prod/opps/v3/opportunities/resources/files/036a3ef22f4f43589f8edad59e3a8943/download',
+      // Finds that aircraft position broadcasts use no cryptography.
+      alsoUrl: 'https://elib.dlr.de/220557/1/s13272-025-00806-5.pdf',
       savedOn: '2026-12-10',
     },
     cause:
-      'A powerful quantum computer breaks the classical cryptography air traffic data would rely on, so an aircraft identity could be forged.',
+      'A powerful quantum computer could break a classical public-key signature on aircraft broadcasts, so an aircraft identity could be forged even once broadcasts are signed.',
     gain: {
       actor: 'Attacker',
       gain: 'Passes as an aircraft that they are not.',
@@ -1972,31 +1974,31 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'My flight reports where it is',
-        text: 'At the airport, aircraft broadcast their identity and position, and controllers and pilots swap digital text messages.',
+        text: 'Aircraft broadcast their identity and position by radio. Today these broadcasts carry no signature. This story looks ahead to a time when they are signed.',
         image: 'airport-q-normal.webp',
       },
       {
         phase: 'breach',
         title: 'The protection can be broken',
-        text: 'A powerful quantum computer would break the classical cryptography this traffic would rely on.',
+        text: 'If the broadcasts relied on a classical public-key signature, a powerful quantum computer could break it.',
         image: 'airport-q-breach.webp',
       },
       {
         phase: 'attacker',
         title: 'An identity is faked',
-        text: "An attacker with one could fake an aircraft's identity.",
+        text: "An attacker with one could forge the signature and fake an aircraft's identity.",
         image: 'airport-q-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'The whole network is at risk',
-        text: 'That could compromise the whole air traffic network.',
+        text: 'In a 2026 request for information, the FAA writes that a quantum computer able to break the classical cryptography air traffic systems rely on would compromise the entire network.',
         image: 'airport-q-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The FAA says any transition plan must move the signature that authenticates aircraft position broadcasts to post-quantum cryptography.',
+        text: 'The FAA says any plan for the move to post-quantum cryptography must cover the signature for broadcast authentication. It describes the broadcasts as already authenticated, while the aviation research the Hub cites finds no cryptography in them today.',
         role: 'architect',
         lesson: 'aerospace-pqc',
         image: 'airport-q-fix.webp',
@@ -2295,10 +2297,11 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     id: 'cab_fleet_control_ai',
     title: 'The real control center sends false orders',
     kind: 'ai',
+    basis: 'research',
     useCaseId: 'auto-telematics-authentication',
     recordId: 'Hacking-Subaru-Tracking-and-Controlling-Cars-via-the-STARLIN',
     cause:
-      'AI helps an attacker find a flaw in the staff website that runs the fleet, so harmful orders go out from the genuine control center.',
+      'A flaw in the staff website that runs the fleet lets an attacker send harmful orders from the genuine control center.',
     gain: { actor: 'Extortionist', gain: 'They stop the fleet and demand money to release it.' },
     steps: [
       {
@@ -2316,13 +2319,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'attacker',
         title: 'In through the staff website',
-        text: 'With AI help, the attacker finds a flaw in the website\u2019s sign-in and takes over a staff account. No key is broken.',
+        text: 'The attacker finds a flaw in the website\u2019s sign-in and takes over a staff account. No key is broken.',
         image: 'cab_fleet_control_ai-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'The fleet is held for ransom',
-        text: 'Cabs pull over across the City until the operator regains control. In 2024, researchers got into a carmaker\u2019s staff website and could unlock and start customers\u2019 cars. The flaw was fixed, and their report does not mention AI.',
+        text: 'Cabs pull over across the City until the operator regains control. This scenario is based on research, not on a reported attack: in 2024, researchers got into a carmaker\u2019s staff website and could unlock and start customers\u2019 cars, not a cab fleet. The flaw was fixed, and their report does not mention AI.',
         image: 'cab_fleet_control_ai-impact.webp',
       },
       {
@@ -2339,6 +2342,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     id: 'vehicle_update_ai',
     title: 'A harmful update carries the genuine signature',
     kind: 'ai',
+    basis: 'forecast',
     useCaseId: 'auto-secure-boot',
     recordId: 'NCSC-AI-Cyber-Threat-2027',
     cause:
@@ -2366,7 +2370,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'The fleet stops',
-        text: 'Cabs across the City stop where they are. The source is a general assessment of AI in cyberattacks, not a report about cars.',
+        text: 'Cabs across the City stop where they are. This scenario is illustrative, not a reported attack. Its source is a general assessment of how AI may aid cyber intrusions up to 2027, not a report about cars.',
         image: 'vehicle_update_ai-impact.webp',
       },
       {
@@ -2383,6 +2387,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     id: 'v2x_ai',
     title: 'Honest cabs are voted out',
     kind: 'ai',
+    basis: 'research',
     useCaseId: 'auto-v2x',
     recordId: 'TrustFlip-Vehicular-Collaborative-Perception',
     cause:
@@ -2410,7 +2415,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'A poorer view of the road',
-        text: 'The cabs plan with less to go on, and slow down or take another route. This is research on shared vision, which today\u2019s basic road messages do not carry.',
+        text: 'The cabs plan with less to go on, and slow down or take another route. This scenario is based on research, not on a reported attack. The research tested, mainly in simulation, systems that share sensor data, which today\u2019s basic road messages do not carry.',
         image: 'v2x_ai-impact.webp',
       },
       {
@@ -2471,6 +2476,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     id: 'robot_fleet_ai',
     title: 'A robot is talked into it',
     kind: 'ai',
+    basis: 'research',
     useCaseId: 'iot-robot-fleet',
     recordId: 'RoboPAIR-Jailbreaking-LLM-Controlled-Robots',
     cause: 'One AI writes prompts that talk the robot\u2019s own AI out of its safety rules.',
@@ -2497,7 +2503,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'The robot cannot be relied on',
-        text: 'The robot carries out a harmful action, and the home can no longer rely on it. Researchers showed this on a robot dog and other robots, not on a humanoid.',
+        text: 'The robot carries out a harmful action, and the home can no longer rely on it. This scenario is based on research, not on a reported attack: it was shown on a robot dog, a wheeled robot and a self-driving AI model, not on a humanoid.',
         image: 'robot_fleet_ai-impact.webp',
       },
       {
@@ -2558,6 +2564,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     id: 'drone_link_ai',
     title: 'A false sign lands the drone',
     kind: 'ai',
+    basis: 'research',
     useCaseId: 'aero-drone-link',
     recordId: 'CHAI-Command-Hijacking-Embodied-AI',
     cause: 'AI designs a misleading sign that the drone\u2019s own AI reads as an instruction.',
@@ -2584,7 +2591,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'It lands in the wrong place',
-        text: 'The drone lands in the wrong place, with its control link untouched. Researchers tested this on simulated emergency landings.',
+        text: 'The drone lands in the wrong place, with its control link untouched. This scenario is based on research, not on a reported attack: researchers tested it on simulated emergency landings.',
         image: 'drone_link_ai-impact.webp',
       },
       {
@@ -2594,6 +2601,282 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         role: 'architect',
         lesson: 'ai-security-pqc',
         image: 'drone_link_ai-fix.webp',
+      },
+    ],
+  },
+  {
+    id: 'roaming_link',
+    title: 'Recorded roaming messages are read later',
+    kind: 'quantum',
+    useCaseId: 'telco-roaming-sepp',
+    recordId: 'TELCO-005',
+    cause:
+      'A future quantum computer recovers the keys that protect the link between two mobile operators, letting the attacker decrypt roaming messages recorded earlier.',
+    gain: {
+      actor: 'Eavesdropper',
+      gain: 'They learn who the subscribers are, and read their call data and session keys.',
+    },
+    steps: [
+      {
+        phase: 'normal',
+        title: 'My phone works abroad',
+        text: 'When I travel, the operator I visit and my home operator exchange messages about me: my profile, data that proves who I am, and session keys. The link between them is encrypted.',
+        image: 'roaming_link-normal.webp',
+      },
+      {
+        phase: 'breach',
+        title: 'The recorded messages become readable',
+        text: 'Encrypted messages between the two operators were recorded as they traveled. A quantum computer recovers the keys for that link, and the messages become readable.',
+        image: 'roaming_link-breach.webp',
+      },
+      {
+        phase: 'attacker',
+        title: 'The attacker stored them first',
+        text: 'The attacker sat between the operators, or inside a company that relays their messages, and stored the encrypted traffic. Now they decrypt it.',
+        image: 'roaming_link-attacker.webp',
+      },
+      {
+        phase: 'impact',
+        title: 'Travelers lose their privacy',
+        text: 'Subscriber profiles, call data and session keys are exposed. Details of the operators’ own networks can leak too, and help with further attacks.',
+        image: 'roaming_link-impact.webp',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'Operators move to ML-KEM, a post-quantum method, to set up the keys on their roaming links. Industry guidance makes this the top priority, because messages sent today can be stored and decrypted later.',
+        role: 'architect',
+        lesson: '5g-security',
+        image: 'roaming_link-fix.webp',
+      },
+    ],
+  },
+  {
+    id: 'online_banking',
+    title: 'Recorded banking sessions become readable',
+    kind: 'quantum',
+    useCaseId: 'fin-customer',
+    recordId: 'FIN-003',
+    cause:
+      'A future quantum computer breaks the public-key method that protects the start of an online banking session, letting the attacker decrypt sessions recorded earlier.',
+    gain: {
+      actor: 'Eavesdropper',
+      gain: 'They read messages sent between customers and their bank.',
+    },
+    steps: [
+      {
+        phase: 'normal',
+        title: 'I bank from my phone',
+        text: 'Online and mobile banking run over HTTPS. My phone checks the bank’s certificate, and then the two sides use public-key cryptography to set up a secret key that encrypts the session.',
+        image: 'online_banking-normal.webp',
+      },
+      {
+        phase: 'breach',
+        title: 'The recorded session becomes readable',
+        text: 'The encrypted session was recorded as it traveled between the phone and the bank. A quantum computer recovers the secret key, and the messages become readable.',
+        image: 'online_banking-breach.webp',
+      },
+      {
+        phase: 'attacker',
+        title: 'The attacker collected the data in advance',
+        text: 'The attacker stored encrypted financial data before any computer could break the encryption, intending to decrypt it later. Now they read it.',
+        image: 'online_banking-attacker.webp',
+      },
+      {
+        phase: 'impact',
+        title: 'Private financial data is exposed',
+        text: 'The data is no longer confidential. The Bank for International Settlements warns that without action the result could be substantial financial and reputational damage.',
+        image: 'online_banking-impact.webp',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'Banks replace today’s public-key methods, RSA and elliptic-curve cryptography, with quantum-resistant ones. Highly sensitive data comes first, because it can be collected now and decrypted later.',
+        role: 'developer',
+        lesson: 'tls-basics',
+        image: 'online_banking-fix.webp',
+      },
+    ],
+  },
+  {
+    id: 'interbank_payment',
+    title: 'A settlement order the bank never signed',
+    kind: 'quantum',
+    useCaseId: 'fin-interbank',
+    recordId: 'AUS-FIN-002',
+    cause:
+      'A future quantum computer recovers the private key behind the RSA signature on a bank’s payment messages, letting the attacker forge a settlement instruction.',
+    gain: {
+      actor: 'Attacker',
+      gain: 'They send a settlement instruction that the payment system accepts as the bank’s own.',
+    },
+    steps: [
+      {
+        phase: 'normal',
+        title: 'Banks settle with each other',
+        text: 'Banks send payment messages to a central settlement system. A digital signature on each message shows who sent it and that nobody changed it.',
+        image: 'interbank_payment-normal.webp',
+      },
+      {
+        phase: 'breach',
+        title: 'A forged signature passes the check',
+        text: 'The settlement system accepts only messages with a valid signature. With the recovered key, a forged message carries a valid signature.',
+        image: 'interbank_payment-breach.webp',
+      },
+      {
+        phase: 'attacker',
+        title: 'The attacker signs as the bank',
+        text: 'The attacker changes a settlement instruction and signs it with the bank’s recovered key.',
+        image: 'interbank_payment-attacker.webp',
+      },
+      {
+        phase: 'impact',
+        title: 'Trust in the payment system falls',
+        text: 'A report by the Bank for International Settlements warns that even brief doubt about the cryptography might cause money to be pulled suddenly out of markets thought to be at risk. The effects could range from everyday payments to large asset deals.',
+        image: 'interbank_payment-impact.webp',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'In a trial called Project Leap, the RSA signature on payment messages was replaced by CRYSTALS-Dilithium, an earlier version of the post-quantum algorithm now standardized as ML-DSA. The test system accepted valid signatures and rejected invalid ones.',
+        role: 'architect',
+        lesson: 'emv-payment-pqc',
+        image: 'interbank_payment-fix.webp',
+      },
+    ],
+  },
+  {
+    id: 'ethereum_account',
+    title: 'A first payment gives the account away',
+    kind: 'quantum',
+    buildingId: 'digital-asset-exchange-custody-vault',
+    recordId: 'CRYPTO-002',
+    cause:
+      'A future quantum computer works out an Ethereum account’s private key from the public key that its first payment exposed, letting the attacker sign as the owner.',
+    gain: { actor: 'Thief', gain: 'They control the account and the assets in it.' },
+    steps: [
+      {
+        phase: 'normal',
+        title: 'I send my first payment',
+        text: 'My Ethereum account signs each payment with a signature method called ECDSA. Before my first payment, others see only my address. Sending that payment puts my public key on the blockchain for anyone to see.',
+        image: 'ethereum_account-normal.webp',
+      },
+      {
+        phase: 'breach',
+        title: 'The public key leads to the private key',
+        text: 'A sufficiently capable quantum computer works out the private key from the public key on the blockchain.',
+        image: 'ethereum_account-breach.webp',
+      },
+      {
+        phase: 'attacker',
+        title: 'The attacker signs as the owner',
+        text: 'With that private key, the attacker signs payments and other transactions that the network accepts as the owner’s.',
+        image: 'ethereum_account-attacker.webp',
+      },
+      {
+        phase: 'impact',
+        title: 'Whoever holds the key holds the assets',
+        text: 'The account’s signature controls the ether, tokens and other assets in the account. Every standard account that has sent a transaction is exposed in the same way.',
+        image: 'ethereum_account-impact.webp',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'A planned Ethereum upgrade would let each account switch to a post-quantum signature without waiting for everyone to change at once. No quantum computer today can carry out this attack, and owners do not need to act yet.',
+        role: 'architect',
+        lesson: 'digital-assets',
+        image: 'ethereum_account-fix.webp',
+      },
+    ],
+  },
+  {
+    id: 'online_checkout',
+    title: 'Recorded card payments are read later',
+    kind: 'quantum',
+    useCaseId: 'pci-ecommerce',
+    recordId: 'RETAIL-001',
+    cause:
+      'A future quantum computer recovers the keys of a payment connection, letting the attacker decrypt card numbers recorded in transit.',
+    gain: { actor: 'Eavesdropper', gain: 'They read card numbers that were sent encrypted.' },
+    steps: [
+      {
+        phase: 'normal',
+        title: 'I pay in a web shop',
+        text: 'My card number crosses the internet to the payment service. The card industry’s security standard requires strong cryptography while the number travels, and a protocol such as TLS provides that protection.',
+        image: 'online_checkout-normal.webp',
+      },
+      {
+        phase: 'breach',
+        title: 'A recorded payment becomes readable',
+        text: 'The encrypted payment was recorded as it traveled. A quantum computer recovers the keys of that connection, and the card number inside becomes readable.',
+        image: 'online_checkout-breach.webp',
+      },
+      {
+        phase: 'attacker',
+        title: 'The attacker collected the data first',
+        text: 'The attacker gathered encrypted data before they could read it, waiting for quantum computers to mature. Now they decrypt it.',
+        image: 'online_checkout-attacker.webp',
+      },
+      {
+        phase: 'impact',
+        title: 'Encrypted card numbers are exposed',
+        text: 'Card numbers that were sent encrypted can now be read. More generally, the US standards institute NIST warns that sensitive data often keeps its value for many years.',
+        image: 'online_checkout-impact.webp',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'TLS 1.3 connections can set up their keys with ML-KEM, a post-quantum method that can be combined with today’s methods. The card standard sets no post-quantum rule, but its required list of trusted keys and certificates helps a company react quickly when an algorithm becomes weak.',
+        role: 'developer',
+        lesson: 'tls-basics',
+        image: 'online_checkout-fix.webp',
+      },
+    ],
+  },
+  {
+    id: 'backdated_timestamp',
+    title: 'A new document carries an old date',
+    kind: 'quantum',
+    useCaseId: 'leg-timestamp',
+    recordId: 'LEG-003',
+    cause:
+      'A future quantum computer recovers the private key of a time-stamping service, letting the attacker forge a time stamp with any date.',
+    gain: {
+      actor: 'Forger',
+      gain: 'They make a new document look as if it had existed for years.',
+    },
+    steps: [
+      {
+        phase: 'normal',
+        title: 'The date is put on record',
+        text: 'A time-stamping service signs a document’s digital fingerprint together with the date and time. That is evidence that the document existed at that time.',
+        image: 'backdated_timestamp-normal.webp',
+      },
+      {
+        phase: 'breach',
+        title: 'A forged time stamp passes the check',
+        text: 'Time stamps can be signed with today’s methods, such as RSA or ECDSA. A quantum computer recovers the service’s private key, and a forged time stamp passes the check.',
+        image: 'backdated_timestamp-breach.webp',
+      },
+      {
+        phase: 'attacker',
+        title: 'The attacker chooses the date',
+        text: 'The attacker writes a new document and signs a time stamp for it that carries a date in the past.',
+        image: 'backdated_timestamp-attacker.webp',
+      },
+      {
+        phase: 'impact',
+        title: 'Genuine time stamps lose their value too',
+        text: 'Once the service’s key is known to be compromised, no time stamp signed with it can be trusted by itself, not even a genuine one.',
+        image: 'backdated_timestamp-impact.webp',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'Time-stamping services move to post-quantum signatures. The European standards body ETSI recommends two of them, LMS and XMSS, for time-stamping. Existing time stamps that must stay trustworthy for a long time are stamped again with a newer method before the old algorithm is broken.',
+        role: 'ops',
+        lesson: 'trust-services-pqc',
+        image: 'backdated_timestamp-fix.webp',
       },
     ],
   },

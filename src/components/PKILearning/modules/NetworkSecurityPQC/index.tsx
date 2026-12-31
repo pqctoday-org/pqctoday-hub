@@ -4,6 +4,7 @@ import type { FC } from 'react'
 import { Shield, Lock, Bell, BarChart3, Network } from 'lucide-react'
 import { NetworkSecurityIntroduction } from './components/NetworkSecurityIntroduction'
 import { NetworkSecurityExercises } from './components/NetworkSecurityExercises'
+import { NetworkInspectionBoundaryVisual } from './components/NetworkSecurityVisuals'
 import { NGFWCipherAnalyzer } from './workshop/NGFWCipherAnalyzer'
 import { TLSInspectionLab } from './workshop/TLSInspectionLab'
 import { IDSSignatureUpdater } from './workshop/IDSSignatureUpdater'
@@ -11,6 +12,7 @@ import { VendorMigrationMatrix } from './workshop/VendorMigrationMatrix'
 import { ZTNAPQCDesigner } from './workshop/ZTNAPQCDesigner'
 import { NetworkTelemetryAnalyzer } from './workshop/NetworkTelemetryAnalyzer'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -110,6 +112,9 @@ export const NetworkSecurityPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
     questions={SECTION_QUESTIONS}
+    visual={
+      <ModuleVisualTab moduleId={manifest.id} diagram={<NetworkInspectionBoundaryVisual />} />
+    }
     description="Prepare NGFWs, IDS/IPS, and network security appliances for post-quantum cryptography. Covers TLS inspection impacts, DPI with larger PQC certs, vendor migration roadmaps, and PQC-aware zero trust network architecture."
     learn={(api) => <NetworkSecurityIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

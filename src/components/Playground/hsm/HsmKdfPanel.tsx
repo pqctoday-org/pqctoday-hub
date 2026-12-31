@@ -303,7 +303,7 @@ const Pbkdf2Panel = ({ onAlgoChange }: { onAlgoChange?: (algo: string) => void }
 
       <Button
         data-tour="pkcs-op-kdf-derive"
-        variant="gradient"
+        variant="primary"
         size="sm"
         className="w-full"
         onClick={handleDerive}
@@ -484,7 +484,7 @@ const HkdfPanel = ({ onAlgoChange }: { onAlgoChange?: (algo: string) => void } =
         <div className="flex items-center gap-3">
           <Button
             data-tour="pkcs-op-kdf-hkdf-ikm"
-            variant={ikmHandle ? 'outline' : 'gradient'}
+            variant={ikmHandle ? 'outline' : 'primary'}
             size="sm"
             onClick={handleGenIkm}
             disabled={loading}
@@ -603,7 +603,7 @@ const HkdfPanel = ({ onAlgoChange }: { onAlgoChange?: (algo: string) => void } =
 
       <Button
         data-tour="pkcs-op-kdf-derive"
-        variant="gradient"
+        variant="primary"
         size="sm"
         className="w-full"
         onClick={handleDerive}
@@ -804,7 +804,7 @@ const KbkdfPanel = ({
         <div className="flex items-center gap-3">
           <Button
             data-tour="pkcs-op-kdf-kbkdf-base"
-            variant={baseKeyHandle ? 'outline' : 'gradient'}
+            variant={baseKeyHandle ? 'outline' : 'primary'}
             size="sm"
             onClick={handleGenBase}
             disabled={loading}
@@ -914,7 +914,7 @@ const KbkdfPanel = ({
 
       <Button
         data-tour="pkcs-op-kdf-derive"
-        variant="gradient"
+        variant="primary"
         size="sm"
         className="w-full"
         onClick={handleDerive}
@@ -1022,7 +1022,7 @@ export const HsmKdfPanel = ({
           <Button
             variant="ghost"
             disabled
-            title="SP 800-108 Rev1 (Aug 2022) §4.3 / CKM_SP800_108_DOUBLE_PIPELINE_KDF — not yet implemented in this WASM build"
+            aria-label="KBKDF Double Pipeline (SP 800-108 Rev1 §4.3) — not yet implemented in this WASM build"
             className="flex-1 text-xs rounded-lg px-2 py-2 min-h-[36px] text-muted-foreground/40 cursor-not-allowed"
           >
             KBKDF DP

@@ -153,7 +153,7 @@ export const DockerPlaygroundView = () => {
               Enterprise Docker Simulation
             </h2>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+              <span className="type-small font-semibold px-2 py-0.5 rounded-[4px] bg-primary/10 text-primary border border-primary/20">
                 Sandbox
               </span>
             </div>

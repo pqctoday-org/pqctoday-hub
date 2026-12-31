@@ -4,9 +4,11 @@
 // view: a building opens its panel in place, with drawings of its rooms and what their cryptography
 // protects, without leaving the city.
 //
-// Navigation: the level and the open building live in the address (?level=, ?building=), so
-// browser Back, reload and shared links keep the visitor's place. Older links that name a room
-// (?room=) open the building that room belongs to, where the room is drawn.
+// Navigation: the level, the open building and the open story live in the address (?level=,
+// ?building=, ?story=), so reload and shared links keep the visitor's place. Opening one of them adds
+// a step to the browser's history: Back goes from a story to its building, then to the City, then to
+// the page before. Mode, filters and services rewrite the current step (useWorldAddress.ts). Older
+// links that name a room (?room=) open the building that room belongs to, where the room is drawn.
 //
 // Memory: only one level lives at a time. The city is a lazily loaded chunk and releases its 3D
 // scene when left; the Globe frame is mounted only while the Globe is shown.
@@ -21,7 +23,9 @@ import { ALL_BUILDINGS } from './cityBuildings'
 import { globeCrypto, globeLayersOf, type GlobeLayerCrypto } from './globeCrypto'
 import { globeRecordCards, type GlobeRecordCard } from './globeRecordCards'
 import { useWorldParams, WORLD_BREAK_MODES, type WorldLevel } from './useWorldParams'
+import { useWorldIntro } from './useWorldIntro'
 import type { BreakMode } from './worldCrypto'
+import { WorldIntroCard } from './WorldIntro'
 import { useWorldScreen } from './worldScreen'
 
 const CityView = lazy(() => import('./CityView').then((m) => ({ default: m.CityView })))
@@ -103,11 +107,14 @@ export function WorldView() {
 function WorldScene() {
   const navigate = useNavigate()
   const {
+    params,
     level,
     mode,
     setMode,
     quantumFocus,
     setQuantumFocus,
+    light,
+    setLight,
     buildingId,
     activeBuildingId,
     activeUseCaseId,
@@ -119,10 +126,12 @@ function WorldScene() {
     rawSite,
     rawVendor,
     rawLayer,
-    setParams,
+    activeStoryId,
+    rewrite,
     go,
     selectBuilding,
     selectUseCase,
+    selectStory,
   } = useWorldParams()
   // Bumped to reload the Globe at its starting view when Globe is chosen again.
   const [frameRun, setFrameRun] = useState(0)
@@ -190,6 +199,26 @@ function WorldScene() {
     }
   }, [onGlobe])
   const globePanel = panelOpen && onGlobe
+
+  // The first-visit card. When it closes, focus goes back to "How it works" unless it already moved on.
+  const intro = useWorldIntro(params, `${level}|${mode}|${activeBuildingId ?? ''}`)
+  const introShown = intro.open && !globePanel
+  const [tourRequested, setTourRequested] = useState(false)
+  const introWasShown = useRef(false)
+  useEffect(() => {
+    if (introShown) introWasShown.current = true
+    else if (introWasShown.current) {
+      introWasShown.current = false
+      const active = document.activeElement
+      if (!active || active === document.body)
+        boxRef.current?.querySelector<HTMLElement>('[data-world-how-it-works]')?.focus()
+    }
+  }, [introShown])
+  const takeTour = () => {
+    intro.close()
+    setTourRequested(true)
+    if (level !== 'city') go({ level: 'city' })
+  }
 
   // The Globe reads what cryptography protects from the Hub's own records, and follows the same
   // Protected / Quantum / AI switch as the City.
@@ -304,32 +333,26 @@ function WorldScene() {
         if (now.win === event.source && ('country' in data || 'site' in data)) {
           if (data.country !== undefined) now.country = data.country || null
           if (data.site !== undefined) now.site = data.site || null
-          setParams(
-            (prev) => {
-              const p = new URLSearchParams(prev)
-              if (typeof data.country === 'string' && data.country) p.set('country', data.country)
-              else if (data.country === null) p.delete('country')
-              if (typeof data.site === 'string' && data.site) p.set('site', data.site)
-              else if (data.site === null) p.delete('site')
-              return p
-            },
-            { replace: true }
-          )
+          rewrite((prev) => {
+            const p = new URLSearchParams(prev)
+            if (typeof data.country === 'string' && data.country) p.set('country', data.country)
+            else if (data.country === null) p.delete('country')
+            if (typeof data.site === 'string' && data.site) p.set('site', data.site)
+            else if (data.site === null) p.delete('site')
+            return p
+          })
         }
         return
       }
       if (data?.type === 'pqc-world-site-opened') {
         if (isId(data.site) && isId(data.layer)) logWorldGlobeSiteOpened(data.site, data.layer)
         if (isId(data.site)) {
-          setParams(
-            (prev) => {
-              const p = new URLSearchParams(prev)
-              p.set('site', data.site!)
-              p.delete('country')
-              return p
-            },
-            { replace: true }
-          )
+          rewrite((prev) => {
+            const p = new URLSearchParams(prev)
+            p.set('site', data.site!)
+            p.delete('country')
+            return p
+          })
         }
         return
       }
@@ -360,12 +383,14 @@ function WorldScene() {
       window.removeEventListener('message', onMessage)
       window.removeEventListener('keydown', forwardEscape)
     }
-  }, [go, navigate, onGlobe, setParams])
+  }, [go, navigate, onGlobe, rewrite])
 
   const goLevel = (l: WorldLevel) => {
     // Globe again restarts it at its starting view; City again closes the open building.
     if (l === 'globe' && onGlobe && !sitesOf && !rawLayer) setFrameRun((n) => n + 1)
-    else if (!(l === 'city' && level === 'city' && !buildingId)) go({ level: l })
+    else if (l === 'city' && level === 'city') {
+      if (buildingId) selectBuilding(null)
+    } else go({ level: l })
   }
 
   return (
@@ -402,13 +427,22 @@ function WorldScene() {
             onChangeMode={setMode}
             quantumFocus={quantumFocus}
             onChangeQuantumFocus={setQuantumFocus}
+            light={light}
+            onChangeLight={setLight}
             initialBuildingId={activeBuildingId}
             initialUseCaseId={activeUseCaseId}
+            initialStoryId={activeStoryId}
             initialRoomId={activeRoomId}
             highlightThreatId={highlightThreatId}
             onSelectBuilding={selectBuilding}
             onSelectUseCase={selectUseCase}
+            onSelectStory={selectStory}
             onOpenGlobe={(id) => go({ level: 'globe', sites: id })}
+            introOpen={introShown}
+            onCloseIntro={intro.close}
+            onHowItWorks={intro.show}
+            tourRequested={tourRequested}
+            onTourStarted={() => setTourRequested(false)}
           />
         </Suspense>
       )}
@@ -441,12 +475,29 @@ function WorldScene() {
         </div>
       )}
 
-      {onGlobe && !globePanel && (
+      {introShown && (
+        <WorldIntroCard
+          panelOpen={!onGlobe && !!activeBuildingId}
+          onSelect={intro.close}
+          onTour={takeTour}
+        />
+      )}
+
+      {onGlobe && !globePanel && !introShown && (
         <p className="glass-panel pointer-events-none absolute left-1/2 top-[3.6rem] z-30 max-w-[min(620px,80vw)] -translate-x-1/2 px-3 py-1 text-center text-xs text-fg2">
           <span className="font-semibold text-heading">
             Real-world footprint: the infrastructure the world runs on.
           </span>{' '}
-          Select a site to inspect its jurisdiction, vendor, and cryptographic protection.
+          Select a site to inspect its jurisdiction, vendor, and cryptographic protection.{' '}
+          <Button
+            variant="link"
+            type="button"
+            className="pointer-events-auto h-auto p-0 text-xs font-bold"
+            data-world-how-it-works
+            onClick={intro.show}
+          >
+            How it works
+          </Button>
         </p>
       )}
 

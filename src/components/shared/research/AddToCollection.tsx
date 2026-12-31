@@ -9,6 +9,7 @@ import { useMemo, useState, type FC } from 'react'
 import { Link } from 'react-router'
 import { Check, FolderPlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -145,16 +146,15 @@ export const AddToCollection: FC<{ record: RecordStateSource }> = ({ record }) =
             data-testid="add-to-collection-annotation"
           />
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant="gradient"
+            <RoleButton
+              emphasis="primary"
+              dense
               onClick={onSave}
               disabled={target === NEW && !name.trim()}
               data-testid="add-to-collection-save"
             >
               Save to collection
-            </Button>
+            </RoleButton>
             <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
               Done
             </Button>

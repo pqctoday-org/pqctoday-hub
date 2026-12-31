@@ -7,6 +7,7 @@
  * helpers the Shared author's other files reuse.
  */
 import type { ReactNode } from 'react'
+import { SchemeRoutingDecisionVisual } from '../SchemeRoutingDecisionVisual'
 import { Link } from 'react-router'
 import { AlertTriangle, CalendarClock, CheckCircle2, Info, XCircle } from 'lucide-react'
 import type { StandardRef } from '@/data/standardsRegistry'
@@ -208,6 +209,7 @@ export const FourQuestions = () => (
     <TableTermKey />
 
     <H3>One question per scheme</H3>
+    <SchemeRoutingDecisionVisual />
     <div className="overflow-x-auto rounded-lg border border-border">
       <table className="w-full min-w-[720px] text-left text-xs">
         <thead className="bg-muted/60 text-muted-foreground">

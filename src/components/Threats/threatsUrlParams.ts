@@ -5,13 +5,14 @@
  * 2026-09-23, so a shared link opened the unfiltered list — or, on a first
  * visit, the role picker — instead of the threat).
  *
- * Keep runtime imports to the tiny, data-free `threatRowRules`: MainLayout
+ * Keep runtime imports to the tiny, data-free `threatRowRules` and `threatRecordTypes`: MainLayout
  * imports `isThreatsDeepLink` into the app shell, so anything this module
  * pulled in (the threats CSV above all) would land in every visitor's boot
  * bundle.
  */
 import type { ThreatClass } from './threatClassification'
 import type { ThreatItem } from '@/data/threatsData'
+import { inThreatRecordView, type ThreatRecordType } from '@/data/threatRecordTypes'
 import {
   canonicalThreatIndustry,
   THREAT_INDUSTRY_ALIASES,
@@ -114,6 +115,21 @@ export function resolveIndustryParam(
 }
 
 /**
+ * True when the picked industries have published records but none of `type`: the page's default
+ * type would show an empty list, so the page shows their background records and says so.
+ * Decided from the rows themselves, never from industry names.
+ */
+export function industriesLackRecordType(
+  industries: readonly string[],
+  type: ThreatRecordType,
+  rows: readonly Pick<ThreatItem, 'industry' | 'recordType'>[]
+): boolean {
+  if (industries.length === 0) return false
+  const own = rows.filter((r) => industries.includes(r.industry))
+  return own.length > 0 && !own.some((r) => inThreatRecordView(r, type))
+}
+
+/**
  * `/threats?industry=<industry>` when that filter lands on at least one
  * published threat, else null — a sector whose threats are all drafted
  * (awaiting a source) is not linked to, rather than linked to an empty or
@@ -123,9 +139,9 @@ export function threatsIndustryHref(
   industry: string,
   rows: readonly Pick<ThreatItem, 'industry'>[]
 ): string | null {
-  return resolveIndustryParam(industry, rows).length
-    ? `/threats?industry=${encodeURIComponent(industry)}`
-    : null
+  // The page's own name for the sector is written, never an older one the caller may hold.
+  const sectors = resolveIndustryParam(industry, rows)
+  return sectors.length ? `/threats?industry=${encodeURIComponent(sectors.join(','))}` : null
 }
 
 /** The threat classes `?class=` accepts. */
@@ -185,6 +201,20 @@ export function matchesThreatQuery(item: ThreatItem, query: string): boolean {
     return fields.some((f) => wordStart.test(f))
   }
   return fields.some((f) => f.includes(q))
+}
+
+/** The two sides of the page: attacks on the cryptography itself, and attacks that get round it. */
+export const THREAT_SIDES = ['quantum', 'ai'] as const
+export type ThreatSide = (typeof THREAT_SIDES)[number]
+
+/** `?side=` → the side of the page. Quantum is the default and has no key; unknown values open it. */
+export function threatSideParam(params: URLSearchParams): ThreatSide {
+  return params.get('side')?.trim().toLowerCase() === 'ai' ? 'ai' : 'quantum'
+}
+
+/** The AI side, or one AI attack record on it. */
+export function aiAttacksHref(id?: string): string {
+  return id ? `/threats?side=ai&open=${encodeURIComponent(id)}` : '/threats?side=ai'
 }
 
 /** `?view=horizon` — open scrolled to the CRQC Threat Horizon section. */
@@ -276,6 +306,7 @@ const DEEP_LINK_PARAMS = [
   'threattab',
   'cross',
   'country',
+  'side',
 ] as const
 
 /** Is this a link into specific Threats content (a threat, a filtered set)?

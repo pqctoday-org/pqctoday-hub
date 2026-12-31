@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { threatsData } from '@/data/threatsData'
+import { INDUSTRY_TO_THREATS_MAP } from '@/data/assessmentReferenceData'
+import { AVAILABLE_INDUSTRIES } from '@/hooks/assessmentData'
 import { CITY_BUILDINGS } from './cityBuildings'
 import { buildingThreats } from './cityThreats'
 import { storyBuilding, storyById, THREAT_STORY } from './cityTour'
@@ -22,6 +24,7 @@ import {
 import {
   buildingForThreat,
   buildingForUseCase,
+  knownIndustryTarget,
   targetForIndustry,
   targetForLearnModule,
   targetForLibraryRef,
@@ -131,6 +134,37 @@ describe('links into the World', () => {
       expect(hasWorldMechanism(m), m).toBe(true)
       expect(targetForMechanism(m, useCases)?.buildingId, m).toBeTruthy()
     }
+  })
+
+  it('opens a building chosen for every industry name of Assess, Threats and the Landscape', () => {
+    const names = new Set([
+      ...AVAILABLE_INDUSTRIES,
+      ...Object.keys(INDUSTRY_TO_THREATS_MAP),
+      ...threatsData.map((t) => t.industry),
+      ...useCases.map((u) => u.industry),
+    ])
+    expect(names.size).toBeGreaterThan(24)
+    const buildings = new Set(CITY_BUILDINGS.map((b) => b.id))
+    const unresolved = [...names].filter((n) => !knownIndustryTarget(n, useCases))
+    expect(unresolved, 'names that would fall back to the office tower unnoticed').toEqual([])
+    for (const n of names) {
+      const id = targetForIndustry(n, useCases)?.buildingId
+      expect(id, n).toBe(knownIndustryTarget(n, useCases)?.buildingId)
+      expect(buildings.has(id ?? ''), n).toBe(true)
+    }
+    // The shared tower stands only for the names that belong to no single sector.
+    expect(
+      [...names]
+        .filter(
+          (n) => targetForIndustry(n, useCases)?.buildingId === 'office-tower-every-organisation'
+        )
+        .sort()
+    ).toEqual(['Cross-Industry', 'Cross-cutting & Other', 'Other'])
+    expect(targetForIndustry('Education', useCases)?.buildingId).toBe('university-campus')
+    expect(targetForIndustry('Manufacturing', useCases)?.buildingId).toBe(
+      'smart-home-factory-floor'
+    )
+    expect(knownIndustryTarget('Not an industry', useCases)).toBeUndefined()
   })
 
   it('normalises Globe country names, vendor ids and algorithm mechanism families', () => {

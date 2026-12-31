@@ -217,7 +217,7 @@ export const StatefulSignPanel = ({ family }: { family: StatefulFamily }) => {
       <div className="space-y-2">
         <div className="flex items-center gap-2">
           <Button
-            variant="gradient"
+            variant="primary"
             size="sm"
             onClick={handleGenKeys}
             disabled={loadingOp !== null}
@@ -259,7 +259,7 @@ export const StatefulSignPanel = ({ family }: { family: StatefulFamily }) => {
           />
           <div className="flex gap-2">
             <Button
-              variant="gradient"
+              variant="primary"
               size="sm"
               onClick={handleSign}
               disabled={loadingOp !== null || remaining === 0}

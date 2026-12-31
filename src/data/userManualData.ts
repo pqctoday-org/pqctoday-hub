@@ -92,7 +92,7 @@ export const pageManuals: Record<PageId, PageManual> = {
       },
       {
         heading: 'Globe View: Infrastructure Layers & Country Presence',
-        body: 'Switch to Globe to inspect real-world infrastructure pins and corridors (submarine cables, QKD backbones, HSM sites, PKI authorities, chip fabs, quantum hardware makers, and AI security labs). The Globe opens with a clean core infrastructure preset and a one-click Show all 61 layers toggle. Click any highlighted jurisdiction — including national drawers, the European Union drawer, or Global & International — to inspect its Timeline milestones, Compliance frameworks, and Leaders, or open any pin to read its verified source quote.',
+        body: 'Switch to Globe to inspect real-world infrastructure pins and corridors (submarine cables, HSM sites, PKI authorities, chip fabs, quantum hardware makers, and AI security labs). The Globe opens with a clean core infrastructure preset and a one-click Show all 61 layers toggle. Click any highlighted jurisdiction — including national drawers, the European Union drawer, or Global & International — to inspect its Timeline milestones, Compliance frameworks, and Leaders, or open any pin to read its verified source quote.',
       },
       {
         heading: 'Phone 2D Atlas, Map, Tour & Sites',
@@ -109,7 +109,7 @@ export const pageManuals: Record<PageId, PageManual> = {
       'Prefer a relationship graph over a spatial map? Open Navigate for the 3D knowledge graph.',
     ],
     relatedLinks: [
-      { label: 'Quantum Threats', to: '/threats' },
+      { label: 'Threats', to: '/threats' },
       { label: 'Global Timeline', to: '/timeline' },
       { label: 'PQC Algorithms', to: '/algorithms?tab=landscape' },
       { label: 'Knowledge Graph', to: '/navigate' },
@@ -282,7 +282,7 @@ export const pageManuals: Record<PageId, PageManual> = {
     relatedLinks: [
       { label: 'Crypto Library', to: '/library' },
       { label: 'AI Library', to: '/ai' },
-      { label: 'Quantum Threats', to: '/threats' },
+      { label: 'Threats', to: '/threats' },
       { label: 'World Globe', to: '/world' },
     ],
   },
@@ -370,13 +370,25 @@ export const pageManuals: Record<PageId, PageManual> = {
   },
 
   threats: {
-    title: 'Quantum Threats',
+    title: 'Threats',
     summary:
-      'Explore industry-specific quantum threat records showing which cryptographic assets and protocols are at risk, cryptanalytic horizon estimates, and candidate PQC replacements.',
+      'Explore attack scenarios by industry: which cryptography each one puts at risk, how urgent it is to study, and the candidate PQC response. A switch at the top moves between the Quantum side and the AI side.',
     sections: [
       {
+        heading: 'Quantum and AI Sides',
+        body: 'The switch beside the page title chooses the side. Quantum lists what an attacker with a cryptographically relevant quantum computer could do. AI is for cases in which AI helped the attacker, or in which an AI system was the target; none breaks the mathematics of cryptography. Each record says which part AI had, names who reports the case, links to its saved source, and marks a research demonstration as such. ?side=ai opens the AI side directly.',
+      },
+      {
+        heading: 'Threat Scenarios and Background Records',
+        body: 'The list, the counts and At a glance are about threat scenarios only. Policy, guidance, milestones and similar records are not attacks: open them with "Background records (policy, guidance, milestones)" under the list or in the filters. An old link to one of them still opens it.',
+      },
+      {
+        heading: 'What Severity Means',
+        body: 'Critical, High, Medium and Low are the order this site suggests you study the scenarios in. The level is an editorial label based on the consequence, how long the exposure lasts and how hard migration is. There is no score or fixed threshold behind it, and it does not say how likely an attack is.',
+      },
+      {
         heading: 'Industry, Severity & Protocol Filters',
-        body: 'Filter threats by industry, severity level (Critical, High, Medium-High, Medium, Low), threat class, record type, trust tier, or affected protocol lens. Use the search bar to match across titles, IDs, algorithms, and descriptions.',
+        body: 'Filter threats by industry, severity level (Critical, High, Medium, Low), threat class, trust tier, or affected protocol lens. Use the search bar to match across titles, IDs, algorithms, and descriptions.',
       },
       {
         heading: 'Rows, Table & Horizon Views',
@@ -384,11 +396,11 @@ export const pageManuals: Record<PageId, PageManual> = {
       },
       {
         heading: 'Threat Record Viewer',
-        body: 'The Record Viewer displays affected classical algorithms, at-risk protocols, candidate PQC replacements, evidence lineage and trust score badges, linked compliance frameworks, and related Hub records.',
+        body: 'The Record Viewer displays affected classical algorithms, at-risk protocols, candidate PQC replacements, evidence lineage and trust score badges, linked compliance frameworks, and related Hub records. When the World tells the scenario, See the story and See the building open it there.',
       },
       {
         heading: 'Sorting & Shareable URLs',
-        body: 'Sort threats by relevance to your role, severity, industry, or evidence lineage. URL params: ?industry= (comma-separated), ?severity= (legacy ?criticality= also works), ?open= (legacy ?id= also works), ?class=, ?protocol=, ?q=, ?sort=, ?dir=, and ?view=.',
+        body: 'Sort threats by relevance to your role, severity, industry, or evidence lineage. URL params: ?side= (ai opens the AI side), ?type=background (background records), ?industry= (comma-separated), ?severity= (legacy ?criticality= also works), ?open= (legacy ?id= also works), ?class=, ?protocol=, ?q=, ?sort=, ?dir=, and ?view=.',
       },
     ],
     tips: [

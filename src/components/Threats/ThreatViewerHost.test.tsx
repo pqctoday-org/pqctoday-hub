@@ -4,7 +4,8 @@ import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
-import type { ThreatItem } from '@/data/threatsData'
+import { threatsData, type ThreatItem } from '@/data/threatsData'
+import { threatSourceRecord } from '@/data/threatSourceRecord'
 import { MANIFESTS } from '@/components/PKILearning/manifest/registry'
 import { SOC_LEARN_MODULE_HREF, SOC_LEARN_MODULE_ID } from '@/data/socQuantumPlaybook'
 import { ThreatViewerHost } from './ThreatViewerHost'
@@ -382,5 +383,47 @@ describe('ThreatViewerHost — controlled Detection / Response tab (?threattab=)
       'aria-selected',
       'true'
     )
+  })
+})
+
+describe('ThreatViewerHost — opening, sources and links', () => {
+  it('opens at the top although the tab bar below scrolls its tab into view', () => {
+    const own = Element.prototype.scrollIntoView
+    // What a browser does with a tab that is below the fold of the viewer.
+    Element.prototype.scrollIntoView = function (this: Element) {
+      const scroller = this.closest('[data-slot="V6"]')?.parentElement
+      if (scroller) scroller.scrollTop = 700
+    }
+    try {
+      renderDialog(threat({}))
+      const scroller = document.querySelector('[data-slot="V6"]')?.parentElement
+      expect(scroller).toBeTruthy()
+      expect(scroller?.scrollTop).toBe(0)
+    } finally {
+      Element.prototype.scrollIntoView = own
+    }
+  })
+
+  it('links the Library record of its own source and never says that nothing is linked', () => {
+    const aero = threatsData.find((t) => t.threatId === 'AERO-009')!
+    renderDialog(aero)
+    const own = threatSourceRecord(aero)!.record
+    expect(within(screen.getByTestId('threat-source-record')).getByRole('link')).toHaveAttribute(
+      'href',
+      own.deepLink
+    )
+    expect(screen.queryByText(/No linked records yet/)).not.toBeInTheDocument()
+  })
+
+  it('does not say "not yet confirmed" beside a review date', () => {
+    renderDialog(threat({ lastVerified: '2026-12-31', sourceSaved: true }))
+    expect(screen.queryByText(/not yet confirmed/)).not.toBeInTheDocument()
+    expect(screen.getByText('Source document: saved copy checked on 2026-12-31')).toBeVisible()
+  })
+
+  it('lists no classical algorithm among the pitfalls of the replacement', () => {
+    renderDialog(threat({ pqcReplacement: 'Migrate from ECDSA to ML-DSA; keep AES-256.' }))
+    expect(screen.getByText('ML-DSA / Dilithium')).toBeInTheDocument()
+    expect(screen.queryByText(/\(Classical\)/)).not.toBeInTheDocument()
   })
 })

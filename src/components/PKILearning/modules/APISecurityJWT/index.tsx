@@ -4,6 +4,7 @@ import type { FC } from 'react'
 import { Search, PenLine, Layers, Lock, BarChart3, Activity, ShieldAlert } from 'lucide-react'
 import { APISecurityIntroduction } from './components/APISecurityIntroduction'
 import { APISecurityExercises } from './components/APISecurityExercises'
+import { JwtTokenSizeVisual } from './components/APISecurityVisuals'
 import { JWTInspector } from './workshop/JWTInspector'
 import { PQCJWTSigning } from './workshop/PQCJWTSigning'
 import { HybridJWT } from './workshop/HybridJWT'
@@ -12,6 +13,7 @@ import { TokenSizeAnalyzer } from './workshop/TokenSizeAnalyzer'
 import { JOSEProtocolMatrixAudit } from './workshop/JOSEProtocolMatrixAudit'
 import { JWTAttackLab } from './workshop/JWTAttackLab'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -123,6 +125,7 @@ export const APISecurityJWTModule: FC = () => (
     questions={SECTION_QUESTIONS}
     title="API Security & JWT with PQC"
     description="JWT/JWS/JWE with post-quantum algorithms — ML-DSA signing, ML-KEM key agreement, and OAuth 2.0 migration."
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<JwtTokenSizeVisual />} />}
     learn={(api) => <APISecurityIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (
       <APISecurityExercises

@@ -18,6 +18,7 @@ import {
   ScrollText,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
+import { GovernanceOperatingModelMap } from './GovernanceOperatingModelMap'
 import { LearnStepper } from '@/components/PKILearning/LearnStepper'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import { RoleButton } from '@/components/grammar'
@@ -88,6 +89,7 @@ const Step1WhyRaciPolicy: React.FC = () => (
               </p>
             </div>
           </div>
+          <GovernanceOperatingModelMap />
         </div>
       </section>
     </ReaderSubsection>

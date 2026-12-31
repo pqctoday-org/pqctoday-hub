@@ -7,6 +7,7 @@
 import { useMemo, useState, type FC } from 'react'
 import { Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { Textarea } from '@/components/ui/textarea'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { useModuleStore } from '@/store/useModuleStore'
@@ -184,15 +185,15 @@ export const ResearchQuestionForm: FC = () => {
           </div>
         ))}
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            size="sm"
-            variant="gradient"
+          <RoleButton
+            emphasis="primary"
+            dense
             onClick={onSave}
             disabled={!draft.question.trim()}
             data-testid="research-question-save"
           >
             Save question
-          </Button>
+          </RoleButton>
           {note && (
             <span className="type-small text-muted-foreground" role="status">
               {note}

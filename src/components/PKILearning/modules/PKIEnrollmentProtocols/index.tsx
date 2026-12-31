@@ -3,10 +3,12 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { useCallback, useState } from 'react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 import { WORKSHOP_STEPS } from './constants'
 import { EnrollmentIntroduction } from './components/EnrollmentIntroduction'
 import { PKIEnrollmentExercises } from './components/PKIEnrollmentExercises'
+import { PqcEnrollmentSequenceVisual } from './components/EnrollmentVisuals'
 import { KeyGenStep } from './workshop/KeyGenStep'
 import { CmpInitialReq } from './workshop/CmpInitialReq'
 import { EstSimpleEnroll } from './workshop/EstSimpleEnroll'
@@ -33,6 +35,7 @@ export const PKIEnrollmentProtocolsModule: FC = () => {
       manifest={manifest}
       questions={SECTION_QUESTIONS}
       description="RFC 7030 (EST) and RFC 9810 (CMP, obsoletes RFC 4210) — hands-on PQC certificate enrollment with real OpenSSL 3.6 WASM crypto + an in-browser mock CA."
+      visual={<ModuleVisualTab moduleId={manifest.id} diagram={<PqcEnrollmentSequenceVisual />} />}
       learn={(api) => <EnrollmentIntroduction onNavigateToWorkshop={() => api.goToWorkshop()} />}
       exercises={(api) => (
         <PKIEnrollmentExercises onNavigateToWorkshop={(step) => api.goToWorkshop(step ?? 0)} />

@@ -6,6 +6,7 @@ import {
 import { useCallback, useState } from 'react'
 import { Construction, ExternalLink, Mail, MessageSquare } from 'lucide-react'
 import { Button } from './button'
+import { RoleButton } from '@/components/grammar'
 import { useDisclaimerStore } from '../../store/useDisclaimerStore'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 
@@ -67,14 +68,14 @@ export function DisclaimerModal() {
           >
             {showFull ? 'Less' : 'More'}
           </Button>
-          <Button
-            variant="gradient"
-            size="sm"
+          <RoleButton
+            emphasis="primary"
+            dense
             className="min-h-touch h-auto px-3 text-xs"
             onClick={handleDismiss}
           >
             I Understand
-          </Button>
+          </RoleButton>
         </div>
         <div id="disclaimer-full" hidden={!showFull} className="basis-full pb-1.5">
           <DisclaimerText className="text-xs" />

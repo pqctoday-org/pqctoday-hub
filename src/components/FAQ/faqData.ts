@@ -160,25 +160,25 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'What is a "Harvest Now, Decrypt Later" (HNDL) attack?',
         answer:
-          'In an HNDL attack, an adversary intercepts and stores encrypted communications today with the intent of decrypting them once a sufficiently powerful quantum computer becomes available. Data with long confidentiality requirements — such as state secrets, health records, and financial data — is especially at risk. The Threats dashboard quantifies HNDL exposure windows across industries.',
+          'In an HNDL attack, an adversary intercepts and stores encrypted communications today with the intent of decrypting them once a sufficiently powerful quantum computer becomes available. Data with long confidentiality requirements — such as state secrets, health records, and financial data — is especially at risk. The Threats page marks the scenarios where recorded traffic can be read later, industry by industry.',
         deepLink: '/threats',
       },
       {
         question: 'What is HNFL (Harvest Now, Forge Later)?',
         answer:
-          'Harvest Now, Forge Later (HNFL) is a threat where an adversary collects signed artifacts and public keys today, waiting until a quantum computer can forge valid digital signatures to impersonate trusted entities. This threatens long-lived code signing certificates, firmware authentication, and legal non-repudiation. The Threats dashboard models HNFL risk timelines alongside HNDL.',
+          'Harvest Now, Forge Later (HNFL) is a threat where an adversary collects signed artifacts and public keys today, waiting until a quantum computer can forge valid digital signatures to impersonate trusted entities. This threatens long-lived code signing certificates, firmware authentication, and legal non-repudiation. The Threats page marks the scenarios where signatures could be forged later, alongside HNDL.',
         deepLink: '/threats',
       },
       {
         question: 'What is a CRQC and when might one exist?',
         answer:
-          "A Cryptographically Relevant Quantum Computer (CRQC) can run an attack such as Shor's algorithm against a specified production key size. GRI's 2025 Quantum Threat Timeline survey averages the lower and upper ends of experts' likelihood bins to about 28-49% within 10 years of the survey (around 2035) and 51-70% within 15 years (around 2040). The survey's reference task is breaking RSA-2048 within 24 hours. These are uncertain, opinion-based ranges, not measured arrival probabilities or a most-likely year. For migration planning, compare your data's confidentiality lifetime and migration lead time with multiple threat scenarios rather than wait for a predicted Q-Day. The Threats dashboard provides the source and scenario context.",
+          "A Cryptographically Relevant Quantum Computer (CRQC) can run an attack such as Shor's algorithm against a specified production key size. GRI's 2025 Quantum Threat Timeline survey averages the lower and upper ends of experts' likelihood bins to about 28-49% within 10 years of the survey (around 2035) and 51-70% within 15 years (around 2040). The survey's reference task is breaking RSA-2048 within 24 hours. These are uncertain, opinion-based ranges, not measured arrival probabilities or a most-likely year. For migration planning, compare your data's confidentiality lifetime and migration lead time with multiple threat scenarios rather than wait for a predicted Q-Day. The Threats page provides the source and scenario context.",
         deepLink: '/threats',
       },
       {
         question: 'What industries face the highest quantum risk?',
         answer:
-          'Financial services, healthcare, government and defense, and critical infrastructure face the highest quantum risk due to their combination of long data confidentiality requirements, strict regulatory obligations, and high-value targets. Industries handling data with decades-long sensitivity windows are most exposed to HNDL attacks. The Threats dashboard ranks industry-specific risk levels with mitigation strategies.',
+          'Financial services, healthcare, government and defense, and critical infrastructure face the highest quantum risk due to their combination of long data confidentiality requirements, strict regulatory obligations, and high-value targets. Industries handling data with decades-long sensitivity windows are most exposed to HNDL attacks. The Threats page lists the published scenarios for each industry with a candidate response; its severity is a study order, not a risk rating.',
         deepLink: '/threats',
       },
       {
@@ -200,9 +200,9 @@ export const FAQ_DATA: FAQCategory[] = [
         deepLink: '/learn/pqc-101',
       },
       {
-        question: 'How many industries does the PQC Today Threats dashboard cover?',
+        question: 'What does the PQC Today Threats page cover?',
         answer:
-          'The Threats dashboard covers over 20 industries, each with detailed threat criticality levels, HNDL and HNFL risk assessments, and actionable mitigation strategies. Industries span financial services, healthcare, government, telecom, energy, automotive, aerospace, IoT, payment card, supply chain, media/DRM, legal/eSignature, and more. The dashboard allows filtering by industry to see sector-specific threat profiles and compliance requirements.',
+          'The Threats page has two sides. Quantum lists attack scenarios by industry, such as finance, healthcare, government, telecom, energy and automotive, each with a severity, whether data could be read later (HNDL) or signatures forged later (HNFL), the algorithms at risk, a candidate response and its source. AI is for attacks in which AI helps the attacker without breaking the mathematics of cryptography; a record appears there once its source has been reviewed. Policy, guidance and milestone records are kept apart as background records and are not counted as threats.',
         deepLink: '/threats',
       },
       {
@@ -908,7 +908,7 @@ export const FAQ_DATA: FAQCategory[] = [
         id: 'world-globe',
         question: 'What is the World page (/world)?',
         answer:
-          'The World page (/world) opens on an interactive City of everyday buildings showing the cryptography behind each industry’s services, what a quantum computer or AI-assisted attack changes, and how far each has moved to post-quantum algorithms. You can switch to the 3D Globe (or a 2D atlas and sites directory on phones) to explore 637 verified real-world infrastructure sites and 72 routes across 61 layers, each backed by source quotes and linked to Hub timelines, compliance frameworks, leaders, vendors, and learning modules.',
+          'The World page (/world) opens on an interactive City of everyday buildings showing the cryptography behind each industry’s services, what a quantum computer or AI-assisted attack changes, and how far each has moved to post-quantum algorithms. You can switch to the 3D Globe (or a 2D atlas and sites directory on phones) to explore 652 infrastructure sites (120 of them illustrative country or region points) and 72 illustrative routes across 61 layers, each backed by source quotes and linked to Hub timelines, compliance frameworks, leaders, vendors, and learning modules.',
         deepLink: '/world',
       },
       {

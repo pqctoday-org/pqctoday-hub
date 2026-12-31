@@ -24,6 +24,7 @@ import { Button } from '@/components/ui/button'
 import { Expander, RoleButton } from '@/components/grammar'
 import { HybridRisks, HybridPositions } from './HybridRisksAndPositions'
 import { CombinerComparison } from './CombinerComparison'
+import { HybridSignatureDecisionVisual } from './HybridSignatureDecisionVisual'
 import { HybridInCryptoApis } from './HybridInCryptoApis'
 import { SourcedSectionPanel } from '@/components/PKILearning/common/SourcedSection'
 import { PROTOCOL_DESIGN_SECTION } from '../data/protocolDesignSection'
@@ -947,6 +948,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
         </div>
 
         {/* Construction taxonomy table */}
+        <HybridSignatureDecisionVisual />
+
         <div className="overflow-x-auto">
           <table className="w-full text-sm border-collapse">
             <thead>

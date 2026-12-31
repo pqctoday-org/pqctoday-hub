@@ -55,7 +55,7 @@ export const renderPqcSupport = (support: string): React.ReactElement => {
   }
   return (
     <span
-      className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border ${badgeClass}`}
+      className={`type-small inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] border ${badgeClass}`}
     >
       {support || 'Unknown'}
     </span>
@@ -66,7 +66,7 @@ export const renderQuantumTech = (quantumTech: string | undefined): React.ReactE
   if (!quantumTech) return null
   return (
     <span
-      className="type-small px-1.5 py-0.5 rounded-full font-bold border bg-status-info/10 text-status-info border-status-info/20"
+      className="type-small px-1.5 py-0.5 rounded-[4px] font-bold border bg-status-info/10 text-status-info border-status-info/20"
       title="Quantum hardware technology"
     >
       {quantumTech}
@@ -290,13 +290,20 @@ const CertTypeBadge: React.FC<{
   ) : null
 
   if (count <= 1) {
+    const certTitle = [
+      config.noun,
+      hasPqc ? `PQC: ${newest.pqcAlgorithms}` : null,
+      newest.classicalOnly ? 'classical only: covers no PQC algorithm' : null,
+    ]
+      .filter(Boolean)
+      .join(' — ')
     return (
       <a
         href={newest.certLink}
         target="_blank"
         rel="noopener noreferrer"
         onClick={(e) => e.stopPropagation()}
-        title={`${config.noun}${hasPqc ? ` — PQC: ${newest.pqcAlgorithms}` : ''}${newest.classicalOnly ? ' — classical only: covers no PQC algorithm' : ''}`}
+        title={certTitle}
         className={badgeClass}
       >
         {config.label}
@@ -330,7 +337,12 @@ const CertTypeBadge: React.FC<{
             return rect ? computePopoverPosition(rect, certsOfType) : null
           })
         }}
-        title={`${count} ${config.plural}${scopeNote}${hasPqc ? ` — newest covers PQC: ${newest.pqcAlgorithms}` : ''}`}
+        title={[
+          `${count} ${config.plural}${scopeNote}`,
+          hasPqc ? `newest covers PQC: ${newest.pqcAlgorithms}` : null,
+        ]
+          .filter(Boolean)
+          .join(' — ')}
         className={`h-auto ${badgeClass}`}
       >
         {config.label}

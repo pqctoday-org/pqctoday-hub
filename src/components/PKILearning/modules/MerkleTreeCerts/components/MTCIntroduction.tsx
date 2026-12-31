@@ -16,6 +16,7 @@ import {
   MTC_STANDALONE_PROOF_BYTES,
   MTC_LANDMARK_PROOF_BYTES,
 } from '../data/mtcConstants'
+import { MtcHandshakeSizeVisual, MtcTrustBoundaryVisual } from './MTCVisuals'
 
 interface AdoptionActor {
   actor: string
@@ -191,12 +192,13 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             </div>
           </div>
         </div>
-        <p className="text-foreground/80 leading-relaxed">
+        <p className="text-foreground/80 leading-relaxed mb-4">
           These larger authentication messages can challenge clients or networks with strict size,
           memory, or latency constraints. The effect depends on the client, chain, transport, and
           connection; the figures above are a component model, not measured connection times or a
           universal client-size limit.
         </p>
+        <MtcHandshakeSizeVisual />
         <SectionQuestions section="cert-bloat" items={SECTION_QUESTIONS} />
       </section>
 
@@ -281,26 +283,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
           </div>
         </div>
 
-        {/* ASCII-style tree diagram */}
-        <div className="bg-muted/50 rounded-lg p-4 border border-border font-mono text-xs overflow-x-auto">
-          <div className="text-center text-primary font-bold mb-1">Subtree Hash (signed by CA)</div>
-          <div className="text-center text-muted-foreground mb-1">
-            &darr;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&darr;
-          </div>
-          <div className="text-center text-foreground mb-1">
-            &nbsp;&nbsp;H(1,2)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;H(3,4)
-          </div>
-          <div className="text-center text-muted-foreground mb-1">
-            &darr;&nbsp;&darr;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&darr;&nbsp;&darr;
-          </div>
-          <div className="text-center text-success">
-            Cert 1&nbsp;&nbsp;Cert 2&nbsp;&nbsp;&nbsp;&nbsp;Cert 3&nbsp;&nbsp;Cert 4
-          </div>
-          <div className="text-center text-muted-foreground mt-2 type-code">
-            To prove Cert 3 belongs to the batch, provide: H(Cert 4) + H(1,2) &rarr; recompute up to
-            root
-          </div>
-        </div>
+        <MtcTrustBoundaryVisual />
         <SectionQuestions section="how-mtc-works" items={SECTION_QUESTIONS} />
       </section>
 

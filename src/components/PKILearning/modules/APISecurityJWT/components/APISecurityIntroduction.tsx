@@ -3,6 +3,7 @@ import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestio
 import React from 'react'
 import { Link } from 'react-router'
 import { DPoPProofSizeExample } from './DPoPProofSizeExample'
+import { JweKeyAgreementVisual, JwtTokenSizeVisual } from './APISecurityVisuals'
 import {
   KeyRound,
   ShieldCheck,
@@ -315,52 +316,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             must still check that <code className="text-foreground/70">&quot;alg&quot;</code> is one
             it expects for that key before decrypting.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <div className="text-xs font-bold text-destructive mb-2">
-                Classical: ECDH-ES Key Agreement
-              </div>
-              <div className="space-y-2 text-center">
-                <div className="p-2 rounded bg-muted text-foreground text-xs font-bold">
-                  Sender generates ephemeral EC keypair
-                </div>
-                <div className="text-muted-foreground">&darr;</div>
-                <div className="p-2 rounded bg-destructive/10 text-status-error text-xs font-bold">
-                  ECDH(ephemeral_sk, recipient_pk) &rarr; shared secret
-                </div>
-                <div className="text-muted-foreground">&darr;</div>
-                <div className="p-2 rounded bg-muted text-foreground text-xs font-bold">
-                  Concat KDF &rarr; Content Encryption Key (CEK)
-                </div>
-              </div>
-              <p className="type-small text-muted-foreground mt-2">
-                ECDH falls to Shor&apos;s algorithm on a CRQC (discrete log on elliptic curves).
-              </p>
-            </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <div className="text-xs font-bold text-success mb-2">PQC: ML-KEM Encapsulation</div>
-              <div className="space-y-2 text-center">
-                <div className="p-2 rounded bg-success/10 text-success text-xs font-bold">
-                  ML-KEM.Encaps(recipient_pk) &rarr; (ct, shared_secret)
-                </div>
-                <div className="text-muted-foreground">&darr;</div>
-                <div className="p-2 rounded bg-success/10 text-success text-xs font-bold">
-                  HPKE key schedule(shared_secret) &rarr; AEAD key + nonce
-                  <div className="type-small font-normal">
-                    the suite&apos;s KDF (SHAKE256 in the ML-KEM suites)
-                  </div>
-                </div>
-                <div className="text-muted-foreground">&darr;</div>
-                <div className="p-2 rounded bg-muted text-foreground text-xs font-bold">
-                  AES-256-GCM-Encrypt(key, nonce, payload, AAD = header) &rarr; ciphertext
-                </div>
-              </div>
-              <p className="type-small text-muted-foreground mt-2">
-                ML-KEM is a lattice-based KEM with no known quantum attack at its standardized
-                parameters.
-              </p>
-            </div>
-          </div>
+          <JweKeyAgreementVisual />
         </div>
         <SectionQuestions section="jwe" />
       </section>
@@ -480,48 +436,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             signature bytes. This has cascading effects on HTTP headers, cookies, bandwidth, and
             storage.
           </p>
-          <div className="space-y-3">
-            <div>
-              <div className="flex justify-between text-xs mb-1">
-                <span className="text-muted-foreground">ES256 JWT (355 B)</span>
-                <span className="font-mono text-foreground">355 B</span>
-              </div>
-              <div className="w-full bg-muted rounded-full h-3">
-                <div
-                  className="bg-success/60 h-3 rounded-full transition-all"
-                  style={{ width: '4.3%' }}
-                />
-              </div>
-            </div>
-            <div>
-              <div className="flex justify-between text-xs mb-1">
-                <span className="text-muted-foreground">ML-DSA-65 JWT (4,687 B)</span>
-                <span className="font-mono text-foreground">
-                  ~4.7 KB (4,412 B for the 3,309 B signature in base64url + 275 B for the rest)
-                </span>
-              </div>
-              <div className="w-full bg-muted rounded-full h-3">
-                <div
-                  className="bg-warning/60 h-3 rounded-full transition-all"
-                  style={{ width: '57%' }}
-                />
-              </div>
-            </div>
-            <div>
-              <div className="flex justify-between text-xs mb-1">
-                <span className="text-muted-foreground">
-                  Example header budget (varies by server)
-                </span>
-                <span className="font-mono text-destructive">8 KiB</span>
-              </div>
-              <div className="w-full bg-muted rounded-full h-3">
-                <div
-                  className="bg-destructive/60 h-3 rounded-full transition-all"
-                  style={{ width: '100%' }}
-                />
-              </div>
-            </div>
-          </div>
+          <JwtTokenSizeVisual />
           <div className="space-y-2">
             {[
               {

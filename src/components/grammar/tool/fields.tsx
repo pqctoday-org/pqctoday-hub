@@ -331,7 +331,7 @@ export function SwitchField({
       htmlFor={id}
       data-field="switch"
       className={cn(
-        'inline-flex min-h-touch cursor-pointer items-center gap-2 text-[13px] font-semibold',
+        'type-body inline-flex min-h-touch cursor-pointer items-center gap-2 font-semibold',
         disabled && 'cursor-not-allowed opacity-50',
         className
       )}

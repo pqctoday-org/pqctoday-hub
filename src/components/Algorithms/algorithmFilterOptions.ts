@@ -31,31 +31,24 @@ export const FUNCTION_ITEMS = [
   { id: 'Signature', label: 'Signature' },
 ]
 
-// Grade-A remediation Phase 2 (2026-08-02, PLAN-04-ALGORITHMS.md): the prior
-// "grounded-or-removed" pass (2026-07-28) only checked
-// algorithms_transitions_*.csv (the Transition Guide tab's data source) and
-// missed that the Detailed Comparison tab reads a SEPARATE file
-// (pqc_complete_algorithm_reference_*.csv) with its own, coarser `region`
-// vocabulary. The two files disagree — the reference CSV never uses bare
-// 'BSI', 'ANSSI', 'ECCG', 'ASD', 'CRYPTREC', 'ACN' or 'CCN' (only the
-// combined 'BSI/ANSSI'), while it DOES use 'KpqC', 'CACR' and 'Global',
-// none of which were in the old list. Net effect: 7 of the 10 old options
-// returned zero rows on Detailed Comparison, while real, citation-backed
-// values in the data (BSI/ANSSI, KpqC, CACR, Global, plus transitions-only
-// 'KR' and 'CN') were unreachable.
-//
-// Fixed by deriving `id` as the UNION of every distinct, non-blank `region` /
-// `Region` value actually present across BOTH loaded CSVs (verified directly
-// against pqc_complete_algorithm_reference_07302026.csv and
-// algorithms_transitions_07282026.csv — every id below has at least one row
-// with a real, dated status_url citation in one or both files). Values are
-// kept separate rather than merged (e.g. 'KpqC' vs 'KR', 'CACR' vs 'CN')
-// because the two CSVs tag conceptually-similar rows with different literal
-// strings and the comparison in useAlgorithmExplorer.ts is exact-string
-// (`algo.region !== filterRegion` / `t.region !== filterRegion`) — merging
-// them would require inventing match semantics not present in the data
-// itself. If a future data-cleanup pass consolidates the CSV vocabulary,
-// shrink this list to match.
+/**
+ * Region values that name a competition or an association instead of the country. The two data
+ * files use both forms for one country, so the page shows, filters and counts them as one region.
+ * The data keeps its own value; only what the reader sees goes through this map.
+ */
+export const REGION_ALIASES: ReadonlyMap<string, string> = new Map([
+  ['KpqC', 'KR'],
+  ['CACR', 'CN'],
+])
+
+/** The region a data value (or an older `?region=` link) is shown and filtered under. */
+export function shownRegion(region: string): string {
+  return REGION_ALIASES.get(region) ?? region
+}
+
+// One entry per shown region: every distinct region of the two files behind the page (the
+// Transition Guide's and the Detailed Comparison's), after REGION_ALIASES. The drift guard test
+// fails when a value in either file has no entry here, or an entry has no row.
 export const REGION_ITEMS = [
   { id: 'All', label: 'All Regions' },
   { id: 'NIST', label: 'NIST (US)' },
@@ -69,10 +62,8 @@ export const REGION_ITEMS = [
   { id: 'CRYPTREC', label: 'CRYPTREC (Japan)' },
   { id: 'ACN', label: 'ACN (Italy)' },
   { id: 'CCN', label: 'CCN (Spain)' },
-  { id: 'KpqC', label: 'KpqC (South Korea)' },
-  { id: 'KR', label: 'KR (South Korea, general)' },
-  { id: 'CACR', label: 'CACR (China)' },
-  { id: 'CN', label: 'CN (China, general)' },
+  { id: 'KR', label: 'KR (South Korea)' },
+  { id: 'CN', label: 'CN (China)' },
   { id: 'Global', label: 'Global' },
 ]
 
@@ -114,5 +105,6 @@ export function filterValueLabel(key: FilterKey, value: string): string {
             : null
   if (value === 'All') return 'All'
   if (key === 'level') return `Level ${value}`
-  return items?.find((i) => i.id === value)?.label ?? value
+  const id = key === 'region' ? shownRegion(value) : value
+  return items?.find((i) => i.id === id)?.label ?? value
 }

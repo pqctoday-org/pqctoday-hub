@@ -63,7 +63,7 @@ export const SaveRunToEvidence: FC<SaveRunToEvidenceProps> = ({
         onClick={onSave}
         disabled={disabled || busy || saved}
         data-testid={`${testId}-save`}
-        title="Keeps this run record in your browser so the evidence bundle can include it"
+        aria-label={saved ? 'Saved to my evidence' : 'Save this run record to my evidence bundle'}
       >
         {busy ? (
           <Loader2 size={14} className="mr-1 animate-spin" aria-hidden="true" />

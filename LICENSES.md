@@ -16,6 +16,10 @@ The generator is `scripts/sbom/notices.ts`; its inputs are in
 `src/data/licenses/`. The build fails when a shipped package, crate or engine
 has no recorded licence.
 
+The 3D City's models and its surface sheet (`public/models/world/city/`) were made
+for the Hub: the textures and the light in the models are computed, with no
+photograph, scan or third-party texture in them, so they fall under the Hub's own licence.
+
 The Hub's own licence is in [LICENSE](LICENSE). The SBOM on the About page lists
 the same components with their versions, and
 `public/data/pqctoday-sbom.cdx.json` is the machine-readable form.

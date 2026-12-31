@@ -148,8 +148,8 @@ export const ROUTE_SHARE: Partial<Record<string, { title: string; text?: string 
     text: 'Review an educational PQC priority model, candidate migration actions, and the assumptions behind them.',
   },
   '/threats': {
-    title: 'Quantum Threats Dashboard — Industry Risk Analysis',
-    text: 'Detailed analysis of quantum threats across industries — criticality ratings, at-risk cryptography, and PQC replacements.',
+    title: 'Threats — Quantum and AI Attacks on Cryptography',
+    text: 'Quantum threat scenarios by industry, with severity, at-risk cryptography and candidate PQC responses, and a separate side for AI-assisted attacks.',
   },
   '/timeline': {
     title: 'PQC Migration Timeline — Global Post-Quantum Cryptography Roadmap',

@@ -2,21 +2,15 @@
 // The Threats page's published records, joined to the city's buildings through the industries of
 // the use cases each building holds. The join uses the Threats page's own industry name map, so a
 // building shows exactly what the Threats page shows for the same industries.
+import { threatMatchesClass } from '@/components/Threats/threatClassification'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
-import { getThreatRecordType, type ThreatRecordType } from '@/data/threatRecordTypes'
-import { canonicalThreatIndustry, type ReviewedThreatClass } from '@/data/threatRowRules'
+import { isThreatScenario } from '@/data/threatRecordTypes'
+import { canonicalThreatIndustry } from '@/data/threatRowRules'
 import { threatsData, type ThreatData } from '@/data/threatsData'
 import type { CityBuilding } from './cityBuildings'
 
-/** Record types that describe an attack. Guidance, deadlines and milestones describe what is being done. */
-const ATTACK_TYPES: ReadonlySet<ThreatRecordType> = new Set([
-  'threat scenario',
-  'implementation vulnerability',
-])
-
-export function isAttack(t: ThreatData): boolean {
-  return ATTACK_TYPES.has(getThreatRecordType(t))
-}
+/** The attack scenarios of the Threats page. Guidance, deadlines and milestones describe what is being done. */
+export const isAttack = (t: ThreatData): boolean => isThreatScenario(t)
 
 const CROSS_INDUSTRY = 'Cross-Industry'
 
@@ -55,9 +49,6 @@ export function threatsUrl(industry: string, threatId?: string): string {
   return `/threats?industry=${encodeURIComponent(industry)}`
 }
 
-const hasClass = (ts: ThreatData[], c: Exclude<ReviewedThreatClass, 'both'>) =>
-  ts.some((t) => t.threatClass === c || t.threatClass === 'both')
-
 export function buildingThreats(
   b: CityBuilding,
   cases: IndustryUseCase[],
@@ -92,8 +83,8 @@ export function buildingThreats(
     other,
     status: attacks.length ? 'attacks' : other.length ? 'no-attack' : 'none',
     hasCritical: attacks.some((t) => t.criticality === 'Critical'),
-    decryptLater: hasClass(attacks, 'hndl'),
-    forgeLater: hasClass(attacks, 'hnfl'),
+    decryptLater: attacks.some((t) => threatMatchesClass(t, 'hndl')),
+    forgeLater: attacks.some((t) => threatMatchesClass(t, 'hnfl')),
   }
 }
 

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { PQCTestingIntroduction } from './components/PQCTestingIntroduction'
 import { PQCTestingExercises } from './components/PQCTestingExercises'
+import { TestingEvidenceLadderVisual } from './components/PQCTestingVisuals'
 import { PassiveDiscoveryLab } from './workshop/PassiveDiscoveryLab'
 import { ActivePQCScanner } from './workshop/ActivePQCScanner'
 import { PerformanceBenchmarkDesigner } from './workshop/PerformanceBenchmarkDesigner'
@@ -20,6 +21,7 @@ import { TVLALeakageAnalyzer } from './workshop/TVLALeakageAnalyzer'
 import { TestStrategyBuilder } from './workshop/TestStrategyBuilder'
 import { ACVPValidator } from './workshop/ACVPValidator'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { useModuleStore } from '@/store/useModuleStore'
@@ -151,6 +153,7 @@ export const PQCTestingValidationModule: FC = () => {
     <ModuleShell
       manifest={manifest}
       questions={SECTION_QUESTIONS}
+      visual={<ModuleVisualTab moduleId={manifest.id} diagram={<TestingEvidenceLadderVisual />} />}
       description="Design and execute testing strategies for post-quantum cryptography deployments. Covers passive crypto discovery, active scanning, performance benchmarking, interoperability testing, TVLA side-channel assessment, and building a comprehensive PQC test program."
       learn={(api) => <PQCTestingIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
       exercises={(api) => (

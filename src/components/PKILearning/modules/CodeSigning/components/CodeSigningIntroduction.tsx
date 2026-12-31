@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
+import { SecureBootChainMap } from './SecureBootChainMap'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Link } from 'react-router'
@@ -582,40 +583,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           </p>
 
           {/* Boot Chain Visualization */}
-          <div className="space-y-3">
-            {[
-              {
-                level: 'Root of Trust (boot ROM)',
-                desc: 'Immutable hardware anchor. Public key burned into OTP fuses or stored in TPM NVRAM. If compromised, the entire chain collapses.',
-                color: 'border-primary/50 bg-primary/5',
-              },
-              {
-                level: 'Bootloader Verification (UEFI Secure Boot)',
-                desc: 'UEFI firmware verifies the bootloader signature against keys in the Secure Boot database before allowing execution.',
-                color: 'border-secondary/50 bg-secondary/5',
-              },
-              {
-                level: 'OS Kernel & Driver Loading',
-                desc: 'Kernel signature verified. Signed drivers loaded into protected memory. Measured boot extends TPM PCR registers for remote attestation.',
-                color: 'border-success/50 bg-success/5',
-              },
-              {
-                level: 'Runtime Firmware (NIC, GPU, BMC)',
-                desc: 'Device firmware verified before execution. Over-the-air updates require re-verification against the trust chain before flashing.',
-                color: 'border-warning/50 bg-warning/5',
-              },
-            ].map((item, idx) => (
-              <React.Fragment key={item.level}>
-                {idx > 0 && (
-                  <div className="flex justify-center text-muted-foreground text-lg">&darr;</div>
-                )}
-                <div className={`rounded-lg p-4 border ${item.color}`}>
-                  <div className="text-sm font-bold text-foreground mb-1">{item.level}</div>
-                  <p className="text-xs text-muted-foreground">{item.desc}</p>
-                </div>
-              </React.Fragment>
-            ))}
-          </div>
+          <SecureBootChainMap />
 
           {/* CNSA 2.0 Callout */}
           <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">

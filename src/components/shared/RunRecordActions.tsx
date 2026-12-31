@@ -51,7 +51,7 @@ export const RunRecordActions: FC<RunRecordActionsProps> = ({
           size="sm"
           onClick={onDownload}
           data-testid={`${testId}-download`}
-          title="Downloads a JSON file with this run's inputs, results, the site build it ran on and what it does not show"
+          aria-label="Download run record as JSON including inputs, results, build, and scope notes"
         >
           <Download size={14} className="mr-1" aria-hidden="true" />
           Download run record (JSON)
