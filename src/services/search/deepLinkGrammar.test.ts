@@ -285,6 +285,7 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'layer',
     'role',
     'story',
+    'step',
     'light',
     'tab',
     'stop',

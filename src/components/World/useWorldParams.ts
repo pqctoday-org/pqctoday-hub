@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Shared World URL & deep-link parameter management (?level=, ?building=, ?room=, ?mode=, ?focus=,
 // ?story=, ?sites=, ?country=, ?site=, ?vendor=, ?layer=, ?usecase=, ?threat=, ?module=, ?tool=,
-// ?product=, ?ref=, ?protocol=, ?mechanism=, ?industry=, ?light= for the City by day or in the evening,
+// ?product=, ?ref=, ?protocol=, ?mechanism=, ?industry=, ?step= for the step of an open story,
+// ?light= for the City by day or in the evening,
 // and on phones ?tab= and ?stop=).
 // Used by both desktop WorldScene and phone MobileWorldView so every shared link and cross-page
 // deep link resolves identically on all screen sizes. What adds a step to the browser's history and
 // what only rewrites the address is decided in useWorldAddress.
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS } from './cityBuildings'
 import { CITY_ROOMS } from './cityRooms'
@@ -14,6 +15,7 @@ import { isCityLight, readCityLight, saveCityLight, type CityLight } from './cit
 import { storyBuilding, storyById } from './cityStories'
 import { globeLayersOf } from './globeCrypto'
 import { QUANTUM_FOCUS_OPTIONS, type BreakMode, type QuantumFocus } from './worldCrypto'
+import { stepInAddress, type StoryStepAddress } from './storyStep'
 import { useWorldAddress, type AddressStep } from './useWorldAddress'
 
 export type WorldLevel = 'globe' | 'city'
@@ -127,6 +129,12 @@ export function useWorldParams() {
     [rewrite]
   )
 
+  /** The address as the page last drew it. */
+  const drawn = useRef(params)
+  useLayoutEffect(() => {
+    drawn.current = params
+  }, [params])
+
   /** Open a story over what is shown, or close it. */
   const selectStory = useCallback(
     (id: string | null) => {
@@ -135,10 +143,31 @@ export function useWorldParams() {
           const p = new URLSearchParams(prev)
           if (id) p.set('story', id)
           else p.delete('story')
+          // The step belongs to its story. The City also reports a story it has only just followed from
+          // the address: naming the story that is already there keeps the step a reader left.
+          const here = [prev, drawn.current].find((at) => id !== null && at.get('story') === id)
+          const step = here?.get('step')
+          if (step) p.set('step', step)
+          else p.delete('step')
           return p
         },
         id ? 'open' : 'close'
       )
+    },
+    [rewrite]
+  )
+
+  /** Another step of the open story: rewrites this step of the history, so Back still closes the story. */
+  const setStep = useCallback(
+    (storyId: string, index: number) => {
+      rewrite((prev) => {
+        const p = new URLSearchParams(prev)
+        if (p.get('story') !== storyId) return p
+        const step = stepInAddress(index)
+        if (step) p.set('step', step)
+        else p.delete('step')
+        return p
+      })
     },
     [rewrite]
   )
@@ -202,6 +231,7 @@ export function useWorldParams() {
       rewrite((prev) => {
         const p = new URLSearchParams(prev)
         p.delete('story')
+        p.delete('step')
         return p
       })
   }, [unknownStory, rewrite])
@@ -216,6 +246,8 @@ export function useWorldParams() {
       if (linked.useCaseId) p.set('usecase', linked.useCaseId)
       if (!prev.get('mode') && linked.kind !== 'other') p.set('mode', linked.kind)
       p.set('story', linked.id)
+      const step = prev.get('step')
+      if (step) p.set('step', step)
       return keepWorldMode(prev, p)
     })
   }, [needsStoryResolve, storyId, buildingId, rewrite])
@@ -392,6 +424,12 @@ export function useWorldParams() {
       : null
   const highlightThreatId = rawThreat && activeBuildingId ? rawThreat : null
 
+  const rawStep = params.get('step')
+  const storyStep = useMemo<StoryStepAddress>(
+    () => ({ storyId, raw: rawStep, setStep }),
+    [storyId, rawStep, setStep]
+  )
+
   return {
     params,
     rewrite,
@@ -409,6 +447,8 @@ export function useWorldParams() {
     highlightThreatId,
     /** The open story; null until its link has been resolved to a building. */
     activeStoryId: needsStoryResolve ? null : storyId,
+    /** The step of the open story, for StoryStepContext. */
+    storyStep,
     rawTab: params.get('tab'),
     rawStop: params.get('stop'),
     rawRoom,

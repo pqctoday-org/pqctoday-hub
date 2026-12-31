@@ -27,6 +27,7 @@ import {
   type GlobeLayerCrypto,
 } from './globeCrypto'
 import { globeRecordCards, type GlobeRecordCard } from './globeRecordCards'
+import { StoryStepContext } from './storyStep'
 import { useWorldParams, WORLD_BREAK_MODES, type WorldLevel } from './useWorldParams'
 import { useWorldIntro } from './useWorldIntro'
 import type { BreakMode } from './worldCrypto'
@@ -145,6 +146,7 @@ function WorldScene() {
     rawVendor,
     rawLayer,
     activeStoryId,
+    storyStep,
     rewrite,
     go,
     selectBuilding,
@@ -448,28 +450,30 @@ function WorldScene() {
             </div>
           }
         >
-          <CityView
-            mode={mode}
-            onChangeMode={setMode}
-            quantumFocus={quantumFocus}
-            onChangeQuantumFocus={setQuantumFocus}
-            light={light}
-            onChangeLight={setLight}
-            initialBuildingId={activeBuildingId}
-            initialUseCaseId={activeUseCaseId}
-            initialStoryId={activeStoryId}
-            initialRoomId={activeRoomId}
-            highlightThreatId={highlightThreatId}
-            onSelectBuilding={selectBuilding}
-            onSelectUseCase={selectUseCase}
-            onSelectStory={selectStory}
-            onOpenGlobe={(id) => go({ level: 'globe', sites: id })}
-            introOpen={introShown}
-            onCloseIntro={intro.close}
-            onHowItWorks={intro.show}
-            tourRequested={tourRequested}
-            onTourStarted={() => setTourRequested(false)}
-          />
+          <StoryStepContext.Provider value={storyStep}>
+            <CityView
+              mode={mode}
+              onChangeMode={setMode}
+              quantumFocus={quantumFocus}
+              onChangeQuantumFocus={setQuantumFocus}
+              light={light}
+              onChangeLight={setLight}
+              initialBuildingId={activeBuildingId}
+              initialUseCaseId={activeUseCaseId}
+              initialStoryId={activeStoryId}
+              initialRoomId={activeRoomId}
+              highlightThreatId={highlightThreatId}
+              onSelectBuilding={selectBuilding}
+              onSelectUseCase={selectUseCase}
+              onSelectStory={selectStory}
+              onOpenGlobe={(id) => go({ level: 'globe', sites: id })}
+              introOpen={introShown}
+              onCloseIntro={intro.close}
+              onHowItWorks={intro.show}
+              tourRequested={tourRequested}
+              onTourStarted={() => setTourRequested(false)}
+            />
+          </StoryStepContext.Provider>
         </Suspense>
       )}
 
