@@ -7,6 +7,7 @@ import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { LEARN_CHAPTERS } from '../content'
 import { MLS_CIPHERSUITES } from '../data/mlsData'
 import { RoleButton } from '@/components/grammar'
+import { MLSPostCompromiseSequenceVisual, MLSProviderBoundaryVisual } from './MLSVisuals'
 
 interface MLSIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -102,6 +103,16 @@ export const MLSIntroduction: React.FC<MLSIntroductionProps> = ({ onNavigateToWo
                 </p>
               ))}
             </div>
+            {ch.id === 'treekem' && (
+              <div className="mt-4">
+                <MLSPostCompromiseSequenceVisual />
+              </div>
+            )}
+            {ch.id === 'provider-architecture' && (
+              <div className="mt-4">
+                <MLSProviderBoundaryVisual />
+              </div>
+            )}
             <SectionQuestions section={SECTION_FOR_CHAPTER.get(ch.id) ?? ch.id} />
           </ReaderSection>
         ))}

@@ -5,6 +5,7 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { LearnStepper } from '@/components/PKILearning/LearnStepper'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import { Button } from '@/components/ui/button'
+import { CmsKemSequenceVisual, OpenPgpVsCmsGateVisual } from './EmailSigningVisuals'
 
 interface EmailSigningIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -142,55 +143,7 @@ const Step1SmimeCmsKem: React.FC = () => (
             </strong>{' '}
             &mdash; a fundamentally different approach.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
-            <div>
-              <div className="text-xs font-bold text-destructive mb-2">
-                Classical: Key Transport
-              </div>
-              <div className="space-y-2 text-center">
-                <div className="p-2 rounded bg-muted text-foreground text-xs font-bold">
-                  Generate random CEK
-                </div>
-                <div className="text-muted-foreground">&darr;</div>
-                <div className="p-2 rounded bg-destructive/10 text-status-error text-xs font-bold">
-                  RSA-OAEP encrypt CEK with recipient&apos;s public key
-                </div>
-                <div className="text-muted-foreground">&darr;</div>
-                <div className="p-2 rounded bg-muted text-foreground text-xs font-bold">
-                  Store encryptedKey in KeyTransRecipientInfo
-                </div>
-              </div>
-              <p className="type-small text-muted-foreground mt-2">
-                The CEK is directly encrypted &mdash; vulnerable to{' '}
-                <InlineTooltip term="Shor's Algorithm">Shor&apos;s algorithm</InlineTooltip>.
-              </p>
-            </div>
-            <div className="pt-3 sm:pt-0 sm:pl-3">
-              <div className="text-xs font-bold text-success mb-2">PQC: KEM + Key Wrap</div>
-              <div className="space-y-2 text-center">
-                <div className="p-2 rounded bg-success/10 text-success text-xs font-bold">
-                  KEM Encapsulate &rarr; shared secret + ciphertext
-                </div>
-                <div className="text-muted-foreground">&darr;</div>
-                <div className="p-2 rounded bg-success/10 text-success text-xs font-bold">
-                  KDF (<InlineTooltip term="HKDF">HKDF</InlineTooltip>-SHA256) &rarr; key-wrap key
-                  from shared secret
-                </div>
-                <div className="text-muted-foreground">&darr;</div>
-                <div className="p-2 rounded bg-muted text-foreground text-xs font-bold">
-                  AES-WRAP the CEK with derived key
-                </div>
-                <div className="text-muted-foreground">&darr;</div>
-                <div className="p-2 rounded bg-success/10 text-success text-xs font-bold">
-                  Store kemct + encryptedKey in{' '}
-                  <InlineTooltip term="KEMRecipientInfo">KEMRecipientInfo</InlineTooltip>
-                </div>
-              </div>
-              <p className="type-small text-muted-foreground mt-2">
-                No direct encryption of CEK &mdash; quantum-resistant shared secret derivation.
-              </p>
-            </div>
-          </div>
+          <CmsKemSequenceVisual />
           <div className="border-t border-border pt-3">
             <div className="text-xs font-bold text-foreground mb-1">
               Why PQC uses KEMs instead of key transport
@@ -394,6 +347,7 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
             does not use X.509 certificates. The Industry Landscape tracks this as the
             cross-industry use case &ldquo;OpenPGP email &amp; file encryption&rdquo;.
           </p>
+          <OpenPgpVsCmsGateVisual />
         </div>
       </section>
     </ReaderSubsection>

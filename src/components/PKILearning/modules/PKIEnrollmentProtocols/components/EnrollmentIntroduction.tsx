@@ -5,6 +5,7 @@ import { ArrowRight, ExternalLink, FileText } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
+import { PqcEnrollmentSequenceVisual } from './EnrollmentVisuals'
 
 interface EnrollmentIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -159,6 +160,7 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
             separate parallel certificates; it does not create a composite certificate.
           </li>
         </ol>
+        <PqcEnrollmentSequenceVisual />
         <SectionQuestions section="pqc-enrollment" />
       </section>
 
