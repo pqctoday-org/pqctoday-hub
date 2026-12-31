@@ -128,6 +128,9 @@ const MOVING_MODELS = new Set([
   'drone',
 ])
 
+/** How strongly glass reflects the sky. Higher turns pale panels white. */
+const GLASS_SKY = 0.65
+
 /** How much wider a building's contact shadow is than the building: the rest fades out around it. */
 const CONTACT_SPREAD = 1.25
 /** Places that lie flat on their own plot, where a contact shadow would only outline the plot. */
@@ -395,10 +398,16 @@ export function CityView({
     scene.environment = envTarget.texture
     // Sun, sky and reflections together stay below full brightness, or pale colours turn plain white.
     scene.environmentIntensity = 0.15
-    // The water reflects a plain sky of its own, or the low setting above would leave it dull.
-    const skyLight = createSky(PALETTE.sky, PALETTE.zenith, PALETTE.kerb)
-    const skyEnvTarget = pmrem.fromEquirectangular(skyLight)
-    skyLight.dispose()
+    // Water and glass reflect a plain sky of their own, or the low setting above would leave them dull.
+    // Below the horizon glass reflects the streets, which keeps its own colour deep.
+    const skyFor = (below: string) => {
+      const sky = createSky(PALETTE.sky, PALETTE.zenith, below)
+      const target = pmrem.fromEquirectangular(sky)
+      sky.dispose()
+      return target
+    }
+    const skyEnvTarget = skyFor(PALETTE.kerb)
+    const glassEnvTarget = skyFor(PALETTE.streetReflection)
     pmrem.dispose()
 
     scene.add(new THREE.HemisphereLight(LIGHT_COLOR.sky, LIGHT_COLOR.ground, 0.95))
@@ -836,6 +845,12 @@ export function CityView({
     const loader = new GLTFLoader()
     const cache = new Map<string, Promise<THREE.Object3D>>()
     const loaded: THREE.Object3D[] = []
+    /** Glass and polished panels show the sky; everything rougher keeps the soft light it had. */
+    const reflectSky = (m: THREE.MeshStandardMaterial) => {
+      if (m.roughness >= 0.2 || m.emissive.getHex() !== 0) return
+      m.envMap = glassEnvTarget.texture
+      m.envMapIntensity = GLASS_SKY
+    }
     /** Models still on their way. */
     let loading = 0
     const model = (name: string) => {
@@ -844,6 +859,11 @@ export function CityView({
         loading++
         p = loader.loadAsync(`${MODEL_DIR}${name}.glb`).then((gltf) => {
           loaded.push(gltf.scene)
+          gltf.scene.traverse((o) => {
+            const { material } = o as THREE.Mesh
+            for (const m of material ? [material].flat() : [])
+              if (m instanceof THREE.MeshStandardMaterial) reflectSky(m)
+          })
           return gltf.scene
         })
         const arrived = () => {
@@ -1860,6 +1880,7 @@ export function CityView({
       ripples.dispose()
       envTarget.dispose()
       skyEnvTarget.dispose()
+      glassEnvTarget.dispose()
       renderer.dispose()
       renderer.forceContextLoss()
       renderer.domElement.remove()

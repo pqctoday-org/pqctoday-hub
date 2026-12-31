@@ -11,6 +11,8 @@ export const PALETTE = {
   /** The sky at the horizon, and straight up. */
   sky: '#dde9ee',
   zenith: '#9abed6',
+  /** What glass reflects below the horizon: shaded streets. */
+  streetReflection: '#4b5c68',
   /** The open land around the City. */
   ground: '#c2d4b0',
   road: '#8f9ba6',
