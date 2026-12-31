@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { TLSHandshakeDiagram } from './TLSHandshakeDiagram'
+import { TlsHttpsAuthBudgetVisual } from './TlsHttpsAuthBudgetVisual'
 import { TLSKeyShareBudget } from './TLSKeyShareBudget'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
@@ -419,6 +420,10 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           connections happen daily, this overhead is a serious scalability concern. The ecosystem is
           deploying multiple mitigations.
         </p>
+
+        <div className="mb-4">
+          <TlsHttpsAuthBudgetVisual />
+        </div>
 
         {/* Certificate Compression */}
         <div className="mb-4">

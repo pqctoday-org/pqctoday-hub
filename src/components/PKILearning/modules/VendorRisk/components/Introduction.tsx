@@ -12,6 +12,7 @@ import {
   Building2,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
+import { FipsClaimScopeLadder } from '@/components/PKILearning/common/FipsClaimScopeLadder'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { RoleButton } from '@/components/grammar'
 
@@ -209,6 +210,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             Not all &ldquo;FIPS compliance&rdquo; claims are equal. Understanding the tiers helps
             you assess real vendor cryptographic maturity.
           </p>
+          <FipsClaimScopeLadder />
           <div className="divide-y divide-border">
             {[
               {

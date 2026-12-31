@@ -6,6 +6,7 @@ import { LearnStepper } from '@/components/PKILearning/LearnStepper'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { RoleButton } from '@/components/grammar'
+import { SlhDsaSignatureSizeVisual } from './SlhDsaSignatureSizeVisual'
 
 interface SLHDSAIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -317,6 +318,7 @@ const Step2Internals: React.FC = () => (
         signatures, one per hypertree layer; the FORS signature is next. All parts scale with{' '}
         <em>n</em> (hash output size in bytes).
       </p>
+      <SlhDsaSignatureSizeVisual />
     </section>
   </div>
 )

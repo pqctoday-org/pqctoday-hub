@@ -8,6 +8,7 @@ import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteB
 import { timelineMilestones } from './content'
 import { AlertTriangle, Shield, Lightbulb, ChevronRight } from 'lucide-react'
 import { ChoosePqcOperation } from './ChoosePqcOperation'
+import { HndlVsHnflDiagram } from './HndlVsHnflDiagram'
 import { SectionReadControl } from '@/components/PKILearning/common/SectionReadControl'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
 import { BUILDING_BLOCKS_SECTION } from './data/buildingBlocksSection'
@@ -118,6 +119,8 @@ const Step1WhyPQC: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <HndlVsHnflDiagram />
 
       <p className="text-sm text-muted-foreground text-right mt-4">
         Use the <strong>Next →</strong> button below to continue.

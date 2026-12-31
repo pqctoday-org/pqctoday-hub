@@ -23,6 +23,7 @@ import {
   BINANCE_INCIDENT_IMPACT,
 } from '../data/binanceAiBranches'
 import { ClaimLine, ReadingNote } from './ClaimLine'
+import { AICryptoAttackSurfaceDiagram } from './AICryptoAttackSurfaceDiagram'
 
 interface Props {
   onNavigateToWorkshop: () => void
@@ -133,6 +134,8 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         </p>
         <ClaimLine id="AI-1.2" chip="Frontier Cyber Ranges (UK AISI)" />
         <ClaimLine id="AI-1.3" chip="Open-Weight Lag: 4–7 Months" />
+
+        <AICryptoAttackSurfaceDiagram />
 
         <ReadingNote title="How this module evaluates every AI capability claim">
           <p>

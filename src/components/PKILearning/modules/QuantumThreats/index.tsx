@@ -19,6 +19,8 @@ import { HNDLTimeline } from './workshop/HNDLTimeline'
 import { HNFLTimeline } from './workshop/HNFLTimeline'
 import { Rsa2048ResourceEstimates } from './workshop/Rsa2048ResourceEstimates'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
+import { HndlVsHnflDiagram } from '../Module1-Introduction/HndlVsHnflDiagram'
 import manifest from './manifest'
 
 // Exported for the render tests that pin frame wording.
@@ -132,6 +134,7 @@ export const QuantumThreatsModule: FC = () => (
     title="Quantum Threat Mechanics"
     description="How sufficiently capable quantum computers threaten public-key cryptography, affect symmetric security margins, and shape PQC migration planning."
     learn={(api) => <QuantumThreatsIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<HndlVsHnflDiagram />} />}
     exercises={(api) => (
       <QuantumThreatsExercises
         onNavigateToWorkshop={api.goToWorkshop}

@@ -49,6 +49,16 @@ const COMPATIBLE: Partial<Record<FrameKind, readonly FrameKind[]>> = {
   howto: ['other'],
   other: ['howto'],
 }
+/** Broader equivalence for `sameSort` (used when the trained QuestionMatcher already matched the question). */
+const SORT_COMPATIBLE: Partial<Record<FrameKind, readonly FrameKind[]>> = {
+  ...COMPATIBLE,
+  which: ['support', 'require'],
+  howto: ['other', 'works'],
+  works: ['howto', 'other'],
+  why: ['yesno', 'need', 'works', 'compare', 'other'],
+  compare: ['why', 'works', 'which', 'other'],
+  other: ['howto', 'works'],
+}
 
 /** Different words for one thing in this subject. The first word stands for the row. */
 const ONE_THING: readonly string[][] = [
@@ -108,7 +118,7 @@ export const onlyExplains = (asked: string, stored: string): boolean =>
 export function sameSort(asked: string, stored: string): boolean {
   const a = kindOf(asked)
   const b = kindOf(stored)
-  if (a === b || COMPATIBLE[a]?.includes(b)) return true
+  if (a === b || SORT_COMPATIBLE[a]?.includes(b)) return true
   if (onlyExplains(asked, stored)) return false
   // how to do it, how it works or why is not yet a yes or a no
   return !STRICT.has(a) && !(CLOSED.has(a) && STRICT.has(b))

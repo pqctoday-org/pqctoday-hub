@@ -23,6 +23,7 @@ import { LearnStepper } from '@/components/PKILearning/LearnStepper'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import { ETSI_MEMBERS, ITU_MEMBERS, SC27_MEMBERS, THREEGPP_MEMBERSHIP } from '../data'
 import { RoleButton } from '@/components/grammar'
+import { LegalForceDecisionVisual } from './LegalForceDecisionVisual'
 
 interface IntroductionProps {
   onNavigateToWorkshop: () => void
@@ -234,6 +235,7 @@ const Step2GovVsNonGov: React.FC = () => (
           non-governmental issuers can each publish advice, and each can publish something that
           binds, once an instrument makes it so.
         </p>
+        <LegalForceDecisionVisual />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="p-4">
             <div className="text-xs font-bold text-foreground mb-1">

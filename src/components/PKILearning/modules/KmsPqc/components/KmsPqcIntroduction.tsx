@@ -5,6 +5,7 @@ import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Link } from 'react-router'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
+import { KmipArchitectureVisual } from './KmipArchitectureVisual'
 import {
   KeyRound,
   Lock,
@@ -811,49 +812,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
         </p>
 
         {/* Architecture diagram */}
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
-          <div className="text-sm font-bold text-foreground mb-3">
-            Multi-Cloud PQC Key Architecture
-          </div>
-          <div className="space-y-2 text-center">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div className="p-2 rounded bg-primary/10 text-primary type-small font-bold">
-                Applications
-              </div>
-              <div className="p-2 rounded bg-primary/10 text-primary type-small font-bold">
-                Microservices
-              </div>
-              <div className="p-2 rounded bg-primary/10 text-primary type-small font-bold">
-                IoT / Edge
-              </div>
-            </div>
-            <div className="text-muted-foreground text-xs">&darr; REST / gRPC &darr;</div>
-            <div className="p-2 rounded bg-secondary/10 text-secondary text-xs font-bold">
-              Enterprise KMS Orchestrator (KMIP + policy engine)
-            </div>
-            <div className="text-muted-foreground text-xs">&darr; Provider APIs &darr;</div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div className="p-2 rounded bg-success/10 text-success type-small font-bold">
-                AWS KMS
-              </div>
-              <div className="p-2 rounded bg-success/10 text-success type-small font-bold">
-                Google Cloud KMS
-              </div>
-              <div className="p-2 rounded bg-success/10 text-success type-small font-bold">
-                Azure Key Vault
-              </div>
-            </div>
-            <div className="text-muted-foreground text-xs">&darr; HSM-backed &darr;</div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div className="p-2 rounded bg-warning/10 text-warning type-small font-bold">
-                On-Prem HSM (Thales / Entrust)
-              </div>
-              <div className="p-2 rounded bg-warning/10 text-warning type-small font-bold">
-                Vault Transit Engine
-              </div>
-            </div>
-          </div>
-        </div>
+        <KmipArchitectureVisual />
 
         {/* Key principles */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

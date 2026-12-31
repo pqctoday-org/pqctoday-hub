@@ -29,6 +29,25 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.261.0] - 2026-12-30
+
+Text across the site is restored to its intended readable sizes, the Assistant finds answers far more reliably across older and newer lessons without letting industry-specific lessons crowd out general questions, 14 Essential Learn modules gain interactive code-based diagrams, the phone Critical Threats Tour reuses the 2D picture map, and remaining AWS KMS region notes and dead product links are fixed.
+
+### Added
+
+- **Interactive code-based diagrams in 14 Essential Learn modules** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: added accessible, responsive diagrams with Show as table views across PQC 101, Quantum Threats, AI Crypto Attacks, VPN & IPsec PQC, SSH PQC, TLS Basics, SLH-DSA, Crypto Agility, KMS PQC, OS PQC, Executive Quantum Impact, Talking About PQC, Vendor Risk, and Standards Bodies. Each diagram sits inline in its Learn section and mirrors onto the module's Visual tab where it summarizes the core mental model.
+- **Phone Critical Threats Tour now uses the 2D picture map** [view:/world] [persona:curious] [persona:executive] [persona:grc]: stepping through the tour on a phone now pans smoothly across the illustrated 2D City map with a dashed route and stop markers instead of a bare dot strip.
+
+### Changed
+
+- **Assistant answers and suggestions improved across all 88 lessons** [view:/learn] [view:/about] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: the Assistant now splits compound algorithm names (such as hybrid key-exchange suites and S/MIME) and multi-part questions, combines section guidance with question matching, and draws on expanded Telecom phrasings. General prioritization questions (such as deciding which data to protect first) are no longer answered with telecom-only guidance unless telecom is asked for.
+
+### Fixed
+
+- **Site-wide text restored to intended readable sizes** [view:/threats] [view:/learn] [view:/migrate] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: fixed a root-scale mismatch that drew text 12.5% smaller than specified, restored respect for browser font-size settings, brought phone form fields back to 16 px so phones do not auto-zoom, aligned inline glossary links with their surrounding sentence size, switched Threat detail paragraphs from monospace to standard body text, and enlarged over 100 tiny labels in lesson diagrams.
+- **AWS KMS region note corrected across quiz, FAQ and Cloud lesson** [view:/learn] [view:/about] [persona:architect] [persona:ops] [persona:developer] [persona:grc]: clarified that AWS KMS ML-KEM keys are unavailable only in the China Regions.
+- **Three dead product links repaired and two unbacked entries retired in Migrate** [view:/migrate] [persona:architect] [persona:ops] [persona:developer]: updated broken links for Hitachi DoMobile, Protect AI Guardian and Proofpoint Aegis, and retired Q2 and Serpro whose proof pages no longer exist.
+
 ## [4.260.0] - 2026-12-29
 
 The last 22 lessons gain a checked Q&A tab with corrected facts, posters and videos, the Timeline and Compliance pages carry the official statements of late 2026, national algorithms follow their latest official documents, Migrate lists eight more products, and the City gets a picture map for phones and slower computers.

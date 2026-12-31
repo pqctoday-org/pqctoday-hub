@@ -11,6 +11,8 @@ import type { SshPreset } from '@/components/Playground/hsm/ssh/cnsaProfile'
 import { ProtocolComparisonTable } from '@/components/PKILearning/common/protocolHandshakes/ProtocolComparisonTable'
 import type { SSHKexAlgorithm } from '@/components/PKILearning/common/protocolHandshakes/sshConstants'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
+import { SshPqcSequenceVisual } from './components/SshPqcSequenceVisual'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -67,6 +69,7 @@ export const SshPqcModule: FC = () => (
     title="SSH PQC"
     description="Explore post-quantum key exchange and signatures in SSH."
     learn={(api) => <SshIntroduction onNavigateToSimulate={() => api.goToWorkshop()} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<SshPqcSequenceVisual />} />}
     exercises={(api) => (
       <>
         <SshExercises

@@ -3,6 +3,8 @@ import type { FC } from 'react'
 import { CalendarClock, Hourglass, KeyRound, ListOrdered, ShieldCheck } from 'lucide-react'
 import { useModuleStore } from '@/store/useModuleStore'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
+import { HndlVsHnflDiagram } from './HndlVsHnflDiagram'
 import { PQC101Module } from './PQC101Module'
 import { ExposureStep } from './workshop/ExposureStep'
 import { LocksStep } from './workshop/LocksStep'
@@ -118,6 +120,7 @@ export const Module1: FC = () => {
           </div>
         </>
       )}
+      visual={<ModuleVisualTab moduleId={manifest.id} diagram={<HndlVsHnflDiagram />} />}
       exercises={(api) => (
         <PQC101Exercises
           onNavigateToWorkshop={() => api.goToWorkshop()}

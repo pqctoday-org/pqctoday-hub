@@ -10,6 +10,8 @@ import { TraceLearning } from './workshop/TraceLearning'
 import { ClaimSorter } from './workshop/ClaimSorter'
 import { DefencePlanner } from './workshop/DefencePlanner'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
+import { AICryptoAttackSurfaceDiagram } from './components/AICryptoAttackSurfaceDiagram'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -96,6 +98,7 @@ export const AICryptoAttacksModule: FC = () => (
     questions={SECTION_QUESTIONS}
     description="Evidence-bounded assessment of AI threats across software secret leakage, cryptographic implementation flaws, side-channel trace learning, KMS/HSM policy, and mathematical cryptanalysis as of 2026-12-05."
     learn={(api) => <AICryptoAttacksIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<AICryptoAttackSurfaceDiagram />} />}
     exercises={(api) => (
       <AICryptoAttacksExercises
         onNavigateToWorkshop={api.goToWorkshop}

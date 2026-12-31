@@ -15,15 +15,29 @@ const read = (file: string) => readFileSync(path.join(ROOT, file), 'utf8')
 describe('page-title style', () => {
   const css = read('src/styles/index.css')
 
-  it('is 20px / 700 solid ink on phones and 26px from 768px up', () => {
+  it('is 20px / 700 solid ink on phones and 26px from 768px up via grammar rem tokens', () => {
+    const tokensCss = read('src/styles/grammar-tokens.css')
+    const rootPct = Number(
+      tokensCss.match(/html\s*\{\s*font-size:\s*([\d.]+)%;/)?.[1] ?? '0'
+    )
+    const rootPx = (16 * rootPct) / 100
+    expect(rootPx).toBeCloseTo(14, 2)
+
     const base = css.match(/\.page-title\s*\{([^}]*)\}/)?.[1] ?? ''
     expect(base).toMatch(/font-family:\s*var\(--font-display\)/)
-    expect(base).toMatch(/font-size:\s*20px/)
+    expect(base).toMatch(/font-size:\s*var\(--text-page-title-phone\)/)
     expect(base).toMatch(/font-weight:\s*700/)
     expect(base).toMatch(/color:\s*hsl\(var\(--foreground\)\)/)
     const wide =
       css.match(/@media \(min-width: 768px\)\s*\{\s*\.page-title\s*\{([^}]*)\}/)?.[1] ?? ''
-    expect(wide).toMatch(/font-size:\s*26px/)
+    expect(wide).toMatch(/font-size:\s*var\(--text-page-title-md\)/)
+
+    const phoneRem = Number(
+      tokensCss.match(/--text-page-title-phone:\s*([\d.]+)rem;/)?.[1] ?? '0'
+    )
+    const mdRem = Number(tokensCss.match(/--text-page-title-md:\s*([\d.]+)rem;/)?.[1] ?? '0')
+    expect(phoneRem * rootPx).toBeCloseTo(20, 1)
+    expect(mdRem * rootPx).toBeCloseTo(26, 1)
   })
 
   // The shared header and every page that sets its own H1 (Hero pages Home and Sponsor are not here).

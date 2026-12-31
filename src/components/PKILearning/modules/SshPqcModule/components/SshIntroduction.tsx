@@ -3,6 +3,7 @@ import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestio
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
+import { SshPqcSequenceVisual } from './SshPqcSequenceVisual'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { ArrowRight, ListChecks, Lock, Ruler, Search, Server, Terminal } from 'lucide-react'
 import { RoleButton } from '@/components/grammar'
@@ -146,6 +147,9 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
           </div>
           <div>
             <h3 className="type-block-title mb-1">How a hybrid exchange works</h3>
+            <div className="mb-3">
+              <SshPqcSequenceVisual />
+            </div>
             <p className="text-xs text-muted-foreground">
               In RFC 10042 (August 2026), the client sends{' '}
               <code className="text-xs bg-muted px-1 rounded">SSH_MSG_KEX_HYBRID_INIT</code>{' '}
