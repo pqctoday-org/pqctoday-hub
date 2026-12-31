@@ -369,9 +369,10 @@ export function CityView({
     scene.environmentIntensity = 0.15
     pmrem.dispose()
 
-    scene.add(new THREE.HemisphereLight(LIGHT_COLOR.sky, LIGHT_COLOR.ground, 1.15))
-    const sun = new THREE.DirectionalLight(LIGHT_COLOR.sun, 1.6)
-    sun.position.set(40, 85, 30)
+    scene.add(new THREE.HemisphereLight(LIGHT_COLOR.sky, LIGHT_COLOR.ground, 0.95))
+    // A fixed late-morning sun: it lights the fronts and leaves one side of each building in shade.
+    const sun = new THREE.DirectionalLight(LIGHT_COLOR.sun, 2.3)
+    sun.position.set(60, 80, 42)
     sun.castShadow = true
     sun.shadow.bias = -0.0004
     sun.shadow.normalBias = 0.06
@@ -1402,13 +1403,6 @@ export function CityView({
       lastTickNow = now
       if (!reducedMotion) {
         const elapsedSec = (now - trainStart) / 1000
-        // Slowly rotate the sun so architectural shadows and glass reflections sweep across the City.
-        const sunAngle = elapsedSec * 0.07 + 0.64
-        sun.position.set(
-          Math.cos(sunAngle) * 62,
-          72 + 14 * Math.sin(sunAngle * 0.5),
-          Math.sin(sunAngle) * 62
-        )
         stepRoadTraffic(roadVehicles, dt)
         for (const s of spinners) s.rotation.y += 0.01
         // Smooth shuttle along the railway with a gentle stop beside the train station.

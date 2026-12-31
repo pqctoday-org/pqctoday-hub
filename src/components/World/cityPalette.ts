@@ -36,11 +36,11 @@ export const PALETTE = {
   linkDefault: LINK_VIOLET,
 }
 
-/** Lights: a white sky over a green-grey ground, and a white sun. */
+/** Lights: a cool pale sky, sunlight bounced off warm ground, and a slightly warm late-morning sun. */
 export const LIGHT_COLOR = {
-  sky: '#ffffff',
-  ground: '#b9c4bc',
-  sun: '#ffffff',
+  sky: '#f3f8ff',
+  ground: '#c6c3b4',
+  sun: '#fff8ec',
 }
 
 /** The ring under each building, by group. Same values as the legend's theme tokens
@@ -80,7 +80,7 @@ export const BUILDING_COLOR = {
 } as const satisfies Record<string, string>
 
 /** Rooftop sector-icon foreground and rim ring colour. */
-export const BADGE_INK = LIGHT_COLOR.sky
+export const BADGE_INK = '#ffffff'
 
 /** Commuter train livery colours, reusing the city palette so the train matches its station. */
 export const TRAIN_PALETTE = {
