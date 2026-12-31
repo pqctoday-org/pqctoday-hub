@@ -101,6 +101,7 @@ describe('second-source columns', () => {
     const byId = new Map(threatsData.map((t) => [t.threatId, t]))
     expect(byId.get('CROSS-010')?.secondarySources).toEqual([
       { ref: 'RFC 7935', claims: ['threat_description'] },
+      { ref: 'draft-ietf-sidrops-pqc-rpki-00', claims: ['pqc_replacement'] },
     ])
     expect(byId.get('CROSS-009')?.secondarySources?.map((s) => s.ref)).toEqual([
       'RFC 6605',

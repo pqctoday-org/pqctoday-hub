@@ -35646,6 +35646,21 @@
       "identity": "MATCH",
       "file": "AI-0057.json",
       "status": "downloaded"
+    },
+    {
+      "refId": "Post-Quantum-Payment-Card-Industry-Use-Cases-Card-Provisioni",
+      "title": "Post Quantum Payment Card Industry Use Cases: Card Provisioning Setup and Cardholder Data Provisioning",
+      "url": "https://www.fsisac.com/hubfs/Knowledge/PQC/PCIUseCases-CardProvisioningSetup_CardholderDataProvisioning.pdf",
+      "status": "downloaded",
+      "filename": "Post-Quantum-Payment-Card-Industry-Use-Cases-Card-Provisioni.pdf",
+      "sizeBytes": 498233,
+      "contentType": "application/pdf",
+      "sha256": "d789218b528220255e29d7dcb6bca91bb980c85c66dad5f7e31fca9c1404f08f",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-31T16:34:41.022072+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [
