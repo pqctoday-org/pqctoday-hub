@@ -82,6 +82,27 @@ export const PALETTE = {
   linkDefault: VIOLET,
 }
 
+/** The water: open sea, the river, the shallows of each, and foam. */
+export const WATER = {
+  sea: '#5f92a8',
+  river: '#6f9a90',
+  shallows: '#a5d2c8',
+  riverEdge: '#a3b792',
+  foam: NEAR_WHITE,
+} as const
+
+/** Clouds and far hills, by day and in the evening. */
+export const SKY = {
+  zenith: '#7fabd0',
+  cloud: '#ffffff',
+  cloudShade: '#c3d0dc',
+  sunGlow: '#fff2d6',
+  hills: '#7f9aa8',
+  eveningCloud: '#f0b7a0',
+  eveningCloudShade: '#6c6a92',
+  eveningHills: '#574f74',
+} as const
+
 /** Lights: a cool pale sky, sunlight bounced off warm ground, and a slightly warm late-morning sun. */
 export const LIGHT_COLOR = {
   sky: NEAR_WHITE,

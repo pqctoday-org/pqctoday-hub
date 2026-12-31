@@ -112,7 +112,9 @@ import { createEvening, markLamps, OWN_LIGHT, type CityEvening } from './cityEve
 import type { CityLight } from './cityLight'
 import { createRipples, createSky, createSoftShadows, groundFootprint } from './cityLook'
 import { mergeStillParts } from './cityMerge'
+import { createSkyDome } from './citySky'
 import { createSurfaces, type Surface } from './citySurfaces'
+import { createWater } from './cityWater'
 import { LIMB_SWING, walkPose } from './robotWalk'
 import {
   buildRoadGraph,
@@ -565,6 +567,9 @@ export function CityView({
     sun.shadow.mapSize.set(CITY_QUALITY.full.shadowMap, CITY_QUALITY.full.shadowMap)
     Object.assign(sun.shadow.camera, { left: -165, right: 165, top: 145, bottom: -145, far: 430 })
     scene.add(sun)
+    const dome = createSkyDome()
+    dome.set('day', sun.position)
+    scene.add(dome.mesh)
 
     // Land, river, streets with lane markings, and the railway out to the port. Every flat slab shares
     // one box shape, and all slabs of one colour are one draw call.
@@ -580,6 +585,7 @@ export function CityView({
       redrawShadows: () => {
         redrawShadows()
         shadeStillPieces()
+        dome.set(lightRef.current, sun.position)
       },
     })
     eveningRef.current = evening
@@ -617,28 +623,25 @@ export function CityView({
         laid.forEach((m, i) => mesh.setMatrixAt(i, m))
         mesh.receiveShadow = true
         scene.add(mesh)
+        land.push(mesh)
       }
       slabs.clear()
     }
     // Continuous ocean water plane surrounding the sculpted island coastline.
     const WATER_Y = -0.2
     const SEA_SIZE = 2400
-    const RIPPLE_SIZE = 45
     const ripples = createRipples()
-    ripples.repeat.setScalar(SEA_SIZE / RIPPLE_SIZE)
-    const seaMat = new THREE.MeshStandardMaterial({
-      color: PALETTE.water,
-      roughness: 0.2,
-      envMap: skyEnvTarget.texture,
-      envMapIntensity: 0.9,
-      normalMap: ripples,
-      normalScale: new THREE.Vector2(0.11, 0.11),
+    const water = createWater({
+      renderer,
+      scene,
+      sky: skyEnvTarget.texture,
+      ripples,
+      height: WATER_Y,
+      size: SEA_SIZE,
     })
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(SEA_SIZE, SEA_SIZE), seaMat)
-    sea.rotation.x = -Math.PI / 2
-    sea.position.set(10, WATER_Y, 4)
-    sea.receiveShadow = true
-    scene.add(sea)
+    scene.add(water.mesh)
+    /** What rises out of the water, for measuring the shores. */
+    const land: THREE.Object3D[] = []
 
     // Riverbank & bay quay walls, plus Tom Miller Dam weir on the west headwaters.
     const northLandW = GULF_MAX_X - LAND.minX
@@ -657,6 +660,7 @@ export function CityView({
       island.position.set(launch.x, -0.25, launch.z)
       island.receiveShadow = true
       scene.add(island)
+      land.push(island)
     }
     const dashGeo = new THREE.BoxGeometry(1.6, 0.02, 0.22)
     const dashMat = new THREE.MeshStandardMaterial({ color: PALETTE.dash })
@@ -826,6 +830,7 @@ export function CityView({
     shadeTrain()
     // The darkening where buildings and trees meet the ground, in one draw call for each shape.
     const isTree = (name: string) => name.startsWith('tree')
+    const isPlant = (name: string) => isTree(name) || name === 'shrub' || name === 'hedge'
     const buildingContacts = createSoftShadows(
       allPieces.length + ALL_BUILDINGS.reduce((n, b) => n + Math.max(1, b.models.length), 0),
       { core: 0.7, corner: 6, strength: 0.5 }
@@ -1393,6 +1398,8 @@ export function CityView({
         mergeStillParts(src)
         surfaces.dressAll(src)
         scene.add(src)
+        land.push(src)
+        water.mapShores(land)
       })
       .catch(reportMissing)
     // Planted banks, trail and rocks, modelled in the City's own coordinates.
@@ -1406,6 +1413,8 @@ export function CityView({
         mergeStillParts(src)
         surfaces.dressAll(src)
         scene.add(src)
+        land.push(src)
+        water.mapShores(land)
         redrawShadows()
       })
       .catch(reportMissing)
@@ -1462,7 +1471,7 @@ export function CityView({
             DRONE_ROTOR_SPIN[o.name] ?? DRONE_ROTOR_SPIN[o.parent?.name ?? '']
           const src = whole.clone()
           mergeStillParts(src, (o) => swingOf(o) !== undefined || spinOf(o) !== undefined)
-          surfaces.dressAll(src)
+          surfaces.dressAll(src, 'paint', isPlant(name))
           const box = new THREE.Box3().setFromObject(src)
           const size = box.getSize(new THREE.Vector3())
           const c = box.getCenter(new THREE.Vector3())
@@ -1835,6 +1844,10 @@ export function CityView({
     const scratchM = new THREE.Matrix4()
     const scratchOut = new THREE.Matrix4()
     let lastTickNow = trainStart
+    /** Seconds the water and the clouds have moved; with reduced motion they stand still. */
+    let waterClock = 0
+    /** The round markers are signs, not things: the water does not mirror them. */
+    const unmirrored = () => [...badges.values()].flat()
     const checkQuality = createQualityCheck()
     const reduceDetail = (to: 'reduced' | 'low') => {
       const { pixelRatio, shadowMap, surfaces: detail } = CITY_QUALITY[to]
@@ -1842,6 +1855,7 @@ export function CityView({
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, pixelRatio))
       for (const mesh of extras) mesh.visible = to !== 'low'
       redrawShadows()
+      water.plain()
       if (sun.shadow.mapSize.x === shadowMap) return
       sun.shadow.mapSize.set(shadowMap, shadowMap)
       // The next frame makes a new shadow map at the new size.
@@ -1874,7 +1888,7 @@ export function CityView({
       lastTickNow = now
       if (!reducedMotion) {
         const elapsedSec = (now - trainStart) / 1000
-        ripples.offset.set(elapsedSec * 0.008, elapsedSec * 0.005)
+        waterClock = elapsedSec
         stepRoadTraffic(roadVehicles, dt)
         // Smooth shuttle along the railway with a gentle stop beside the train station.
         const cycle = ((now - trainStart) / 26000) % 1
@@ -2067,6 +2081,8 @@ export function CityView({
       if (stage.step(now, loading === 0)) clearHover()
       ghosts.step(dt)
       names.step(now, viewRef.current.selectedId)
+      dome.step(waterClock)
+      water.step(waterClock, camera, unmirrored())
       renderer.render(scene, camera)
     }
     frame = requestAnimationFrame(tick)
@@ -2137,6 +2153,7 @@ export function CityView({
         })
       surfaces.dispose()
       ripples.dispose()
+      water.dispose()
       evening.dispose()
       eveningRef.current = null
       envTarget.dispose()
