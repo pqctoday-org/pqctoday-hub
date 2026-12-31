@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The one writer of the World's address, for desktop and phone.
 //
-// - Opening something (a building, a service in it, a story, the other level) adds a step to the
-//   browser's history, so Back returns to what was open before it. Everything else (mode, filters, tab, clean-ups)
-//   rewrites the current step.
+// - Opening something (a building, a service in it, a story, the other level, a phone's tab or tour
+//   stop) adds a step to the browser's history, so Back returns to what was open before it. Everything
+//   else (mode, filters, clean-ups) rewrites the current step.
 // - Changes made in the same moment become one step: they are gathered and written together.
 // - Closing goes back to the step the opening came from, so Back does not open the place again. A
 //   building closed from one of its services goes back past both steps. When the step to go back to
