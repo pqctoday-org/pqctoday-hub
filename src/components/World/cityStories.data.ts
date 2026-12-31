@@ -10,7 +10,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'Forged commands take over substation equipment',
     kind: 'quantum',
     buildingId: 'power-plant-substation',
-    recordId: 'CROS-002',
+    recordId: 'US-CISA-PQC-OT-2024',
     cause:
       'A future quantum computer recovers the private key behind ECDSA, letting the attacker forge a grid control approval.',
     gain: {
@@ -57,7 +57,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'The company treasury signs a payment nobody approved',
     kind: 'quantum',
     useCaseId: 'crypto-tx-signing',
-    recordId: 'CROS-008',
+    recordId: 'INCD-Alert-1855-PQC-2025',
     cause:
       "A future quantum computer recovers a wallet's private key from its exposed public key, letting the attacker sign a transfer nobody approved.",
     gain: {
@@ -104,7 +104,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'False controller software reaches the substations',
     kind: 'quantum',
     useCaseId: 'energy-scada',
-    recordId: 'CROS-008',
+    recordId: 'INCD-Alert-1855-PQC-2025',
     cause:
       "A future quantum computer recovers the maker's private key, letting the attacker forge software that substation controllers accept.",
     gain: {
@@ -236,7 +236,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: "Bedside monitors accept an attacker's firmware",
     kind: 'quantum',
     useCaseId: 'hlth-devices',
-    recordId: 'CROS-008',
+    recordId: 'INCD-Alert-1855-PQC-2025',
     cause:
       'A future quantum computer recovers the private key behind RSA, letting the attacker sign unapproved bedside-monitor firmware.',
     gain: {
@@ -330,7 +330,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'Every sensor of one make takes false firmware',
     kind: 'quantum',
     useCaseId: 'iot-firmware',
-    recordId: 'CROS-008',
+    recordId: 'INCD-Alert-1855-PQC-2025',
     cause:
       'A future quantum computer recovers the private key behind ECDSA, letting the attacker sign an unauthorized sensor firmware package.',
     gain: {
@@ -894,7 +894,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: "A publisher's signature installs the attacker's software everywhere",
     kind: 'quantum',
     useCaseId: 'cross-code-signing',
-    recordId: 'CROS-008',
+    recordId: 'INCD-Alert-1855-PQC-2025',
     cause:
       'A future quantum computer recovers the RSA private key of a software publisher, letting the attacker sign a fake release.',
     gain: {
@@ -1135,7 +1135,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'False reports hide what the water plant is doing',
     kind: 'quantum',
     useCaseId: 'water-scada',
-    recordId: 'CROS-002',
+    recordId: 'US-CISA-PQC-OT-2024',
     cause:
       "A future quantum computer recovers the control link's ECDSA private signing key, letting an attacker forge false plant status reports.",
     gain: {

@@ -112,7 +112,7 @@ test.describe('desktop — resource links open the resource', () => {
         'pqc-learning-persona': persona({ selectedPersona: 'executive', selectedRegion: 'global' }),
       },
     },
-    { name: 'threats ?id', url: '/threats?id=FIN-001', open: 'Project Leap' },
+    { name: 'threats ?id', url: '/threats?id=AUS-FIN-002', open: 'Project Leap' },
     { name: 'threats draft id', url: '/threats?id=HLTH-001', notice: 'not-found' },
     {
       name: 'patents bare number (search/Assistant form)',
@@ -370,7 +370,7 @@ test.describe('phone — resource links open the resource, even on a first visit
       open: 'BTQ Bitcoin Quantum',
     },
     { name: 'protocol matrix ?protocol', url: '/algorithms?tab=support&protocol=ssh', open: 'SSH' },
-    { name: 'threats ?id', url: '/threats?id=FIN-001', open: 'Project Leap' },
+    { name: 'threats ?id', url: '/threats?id=AUS-FIN-002', open: 'Project Leap' },
   ]
 
   for (const visitor of ['first-visit', 'returning'] as const) {
@@ -508,15 +508,15 @@ test('threat viewer: the old ?id= link opens it, is rewritten to ?open=, and Cop
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.setViewportSize({ width: 1440, height: 900 })
   await seed(page, 'returning')
-  await page.goto('/threats?id=FIN-001&mode=cards')
+  await page.goto('/threats?id=AUS-FIN-002&mode=cards')
   const viewer = opened(page, 'Project Leap')
   await expect(viewer).toBeVisible({ timeout: 30_000 })
-  await expect.poll(() => new URL(page.url()).search).toContain('open=FIN-001')
+  await expect.poll(() => new URL(page.url()).search).toContain('open=AUS-FIN-002')
   expect(new URL(page.url()).search).not.toContain('id=')
   await viewer.getByRole('button', { name: 'Copy link' }).click()
   await expect(viewer).toBeVisible()
   const copied = await page.evaluate(() => navigator.clipboard.readText())
-  expect(new URL(copied).pathname).toBe('/go/FIN-001')
+  expect(new URL(copied).pathname).toBe('/go/AUS-FIN-002')
 })
 
 test.describe('merged profiles and stacked overlays', () => {

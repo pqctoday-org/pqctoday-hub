@@ -25,15 +25,15 @@ for (const width of [1280, 390]) {
 
     await sector.click()
     await page.getByRole('option', { name: 'Healthcare', exact: true }).click()
-    // Current published catalogue: 19 cross-industry, 1 healthcare, 14 in the telecommunications sector grouping.
-    await expect(findings).toContainText('20 high or critical entries that apply to Healthcare')
+    // Current published catalogue: 6 cross-industry, 1 healthcare, 6 in the telecommunications sector grouping.
+    await expect(findings).toContainText('7 high or critical entries that apply to Healthcare')
     await sector.click()
     await page.getByRole('option', { name: 'Telecommunications', exact: true }).click()
-    // 29: IT-002 and IT-003 are now rated below High and INTE-001 moved to Semiconductors / Secure Elements
-    // (20 Dec 2026), down from 32. SEMI-001 (SIM and UICC cards) counts only under its own sector in this tool (11 Dec 2026),
+    // 12: the records that were documents, not attack scenarios, left the Threats page (31 Dec 2026).
+    // SEMI-001 (SIM and UICC cards) counts only under its own sector in this tool (11 Dec 2026),
     // though the site's sector groups put Semiconductors / Secure Elements with Telecommunications.
     await expect(findings).toContainText(
-      '29 high or critical entries that apply to Telecommunications'
+      '12 high or critical entries that apply to Telecommunications'
     )
 
     const [download] = await Promise.all([
@@ -42,7 +42,7 @@ for (const width of [1280, 390]) {
     ])
     const markdown = await text(await download.createReadStream())
     expect(markdown).toContain('# PQC Breach Scenario — Telecommunications')
-    expect(markdown).toContain('29 high or critical entries that apply to Telecommunications')
+    expect(markdown).toContain('12 high or critical entries that apply to Telecommunications')
     expect(markdown).not.toContain('entries that apply to Healthcare')
   })
 }
