@@ -784,7 +784,8 @@ function ThreatsSection({
               to={threatsUrl(ind.industry)}
               className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
             >
-              See all threats for {ind.industry}{' '}
+              {/* No sector's name holds a glossary word, so no button lands inside this link. */}
+              See all threats for <CityText>{ind.industry}</CityText>{' '}
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
             </Link>
           </li>
@@ -1418,9 +1419,12 @@ function NextLinkItem({ link, kind }: { link: NextLink; kind: string }) {
 export function NextStepsBlock({
   useCase,
   heading: Heading = 'h4',
+  recordOnly = false,
 }: {
   useCase: IndustryUseCase
   heading?: 'h3' | 'h4'
+  /** After a story where the cryptography did not fail: its post-quantum steps would not help there. */
+  recordOnly?: boolean
 }) {
   const n = nextSteps(useCase)
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
@@ -1430,24 +1434,28 @@ export function NextStepsBlock({
       <Heading className={eyebrow}>What to do next</Heading>
       <ul className="grid gap-1">
         {forRole && <NextLinkItem link={forRole} kind="For your role" />}
-        {n.learn && <NextLinkItem link={n.learn} kind="Learn" />}
-        {n.tools.map((t) => (
-          <NextLinkItem key={t.href} link={t} kind="Try it" />
-        ))}
-        {n.products && <NextLinkItem link={n.products} kind="Products" />}
-        {n.source && (
-          <NextLinkItem
-            link={n.source}
-            kind={
-              useCase.sourceCitationType === 'driver'
-                ? 'The rule or report behind this'
-                : 'Main source'
-            }
-          />
+        {!recordOnly && (
+          <>
+            {n.learn && <NextLinkItem link={n.learn} kind="Learn" />}
+            {n.tools.map((t) => (
+              <NextLinkItem key={t.href} link={t} kind="Try it" />
+            ))}
+            {n.products && <NextLinkItem link={n.products} kind="Products" />}
+            {n.source && (
+              <NextLinkItem
+                link={n.source}
+                kind={
+                  useCase.sourceCitationType === 'driver'
+                    ? 'The rule or report behind this'
+                    : 'Main source'
+                }
+              />
+            )}
+            {n.mechanismSources.slice(0, 2).map((ms) => (
+              <NextLinkItem key={ms.href} link={ms} kind="Technical document" />
+            ))}
+          </>
         )}
-        {n.mechanismSources.slice(0, 2).map((ms) => (
-          <NextLinkItem key={ms.href} link={ms} kind="Technical document" />
-        ))}
         <NextLinkItem link={n.record} kind="Full record" />
       </ul>
     </section>
@@ -1750,7 +1758,9 @@ export function UseCaseCard({
       </div>
       <div className="mb-1 flex flex-wrap items-center gap-1.5">
         <TagChip>{subjectKind}</TagChip>
-        <span className="text-xs text-fg2">{u.industry}</span>
+        <span className="text-xs text-fg2">
+          <CityText>{u.industry}</CityText>
+        </span>
       </div>
       <h3 className="type-block-title">{serviceName(u)}</h3>
       {plain && (
@@ -1815,7 +1825,9 @@ export function UseCaseCard({
       <TechnicalRecord u={u} />
       {mode === 'quantum' && minor && (minor.attacks.length > 0 || minor.other.length > 0) && (
         <section className="mt-3">
-          <h4 className={eyebrow}>On the Threats page ({minor.industry})</h4>
+          <h4 className={eyebrow}>
+            On the Threats page: <CityText>{minor.industry}</CityText>
+          </h4>
           <ul className="grid gap-1.5">
             {minor.attacks.map((t) => (
               <ThreatItem key={t.threatId} t={t} industry={minor.industry} />
@@ -1831,24 +1843,32 @@ export function UseCaseCard({
   )
 }
 
+/** The part of a service's move that stops a story's attack: key exchange or signatures, not both. */
+function storyMigrationPaths(story: CityStory, useCase: IndustryUseCase) {
+  if (story.kind !== 'quantum') return []
+  const group = story.quantumAttack === 'decryptLater' ? 'key-exchange' : 'signature'
+  return migrationPaths(useCase).filter((p) => p.group === group && p.replacements.length > 0)
+}
+
 /** Today's algorithms, what replaces each with its standard, and how far the move has come. */
 function MigrationLine({
   useCase,
-  named = false,
+  story,
 }: {
   useCase: IndustryUseCase
-  /** Only the parts whose replacement is recorded: a story's fix, just above, names its own. */
-  named?: boolean
+  /** Beside a story's fix, only the part that fix is about, and only when a replacement is recorded. */
+  story?: CityStory
 }) {
-  const all = migrationPaths(useCase)
-  const paths = named ? all.filter((p) => p.replacements.length > 0) : all
+  const paths = story ? storyMigrationPaths(story, useCase) : migrationPaths(useCase)
   if (paths.length === 0) return null
   // The algorithms' standards may be final while the sector's own are not: say whose status it is.
   const status = MIGRATION_STATUS_FOR_USE[useCase.migrationStatus]
-  const proposed = useCase.pqcClaimBasis === 'proposed'
+  // A story's text says when no method has been settled: "Replacement" beside it would say one has.
+  const proposed =
+    useCase.pqcClaimBasis === 'proposed' || (story && useCase.migrationStatus !== 'production')
   return (
     <div className="grid gap-1 text-sm text-foreground" data-migration-line>
-      {named && <p className="text-xs text-fg2">From our own record of this service:</p>}
+      {story && <p className="text-xs text-fg2">From our own record of this service:</p>}
       {paths.map((p) => (
         <p key={p.group}>
           {paths.length > 1 && <span className="font-bold">{p.label}. </span>}
@@ -1885,10 +1905,7 @@ function FixLinks({
 }) {
   const lesson = step.lesson ? learnLink(step.lesson) : undefined
   // Only a quantum break is fixed by moving to the replacement algorithms.
-  const path =
-    story.kind === 'quantum' &&
-    useCase &&
-    migrationPaths(useCase).some((p) => p.replacements.length > 0)
+  const path = useCase && storyMigrationPaths(story, useCase).length > 0
   const fixDetail = [
     story.quantumAttack ? HOW_THE_FIX_STOPS_IT[story.quantumAttack] : '',
     // How far post-quantum adoption has come says nothing about a fix that is not cryptography.
@@ -1900,7 +1917,7 @@ function FixLinks({
     .join(' ')
   return (
     <div className="mt-2 space-y-2 rounded-xl border-2 border-border p-2.5">
-      {path && <MigrationLine useCase={useCase} named />}
+      {path && <MigrationLine useCase={useCase} story={story} />}
       {fixDetail && (
         <p className="text-xs text-fg2">
           <CityText>{fixDetail}</CityText>
@@ -2288,7 +2305,7 @@ export function StoryViewer({
             </section>
           )}
           {i === last && story.kind !== 'ai' && useCase && (
-            <NextStepsBlock useCase={useCase} heading="h3" />
+            <NextStepsBlock useCase={useCase} heading="h3" recordOnly={story.kind === 'other'} />
           )}
         </div>
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-3">

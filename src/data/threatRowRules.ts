@@ -54,13 +54,14 @@ export const CRITICAL_INFRASTRUCTURE_SECTOR = 'Critical Infrastructure / Energy 
  * "Critical Infrastructure / Energy & OT"; "/ OT" and "/ Energy" are old names of it. Government
  * Identity & Travel Documents and Semiconductors / Secure Elements have their
  * own Threats-page sectors (GOVID-001/002, SEMI-001), so they need no alias.
+ * The names are written out, not taken from the constant above, so that the map can be read as text.
  */
 export const THREAT_INDUSTRY_ALIASES: Readonly<Record<string, string>> = {
   'Financial Services / Banking': 'Finance & Banking',
-  'Critical Infrastructure': CRITICAL_INFRASTRUCTURE_SECTOR,
-  'Energy / Critical Infrastructure': CRITICAL_INFRASTRUCTURE_SECTOR,
-  'Critical Infrastructure / Energy': CRITICAL_INFRASTRUCTURE_SECTOR,
-  'Critical Infrastructure / OT': CRITICAL_INFRASTRUCTURE_SECTOR,
+  'Critical Infrastructure': 'Critical Infrastructure / Energy & OT',
+  'Energy / Critical Infrastructure': 'Critical Infrastructure / Energy & OT',
+  'Critical Infrastructure / Energy': 'Critical Infrastructure / Energy & OT',
+  'Critical Infrastructure / OT': 'Critical Infrastructure / Energy & OT',
   'Aerospace / Aviation': 'Aerospace / Aviation / Space',
   'Cross-Industry / HSM': 'Hardware Security Modules',
 }

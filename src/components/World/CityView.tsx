@@ -33,6 +33,7 @@ import { hasUnlistedProtocols } from './cityLinks'
 import { aiStoryBuildingIds } from './cityAiStories'
 import {
   FOCUS_KEY,
+  FOCUS_MEANING,
   focusCountsInWords,
   focusCountsShort,
   isAttackFocus,
@@ -394,7 +395,7 @@ export function CityView({
   )
   const roleLabel = selectedPersona ? PERSONAS[selectedPersona].label : null
 
-  // Compose Quantum sub-lens, unified search, and role highlight into one highlighted-building set.
+  // The quantum filter, the AI stories, the search and the role together give one set of highlighted places.
   const highlightIds = useMemo<ReadonlySet<string> | null>(() => {
     const sets: ReadonlySet<string>[] = []
     if (mode === 'quantum' && quantumFocus !== 'all') {
@@ -976,7 +977,7 @@ export function CityView({
         mat.depthWrite = !faded && mat.userData.baseDepthWrite === true
       })
     }
-    // Group filter, Quantum sub-lens, search highlight, and role highlight fade non-matching buildings.
+    // The group, quantum filter, AI stories, search and role each fade the places that do not match.
     /** Under Decrypt later or Forge later: only exposed, with no named attack scenario. */
     const exposedOnly = (id: string) => {
       const { mode: m, quantumFocus: q } = viewRef.current
@@ -2318,7 +2319,7 @@ export function CityView({
                   key={b.id}
                   data-city-name={b.id}
                   // Without transitions, so that a name's size can be measured as soon as it changes.
-                  className={`invisible absolute left-0 top-0 w-min transition-none rounded-md border bg-card px-1 text-center text-xs font-semibold leading-tight text-foreground data-[far]:w-max data-[far]:whitespace-nowrap data-[far]:rounded-sm data-[far]:border-transparent data-[far]:bg-card/80 data-[far]:px-0.5 data-[far]:text-[10px] data-[far]:leading-none ${GROUP_BORDER[b.group]}`}
+                  className={`invisible absolute left-0 top-0 w-min transition-none rounded-md border bg-card px-1 text-center text-xs font-semibold leading-tight text-foreground data-[far]:w-max data-[far]:whitespace-nowrap data-[far]:rounded-sm data-[far]:border-transparent data-[far]:bg-card/80 data-[far]:px-0.5 data-[far]:text-sim-chip data-[far]:leading-none ${GROUP_BORDER[b.group]}`}
                 >
                   {mapName(b.name)}
                 </span>
@@ -2444,7 +2445,7 @@ export function CityView({
                   These stories are illustrative.
                   <span className="font-semibold text-foreground">
                     {' '}
-                    {aiStoryBuildingIds().size} places have an AI story
+                    {aiStoryBuildingIds().size} of {ALL_BUILDINGS.length} places have an AI story
                   </span>
                   ; the others are dimmed.
                 </span>
@@ -2527,9 +2528,12 @@ export function CityView({
                     </span>
                   ) : (
                     <span>
+                      {quantumFocus === 'pqc' && !searchHighlight && !roleFilter && (
+                        <>{FOCUS_MEANING.pqc} </>
+                      )}
                       Highlighting{' '}
                       <span className="font-semibold text-foreground">
-                        {highlightIds.size} of {CITY_BUILDINGS.length}
+                        {highlightIds.size} of {ALL_BUILDINGS.length}
                       </span>{' '}
                       places (others dimmed).
                     </span>

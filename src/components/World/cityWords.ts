@@ -141,7 +141,7 @@ export const WRITTEN_OUT: Readonly<Record<string, string>> = {
   RPKI: 'signed internet routes',
   BGPsec: 'signed route paths',
   SEPP: 'gateway between mobile operators',
-  OT: 'industrial control systems',
+  OT: 'operational technology: the systems that run physical equipment',
   IoT: 'connected devices',
   WPA3: 'current Wi-Fi security',
   OCPP: 'language of charging stations',
@@ -166,6 +166,8 @@ export const EXPLAINED_WORDS: readonly string[] = [
 const alternatives = [...EXPLAINED_WORDS]
   .sort((a, b) => b.length - a.length)
   .map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  // "FIPS 206" is one name: written out in the middle, it would read "FIPS (US government standards) 206".
+  .map((k) => (k === 'FIPS' ? 'FIPS(?! \\d)' : k))
   .join('|')
 
 /** Whole words only: not "TLS" in "DTLS", nor "RSA" in "RSASSA". A name joined to more letters is
