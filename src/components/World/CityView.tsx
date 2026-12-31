@@ -410,7 +410,7 @@ export function CityView({
     return new Set([...first].filter((id) => rest.every((s) => s.has(id))))
   }, [mode, quantumFocus, casesOf, facts.threats, searchHighlight, roleFilter, roleBuildingSet])
 
-  // Buildings whose links are drawn: all (switch on), the selected one, or the tour's stops at its end.
+  // Buildings whose links are drawn: all (switch on), or the tour's stops at its end.
   const tourStops = facts.tourStops
   const tourDone = tour !== null && tour >= tourStops.length
   // The tour runs in the quantum view, then gives back the view the visitor had.
@@ -438,12 +438,12 @@ export function CityView({
   const linkedIds = useMemo(() => {
     if (tourDone) return new Set(tourStops.map((s) => s.buildingId))
     if (showLinks) return new Set(CITY_BUILDINGS.map((b) => b.id))
-    return new Set(selectedId ? [selectedId] : [])
-  }, [tourDone, tourStops, showLinks, selectedId])
+    return new Set<string>()
+  }, [tourDone, tourStops, showLinks])
 
   const pictureLinks = useMemo(
-    () => facts.links.filter((l) => linkedIds.has(l.from) || l.to === selectedId),
-    [facts.links, linkedIds, selectedId]
+    () => facts.links.filter((l) => linkedIds.has(l.from)),
+    [facts.links, linkedIds]
   )
 
   const viewRef = useRef<{
@@ -1040,7 +1040,7 @@ export function CityView({
         }
         paintPlace(b.id)
       }
-      for (const l of linkLines) l.mesh.visible = ids.has(l.from) || (sel !== null && l.to === sel)
+      for (const l of linkLines) l.mesh.visible = ids.has(l.from)
     }
 
     // Models arrive after the city is shown; each file is fetched once and reused.
