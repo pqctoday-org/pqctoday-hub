@@ -78,6 +78,9 @@ test('a story tells its break from its own cause and Escape closes only the stor
   await expect(page.locator('[aria-modal="true"]')).toHaveCount(0)
   // The explainer steps aside while a story is open.
   await expect(explainer(page)).toBeHidden()
+  // It opens at its beginning; the next step is the break.
+  await expect(story).toContainText('step 1 of')
+  await page.keyboard.press('ArrowRight')
   await expect(story).toContainText('How it breaks')
   await expect(story).not.toContainText(/fictional/i)
   for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight')
@@ -262,8 +265,40 @@ for (const [form, address] of [
     await expect(story).toBeVisible({ timeout: 60_000 })
     await expect(page.locator('aside[data-world-building]')).toHaveAttribute('aria-label', 'Bank')
     await expect(page).toHaveURL(/building=bank.*story=bank-ai/)
+    await expect(story).toContainText('step 1 of')
   })
 }
+
+test('the Globe says what it shows, opens an example place, and its switch covers no label', async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.removeItem('pqc-world-intro-storage'))
+  await page.goto('/world?level=globe')
+  const example = page.getByRole('button', { name: 'Show me an example place' })
+  await example.click({ timeout: 60_000 })
+  const globe = page.frameLocator('iframe')
+  const place = globe.locator('#record-detail')
+  await expect(place).toContainText('Frankfurt, Germany', { timeout: 60_000 })
+  await expect(place).toContainText('Why it matters:')
+  await expect(place.getByRole('link').first()).toBeVisible()
+  const levels = page.getByRole('navigation', { name: 'World levels' })
+  const label = globe.locator('#zoom-level')
+  for (const panel of ['', '#toggle-layers']) {
+    if (panel) await globe.locator(panel).click()
+    await expect(async () => {
+      const [a, b] = [await levels.boundingBox(), await label.boundingBox()]
+      expect(a!.y + a!.height).toBeLessThanOrEqual(b!.y)
+      if (panel) {
+        const layers = await globe.locator('#layers-panel').boundingBox()
+        expect(a!.x).toBeGreaterThanOrEqual(layers!.x + layers!.width)
+      }
+    }).toPass()
+  }
+  await levels.getByRole('button', { name: 'City' }).click()
+  await expect(page).toHaveURL(/level=city/)
+  await page.goBack()
+  await expect(page).toHaveURL(/level=globe/)
+})
 
 test('the Critical threats tour visits attacks and adds up on its last card', async ({ page }) => {
   await page.goto('/world?level=city')

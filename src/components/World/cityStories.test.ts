@@ -128,6 +128,13 @@ describe('city stories', () => {
         expect(s.recordId, s.id).toBeUndefined()
         expect(s.citedSource.url, s.id).toBe(CITES_ITS_SOURCE.get(s.id))
         expect(s.citedSource.savedOn, s.id).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+        // The document and who published it, by name: not "primary publication".
+        const { title, publisher, alsoUrl, alsoTitle, alsoPublisher } = s.citedSource
+        const names = alsoUrl ? [title, publisher, alsoTitle, alsoPublisher] : [title, publisher]
+        for (const name of names) {
+          expect(name?.length, s.id).toBeGreaterThan(4)
+          expect(name, s.id).not.toMatch(/primary publication|second source|https?:/i)
+        }
       } else if (AWAITING_A_RECORD.has(s.id))
         expect(s.recordId, `${s.id}: now has a record`).toBeFalsy()
       else if (ROW_LANDING_SEPARATELY.has(s.id))
@@ -307,13 +314,12 @@ describe('city stories', () => {
     }
   })
 
-  it('open on the break in the matching mode', () => {
-    for (const s of CITY_STORIES) {
-      expect(openingStep(s, 'normal')).toBe(0)
-      const q = openingStep(s, 'quantum')
-      if (s.kind === 'quantum') expect(s.steps[q].phase).toBe('breach')
-      else expect(q).toBe(0)
-    }
+  it('open at their first step in every mode, so a link never skips how things work', () => {
+    for (const s of CITY_STORIES)
+      for (const mode of ['normal', 'quantum', 'ai'] as const) {
+        expect(openingStep(s, mode), `${s.id} ${mode}`).toBe(0)
+        expect(s.steps[0].phase, s.id).toBe('normal')
+      }
   })
 
   it('tell six threats from the Threats page, each rated Critical or High, in five pictures', () => {

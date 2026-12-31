@@ -20,7 +20,12 @@ import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { worldLayers } from '@/data/worldSourcesData'
 import { logWorldGlobeSiteOpened } from '@/utils/analytics'
 import { ALL_BUILDINGS } from './cityBuildings'
-import { globeCrypto, globeLayersOf, type GlobeLayerCrypto } from './globeCrypto'
+import {
+  GLOBE_EXAMPLE_SITE,
+  globeCrypto,
+  globeLayersOf,
+  type GlobeLayerCrypto,
+} from './globeCrypto'
 import { globeRecordCards, type GlobeRecordCard } from './globeRecordCards'
 import { useWorldParams, WORLD_BREAK_MODES, type WorldLevel } from './useWorldParams'
 import { useWorldIntro } from './useWorldIntro'
@@ -43,19 +48,32 @@ const LEVELS: { id: WorldLevel; label: string; hint: string }[] = [
 ]
 
 // The globe runs in its own frame, so its Layers, Map records, Country detail, and Site detail
-// drawers cannot stack cleanly alongside the floating level switcher: hide the switcher while open.
+// drawers take the room of the sentence that says what the Globe shows: it steps aside while one is open.
 const OPEN_PANEL_SELECTOR =
   '#toggle-layers[aria-expanded="true"], #toggle-records[aria-expanded="true"], #country-record-detail[data-open], #record-detail[data-open], #country-record-detail:not([hidden]).open, #record-detail:not([hidden]).open'
 
 /** The Globe's ids are short slugs or WS-xxxx site IDs; anything else in a message is not counted. */
 const isId = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z0-9_-]{1,200}$/.test(v)
 
-function globePanelOpen(frame: HTMLIFrameElement | null): boolean {
+// The Layers panel opens in the corner the level switcher sits in: the switcher moves beside it. The panel
+// is sized in the frame's own units, so the switcher's place beside it is in pixels.
+const OPEN_LAYERS_SELECTOR = '#toggle-layers[aria-expanded="true"]'
+
+function globeShows(frame: HTMLIFrameElement | null, selector: string): boolean {
   try {
-    return !!frame?.contentDocument?.querySelector(OPEN_PANEL_SELECTOR)
+    return !!frame?.contentDocument?.querySelector(selector)
   } catch {
     return false
   }
+}
+
+/** What to do on the Globe, in the mode the visitor chose. */
+const GLOBE_HINT: Record<BreakMode, string> = {
+  normal:
+    'Select a marker to see what cryptography protects there, or a flag for a country’s post-quantum work.',
+  quantum:
+    'Select a marker to see what a quantum computer could break there, and what replaces it.',
+  ai: 'Select a marker with a dashed amber frame to see how an attacker could use AI there.',
 }
 
 /** What the Globe page accepts from the Hub: the cryptography view, and which kinds of site to show. */
@@ -136,6 +154,7 @@ function WorldScene() {
   // Bumped to reload the Globe at its starting view when Globe is chosen again.
   const [frameRun, setFrameRun] = useState(0)
   const [panelOpen, setPanelOpen] = useState(false)
+  const [layersOpen, setLayersOpen] = useState(false)
   const frameRef = useRef<HTMLIFrameElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
   // The header's height changes with the banner and the screen width, so the view is sized from
@@ -184,7 +203,8 @@ function WorldScene() {
     const observer = new MutationObserver(syncTheme)
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
     const checkPanel = () => {
-      setPanelOpen(globePanelOpen(frameRef.current))
+      setPanelOpen(globeShows(frameRef.current, OPEN_PANEL_SELECTOR))
+      setLayersOpen(globeShows(frameRef.current, OPEN_LAYERS_SELECTOR))
       syncTheme()
     }
     const frame = frameRef.current
@@ -196,6 +216,7 @@ function WorldScene() {
       frame?.removeEventListener('load', checkPanel)
       window.clearInterval(timer)
       setPanelOpen(false)
+      setLayersOpen(false)
     }
   }, [onGlobe])
   const globePanel = panelOpen && onGlobe
@@ -214,6 +235,10 @@ function WorldScene() {
         boxRef.current?.querySelector<HTMLElement>('[data-world-how-it-works]')?.focus()
     }
   }, [introShown])
+  const startFromIntro = () => {
+    intro.close()
+    if (onGlobe) go({ level: 'globe', site: GLOBE_EXAMPLE_SITE })
+  }
   const takeTour = () => {
     intro.close()
     setTourRequested(true)
@@ -327,6 +352,7 @@ function WorldScene() {
       } | null
       if (data?.type === 'pqc-world-panel-state' && typeof data.open === 'boolean') {
         setPanelOpen(data.open)
+        setLayersOpen(globeShows(frameRef.current, OPEN_LAYERS_SELECTOR))
         // Until the linked country or site has been handed to this Globe page, its empty first
         // reports must not clear the link. After that, what it opened itself needs no second open.
         const now = applied.current
@@ -447,38 +473,34 @@ function WorldScene() {
         </Suspense>
       )}
 
-      {!globePanel ? (
-        <nav
-          aria-label="World levels"
-          className="glass-panel absolute left-3 top-3 z-40 flex items-center gap-1 p-1"
-        >
-          {LEVELS.map((l) => (
-            <RoleButton
-              key={l.id}
-              emphasis={level === l.id ? 'primary' : 'quiet'}
-              dense
-              type="button"
-              title={l.hint}
-              className="justify-start"
-              aria-current={level === l.id ? 'step' : undefined}
-              onClick={() => goLevel(l.id)}
-            >
-              {l.label}
-            </RoleButton>
-          ))}
-        </nav>
-      ) : (
-        <div className="glass-panel absolute bottom-3 left-3 z-40 p-1">
-          <RoleButton emphasis="secondary" dense type="button" onClick={() => goLevel('city')}>
-            ← Back to City
+      <nav
+        aria-label="World levels"
+        className={`glass-panel absolute z-40 flex items-center gap-1 p-1 ${
+          onGlobe && layersOpen ? 'left-[242px] top-14' : 'left-3 top-3'
+        }`}
+      >
+        {LEVELS.map((l) => (
+          <RoleButton
+            key={l.id}
+            emphasis={level === l.id ? 'primary' : 'quiet'}
+            dense
+            type="button"
+            title={l.hint}
+            className="justify-start"
+            aria-current={level === l.id ? 'step' : undefined}
+            onClick={() => goLevel(l.id)}
+          >
+            {l.label}
           </RoleButton>
-        </div>
-      )}
+        ))}
+      </nav>
 
       {introShown && (
         <WorldIntroCard
+          level={onGlobe ? 'globe' : 'city'}
           panelOpen={!onGlobe && !!activeBuildingId}
-          onSelect={intro.close}
+          onClose={intro.close}
+          onSelect={startFromIntro}
           onTour={takeTour}
         />
       )}
@@ -486,9 +508,9 @@ function WorldScene() {
       {onGlobe && !globePanel && !introShown && (
         <p className="glass-panel pointer-events-none absolute left-1/2 top-[3.6rem] z-30 max-w-[min(620px,80vw)] -translate-x-1/2 px-3 py-1 text-center text-xs text-fg2">
           <span className="font-semibold text-heading">
-            Real-world footprint: the infrastructure the world runs on.
+            The Globe shows real places that digital life depends on.
           </span>{' '}
-          Select a site to inspect its jurisdiction, vendor, and cryptographic protection.{' '}
+          {GLOBE_HINT[mode]}{' '}
           <Button
             variant="link"
             type="button"

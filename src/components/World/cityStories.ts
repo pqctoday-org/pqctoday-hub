@@ -26,6 +26,17 @@ export interface CityStoryStep {
 
 export type StoryBasis = 'research' | 'forecast'
 
+/** A document a story cites itself, named as a reader would look for it, and a second one if there is. */
+export interface CitedSource {
+  title: string
+  publisher: string
+  url: string
+  alsoTitle?: string
+  alsoPublisher?: string
+  alsoUrl?: string
+  savedOn: string
+}
+
 export interface CityStory {
   id: string
   title: string
@@ -43,7 +54,7 @@ export interface CityStory {
   /** The Threats or Library record the story retells. Missing only while its source waits for a row. */
   recordId?: string
   /** For the few stories whose source gets no record: where it is and when its copy was saved. */
-  citedSource?: { url: string; alsoUrl?: string; savedOn: string }
+  citedSource?: CitedSource
   /** For a quantum story: whether the recovered key decrypts recorded data or signs forgeries. */
   quantumAttack?: QuantumAttack
 }
@@ -113,12 +124,6 @@ export function storyBuilding(
   return buildings.find((b) => s.useCaseId && b.useCaseIds.includes(s.useCaseId))?.id
 }
 
-/** The step a story opens on: the first break in quantum mode for a quantum or crypto story,
- *  the first break in AI mode for an AI story, otherwise the beginning. */
-export function openingStep(story: CityStory, mode: BreakMode): number {
-  const breaks =
-    (mode === 'quantum' && story.kind === 'quantum') || (mode === 'ai' && story.kind === 'ai')
-  if (!breaks) return 0
-  const i = story.steps.findIndex((s) => s.phase === 'breach')
-  return i < 0 ? 0 : i
-}
+/** The step a story opens on: always its beginning, when things still work. A story's own link carries
+ *  its mode, so opening on the break in that mode skipped the first step for everyone who followed it. */
+export const openingStep: (story: CityStory, mode: BreakMode) => number = () => 0
