@@ -10,15 +10,14 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Chip, Expander, RoleButton, SegmentedControl, TagChip } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
+import { timelineData } from '@/data/timelineData'
 import { vendorMap } from '@/data/vendorData'
 import {
   evidenceState,
   shownWorldRoutes,
   shownWorldSites,
-  worldLayers,
   worldSources,
   type WorldRoute,
-  type WorldSite,
   type WorldSource,
 } from '@/data/worldSourcesData'
 import { ALL_BUILDINGS } from '../cityBuildings'
@@ -27,9 +26,19 @@ import {
   globeCrypto,
   globeLayersOf,
   type GlobeLayerCrypto,
+  type GlobeUse,
 } from '../globeCrypto'
+import {
+  layerLabel,
+  matchesCountry,
+  normalizeCountryToken,
+  placeHubLinks,
+  siteDisplayName,
+} from '../globePlaceNames'
+import { countryLine, globePlace } from '../globePlaces'
+import { CountryFlag } from '@/components/common/CountryFlag'
 import { globeRecordCards } from '../globeRecordCards'
-import { GLOBE_COUNTRIES, globeCountryName } from '../worldCoverage'
+import { GLOBE_COUNTRIES } from '../worldCoverage'
 import type { BreakMode } from '../worldCrypto'
 
 interface MobileWorldSitesProps {
@@ -44,201 +53,22 @@ interface MobileWorldSitesProps {
   onOpenBuilding: (buildingId: string) => void
 }
 
-const LAYER_LABEL = new Map(worldLayers.map((l) => [l.layerId, l.label]))
-
-/** Canonical label from world_layers, with an acronym-aware fallback for any unmapped slug. */
-function layerLabel(key: string): string {
-  const fromCsv = LAYER_LABEL.get(key)
-  if (fromCsv) return fromCsv
-  return key
-    .split('-')
-    .map((word) => {
-      if (
-        word === 'ai' ||
-        word === 'hsm' ||
-        word === 'tpm' ||
-        word === 'emv' ||
-        word === 'dns' ||
-        word === 'hq'
-      )
-        return word.toUpperCase()
-      if (word === 'llms') return 'LLMs'
-      return word.charAt(0).toUpperCase() + word.slice(1)
-    })
-    .join(' ')
-}
-
 function outcomeText(layer: GlobeLayerCrypto, mode: BreakMode): string | undefined {
   const o = layer[mode]
   if (!o) return undefined
   return `${o.indicator}. ${o.impact}`
 }
 
-/** ISO-3 → canonical country name for sites whose country column carries an ISO-3 code. */
-const ISO3_TO_COUNTRY: Record<string, string> = {
-  ARE: 'United Arab Emirates',
-  ARG: 'Argentina',
-  AUS: 'Australia',
-  AUT: 'Austria',
-  BEL: 'Belgium',
-  BGR: 'Bulgaria',
-  BHR: 'Bahrain',
-  BRA: 'Brazil',
-  CAN: 'Canada',
-  CHE: 'Switzerland',
-  CHL: 'Chile',
-  CHN: 'China',
-  COL: 'Colombia',
-  CRI: 'Costa Rica',
-  CYP: 'Cyprus',
-  CZE: 'Czech Republic',
-  DEU: 'Germany',
-  DNK: 'Denmark',
-  DOM: 'Dominican Republic',
-  EGY: 'Egypt',
-  ESP: 'Spain',
-  EST: 'Estonia',
-  ETH: 'Ethiopia',
-  FIN: 'Finland',
-  FRA: 'France',
-  GBR: 'United Kingdom',
-  GHA: 'Ghana',
-  GRC: 'Greece',
-  HKG: 'Hong Kong',
-  HRV: 'Croatia',
-  HUN: 'Hungary',
-  IDN: 'Indonesia',
-  IND: 'India',
-  IRL: 'Ireland',
-  ISL: 'Iceland',
-  ISR: 'Israel',
-  ITA: 'Italy',
-  JOR: 'Jordan',
-  JPN: 'Japan',
-  KAZ: 'Kazakhstan',
-  KEN: 'Kenya',
-  KOR: 'South Korea',
-  LTU: 'Lithuania',
-  LUX: 'Luxembourg',
-  LVA: 'Latvia',
-  MEX: 'Mexico',
-  MLT: 'Malta',
-  MYS: 'Malaysia',
-  NGA: 'Nigeria',
-  NLD: 'Netherlands',
-  NOR: 'Norway',
-  NZL: 'New Zealand',
-  OMN: 'Oman',
-  PAK: 'Pakistan',
-  PER: 'Peru',
-  PHL: 'Philippines',
-  POL: 'Poland',
-  PRT: 'Portugal',
-  QAT: 'Qatar',
-  ROU: 'Romania',
-  RUS: 'Russia',
-  SAU: 'Saudi Arabia',
-  SGP: 'Singapore',
-  SVK: 'Slovakia',
-  SVN: 'Slovenia',
-  SWE: 'Sweden',
-  THA: 'Thailand',
-  TUN: 'Tunisia',
-  TUR: 'Turkey',
-  TWN: 'Taiwan',
-  UKR: 'Ukraine',
-  URY: 'Uruguay',
-  USA: 'United States',
-  VNM: 'Vietnam',
-  ZAF: 'South Africa',
-}
-
-const KNOWN_COUNTRY_LOWER = new Map<string, string>([
-  ...Object.values(ISO3_TO_COUNTRY).map((c): [string, string] => [c.toLowerCase(), c]),
-  ...[...GLOBE_COUNTRIES].map((c): [string, string] => [c.toLowerCase(), c]),
-  ['usa', 'United States'],
-  ['u.s.', 'United States'],
-  ['u.s.a.', 'United States'],
-  ['united states of america', 'United States'],
-  ['uk', 'United Kingdom'],
-  ['great britain', 'United Kingdom'],
-  ['england', 'United Kingdom'],
-  ['scotland', 'United Kingdom'],
-  ['uae', 'United Arab Emirates'],
-  ['türkiye', 'Turkey'],
-  ['czechia', 'Czech Republic'],
-  ['republic of korea', 'South Korea'],
-])
-
 const SOURCES_BY_RECORD = (() => {
   const m = new Map<string, WorldSource[]>()
   for (const src of worldSources) {
-    if (!src.quoteFound || !src.quote.trim()) continue
+    if (!src.url) continue
     const list = m.get(src.recordId) ?? []
     list.push(src)
     m.set(src.recordId, list)
   }
   return m
 })()
-
-function normalizeCountryToken(raw: string | null | undefined): string | undefined {
-  if (!raw) return undefined
-  const clean = raw.trim()
-  if (!clean) return undefined
-  const upper = clean.toUpperCase()
-  if (ISO3_TO_COUNTRY[upper]) return ISO3_TO_COUNTRY[upper]
-  return globeCountryName(clean) ?? KNOWN_COUNTRY_LOWER.get(clean.toLowerCase())
-}
-
-function siteDisplayName(s: WorldSite): string {
-  if (s.vendorId) {
-    const v = vendorMap.get(s.vendorId)
-    if (v) return v.vendorDisplayName || v.vendorName
-  }
-  return s.operator || s.vendorId || s.siteId
-}
-
-/**
- * Derive a site's physical country FIRST (from ISO-3 `s.country` or trailing `s.place` country),
- * falling back to `vendor.hqCountry` ONLY for headquarters pins (`migrate-hq`) or when no physical
- * country is present — preventing a French vendor's Austin HSM site from matching "France".
- */
-export function sitePhysicalCountry(s: WorldSite): string | undefined {
-  if (s.country) {
-    const fromIso = normalizeCountryToken(s.country)
-    if (fromIso) return fromIso
-  }
-  if (s.place) {
-    const parts = s.place
-      .split(',')
-      .map((p) => p.trim())
-      .filter(Boolean)
-    for (let i = parts.length - 1; i >= Math.max(0, parts.length - 2); i--) {
-      const hit = normalizeCountryToken(parts[i])
-      if (hit) return hit
-    }
-  }
-  if (s.vendorId && (s.layer === 'migrate-hq' || (!s.country && !s.place))) {
-    const hq = vendorMap.get(s.vendorId)?.hqCountry
-    if (hq) return normalizeCountryToken(hq) ?? hq.trim()
-  }
-  return undefined
-}
-
-/** Whole-country match (never raw substring `.includes`, so "Niger" never matches "Nigeria"). */
-export function matchesCountry(s: WorldSite, query: string): boolean {
-  const trimmed = query.trim()
-  if (!trimmed) return true
-  const target = (normalizeCountryToken(trimmed) ?? trimmed).toLowerCase()
-  if (s.country && s.country.trim().toLowerCase() === trimmed.toLowerCase()) return true
-  const physical = sitePhysicalCountry(s)
-  if (physical && physical.toLowerCase() === target) return true
-  const segments = s.place
-    .split(/[,;/]/)
-    .map((seg) => (normalizeCountryToken(seg) ?? seg.trim()).toLowerCase())
-    .filter(Boolean)
-  return segments.includes(target)
-}
 
 function RecordProvenance({ recordId, illustrative }: { recordId: string; illustrative: boolean }) {
   const state = evidenceState(recordId)
@@ -254,33 +84,117 @@ function RecordProvenance({ recordId, illustrative }: { recordId: string; illust
         {illustrative && <TagChip>Illustrative geometry</TagChip>}
       </div>
       {sources.length > 0 && (
-        <Expander
-          title={`Verified source ${sources.length === 1 ? 'quote' : `quotes (${sources.length})`}`}
-          compact
-        >
+        <Expander title={sources.length === 1 ? 'Source' : `Sources (${sources.length})`} compact>
           <ul className="mt-1 grid gap-1.5 text-xs">
             {sources.map((src) => (
               <li
                 key={src.sourceRowId}
                 className="rounded-lg border border-border bg-background p-2 text-fg2"
               >
-                <p className="italic text-foreground">&ldquo;{src.quote}&rdquo;</p>
-                {src.url && (
-                  <a
-                    href={src.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-1 inline-flex items-center gap-0.5 font-medium text-primary hover:underline"
-                  >
-                    Primary source ({src.supports || src.role})
-                    <ArrowUpRight className="h-3 w-3" aria-hidden />
-                  </a>
+                {src.quoteFound && src.quote.trim() && (
+                  <p className="italic text-foreground">&ldquo;{src.quote}&rdquo;</p>
                 )}
+                <a
+                  href={src.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-flex items-center gap-0.5 font-medium text-primary hover:underline"
+                >
+                  {src.title || 'Source document'}
+                  <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden />
+                </a>
               </li>
             ))}
           </ul>
         </Expander>
       )}
+    </div>
+  )
+}
+
+/** One service recorded for a kind of place, with its record and lesson. */
+function PlaceUses({ uses }: { uses: GlobeUse[] }) {
+  return (
+    <ul className="grid gap-1.5">
+      {uses.map((u) => (
+        <li key={u.id} className="rounded-lg border border-border bg-background p-2 text-fg2">
+          <Link to={u.href} className="font-semibold text-primary hover:underline">
+            {u.label}
+          </Link>
+          <span className="block">
+            {[
+              u.today.length && `Today: ${u.today.join(', ')}`,
+              u.fix.length && `Post-quantum replacement: ${u.fix.join(', ')}`,
+              u.status,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
+          {u.learn && (
+            <Link to={u.learn.href} className="font-medium text-primary hover:underline">
+              Lesson: {u.learn.label}
+            </Link>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** What the Hub's records say about one place or route: the same facts the Globe's card shows. */
+function PlaceRecord({ recordId }: { recordId: string }) {
+  const place = globePlace(recordId)
+  if (!place) return null
+  return (
+    <div className="space-y-1.5 text-xs">
+      <p className="text-foreground">{place.why}</p>
+      <Expander title="Services, threats and deadlines" compact>
+        <div className="mt-1 space-y-2 text-xs">
+          <p className="text-fg2">{place.general}</p>
+          {place.uses.length > 0 && <PlaceUses uses={place.uses} />}
+          {place.elsewhere && (
+            <>
+              <p className="font-semibold text-foreground">{place.elsewhere.label}</p>
+              <PlaceUses uses={place.elsewhere.uses} />
+            </>
+          )}
+          {place.deadline && (
+            <p className="text-fg2">
+              <span className="font-semibold text-foreground">
+                Next post-quantum deadline on record here:
+              </span>{' '}
+              <Link to={place.deadline.href} className="text-primary hover:underline">
+                {place.deadline.text}
+              </Link>
+            </p>
+          )}
+          {place.threats.length > 0 ? (
+            <>
+              <p className="font-semibold text-foreground">
+                Recorded threats that fit this kind of place ({place.threatsTotal})
+              </p>
+              <ul className="grid gap-1">
+                {place.threats.map((t) => (
+                  <li key={t.id}>
+                    <Link to={t.href} className="text-primary hover:underline">
+                      {t.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="text-fg2">
+              The Hub&apos;s Threats page has no record that fits this kind of place here.
+            </p>
+          )}
+          {place.threatsHref && (
+            <Link to={place.threatsHref} className="font-medium text-primary hover:underline">
+              All threats recorded for this industry
+            </Link>
+          )}
+        </div>
+      </Expander>
     </div>
   )
 }
@@ -367,13 +281,22 @@ export function MobileWorldSites({
   const canonicalCountry = country ? (normalizeCountryToken(country) ?? country) : null
   const filterBuildingName = sitesOf ? ALL_BUILDINGS.find((b) => b.id === sitesOf)?.name : undefined
   const vendorRecord = vendor ? vendorMap.get(vendor) : undefined
+  const siteRecord = site
+    ? shownWorldSites.find((s) => s.siteId === site || s.legacyId === site)
+    : undefined
+  const bannerFlag =
+    canonicalCountry && !siteRecord
+      ? timelineData.find((c) => c.countryName === canonicalCountry)?.flagCode
+      : undefined
   const activeBanner =
     filterBuildingName || canonicalCountry || vendor || site || layer
       ? {
           text: filterBuildingName
             ? `Showing sites like ${filterBuildingName}.`
             : site
-              ? `Showing site ${site}.`
+              ? siteRecord
+                ? `Showing ${siteDisplayName(siteRecord)}, ${siteRecord.place}.`
+                : 'This place is not on the Globe.'
               : vendor
                 ? `Showing sites for ${vendorRecord?.vendorDisplayName || vendorRecord?.vendorName || vendor}.`
                 : canonicalCountry
@@ -395,7 +318,12 @@ export function MobileWorldSites({
           data-testid="mobile-world-sites-filter-banner"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold">{activeBanner.text}</span>
+            <span className="inline-flex items-center gap-1.5 font-semibold">
+              {bannerFlag && (
+                <CountryFlag code={bannerFlag} alt="" width={24} className="mr-2 align-middle" />
+              )}
+              {activeBanner.text}
+            </span>
             <Button
               type="button"
               variant="link"
@@ -405,6 +333,7 @@ export function MobileWorldSites({
               Show everything
             </Button>
           </div>
+          {canonicalCountry && !siteRecord && <p>{countryLine(canonicalCountry)}</p>}
           {canonicalCountry && (
             <div className="flex flex-wrap gap-3 text-xs">
               <Link
@@ -523,7 +452,11 @@ export function MobileWorldSites({
                         <TagChip>{layerLabel(s.layer)}</TagChip>
                       </div>
 
-                      {s.claim && <p className="text-xs text-foreground">{s.claim}</p>}
+                      {(s.detail || s.claim) && (
+                        <p className="text-xs text-foreground">{s.detail || s.claim}</p>
+                      )}
+
+                      <PlaceRecord recordId={s.siteId} />
 
                       <RecordProvenance recordId={s.siteId} illustrative={s.illustrative} />
 
@@ -539,14 +472,15 @@ export function MobileWorldSites({
                             <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                           </Button>
                         )}
-                        {s.vendorId && (
+                        {placeHubLinks(s).map((l) => (
                           <Link
-                            to={`/migrate?vendor=${encodeURIComponent(s.vendorId)}`}
+                            key={l.href}
+                            to={l.href}
                             className="text-xs font-semibold text-primary hover:underline"
                           >
-                            Migrate vendor
+                            {l.label}
                           </Link>
-                        )}
+                        ))}
                       </div>
                     </li>
                   )
@@ -598,7 +532,10 @@ export function MobileWorldSites({
                       </div>
                       <TagChip>Corridor</TagChip>
                     </div>
-                    {r.claim && <p className="text-xs text-foreground">{r.claim}</p>}
+                    {(r.detail || r.claim) && (
+                      <p className="text-xs text-foreground">{r.detail || r.claim}</p>
+                    )}
+                    <PlaceRecord recordId={r.routeId} />
                     <RecordProvenance recordId={r.routeId} illustrative={r.illustrative} />
                     {building && (
                       <div className="pt-1">

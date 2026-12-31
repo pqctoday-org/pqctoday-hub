@@ -27,6 +27,7 @@ import {
   globeLayersOf,
   type GlobeLayerCrypto,
 } from './globeCrypto'
+import { countryLine, globePlace, type CountryCounts, type GlobePlace } from './globePlaces'
 import { globeRecordCards, type GlobeRecordCard } from './globeRecordCards'
 import { StoryStepContext } from './storyStep'
 import { useWorldParams, WORLD_BREAK_MODES, type WorldLevel } from './useWorldParams'
@@ -57,10 +58,6 @@ const OPEN_PANEL_SELECTOR =
 /** The Globe's ids are short slugs or WS-xxxx site IDs; anything else in a message is not counted. */
 const isId = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z0-9_-]{1,200}$/.test(v)
 
-// The Layers panel opens in the corner the level switcher sits in: the switcher moves beside it. The panel
-// is sized in the frame's own units, so the switcher's place beside it is in pixels.
-const OPEN_LAYERS_SELECTOR = '#toggle-layers[aria-expanded="true"]'
-
 function globeShows(frame: HTMLIFrameElement | null, selector: string): boolean {
   try {
     return !!frame?.contentDocument?.querySelector(selector)
@@ -84,6 +81,9 @@ interface GlobeBridge {
     mode: BreakMode
     layers: Record<string, GlobeLayerCrypto>
     records: Record<string, GlobeRecordCard>
+    /** What the Hub's records say about one place, and what a country is doing. */
+    place: (id: string) => GlobePlace | undefined
+    countryLine: (country: string, counts?: CountryCounts) => string
   }) => void
   showLayers: (keys: string[]) => void
   /** Back to the kinds of site shown at start. */
@@ -157,7 +157,6 @@ function WorldScene() {
   // Bumped to reload the Globe at its starting view when Globe is chosen again.
   const [frameRun, setFrameRun] = useState(0)
   const [panelOpen, setPanelOpen] = useState(false)
-  const [layersOpen, setLayersOpen] = useState(false)
   const frameRef = useRef<HTMLIFrameElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
   // The header's height changes with the banner and the screen width, so the view is sized from
@@ -207,7 +206,6 @@ function WorldScene() {
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
     const checkPanel = () => {
       setPanelOpen(globeShows(frameRef.current, OPEN_PANEL_SELECTOR))
-      setLayersOpen(globeShows(frameRef.current, OPEN_LAYERS_SELECTOR))
       syncTheme()
     }
     const frame = frameRef.current
@@ -219,7 +217,6 @@ function WorldScene() {
       frame?.removeEventListener('load', checkPanel)
       window.clearInterval(timer)
       setPanelOpen(false)
-      setLayersOpen(false)
     }
   }, [onGlobe])
   const globePanel = panelOpen && onGlobe
@@ -318,7 +315,13 @@ function WorldScene() {
         now.layer = rawLayer
       }
       if (now.mode !== mode) {
-        bridge.set({ mode, layers: crypto, records })
+        bridge.set({
+          mode,
+          layers: crypto,
+          records,
+          place: (id) => globePlace(id),
+          countryLine: (country, counts) => countryLine(country, counts),
+        })
         now.mode = mode
       }
       if (now.country !== rawCountry) {
@@ -355,7 +358,6 @@ function WorldScene() {
       } | null
       if (data?.type === 'pqc-world-panel-state' && typeof data.open === 'boolean') {
         setPanelOpen(data.open)
-        setLayersOpen(globeShows(frameRef.current, OPEN_LAYERS_SELECTOR))
         // Until the linked country or site has been handed to this Globe page, its empty first
         // reports must not clear the link. After that, what it opened itself needs no second open.
         const now = applied.current
@@ -480,9 +482,7 @@ function WorldScene() {
 
       <nav
         aria-label="World levels"
-        className={`glass-panel absolute z-40 flex items-center gap-1 p-1 ${
-          onGlobe && layersOpen ? 'left-[242px] top-14' : 'left-3 top-3'
-        }`}
+        className="glass-panel absolute left-3 top-3 z-40 flex items-center gap-1 p-1"
       >
         {LEVELS.map((l) => (
           <RoleButton

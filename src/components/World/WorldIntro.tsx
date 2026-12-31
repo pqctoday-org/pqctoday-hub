@@ -21,16 +21,20 @@ interface IntroProps {
   level?: WorldLevel
   onSelect: () => void
   onTour: () => void
+  /** The phone lists the Globe's places instead of drawing them on a map. */
+  phone?: boolean
 }
 
-function IntroBody({ level = 'city', onSelect, onTour }: IntroProps) {
+function IntroBody({ level = 'city', onSelect, onTour, phone = false }: IntroProps) {
   const globe = level === 'globe'
   return (
     <>
       <p className="mt-1 text-foreground">
-        {globe
-          ? 'The Globe shows real places that digital life depends on, such as data centers, payment systems and undersea cables. Select a marker to see what cryptography protects at that kind of place, or a flag to see that country’s post-quantum work. The City shows the same cryptography in daily life.'
-          : 'The City shows how cryptography protects daily life. The Globe shows real infrastructure sites the world runs on.'}
+        {globe && phone
+          ? 'The Globe lists real places that digital life depends on, such as data centers, payment systems and undersea cables. Pick a place to see what cryptography protects at that kind of place, or choose a country: beside its flag you see its post-quantum work. The City shows the same cryptography in daily life. On a tablet or computer, the Globe is a map you can turn.'
+          : globe
+            ? 'The Globe shows real places that digital life depends on, such as data centers, payment systems and undersea cables. Select a marker to see what cryptography protects at that kind of place, or a flag to see that country’s post-quantum work. The City shows the same cryptography in daily life.'
+            : 'The City shows how cryptography protects daily life. The Globe shows real infrastructure sites the world runs on.'}
       </p>
       <h3 className="type-eyebrow mb-1 mt-3">Three ways to look at it</h3>
       <ul className="grid gap-1 text-fg2">
@@ -56,7 +60,7 @@ function IntroBody({ level = 'city', onSelect, onTour }: IntroProps) {
 export function WorldIntroSheetBody(props: IntroProps) {
   return (
     <div className="text-sm">
-      <IntroBody {...props} />
+      <IntroBody {...props} phone />
     </div>
   )
 }
