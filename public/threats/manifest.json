@@ -1837,7 +1837,7 @@
       "verifiedAt": "2026-09-11",
       "artefact": "SOURCE",
       "identity": "UNCONFIRMED",
-      "unified": "current",
+      "unified": "converted",
       "admittedAt": "2026-09-11",
       "admittedBy": "admit.py --stamp-existing",
       "stampedAt": "2026-09-17T13:13:41.043522+00:00"
