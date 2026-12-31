@@ -25,6 +25,7 @@ const buildings = new Set(CITY_BUILDINGS.map((b) => b.id))
 
 /** Their source gets no record: the story cites it itself (owner, 10 Dec). Only these may. */
 const CITES_ITS_SOURCE = new Map([
+  ['ledger_copy', 'https://zips.z.cash/zip-2005'],
   ['diploma', 'https://w3c.github.io/vc-forgery-defense/'],
   [
     'satellite-q',
@@ -75,7 +76,6 @@ const AWAITING_PICTURES = new Set<string>([
   'ot_remote_link',
   'secure_boot_ot',
   'os_update',
-  'streaming_licence',
 ])
 
 /** Waiting for a saved copy of their source. Shrinks only. */
@@ -157,7 +157,7 @@ describe('city stories', () => {
       const raw = RAW_STORIES.find((s) => s.id === id)
       expect(raw, id).toBeDefined()
       if (AWAITING_A_RECORD.has(id)) expect(raw?.recordId, `${id}: now has a record`).toBeFalsy()
-      else expect(threats.has(raw?.recordId ?? ''), id).toBe(true)
+      else expect(threats.has(raw?.recordId ?? '') || !!raw?.citedSource, id).toBe(true)
       expect(
         CITY_STORIES.some((s) => s.id === id),
         id

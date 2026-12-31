@@ -2960,7 +2960,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'The contract goes on the ledger',
-        text: 'A bank and its client record a ten-year contract on a shared ledger, a blockchain. Every member stores a full copy, so the contract is encrypted. The bank keeps the private key that opens it in a protected key device.',
+        text: 'A bank and its client record a ten-year contract on a shared ledger, a blockchain. On this ledger every member stores a full copy, so the two parties encrypt the contract before recording it. The bank keeps the private key that opens it in a protected key device.',
       },
       {
         phase: 'breach',
@@ -2970,7 +2970,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'attacker',
         title: 'The attacker opens their own copy',
-        text: 'The attacker saved the ledger years ago, when nobody could read the contract. Now they recover the private key, unlock the contract’s secret key and read the terms. They touch none of the bank’s systems, so the bank sees nothing.',
+        text: 'The attacker got a member’s copy of the ledger years ago, when nobody could read the contract. Now they recover the private key, unlock the contract’s secret key and read the terms. They touch none of the bank’s systems, so the bank sees nothing.',
       },
       {
         phase: 'impact',
@@ -2991,42 +2991,50 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'A saved copy of the ledger gives up its private entries',
     kind: 'quantum',
     useCaseId: 'crypto-custody',
-    recordId: 'CRYPTO-003',
     cause:
-      'A future quantum computer recovers the private keys behind the ledger’s old encryption, letting whoever saved a copy decrypt the entries that were meant to stay private.',
+      'A future quantum computer works out the private key behind a customer’s payment address, letting anyone who saved a copy of the ledger decrypt the private entries sent to that address.',
     gain: {
-      actor: 'Someone who joined the network and kept a copy',
-      gain: 'They learn details of old payments that the public ledger never showed.',
+      actor: 'Someone who kept a copy',
+      gain: 'They read notes that customers meant to keep private.',
     },
     steps: [
       {
         phase: 'normal',
         title: 'Anyone can hold a copy',
-        text: 'On a public ledger such as Bitcoin’s, anyone with a suitable computer can join and receive a full copy, which keeps updating. Payments are visible to all. In this story, the exchange also adds encrypted notes that only it and its customers can read.',
+        text: 'Anyone with a suitable computer can keep a full copy of a public ledger. On Bitcoin’s ledger the payments are visible to all. The Zcash ledger also carries encrypted entries, each with room for a short note. In this story, some of an exchange’s customers use them.',
       },
       {
         phase: 'breach',
-        title: 'The private entries lose their cover',
-        text: 'The visible payments were never secret, so nothing changes for them. The encrypted notes do change: the quantum computer works out the keys that hid them.',
+        title: 'Some entries lose their cover',
+        text: 'An encrypted entry lies on the public ledger, but only the people involved can read it. A quantum computer changes that for an address the attacker knows: from the address it works out the key that opens the entries sent there.',
       },
       {
         phase: 'attacker',
-        title: 'The attacker studies their own copy',
-        text: 'The attacker joined like any other member and saved the ledger. There was nothing to break into. They run the quantum computer on their own copy and read the notes.',
+        title: 'The attacker needs two things',
+        text: 'The attacker kept a copy of the ledger years ago, and knows the payment addresses of some customers. They need both. Entries sent to addresses they do not know stay closed to them.',
       },
       {
         phase: 'impact',
         title: 'Old payments tell more than before',
-        text: 'With the notes in plain text, the attacker can study early payments in more depth than the public ledger allowed. The network can change its cryptography, but not the copies that others already hold.',
+        text: 'For those customers, the attacker reads the notes on payments made years ago. The network can change its cryptography for new payments, but not the copies that others already hold.',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The network and the exchange move to post-quantum cryptography, with ML-KEM for keys that hide data. That protects new entries, not old ones. The exchange also stops writing private details to a ledger that anyone can copy.',
+        text: 'No quantum computer can do this today. Private entries would have to move to post-quantum encryption, for example with ML-KEM. The ledger’s developers say changes that protect future payments are under consideration. Old entries stay as they are, so customers show their payment addresses only to those who need them.',
         role: 'architect',
         lesson: 'digital-assets',
       },
     ],
+    citedSource: {
+      title: 'ZIP 2005: Ironwood Quantum Recoverability',
+      publisher: 'Zcash Improvement Proposals',
+      url: 'https://zips.z.cash/zip-2005',
+      alsoTitle: 'ZIP 302: Standardized Memo Field Format',
+      alsoPublisher: 'Zcash Improvement Proposals',
+      alsoUrl: 'https://zips.z.cash/zip-0302',
+      savedOn: '2027-01-01',
+    },
   },
   {
     id: 'ot_remote_link',
@@ -3106,7 +3114,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'New plant computers check their start-up software with a post-quantum signature such as LMS, XMSS or ML-DSA. In many devices this check cannot be changed later, so some computers have to be replaced, and the plant asks for it when it buys new ones.',
+        text: 'New plant computers should check their start-up software with a post-quantum signature such as LMS, XMSS or ML-DSA. In many devices this check cannot be changed later, so some computers have to be replaced, and the plant asks for it when it buys new ones.',
         role: 'ops',
         lesson: 'secure-boot-pqc',
       },
@@ -3133,7 +3141,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'breach',
         title: 'A fake update is accepted',
-        text: 'A fake update arrives with a valid signature. The computer installs it like any other.',
+        text: 'The attacker gets a fake update with a valid signature onto the path the computer downloads from. The computer installs it like any other.',
       },
       {
         phase: 'attacker',
@@ -3143,7 +3151,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'The repair never arrives',
-        text: 'The maker notices, stops using the old key and publishes a repair. But the computers that took the fake update no longer accept it. Each of them would have to be set up again by hand.',
+        text: 'When the maker notices, it stops using the old key and publishes a repair. But the computers that took the fake update no longer accept it. Each of them would have to be set up again by hand.',
       },
       {
         phase: 'fix',
@@ -3151,48 +3159,6 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         text: 'The maker moves updates to a post-quantum signature such as ML-DSA or SLH-DSA early. The new check itself arrives as an update, so it has to be installed while the old signature can still be trusted.',
         role: 'developer',
         lesson: 'os-pqc',
-      },
-    ],
-  },
-  {
-    id: 'streaming_licence',
-    title: 'Recorded licences unlock the films',
-    kind: 'quantum',
-    useCaseId: 'media-streaming',
-    recordId: 'MEDIA-002',
-    cause:
-      'A future quantum computer recovers the private RSA key of a streaming service, letting a pirate decrypt recorded licence requests and reach the keys of the films.',
-    gain: {
-      actor: 'Film pirate',
-      gain: 'They get unprotected copies of every film whose licence they recorded.',
-    },
-    steps: [
-      {
-        phase: 'normal',
-        title: 'The app asks for the film’s key',
-        text: 'A streamed film arrives encrypted. To play it, the app asks the service for a licence, which holds the film’s key. The request is locked with the service’s public key, and carries a one-time key that locks the answer.',
-      },
-      {
-        phase: 'breach',
-        title: 'The recorded request opens',
-        text: 'With the service’s private key, a recorded request can be opened. The one-time key inside opens the recorded answer, and the answer holds the key of the film.',
-      },
-      {
-        phase: 'attacker',
-        title: 'One key opens many films',
-        text: 'The pirate had an ordinary subscription and recorded the requests, the answers and the encrypted films. Every request was locked with the same public key of the service. Now the pirate unlocks film after film.',
-      },
-      {
-        phase: 'impact',
-        title: 'A film cannot be locked again',
-        text: 'The films exist without protection, and copies can be passed on. Closing the pirate’s account or changing the service’s key comes too late for them.',
-      },
-      {
-        phase: 'fix',
-        title: 'What protects it',
-        text: 'Streaming services move licences and sign-in to post-quantum methods. For setting up secret keys, the standard is ML-KEM. The researchers who found this gap urge the makers to hurry. Until then, new recordings can be collected every day.',
-        role: 'architect',
-        lesson: 'media-drm-pqc',
       },
     ],
   },

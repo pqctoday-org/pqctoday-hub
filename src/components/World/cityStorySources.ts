@@ -1028,17 +1028,18 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         says: {
           normal:
-            'The Federal Reserve paper lists long-term financial contracts recorded on a blockchain among the data that can be stored today and revealed later (section 4.3). Its example is Bitcoin. The bank and its client are ours.',
+            'The Federal Reserve paper lists long-term financial contracts recorded on a blockchain among the data that can be stored today and revealed later (section 4.3). Its example is Bitcoin. The bank, its client and the way they encrypt the contract, with a secret key that is itself locked with a public key, are our example.',
           breach:
             'The paper’s own example: data is copied in 2025, the network changes its cryptography in 2027, and the copy is still decrypted in 2030 (figure 1).',
           impact:
             'The paper finds no complete solution for the privacy of entries recorded before the change (section 4.4).',
+          fix: 'The paper says that what counts is how long the data must stay protected (figure 1). Using ML-KEM for the keys of contracts, starting with the longest-lived ones and keeping sensitive terms off the ledger is our advice.',
         },
       },
       {
         recordId: 'PKCS11-V32-OS-OASIS',
         says: {
-          fix: 'This standard for protected key devices includes ML-KEM. Keeping sensitive terms off the ledger is our advice.',
+          fix: 'This standard for protected key devices includes ML-KEM.',
         },
       },
     ],
@@ -1048,19 +1049,29 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         says: {
           normal:
-            'The Federal Reserve paper says any computer operator can join the Bitcoin network and receive a continuously updating copy of the ledger (section 4.1). The encrypted notes are our example.',
+            'ZIP 302 describes the short note as an “encrypted memo field”. ZIP 2005 says the encrypted entry is published on the ledger. The exchange and its customers are our example.',
           breach:
-            'The paper says data that is already public is not at risk of being revealed, while private data and communications on such a network are (sections 4.3 and 4.4).',
+            'ZIP 2005 says the encryption of these entries is subject to “Harvest Now, Decrypt Later” attacks, and that the key can be found for a known address (security analysis).',
           attacker:
-            'The paper describes this path: join the network, keep a copy of the ledger, and use a quantum computer on it later (section 4).',
+            'ZIP 2005 says the attack needs both the encrypted entry and the receiver’s address, and that privacy holds where the address is unknown.',
           impact:
-            'The paper says revealed data could allow deeper analysis of early transactions (section 4.3), and that changing the network does not protect earlier ones (section 4.4).',
+            'ZIP 2005 speaks only of reducing the risk for future transfers. What the attacker reads in this story is our example.',
+          fix: 'ZIP 2005 says protocol changes are under consideration to reduce this risk for future transfers. It names no method: ML-KEM and care with addresses are our advice.',
+        },
+      },
+      {
+        recordId: 'FRB-FEDS-2025093-Blockchain-PQC',
+        says: {
+          normal:
+            'The Federal Reserve paper says any computer operator can join the Bitcoin network and receive a full copy of the ledger, and that its payments are already public (sections 4.1 and 4.4).',
+          impact:
+            'The paper says that changing a ledger’s cryptography does not protect earlier entries (section 4.4).',
         },
       },
       {
         recordId: 'FIPS 203',
         says: {
-          fix: 'ML-KEM is the US federal standard for setting up a shared secret key that is designed to resist a quantum computer. Keeping private details off the ledger is our advice.',
+          fix: 'ML-KEM is the US federal standard for setting up a shared secret key that is designed to resist a quantum computer.',
         },
       },
     ],
@@ -1079,7 +1090,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
         recordId: 'US-CISA-PQC-OT-2024',
         says: {
           normal:
-            'The US agency CISA says plants use VPNs to link sites where the control systems underneath may not use encryption.',
+            'The US agency CISA says plants may use VPNs to link sites where the control systems underneath may not use encryption.',
           attacker:
             'CISA lists what decrypted traffic could give away: login details, insight into the network, and control code or designs. It also says that reading secrets matters less in control systems than in office systems.',
           fix: 'CISA advises strong separation of control networks and quantum-resistant algorithms where they fit. Changing the passwords is our advice.',
@@ -1114,7 +1125,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         recordId: 'NSA CNSA 2.0 FAQ',
         says: {
-          fix: 'The US National Security Agency lists LMS and XMSS for signing firmware and software, and ML-DSA for any signature. It says the method that checks firmware is often fixed for the life of a system.',
+          fix: 'The US National Security Agency lists LMS and XMSS for signing firmware and software, and ML-DSA for any signature. It says the method that checks firmware is often fixed for the life of a system, and urges buyers to make sure of post-quantum protection at the time of purchase. Its rules are for US national security systems.',
         },
       },
     ],
@@ -1126,6 +1137,10 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
           attacker:
             'The EU agency ENISA warns that an attacker could take control of the operating system through a fake upgrade and prevent any later one from fixing the problem (section 1). How the update program is changed is our explanation.',
           fix: 'ENISA says it is important to have replacements in place well in advance (conclusions).',
+          breach:
+            'ENISA warns that a fake upgrade could be made to pass once a quantum computer exists (section 1). How the fake update reaches the computer is our explanation.',
+          impact:
+            'ENISA says old keys can be withdrawn once a signature system is broken, and that the attacker could prevent later upgrades from fixing the problem (section 1). Setting up each computer again is our explanation.',
         },
       },
       {
@@ -1138,32 +1153,6 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
         recordId: 'FIPS 205',
         says: {
           fix: 'SLH-DSA is a second US federal standard for post-quantum signatures.',
-        },
-      },
-    ],
-  },
-  streaming_licence: {
-    sources: [
-      {
-        says: {
-          breach:
-            'The study found no post-quantum protection in three widely used systems: Google Widevine, Apple FairPlay and Microsoft PlayReady.',
-        },
-      },
-      {
-        recordId: 'A-First-Look-at-Digital-Rights-Management-Systems-for-Secure',
-        says: {
-          normal:
-            'The full study describes this exchange for Apple FairPlay, with an RSA key (section III). The other two systems work differently in detail.',
-          impact:
-            'The study rates this risk as low for now, because no large quantum computer exists (section V).',
-          fix: 'The study strongly urges a faster move to post-quantum algorithms for licences and authentication (section VI). It names no algorithm.',
-        },
-      },
-      {
-        recordId: 'FIPS 203',
-        says: {
-          fix: 'ML-KEM is the US federal standard for setting up a shared secret key that is designed to resist a quantum computer.',
         },
       },
     ],

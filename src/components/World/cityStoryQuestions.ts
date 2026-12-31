@@ -1747,36 +1747,36 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
       'a copy saved before the move still carries the old encryption',
       'No later upgrade can protect a copy that has already been taken.',
     ],
-    storyTextHash: '33dacef7',
+    storyTextHash: 'c0895e0e',
   },
   ledger_copy: {
-    prompt: 'What on the saved ledger did the quantum computer reveal?',
+    prompt: 'Besides a copy of the ledger, what does the attacker need to read an encrypted entry?',
     options: [
       {
         id: 'a',
-        label: 'The payments, which nobody could see before',
-        why: 'The payments were visible to everyone from the start.',
+        label: 'The password of an employee of the exchange',
+        why: 'The attack happens on the attacker’s own copy. Nobody at the exchange is involved.',
       },
       {
         id: 'b',
-        label: 'Entries written after the network changed its cryptography',
-        why: 'New entries are protected by post-quantum cryptography, and the saved copy is older than they are.',
+        label: 'The customer’s phone',
+        why: 'The phone is never touched. The key is worked out from the address.',
       },
-      { id: 'c', label: 'The encrypted notes' },
+      { id: 'c', label: 'The payment address it was sent to' },
       {
         id: 'd',
-        label: 'The whole ledger, because all of it was secret',
-        why: 'Most of a public ledger is open to all. Only the notes were encrypted.',
+        label: 'Nothing, because the copy is enough',
+        why: 'The copy holds the encrypted entries. To open one, the attacker also needs the address it was sent to.',
       },
     ],
     correctId: 'c',
     explanation:
-      'The payments were visible to everyone from the start. Only the encrypted notes had something to lose.',
+      'The quantum computer starts from the address and works out the key behind it. Without the address there is nothing to start from.',
     answerFrom: [
-      'The visible payments were never secret, so nothing changes for them.',
-      'The encrypted notes do change',
+      'from the address it works out the key that opens the entries sent there',
+      'Entries sent to addresses they do not know stay closed to them.',
     ],
-    storyTextHash: 'c0b0f97b',
+    storyTextHash: 'acb594da',
   },
   ot_remote_link: {
     prompt: 'The attacker sent no command to the plant. What have they gained?',
@@ -1834,7 +1834,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
       'Harmful start-up software now carries a valid signature.',
       'because Secure Boot approves it every time',
     ],
-    storyTextHash: 'f76d4844',
+    storyTextHash: 'eacb5b39',
   },
   os_update: {
     prompt: 'Why must the new signature check be installed before a quantum computer exists?',
@@ -1862,33 +1862,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       'The new check itself arrives as an update, so it has to be installed while the old signature can still be trusted.',
     ],
-    storyTextHash: '99824f2a',
-  },
-  streaming_licence: {
-    prompt: 'Why does one recovered private key unlock many films?',
-    options: [
-      { id: 'a', label: 'Every request was locked with the service’s same public key' },
-      {
-        id: 'b',
-        label: 'All films are encrypted with one shared film key',
-        why: 'Each film’s key is asked for in its own licence. What the requests share is the service’s public key.',
-      },
-      {
-        id: 'c',
-        label: 'The pirate guessed the other keys from the first film',
-        why: 'Nothing was guessed. Each film’s key came out of its own recorded answer.',
-      },
-      {
-        id: 'd',
-        label: 'The service switched its protection off',
-        why: 'The protection stayed on. The recordings were opened later with the recovered key.',
-      },
-    ],
-    correctId: 'a',
-    explanation:
-      'Each film has its own key, but every request for one was locked with the same public key. Its private key opens all the recorded requests.',
-    answerFrom: ['Every request was locked with the same public key of the service.'],
-    storyTextHash: '439eee26',
+    storyTextHash: '0f224b93',
   },
 }
 

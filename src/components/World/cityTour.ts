@@ -39,13 +39,18 @@ const STORY_OF_RECORD: Record<string, string> = {
   'CRIT-002': 'ot_remote_link',
   'CI-007': 'secure_boot_ot',
   'IT-011': 'os_update',
-  'MEDIA-002': 'streaming_licence',
 }
 
 /** The same, for the stories that are shown. A record whose story still waits for pictures has none. */
 export const THREAT_STORY: Record<string, string> = Object.fromEntries(
   Object.entries(STORY_OF_RECORD).filter(([, storyId]) => storyById(storyId))
 )
+
+/** Attacks we tell no story about, because their source does not carry one, and why in plain words. */
+export const WHY_NO_STORY: Readonly<Record<string, string>> = {
+  'MEDIA-002':
+    'We tell no story about this attack. The study behind it finds that these systems lack post-quantum protection, but does not describe how an attack on them would go.',
+}
 
 export interface TourStop {
   buildingId: string

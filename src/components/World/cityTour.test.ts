@@ -6,6 +6,7 @@ import { ALL_BUILDINGS } from './cityBuildings'
 import { buildingThreats, isAttack } from './cityThreats'
 import {
   THREAT_STORY,
+  WHY_NO_STORY,
   criticalTour,
   notToured,
   smoothRoute,
@@ -101,6 +102,17 @@ describe('critical threats tour', () => {
         ...(tour.find((x) => x.buildingId === building!.id)?.underway ?? []),
       ].map((r) => r.threatId)
       expect(listed, `${threatId} in ${building!.id}`).toContain(threatId)
+    }
+  })
+
+  it('says why, in plain words, only for attacks that really have no story', () => {
+    for (const [id, why] of Object.entries(WHY_NO_STORY)) {
+      expect(
+        threatsData.some((t) => t.threatId === id),
+        id
+      ).toBe(true)
+      expect(THREAT_STORY[id], id).toBeUndefined()
+      expect(why, id).toMatch(/^We tell no story about this attack\. The study .{20,}\.$/)
     }
   })
 
