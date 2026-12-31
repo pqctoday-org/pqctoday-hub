@@ -15,6 +15,18 @@ export function threatRecordHash(t: Pick<ThreatData, 'description' | 'cryptoAtRi
 }
 
 export const TOUR_SENTENCES: Readonly<Record<string, TourSentence>> = {
+  'CI-007': {
+    text: 'Secure Boot checks a machine’s software before it starts, and CISA warns that a quantum computer could let malware pass that check in industrial systems and stay hidden.',
+    recordHash: 'a836e9c4',
+  },
+  'IT-011': {
+    text: 'Computers install any operating system update that carries a valid signature, and ENISA warns that a quantum computer could fake that signature and block later repairs.',
+    recordHash: '55b120a4',
+  },
+  'CI-006': {
+    text: 'Software for power stations and control rooms is trusted because of its supplier’s signing key, which a quantum computer could work out and use to sign harmful code.',
+    recordHash: '1047ec9a',
+  },
   'RETAIL-001': {
     text: 'Card numbers sent over public networks rely on keys and certificates such as RSA and ECC, which NIST plans to stop allowing after 2035 because a quantum computer could break them.',
     recordHash: 'dee8bb4f',
@@ -81,7 +93,7 @@ export const TOUR_SENTENCES: Readonly<Record<string, TourSentence>> = {
   },
   'CRIT-002': {
     text: 'Many industrial control systems still use RSA, which a quantum computer could break, so encrypted messages collected today could be read later.',
-    recordHash: 'cc7456a7',
+    recordHash: '17e7f053',
   },
 }
 
