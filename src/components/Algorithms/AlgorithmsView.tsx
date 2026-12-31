@@ -8,7 +8,6 @@
 import { Fragment, useState, useMemo, useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { AlgorithmComparison } from './AlgorithmComparison'
-import { transitionGroupKey } from './transitionGroups'
 import { NIST_ASD_SYMMETRIC_NOTE, NIST_ASD_SYMMETRIC_SOURCES } from './transitionGuidance'
 import { AlgorithmDetailedComparison } from './AlgorithmDetailedComparison'
 import { PQCProtocolMatrix } from './PQCProtocolMatrix'
@@ -16,6 +15,8 @@ import { IndustryLandscapeView } from './IndustryLandscapeView'
 import { AlgorithmValidationView } from './AlgorithmValidationView'
 import { AlgorithmCompareBar } from './AlgorithmCompareBar'
 import { AlgorithmComparisonPanel } from './AlgorithmComparisonPanel'
+import { TabIntro } from './TabIntro'
+import { transitionCounts } from './transitionCounts'
 import { AlgorithmsTabFrame, type AlgorithmsShell } from './AlgorithmsTabFrame'
 import { useCatalogueSlots } from './catalogueSlots'
 import { TransitionCharts } from './TransitionCharts'
@@ -770,53 +771,54 @@ export function AlgorithmsView({
 
   // ── Transition Guide ──
   if (activeTab === 'transition') {
-    const total = slots.countWith({
-      quickView: 'none',
-      family: 'All',
-      fn: 'All',
-      level: 'All',
-      region: 'All',
-      status: 'All',
-      cnsa: false,
-      gap: false,
-      q: '',
-    })
+    // Every number is counted from the rows in view, so the strip and the list always agree.
+    const shown = transitionCounts(filteredTransitions)
+    const all = transitionCounts(explorer.transitionData)
+    const outOf = (n: number, total: number) => (n !== total ? `of ${num(total)}` : undefined)
+    const plural = (n: number, one: string, many: string) => (n === 1 ? one : many)
     const tiles: StatTile[] = [
       {
-        id: 'paths',
-        label: 'classical algorithms tracked',
-        value: num(new Set(filteredTransitions.map(transitionGroupKey)).size),
-        hint:
-          new Set(filteredTransitions.map(transitionGroupKey)).size !== total
-            ? `of ${num(total)}`
-            : undefined,
+        id: 'rows',
+        label: plural(shown.rows, 'row in the list', 'rows in the list'),
+        value: num(shown.rows),
+        valueTestId: 'transition-rows',
+        hint: outOf(shown.rows, all.rows),
+        title: 'One row for each classical algorithm, key size, purpose and region',
         action: 'See the list ›',
         pressed: noFilters,
         onSelect: handleClearAllFilters,
       },
       {
-        id: 'nist',
-        label: 'NIST transitions',
-        value: num(slots.countWith({ region: 'NIST' })),
-        action: 'Filter the list ›',
-        pressed: slots.filterState.region === 'NIST',
-        onSelect: () => explorer.handleRegionChange('NIST'),
+        id: 'paths',
+        label: plural(shown.paths, 'transition path', 'transition paths'),
+        value: num(shown.paths),
+        valueTestId: 'transition-paths',
+        hint: outOf(shown.paths, all.paths),
+        title: 'One path for each possible successor on a row, whatever its status',
       },
       {
-        id: 'ietf',
-        label: 'IETF transitions',
-        value: num(slots.countWith({ region: 'IETF' })),
-        action: 'Filter the list ›',
-        pressed: slots.filterState.region === 'IETF',
-        onSelect: () => explorer.handleRegionChange('IETF'),
+        id: 'classical',
+        label: plural(
+          shown.classicalAlgorithms.length,
+          'distinct classical algorithm',
+          'distinct classical algorithms'
+        ),
+        value: num(shown.classicalAlgorithms.length),
+        valueTestId: 'transition-classical',
+        hint: outOf(shown.classicalAlgorithms.length, all.classicalAlgorithms.length),
+        title: `Key sizes, curves and padding schemes are not counted separately: ${shown.classicalAlgorithms.join(', ')}`,
       },
       {
         id: 'final',
-        label: 'Final NIST standards',
-        value: num(slots.countWith({ quickView: 'final-nist-standards' })),
-        action: 'Filter the list ›',
-        pressed: quickView === 'final-nist-standards',
-        onSelect: () => explorer.handleQuickView('final-nist-standards'),
+        label: plural(
+          shown.finalNistStandards.length,
+          'final NIST standard cited',
+          'final NIST standards cited'
+        ),
+        value: num(shown.finalNistStandards.length),
+        valueTestId: 'transition-final-standards',
+        hint: outOf(shown.finalNistStandards.length, all.finalNistStandards.length),
+        title: `Each standard is counted once: ${shown.finalNistStandards.join(', ') || 'none in these rows'}`,
       },
     ]
     const sections = catalogueSections()
@@ -861,9 +863,10 @@ export function AlgorithmsView({
     return withModal(
       <AlgorithmsTabFrame
         shell={shell}
+        intro={<TabIntro tab="transition" />}
         filters={slots.filters}
         activeFilters={slots.activeFilters}
-        tiles={tilesFor(tiles, `from ${num(explorer.transitionData.length)} transition records`)}
+        tiles={tilesFor(tiles, 'Counts follow your filters')}
         facets={slots.facets}
         facetsLabel="Filter the algorithms"
         main={
@@ -954,7 +957,7 @@ export function AlgorithmsView({
       },
       {
         id: 'final',
-        label: 'Final NIST standards',
+        label: 'parameter sets in Final NIST standards',
         value: num(slots.countWith({ quickView: 'final-nist-standards' })),
         action: 'Filter the list ›',
         pressed: quickView === 'final-nist-standards',
@@ -971,6 +974,7 @@ export function AlgorithmsView({
     return withModal(
       <AlgorithmsTabFrame
         shell={shell}
+        intro={<TabIntro tab="detailed" />}
         filters={slots.filters}
         activeFilters={slots.activeFilters}
         tiles={tilesFor(tiles, `from ${num(total)} algorithm records`)}

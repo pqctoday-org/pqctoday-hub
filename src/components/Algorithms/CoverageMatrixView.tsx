@@ -47,6 +47,7 @@ import {
 } from '@/data/validation/coverageExport'
 import { foldRecordedFailGaps, gapSummary, plainGapView, plainRuleText } from './gapPlainText'
 import { usePersonaStore } from '@/store/usePersonaStore'
+import { TableScrollCue } from './TableScrollCue'
 
 const dataUrl = (file: string) =>
   `${(import.meta.env.BASE_URL ?? '/').replace(/\/$/, '')}/data/validation/${file}`
@@ -377,6 +378,7 @@ export function CoverageMatrixView({
                 {id.mechanismCount} mechanisms · {t.advertisedCells} advertised capability cells
                 (denominator) · {t.unsupportedCells} unsupported cells shown separately
               </p>
+              <TableScrollCue />
               <div
                 className="relative mt-2 w-full min-w-0 max-w-full overflow-x-auto"
                 role="region"
@@ -552,6 +554,7 @@ export function CoverageMatrixView({
       )}
 
       {/* Matrix */}
+      <TableScrollCue />
       <div
         className="glass-panel relative w-full min-w-0 max-w-full overflow-x-auto"
         role="region"

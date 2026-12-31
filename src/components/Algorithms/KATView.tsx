@@ -40,6 +40,7 @@ import { useRestoreFocusAfterRun } from '@/hooks/useRestoreFocusAfterRun'
 import { CaseEvidenceBadge } from '@/components/shared/CaseEvidenceBadge'
 import { KatStatusBadge } from '@/components/shared/KatStatusBadge'
 import type { UseHSMResult } from '@/hooks/useHSM'
+import { TableScrollCue } from './TableScrollCue'
 import {
   type KATTileConfig,
   ML_KEM_TILES,
@@ -106,43 +107,46 @@ const ResultsTable: React.FC<{ results: KATResult[]; specs: readonly KatTestSpec
   results,
   specs,
 }) => (
-  <div className="overflow-x-auto rounded-lg border border-border">
-    <table className="w-full text-xs text-left">
-      <thead>
-        <tr className="type-eyebrow bg-muted/40 border-b border-border text-muted-foreground">
-          <th className="sticky left-0 z-10 bg-background px-3 py-2 font-semibold">Use Case</th>
-          <th className="px-3 py-2 font-semibold">Algorithm</th>
-          <th className="px-3 py-2 font-semibold">Evidence</th>
-          <th className="px-3 py-2 font-semibold">Status</th>
-          <th className="px-3 py-2 font-semibold">Details</th>
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-border/40">
-        {results.map((r) => (
-          <tr key={r.id} className="hover:bg-muted/20 transition-colors">
-            <td className="sticky left-0 z-10 bg-background px-3 py-2 font-medium text-foreground">
-              {r.useCase}
-            </td>
-            <td className="px-3 py-2 font-mono text-foreground">{r.algorithm}</td>
-            <td className="px-3 py-2 min-w-[9rem]">
-              {(() => {
-                const spec = specs.find((s) => s.id === r.id)
-                const records = spec ? evidenceRecordsForKind(spec.kind) : []
-                return records.length > 0 ? (
-                  <CaseEvidenceBadge records={records} />
-                ) : (
-                  <KatEvidenceChip evidence={r.evidence} />
-                )
-              })()}
-            </td>
-            <td className="px-3 py-2">
-              <KatStatusBadge status={r.status} />
-            </td>
-            <td className="px-3 py-2 text-muted-foreground">{r.details}</td>
+  <div>
+    <TableScrollCue />
+    <div className="overflow-x-auto rounded-lg border border-border">
+      <table className="w-full text-xs text-left">
+        <thead>
+          <tr className="type-eyebrow bg-muted/40 border-b border-border text-muted-foreground">
+            <th className="sticky left-0 z-10 bg-background px-3 py-2 font-semibold">Use Case</th>
+            <th className="px-3 py-2 font-semibold">Algorithm</th>
+            <th className="px-3 py-2 font-semibold">Evidence</th>
+            <th className="px-3 py-2 font-semibold">Status</th>
+            <th className="px-3 py-2 font-semibold">Details</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody className="divide-y divide-border/40">
+          {results.map((r) => (
+            <tr key={r.id} className="hover:bg-muted/20 transition-colors">
+              <td className="sticky left-0 z-10 bg-background px-3 py-2 font-medium text-foreground">
+                {r.useCase}
+              </td>
+              <td className="px-3 py-2 font-mono text-foreground">{r.algorithm}</td>
+              <td className="px-3 py-2 min-w-[9rem]">
+                {(() => {
+                  const spec = specs.find((s) => s.id === r.id)
+                  const records = spec ? evidenceRecordsForKind(spec.kind) : []
+                  return records.length > 0 ? (
+                    <CaseEvidenceBadge records={records} />
+                  ) : (
+                    <KatEvidenceChip evidence={r.evidence} />
+                  )
+                })()}
+              </td>
+              <td className="px-3 py-2">
+                <KatStatusBadge status={r.status} />
+              </td>
+              <td className="px-3 py-2 text-muted-foreground">{r.details}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   </div>
 )
 

@@ -54,6 +54,8 @@ import {
 } from '@/components/grammar'
 import { FilterDrawer } from '@/components/common/FilterDrawer'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { TabIntro } from './TabIntro'
+import { TableScrollCue } from './TableScrollCue'
 import { AlgorithmsTabFrame, type AlgorithmsShell } from './AlgorithmsTabFrame'
 import { ProtocolViewer, protocolTag } from './ProtocolDetail'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
@@ -1176,6 +1178,7 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
       title="PQC Protocol Support Matrix"
       aside={tools}
       info={intro}
+      description={<TableScrollCue />}
       caption="PQC protocol support heatmap: standardization stage of each protocol for pure KEM, hybrid KEM, pure signature and hybrid signature, with reviewed deployment evidence and playground tools"
       columns={columns}
       rows={filteredRows}
@@ -1377,6 +1380,7 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
   return (
     <AlgorithmsTabFrame
       shell={shell}
+      intro={<TabIntro tab="support" />}
       tabNotice={unknownNotice}
       filters={filters}
       activeFilters={{ filters: activeFilters, onClearAll: clearAll }}

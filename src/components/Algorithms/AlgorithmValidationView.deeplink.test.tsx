@@ -175,7 +175,7 @@ describe('AlgorithmValidationView — at a glance', () => {
     expect(tiles).toHaveLength(3)
     expect(tiles[0]).toHaveTextContent(`${ATTACK_PROFILES.length}Attack profiles`)
     expect(tiles[1]).toHaveTextContent(/^\d+Known-answer checks$/)
-    expect(tiles[2]).toHaveTextContent('Coverage matrixC++ and Rust engines')
+    expect(tiles[2]).toHaveTextContent('2engines in the coverage matrixC++ and Rust')
   })
 
   it('lists the three sections in page order, each reachable by its own address', () => {
