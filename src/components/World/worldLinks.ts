@@ -137,6 +137,43 @@ export function targetForTool(
   return undefined
 }
 
+/** The Assess page's industry names that no use case carries, and the building each one opens.
+ *  "Other" and "Cross-cutting & Other" name no single sector: they open the building every
+ *  organisation shares. worldLinks.test.ts fails when a page's industry name is missing here. */
+const INDUSTRY_BUILDING: Record<string, string> = {
+  healthcare: 'hospital-pharmacy',
+  technology: 'software-company',
+  'energy & utilities': 'power-plant-substation',
+  automotive: 'street-car',
+  aerospace: 'airport',
+  education: 'university-campus',
+  manufacturing: 'smart-home-factory-floor',
+  'cross-cutting & other': 'office-tower-every-organisation',
+  other: 'office-tower-every-organisation',
+}
+
+/** The building for an industry name used by Assess, Threats or the Industry Landscape;
+ *  undefined when the name is none of theirs. */
+export function knownIndustryTarget(
+  industry: string,
+  useCases: IndustryUseCase[],
+  buildings: CityBuilding[] = CITY_BUILDINGS
+): WorldTarget | undefined {
+  const name = industry.trim().toLowerCase()
+  const canonical = canonicalThreatIndustry(industry.trim()).toLowerCase()
+  const direct = bestBuildingForPredicate(
+    useCases,
+    (u) =>
+      canonicalThreatIndustry(u.industry).toLowerCase() === canonical ||
+      u.industry.toLowerCase() === name,
+    buildings
+  )
+  if (direct) return direct
+  const buildingId = new Map(Object.entries(INDUSTRY_BUILDING)).get(name)
+  return buildingId ? { buildingId } : undefined
+}
+
+/** As above, with a guess from the words of a name no page uses, and the shared building last. */
 export function targetForIndustry(
   industry: string,
   useCases: IndustryUseCase[],
@@ -144,15 +181,8 @@ export function targetForIndustry(
 ): WorldTarget | undefined {
   const trimmed = industry.trim()
   if (!trimmed) return undefined
-  const canonical = canonicalThreatIndustry(trimmed).toLowerCase()
-  const direct = bestBuildingForPredicate(
-    useCases,
-    (u) =>
-      canonicalThreatIndustry(u.industry).toLowerCase() === canonical ||
-      u.industry.toLowerCase() === trimmed.toLowerCase(),
-    buildings
-  )
-  if (direct) return direct
+  const known = knownIndustryTarget(trimmed, useCases, buildings)
+  if (known) return known
   const lower = trimmed.toLowerCase()
   if (/\btech/.test(lower) || lower.includes('software') || lower === 'it') {
     return { buildingId: 'software-company' }
