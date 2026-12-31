@@ -1795,7 +1795,8 @@ function FixLinks({
       {path && <MigrationLine useCase={useCase} />}
       {fixDetail && <p className="text-xs text-fg2">{fixDetail}</p>}
       <ul className="grid gap-1">
-        {step.role && (
+        {/* The general reader is a role on this site, not someone who works on a fix. */}
+        {step.role && step.role !== 'curious' && (
           <li>
             <span className="text-xs font-bold text-fg2">Who works on it: </span>
             <Link

@@ -41,6 +41,17 @@ function fixLine(id: string) {
 }
 
 describe('the fix step', () => {
+  it('names a role that works on the fix, never the general reader', () => {
+    for (const s of CITY_STORIES) {
+      const { unmount } = openStory(s)
+      fireEvent.click(screen.getByRole('button', { name: /The protection/ }))
+      expect(screen.queryByRole('link', { name: /Curious/ }), s.id).toBeNull()
+      const generic = s.steps.at(-1)?.role === 'curious'
+      expect(screen.queryAllByText(/Who works on it/), s.id).toHaveLength(generic ? 0 : 1)
+      unmount()
+    }
+  })
+
   it('names today’s algorithms, the replacement with its standard, and the status', () => {
     expect(fixLine('medical_device')).toHaveTextContent(
       'Today: RSA, ECDSA → Replacement: ML-DSA (FIPS 204), LMS (stateful hash-based signature, NIST SP 800-208) · Standards for adopting post-quantum algorithms in this use are still being drafted.'
