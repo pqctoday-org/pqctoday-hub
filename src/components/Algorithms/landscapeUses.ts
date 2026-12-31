@@ -6,6 +6,7 @@
  */
 import { getTransitionFunctionGroup, type AlgorithmTransition } from '@/data/algorithmsData'
 import { getMechanismFamily } from '@/data/cryptoMechanisms'
+import { mechanismWord } from './readerWords'
 import { classicalAlgorithmNames } from './transitionCounts'
 
 const FAMILY_BY_NAME: Record<string, string> = {
@@ -25,7 +26,7 @@ const FAMILY_BY_NAME: Record<string, string> = {
 
 export function landscapeUsesOf(
   t: Pick<AlgorithmTransition, 'classical' | 'function'>
-): { family: string; href: string }[] {
+): { family: string; label: string; href: string }[] {
   const families = new Set<string>()
   for (const name of classicalAlgorithmNames(t.classical)) {
     const family =
@@ -41,6 +42,7 @@ export function landscapeUsesOf(
   }
   return [...families].map((family) => ({
     family,
+    label: mechanismWord(family),
     href: `/algorithms?tab=landscape&mechanism=${encodeURIComponent(family)}`,
   }))
 }

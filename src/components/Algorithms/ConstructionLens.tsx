@@ -11,6 +11,7 @@
 // Every label comes from cryptoConstructions.ts / algorithmExplanations.ts and
 // every count from constructionUsage.ts, so the views cannot drift from the data.
 
+import { constructionWord, mechanismWord } from './readerWords'
 import { ArrowDown, ArrowRight, BookOpen, GraduationCap, Octagon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -125,7 +126,7 @@ export function ConstructionChip({
   const title = c ? `${c.label} — ${PQC_OUTLOOK_LABEL[c.outlook]}` : id
   const body = (
     <>
-      {id}
+      {constructionWord(id)}
       {count !== undefined && (
         <span
           className={`type-small ml-1 rounded-[4px] px-1 tabular-nums ${
@@ -172,7 +173,7 @@ function AlgorithmBox({ family }: { family: string }) {
           : 'border-border bg-muted/60 text-foreground'
       }`}
     >
-      {family}
+      {mechanismWord(family)}
     </span>
   )
 }
@@ -610,7 +611,7 @@ export function ConstructionsOverview({
                     onClick={() => onPick(c.id)}
                     className="h-auto p-0 type-small text-primary hover:underline"
                   >
-                    {c.id}
+                    {constructionWord(c.id)}
                   </Button>
                 </th>
               ))}
@@ -634,8 +635,8 @@ export function ConstructionsOverview({
                           variant="ghost"
                           onClick={() => onPick(c.id)}
                           className="h-auto p-0 text-primary"
-                          aria-label={`${ind}: ${c.id}, ${MARK_WORDS[v]}`}
-                          title={`${c.id}: ${MARK_WORDS[v]}`}
+                          aria-label={`${ind}: ${constructionWord(c.id)}, ${MARK_WORDS[v]}`}
+                          title={`${constructionWord(c.id)}: ${MARK_WORDS[v]}`}
                         >
                           {MARK[v]}
                         </Button>
@@ -777,7 +778,7 @@ export function AlgorithmExplanationBlock({ family }: { family: string }) {
       </p>
       <figure
         className="mt-2 rounded-2xl border border-border bg-muted/20 p-3"
-        aria-label={`How ${family} works`}
+        aria-label={`How ${mechanismWord(family)} works`}
         data-testid={`algorithm-diagram-${family}`}
       >
         <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">

@@ -100,6 +100,7 @@ describe('every grammar key is classified (resource vs view/filter)', () => {
     ],
     '/algorithms': [
       'landscapeQ',
+      'migration',
       'tab',
       'quickview',
       'compare',
