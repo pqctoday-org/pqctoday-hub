@@ -12,7 +12,7 @@
  */
 import type { ThreatClass } from './threatClassification'
 import type { ThreatItem } from '@/data/threatsData'
-import { getThreatRecordType, type ThreatRecordType } from '@/data/threatRecordTypes'
+import { inThreatRecordView, type ThreatRecordType } from '@/data/threatRecordTypes'
 import {
   canonicalThreatIndustry,
   THREAT_INDUSTRY_ALIASES,
@@ -126,7 +126,7 @@ export function industriesLackRecordType(
 ): boolean {
   if (industries.length === 0) return false
   const own = rows.filter((r) => industries.includes(r.industry))
-  return own.length > 0 && !own.some((r) => getThreatRecordType(r) === type)
+  return own.length > 0 && !own.some((r) => inThreatRecordView(r, type))
 }
 
 /**

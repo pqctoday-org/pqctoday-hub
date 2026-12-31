@@ -11,7 +11,7 @@ import React, { useMemo } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ArrowRight, Briefcase, Calendar, ShieldAlert } from 'lucide-react'
 import { Chip, RoleButton } from '@/components/grammar'
-import { severityChipProps } from '@/components/Threats/threatGrammar'
+import { implementationAttackChip, severityChipProps } from '@/components/Threats/threatGrammar'
 import type { BusinessMetrics } from '../../hooks/useBusinessMetrics'
 import { selectApplicableFrameworks } from '../../hooks/useBusinessMetrics'
 import { FrameworkDeadlineList } from '../../widgets/FrameworkDeadlineList'
@@ -118,18 +118,22 @@ function rankThreats(rows: ThreatData[]): ThreatData[] {
 function ThreatRows({ rows }: { rows: ThreatData[] }) {
   return (
     <div className="space-y-1.5">
-      {rows.map((t) => (
-        <Link
-          key={t.threatId}
-          to={`/threats?open=${encodeURIComponent(t.threatId)}`}
-          className="flex items-start gap-2 p-2 rounded border border-border bg-card/50 hover:border-primary/40 transition-colors"
-        >
-          <Chip {...severityChipProps(t.criticality)} className="shrink-0" />
-          <p className="text-xs text-foreground/85 leading-relaxed flex-1 min-w-0">
-            {t.description}
-          </p>
-        </Link>
-      ))}
+      {rows.map((t) => {
+        const attackLabel = implementationAttackChip(t)
+        return (
+          <Link
+            key={t.threatId}
+            to={`/threats?open=${encodeURIComponent(t.threatId)}`}
+            className="flex items-start gap-2 p-2 rounded border border-border bg-card/50 hover:border-primary/40 transition-colors"
+          >
+            <Chip {...severityChipProps(t.criticality)} className="shrink-0" />
+            {attackLabel && <Chip {...attackLabel} className="shrink-0" />}
+            <p className="text-xs text-foreground/85 leading-relaxed flex-1 min-w-0">
+              {t.description}
+            </p>
+          </Link>
+        )
+      })}
     </div>
   )
 }

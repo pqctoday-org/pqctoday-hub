@@ -10,6 +10,7 @@ import { threatCountryFacts } from '@/data/dimensionFacts'
 import {
   THREAT_RECORD_TYPE_LABELS,
   getThreatRecordType,
+  isImplementationAttack,
   isThreatScenario,
 } from '@/data/threatRecordTypes'
 import { UNRATED_CRITICALITY } from '@/data/threatRowRules'
@@ -32,9 +33,26 @@ export function severityChipProps(criticality: string): ChipProps {
     : { family: 'category', word: criticality || UNRATED_CRITICALITY }
 }
 
-/** The exposure class chip (HNDL, HNFL, or both): a neutral category pill. */
+/** The label of an attack that needs no quantum computer; null for every other record. */
+export function implementationAttackChip(threat: Pick<ThreatItem, 'recordType'>): ChipProps | null {
+  return isImplementationAttack(threat)
+    ? {
+        family: 'category',
+        word: THREAT_RECORD_TYPE_LABELS['implementation vulnerability'],
+        title:
+          'An attack on how the algorithm is implemented. It does not need a quantum computer.',
+      }
+    : null
+}
+
+/** The exposure class chip (HNDL, HNFL, or both): a neutral category pill. An implementation attack has no quantum class. */
 export function classChipProps(threat: ThreatItem): ChipProps {
-  return { family: 'category', word: THREAT_CLASS_DEFS[getThreatClass(threat)].label }
+  return (
+    implementationAttackChip(threat) ?? {
+      family: 'category',
+      word: THREAT_CLASS_DEFS[getThreatClass(threat)].label,
+    }
+  )
 }
 
 /**
@@ -78,7 +96,9 @@ export function buildThreatViewerRecord(
       { key: 'industry', value: threat.industry },
       ...threatCountryFacts(threat),
       { key: 'record_type', value: THREAT_RECORD_TYPE_LABELS[getThreatRecordType(threat)] },
-      { key: 'threat_class', value: THREAT_CLASS_DEFS[getThreatClass(threat)].full },
+      ...(isImplementationAttack(threat)
+        ? []
+        : [{ key: 'threat_class', value: THREAT_CLASS_DEFS[getThreatClass(threat)].full }]),
     ],
     detail,
     sourceAndTrust,

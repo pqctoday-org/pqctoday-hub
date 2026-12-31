@@ -16,6 +16,7 @@ import { PQC_EXPECTATION } from '../../Compliance/views/forYouSelection'
 import { TrustPathPopover } from '../../Compliance/TrustPathPopover'
 import type { ComplianceFramework } from '../../../data/complianceData'
 import type { LibraryItem } from '../../../data/libraryData'
+import { implementationAttackChip, severityChipProps } from '../../Threats/threatGrammar'
 import type { ThreatData } from '../../../data/threatsData'
 import type { TimelineEvent } from '../../../types/timeline'
 import type { ApplicabilityResult } from '../../../utils/applicabilityEngine'
@@ -233,7 +234,7 @@ export function ThreatList({ results, onSelect, ...frame }: KindProps<ThreatData
   return (
     <ApplicabilityRecordList
       {...frame}
-      emptyThing={frame.emptyThing ?? 'threats'}
+      emptyThing={frame.emptyThing ?? 'attack scenarios'}
       results={results}
       kind="threat"
       idOf={threatId}
@@ -241,19 +242,17 @@ export function ThreatList({ results, onSelect, ...frame }: KindProps<ThreatData
       onSelect={onSelect}
       rowOf={(r) => {
         const t = r.item
+        const attackLabel = implementationAttackChip(t)
         return {
           title: t.title || t.threatId,
           hint: r.reason,
           meta: [t.title ? t.threatId : '', firstSentence(t.description)].filter(Boolean),
-          chips:
-            t.criticality === 'Critical' ||
-            t.criticality === 'High' ||
-            t.criticality === 'Medium' ||
-            t.criticality === 'Low' ? (
-              <Chip family="severity" word={t.criticality} />
-            ) : (
-              <Chip family="category" word={t.criticality} />
-            ),
+          chips: (
+            <>
+              {attackLabel && <Chip {...attackLabel} />}
+              <Chip {...severityChipProps(t.criticality)} />
+            </>
+          ),
         }
       }}
     />

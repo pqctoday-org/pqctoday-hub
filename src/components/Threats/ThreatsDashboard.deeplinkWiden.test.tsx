@@ -11,7 +11,11 @@ import { render, screen, act, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router'
 import '@testing-library/jest-dom'
 import { draftThreatIndustries, threatsData } from '@/data/threatsData'
-import { DEFAULT_THREAT_RECORD_TYPE, getThreatRecordType } from '@/data/threatRecordTypes'
+import {
+  THREAT_RECORD_TYPE_LABELS,
+  isImplementationAttack,
+  isThreatScenario,
+} from '@/data/threatRecordTypes'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { PERSONA_THREATS_DEFAULT_INDUSTRIES, INDUSTRY_TO_THREATS_MAP } from '@/data/personaConfig'
@@ -168,9 +172,7 @@ describe('ThreatsDashboard ?id= deep links', () => {
 
   it('scrolls to the linked row once the dialog closes', async () => {
     // The list is sorted by criticality and shows 25 rows at first; a row that is not shown cannot be scrolled to.
-    const t = threatsData.find(
-      (x) => x.criticality === 'Critical' && getThreatRecordType(x) === DEFAULT_THREAT_RECORD_TYPE
-    )!
+    const t = threatsData.find((x) => x.criticality === 'Critical' && isThreatScenario(x))!
     renderAt(`?id=${t.threatId}`)
     fireEvent.click(
       await screen.findByRole('button', { name: 'close dialog' }, { timeout: 15_000 })
@@ -184,8 +186,21 @@ describe('ThreatsDashboard ?id= deep links', () => {
     )
   })
 
+  const attack = threatsData.find(isImplementationAttack)
+  it.runIf(attack)(
+    'opens an implementation attack among the scenarios, labelled, without leaving the list',
+    async () => {
+      renderAt(`?open=${attack!.threatId}`)
+      const dialog = await screen.findByRole('dialog', {}, { timeout: 15_000 })
+      expect(dialog).toHaveTextContent(attack!.threatId)
+      expect(param('type')).toBeNull()
+      expect(screen.getAllByText('Implementation attack').length).toBeGreaterThan(0)
+      expect(THREAT_RECORD_TYPE_LABELS[attack!.recordType!]).toBe('Implementation attack')
+    }
+  )
+
   // Skipped once no background record is published any more.
-  const nonScenario = threatsData.find((x) => getThreatRecordType(x) !== DEFAULT_THREAT_RECORD_TYPE)
+  const nonScenario = threatsData.find((x) => !isThreatScenario(x))
   it.runIf(nonScenario)(
     'shows the background records when deep-linking to a non-scenario record, and Undo restores threat scenarios',
     async () => {

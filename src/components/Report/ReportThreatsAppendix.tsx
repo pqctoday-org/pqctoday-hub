@@ -13,6 +13,7 @@ import {
 import { isThreatScenario } from '@/data/threatRecordTypes'
 import type { ThreatData } from '../../data/threatsData'
 import { useThreatsData } from '../../hooks/useThreatsData'
+import { implementationAttackChip } from '@/components/Threats/threatGrammar'
 import { INDUSTRY_TO_THREATS_MAP } from '@/data/personaConfig'
 
 /** Maps assess-module industry names to threats CSV industry column values —
@@ -101,7 +102,20 @@ export const ReportThreatsAppendix: React.FC<ReportThreatsAppendixProps> = ({
           <Chip family="category" word={t.criticality} />
         ),
     },
-    { key: 'description', header: 'Description', className: 'min-w-[16rem]' },
+    {
+      key: 'description',
+      header: 'Description',
+      className: 'min-w-[16rem]',
+      render: (t) => {
+        const label = implementationAttackChip(t)
+        return (
+          <>
+            {label && <Chip {...label} className="mr-1" />}
+            {t.description}
+          </>
+        )
+      },
+    },
     { key: 'cryptoAtRisk', header: 'Crypto at Risk' },
     { key: 'pqcReplacement', header: 'PQC Replacement' },
     ...(onHideThreat

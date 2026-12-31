@@ -33,7 +33,11 @@ import {
 } from '@/data/threatEducationalAssessment'
 import { MODULE_CATALOG } from '../PKILearning/moduleData'
 import { threatStandardLinks } from '@/data/threatRelatedStandards'
-import { THREAT_RECORD_TYPE_LABELS, getThreatRecordType } from '@/data/threatRecordTypes'
+import {
+  THREAT_RECORD_TYPE_LABELS,
+  getThreatRecordType,
+  isImplementationAttack,
+} from '@/data/threatRecordTypes'
 import { ThreatResponsePractice } from '@/components/Threats/ThreatResponsePractice'
 import { getSocUseCases, getIrPlaybooks, getShorTier, SHOR_TIER_DEFS } from './threatClassification'
 import { formatSocCite, SOC_CTI_SECTION, SOC_LEARN_MODULE_HREF } from '@/data/socQuantumPlaybook'
@@ -180,9 +184,15 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
             <Chip family="category" word={THREAT_RECORD_TYPE_LABELS[getThreatRecordType(threat)]} />
             <Chip {...severityChipProps(threat.criticality)} />
             {/* Derived dimensions — Threats #2 (class) / #4 (Shor tier) */}
-            <Chip {...classChipProps(threat)} />
+            {!isImplementationAttack(threat) && <Chip {...classChipProps(threat)} />}
             <Chip family="category" word={SHOR_TIER_DEFS[getShorTier(threat)].short} />
           </div>
+          {isImplementationAttack(threat) && (
+            <p className="type-small text-foreground mt-2">
+              This is an attack on how the algorithm is implemented. It does not need a quantum
+              computer.
+            </p>
+          )}
           {/* Shor-resource tier explanation — Threats #4 */}
           <p className="type-small text-muted-foreground mt-2">
             {SHOR_TIER_DEFS[getShorTier(threat)].blurb}

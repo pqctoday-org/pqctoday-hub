@@ -10,7 +10,7 @@ import { render, screen, act } from '@testing-library/react'
 import { MemoryRouter, useNavigate } from 'react-router'
 import '@testing-library/jest-dom'
 import { knownThreatIndustries, threatsData } from '@/data/threatsData'
-import { DEFAULT_THREAT_RECORD_TYPE, getThreatRecordType } from '@/data/threatRecordTypes'
+import { isThreatScenario } from '@/data/threatRecordTypes'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { INDUSTRY_TO_THREATS_MAP } from '@/data/personaConfig'
 import { ThreatsDashboard } from './ThreatsDashboard'
@@ -36,9 +36,7 @@ const shownCount = () => {
   return Number(/of ([\d,]+)$/.exec(el.textContent ?? '')?.[1]?.replace(/,/g, '') ?? NaN)
 }
 
-const scenarioThreats = threatsData.filter(
-  (t) => getThreatRecordType(t) === DEFAULT_THREAT_RECORD_TYPE
-)
+const scenarioThreats = threatsData.filter(isThreatScenario)
 
 describe('ThreatsDashboard ?industry= sync (NAV-1)', () => {
   afterEach(() => {

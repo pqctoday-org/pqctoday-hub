@@ -3,20 +3,13 @@
 // the use cases each building holds. The join uses the Threats page's own industry name map, so a
 // building shows exactly what the Threats page shows for the same industries.
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
-import { getThreatRecordType, type ThreatRecordType } from '@/data/threatRecordTypes'
+import { isThreatScenario } from '@/data/threatRecordTypes'
 import { canonicalThreatIndustry, type ReviewedThreatClass } from '@/data/threatRowRules'
 import { threatsData, type ThreatData } from '@/data/threatsData'
 import type { CityBuilding } from './cityBuildings'
 
-/** Record types that describe an attack. Guidance, deadlines and milestones describe what is being done. */
-const ATTACK_TYPES: ReadonlySet<ThreatRecordType> = new Set([
-  'threat scenario',
-  'implementation vulnerability',
-])
-
-export function isAttack(t: ThreatData): boolean {
-  return ATTACK_TYPES.has(getThreatRecordType(t))
-}
+/** The attack scenarios of the Threats page. Guidance, deadlines and milestones describe what is being done. */
+export const isAttack = (t: ThreatData): boolean => isThreatScenario(t)
 
 const CROSS_INDUSTRY = 'Cross-Industry'
 

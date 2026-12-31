@@ -3,7 +3,7 @@ import { Radar, Clock, ShieldAlert } from 'lucide-react'
 import { Link } from 'react-router'
 import { Chip } from '@/components/grammar'
 import type { ThreatData } from '@/data/threatsData'
-import { getThreatClass } from './threatClassification'
+import { threatMatchesClass } from './threatClassification'
 import { getCrqcForecast } from '@/components/PKILearning/modules/QuantumThreats/data/quantumConstants'
 
 /**
@@ -78,9 +78,8 @@ export const SectorExposureHero = ({
   let hndl = 0
   let hnfl = 0
   for (const t of applicable) {
-    const c = getThreatClass(t)
-    if (c === 'hndl' || c === 'both') hndl++
-    if (c === 'hnfl' || c === 'both') hnfl++
+    if (threatMatchesClass(t, 'hndl')) hndl++
+    if (threatMatchesClass(t, 'hnfl')) hnfl++
   }
 
   // The one CRQC window (ruling R5) — getCrqcForecast(), the same value the

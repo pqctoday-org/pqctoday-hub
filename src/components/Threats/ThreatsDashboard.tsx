@@ -149,6 +149,8 @@ import {
   DEFAULT_THREAT_RECORD_TYPE,
   getThreatRecordType,
   inThreatRecordView,
+  isBackgroundView,
+  isImplementationAttack,
   isThreatScenario,
   resolveThreatRecordTypeParam,
   THREAT_RECORD_TYPE_LABELS,
@@ -182,6 +184,7 @@ const CROSS_INDUSTRY = 'Cross-Industry'
 
 /** What the page lists and counts as threats. Everything else published is a background record. */
 const SCENARIOS = threatsData.filter(isThreatScenario)
+const HAS_IMPLEMENTATION_ATTACKS = SCENARIOS.some(isImplementationAttack)
 const SCENARIO_INDUSTRIES = new Set(SCENARIOS.map((t) => t.industry)).size
 const BACKGROUND_COUNT = threatsData.length - SCENARIOS.length
 
@@ -329,7 +332,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
     ? BACKGROUND_RECORDS
     : selectedRecordType
   /** The list holds background records only, so nothing on the page may call or count them as threats. */
-  const showsBackground = shownRecordType !== null && shownRecordType !== DEFAULT_THREAT_RECORD_TYPE
+  const showsBackground = isBackgroundView(shownRecordType)
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') ?? '')
   // UX-4: a sector filter used to hide every Cross-Industry record (NIST IR
   // 8547, OpenSSH, DNSSEC, …) with no way back short of clearing the sector.
@@ -799,7 +802,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
   // duplicated here via a separate criticality-count sentence).
   const personaSummary = useMemo(() => {
     if (selectedPersona !== 'curious') return null
-    return `${plural(SCENARIOS.length, 'scenario')} of what an attacker with a large quantum computer could do, each tied to a source. Pick an industry below to see the ones closest to you.`
+    return `${plural(SCENARIOS.filter((t) => !isImplementationAttack(t)).length, 'scenario')} of what an attacker with a large quantum computer could do, each tied to a source. Pick an industry below to see the ones closest to you.`
   }, [selectedPersona])
 
   // Effective industries the page is scoped to (explicit selection, else persona default).
@@ -1353,7 +1356,13 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
       before: (
         <Chip
           family="category"
-          word={isPhone ? (isThreatScenario(t) ? 'Threat' : 'Background') : recordType}
+          word={
+            isPhone && !isImplementationAttack(t)
+              ? isThreatScenario(t)
+                ? 'Threat'
+                : 'Background'
+              : recordType
+          }
         />
       ),
       // Line 2 is the ID and the industry, then the summary; the source and the date are behind the expand.
@@ -1366,7 +1375,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
         <>
           {fresh && <Chip {...fresh} />}
           <Chip {...severityChipProps(t.criticality)} />
-          <Chip {...classChipProps(t)} />
+          {!isImplementationAttack(t) && <Chip {...classChipProps(t)} />}
           {lensMark(t)}
         </>
       ),
@@ -1378,7 +1387,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
               <>
                 <Chip family="category" word={recordType} />
                 {fresh && <Chip {...fresh} />}
-                <Chip {...classChipProps(t)} />
+                {!isImplementationAttack(t) && <Chip {...classChipProps(t)} />}
                 {lensMark(t)}
               </>
             )}
@@ -1891,8 +1900,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
               },
               ...THREAT_RECORD_TYPES.filter(
                 (type) =>
-                  type !== DEFAULT_THREAT_RECORD_TYPE &&
-                  threatsData.some((t) => getThreatRecordType(t) === type)
+                  isBackgroundView(type) && threatsData.some((t) => getThreatRecordType(t) === type)
               ).map((type) => ({
                 id: type,
                 // `type` comes from the governed ThreatRecordType tuple.
@@ -2082,6 +2090,12 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
               prediction, or a requirement for your organization; open its Evidence section to see
               what the cited source actually supports.
             </p>
+            {HAS_IMPLEMENTATION_ATTACKS && (
+              <p>
+                A record labelled &ldquo;Implementation attack&rdquo; is different: it exploits how
+                an algorithm was implemented and does not need a quantum computer.
+              </p>
+            )}
             {BACKGROUND_COUNT > 0 && (
               <p>
                 Policy, guidance, milestones and similar records are not attack scenarios. They are

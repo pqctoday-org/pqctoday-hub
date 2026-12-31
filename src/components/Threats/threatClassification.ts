@@ -18,6 +18,7 @@
  */
 import { ALGORITHM_SECURITY_DATA } from '@/components/PKILearning/modules/QuantumThreats/data/quantumConstants'
 import type { ThreatItem } from '@/data/threatsData'
+import { isImplementationAttack } from '@/data/threatRecordTypes'
 import type { ReviewedThreatClass } from '@/data/threatRowRules'
 import {
   SOC_IR_PLAYBOOKS,
@@ -185,9 +186,10 @@ export function getThreatClass(threat: ThreatItem): ThreatClass {
  * Does a threat match a class filter? Selecting HNDL shows hndl + both;
  * selecting HNFL shows hnfl + both — the same on desktop and mobile (UX-15).
  * `both` itself (only reachable from an old `?class=both` link) shows just the
- * rows classed both.
+ * rows classed both. An implementation attack needs no quantum computer, so it is in neither class.
  */
 export function threatMatchesClass(threat: ThreatItem, filter: ThreatClass): boolean {
+  if (isImplementationAttack(threat)) return false
   const cls = getThreatClass(threat)
   if (filter === 'both') return cls === 'both'
   return cls === filter || cls === 'both'
