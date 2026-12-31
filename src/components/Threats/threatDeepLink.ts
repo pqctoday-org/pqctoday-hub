@@ -12,7 +12,12 @@
  */
 import type { ThreatItem } from '@/data/threatsData'
 import { threatMatchesClass, type ThreatClass } from './threatClassification'
-import { criticalityMatches, matchesThreatQuery } from './threatsUrlParams'
+import {
+  criticalityMatches,
+  matchesThreatChange,
+  matchesThreatQuery,
+  type ThreatChange,
+} from './threatsUrlParams'
 import { inThreatRecordView, type ThreatRecordView } from '@/data/threatRecordTypes'
 
 export type ThreatExclusion =
@@ -28,6 +33,7 @@ export type ThreatExclusion =
   | 'nice'
   | 'prof'
   | 'country'
+  | 'change'
 
 export interface ThreatScope {
   /** Explicit industries in effect (URL or picked); empty = none picked. */
@@ -38,6 +44,7 @@ export interface ThreatScope {
   threatClass: string | null
   recordType?: ThreatRecordView | null
   query: string
+  change?: ThreatChange | null
   /** "Show only my threats" is on and this is the bookmark list. */
   onlyMine?: readonly string[] | null
   /** Caller-evaluated filters that need page state (trust tier, protocol lens). */
@@ -73,6 +80,7 @@ export function threatExclusions(threat: ThreatItem, scope: ThreatScope): Threat
   if (scope.niceExcludes) out.push('nice')
   if (scope.profExcludes) out.push('prof')
   if (scope.countryExcludes) out.push('country')
+  if (!matchesThreatChange(threat, scope.change ?? null)) out.push('change')
   return out
 }
 
@@ -84,11 +92,12 @@ const EXCLUSION_LABELS: Record<ThreatExclusion, string> = {
   'record-type': 'switched to the list it belongs to',
   q: 'cleared the search',
   mine: 'turned off “My threats only” for this visit',
-  tier: 'cleared the trust-tier filter',
+  tier: 'cleared the source trust filter',
   lens: 'cleared the protocol lens',
   nice: 'cleared the NICE area lens',
   prof: 'cleared the proficiency lens',
   country: 'cleared the geography lens',
+  change: 'cleared the new or updated filter',
 }
 
 /** "Filters widened to show FIN-001: added its industry, cleared the search." */

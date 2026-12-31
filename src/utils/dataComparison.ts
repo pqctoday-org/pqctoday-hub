@@ -1,8 +1,41 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { canonicalThreatIndustry } from '@/data/threatRowRules'
+
 export type ItemStatus = 'New' | 'Updated' | undefined
+
+/** Fields that hold no content of the record: its tree, its mark, our ordering and working notes. */
+const NOT_CONTENT: ReadonlySet<string> = new Set([
+  'children',
+  'status',
+  'emphasisPersonas',
+  'dataQualityNotes',
+  'data_quality_notes',
+])
+
+/** A value with every sector under its current name, alone, in an array or in a ';' list. */
+function withCurrentSectorNames(value: unknown): unknown {
+  if (typeof value === 'string')
+    return value
+      .split(';')
+      .map((part) => {
+        const name = part.trim()
+        const current = canonicalThreatIndustry(name)
+        return current === name ? part : part.replace(name, current)
+      })
+      .join(';')
+  if (Array.isArray(value)) return value.map(withCurrentSectorNames)
+  return value
+}
+
+const comparable = (value: unknown): string | undefined =>
+  JSON.stringify(withCurrentSectorNames(value))
 
 /**
  * Compares two arrays of objects to identify new and updated items.
+ *
+ * "Updated" means that what the record says to a reader changed. Two changes do not count: our own
+ * working notes, and a sector that only got a new name (old and new names are read through the one
+ * shared sector list first).
  *
  * @param currentItems The latest list of items
  * @param previousItems The previous list of items
@@ -42,12 +75,10 @@ export function compareDatasets<T extends object>(
         // Skip comparing the ID field itself
         if (key === idField) return false
 
-        // Skip comparing internal/editorial-ordering fields so adding role-ranking tags
-        // never falsely marks unchanged documents as Updated.
-        if (key === 'children' || key === 'status' || key === 'emphasisPersonas') return false
+        if (NOT_CONTENT.has(key)) return false
 
         // eslint-disable-next-line security/detect-object-injection
-        return JSON.stringify(currentRecord[key]) !== JSON.stringify(previousRecord[key])
+        return comparable(currentRecord[key]) !== comparable(previousRecord[key])
       })
 
       if (hasChanged) {

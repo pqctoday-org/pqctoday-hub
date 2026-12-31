@@ -5,6 +5,7 @@ import type {
   AiAttackRecord,
   AiAttackSourceKind,
 } from '@/data/aiAttackRecords'
+import { formatDate } from '@/lib/format'
 
 /** What stands behind an AI attack record, in words. */
 export const AI_ATTACK_BASIS_LABEL: Record<AiAttackBasis, string> = {
@@ -30,3 +31,9 @@ export const aiAttackSourceLabel = (r: Pick<AiAttackRecord, 'sourceKind'>): stri
   r.sourceKind ? AI_ATTACK_SOURCE_LABEL[r.sourceKind] : 'Research paper'
 
 export const DEVELOPING_LABEL = 'Recent case, details may change'
+
+/** As precise as the source is: "2026", "Nov 2026" or "12 Nov 2026". */
+export const caseDate = (r: Pick<AiAttackRecord, 'date'>): string =>
+  r.date.length === 4
+    ? r.date
+    : formatDate(r.date, r.date.length === 7 ? 'month' : 'day', { relative: false })

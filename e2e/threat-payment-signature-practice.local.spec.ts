@@ -23,7 +23,11 @@ for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/threats?industry=finance-banking&mode=cards&type=all&q=AUS-FIN-002')
     // The threat is a record row at every width: the whole-row button opens its record.
-    const record = page.getByRole('listitem').filter({ hasText: 'AUS-FIN-002 · Finance & Banking' })
+    // It names the record and its industry (on a phone the industry comes first).
+    const record = page
+      .getByRole('listitem')
+      .filter({ hasText: 'AUS-FIN-002' })
+      .filter({ hasText: 'Finance & Banking' })
     await expect(record).toHaveCount(1)
     await record
       .getByRole('button', {

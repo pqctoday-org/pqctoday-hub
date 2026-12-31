@@ -916,7 +916,7 @@ export function RecordRow({
         title={hint}
         onClick={() => onOpen(tag)}
         onKeyDown={(e: React.KeyboardEvent) => {
-          if (e.key === 'Enter') {
+          if (e.key === 'Enter' || (e.key === ' ' && e.target === e.currentTarget)) {
             e.preventDefault()
             onOpen(tag)
           }
@@ -969,7 +969,9 @@ export function RecordRow({
                 >
                   {before && <span className="shrink-0">{before}</span>}
                   {meta && meta.length > 0 && (
-                    <span className="truncate">{recordMetaLine(meta.slice(0, metaLimit))}</span>
+                    <span className="truncate max-md:whitespace-normal">
+                      {recordMetaLine(meta.slice(0, metaLimit))}
+                    </span>
                   )}
                 </div>
               )}

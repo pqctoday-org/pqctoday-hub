@@ -28,7 +28,7 @@ export const QUANTUM_FOCUS_OPTIONS: readonly {
   label: string
   shortLabel: string
 }[] = [
-  { id: 'all', label: 'All exposed', shortLabel: 'All' },
+  { id: 'all', label: 'All exposed', shortLabel: 'All exposed' },
   { id: 'hndl', label: 'Decrypt later', shortLabel: 'Decrypt later' },
   { id: 'hnfl', label: 'Forge later', shortLabel: 'Forge later' },
   { id: 'pqc', label: 'Places with post-quantum services', shortLabel: 'Post-quantum' },

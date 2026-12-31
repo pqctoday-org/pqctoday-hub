@@ -200,6 +200,9 @@ export const SOC_LEARN_MODULE_ID = 'soc-implementation-pqc'
  *  ?tab= / ?step=), so links open the module itself. */
 export const SOC_LEARN_MODULE_HREF = `/learn/${SOC_LEARN_MODULE_ID}`
 
+/** The framework's own record in the Library. */
+export const SOC_FRAMEWORK_REF = 'The-Applied-Quantum-PQC-Migration-Framework-Universal-Versio'
+
 export function formatSocCite(source: SocSourceCite): string {
   return `${source.document}, p. ${source.page}`
 }

@@ -31,3 +31,22 @@ export function sectorsFromLink(param: string | null): { sectors: string[]; unkn
 
 /** The last resort, for an address that did not come from this site. */
 export const UNKNOWN_SECTOR_MESSAGE = 'We could not find that sector, so all sectors are shown.'
+
+/**
+ * The filter pill of an industry saved with the reader's role: the name they chose, and how many
+ * sectors of this page it stands for ("From your saved industry: Finance & Banking (5 sectors)").
+ */
+export function savedIndustryLabel(saved: readonly string[], sectors: readonly string[]): string {
+  const same = saved.length === 1 && sectors.length === 1 && saved[0] === sectors[0]
+  const many = sectors.length === 1 ? sectors[0] : `${sectors.length} sectors`
+  return `From your saved ${saved.length === 1 ? 'industry' : 'industries'}: ${saved.join(', ')}${
+    same ? '' : ` (${many})`
+  }`
+}
+
+/** The sectors of this page the saved industries stand for, among those `present` on it. */
+export const savedSectors = (saved: readonly string[], present: readonly string[]): string[] =>
+  [
+    // eslint-disable-next-line security/detect-object-injection -- lookup by the saved industry's name
+    ...new Set(saved.flatMap((ind) => INDUSTRY_TO_THREATS_MAP[ind] ?? [])),
+  ].filter((s) => present.includes(s))

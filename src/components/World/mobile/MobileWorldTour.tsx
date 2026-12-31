@@ -3,18 +3,13 @@
 // step-by-step card deck covering every Critical attack record along smoothRoute (cityTour.ts).
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { ChevronLeft, ChevronRight, Images } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { THREAT_RECORD_TYPE_LABELS, getThreatRecordType } from '@/data/threatRecordTypes'
-import { canonicalThreatIndustry } from '@/data/threatRowRules'
 import type { CityBuilding } from '../cityBuildings'
 import { CityPictureMap } from '../CityPictureMap'
-import { placePicture } from '../cityPlaces'
 import type { CityStory } from '../cityStories'
-import { TourStopStory } from '../CityPanels'
-import { threatHeadline, threatsUrl } from '../cityThreats'
-import { THREAT_STORY, WHY_NO_STORY, storyById, type TourStop } from '../cityTour'
-import { tourSentence } from '../cityTourText'
+import { TourRecord, TourStopStory } from '../CityPanels'
+import type { TourStop } from '../cityTour'
 import type { BreakMode } from '../worldCrypto'
 
 const EMPTY_EXPOSURE = new Map<string, number>()
@@ -31,6 +26,7 @@ interface MobileWorldTourProps {
   onInspectBuilding: (id: string) => void
   onOpenStory: (story: CityStory) => void
   onGoToMap: () => void
+  onHowItWorks: () => void
 }
 
 export function MobileWorldTour({
@@ -45,6 +41,7 @@ export function MobileWorldTour({
   onInspectBuilding,
   onOpenStory,
   onGoToMap,
+  onHowItWorks,
 }: MobileWorldTourProps) {
   const [localIndex, setLocalIndex] = useState(0)
   const index = controlledIndex ?? localIndex
@@ -65,7 +62,6 @@ export function MobileWorldTour({
   const done = index >= stops.length
   const stop = done ? undefined : stops[index]
   const building = stop ? byId.get(stop.buildingId) : undefined
-  const pic = building ? placePicture(building.id) : undefined
 
   useEffect(() => {
     if (building) {
@@ -75,7 +71,8 @@ export function MobileWorldTour({
     }
   }, [building, done])
 
-  // Another stop starts at the top, with the map in view; the reader was at the buttons below it.
+  // The next stop starts at its beginning. Its map, its text and the buttons fit on the screen together,
+  // so a reader who has not scrolled stays where they are.
   const root = useRef<HTMLDivElement>(null)
   const shownIndex = useRef(index)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -86,7 +83,7 @@ export function MobileWorldTour({
     let scroller = root.current?.parentElement ?? null
     while (scroller && !(scroller.scrollTop > 0)) scroller = scroller.parentElement
     if (scroller) scroller.scrollTop = 0
-    // "Next stop" is out of sight now, or gone on the last stop: focus follows to the stop's name.
+    // Focus follows to the stop's name, which is read out first.
     if (focusHeading.current) heading.current?.focus({ preventScroll: true })
     focusHeading.current = false
   }, [index])
@@ -107,19 +104,35 @@ export function MobileWorldTour({
   }
 
   return (
-    <div ref={root} className="space-y-3 p-3 pb-24" data-mobile-world-tour>
-      {/* 2D CityPictureMap with tour route overlay + interactive stop jump strip */}
-      <section className="rounded-2xl border border-border bg-card p-3">
-        <div className="mb-1.5 flex items-center justify-between text-xs">
-          <span className="font-bold text-foreground">Critical Threats Tour</span>
-          <span className="font-semibold text-primary">
-            {done ? 'Tour complete' : `Stop ${index + 1} of ${stops.length}`}
+    <div
+      ref={root}
+      className="flex min-h-[calc(100dvh-16.5rem)] flex-col gap-2 p-3 pb-0 pt-1"
+      data-mobile-world-tour
+    >
+      {/* The small map with the route, and the stops as one line of dots. */}
+      <section>
+        <div className="flex items-center justify-between text-xs">
+          <span className="font-bold text-foreground">
+            Critical threats tour ·{' '}
+            <span className="font-semibold text-primary">
+              {done ? 'Tour complete' : `Stop ${index + 1} of ${stops.length}`}
+            </span>
           </span>
+          <Button
+            type="button"
+            variant="link"
+            className="min-h-touch px-1 text-xs font-bold"
+            onClick={onHowItWorks}
+          >
+            How it works
+          </Button>
         </div>
         <div
           role="img"
           aria-label="Route progress through the city"
-          className="relative h-[188px] w-full overflow-hidden rounded-xl border border-border bg-background"
+          className={`relative w-full overflow-hidden rounded-xl border border-border bg-background ${
+            done ? 'h-[clamp(200px,32dvh,280px)]' : 'h-[clamp(120px,18dvh,170px)]'
+          }`}
         >
           <CityPictureMap
             phone
@@ -144,11 +157,7 @@ export function MobileWorldTour({
             }}
           />
         </div>
-        <div
-          className="mt-2 flex flex-wrap items-center justify-center"
-          role="group"
-          aria-label="Tour stops"
-        >
+        <div className="mt-1 flex justify-between" role="group" aria-label="Tour stops">
           {stops.map((s, i) => {
             const isCurrent = !done && i === index
             const isVisited = done || i < index
@@ -162,15 +171,15 @@ export function MobileWorldTour({
                 aria-label={`Jump to stop ${i + 1}: ${label}`}
                 aria-current={isCurrent ? 'step' : undefined}
                 onClick={() => setIndex(i)}
-                className="min-h-touch min-w-touch rounded-full p-0"
+                className="h-7 min-h-0 min-w-6 flex-1 rounded-full p-0"
               >
                 <span
                   aria-hidden
-                  className={`block rounded-full border-2 transition-transform ${
+                  className={`block rounded-full border-2 ${
                     isCurrent
-                      ? 'h-3 w-3 border-foreground bg-primary'
+                      ? 'h-3.5 w-3.5 border-foreground bg-primary'
                       : isVisited
-                        ? 'h-2.5 w-2.5 border-primary bg-status-success'
+                        ? 'h-2.5 w-2.5 border-primary bg-primary'
                         : 'h-2.5 w-2.5 border-primary bg-card'
                   }`}
                 />
@@ -209,7 +218,7 @@ export function MobileWorldTour({
           </p>
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="default" className="flex-1" onClick={onGoToMap}>
-              Explore 2D Map
+              Open the map
             </Button>
             <Button type="button" variant="outline" className="flex-1" onClick={() => turnTo(0)}>
               Restart tour
@@ -218,70 +227,15 @@ export function MobileWorldTour({
         </section>
       ) : (
         stop && (
-          <section className="space-y-3 rounded-2xl border border-border bg-card p-4">
-            <div className="flex items-start gap-3">
-              {pic && (
-                <img
-                  src={pic.src}
-                  alt={pic.alt}
-                  width={96}
-                  height={64}
-                  className="h-16 w-24 shrink-0 rounded-xl border border-border bg-muted/40 object-contain"
-                />
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="type-eyebrow">
-                  Stop {index + 1} of {stops.length}
-                </p>
-                <h2 ref={heading} tabIndex={-1} className="type-section-title outline-none">
-                  {nameOf(stop.buildingId)}
-                </h2>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <h3 className="type-eyebrow text-status-error">
-                Critical attack records ({stop.threats.length})
-              </h3>
+          <section className="space-y-2">
+            <h2 ref={heading} tabIndex={-1} className="type-section-title outline-none">
+              {nameOf(stop.buildingId)}
+            </h2>
+            <div>
               <ul className="grid gap-2">
-                {stop.threats.map((t) => {
-                  const sid = THREAT_STORY[t.threatId]
-                  const story = sid ? storyById(sid) : undefined
-                  return (
-                    <li
-                      key={t.threatId}
-                      className="rounded-xl border border-border bg-background p-2.5 text-sm"
-                    >
-                      <Link
-                        to={threatsUrl(canonicalThreatIndustry(t.industry), t.threatId)}
-                        className="font-semibold text-primary hover:underline"
-                      >
-                        {threatHeadline(t)}
-                      </Link>
-                      <p className="mt-1 text-foreground" data-tour-sentence>
-                        {tourSentence(t)}
-                      </p>
-                      {!story && WHY_NO_STORY[t.threatId] && (
-                        <p className="mt-1 text-xs text-fg2">{WHY_NO_STORY[t.threatId]}</p>
-                      )}
-                      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-fg2">
-                        <span>{THREAT_RECORD_TYPE_LABELS[getThreatRecordType(t)]}</span>
-                        {story && (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            className="gap-1"
-                            onClick={() => onOpenStory(story)}
-                          >
-                            <Images className="h-3.5 w-3.5" aria-hidden />
-                            See what happens
-                          </Button>
-                        )}
-                      </div>
-                    </li>
-                  )
-                })}
+                {stop.threats.map((t) => (
+                  <TourRecord key={t.threatId} t={t} openStory={onOpenStory} />
+                ))}
               </ul>
               <TourStopStory
                 stop={stop}
@@ -291,19 +245,13 @@ export function MobileWorldTour({
             </div>
 
             {stop.underway.length > 0 && (
-              <div className="rounded-xl border border-border bg-background p-2.5 text-xs text-fg2">
-                <span className="font-semibold text-foreground">Also on record here: </span>
-                {stop.underway.map((u, idx) => (
-                  <span key={u.threatId}>
-                    {idx > 0 && ' · '}
-                    <Link
-                      to={threatsUrl(canonicalThreatIndustry(u.industry), u.threatId)}
-                      className="text-primary hover:underline"
-                    >
-                      {threatHeadline(u)}
-                    </Link>
-                  </span>
-                ))}
+              <div>
+                <h3 className="type-eyebrow mb-1">Other Critical records here</h3>
+                <ul className="grid gap-2">
+                  {stop.underway.map((t) => (
+                    <TourRecord key={t.threatId} t={t} openStory={onOpenStory} />
+                  ))}
+                </ul>
               </div>
             )}
 
@@ -320,7 +268,8 @@ export function MobileWorldTour({
       )}
 
       {!done && (
-        <div className="flex items-center gap-2">
+        // Always in reach, above the page's own bar at the foot of the screen.
+        <div className="sticky bottom-0 z-10 -mx-3 mt-auto flex items-center gap-2 border-t border-border bg-card px-3 py-2">
           <Button
             type="button"
             variant="outline"

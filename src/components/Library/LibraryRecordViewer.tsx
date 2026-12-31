@@ -28,6 +28,7 @@ import { libraryEnrichments } from '@/data/libraryEnrichmentData'
 import { findLibraryItemByRef, findLibrarySuccessor, type LibraryItem } from '@/data/libraryData'
 import { maturityByRefId } from '@/data/maturityGovernanceData'
 import { formatDate } from '@/lib/format'
+import type { KnowledgeRecord } from '@/services/knowledge/knowledgeTypes'
 import { relatedLeadersFor } from './relatedLeaders'
 import { FrameworkCrosswalkPanel } from './FrameworkCrosswalkPanel'
 import { documentTypeDescription } from './libraryDocumentTypes'
@@ -410,6 +411,24 @@ export function libraryViewerExtra(
   }
 }
 
+/** A Library row as the viewer reads it, for a document the knowledge file does not hold yet. */
+export function libraryKnowledgeRecord(item: LibraryItem): KnowledgeRecord {
+  return {
+    id: libraryTag(item),
+    kind: 'library document',
+    type: 'library',
+    family: 'library',
+    label: item.documentTitle,
+    link: `/library?ref=${encodeURIComponent(item.referenceId)}`,
+    status: item.documentStatus,
+    verified: item.lastVerified || undefined,
+    fields: {
+      authors_or_organization: item.authorsOrOrganization,
+      initial_publication_date: item.initialPublicationDate,
+    },
+  }
+}
+
 export interface LibraryRecordViewerProps {
   /** The document to show, or null for closed. */
   item: LibraryItem | null
@@ -439,6 +458,7 @@ export function LibraryRecordViewer({
     () => (item ? () => libraryViewerExtra(item, { onOpenRef, saved: bookmarked }) : undefined),
     [item, onOpenRef, bookmarked]
   )
+  const fallback = useMemo(() => (item ? libraryKnowledgeRecord(item) : undefined), [item])
   // The document itself leads the viewer's actions when the Library has a public link to it.
   const source = item ? resolveLibrarySourceAction(item) : undefined
   const openSource = source?.href ? { href: source.href, label: source.label } : undefined
@@ -455,6 +475,7 @@ export function LibraryRecordViewer({
       }}
       onSave={onToggleBookmark ? (tag) => onToggleBookmark(tag.slice(4)) : undefined}
       extra={extra}
+      fallback={fallback}
       feedbackCategory="library-resource-endorsement"
       pagePath="/library"
     />

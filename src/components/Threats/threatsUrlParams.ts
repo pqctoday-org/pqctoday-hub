@@ -217,6 +217,30 @@ export function aiAttacksHref(id?: string): string {
   return id ? `/threats?side=ai&open=${encodeURIComponent(id)}` : '/threats?side=ai'
 }
 
+/** The Industry Landscape: all of it, one sector, or one use case of the sector. */
+export function landscapeHref(industry?: string, useCaseId?: string): string {
+  const params = new URLSearchParams({ tab: 'landscape' })
+  if (industry) params.set('industry', industry)
+  if (useCaseId) params.set('usecase', useCaseId)
+  return `/algorithms?${params}`
+}
+
+/** What a reader can ask to see of the latest data update: new records, or changed ones. */
+export const THREAT_CHANGES = ['new', 'updated'] as const
+export type ThreatChange = (typeof THREAT_CHANGES)[number]
+
+/** `?change=` → new or updated records only; null for absent or unknown values. */
+export function threatChangeParam(params: URLSearchParams): ThreatChange | null {
+  const v = params.get('change')?.trim().toLowerCase()
+  return THREAT_CHANGES.find((c) => c === v) ?? null
+}
+
+/** Whether the record came in, or changed, with the latest update of the data. */
+export const matchesThreatChange = (
+  item: Pick<ThreatItem, 'status'>,
+  change: ThreatChange | null
+): boolean => !change || item.status?.toLowerCase() === change
+
 /** `?view=horizon` — open scrolled to the CRQC Threat Horizon section. */
 export function wantsHorizonView(params: URLSearchParams): boolean {
   return params.get('view') === 'horizon'
@@ -307,6 +331,7 @@ const DEEP_LINK_PARAMS = [
   'cross',
   'country',
   'side',
+  'change',
 ] as const
 
 /** Is this a link into specific Threats content (a threat, a filtered set)?
