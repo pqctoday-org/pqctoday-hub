@@ -219,6 +219,7 @@ export {
   type CompareColumn,
   type ContentsItem,
   type DataColumn,
+  type TableLayout,
   type DataTableProps,
   type DataSelect,
   type GridCard,
