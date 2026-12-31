@@ -1127,7 +1127,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The bank restricts outgoing transactions as tightly as its business allows, which leaves less room to send fraudulent transfers.',
+        text: 'Stronger cryptography would not stop this, because the payments leave through the bank’s own gateway. The protection is payment controls: each outgoing payment is checked, as it is sent, against rules the bank has set, so one that is out of character can be spotted. Swift, whose network carried these payments, launched such a check in 2019, three years after the Bangladesh Bank theft.',
         role: 'ops',
         lesson: 'emv-payment-pqc',
         image: 'instant_payment-fix.webp',
