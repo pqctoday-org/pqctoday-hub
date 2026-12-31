@@ -103,6 +103,7 @@ describe('MobileWorldView (phone World UX)', () => {
     await screen.findByRole('tablist', { name: 'World views' })
     fireEvent.click(screen.getByRole('tab', { name: 'Map' }))
 
+    fireEvent.click(screen.getByRole('button', { name: 'Filters' }))
     const toggle = screen.getByRole('button', { name: 'Machines' })
     expect(document.querySelectorAll('[data-map-machine]').length).toBe(MAP_MACHINES.length)
     fireEvent.click(toggle)
@@ -131,7 +132,10 @@ describe('MobileWorldView (phone World UX)', () => {
     renderMobileWorld('/world')
     await screen.findByRole('tablist', { name: 'World views' })
     fireEvent.click(screen.getByRole('tab', { name: 'Map' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Filters' }))
     fireEvent.click(screen.getByRole('radio', { name: 'Shared by everyone' }))
+    // The folded button goes on saying what is chosen.
+    expect(screen.getByRole('button', { name: 'Filters: Shared by everyone' })).toBeInTheDocument()
     expect(document.querySelectorAll('[data-map-machine]').length).toBe(0)
   })
 
@@ -140,19 +144,37 @@ describe('MobileWorldView (phone World UX)', () => {
       expect(storiesForUseCase(m.opens.useCaseId).length, m.id).toBeGreaterThan(0)
   })
 
-  it('zooms out to the whole City, where a tap zooms in instead of opening a place', async () => {
-    renderMobileWorld('/world')
+  it('opens on the whole City with every place numbered and named, and zooms to the names', async () => {
+    renderMobileWorld('/world?level=city&tab=map')
     await screen.findByRole('tablist', { name: 'World views' })
-    fireEvent.click(screen.getByRole('tab', { name: 'Map' }))
     const bank = () => document.querySelector('[data-map-building="bank"]')!
+    const list = () => document.querySelectorAll('[data-map-legend]')
+    expect(list()).toHaveLength(ALL_BUILDINGS.length)
+    for (const row of list()) {
+      const n = row.querySelector('[data-map-number]')!.textContent
+      expect(n).toMatch(/^\d+$/)
+      const pin = document.querySelector(
+        `[data-map-building="${row.getAttribute('data-map-legend')}"] [data-map-number]`
+      )
+      expect(pin).toHaveTextContent(n!)
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }))
+    expect(list()).toHaveLength(0)
     expect(bank()).toHaveTextContent('Bank')
 
+    // Zooming out goes back to the whole City; a tap away from every place comes closer there.
     fireEvent.click(screen.getByRole('button', { name: 'Zoom out' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Zoom out' }))
-    expect(bank()).not.toHaveTextContent('Bank')
-    fireEvent.click(bank(), { detail: 1 })
+    expect(list()).toHaveLength(ALL_BUILDINGS.length)
+    fireEvent.click(document.querySelector('[data-city-picture-map]')!, {
+      detail: 1,
+      clientX: 5000,
+      clientY: 5000,
+    })
     expect(screen.queryByTestId('mobile-world-building-sheet')).not.toBeInTheDocument()
-    expect(bank()).toHaveTextContent('Bank')
+    expect(list()).toHaveLength(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Show the whole City' }))
+    fireEvent.click(document.querySelector('[data-map-legend="bank"]')!, { detail: 1 })
+    expect(await screen.findByTestId('mobile-world-building-sheet')).toHaveTextContent('Bank')
   })
 
   it('steps through the Critical Threats Tour with its 2D CityPictureMap route overlay', async () => {
