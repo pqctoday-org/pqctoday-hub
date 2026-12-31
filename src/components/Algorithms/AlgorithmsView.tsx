@@ -233,6 +233,7 @@ export function AlgorithmsView({
       'matrixAvailability',
       'matrixSort',
       'matrixHighlight',
+      'landscapeQ',
       'algo',
       'usecase',
       'standard',

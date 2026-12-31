@@ -11,6 +11,7 @@ import {
   LensBar,
   ListPage,
   type FacetOption,
+  type FilterRowProps,
   type ListPageProps,
 } from '@/components/grammar'
 
@@ -73,8 +74,9 @@ export function AlgorithmsTabFrame({
 }
 
 /**
- * The ONE filter row of a tab that has no search of its own: the lens (it names what the records do
- * not map to, so the row looks the same on every tab) and, when the tab has them, its pills.
+ * The ONE filter row of a tab with no filters of its own: the lens (it names what the records do
+ * not map to, so the row looks the same on every tab) and, when the tab has them, its pills and
+ * its search.
  */
 export function LensOnlyRow({
   facetKey = 'lens',
@@ -83,6 +85,7 @@ export function LensOnlyRow({
   value = null,
   onFacetChange = () => undefined,
   maxVisible,
+  search,
 }: {
   facetKey?: string
   label?: string
@@ -90,6 +93,7 @@ export function LensOnlyRow({
   value?: string | null
   onFacetChange?: (slug: string | null) => void
   maxVisible?: number
+  search?: FilterRowProps['search']
 }) {
   return (
     <FilterRow
@@ -99,6 +103,7 @@ export function LensOnlyRow({
       value={value}
       onFacetChange={onFacetChange}
       maxVisible={maxVisible}
+      search={search}
       lens={
         <LensBar
           groupNotMapped

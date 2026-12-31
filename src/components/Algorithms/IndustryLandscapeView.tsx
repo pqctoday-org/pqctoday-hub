@@ -7,6 +7,7 @@
 //                                        mechanisms, standards, market size
 //   ?tab=landscape&mechanism=<family>  — pick a crypto mechanism, see every
 //                                        industry/use case that relies on it
+// ?landscapeQ=<words> searches the use cases (all of them, or the open industry's).
 // Item links: ?usecase=<use_case_id> and ?standard=<standard_id> open the
 // item's industry (unless the mechanism lens already lists it) and ring it.
 // Standard chips deep-link to the in-app Library entry via libraryRef.ts —
@@ -20,7 +21,7 @@
 // renderer. There is deliberately NO deadlines row — see that file's header for
 // the measurement that killed it.
 
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useEmbedSearchParams } from '@/hooks/useEmbedSearchParams'
 import {
@@ -114,6 +115,8 @@ import { ItemShareButton, itemShareTitle } from '@/components/common/ItemShareBu
 import { ShareButton } from '@/components/ui/ShareButton'
 import { useScrollToDeepLinkTarget, deepLinkSelector } from '@/hooks/useScrollToDeepLinkTarget'
 import { learnHref } from './learnHref'
+import { searchUseCases } from './landscapeSearch'
+import { QuantumRiskChips, QuantumRiskLegend } from './QuantumRiskChips'
 import { MANIFEST_BY_ID } from '../PKILearning/manifest/registry'
 import { softwareData } from '../../data/migrateData'
 import { worldUseCaseHref } from '../World/worldHref'
@@ -686,6 +689,7 @@ function UseCaseCard({
         </div>
       </div>
       {showIndustry && <p className="mt-1 text-xs text-muted-foreground">{uc.industry}</p>}
+      <QuantumRiskChips uc={uc} />
       <p className="mt-2 text-sm text-muted-foreground">{uc.summary}</p>
 
       <MechanismPairing
@@ -1183,6 +1187,24 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     return map
   }, [useCases])
 
+  // ?landscapeQ=<words>: the search box. The box keeps its own text while typing and the address
+  // follows a moment later; any other change of the address (Back, a link) changes the box. It
+  // belongs to the Industry lens: the other lenses already list every use case of one algorithm.
+  const searchParam = searchParams.get('landscapeQ') ?? ''
+  const [searchText, setSearchText] = useState(searchParam)
+  const [searchSeen, setSearchSeen] = useState(searchParam)
+  const [searchTyped, setSearchTyped] = useState<string | null>(null)
+  if (searchSeen !== searchParam) {
+    setSearchSeen(searchParam)
+    if (searchTyped === null) setSearchText(searchParam)
+    else if (searchTyped === searchParam) setSearchTyped(null)
+  }
+  const searching = mode === 'industry' && searchText.trim() !== ''
+  const searchHits = useMemo(
+    () => (searching ? searchUseCases(useCases, searchText) : useCases),
+    [searching, useCases, searchText]
+  )
+
   const update = (updates: Record<string, string | null>) => {
     setSearchParams(
       (prev) => {
@@ -1234,8 +1256,21 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     const from = Array.from(tiles).find((t) => t.dataset.industry === target.from)
     ;(from ?? tiles[0]).focus()
   }, [selectedIndustry])
+  const changeSearch = (value: string) => {
+    setSearchText(value)
+    setSearchTyped(value === searchParam ? null : value)
+    // A search is a new list, not the linked card: drop the link so it cannot filter against it.
+    // The tab goes in too, so a copied address opens here even for a role that starts elsewhere.
+    update({
+      landscapeQ: value || null,
+      usecase: null,
+      standard: null,
+      ...(value && !searchParams.has('tab') ? { tab: 'landscape' } : {}),
+    })
+  }
   const pickMechanism = (mechanism: string | null) =>
     update({
+      landscapeQ: null,
       mechanism,
       construction: null,
       param: null,
@@ -1245,6 +1280,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     })
   const pickConstruction = (construction: string | null) =>
     update({
+      landscapeQ: null,
       construction: construction ?? '',
       mechanism: null,
       param: null,
@@ -1254,6 +1290,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     })
   const pickParameter = (param: string | null) =>
     update({
+      landscapeQ: null,
       param: param ?? '',
       construction: null,
       mechanism: null,
@@ -1455,6 +1492,16 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
       facets={mode === 'industry' ? industryFacets : []}
       value={mode === 'industry' ? selectedIndustry : null}
       onFacetChange={(slug) => pickIndustry(slug)}
+      search={
+        mode === 'industry'
+          ? {
+              value: searchText,
+              onChange: changeSearch,
+              label: 'Search use cases',
+              placeholder: 'Search use cases…',
+            }
+          : undefined
+      }
     />
   )
   // Phone: one row, the Filters sheet (the lens, the industry pills and the facet groups).
@@ -1468,10 +1515,17 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
           </>
         }
         activeFilterCount={
-          selectedIndustry || mechanismDef || constructionDef || paramKnown ? 1 : 0
+          (selectedIndustry || mechanismDef || constructionDef || paramKnown ? 1 : 0) +
+          (searching ? 1 : 0)
         }
         onClearAll={() =>
-          update({ industry: null, mechanism: null, construction: null, param: null })
+          update({
+            industry: null,
+            mechanism: null,
+            construction: null,
+            param: null,
+            landscapeQ: null,
+          })
         }
       />
     </div>
@@ -1535,6 +1589,8 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     label,
     value: value.toLocaleString('en-GB'),
   })
+
+  const noMatchTitle = `No use case matches “${searchText.trim()}”.`
 
   let tiles: React.ReactNode
   let main: React.ReactNode
@@ -1677,6 +1733,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
               </div>
             )}
 
+            <QuantumRiskLegend />
             <div className="space-y-6">
               {industries
                 .filter((ind) => mechanismHits.some((u) => u.industry === ind))
@@ -1769,6 +1826,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                     No use case names {selectedParam} yet.
                   </p>
                 )}
+                {paramHits.length > 0 && <QuantumRiskLegend />}
                 <div className="space-y-6">
                   {industries
                     .filter((ind) => paramHits.some((u) => u.industry === ind))
@@ -1916,6 +1974,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                       )}
                     </div>
                   )}
+                {(usage.get(constructionDef.id)?.direct.length ?? 0) > 0 && <QuantumRiskLegend />}
                 <div className="space-y-6">
                   {industries
                     .filter((ind) =>
@@ -1998,6 +2057,45 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
         {dataLine}
       </>
     )
+  } else if (!selectedIndustry && searching) {
+    const hitIndustries = industries.filter((ind) => searchHits.some((u) => u.industry === ind))
+    tiles = tilesBlock('Search results', `“${searchText.trim()}”`, [
+      plainTile('use-cases', searchHits.length === 1 ? 'use case' : 'use cases', searchHits.length),
+      plainTile(
+        'industries',
+        hitIndustries.length === 1 ? 'industry' : 'industries',
+        hitIndustries.length
+      ),
+    ])
+    main = (
+      <>
+        <BlockFrame
+          title="Search results"
+          aside={modeSwitch}
+          dataAttrs={{ 'data-landscape-main': '' }}
+          status={searchHits.length === 0 ? 'empty' : 'ready'}
+          emptyThing="use cases"
+          emptyTitle={noMatchTitle}
+          onClearFilters={() => changeSearch('')}
+        >
+          <QuantumRiskLegend />
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {searchHits.map((uc) => (
+              <UseCaseCard
+                key={uc.useCaseId}
+                uc={uc}
+                standards={standards}
+                onPickMechanism={pickMechanism}
+                onPickConstruction={pickConstruction}
+                onPickParameter={pickParameter}
+                showIndustry
+              />
+            ))}
+          </div>
+        </BlockFrame>
+        {dataLine}
+      </>
+    )
   } else if (!selectedIndustry) {
     const statusCount = (k: IndustryUseCase['migrationStatus']) =>
       useCases.filter((u) => u.migrationStatus === k).length
@@ -2073,6 +2171,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     })
   } else {
     const cases = useCasesByIndustry.get(selectedIndustry) ?? []
+    const shownCases = searching ? searchHits.filter((u) => u.industry === selectedIndustry) : cases
     const market = marketByIndustry.get(selectedIndustry)
     const selectedThreatsHref = threatsIndustryHref(selectedIndustry, threatsData)
     const stdGroups = standardsForIndustry(selectedIndustry, standards)
@@ -2178,11 +2277,26 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
             </span>
           }
           dataAttrs={{ 'data-landscape-main': '' }}
-          status={cases.length === 0 ? 'empty' : 'ready'}
+          status={shownCases.length === 0 ? 'empty' : 'ready'}
           emptyThing="use cases"
+          emptyTitle={searching ? noMatchTitle : undefined}
+          onClearFilters={searching ? () => changeSearch('') : undefined}
+          emptyActions={
+            searching && searchHits.length > 0 ? (
+              <Button type="button" variant="link" onClick={() => pickIndustry(null)}>
+                {searchHits.length} in other industries
+              </Button>
+            ) : undefined
+          }
         >
+          <QuantumRiskLegend />
+          {searching && (
+            <p className="mb-3 text-xs text-muted-foreground" role="status">
+              {shownCases.length} of {cases.length} use cases match “{searchText.trim()}”
+            </p>
+          )}
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {cases.map((uc) => (
+            {shownCases.map((uc) => (
               <UseCaseCard
                 key={uc.useCaseId}
                 uc={uc}
