@@ -13,6 +13,7 @@ import {
   isImplementationAttack,
   isThreatScenario,
 } from '@/data/threatRecordTypes'
+import { threatTrustLine } from '@/data/threatTrustLine'
 import { UNRATED_CRITICALITY } from '@/data/threatRowRules'
 import { THREAT_CLASS_DEFS, getThreatClass } from './threatClassification'
 import { severityFromParam, severitySlug } from './threatsUrlParams'
@@ -31,6 +32,11 @@ export function severityChipProps(criticality: string): ChipProps {
   return isSeverityWord(criticality)
     ? { family: 'severity', word: criticality }
     : { family: 'category', word: criticality || UNRATED_CRITICALITY }
+}
+
+/** The New or Updated mark of a record that came in, or changed, with the latest data update. */
+export function changeChipProps(threat: Pick<ThreatItem, 'status'>): ChipProps | null {
+  return threat.status ? { family: 'freshness', word: threat.status } : null
 }
 
 /** The label of an attack that needs no quantum computer; null for every other record. */
@@ -75,18 +81,16 @@ export function buildThreatViewerRecord(
   sourceAndTrust?: ViewerRecord['sourceAndTrust']
 ): ViewerRecord {
   const { title, fromSummary } = threatTitle(threat)
+  const change = changeChipProps(threat)
   return {
     tag: threat.threatId,
     typeLabel: isThreatScenario(threat) ? 'Threat' : 'Background record',
     status: severityChipProps(threat.criticality),
+    chips: change ? [change] : undefined,
     title,
     titleFromSummary: fromSummary,
     summary: threat.description || undefined,
-    provenance: {
-      reviewed: Boolean(threat.lastVerified),
-      verified: threat.lastVerified ?? null,
-      sourceHref: threat.sourceUrl || undefined,
-    },
+    trustNote: threatTrustLine(threat),
     nextAction: {
       hubStep: { label: 'Run the PQC Risk Assessment', href: '/assess' },
       ownToolsStep:

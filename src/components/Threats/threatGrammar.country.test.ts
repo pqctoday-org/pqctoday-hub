@@ -11,10 +11,9 @@ describe('threat record viewer: country (UX grammar D9)', () => {
     expect(rec.facts).toContainEqual({ key: 'country', value: 'Japan' })
   })
 
-  it('reads Not mapped for a record with none, once any threat has a country; before that, says nothing', () => {
+  it('says nothing about a country the record does not name', () => {
     const rec = buildThreatViewerRecord({ ...base, country: undefined }, null)
-    const live = threatsData.some((t) => t.country)
-    const fact = rec.facts?.find((f) => f.key === 'country')
-    expect(fact).toEqual(live ? { key: 'country', value: 'Not mapped' } : undefined)
+    expect(rec.facts?.find((f) => f.key === 'country')).toBeUndefined()
+    expect(JSON.stringify(rec.facts)).not.toContain('Not mapped')
   })
 })

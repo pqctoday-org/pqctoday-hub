@@ -35,4 +35,14 @@ describe('newestFirstMs', () => {
     expect(sorted[0]).toBe(dated)
     expect(newestFirstMs(noDates)).toBe(0)
   })
+
+  it('an old document that has just joined the Library comes before a recently published one', () => {
+    const joined = {
+      lastUpdateDate: '2015-02-01',
+      initialPublicationDate: '2015-02-01',
+      addedAtMs: Date.parse('2026-12-31'),
+    }
+    const published = { lastUpdateDate: '2026-12-20', initialPublicationDate: '2026-12-20' }
+    expect(newestFirstMs(joined)).toBeGreaterThan(newestFirstMs(published))
+  })
 })

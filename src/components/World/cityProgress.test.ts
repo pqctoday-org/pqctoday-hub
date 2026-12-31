@@ -12,7 +12,9 @@ describe('City progress', () => {
     const told = CITY_BUILDINGS.flatMap((b) => storiesInBuilding(b).map((s) => s.id))
     expect([...told].sort()).toEqual(CITY_STORIES.map((s) => s.id).sort())
     const questions = cityProgress(none, none).reduce((n, p) => n + p.questions, 0)
-    expect(questions).toBe(Object.keys(STORY_QUESTIONS).length)
+    // A question of a story that still waits for its pictures is not counted.
+    expect(questions).toBe(CITY_STORIES.filter((s) => STORY_QUESTIONS[s.id]).length)
+    expect(questions).toBe(CITY_STORIES.length)
   })
 
   it('starts at nothing visited and nothing answered', () => {

@@ -298,6 +298,11 @@ export function DataTable<T>({
           onOpen
             ? (e) => {
                 if (e.key === 'Enter' && !(cellControls && ownControl(e.target))) onOpen(tag)
+                // Space on the row itself opens it too (it would only scroll the page).
+                if (e.key === ' ' && e.target === e.currentTarget) {
+                  e.preventDefault()
+                  onOpen(tag)
+                }
               }
             : undefined
         }
@@ -616,7 +621,7 @@ export interface StatTilesProps extends BlockBase {
   tiles: StatTile[]
   /** Tiles across from 768 px (default 4): a row of 5 or 6 steps stays one row. */
   columns?: 3 | 4 | 5 | 6
-  /** A reading page can keep each destination visible beside its count on a two-column phone grid. */
+  /** `two-column-actions`: on a phone the tiles wrap, so each one is visible; `compact` keeps one row that scrolls. */
   phoneLayout?: 'compact' | 'two-column-actions'
 }
 
@@ -627,11 +632,10 @@ const tileControlClass =
 export function StatTiles({
   tiles,
   columns: _columns = 4,
-  phoneLayout: _phoneLayout = 'compact',
+  phoneLayout = 'compact',
   ...frame
 }: StatTilesProps) {
   void _columns
-  void _phoneLayout
   const inRouter = useInRouterContext()
   return (
     <BlockFrame
@@ -639,8 +643,13 @@ export function StatTiles({
       hideTitle={frame.hideTitle ?? true}
       skeleton={frame.skeleton ?? <BlockSkeleton rows={1} height={44} />}
     >
-      {/* Compact single-line inline metric strip: wraps cleanly on desktop and stays a single scrollable row on phones. */}
-      <ul className="relative flex w-full min-w-0 max-w-full flex-wrap items-center gap-x-1 gap-y-1 border-y border-border py-1 max-md:flex-nowrap max-md:overflow-x-auto max-md:py-0.5">
+      {/* Compact inline metric strip: wraps on desktop; on phones it wraps too, or (`compact`) stays a single scrollable row. */}
+      <ul
+        className={cn(
+          'relative flex w-full min-w-0 max-w-full flex-wrap items-center gap-x-1 gap-y-1 border-y border-border py-1 max-md:py-0.5',
+          phoneLayout === 'compact' && 'max-md:flex-nowrap max-md:overflow-x-auto'
+        )}
+      >
         {tiles.map((t) => {
           const tooltip = [t.title, t.hint, t.action].filter(Boolean).join(' — ') || undefined
           const inner = (

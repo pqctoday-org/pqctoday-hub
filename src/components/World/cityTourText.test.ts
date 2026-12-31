@@ -4,7 +4,7 @@ import { threatsData, type ThreatData } from '@/data/threatsData'
 import { ALL_BUILDINGS } from './cityBuildings'
 import { storyBuilding } from './cityStories'
 import { isAttack } from './cityThreats'
-import { THREAT_STORY, relatedStory, type TourStop } from './cityTour'
+import { relatedStory, type TourStop } from './cityTour'
 import { TOUR_SENTENCES, threatRecordHash, tourSentence } from './cityTourText'
 
 const critical = threatsData.filter((t) => t.criticality === 'Critical' && isAttack(t))
@@ -27,9 +27,12 @@ describe('the tour’s sentences', () => {
 })
 
 describe('a stop whose attacks have no story', () => {
+  // The record under an id no story is written for, so the case stays when its own story is shown.
   const stop = (buildingId: string, threatId: string): TourStop => ({
     buildingId,
-    threats: threatsData.filter((t) => t.threatId === threatId),
+    threats: threatsData
+      .filter((t) => t.threatId === threatId)
+      .map((t) => ({ ...t, threatId: `${threatId}-untold` })),
     underway: [],
   })
 
@@ -39,7 +42,7 @@ describe('a stop whose attacks have no story', () => {
       ['bank', 'FIN-002'],
       ['power-plant-substation', 'CRIT-002'],
     ]) {
-      expect(THREAT_STORY[threat], threat).toBeUndefined()
+      expect(stop(building, threat).threats, threat).toHaveLength(1)
       const story = relatedStory(stop(building, threat), ALL_BUILDINGS)
       expect(story?.kind, building).toBe('quantum')
       expect(storyBuilding(story!, ALL_BUILDINGS)).toBe(building)
@@ -49,8 +52,8 @@ describe('a stop whose attacks have no story', () => {
 
   it('offers whatever story the place has when it has no quantum one', () => {
     const story = relatedStory(stop('software-company', 'IT-011'), ALL_BUILDINGS)
-    expect(THREAT_STORY['IT-011']).toBeUndefined()
-    expect(story?.id).toBe('software_supplychain')
+    // The place's only quantum story, once it is shown, comes before the one of another kind.
+    expect(['os_update', 'software_supplychain']).toContain(story?.id)
   })
 
   it('does not take an implementation attack for a “read later” one', () => {

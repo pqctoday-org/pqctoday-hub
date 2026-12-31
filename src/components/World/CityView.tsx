@@ -962,7 +962,7 @@ export function CityView({
         transparent: true,
         opacity: 0.85,
       })
-      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.28, 6, false), mat)
+      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.45, 6, false), mat)
       mesh.visible = false
       scene.add(mesh)
       linkLines.push({ from: l.from, to: l.to, mesh, mat })
@@ -2237,6 +2237,33 @@ export function CityView({
   useEffect(() => {
     stageRef.current?.reframe()
   }, [introOpen, explainerOpen, placesShown, sidePanel, tourCard, tourDone, mode, quantumFocus])
+  const filterShown = mode === 'quantum' && !!onChangeQuantumFocus
+  // The flat map keeps every place below the cards over it, however many lines they take.
+  const banner = useRef<HTMLDivElement>(null)
+  const [mapTop, setMapTop] = useState<number>()
+  const bannerShown = !explainer && !introOpen && !placesShown && (!touring || offerFlatMap)
+  useEffect(() => {
+    const el = banner.current
+    // Beside an open panel the cards are narrow and tall: the map keeps the room it had.
+    if (!flatMap || !el || sidePanel !== 'none') return
+    const measure = () => el.offsetHeight && setMapTop(el.offsetTop + el.offsetHeight + 6)
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [flatMap, bannerShown, sidePanel])
+  const covered = useMemo(
+    () => ({
+      right:
+        sidePanel === 'building'
+          ? 414
+          : sidePanel === 'story'
+            ? Math.min(560, Math.max(380, window.innerWidth * 0.46)) + 24
+            : 0,
+      bottom: tour !== null ? 390 : 0,
+    }),
+    [sidePanel, tour]
+  )
   const closeExplainer = () => {
     if (mode !== 'normal') sessionStorage.setItem(EXPLAINER_KEY[mode], '1')
     setExplainer(false)
@@ -2341,6 +2368,8 @@ export function CityView({
             setUseCaseId(machine.useCaseId)
           }}
           onHover={setHover}
+          insetTop={mapTop}
+          covered={covered}
           flyToRef={flyToRef}
           cameraActionRef={cameraActionRef}
         />
@@ -2400,117 +2429,100 @@ export function CityView({
         />
       )}
       {/* On the tour its card says what is shown here, and the City needs the room. */}
-      {!explainer && !introOpen && !placesShown && (!touring || offerFlatMap) && (
+      {bannerShown && (
         <div
+          ref={banner}
           data-testid="city-context-banner"
           data-building-open={selected ? 'true' : 'false'}
           className={
             sidePanel !== 'none'
               ? `pointer-events-none absolute top-16 z-30 flex flex-col items-center gap-1.5 ${readingArea(sidePanel)}`
-              : 'pointer-events-none absolute left-1/2 top-16 z-30 flex max-w-[min(740px,92vw)] -translate-x-1/2 flex-col items-center gap-1.5'
+              : 'pointer-events-none absolute inset-x-[4.75rem] top-16 z-30 flex flex-col items-center gap-1.5'
           }
         >
-          <p className="glass-panel pointer-events-auto flex max-w-[740px] flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-3 py-1 text-center text-xs text-fg2">
-            {offerFlatMap ? (
-              <>
-                <span role="status">
-                  The 3D City is running slowly on this computer. The flat map has the same places
-                  and stories.
-                </span>
-                <Button
-                  variant="link"
-                  type="button"
-                  className="h-auto p-0 text-xs font-bold"
-                  onClick={() => chooseView('flat')}
-                >
-                  Use the flat map
-                </Button>
-                <Button
-                  variant="link"
-                  type="button"
-                  className="h-auto p-0 text-xs font-bold"
-                  onClick={() => chooseView('3d')}
-                >
-                  Keep 3D
-                </Button>
-              </>
-            ) : mode === 'normal' ? (
-              <>
-                <span>
-                  <span className="font-semibold text-heading">
-                    See what cryptography protects daily life:
-                  </span>{' '}
-                  up to {facts.summary.exposedServices} of {facts.summary.totalServices} services
-                  rely on public keys a quantum computer could break;{' '}
-                  {facts.summary.productionPqcServices} already use post-quantum cryptography.
-                </span>
-                {onHowItWorks && (
+          {/* Under a quantum filter its own card says all this. */}
+          {!(filterShown && !offerFlatMap) && (
+            <p className="glass-panel pointer-events-auto flex max-w-[740px] flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-3 py-1 text-center text-xs text-fg2">
+              {offerFlatMap ? (
+                <>
+                  <span role="status">
+                    The 3D City is running slowly on this computer. The flat map has the same places
+                    and stories.
+                  </span>
                   <Button
                     variant="link"
                     type="button"
                     className="h-auto p-0 text-xs font-bold"
+                    onClick={() => chooseView('flat')}
+                  >
+                    Use the flat map
+                  </Button>
+                  <Button
+                    variant="link"
+                    type="button"
+                    className="h-auto p-0 text-xs font-bold"
+                    onClick={() => chooseView('3d')}
+                  >
+                    Keep 3D
+                  </Button>
+                </>
+              ) : mode === 'normal' ? (
+                <>
+                  <span>
+                    <span className="font-semibold text-heading">
+                      See what cryptography protects daily life:
+                    </span>{' '}
+                    up to {facts.summary.exposedServices} of {facts.summary.totalServices} services
+                    rely on public keys a quantum computer could break;{' '}
+                    {facts.summary.productionPqcServices} already use post-quantum cryptography.
+                  </span>
+                  {onHowItWorks && (
+                    <Button
+                      variant="link"
+                      type="button"
+                      className="h-auto p-0 text-xs font-bold"
+                      data-world-how-it-works
+                      onClick={onHowItWorks}
+                    >
+                      How it works
+                    </Button>
+                  )}
+                  {onChangeMode && (
+                    <Button
+                      variant="link"
+                      type="button"
+                      className="h-auto p-0 text-xs font-bold"
+                      onClick={() => onChangeMode('quantum')}
+                    >
+                      Try Quantum breaks it →
+                    </Button>
+                  )}
+                </>
+              ) : (
+                <>
+                  <span>
+                    AI-assisted attacks get around cryptography; they do not break its mathematics.
+                    These stories are illustrative.
+                    <span className="font-semibold text-foreground">
+                      {' '}
+                      {aiStoryBuildingIds().size} of {ALL_BUILDINGS.length} places have an AI story
+                    </span>
+                    ; the others are dimmed.
+                  </span>
+                  <Button
+                    variant="link"
+                    type="button"
+                    className="h-auto p-0 text-xs font-bold"
+                    ref={howItWorks}
                     data-world-how-it-works
-                    onClick={onHowItWorks}
+                    onClick={openExplainer}
                   >
                     How it works
                   </Button>
-                )}
-                {onChangeMode && (
-                  <Button
-                    variant="link"
-                    type="button"
-                    className="h-auto p-0 text-xs font-bold"
-                    onClick={() => onChangeMode('quantum')}
-                  >
-                    Try Quantum breaks it →
-                  </Button>
-                )}
-              </>
-            ) : mode === 'quantum' ? (
-              <>
-                <span>
-                  <span className="font-semibold text-status-error">
-                    Up to {facts.summary.exposedServices} of {facts.summary.totalServices} services
-                    exposed
-                  </span>{' '}
-                  · Decrypt later: {focusCountsShort(facts.focusLevels.hndl)} · Forge later:{' '}
-                  {focusCountsShort(facts.focusLevels.hnfl)}.
-                </span>
-                <Button
-                  variant="link"
-                  type="button"
-                  className="h-auto p-0 text-xs font-bold"
-                  ref={howItWorks}
-                  data-world-how-it-works
-                  onClick={openExplainer}
-                >
-                  How it works
-                </Button>
-              </>
-            ) : (
-              <>
-                <span>
-                  AI-assisted attacks get around cryptography; they do not break its mathematics.
-                  These stories are illustrative.
-                  <span className="font-semibold text-foreground">
-                    {' '}
-                    {aiStoryBuildingIds().size} of {ALL_BUILDINGS.length} places have an AI story
-                  </span>
-                  ; the others are dimmed.
-                </span>
-                <Button
-                  variant="link"
-                  type="button"
-                  className="h-auto p-0 text-xs font-bold"
-                  ref={howItWorks}
-                  data-world-how-it-works
-                  onClick={openExplainer}
-                >
-                  How it works
-                </Button>
-              </>
-            )}
-          </p>
+                </>
+              )}
+            </p>
+          )}
           {!flatMap && arriving && (
             <div
               role="progressbar"
@@ -2546,57 +2558,69 @@ export function CityView({
               </Button>
             </p>
           )}
-          {mode === 'quantum' && onChangeQuantumFocus && (
-            <div className="glass-panel pointer-events-auto flex flex-col items-center gap-1 p-1">
+          {filterShown && (
+            <div className="glass-panel pointer-events-auto flex max-w-[740px] flex-col items-center gap-1 p-1">
               <ChoiceChips
                 label="Filter quantum priority"
-                options={QUANTUM_FOCUS_OPTIONS.map((o) => {
-                  const { id } = o
-                  const label = isAttackFocus(id)
-                    ? `${o.label}: ${focusCountsShort(facts.focusLevels[id])}`
+                className="justify-center gap-1.5"
+                options={QUANTUM_FOCUS_OPTIONS.map(({ id, shortLabel }) => {
+                  const places = isAttackFocus(id)
+                    ? facts.focusLevels[id].scenario.size + facts.focusLevels[id].exposed.size
                     : id === 'pqc'
-                      ? `${o.label} (${facts.summary.pqcBuildings})`
-                      : o.label
-                  return { value: id, label }
+                      ? facts.summary.pqcBuildings
+                      : null
+                  return {
+                    value: id,
+                    label: places === null ? shortLabel : `${shortLabel} (${places})`,
+                  }
                 })}
                 value={quantumFocus}
                 onChange={(v) => onChangeQuantumFocus(v as QuantumFocus)}
               />
-              {quantumFocus !== 'all' && highlightIds && (
-                <p className="flex items-center gap-2 px-2 pb-0.5 text-xs text-fg2">
-                  {isAttackFocus(quantumFocus) && !searchHighlight && !roleFilter ? (
-                    <span>
-                      {focusCountsInWords(
-                        quantumFocus,
-                        facts.focusLevels[quantumFocus],
-                        CITY_BUILDINGS.length
-                      )}
-                      <span className="block" data-focus-legend>
-                        In the City: {FOCUS_KEY.scenario}; {FOCUS_KEY.exposed}.
-                      </span>
+              <p className="px-2 pb-0.5 text-center text-xs text-fg2">
+                {quantumFocus === 'all' || !highlightIds ? (
+                  <>
+                    <span className="font-semibold text-status-error">
+                      Up to {facts.summary.exposedServices} of {facts.summary.totalServices}{' '}
+                      services exposed
+                    </span>{' '}
+                    · Decrypt later: {focusCountsShort(facts.focusLevels.hndl)} · Forge later:{' '}
+                    {focusCountsShort(facts.focusLevels.hnfl)}.
+                  </>
+                ) : isAttackFocus(quantumFocus) && !searchHighlight && !roleFilter ? (
+                  <>
+                    {focusCountsInWords(
+                      quantumFocus,
+                      facts.focusLevels[quantumFocus],
+                      CITY_BUILDINGS.length
+                    )}{' '}
+                    <span data-focus-legend>
+                      In the City: {FOCUS_KEY.scenario}; {FOCUS_KEY.exposed}.
                     </span>
-                  ) : (
-                    <span>
-                      {quantumFocus === 'pqc' && !searchHighlight && !roleFilter && (
-                        <>{FOCUS_MEANING.pqc} </>
-                      )}
-                      Highlighting{' '}
-                      <span className="font-semibold text-foreground">
-                        {highlightIds.size} of {ALL_BUILDINGS.length}
-                      </span>{' '}
-                      places (others dimmed).
-                    </span>
-                  )}
-                  <Button
-                    variant="link"
-                    type="button"
-                    className="h-auto p-0 text-xs font-bold"
-                    onClick={() => onChangeQuantumFocus('all')}
-                  >
-                    Show all
-                  </Button>
-                </p>
-              )}
+                  </>
+                ) : (
+                  <>
+                    {quantumFocus === 'pqc' && !searchHighlight && !roleFilter && (
+                      <>{FOCUS_MEANING.pqc} </>
+                    )}
+                    Highlighting{' '}
+                    <span className="font-semibold text-foreground">
+                      {highlightIds.size} of {ALL_BUILDINGS.length}
+                    </span>{' '}
+                    places (others dimmed).
+                  </>
+                )}{' '}
+                <Button
+                  variant="link"
+                  type="button"
+                  className="inline h-auto p-0 text-xs font-bold"
+                  ref={howItWorks}
+                  data-world-how-it-works
+                  onClick={openExplainer}
+                >
+                  How it works
+                </Button>
+              </p>
             </div>
           )}
         </div>
@@ -2682,8 +2706,7 @@ export function CityView({
         onTour={() => goTour(0)}
         onPlaces={openPlaces}
         touring={tour !== null}
-        buildings={ALL_BUILDINGS}
-        selectedId={selectedId}
+        mode={mode}
         searchEntries={searchEntries}
         onSelectSearch={handleSelectSearch}
         activeSearchLabel={searchHighlight?.label ?? null}
@@ -2691,7 +2714,6 @@ export function CityView({
         roleLabel={roleLabel}
         roleFilter={roleFilter}
         onToggleRoleFilter={() => setRoleFilter((v) => !v)}
-        onGo={(id) => goToBuilding(id)}
       />
       {selected && (
         <BuildingPanel

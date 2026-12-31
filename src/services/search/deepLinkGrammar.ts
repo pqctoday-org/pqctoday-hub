@@ -195,6 +195,8 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'side',
       'basis',
       'part',
+      // Records that came in, or changed, with the latest update.
+      'change',
     ],
     description: 'Threats',
   },

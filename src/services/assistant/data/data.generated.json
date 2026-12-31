@@ -822,6 +822,7 @@
     ],
     "match": [
      "Energy & Utilities",
+     "Critical Infrastructure / Energy & OT",
      "Critical Infrastructure / Energy",
      "Critical Infrastructure",
      "energy"
@@ -866,6 +867,7 @@
      "satellites"
     ],
     "match": [
+     "Aerospace / Aviation / Space",
      "Aerospace / Aviation",
      "Aerospace",
      "Aerospace & Defense",
