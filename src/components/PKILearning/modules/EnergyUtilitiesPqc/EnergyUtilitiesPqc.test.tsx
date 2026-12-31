@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { moduleHasReferences } from '../../common/ModuleReferencesTab'
 import { moduleToolItems } from '../../common/ModuleMigrateTab'
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { afterAll, describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
@@ -16,6 +16,15 @@ import { SmartMeterLifecyclePlanner } from './workshop/SmartMeterLifecyclePlanne
 import { GridEvidenceScope } from './workshop/GridEvidenceScope'
 import { EnergyUtilitiesExercises } from './components/EnergyUtilitiesExercises'
 import { resolveManifest } from '@/components/PKILearning/manifest/resolve'
+
+// The rules under test compare with the current year, read once when the module loads. A fixed
+// date keeps the expectations true in any year.
+vi.hoisted(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-31T12:00:00Z') })
+})
+afterAll(() => {
+  vi.useRealTimers()
+})
 
 const manifest = resolveManifest(rawManifest)
 

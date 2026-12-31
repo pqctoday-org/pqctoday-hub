@@ -41,7 +41,6 @@ import {
   LearningFrame,
   NextAction,
   type ActiveFilter,
-  type ChipProps,
   type DataColumn,
   type FacetColumnGroup,
   type GridCard,
@@ -59,7 +58,7 @@ import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { PERSONAS } from '@/data/learningPersonas'
 import { formatDate } from '@/lib/format'
 import { NOT_YET_SPECIFIED, THREAT_SECTORS } from '@/data/threatRowRules'
-import { sectorsFromLink, UNKNOWN_SECTOR_MESSAGE } from './threatSectorLink'
+import { savedIndustryLabel, sectorsFromLink, UNKNOWN_SECTOR_MESSAGE } from './threatSectorLink'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 
@@ -71,6 +70,7 @@ import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { cryptoFieldDisplay, getIndustryIcon } from './threatsHelper'
 import {
   SEVERITY_WORDS,
+  changeChipProps,
   classChipProps,
   severityChipProps,
   severityFromParam,
@@ -113,15 +113,18 @@ import {
   industriesLackRecordType,
   industryAnchorSlug,
   isShortThreatQuery,
+  matchesThreatChange,
   MEDIUM_OR_LOW,
   matchesThreatQuery,
   protocolLensSlug,
   resolveProtocolParam,
+  threatChangeParam,
   threatDetailTabParam,
   threatIdParam,
   threatSideParam,
   threatsViewModeParam,
   wantsHorizonView,
+  type ThreatChange,
   type ThreatDetailTab,
   type ThreatsViewMode,
 } from './threatsUrlParams'
@@ -159,7 +162,7 @@ import {
 } from '@/data/threatRecordTypes'
 import { aiAttackById } from '@/data/aiAttackRecords'
 import { ThreatSeverityNote } from './ThreatSeverityNote'
-import { ThreatListStatus } from './ThreatListStatus'
+import { ListLandscapeLink, ThreatListStatus } from './ThreatListStatus'
 import { ThreatSideSwitch } from './ThreatSideSwitch'
 
 const AiAttacksView = lazy(() =>
@@ -187,6 +190,15 @@ const SCENARIOS = threatsData.filter(isThreatScenario)
 const HAS_IMPLEMENTATION_ATTACKS = SCENARIOS.some(isImplementationAttack)
 const SCENARIO_INDUSTRIES = new Set(SCENARIOS.map((t) => t.industry)).size
 const BACKGROUND_COUNT = threatsData.length - SCENARIOS.length
+
+/** The sectors of the shared list no threat scenario is written for yet. */
+const SECTORS_WITHOUT_SCENARIO = THREAT_SECTORS.filter(
+  (s) => !SCENARIOS.some((t) => t.industry === s)
+)
+
+/** What came in, or changed, with the latest update of the data. */
+const CHANGE_WORDS: Record<ThreatChange, string> = { new: 'New', updated: 'Updated' }
+const HAS_CHANGES = threatsData.some((t) => t.status)
 
 const plural = (n: number, one: string, many = `${one}s`) =>
   `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`
@@ -369,6 +381,20 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
   )
   const [personaModalOpen, setPersonaModalOpen] = useState(false)
   const tierFilter = useTrustTierFilter()
+  // `?change=new|updated`: read from the address on every render, as the trust tier is.
+  const change = threatChangeParam(searchParams)
+  const chooseChange = (next: ThreatChange | null) => {
+    setSearchParams(
+      (prev) => {
+        const params = new URLSearchParams(prev)
+        if (next) params.set('change', next)
+        else params.delete('change')
+        return params
+      },
+      { replace: true }
+    )
+    logEvent('Threats', 'Filter Change', next ?? 'all')
+  }
   // A bookmarked/shared `?mode=stack` link (the removed Industry Stack view)
   // falls back to Table rather than rendering nothing.
   const [viewMode, setViewMode] = useState<ThreatsViewMode>(() =>
@@ -507,6 +533,8 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
         prefsOff?: boolean
         /** Drop the trust-tier filter (?tier=), in the same write. */
         tierOff?: boolean
+        /** Drop the new or updated filter (?change=), in the same write. */
+        changeOff?: boolean
       },
       { push = false }: { push?: boolean } = {}
     ) => {
@@ -558,6 +586,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
           else next.delete('country')
           if (overrides.prefsOff) next.set('prefs', 'off')
           if (overrides.tierOff) next.delete('tier')
+          if (overrides.changeOff) next.delete('change')
           // `?open=` is the one record key; the old `?id=` and `?threat=` are dropped on every write.
           if (id) next.set('open', id)
           else next.delete('open')
@@ -680,7 +709,8 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
   // One test for every filter. A count that belongs to a filter (the severity tiles, a facet's rows)
   // leaves that filter out, so its number is the number of rows its press leaves.
   const passes = useCallback(
-    (item: ThreatItem, skip?: 'industry' | 'severity' | 'class' | 'type'): boolean => {
+    (item: ThreatItem, skip?: 'industry' | 'severity' | 'class' | 'type' | 'change'): boolean => {
+      if (skip !== 'change' && !matchesThreatChange(item, change)) return false
       if (skip !== 'industry') {
         // Industry (multi-select: empty = all); under a sector, Cross-Industry records join when asked.
         if (selectedIndustries.length > 0) {
@@ -746,6 +776,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
       personaDefaultThreatIndustries,
       protocolLens,
       includeCrossIndustry,
+      change,
     ]
   )
   // Every filter except the severity: the severity tiles count over this set.
@@ -773,10 +804,15 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
         const kind = getThreatRecordType(t)
         byType.set(kind, (byType.get(kind) ?? 0) + 1)
       }
+    const changed = threatsData.filter((t) => t.status && passes(t, 'change'))
     return {
       byIndustry,
       byClass,
       byType,
+      byChange: {
+        new: changed.filter((t) => matchesThreatChange(t, 'new')).length,
+        updated: changed.filter((t) => matchesThreatChange(t, 'updated')).length,
+      },
       allClass: threatsData.filter((t) => passes(t, 'class')).length,
       background: threatsData.filter((t) => !isThreatScenario(t) && passes(t, 'type')).length,
     }
@@ -884,7 +920,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
     setPageActions({
       title: threatsHeading.title,
       dataSource: {
-        name: threatsMetadata?.filename ?? 'quantum_threats_hsm_industries.csv',
+        name: 'PQC Today threat records',
         updated: threatsMetadata?.lastUpdate,
       },
       endorseUrl: buildEndorsementUrl({
@@ -974,6 +1010,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
       threatClass: searchParams.get('class'),
       recordType: resolveThreatRecordTypeParam(searchParams.get('type')),
       query: searchParams.get('q') ?? '',
+      change: threatChangeParam(searchParams),
       onlyMine: showOnlyThreats ? myThreats : null,
       tierExcludes:
         tierFilter.length > 0 && !matchesTrustTierFilter(tierFilter, 'threats', threat.threatId),
@@ -1023,6 +1060,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
         next.delete('q')
       } else if (ex === 'mine') setMyThreatsSessionOff(true)
       else if (ex === 'tier') next.delete('tier')
+      else if (ex === 'change') next.delete('change')
       else if (ex === 'lens') {
         setProtocolLens(null)
         next.delete('protocol')
@@ -1164,6 +1202,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
       country: null,
       prefsOff: alsoRole,
       tierOff: true,
+      changeOff: true,
     })
   }
   const clearAllFilters = () => clearFilters(false)
@@ -1213,6 +1252,19 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
     ...(CRITICALITY_LEVELS.some((c) => c === 'Medium' || c === 'Low')
       ? [severityTile(severitySlug(MEDIUM_OR_LOW), MEDIUM_OR_LOW, MEDIUM_OR_LOW)]
       : []),
+    ...(SCENARIOS.some((t) => t.status === 'New')
+      ? [
+          {
+            id: 'new',
+            label: 'New in the latest update',
+            shortLabel: 'New',
+            value: facetCounts.byChange.new.toLocaleString('en-GB'),
+            action: 'Filter the list ›',
+            pressed: change === 'new',
+            onSelect: () => chooseChange(change === 'new' ? null : 'new'),
+          },
+        ]
+      : []),
   ]
 
   // ── The severity pills of the one filter row: every level some record has, with its count ──
@@ -1246,15 +1298,36 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
   const industryIsSaved = selectedIndustries.length > 0 && !searchParams.get('industry')
   // ── The filters in force, as removable pills ──
   const activeFilters: ActiveFilter[] = [
-    ...selectedIndustries.map((ind) => ({
-      id: `industry:${ind}`,
-      label: `${industryIsSaved ? 'From your saved industry' : 'Industry'}: ${ind}`,
-      onClear: () => {
-        const ids = selectedIndustries.filter((x) => x !== ind)
-        setSelectedIndustries(ids)
-        syncFiltersToUrl({ industry: ids })
-      },
-    })),
+    ...(industryIsSaved
+      ? [
+          {
+            id: 'industry:saved',
+            label: savedIndustryLabel(storeIndustries, selectedIndustries),
+            onClear: () => {
+              setSelectedIndustries([])
+              syncFiltersToUrl({ industry: [] })
+            },
+          },
+        ]
+      : selectedIndustries.map((ind) => ({
+          id: `industry:${ind}`,
+          label: `Industry: ${ind}`,
+          onClear: () => {
+            const ids = selectedIndustries.filter((x) => x !== ind)
+            setSelectedIndustries(ids)
+            syncFiltersToUrl({ industry: ids })
+          },
+        }))),
+    ...(change
+      ? [
+          {
+            id: 'change',
+            // eslint-disable-next-line security/detect-object-injection -- closed union
+            label: `${CHANGE_WORDS[change]} in the latest update`,
+            onClear: () => chooseChange(null),
+          },
+        ]
+      : []),
     ...(selectedCriticality !== 'All'
       ? [
           {
@@ -1393,6 +1466,12 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
           >
             {rowTitle(t)}
           </span>
+          {changeChipProps(t) && <Chip {...changeChipProps(t)!} className="self-start" />}
+          {/* The class column is not shown beside an open record: the kind that needs no quantum
+              computer still says so. */}
+          {selectedThreat && isImplementationAttack(t) && (
+            <Chip {...classChipProps(t)} className="self-start" />
+          )}
           <code className="type-code text-muted-foreground">{t.threatId}</code>
           {lensMark(t)}
         </span>
@@ -1422,7 +1501,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
     },
     {
       key: 'horizon',
-      header: 'Class and tier',
+      header: 'Class and machine size',
       render: (t) => {
         const def = tierOf(t)
         return (
@@ -1467,12 +1546,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
   const richRow = (t: ThreatItem) => {
     const atRisk = cryptoFieldDisplay(t.cryptoAtRisk, 6)
     const recordType = THREAT_RECORD_TYPE_LABELS[getThreatRecordType(t)]
-    const fresh: ChipProps | null =
-      t.status === 'New'
-        ? { family: 'freshness', word: 'New' }
-        : t.status === 'Updated'
-          ? { family: 'freshness', word: 'Updated' }
-          : null
+    const fresh = changeChipProps(t)
     return {
       tag: t.threatId,
       title: rowTitle(t),
@@ -1491,11 +1565,16 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
         />
       ),
       // Line 2 is the ID and the industry, then the summary; the source and the date are behind the expand.
-      meta: [t.threatId, t.industry],
+      // On a phone the industry comes first and may wrap.
+      meta: isPhone ? [t.industry, t.threatId] : [t.threatId, t.industry],
+      ladderOrder: isPhone,
       metaLimit: 2,
       summary: t.description,
       chips: isPhone ? (
-        <Chip {...severityChipProps(t.criticality)} />
+        <>
+          {fresh && <Chip {...fresh} />}
+          <Chip {...severityChipProps(t.criticality)} />
+        </>
       ) : (
         <>
           {fresh && <Chip {...fresh} />}
@@ -1511,7 +1590,6 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
             {isPhone && (
               <>
                 <Chip family="category" word={recordType} />
-                {fresh && <Chip {...fresh} />}
                 {!isImplementationAttack(t) && <Chip {...classChipProps(t)} />}
                 {lensMark(t)}
               </>
@@ -1523,7 +1601,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
             <span className="font-semibold">Source: </span>
             {t.mainSource || NOT_YET_SPECIFIED}
             {t.lastVerified &&
-              ` · Verified ${formatDate(t.lastVerified, 'day', { relative: false })}`}
+              ` · Record last checked on ${formatDate(t.lastVerified, 'day', { relative: false })}`}
           </p>
           <p className="type-small">
             <span className="font-semibold">At risk: </span>
@@ -1553,26 +1631,13 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
       field: 'criticality',
       dir: 'asc',
     },
+    { id: 'newest:desc', label: 'Newest first', field: 'newest', dir: 'desc' },
     { id: 'industry:asc', label: 'Industry A–Z', field: 'industry', dir: 'asc' },
     { id: 'industry:desc', label: 'Industry Z–A', field: 'industry', dir: 'desc' },
     { id: 'threatId:asc', label: 'ID A–Z', field: 'threatId', dir: 'asc' },
     { id: 'threatId:desc', label: 'ID Z–A', field: 'threatId', dir: 'desc' },
-    ...(selectedPersona === 'researcher'
-      ? [
-          {
-            id: 'evidence:desc',
-            label: 'Evidence, strongest first',
-            field: 'evidence' as SortField,
-            dir: 'desc' as SortDirection,
-          },
-          {
-            id: 'evidence:asc',
-            label: 'Evidence, weakest first',
-            field: 'evidence' as SortField,
-            dir: 'asc' as SortDirection,
-          },
-        ]
-      : []),
+    { id: 'evidence:desc', label: 'Evidence, strongest first', field: 'evidence', dir: 'desc' },
+    { id: 'evidence:asc', label: 'Evidence, weakest first', field: 'evidence', dir: 'asc' },
   ]
   const listTools = (
     <>
@@ -1600,15 +1665,11 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
   const clearAction = activeFilterWords ? clearAllFilters : undefined
   const tierLegend = (
     <p data-testid="tier-column-legend" className="type-small text-muted-foreground">
-      <span className="font-semibold text-foreground">Tier legend:</span>{' '}
-      <span title={SHOR_TIER_DEFS.imminent.blurb}>
-        <strong>Lower resource</strong> = Shor-breakable within ≤6,200 logical qubits (resource
-        band, not an arrival forecast)
-      </span>
-      {' · '}
-      <span title={SHOR_TIER_DEFS.unknown.blurb}>
-        <strong>Unscored</strong> = no recognized algorithm token to grade (review manually)
-      </span>
+      <span className="font-semibold text-foreground">Machine size:</span>{' '}
+      <strong>{SHOR_TIER_DEFS.imminent.short}</strong> and{' '}
+      <strong>{SHOR_TIER_DEFS.near.short}</strong> say how big a quantum computer the attack needs.
+      The line between them is about 6,200 logical (error-corrected) qubits in our teaching model;
+      it does not say when such a machine will exist.
     </p>
   )
   const listTitle =
@@ -1665,13 +1726,26 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
       />
       {!simEmbed && <ThreatSeverityNote />}
       {tierLegend}
+      {!simEmbed && <ListLandscapeLink industries={industryIsSaved ? [] : selectedIndustries} />}
+      {!showsBackground && activeFilters.length === 0 && SECTORS_WITHOUT_SCENARIO.length > 0 && (
+        <p className="type-small text-muted-foreground" data-testid="sectors-without-scenario">
+          No threat scenario yet for: {SECTORS_WITHOUT_SCENARIO.join('; ')}. We have not saved a
+          source that states one.
+        </p>
+      )}
       {showsBackground && backgroundControl}
       {viewMode === 'table' ? (
         <DataTable
           title={listTitle}
           hideTitle={false}
           aside={listTools}
-          columns={threatColumns}
+          flowing
+          // Beside an open record there is room for what tells rows apart; the record gives the rest.
+          columns={
+            selectedThreat
+              ? threatColumns.filter((c) => c.key !== 'horizon' && c.key !== 'response')
+              : threatColumns
+          }
           rows={filteredAndSortedData}
           getTag={(t) => t.threatId}
           onOpen={openByTag}
@@ -1954,15 +2028,37 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
           : []),
       ],
     },
-    // The developer protocol lens: offered to developers, and shown whenever a lens is on (a shared
-    // ?protocol= link), so a reader is never filtered by a lens they cannot see or clear. The corpus
-    // has no protocol column: a match is stated by the record or inferred from its algorithms.
-    ...(selectedPersona === 'developer' || protocolLens
+    ...(HAS_CHANGES
+      ? [
+          {
+            id: 'change',
+            title: 'Latest update',
+            active: change !== null,
+            items: (['new', 'updated'] as const).map((id) => ({
+              id,
+              // eslint-disable-next-line security/detect-object-injection -- closed union
+              label: CHANGE_WORDS[id],
+              // eslint-disable-next-line security/detect-object-injection -- closed union
+              count: facetCounts.byChange[id],
+              pressed: change === id,
+              title:
+                id === 'new'
+                  ? 'Records added with the latest update of this list'
+                  : 'Records changed with the latest update of this list',
+              onToggle: (on: boolean) => chooseChange(on ? id : null),
+            })),
+          },
+        ]
+      : []),
+    // The protocol lens: offered to everyone, open at once for a developer. The corpus has no
+    // protocol column: a match is stated by the record or inferred from its algorithms.
+    ...(lensProtocols.length > 0
       ? [
           {
             id: 'protocol',
             title: 'By protocol',
             active: protocolLens !== null,
+            defaultOpen: selectedPersona === 'developer',
             items: lensProtocols.map((p) => ({
               id: p,
               label: p,
@@ -1976,12 +2072,11 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
             children: (
               <>
                 <p className="type-small text-muted-foreground">
-                  This corpus records the cryptography at risk, not the protocol. Some records name
-                  a protocol themselves — those are marked{' '}
-                  <span className="font-semibold text-foreground">stated</span>. The rest name only
-                  an algorithm, and we infer the protocols that algorithm commonly secures — marked{' '}
-                  <span className="font-semibold text-foreground">inferred</span>. Treat an inferred
-                  match as a lead, not a finding.
+                  Each record names the cryptography at risk, not always the protocol. A match is
+                  marked <span className="font-semibold text-foreground">stated</span> when the
+                  record names the protocol itself, and{' '}
+                  <span className="font-semibold text-foreground">inferred</span> when we worked it
+                  out from the algorithm. Treat an inferred match as a lead, not a finding.
                 </p>
                 {lensBasisSplit && (
                   <p className="type-small">
@@ -2292,6 +2387,8 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
     <>
       <ListPage
         className={cn('pb-24', phoneGutter)}
+        skipToMain={simEmbed ? undefined : 'Skip to the list'}
+        reserveViewer
         header={header}
         notice={notice}
         learningFrame={

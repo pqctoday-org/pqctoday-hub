@@ -25,6 +25,7 @@ const buildings = new Set(CITY_BUILDINGS.map((b) => b.id))
 
 /** Their source gets no record: the story cites it itself (owner, 10 Dec). Only these may. */
 const CITES_ITS_SOURCE = new Map([
+  ['ledger_copy', 'https://zips.z.cash/zip-2005'],
   ['diploma', 'https://w3c.github.io/vc-forgery-defense/'],
   [
     'satellite-q',
@@ -68,8 +69,14 @@ const CITES_ITS_SOURCE = new Map([
 /** Its source describes an ordinary sign-in flaw, so the story claims no AI and is not an AI story. */
 const RESEARCH_WITHOUT_AI = 'cab_fleet_control_ai'
 
-/** Pictures not drawn or not yet seen by the owner. Empty before the release. */
-const AWAITING_PICTURES = new Set<string>([])
+/** Pictures not drawn or not yet seen by the owner: held back until then. Empty before the release. */
+const AWAITING_PICTURES = new Set<string>([
+  'ledger_contract',
+  'ledger_copy',
+  'ot_remote_link',
+  'secure_boot_ot',
+  'os_update',
+])
 
 /** Waiting for a saved copy of their source. Shrinks only. */
 const AWAITING_A_RECORD = new Set(['charging'])
@@ -143,18 +150,23 @@ describe('city stories', () => {
       if (s.kind !== 'ai' && s.useCaseId)
         expect(mechanisms.get(s.useCaseId)?.length, s.id).toBeGreaterThan(0)
     }
-    // A story waiting for its record is held: still in the data, but no building, use case or
-    // story list reaches it.
-    expect([...HELD_STORIES].sort()).toEqual([...AWAITING_A_RECORD].sort())
-    for (const id of AWAITING_A_RECORD) {
+    // A story waiting for its record or its pictures is held: still in the data, but no building, use
+    // case or story list reaches it.
+    expect([...HELD_STORIES].sort()).toEqual([...AWAITING_A_RECORD, ...AWAITING_PICTURES].sort())
+    for (const id of HELD_STORIES) {
       const raw = RAW_STORIES.find((s) => s.id === id)
       expect(raw, id).toBeDefined()
-      expect(raw?.recordId, `${id}: now has a record`).toBeFalsy()
+      if (AWAITING_A_RECORD.has(id)) expect(raw?.recordId, `${id}: now has a record`).toBeFalsy()
+      else expect(threats.has(raw?.recordId ?? '') || !!raw?.citedSource, id).toBe(true)
       expect(
         CITY_STORIES.some((s) => s.id === id),
         id
       ).toBe(false)
-      if (raw?.useCaseId) expect(storiesForUseCase(raw.useCaseId), id).toEqual([])
+      if (raw?.useCaseId)
+        expect(
+          storiesForUseCase(raw.useCaseId).some((s) => s.id === id),
+          id
+        ).toBe(false)
       for (const b of CITY_BUILDINGS)
         expect(
           storiesForBuilding(b.id).some((s) => s.id === id),

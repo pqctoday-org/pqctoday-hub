@@ -163,6 +163,7 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'view',
     'protocol',
     'threattab',
+    'change',
     'type',
     'cross',
     'open',

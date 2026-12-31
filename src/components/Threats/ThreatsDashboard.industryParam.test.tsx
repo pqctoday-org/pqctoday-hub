@@ -275,7 +275,7 @@ describe('the first line of the list', () => {
     expect(statusLine()).toHaveTextContent(
       `Showing ${own.length} of ${scenarioThreats.length} threat scenarios, filtered by:`
     )
-    expect(statusLine()).toHaveTextContent(`From your saved industry: ${own[0].industry}`)
+    expect(statusLine()).toHaveTextContent(`From your saved industry: ${sector}`)
     expect(rowCount()).toBe(own.length)
     // The one list of active filters on the page.
     expect(screen.getAllByRole('group', { name: 'Active filters' })).toHaveLength(1)

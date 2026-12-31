@@ -6,6 +6,7 @@ import { ALL_BUILDINGS } from './cityBuildings'
 import { buildingThreats, isAttack } from './cityThreats'
 import {
   THREAT_STORY,
+  WHY_NO_STORY,
   criticalTour,
   notToured,
   smoothRoute,
@@ -104,8 +105,20 @@ describe('critical threats tour', () => {
     }
   })
 
+  it('says why, in plain words, only for attacks that really have no story', () => {
+    for (const [id, why] of Object.entries(WHY_NO_STORY)) {
+      expect(
+        threatsData.some((t) => t.threatId === id),
+        id
+      ).toBe(true)
+      expect(THREAT_STORY[id], id).toBeUndefined()
+      expect(why, id).toMatch(/^We tell no story about this attack\. The study .{20,}\.$/)
+    }
+  })
+
   it('does not tell recorded traffic decrypted later as forged controller software', () => {
-    expect(THREAT_STORY['CRIT-002']).toBeUndefined()
+    expect(THREAT_STORY['CRIT-002']).not.toBe('scada')
+    expect(THREAT_STORY['CI-006']).toBe('scada')
   })
 
   it('follows one route that never crosses itself', () => {

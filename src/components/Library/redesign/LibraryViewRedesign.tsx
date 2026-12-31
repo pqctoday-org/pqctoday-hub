@@ -108,6 +108,7 @@ import {
   ViewSwitch,
   ViewToggle,
   type ShapeSection,
+  type StatTile,
   slugify,
   type BlockStatus,
   type DataColumn,
@@ -133,7 +134,7 @@ import {
   type LensKey,
 } from './libraryLens'
 
-type LibraryQuickView = 'all' | 'new' | 'cert' | 'bookmarked'
+type LibraryQuickView = 'all' | 'new' | 'added' | 'cert' | 'bookmarked'
 type LibraryPurposeSelection = 'all' | LibraryPurpose
 type ViewMode = 'rows' | 'cards' | 'table'
 
@@ -164,6 +165,7 @@ const PURPOSE_LABELS: Record<LibraryPurpose, string> = {
 
 const QUICK_VIEW_LABELS = new Map<string, string>([
   ['new', 'New & updated'],
+  ['added', 'New in the Library'],
   ['cert', 'Certification starter set'],
   ['bookmarked', 'Bookmarked'],
 ])
@@ -289,9 +291,13 @@ export function LibraryViewRedesign({
     [...LIBRARY_SORT_OPTIONS, ...LIBRARY_SEARCH_SORT_OPTIONS].some((o) => o.id === sortParam)
       ? (sortParam as SortOption)
       : null
-  const defaultSort: SortOption = hasRoleTags
-    ? 'roleRelevance'
-    : libraryDefaultSortForPersona(selectedPersona)
+  // A view of what is new or updated opens with the latest first.
+  const defaultSort: SortOption =
+    quickView === 'new' || quickView === 'added'
+      ? 'newest'
+      : hasRoleTags
+        ? 'roleRelevance'
+        : libraryDefaultSortForPersona(selectedPersona)
   const sortBy: SortOption =
     requestedSort === 'relevance' && !hasQuery
       ? defaultSort
@@ -355,7 +361,8 @@ export function LibraryViewRedesign({
   // ── Quick-view → pipeline flag mapping ─────────────────────────────────────
   const certRelevantOnly = quickView === 'cert'
   const showOnlyLibraryBookmarks = quickView === 'bookmarked'
-  const newOnly = quickView === 'new'
+  const newOnly = quickView === 'new' || quickView === 'added'
+  const addedOnly = quickView === 'added'
   const certRelevantIdSet = useMemo(() => new Set(LIBRARY_OPS_PICKS.map((p) => p.referenceId)), [])
 
   // ── Semantic search supplement ─────────────────────────────────────────────
@@ -397,11 +404,13 @@ export function LibraryViewRedesign({
   )
   const displayedItems = useMemo(() => {
     const base = newOnly
-      ? pipeline.sortedItems.filter((i) => i.status === 'New' || i.status === 'Updated')
+      ? pipeline.sortedItems.filter(
+          (i) => i.status === 'New' || (!addedOnly && i.status === 'Updated')
+        )
       : pipeline.sortedItems
     const filtered = base.filter((i) => pageFilterMisses(i, pageFilters).length === 0)
     return filtered.length === base.length ? base : filtered
-  }, [pipeline.sortedItems, newOnly, pageFilters])
+  }, [pipeline.sortedItems, newOnly, addedOnly, pageFilters])
 
   // Door counts: global per-purpose totals from the pipeline, plus the full-catalog
   // count for the "Everything" door.
@@ -567,6 +576,7 @@ export function LibraryViewRedesign({
       topicFilter: moved ? 'All' : topicFilter,
       semanticIdSet,
       newOnly,
+      addedOnly,
     })
     const pageMisses = pageFilterMisses(item, pageFilters)
     if (widening || pageMisses.length > 0) {
@@ -786,6 +796,13 @@ export function LibraryViewRedesign({
 
   const quickViews: { id: LibraryQuickView; label: string; count: number }[] = [
     { id: 'new', label: QUICK_VIEW_LABELS.get('new')!, count: pipeline.purposeCounts.new },
+    {
+      id: 'added',
+      label: QUICK_VIEW_LABELS.get('added')!,
+      count: libraryData.filter(
+        (i) => i.status === 'New' && (activePurpose === 'all' || i.purpose === activePurpose)
+      ).length,
+    },
     { id: 'cert', label: QUICK_VIEW_LABELS.get('cert')!, count: certificationStarterCount },
     {
       id: 'bookmarked',
@@ -1114,7 +1131,8 @@ export function LibraryViewRedesign({
   )
 
   // ── At a glance: the four doors, each opening its list ──────────────────────
-  const tiles = LIBRARY_DOORS.map((d) => ({
+  const newCount = libraryData.filter((i) => i.status === 'New').length
+  const tiles: StatTile[] = LIBRARY_DOORS.map((d) => ({
     id: d.id,
     label: d.label,
     value: purposeCounts[d.id].toLocaleString('en-GB'),
@@ -1131,6 +1149,25 @@ export function LibraryViewRedesign({
       setParams(next, { replace: true })
     },
   }))
+  if (newCount > 0)
+    tiles.push({
+      id: 'new',
+      label: 'New in the Library',
+      value: newCount.toLocaleString('en-GB'),
+      action: 'See what is new ›',
+      title: 'Added with the latest update of the Library, or published in the last 30 days.',
+      pressed: addedOnly,
+      onSelect: () => {
+        const next = new URLSearchParams(params)
+        if (addedOnly) next.delete('qv')
+        else {
+          next.set('qv', 'added')
+          next.delete('purpose')
+        }
+        next.set('prefs', 'off')
+        setParams(next, { replace: true })
+      },
+    })
   const documentsStatus = shownStatus?.documents
   const reportProblem = () =>
     window.open(
@@ -1425,7 +1462,17 @@ export function LibraryViewRedesign({
           onOpen={(tag) => openDetail(tag.slice(4))}
           records={recentlyChanged.map((item) => {
             const isNew = item.status === 'New'
-            // "New" is set from the publication date, "Updated" from the update date.
+            // A document just added says when it was published, apart from being new here.
+            if (item.addedAtMs) {
+              const published = item.initialPublicationDate
+              return {
+                tag: tagOf(item),
+                eyebrow: `New in the Library${published ? ` · published ${formatLibDate(published)}` : ''}`,
+                id: item.referenceId,
+                title: item.documentTitle,
+              }
+            }
+            // Else "New" is set from the publication date, "Updated" from the update date.
             const date = formatLibDate(
               isNew
                 ? item.initialPublicationDate || item.lastUpdateDate

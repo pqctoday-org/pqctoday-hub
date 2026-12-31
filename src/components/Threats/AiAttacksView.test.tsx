@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import '@testing-library/jest-dom'
 import { AI_ATTACK_RECORDS, type AiAttackRecord } from '@/data/aiAttackRecords'
 import { checkFirstScreen } from '@/components/grammar'
 import { AiAttacksView } from './AiAttacksView'
 import { ThreatsDashboard } from './ThreatsDashboard'
+import { usePersonaStore } from '@/store/usePersonaStore'
 
 vi.mock('@/hooks/useIsMobileShell', () => ({ useIsMobileShell: () => false }))
 
@@ -215,10 +216,9 @@ describe('links into the AI side', () => {
   it('links the source on the page that has it, and lists it as related', async () => {
     show('?side=ai&open=AI-SEMI-001')
     const viewer = await screen.findByLabelText(/^Record: Engineer convicted/)
-    expect(within(viewer).getByRole('link', { name: 'Library record AI-0042' })).toHaveAttribute(
-      'href',
-      '/ai?id=AI%3AAI-0042'
-    )
+    expect(
+      within(viewer).getByRole('link', { name: /^Library record of this source: / })
+    ).toHaveAttribute('href', '/ai?id=AI%3AAI-0042')
     expect(within(viewer).queryByText(/No linked records yet/)).not.toBeInTheDocument()
     expect(within(viewer).getByText('AI was the target')).toBeInTheDocument()
   })
@@ -233,5 +233,63 @@ describe('the first line of the AI list', () => {
     fireEvent.click(within(line).getByRole('button', { name: 'Clear filters' }))
     expect(tags()).toHaveLength(2)
     expect(line).toHaveTextContent('Showing 2 of 2 AI cases')
+  })
+})
+
+describe('finding a case on the AI side', () => {
+  const cases = [
+    record({ id: 'A', title: 'Voice clone call', date: '2025-03', severity: 'Medium' }),
+    record({ id: 'B', title: 'Poisoned model', date: '2026-08', severity: 'High' }),
+    record({
+      id: 'C',
+      title: 'Leaked prompt',
+      date: '2024',
+      severity: 'High',
+      industry: 'Telecommunications',
+    }),
+  ]
+
+  it('searches every word, and names the search among the filters', () => {
+    show('?side=ai', cases)
+    fireEvent.change(screen.getByLabelText('Search AI cases'), { target: { value: 'call voice' } })
+    expect(tags()).toEqual(['A'])
+    expect(query().get('q')).toBe('call voice')
+    expect(screen.getByTestId('threat-list-status')).toHaveTextContent('Search: call voice')
+  })
+
+  it('filters by severity, and an unknown severity filters nothing', () => {
+    const { unmount } = show('?side=ai&severity=medium', cases)
+    expect(tags()).toEqual(['A'])
+    unmount()
+    show('?side=ai&severity=nonsense', cases)
+    expect(tags()).toHaveLength(3)
+  })
+
+  it('puts the newest case first on request', () => {
+    show('?side=ai&sort=newest', cases)
+    expect(tags()).toEqual(['B', 'A', 'C'])
+  })
+
+  it('opens a case with Space on its row', async () => {
+    show('?side=ai', cases)
+    const row = within(screen.getByRole('table'))
+      .getAllByRole('row')
+      .find((r) => r.getAttribute('data-record-tag') === 'B')!
+    fireEvent.keyDown(row, { key: ' ' })
+    expect(await screen.findByLabelText('Record: Poisoned model')).toBeInTheDocument()
+  })
+
+  it('narrows to the saved industry as the quantum side does, until the reader clears it', () => {
+    act(() => usePersonaStore.getState().setIndustries(['Telecommunications']))
+    try {
+      show('?side=ai', cases)
+      expect(tags()).toEqual(['C'])
+      const status = screen.getByTestId('threat-list-status')
+      expect(status).toHaveTextContent('From your saved industry: Telecommunications')
+      fireEvent.click(within(status).getByRole('button', { name: 'Clear filters' }))
+      expect(tags()).toHaveLength(3)
+    } finally {
+      act(() => usePersonaStore.getState().setIndustries([]))
+    }
   })
 })

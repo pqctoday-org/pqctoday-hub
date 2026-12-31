@@ -64,6 +64,8 @@ export interface ViewerRecord {
   /** V4: summary + the provenance line. A record that is not a reviewed record (a revision log entry) leaves the line out. */
   summary?: string
   provenance?: ProvenanceLineProps
+  /** V4: the page's own one line on what was checked and what was not, in place of the provenance line. */
+  trustNote?: string
   /** Ladder level 3: one Hub step + one "with your own tools" step, shown directly after the summary. */
   nextAction?: NextActionProps
   /** V5: key facts. Long free text shows one sentence and "…". */
@@ -357,7 +359,13 @@ export function RecordViewer({
           {/* ② Summary + provenance */}
           <div data-slot="V4" className="flex flex-col gap-1.5">
             {R.summary ? <p className="type-body">{R.summary}</p> : null}
-            {R.provenance && <ProvenanceLine {...R.provenance} />}
+            {R.trustNote ? (
+              <p data-fixed-line="trust-note" className="type-small text-muted-foreground">
+                {R.trustNote}
+              </p>
+            ) : (
+              R.provenance && <ProvenanceLine {...R.provenance} />
+            )}
           </div>
           {/* ③ Next action (Hub step + own-tools step) */}
           {R.nextAction && (

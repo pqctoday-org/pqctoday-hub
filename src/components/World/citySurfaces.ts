@@ -24,6 +24,8 @@ export const SURFACES = [
   'curtain',
   'window',
   'street',
+  'ribbed',
+  'foliage',
 ] as const
 export type Surface = (typeof SURFACES)[number]
 
@@ -45,6 +47,8 @@ export const SURFACE_SIZE: Record<Surface, number> = {
   curtain: 2.7,
   window: 1,
   street: 20,
+  ribbed: 3.6,
+  foliage: 3,
 }
 
 /** How much of its relief a surface shows: 0 for one that is flat or whose sheet shows depth of its own. */
@@ -65,6 +69,8 @@ const RELIEF: Record<Surface, number> = {
   curtain: 0,
   window: 0,
   street: 0,
+  ribbed: 0.05,
+  foliage: 0.07,
 }
 
 /** `rich`: the full sheet with relief. `light`: half the size, no relief. `flat`: plain colours. */
@@ -96,6 +102,10 @@ const VERTEX_HEAD = /* glsl */ `
 const VERTEX_BODY = /* glsl */ `
 #ifdef CITY_POINTS
   vCityOpen = ${SURFACE_ATTRIBUTE}.y / 255.0;
+#if defined(USE_COLOR) && defined(USE_INSTANCING_COLOR)
+  // Tyres, trim and shoes keep their own colour, whatever the paint or the clothes are.
+  if (${SURFACE_ATTRIBUTE}.z > 254.5 && abs(${SURFACE_ATTRIBUTE}.x - ${SURFACES.indexOf('window')}.0) > 0.5) vColor.rgb = color.rgb;
+#endif
 #else
   vCityOpen = 1.0;
 #endif
@@ -167,6 +177,22 @@ const FRAGMENT_COLOR = /* glsl */ `
     // The streets run along the edges of 20-unit blocks, in step from bank to bank of the lake.
     float cityAlong = vCityAt.z < 9.0 ? vCityAt.z + 4.0 : min(vCityAt.z - 2.0, 70.0);
     cityTint *= citySample(vec2(vCityAt.x, cityAlong) / CITY_SIZE[${SURFACES.indexOf('street')}], ${SURFACES.indexOf('street')}.0);
+  }
+#endif
+  if (cityKind == ${SURFACES.indexOf('grass')}) {
+    // A lawn is never one green: finer blades close by, and worn, lush and dry patches from afar.
+    vec3 cityBlades = citySample(cityUv * 3.7 + 0.13, float(cityKind));
+    cityTint *= mix(vec3(1.0), cityBlades, 0.6 * (1.0 - smoothstep(30.0, 90.0, length(vViewPosition))));
+    float cityPatch = dot(citySample(cityUv * 0.071 + 0.4, float(cityKind)), vec3(0.3, 0.6, 0.1));
+    float cityWide = dot(citySample(cityUv * 0.019 + 0.7, float(cityKind)), vec3(0.3, 0.6, 0.1));
+    float cityDry = clamp((cityPatch * cityWide - 1.0) * 2.6, -1.0, 1.0);
+    cityTint *= cityDry > 0.0 ? mix(vec3(1.0), vec3(1.12, 1.03, 0.8), cityDry) : mix(vec3(1.0), vec3(0.72, 0.86, 0.66), -cityDry);
+  }
+#ifdef CITY_LEAFY
+  if (cityKind == ${SURFACES.indexOf('foliage')}) {
+    // The edge of a crown is cut along its leaves, with sky in the gaps.
+    float cityFaceOn = abs(dot(normalize(vNormal), normalize(vViewPosition)));
+    if (dot(cityTint, vec3(0.3, 0.6, 0.1)) < 1.08 * (1.0 - smoothstep(0.12, 0.6, cityFaceOn))) discard;
   }
 #endif
   if (cityKind == ${SURFACES.indexOf('sand')} || cityKind == ${SURFACES.indexOf('grass')}) {
@@ -274,14 +300,14 @@ function sheetOf(picture: CanvasImageSource, side: number): THREE.DataArrayTextu
 export interface CitySurfaces {
   /**
    * Give a material its surface. Models carry theirs in their points (`points`); anything else is one
-   * `surface` all over. `ground` lays it in the City's coordinates instead of the piece's own.
+   * `surface` all over. `leafy` cuts the edges of crowns along their leaves. `ground` lays it in the City's coordinates instead of the piece's own.
    */
   dress: (
     material: THREE.Material,
-    how: { points: true } | { surface: Surface; ground?: boolean }
+    how: { points: true; leafy?: boolean } | { surface: Surface; ground?: boolean }
   ) => void
   /** Dress every mesh under `root`, by what its points carry; plain ones become `surface`. */
-  dressAll: (root: THREE.Object3D, surface?: Surface) => void
+  dressAll: (root: THREE.Object3D, surface?: Surface, leafy?: boolean) => void
   setDetail: (detail: SurfaceDetail) => void
   dispose: () => void
 }
@@ -315,6 +341,7 @@ export function createSurfaces(
     dressed.add(material)
     material.addEventListener('dispose', () => dressed.delete(material))
     const points = 'points' in how
+    const leafy = points && how.leafy === true
     const ground = !points && how.ground === true
     const surface = { value: points ? 0 : SURFACES.indexOf(how.surface) }
     material.onBeforeCompile = (shader) => {
@@ -323,6 +350,7 @@ export function createSurfaces(
       shader.uniforms.cityRelief = relief
       const defines: string[] = []
       if (points) defines.push('CITY_POINTS')
+      if (leafy) defines.push('CITY_LEAFY')
       if (ground) defines.push('CITY_GROUND')
       if (detail !== 'flat') defines.push('CITY_SHEET')
       const head = defines.map((d) => `#define ${d}\n`).join('')
@@ -331,18 +359,18 @@ export function createSurfaces(
       shader.vertexShader = head + shader.vertexShader
       shader.fragmentShader = head + shader.fragmentShader
     }
-    material.customProgramCacheKey = () => `city|${points}|${ground}|${detail !== 'flat'}`
+    material.customProgramCacheKey = () => `city|${points}|${leafy}|${ground}|${detail !== 'flat'}`
     material.needsUpdate = true
   }
 
   return {
     dress,
-    dressAll: (root, surface = 'paint') =>
+    dressAll: (root, surface = 'paint', leafy = false) =>
       root.traverse((o) => {
         const mesh = o as THREE.Mesh
         if (!mesh.isMesh) return
         const points = mesh.geometry.hasAttribute(SURFACE_ATTRIBUTE)
-        for (const m of [mesh.material].flat()) dress(m, points ? { points } : { surface })
+        for (const m of [mesh.material].flat()) dress(m, points ? { points, leafy } : { surface })
       }),
     setDetail: (next) => {
       if (next === detail) return
