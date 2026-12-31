@@ -34971,6 +34971,36 @@
       "file": "library/US-Senate-EPW-Water-Sector-Testimony-2026.pdf",
       "acquisition": "manual",
       "acquiredAt": "2026-12-31"
+    },
+    {
+      "refId": "AI-0034",
+      "filename": "AI-0034.html",
+      "sizeBytes": 92649,
+      "contentType": "text/html",
+      "url": "https://moda.gov.tw/press/press-releases/21940",
+      "sha256": "b850ee4f660dee2ce9e784de7c14d32c8d22a335b6c1997890b07c9de376e274",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-31T13:18:17.559892+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "UNCONFIRMED",
+      "file": "AI-0034.html",
+      "status": "downloaded"
+    },
+    {
+      "refId": "AI-0035",
+      "filename": "AI-0035.html",
+      "sizeBytes": 784441,
+      "contentType": "text/html",
+      "url": "https://www.cyber.gc.ca/en/guidance/national-cyber-threat-assessment-2027-2028",
+      "sha256": "adb505eb815bd5ee21dd0a5cde34e6f80b85dd016b4ddf7aec0e6a5a64249d3e",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-31T13:18:19.454188+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "MATCH",
+      "file": "AI-0035.html",
+      "status": "downloaded"
     }
   ],
   "archivedEntries": [
