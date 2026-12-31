@@ -33,6 +33,9 @@ export function isRetiredThreatStatus(status: string | null | undefined): boolea
   return (RETIRED_THREAT_STATUSES as readonly string[]).includes(normalizeStatus(status))
 }
 
+/** The one name of the energy, utilities and industrial-control sector. Maps keyed by sector use this. */
+export const CRITICAL_INFRASTRUCTURE_SECTOR = 'Critical Infrastructure / Energy & OT'
+
 /**
  * The Threats page's own industry vocabulary (ruling R3, 2026-09-24):
  * "Critical Infrastructure" and "Energy / Critical Infrastructure" (and the
@@ -45,17 +48,21 @@ export function isRetiredThreatStatus(status: string | null | undefined): boolea
  * on; these aliases keep every
  * OLD label working — in `?industry=` deep links, persona maps and anything
  * built from an older snapshot. Other modules (Learn, industry landscape,
- * assessment) keep their own site-wide vocabulary; this map is the bridge
- * from theirs into the Threats page's, never a rename of theirs. Government
+ * assessment) keep their own names in their data; this map is the bridge
+ * from theirs into the Threats page's, never a rename of theirs.
+ * Since 31 December 2026 the infrastructure sector has one name on the whole site,
+ * "Critical Infrastructure / Energy & OT"; "/ OT" and "/ Energy" are old names of it. Government
  * Identity & Travel Documents and Semiconductors / Secure Elements have their
  * own Threats-page sectors (GOVID-001/002, SEMI-001), so they need no alias.
  */
 export const THREAT_INDUSTRY_ALIASES: Readonly<Record<string, string>> = {
   'Financial Services / Banking': 'Finance & Banking',
-  'Critical Infrastructure': 'Critical Infrastructure / OT',
-  'Energy / Critical Infrastructure': 'Critical Infrastructure / OT',
-  'Critical Infrastructure / Energy': 'Critical Infrastructure / OT',
+  'Critical Infrastructure': CRITICAL_INFRASTRUCTURE_SECTOR,
+  'Energy / Critical Infrastructure': CRITICAL_INFRASTRUCTURE_SECTOR,
+  'Critical Infrastructure / Energy': CRITICAL_INFRASTRUCTURE_SECTOR,
+  'Critical Infrastructure / OT': CRITICAL_INFRASTRUCTURE_SECTOR,
   'Aerospace / Aviation': 'Aerospace / Aviation / Space',
+  'Cross-Industry / HSM': 'Hardware Security Modules',
 }
 
 /**
@@ -68,7 +75,7 @@ export const THREAT_SECTORS = [
   'Aerospace / Aviation / Space',
   'Automotive / Connected Vehicles',
   'Cloud Computing / Data Centers',
-  'Critical Infrastructure / OT',
+  CRITICAL_INFRASTRUCTURE_SECTOR,
   'Cross-Industry',
   'Cryptocurrency / Blockchain',
   'Education / Research',
@@ -102,8 +109,8 @@ export function canonicalThreatIndustry(raw: string): string {
 
 /**
  * A label's URL/anchor slug — the same derivation the page uses for its
- * `industry-<slug>` section anchors: "Critical Infrastructure / OT" →
- * `critical-infrastructure-ot`, "Aerospace / Aviation / Space" →
+ * `industry-<slug>` section anchors: "Critical Infrastructure / Energy & OT" →
+ * `critical-infrastructure-energy-ot`, "Aerospace / Aviation / Space" →
  * `aerospace-aviation-space`. `?industry=` accepts these (and the slugs of the
  * old labels above) as well as the labels themselves.
  */

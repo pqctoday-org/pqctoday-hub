@@ -167,10 +167,11 @@ describe('the AI side', () => {
 describe('links into the AI side', () => {
   it('filters by a sector link, in the current name, an old name or a slug', () => {
     const records = [
-      record({ id: 'OT', industry: 'Critical Infrastructure / OT' }),
+      record({ id: 'OT', industry: 'Critical Infrastructure / Energy & OT' }),
       record({ id: 'BANK' }),
     ]
     for (const sector of [
+      'Critical Infrastructure / Energy & OT',
       'Critical Infrastructure / OT',
       'Critical Infrastructure / Energy',
       'critical-infrastructure-ot',

@@ -37,6 +37,7 @@
  */
 import { loadLatestCSV } from './csvUtils'
 import { filterActive } from './loaderUtils'
+import { THREAT_INDUSTRY_ALIASES } from './threatRowRules'
 
 // ── Types ─────────────────────────────────────────────────────────────────
 
@@ -148,6 +149,21 @@ export const SECTOR_ALIASES_BY_KEY: Record<string, string[]> = Object.fromEntrie
 )
 
 /**
+ * The codes of a sector whose name changed ("Critical Infrastructure / Energy & OT") and is not in the
+ * vocabulary yet: those of its former name, the most specific where it had several. A cross-sector
+ * former name ("Critical Infrastructure") covers more than the sector and is used last.
+ */
+function keysOfFormerName(name: string): string[] | undefined {
+  const isCross = (keys: string[]) =>
+    keys.some((k) => SECTOR_VOCABULARY.find((e) => e.sectorKey === k)?.crossSector)
+  return Object.entries(THREAT_INDUSTRY_ALIASES)
+    .filter(([, now]) => now === name)
+    .map(([old]) => ALIAS_TO_KEYS[old.toLowerCase()])
+    .filter((keys): keys is string[] => !!keys?.length)
+    .sort((a, b) => Number(isCross(a)) - Number(isCross(b)) || a.length - b.length)[0]
+}
+
+/**
  * Resolve a freeform industry string to the set of NAICS codes it means.
  *
  * REPLACES the old single-value resolveToNaics, whose one-code return was the
@@ -161,7 +177,8 @@ export const SECTOR_ALIASES_BY_KEY: Record<string, string[]> = Object.fromEntrie
  */
 export function resolveToNaicsSet(value: string): string[] {
   if (!value || value === 'All') return []
-  const keys = ALIAS_TO_KEYS[value.trim().toLowerCase()]
+  const name = value.trim()
+  const keys = ALIAS_TO_KEYS[name.toLowerCase()] ?? keysOfFormerName(name)
   if (!keys || keys.length === 0) return [value]
   const out = new Set<string>()
   for (const key of keys) {

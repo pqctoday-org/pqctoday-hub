@@ -21,6 +21,7 @@
 // renderer. There is deliberately NO deadlines row — see that file's header for
 // the measurement that killed it.
 
+import { canonicalThreatIndustry, CRITICAL_INFRASTRUCTURE_SECTOR } from '@/data/threatRowRules'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useEmbedSearchParams } from '@/hooks/useEmbedSearchParams'
@@ -1049,7 +1050,7 @@ const CYBER_OPPORTUNITY: Record<
     confidence: 'Moderate',
     basis: 'ENISA ICT service management (B2B) — MSP/MSSP proxy',
   },
-  'Critical Infrastructure / Energy': {
+  [CRITICAL_INFRASTRUCTURE_SECTOR]: {
     lo: 5.3e9,
     hi: 6.9e9,
     confidence: 'High',
@@ -1091,7 +1092,7 @@ const CYBER_OPPORTUNITY: Record<
     confidence: 'Low',
     basis: 'ENISA Transport > Road transport — proxy only',
   },
-  'Aerospace / Aviation': {
+  'Aerospace / Aviation / Space': {
     lo: 0.47e9,
     hi: 0.53e9,
     confidence: 'High',
@@ -1128,7 +1129,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
   const { useCases, standards, marketSizes } = loadIndustryLandscape()
   const meta = getLandscapeMetadata()
 
-  const selectedIndustry = searchParams.get('industry')
+  const selectedIndustry = canonicalThreatIndustry(searchParams.get('industry') ?? '') || null
   // The single RSA family became RSA-sig / RSA-kex on 2026-09-17; an old
   // deep link lands on the signature half rather than an empty lens.
   const rawMechanism = searchParams.get('mechanism')

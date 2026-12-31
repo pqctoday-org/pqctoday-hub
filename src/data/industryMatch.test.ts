@@ -57,12 +57,16 @@ describe('industryMatch — sector-key join', () => {
 })
 
 describe('Threats-page labels renamed by ruling R3 (2026-09-24)', () => {
-  it('"Critical Infrastructure / OT" keeps the sector its predecessor label had', () => {
-    expect(rowSectorKeysFor('Critical Infrastructure / OT')).toEqual(
+  it('"Critical Infrastructure / Energy & OT" keeps the sector its predecessor label had', () => {
+    expect(rowSectorKeysFor('Critical Infrastructure / Energy & OT')).toEqual(
       rowSectorKeysFor('Critical Infrastructure / Energy')
     )
-    expect(matchesIndustry('Critical Infrastructure / OT', 'Energy & Utilities')).toBe(true)
-    expect(matchesIndustry('Critical Infrastructure / OT', 'Finance & Banking')).toBe(false)
+    expect(matchesIndustry('Critical Infrastructure / Energy & OT', 'Energy & Utilities')).toBe(
+      true
+    )
+    expect(matchesIndustry('Critical Infrastructure / Energy & OT', 'Finance & Banking')).toBe(
+      false
+    )
   })
 
   it('"Hardware Security Modules" stays its own threats sector and joins Technology, not everyone', () => {

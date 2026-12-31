@@ -14,7 +14,7 @@ const rows = [
   { threatId: 'T-HC', industry: 'Healthcare / Pharmaceutical', description: 'Clinical threat' },
   { threatId: 'T-IT', industry: 'IT Industry / Software', description: 'Software threat' },
   { threatId: 'T-CLOUD', industry: 'Cloud Computing / Data Centers', description: 'Cloud threat' },
-  { threatId: 'T-OT', industry: 'Critical Infrastructure / OT', description: 'OT threat' },
+  { threatId: 'T-OT', industry: 'Critical Infrastructure / Energy & OT', description: 'OT threat' },
   { threatId: 'T-IOT', industry: 'Internet of Things (IoT)', description: 'IoT threat' },
   { threatId: 'T-SUPPLY', industry: 'Supply Chain / Logistics', description: 'Supply threat' },
   { threatId: 'T-CROSS', industry: 'Cross-Industry', description: 'Cross threat' },
