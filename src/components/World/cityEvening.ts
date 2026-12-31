@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { makeBuildingBadgeCanvas } from './cityIcons'
 import type { CityLight } from './cityLight'
 import { createSky } from './cityLook'
-import { EVENING, LAMP_GLOW, LIGHT_COLOR, PALETTE } from './cityPalette'
+import { BADGE_INK, EVENING, LAMP_GLOW, LIGHT_COLOR, PALETTE } from './cityPalette'
 import { SURFACES, SURFACE_ATTRIBUTE } from './citySurfaces'
 
 /** How much two colours differ in brightness, from 1 (not at all) to 21 (black on white). */
@@ -21,7 +21,7 @@ export function contrastRatio(a: string, b: string): number {
 /** `color`, darkened only as far as a white icon needs to stand out on it. */
 export function badgeBacking(color: string, least = 3.2): string {
   const c = new THREE.Color(color)
-  while (contrastRatio(`#${c.getHexString()}`, '#ffffff') < least) c.multiplyScalar(0.94)
+  while (contrastRatio(`#${c.getHexString()}`, BADGE_INK) < least) c.multiplyScalar(0.94)
   return `#${c.getHexString()}`
 }
 
@@ -366,9 +366,9 @@ export function createEvening(stage: {
     // day as well.
     const own = lit || sign.badge !== undefined
     face.emissiveMap = own ? face.map : null
-    face.emissive.set(own ? '#ffffff' : '#000000')
+    face.emissive.setScalar(own ? 1 : 0)
     face.color.copy(sign.base)
-    if (own) face.color.set('#000000')
+    if (own) face.color.setScalar(0)
     const { badge } = sign
     if (badge && face.map && badge.backing !== badge.color) {
       face.map.image = makeBuildingBadgeCanvas(badge.id, lit ? badge.backing : badge.color)

@@ -2,10 +2,11 @@
 // The rocket's flame: a white-hot core inside a wider orange plume. Both add their light to what is behind
 // them and fade away towards the tip.
 import * as THREE from 'three'
+import { FLAME } from './cityPalette'
 
 const LAYERS = [
-  { color: '#ff7a1a', width: 1, length: 1, strength: 0.75 },
-  { color: '#ffe9b0', width: 0.5, length: 0.62, strength: 1 },
+  { color: FLAME.plume, width: 1, length: 1, strength: 0.75 },
+  { color: FLAME.core, width: 0.5, length: 0.62, strength: 1 },
 ] as const
 
 /** Put the flame in the place of the plain cone a model brings, at the same size. */

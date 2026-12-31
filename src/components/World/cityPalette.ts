@@ -3,85 +3,16 @@
 // not a CSS class, and cannot read the theme tokens, so these stay literal here. Anything drawn
 // in the page itself (panels, legend, labels) uses theme tokens instead.
 
-/** Links from the office tower, and from any building with no link colour of its own. */
-const LINK_VIOLET = '#8a75ae'
-
-/** The scene: ground, roads, water, rail, and the Protected / Quantum tints. */
-export const PALETTE = {
-  /** The sky at the horizon, and straight up. */
-  sky: '#dde9ee',
-  zenith: '#9abed6',
-  /** What glass reflects below the horizon: shaded streets. */
-  streetReflection: '#4b5c68',
-  /** The open land around the City. */
-  ground: '#c2d4b0',
-  road: '#8f9ba6',
-  dash: '#f3f4ef',
-  kerb: '#c9d0d3',
-  lawn: '#cfe3c6',
-  yard: '#d9d6cc',
-  island: '#d8dcc8',
-  /** The water itself; the sky it reflects makes it lighter. */
-  water: '#92b2be',
-  /** The sea as it looks in the flat map picture, to carry on around its edges. */
-  pictureSea: '#adcedf',
-  rail: '#b9aea0',
-  sleeper: '#8a6f57',
-  steel: '#7d8894',
-  /** Soft shadows on the ground: a dark blue-grey, since open shade is lit by the sky. */
-  shadow: '#27343f',
-  pad: '#eef0e6',
-  wall: '#f7f8fa',
-  /** Window glass by day: dark, with the sky in it. */
-  glass: '#5d7a8c',
-  quantum: '#ad6d64',
-  protected: '#4b9a8c',
-  link: {
-    'office-tower-every-organisation': LINK_VIOLET,
-    'telecom-mast-exchange': '#528ab1',
-    'data-centre': '#d5a35e',
-  } as Record<string, string>,
-  /** A link to a building with no colour of its own. */
-  linkDefault: LINK_VIOLET,
-}
-
-/** Lights: a cool pale sky, sunlight bounced off warm ground, and a slightly warm late-morning sun. */
-export const LIGHT_COLOR = {
-  sky: '#f3f8ff',
-  ground: '#c6c3b4',
-  sun: '#fff8ec',
-}
-
-/** The City in the evening: a warm horizon under a blue dusk, and lamps behind the windows. */
-export const EVENING = {
-  horizon: '#d6a08c',
-  zenith: '#2c4a80',
-  /** What glass and water reflect below the horizon. */
-  street: '#2c3448',
-  sun: '#ffb083',
-  skyLight: '#8ea8e6',
-  groundLight: '#544e66',
-  windowWarm: '#ffb347',
-  windowPale: '#ffd98f',
-  windowCool: '#cfe4ff',
-} as const
-
-/** A street lamp: its glass, the glow round it and the light on the ground. */
-export const LAMP_GLOW = { head: '#ffd894', halo: '#c98a45', pool: '#7a5229' } as const
-
-/** The ring under each building, by group. Same values as the legend's theme tokens
- * (--color-city-life / -support / -shared in src/styles/index.css); a test keeps them equal. */
-export const GROUP_RING_COLOR: Record<'life' | 'support' | 'shared', string> = {
-  life: '#4b9a8c',
-  support: '#d5a35e',
-  shared: '#8a75ae',
-}
+/** The three groups of places, used wherever one of them is meant. */
+const TEAL = '#4b9a8c'
+const AMBER = '#d5a35e'
+const VIOLET = '#8a75ae'
 
 /** Each building's trim and pad colour, by building id. */
 export const BUILDING_COLOR = {
   airport: '#5b8fb9',
-  'container-port': '#4b9a8c',
-  'launch-site': '#8a75ae',
+  'container-port': TEAL,
+  'launch-site': VIOLET,
   bank: '#2f6f9f',
   'digital-asset-exchange-custody-vault': '#b8862b',
   'office-tower-every-organisation': '#5b6b7a',
@@ -104,6 +35,97 @@ export const BUILDING_COLOR = {
   'water-treatment-plant-dam': '#3f8fc0',
   'pqc-today': '#0b5f6f',
 } as const satisfies Record<string, string>
+
+/** Colours that more than one thing in the scene has. */
+const NEAR_WHITE = '#f7f8fa'
+const BARE_GROUND = '#d8dcc8'
+const WARM_STONE = '#c6c3b4'
+const DARK_BLUE_GREY = '#27343f'
+const PALE_GOLD = '#ffd98f'
+const FIRE_ORANGE = '#ff7a1a'
+
+/** The scene: ground, roads, water, rail, and the Protected / Quantum tints. */
+export const PALETTE = {
+  /** The sky at the horizon, and straight up. */
+  sky: '#dde9ee',
+  zenith: '#9abed6',
+  /** What glass reflects below the horizon: shaded streets. */
+  streetReflection: BUILDING_COLOR['office-tower-every-organisation'],
+  /** The open land around the City. */
+  ground: '#c2d4b0',
+  road: '#8f9ba6',
+  dash: NEAR_WHITE,
+  kerb: '#c9d0d3',
+  lawn: '#cfe3c6',
+  yard: BARE_GROUND,
+  island: BARE_GROUND,
+  /** The water itself; the sky it reflects makes it lighter. */
+  water: '#92b2be',
+  /** The sea as it looks in the flat map picture, to carry on around its edges. */
+  pictureSea: '#adcedf',
+  rail: WARM_STONE,
+  sleeper: BUILDING_COLOR['notary-law-office'],
+  steel: BUILDING_COLOR['street-car'],
+  /** Soft shadows on the ground: a dark blue-grey, since open shade is lit by the sky. */
+  shadow: DARK_BLUE_GREY,
+  pad: '#eef0e6',
+  wall: NEAR_WHITE,
+  quantum: '#ad6d64',
+  protected: TEAL,
+  link: {
+    'office-tower-every-organisation': VIOLET,
+    'telecom-mast-exchange': BUILDING_COLOR.airport,
+    'data-centre': AMBER,
+  } as Record<string, string>,
+  /** A link to a building with no colour of its own. */
+  linkDefault: VIOLET,
+}
+
+/** Lights: a cool pale sky, sunlight bounced off warm ground, and a slightly warm late-morning sun. */
+export const LIGHT_COLOR = {
+  sky: NEAR_WHITE,
+  ground: WARM_STONE,
+  sun: '#fff8ec',
+}
+
+/** The City in the evening: a warm horizon under a blue dusk, and lamps behind the windows. */
+export const EVENING = {
+  horizon: '#d6a08c',
+  zenith: '#2c4a80',
+  /** What glass and water reflect below the horizon. */
+  street: DARK_BLUE_GREY,
+  sun: '#ffb083',
+  skyLight: '#8ea8e6',
+  groundLight: '#544e66',
+  windowWarm: '#ffb347',
+  windowPale: PALE_GOLD,
+  windowCool: '#cfe4ff',
+} as const
+
+/** A street lamp: its glass, the glow round it and the light on the ground. */
+export const LAMP_GLOW = {
+  head: PALE_GOLD,
+  halo: BUILDING_COLOR['shop-till-card'],
+  pool: '#7a5229',
+} as const
+
+/** The rocket's flame: a wide plume round a pale core. */
+export const FLAME = { plume: FIRE_ORANGE, core: PALE_GOLD } as const
+
+/** The pads of the places that a quantum filter picks out. */
+export const FOCUS_PAD_COLOR = {
+  hndl: BUILDING_COLOR['hospital-pharmacy'],
+  hnfl: FIRE_ORANGE,
+  pqc: BUILDING_COLOR['data-centre'],
+} as const
+
+/** The ring under each building, by group. Same values as the legend's theme tokens
+ * (--color-city-life / -support / -shared in src/styles/index.css); a test keeps them equal. */
+export const GROUP_RING_COLOR: Record<'life' | 'support' | 'shared', string> = {
+  life: TEAL,
+  support: AMBER,
+  shared: VIOLET,
+}
 
 /** Rooftop sector-icon foreground and rim ring colour. */
 export const BADGE_INK = '#ffffff'
