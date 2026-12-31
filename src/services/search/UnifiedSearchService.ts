@@ -8,7 +8,7 @@ import { getTrustScore } from '@/data/trustScore'
 import type { TrustTier } from '@/data/trustScore'
 import { toolSearchEntries } from './toolSearchEntries'
 import { pageSearchEntries } from './pageSearchEntries'
-import { worldSearchEntries } from './worldSearchEntries'
+import { worldSearchEntriesOrNone } from './worldSearchEntries'
 import {
   computeExactMatchScore,
   disambiguateDuplicateTitles,
@@ -62,7 +62,7 @@ const STALE_INDEX_CACHE_KEY = 'pqc-search-index-v2'
  * - The World's City buildings and picture stories, see worldSearchEntries.ts.
  */
 async function withRegistryEntries(chunks: RAGChunk[]): Promise<RAGChunk[]> {
-  const [pages, world] = await Promise.all([pageSearchEntries(), worldSearchEntries()])
+  const [pages, world] = await Promise.all([pageSearchEntries(), worldSearchEntriesOrNone()])
   return [...chunks, ...toolSearchEntries(), ...pages, ...world]
 }
 

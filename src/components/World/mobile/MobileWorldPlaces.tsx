@@ -6,9 +6,7 @@ import {
   Bot,
   ChevronRight,
   CircleDashed,
-  Eye,
   Images,
-  PenLine,
   Search,
   ShieldCheck,
   ShieldHalf,
@@ -23,8 +21,9 @@ import { aiStoriesInWords } from '../cityAiStories'
 import { placePicture } from '../cityPlaces'
 import { storiesInBuilding } from '../cityProgress'
 import { CITY_ROOMS } from '../cityRooms'
-import { ATTACK_KIND_TEXT, type BuildingThreats } from '../cityThreats'
-import { isQuantumExposed, type BreakMode } from '../worldCrypto'
+import type { BuildingThreats } from '../cityThreats'
+import { QuantumLevels } from '../QuantumLevels'
+import { isQuantumExposed, type BreakMode, type QuantumFocus } from '../worldCrypto'
 import { buildWorldSearchIndex, filterWorldSearch, type WorldSearchEntry } from '../worldSearch'
 
 type PlaceFilter = 'all' | CityGroup
@@ -32,6 +31,8 @@ type PlaceFilter = 'all' | CityGroup
 interface MobileWorldPlacesProps {
   buildings: CityBuilding[]
   mode: BreakMode
+  /** In quantum mode each place says its level for this filter, or for both attacks. */
+  quantumFocus?: QuantumFocus
   casesOf: (b: CityBuilding) => IndustryUseCase[]
   threats: Map<string, BuildingThreats>
   highlightIds?: ReadonlySet<string> | null
@@ -68,6 +69,7 @@ function MovedCount({ moved, total }: { moved: number; total: number }) {
 export function MobileWorldPlaces({
   buildings,
   mode,
+  quantumFocus = 'all',
   casesOf,
   threats,
   highlightIds = null,
@@ -199,7 +201,6 @@ export function MobileWorldPlaces({
             const cases = casesOf(b)
             const protectedCount = cases.filter((u) => u.migrationStatus === 'production').length
             const exposedCount = cases.filter(isQuantumExposed).length
-            const bt = threats.get(b.id)
             const pic = placePicture(b.id)
             const outcome = firstRoomOutcome(b, mode)
             const groupMeta = CITY_GROUPS.find((g) => g.id === b.group)
@@ -265,21 +266,8 @@ export function MobileWorldPlaces({
                         </span>
                       )}
 
-                      {mode === 'quantum' && bt && bt.status === 'attacks' && (
-                        <>
-                          {bt.decryptLater && (
-                            <TagChip>
-                              <Eye className="mr-1 inline h-3 w-3" aria-hidden />
-                              {ATTACK_KIND_TEXT.decryptLater.label}
-                            </TagChip>
-                          )}
-                          {bt.forgeLater && (
-                            <TagChip>
-                              <PenLine className="mr-1 inline h-3 w-3" aria-hidden />
-                              {ATTACK_KIND_TEXT.forgeLater.label}
-                            </TagChip>
-                          )}
-                        </>
+                      {mode === 'quantum' && (
+                        <QuantumLevels cases={cases} bt={threats.get(b.id)} focus={quantumFocus} />
                       )}
 
                       {mode === 'ai' && !isTower && (

@@ -32,6 +32,7 @@ import {
   matchesQuantumFocus,
   type QuantumFocus,
 } from '../worldCrypto'
+import { focusCountsInWords, focusCountsShort, isAttackFocus } from '../quantumFocusLevels'
 import type { WorldSearchEntry } from '../worldSearch'
 import { personaBuildingIds, roleDecisionForBuilding } from '../worldPersona'
 import { MobileCityMap } from './MobileCityMap'
@@ -255,7 +256,13 @@ export function MobileWorldView() {
               <span>
                 {mode === 'ai'
                   ? 'AI gets around cryptography; it does not break its math.'
-                  : `Up to ${facts.summary.exposedServices} of ${facts.summary.totalServices} exposed · ${facts.summary.hndlBuildings} Decrypt Later · ${facts.summary.hnflBuildings} Forge Later.`}
+                  : isAttackFocus(quantumFocus)
+                    ? focusCountsInWords(
+                        quantumFocus,
+                        facts.focusLevels[quantumFocus],
+                        CITY_BUILDINGS.length
+                      )
+                    : `Up to ${facts.summary.exposedServices} of ${facts.summary.totalServices} services exposed · Places: Decrypt later, ${focusCountsShort(facts.focusLevels.hndl)} · Forge later, ${focusCountsShort(facts.focusLevels.hnfl)}.`}
               </span>
               <Button
                 type="button"
@@ -312,6 +319,7 @@ export function MobileWorldView() {
           <MobileWorldPlaces
             buildings={ALL_BUILDINGS}
             mode={mode}
+            quantumFocus={quantumFocus}
             casesOf={casesOf}
             threats={facts.threats}
             highlightIds={highlightIds}
