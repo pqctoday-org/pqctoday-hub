@@ -5,13 +5,14 @@
  * 2026-09-23, so a shared link opened the unfiltered list — or, on a first
  * visit, the role picker — instead of the threat).
  *
- * Keep runtime imports to the tiny, data-free `threatRowRules`: MainLayout
+ * Keep runtime imports to the tiny, data-free `threatRowRules` and `threatRecordTypes`: MainLayout
  * imports `isThreatsDeepLink` into the app shell, so anything this module
  * pulled in (the threats CSV above all) would land in every visitor's boot
  * bundle.
  */
 import type { ThreatClass } from './threatClassification'
 import type { ThreatItem } from '@/data/threatsData'
+import { getThreatRecordType, type ThreatRecordType } from '@/data/threatRecordTypes'
 import {
   canonicalThreatIndustry,
   THREAT_INDUSTRY_ALIASES,
@@ -111,6 +112,21 @@ export function resolveIndustryParam(
     if (hit && !out.includes(hit)) out.push(hit)
   }
   return out
+}
+
+/**
+ * True when the picked industries have published records but none of `type`: the page's default
+ * type would show an empty list, so the page shows every record type for them and says so.
+ * Decided from the rows themselves, never from industry names.
+ */
+export function industriesLackRecordType(
+  industries: readonly string[],
+  type: ThreatRecordType,
+  rows: readonly Pick<ThreatItem, 'industry' | 'recordType'>[]
+): boolean {
+  if (industries.length === 0) return false
+  const own = rows.filter((r) => industries.includes(r.industry))
+  return own.length > 0 && !own.some((r) => getThreatRecordType(r) === type)
 }
 
 /**

@@ -199,3 +199,36 @@ describe('ThreatsDashboard review fixes', () => {
     expect(shownCount()).toBe(seeded)
   })
 })
+
+describe('ThreatsDashboard sectors with records but no threat scenario', () => {
+  const published = [...new Set(threatsData.map((t) => t.industry))]
+  const without = published.filter((ind) => !scenarioThreats.some((t) => t.industry === ind))
+  const open = (qs: string) =>
+    render(
+      <MemoryRouter initialEntries={[`/threats?${qs}`]}>
+        <ThreatsDashboard />
+      </MemoryRouter>
+    )
+
+  it('no published industry opens an empty list, and the ones without a scenario say why', () => {
+    for (const ind of published) {
+      const { unmount } = open(`industry=${encodeURIComponent(ind)}`)
+      const lacks = without.includes(ind)
+      const rows = (lacks ? threatsData : scenarioThreats).filter((t) => t.industry === ind)
+      expect(shownCount(), ind).toBe(rows.length)
+      expect(rows.length, ind).toBeGreaterThan(0)
+      const notice = screen.queryByTestId('all-record-types-notice')
+      if (lacks) expect(notice, ind).toHaveTextContent(ind)
+      else expect(notice, ind).toBeNull()
+      unmount()
+    }
+  }, 60_000)
+
+  it('shows no notice without an industry, or when the link itself asks for every type', () => {
+    const { unmount } = open('')
+    expect(screen.queryByTestId('all-record-types-notice')).toBeNull()
+    unmount()
+    open(`industry=${encodeURIComponent(published[0])}&type=all`)
+    expect(screen.queryByTestId('all-record-types-notice')).toBeNull()
+  })
+})

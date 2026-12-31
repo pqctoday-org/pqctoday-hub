@@ -24,7 +24,6 @@ export const THREAT_STORY: Record<string, string> = {
   'CROSS-009': 'dnssec',
   'CROSS-010': 'routing_origin',
   'GOVID-001': 'passport_gate',
-  'CRIT-002': 'scada',
 }
 
 export interface TourStop {

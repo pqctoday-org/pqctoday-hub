@@ -110,6 +110,7 @@ import {
   canonicalThreatParams,
   criticalityMatches,
   industryAnchorFromHash,
+  industriesLackRecordType,
   industryAnchorSlug,
   isShortThreatQuery,
   MEDIUM_OR_LOW,
@@ -305,6 +306,12 @@ export const ThreatsDashboard: React.FC<{
   const [selectedRecordType, setSelectedRecordType] = useState<ThreatRecordType | null>(() =>
     resolveThreatRecordTypeParam(searchParams.get('type'))
   )
+  // Some industries have published records but no threat scenario, the page's default type: a link
+  // to one opened an empty list. Their list shows every record type, and a line above it says so.
+  const scenarioLess =
+    selectedRecordType === DEFAULT_THREAT_RECORD_TYPE &&
+    industriesLackRecordType(selectedIndustries, DEFAULT_THREAT_RECORD_TYPE, threatsData)
+  const shownRecordType = scenarioLess ? null : selectedRecordType
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') ?? '')
   // UX-4: a sector filter used to hide every Cross-Industry record (NIST IR
   // 8547, OpenSSH, DNSSEC, …) with no way back short of clearing the sector.
@@ -661,7 +668,7 @@ export const ThreatsDashboard: React.FC<{
         !threatMatchesClass(item, selectedClass as ThreatClass)
       )
         return false
-      if (skip !== 'type' && selectedRecordType && getThreatRecordType(item) !== selectedRecordType)
+      if (skip !== 'type' && shownRecordType && getThreatRecordType(item) !== shownRecordType)
         return false
       if (searchQuery) {
         // Lexical floor + semantic supplement.
@@ -690,7 +697,7 @@ export const ThreatsDashboard: React.FC<{
       selectedIndustries,
       selectedCriticality,
       selectedClass,
-      selectedRecordType,
+      shownRecordType,
       searchQuery,
       semanticIdSet,
       selectedNice,
@@ -1162,10 +1169,10 @@ export const ThreatsDashboard: React.FC<{
     severityTile(
       'all',
       'All',
-      selectedRecordType === 'threat scenario'
+      shownRecordType === 'threat scenario'
         ? 'threat scenarios'
-        : selectedRecordType
-          ? THREAT_RECORD_TYPE_LABELS[selectedRecordType].toLowerCase()
+        : shownRecordType
+          ? THREAT_RECORD_TYPE_LABELS[shownRecordType].toLowerCase()
           : 'catalog records'
     ),
     ...(['Critical', 'High'] as const)
@@ -1430,10 +1437,10 @@ export const ThreatsDashboard: React.FC<{
     </p>
   )
   const listTitle =
-    selectedRecordType === 'threat scenario'
+    shownRecordType === 'threat scenario'
       ? 'Threat scenarios'
-      : selectedRecordType
-        ? THREAT_RECORD_TYPE_LABELS[selectedRecordType]
+      : shownRecordType
+        ? THREAT_RECORD_TYPE_LABELS[shownRecordType]
         : 'All catalog records'
   const listBlock = (
     <div className="flex flex-col gap-2">
@@ -1676,7 +1683,7 @@ export const ThreatsDashboard: React.FC<{
           id: 'All',
           label: 'All record types',
           count: facetCounts.allType,
-          pressed: selectedRecordType === null,
+          pressed: shownRecordType === null,
           onToggle: () => {
             setSelectedRecordType(null)
             syncFiltersToUrl({ recordType: null })
@@ -1687,7 +1694,7 @@ export const ThreatsDashboard: React.FC<{
           // `type` comes from the governed ThreatRecordType tuple.
           label: THREAT_RECORD_TYPE_LABELS[type], // eslint-disable-line security/detect-object-injection
           count: facetCounts.byType.get(type) ?? 0,
-          pressed: selectedRecordType === type,
+          pressed: shownRecordType === type,
           onToggle: (on: boolean) => {
             const next = on
               ? type
@@ -2019,6 +2026,17 @@ export const ThreatsDashboard: React.FC<{
             onDismiss={() => setSectorNotice(null)}
           />
         </div>
+      )}
+      {scenarioLess && (
+        <p
+          data-notice
+          role="status"
+          data-testid="all-record-types-notice"
+          className="mb-4 rounded-2xl border border-border bg-muted/30 p-3 text-sm text-foreground"
+        >
+          No threat scenario is published on this page for {selectedIndustries.join(', ')}. Showing
+          all record types instead.
+        </p>
       )}
       {deepLinkNotice && (
         <div data-notice>
