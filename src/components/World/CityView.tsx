@@ -12,14 +12,13 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { Minus, Plus, RotateCcw } from 'lucide-react'
 import emblemUrl from '@/assets/brand-emblem.png'
 import { ChoiceChips } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { PERSONAS } from '@/data/learningPersonas'
 import { usePersonaStore } from '@/store/usePersonaStore'
-import { ALL_BUILDINGS, CITY_BUILDINGS, type CityBuilding } from './cityBuildings'
+import { ALL_BUILDINGS, CITY_BUILDINGS } from './cityBuildings'
 import { makeBuildingBadgeCanvas } from './cityIcons'
 import {
   BUILDING_COLOR,
@@ -85,7 +84,7 @@ import {
 } from './cityLayout'
 import { createRipples, createSky, createSoftShadows, groundFootprint } from './cityLook'
 import { mergeStillParts } from './cityMerge'
-import { createSurfaces, type CitySurfaces, type Surface } from './citySurfaces'
+import { createSurfaces, type Surface } from './citySurfaces'
 import { LIMB_SWING, walkPose } from './robotWalk'
 import {
   buildRoadGraph,
@@ -153,6 +152,16 @@ const GLASS_SKY = 0.65
 const CONTACT_SPREAD = 1.25
 /** Places that lie flat on their own plot, where a contact shadow would only outline the plot. */
 const NO_CONTACT = new Set(['airport', 'container-port'])
+
+/** Places whose round marker stands a little higher, clear of what is on their roof. */
+const TALL_MARKERS = new Set([
+  'bank',
+  'data-centre',
+  'hospital-pharmacy',
+  'power-plant-substation',
+  'telecom-mast-exchange',
+  'water-treatment-plant-dam',
+])
 
 const EXPLAINER_KEY = {
   quantum: 'world-city-quantum-explainer-seen',
@@ -775,7 +784,6 @@ export function CityView({
       g.add(pad)
       fadeable.set(b.id, [ring, accent])
       if (b.id === 'pqc-today') {
-        buildTower(g, b, surfaces)
         // A plain image element: the page's security policy blocks fetch() of the inlined logo.
         const img = new Image()
         const tex = new THREE.Texture(img)
@@ -809,7 +817,6 @@ export function CityView({
       for (const s of spinners) s.traverse((o) => (o.castShadow = false))
       groups.set(b.id, g)
       scene.add(g)
-      if (b.id === 'pqc-today') addContact(b.id, b.x, b.z, 7, 7)
     }
 
     // Dependency links: soft arcs from each building to the shared infrastructure it relies on.
@@ -986,7 +993,7 @@ export function CityView({
     const badgeRimGeo = new THREE.CylinderGeometry(1.9, 1.9, 0.24, 32)
     badgeRimGeo.rotateX(Math.PI / 2)
     const badgeFaceGeo = new THREE.CircleGeometry(1.88, 32)
-    const badgeMastGeo = new THREE.CylinderGeometry(0.11, 0.11, 1.4, 8)
+    const badgeMastGeo = new THREE.CylinderGeometry(0.11, 0.11, 1, 8)
     for (const [bIdx, b] of ALL_BUILDINGS.entries()) {
       const n = b.models.length
       let remaining = n
@@ -1166,7 +1173,11 @@ export function CityView({
               for (const h of holders) {
                 bounds.expandByObject(h)
               }
-              const cx = (bounds.min.x + bounds.max.x) / 2 - g.position.x
+              // The port's marker stands on the quay, not in the middle of its long yard.
+              const cx =
+                b.id === 'container-port'
+                  ? SHORE_X - b.x
+                  : (bounds.min.x + bounds.max.x) / 2 - g.position.x
               const cz = (bounds.min.z + bounds.max.z) / 2 - g.position.z
               const roofY = Math.max(bounds.max.y - g.position.y, 4)
               const tex = new THREE.CanvasTexture(makeBuildingBadgeCanvas(b.id, b.color))
@@ -1174,9 +1185,18 @@ export function CityView({
               tex.anisotropy = 4
               const rimMat = new THREE.MeshStandardMaterial({ color: b.color })
               const faceMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4 })
-              const mast = new THREE.Mesh(badgeMastGeo, rimMat)
-              mast.position.set(cx, roofY + 0.6, cz)
               const landmark = buildRooftopLandmark(b.id)
+              const badgeY = roofY + (landmark || TALL_MARKERS.has(b.id) ? 3.8 : 3.0)
+              // The mast stands on whatever is under it: a dome, a flat roof or a yard.
+              const down = new THREE.Raycaster(
+                new THREE.Vector3(g.position.x + cx, bounds.max.y + 1, g.position.z + cz),
+                new THREE.Vector3(0, -1, 0)
+              )
+              const under = down.intersectObjects(holders, true)[0]
+              const mastFrom = (under ? under.point.y - g.position.y : roofY) - 0.1
+              const mast = new THREE.Mesh(badgeMastGeo, rimMat)
+              mast.scale.y = badgeY - 1.8 - mastFrom
+              mast.position.set(cx, mastFrom + mast.scale.y / 2, cz)
               if (landmark) {
                 landmark.position.set(cx, roofY, cz)
                 landmark.traverse((lo) => {
@@ -1190,7 +1210,7 @@ export function CityView({
                 g.add(landmark)
               }
               const pivot = new THREE.Group()
-              pivot.position.set(cx, roofY + (landmark ? 3.8 : 3.0), cz)
+              pivot.position.set(cx, badgeY, cz)
               pivot.rotation.y = (bIdx * 0.65) % (Math.PI * 2)
               const rimMesh = new THREE.Mesh(badgeRimGeo, rimMat)
               const frontFace = new THREE.Mesh(badgeFaceGeo, faceMat)
@@ -2546,36 +2566,6 @@ export function CityView({
   )
 }
 
-/** The PQC Today tower: the one building drawn here rather than loaded, so its logo can spin on top. */
-function buildTower(g: THREE.Group, b: CityBuilding, surfaces: CitySurfaces) {
-  const wall = new THREE.MeshStandardMaterial({ color: PALETTE.wall })
-  const trim = new THREE.MeshStandardMaterial({ color: b.color })
-  const glass = new THREE.MeshStandardMaterial({ color: PALETTE.glass, roughness: 0.12 })
-  surfaces.dress(wall, { surface: 'stucco' })
-  surfaces.dress(glass, { surface: 'curtain' })
-  const box = (w: number, h: number, d: number, y: number, m: THREE.Material) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m)
-    mesh.position.set(0, y + h / 2, 0)
-    g.add(mesh)
-  }
-  box(7, 24, 7, KERB, wall)
-  box(7.4, 0.6, 7.4, 24.3, trim)
-  // One join for all the bands and one for all the windows.
-  for (const [m, w, h, from] of [
-    [trim, 7.1, 0.3, 2.3],
-    [glass, 7.04, 1.35, 3.15],
-  ] as const) {
-    const bands: THREE.BufferGeometry[] = []
-    for (let y = from; y < 24; y += 2.7)
-      bands.push(new THREE.BoxGeometry(w, h, w).translate(0, y + h / 2, 0))
-    g.add(new THREE.Mesh(mergeGeometries(bands), m))
-    for (const band of bands) band.dispose()
-  }
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 2.5, 12), trim)
-  mast.position.set(0, 26.2, 0)
-  g.add(mast)
-}
-
 /** Stylized electric passenger train (locomotive + 3 carriages) that runs along RAIL_Z. */
 function buildTrain(): THREE.Group {
   const train = new THREE.Group()
@@ -2703,21 +2693,6 @@ function buildRooftopLandmark(buildingId: string): THREE.Group | null {
   const kerbMat = new THREE.MeshStandardMaterial({ color: PALETTE.kerb, roughness: 0.55 })
 
   switch (buildingId) {
-    case 'hospital-pharmacy': {
-      // Bold red cross sign mounted on a crisp white rooftop plinth.
-      const redMat = new THREE.MeshStandardMaterial({
-        color: BUILDING_COLOR['hospital-pharmacy'],
-        roughness: 0.35,
-      })
-      const plinth = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.35, 2.6), wallMat)
-      plinth.position.set(0, 0.18, 0)
-      const barA = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.4, 0.62), redMat)
-      barA.position.set(0, 0.52, 0)
-      const barB = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.4, 2.0), redMat)
-      barB.position.set(0, 0.52, 0)
-      g.add(plinth, barA, barB)
-      return g
-    }
     case 'telecom-mast-exchange': {
       // Tall comms spire + angled parabolic satellite dish.
       const accentMat = new THREE.MeshStandardMaterial({
@@ -2735,61 +2710,6 @@ function buildRooftopLandmark(buildingId: string): THREE.Group | null {
       feed.position.set(1.25, 1.15, 0.85)
       feed.rotation.set(0.55, 0, -0.45)
       g.add(spire, cross, dish, feed)
-      return g
-    }
-    case 'power-plant-substation': {
-      // Twin cooling vents + angled solar panel strip.
-      const solarMat = new THREE.MeshStandardMaterial({
-        color: BUILDING_COLOR['pqc-today'],
-        roughness: 0.25,
-      })
-      const trimMat = new THREE.MeshStandardMaterial({
-        color: BUILDING_COLOR['power-plant-substation'],
-        roughness: 0.4,
-      })
-      for (const sx of [-1.2, 0.2]) {
-        const vent = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 1.4, 12), kerbMat)
-        vent.position.set(sx, 0.7, -0.8)
-        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.14, 12), trimMat)
-        rim.position.set(sx, 1.42, -0.8)
-        g.add(vent, rim)
-      }
-      const solar = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.1, 1.25), solarMat)
-      solar.position.set(0.4, 0.55, 1.1)
-      solar.rotation.x = 0.35
-      g.add(solar)
-      return g
-    }
-    case 'data-centre': {
-      // Bank of rooftop HVAC chillers + status bar.
-      const accentMat = new THREE.MeshStandardMaterial({
-        color: BUILDING_COLOR['data-centre'],
-        roughness: 0.35,
-      })
-      for (const sx of [-1.2, 0, 1.2]) {
-        const chiller = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.65, 1.5), steelMat)
-        chiller.position.set(sx, 0.33, -0.6)
-        g.add(chiller)
-      }
-      const strip = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.16, 0.28), accentMat)
-      strip.position.set(0, 0.74, -0.6)
-      g.add(strip)
-      return g
-    }
-    case 'bank': {
-      // Classical vault dome + trim ring.
-      const goldMat = new THREE.MeshStandardMaterial({
-        color: BUILDING_COLOR['power-plant-substation'],
-        roughness: 0.3,
-      })
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.45, 0.4, 16), wallMat)
-      base.position.set(0, 0.2, 0)
-      const dome = new THREE.Mesh(
-        new THREE.SphereGeometry(1.15, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2),
-        goldMat
-      )
-      dome.position.set(0, 0.38, 0)
-      g.add(base, dome)
       return g
     }
     case 'water-treatment-plant-dam': {
