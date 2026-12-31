@@ -269,7 +269,43 @@ function exitLaneHasRoom(
 
 /** Distance from an intersection node centre where a vehicle's centre sits when its nose is at the stop line. */
 // Far enough back that the corner of a turning bus passes a waiting car.
-const stopDist = (v: RoadVehicle) => TURN_R + v.halfLen + 2.4
+const stopDist = (v: RoadVehicle) => TURN_R + v.halfLen + 2.7
+
+/** Room kept between a turning vehicle's sides and everyone else. */
+const SWEEP_MARGIN = 0.5
+
+/**
+ * True if `v`, turning at `v.to` towards `next`, would brush against someone on its way round: a long
+ * vehicle swings its nose and tail beyond its own lane.
+ */
+function sweepsInto(v: RoadVehicle, next: Node, vehicles: RoadVehicle[]): boolean {
+  const [inDx, inDz] = dirOf(v.from, v.to)
+  const [outDx, outDz] = dirOf(v.to, next)
+  if (inDx * outDx + inDz * outDz > 0.7) return false
+  const [x, z] = lanePoint(v.to.x - inDx * TURN_R, v.to.z - inDz * TURN_R, inDx, inDz)
+  const ghost: RoadVehicle = { ...v, x, z, pendingNext: null }
+  beginCrossingOrTurn(ghost, next)
+  const near = vehicles.filter(
+    (o) => o !== v && Math.hypot(o.x - v.to.x, o.z - v.to.z) < v.halfLen + o.halfLen + 9
+  )
+  if (near.length === 0) return false
+  const tr = ghost.turning!
+  for (let k = 0; k <= 12; k++) {
+    placeOnTurn(ghost, tr, k / 12)
+    if (near.some((o) => vehiclesOverlap(ghost, o, SWEEP_MARGIN))) return true
+  }
+  return false
+}
+
+/** Where a vehicle is and which way it points, `u` of the way round its turn. */
+function placeOnTurn(v: RoadVehicle, tr: ActiveTurn, u: number): void {
+  const inv = 1 - u
+  v.x = inv * inv * tr.sx + 2 * inv * u * tr.cx + u * u * tr.ex
+  v.z = inv * inv * tr.sz + 2 * inv * u * tr.cz + u * u * tr.ez
+  const tx = 2 * inv * (tr.cx - tr.sx) + 2 * u * (tr.ex - tr.cx)
+  const tz = 2 * inv * (tr.cz - tr.sz) + 2 * u * (tr.ez - tr.cz)
+  if (tx * tx + tz * tz > 1e-6) v.turn = Math.atan2(-tz, tx)
+}
 
 /** True if any other vehicle's footprint is physically inside the intersection box around `node`. */
 function intersectionBoxBusy(
@@ -426,7 +462,9 @@ export function stepRoadTraffic(vehicles: RoadVehicle[], dt: number): void {
         const candidates = pickCandidateNodes(a)
         const busy = intersectionBoxBusy(a, a.to, vehicles, heldBy)
         const openNext = !busy
-          ? (candidates.find((cand) => exitLaneHasRoom(a, a.to, cand, vehicles)) ?? null)
+          ? (candidates.find(
+              (cand) => exitLaneHasRoom(a, a.to, cand, vehicles) && !sweepsInto(a, cand, vehicles)
+            ) ?? null)
           : null
 
         if (openNext && rem <= 0.6) {
@@ -475,15 +513,7 @@ export function stepRoadTraffic(vehicles: RoadVehicle[], dt: number): void {
     if (v.turning) {
       const tr = v.turning
       tr.u = Math.min(1, tr.u + dist / tr.len)
-      const u = tr.u
-      const inv = 1 - u
-      v.x = inv * inv * tr.sx + 2 * inv * u * tr.cx + u * u * tr.ex
-      v.z = inv * inv * tr.sz + 2 * inv * u * tr.cz + u * u * tr.ez
-      const tx = 2 * inv * (tr.cx - tr.sx) + 2 * u * (tr.ex - tr.cx)
-      const tz = 2 * inv * (tr.cz - tr.sz) + 2 * u * (tr.ez - tr.cz)
-      if (tx * tx + tz * tz > 1e-6) {
-        v.turn = Math.atan2(-tz, tx)
-      }
+      placeOnTurn(v, tr, tr.u)
       if (tr.u >= 1) {
         v.from = tr.nextFrom
         v.to = tr.nextTo
