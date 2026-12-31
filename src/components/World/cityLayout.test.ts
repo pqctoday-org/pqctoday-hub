@@ -121,10 +121,10 @@ describe('city layout (Austin-to-Texas-Coast miniature)', () => {
     expect(cityPieces()).toEqual(cityPieces())
   })
 
-  it('ties every cab, robot, rover, drone and satellite to a service of the building it opens, clear of the lots', () => {
+  it('ties every cab, robot, rover and drone to a service of the building it opens, clear of the lots', () => {
     const machines = cityPieces().filter((p) => p.opens)
     expect(new Set(machines.map((p) => p.model))).toEqual(
-      new Set(['robocab', 'robot', 'delivery-rover', 'drone', 'satellite-leo'])
+      new Set(['robocab', 'robot', 'delivery-rover', 'drone'])
     )
     for (const m of machines) {
       const b = ALL_BUILDINGS.find((x) => x.id === m.opens?.buildingId)
