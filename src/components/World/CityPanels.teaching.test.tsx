@@ -14,6 +14,8 @@ import {
 } from './CityPanels'
 import { CITY_STORIES, storiesForBuilding, storiesForUseCase, type CityStory } from './cityStories'
 import { buildingThreats } from './cityThreats'
+import { CityText } from './CityText'
+import { EXPLAINED_PATTERN, GLOSSARY_WORDS } from './cityWords'
 import { isQuantumExposed, type BreakMode } from './worldCrypto'
 import { freeCityArea, readingCardArea } from './worldCardLayout'
 
@@ -39,6 +41,39 @@ function fixLine(id: string) {
   fireEvent.click(screen.getByRole('button', { name: /The protection/ }))
   return document.querySelector('[data-migration-line]')
 }
+
+describe('the words of a story', () => {
+  it('explain each abbreviation of the glossary where it first stands, on every step', async () => {
+    // A word is a button once the glossary, loaded on first use, is in.
+    render(
+      <MemoryRouter>
+        <CityText>TLS</CityText>
+      </MemoryRouter>
+    )
+    await screen.findByRole('button', { name: /TLS/ })
+    let explained = 0
+    for (const s of CITY_STORIES) {
+      const { unmount } = openStory(s)
+      for (const [n, step] of s.steps.entries()) {
+        const words = (step.text.match(EXPLAINED_PATTERN) ?? []).filter((w) =>
+          Object.hasOwn(GLOSSARY_WORDS, w)
+        )
+        if (words.length === 0) continue
+        fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Step ${n + 1}:`) }))
+        const text = screen.getByText(
+          (_, el) => el?.tagName === 'P' && el.textContent === step.text
+        )
+        const buttons = within(text)
+          .getAllByRole('button')
+          .map((b) => b.textContent)
+        expect(buttons, `${s.id} step ${n + 1}`).toEqual([...new Set(words)])
+        explained += words.length
+      }
+      unmount()
+    }
+    expect(explained).toBeGreaterThan(0)
+  })
+})
 
 describe('the fix step', () => {
   it('names a role that works on the fix, never the general reader', () => {
