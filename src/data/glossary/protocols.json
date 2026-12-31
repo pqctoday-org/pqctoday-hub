@@ -537,7 +537,7 @@
     "relatedModule": "/learn/energy-utilities-pqc",
     "complexity": "advanced",
     "category": "protocol",
-    "industries": "Critical Infrastructure / Energy"
+    "industries": "Critical Infrastructure / Energy & OT"
   },
   {
     "id": "dnp3-sa",
@@ -548,7 +548,7 @@
     "relatedModule": "/learn/energy-utilities-pqc",
     "complexity": "advanced",
     "category": "protocol",
-    "industries": "Critical Infrastructure / Energy"
+    "industries": "Critical Infrastructure / Energy & OT"
   },
   {
     "id": "dlms-cosem",
@@ -560,7 +560,7 @@
     "complexity": "advanced",
     "category": "protocol",
     "place": "PQC-REGION-GLOBAL",
-    "industries": "Critical Infrastructure / Energy; Internet of Things (IoT)"
+    "industries": "Critical Infrastructure / Energy & OT; Internet of Things (IoT)"
   },
   {
     "id": "iccp-tase-2",
@@ -571,7 +571,7 @@
     "relatedModule": "/learn/energy-utilities-pqc",
     "complexity": "advanced",
     "category": "protocol",
-    "industries": "Critical Infrastructure / Energy"
+    "industries": "Critical Infrastructure / Energy & OT"
   },
   {
     "id": "dicom",
@@ -658,7 +658,7 @@
     "relatedModule": "/learn/aerospace-pqc",
     "complexity": "advanced",
     "category": "protocol",
-    "industries": "Aerospace / Aviation"
+    "industries": "Aerospace / Aviation / Space"
   },
   {
     "id": "cpdlc",
@@ -669,7 +669,7 @@
     "relatedModule": "/learn/aerospace-pqc",
     "complexity": "advanced",
     "category": "protocol",
-    "industries": "Aerospace / Aviation"
+    "industries": "Aerospace / Aviation / Space"
   },
   {
     "id": "ads-b",
@@ -680,7 +680,7 @@
     "relatedModule": "/learn/aerospace-pqc",
     "complexity": "advanced",
     "category": "protocol",
-    "industries": "Aerospace / Aviation"
+    "industries": "Aerospace / Aviation / Space"
   },
   {
     "id": "agent-to-agent-authentication",
