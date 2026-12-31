@@ -65,8 +65,8 @@ const CITES_ITS_SOURCE = new Map([
   ],
 ])
 
-/** Its source describes an ordinary sign-in flaw: the story says so and claims no AI. */
-const SOURCE_WITHOUT_AI = new Set(['cab_fleet_control_ai'])
+/** Its source describes an ordinary sign-in flaw, so the story claims no AI and is not an AI story. */
+const RESEARCH_WITHOUT_AI = 'cab_fleet_control_ai'
 
 /** Pictures not drawn or not yet seen by the owner. Empty before the release. */
 const AWAITING_PICTURES = new Set<string>([])
@@ -78,17 +78,16 @@ const AWAITING_A_RECORD = new Set(['charging'])
 const ROW_LANDING_SEPARATELY = new Map<string, string>([])
 
 describe('city stories', () => {
-  it('belong to a real use case or building, each with at most one AI story and one other', () => {
+  it('belong to a real use case or building, each with at most one story of a kind', () => {
     expect(CITY_STORIES.length).toBeGreaterThan(30)
     const owners: string[] = []
     for (const s of CITY_STORIES) {
       expect(!!s.useCaseId !== !!s.buildingId, s.id).toBe(true)
       if (s.useCaseId) expect(useCases.has(s.useCaseId), s.id).toBe(true)
       if (s.buildingId) expect(buildings.has(s.buildingId), s.id).toBe(true)
-      // A building tells one story; a use case may tell an AI attack beside its other break.
-      owners.push(
-        s.useCaseId ? `${s.useCaseId}${s.kind === 'ai' ? ':ai' : ''}` : `building:${s.buildingId}`
-      )
+      // A building tells one story. A use case may tell more than one, told apart by their kind, which
+      // is what the button that opens each of them says.
+      owners.push(s.useCaseId ? `${s.useCaseId}:${s.kind}` : `building:${s.buildingId}`)
     }
     expect(new Set(owners).size).toBe(owners.length)
     expect(new Set(CITY_STORIES.map((s) => s.id)).size).toBe(CITY_STORIES.length)
@@ -220,7 +219,7 @@ describe('city stories', () => {
       expect(text, s.id).not.toMatch(/RSA-sig|RSA-kex/)
       if (s.kind === 'quantum') expect(cause, s.id).toMatch(/quantum computer/)
       if (s.kind === 'ai') expect(text, s.id).not.toMatch(breaksMaths)
-      if (s.kind === 'ai' && !SOURCE_WITHOUT_AI.has(s.id)) {
+      if (s.kind === 'ai') {
         expect(cause, s.id).toMatch(/\bAI\b/)
         // An AI-assisted attack is named in the story itself, not only in its label.
         expect(
@@ -230,7 +229,7 @@ describe('city stories', () => {
           s.id
         ).toBe(true)
       }
-      if (s.kind === 'other') expect(cause, s.id).toMatch(/cryptography holds/)
+      if (s.kind === 'other') expect(cause, s.id).toMatch(/cryptography holds|No cryptography is /)
     }
   })
 
@@ -252,12 +251,11 @@ describe('city stories', () => {
         s.steps.some((x) => says.test(x.text)),
         s.id
       ).toBe(s.basis !== undefined)
-    for (const id of SOURCE_WITHOUT_AI) {
-      const s = CITY_STORIES.find((x) => x.id === id)!
-      const mentions = [s.cause, ...s.steps.map((x) => x.text)].join(' ').match(/\bAI\b/g)
-      expect(mentions, id).toHaveLength(1)
-      expect(s.steps.find((x) => x.phase === 'impact')?.text, id).toMatch(/does not mention AI/)
-    }
+    const plain = CITY_STORIES.find((x) => x.id === RESEARCH_WITHOUT_AI)!
+    expect(plain.kind).toBe('other')
+    expect([plain.title, plain.cause, ...plain.steps.map((x) => x.text)].join(' ')).not.toMatch(
+      /\bAI\b/
+    )
   })
 
   it('show each PQC Today role by its duties, with no break and no attacker', () => {

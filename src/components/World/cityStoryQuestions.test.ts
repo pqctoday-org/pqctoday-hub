@@ -41,6 +41,13 @@ describe('City story questions', () => {
     expect(questionForStory(id)?.id).toBe(id)
   })
 
+  it.each(entries)('%s: says why each wrong option is wrong, without a stock phrase', (_, q) => {
+    const wrong = q.options.filter((o) => o.id !== q.correctId)
+    for (const o of wrong) expect(o.why, o.label).toMatch(/^[A-Z“].{20,}[.]$/)
+    expect(new Set(wrong.map((o) => o.why)).size).toBe(3)
+    expect(q.options.find((o) => o.id === q.correctId)?.why).toBeUndefined()
+  })
+
   it.each(entries)('%s: is answered by the current text of its story', (id, q) => {
     const story = byId.get(id) as CityStory
     const parts = [story.cause ?? '', ...story.steps.map((s) => s.text)]

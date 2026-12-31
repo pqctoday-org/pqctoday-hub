@@ -14,6 +14,7 @@ import {
 } from './CityPanels'
 import { CITY_STORIES, storiesForBuilding, storiesForUseCase, type CityStory } from './cityStories'
 import { buildingThreats } from './cityThreats'
+import { questionForStory } from './cityStoryQuestions'
 import { CityText } from './CityText'
 import { EXPLAINED_PATTERN, GLOSSARY_WORDS } from './cityWords'
 import { isQuantumExposed, type BreakMode } from './worldCrypto'
@@ -93,12 +94,16 @@ describe('the fix step', () => {
     )
   })
 
-  it('keeps key exchange and signatures apart, and says when no replacement is named', () => {
-    const line = fixLine('cloud_backup')
-    expect(line).toHaveTextContent('Replacement: ML-KEM (FIPS 203)')
-    expect(line).toHaveTextContent(
-      'Signatures. Today: RSA → Replacement: none recorded for this use yet'
-    )
+  it('names only the replacements on record: none stands empty beside the fix', () => {
+    for (const s of CITY_STORIES) {
+      const { unmount } = openStory(s)
+      fireEvent.click(screen.getByRole('button', { name: /The protection/ }))
+      const viewer = document.querySelector('[data-world-story]')
+      expect(viewer, s.id).not.toHaveTextContent(/none recorded for this use yet/)
+      if (s.kind === 'other')
+        expect(viewer, s.id).not.toHaveTextContent(/for adopting post-quantum algorithms/)
+      unmount()
+    }
   })
 
   it('says when the replacement is only proposed', () => {
@@ -171,10 +176,8 @@ describe('a story’s header and source', () => {
     let nextStepBlocks = 0
     for (const s of CITY_STORIES) {
       const { unmount } = openStory(s)
-      const source = [...document.querySelectorAll('p')].find((p) =>
-        p.textContent?.startsWith('Source: ')
-      )
-      expect(source, s.id).toBeDefined()
+      const source = document.querySelector('[data-story-source]')
+      expect(source, s.id).toHaveTextContent(/Sources?: /)
       if (s.recordId) expect(source, s.id).not.toHaveTextContent(s.recordId)
       for (const n of s.steps.keys()) {
         fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Step ${n + 1}:`) }))
@@ -362,6 +365,27 @@ describe('a story’s check question', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
     expect(screen.getByRole('button', { name: 'Done' })).toBeVisible()
     expect(screen.queryByRole('button', { name: /Answer one|Skip the/ })).toBeNull()
+  })
+
+  it('says what is wrong with a wrong choice, keeps the right one back, and lets the reader retry', () => {
+    for (const s of CITY_STORIES) {
+      const q = questionForStory(s.id)!
+      const wrong = q.options.find((o) => o.id !== q.correctId)!
+      const right = q.options.find((o) => o.id === q.correctId)!
+      const { unmount } = openStory(s)
+      lastStep()
+      fireEvent.click(screen.getByRole('radio', { name: wrong.label }))
+      fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
+      expect(screen.getByRole('status'), s.id).toHaveTextContent(`Not quite. ${wrong.why}`)
+      expect(document.querySelector('[data-answer-mark="correct"]'), s.id).toBeNull()
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+      expect(screen.getByRole('radio', { name: wrong.label }), s.id).not.toBeChecked()
+      fireEvent.click(screen.getByRole('radio', { name: right.label }))
+      fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
+      expect(screen.getByRole('status'), s.id).toHaveTextContent(`Correct. ${q.explanation}`)
+      expect(screen.queryByRole('button', { name: 'Try again' }), s.id).toBeNull()
+      unmount()
+    }
   })
 
   it('is left out for a story without one, which then ends with Done', () => {

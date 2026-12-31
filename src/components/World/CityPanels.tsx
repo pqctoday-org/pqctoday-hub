@@ -2,7 +2,7 @@
 // The city's cards and controls, drawn in the Hub's shared Storybook Blue grammar: hover card,
 // building panel, use-case card, picture-story viewer, the critical-threats tour card, the legend
 // and the first-time explainer of the two quantum attack types.
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import {
   CHIP_FAMILIES,
   Chip,
@@ -84,9 +84,11 @@ import { QuantumLevels } from './QuantumLevels'
 import { useReadingPanel } from './useReadingPanel'
 import { threatIdsForStory } from './threatWorldTargets'
 import { worldStoryHref } from './worldHref'
-import { publisherInWords, storyRecord } from './cityRecords'
+import { publisherInWords, storyRecord, type NamedRecord } from './cityRecords'
+import { sourcesOfStory } from './cityStorySources'
 import { BuildingQuestionCount, CityProgressLine, StoryCheck } from './CityProgressParts'
 import { questionForStory } from './cityStoryQuestions'
+import { StoryStepContext, stepFromAddress } from './storyStep'
 import {
   STORY_BASIS_HINT,
   STORY_BASIS_LABEL,
@@ -96,6 +98,8 @@ import {
   openingStep,
   type CityStory,
   type CityStoryStep,
+  type CitedSource,
+  type StoryPhase,
 } from './cityStories'
 import {
   THREAT_STORY,
@@ -312,10 +316,15 @@ function AttackKindTag({ kind }: { kind: 'decryptLater' | 'forgeLater' }) {
 }
 
 /** The attacker's side of a break: who benefits and what they get. */
-function WhoGains({ gain }: { gain: AttackerGain }) {
+type CitedDocument = Pick<CitedSource, 'title' | 'publisher' | 'url'>
+
+function WhoGains({ gain, example }: { gain: AttackerGain; example?: boolean }) {
   return (
     <span className="mt-1 block rounded-lg border-2 border-dashed border-border px-2 py-1 text-xs text-fg2">
-      <span className="font-bold text-foreground">Who gains: {gain.actor}. </span>
+      <span className="font-bold text-foreground">
+        {example ? 'Who gains, in our example: ' : 'Who gains: '}
+        {gain.actor}.{' '}
+      </span>
       <CityText>{gain.gain}</CityText>
     </span>
   )
@@ -1823,14 +1832,23 @@ export function UseCaseCard({
 }
 
 /** Today's algorithms, what replaces each with its standard, and how far the move has come. */
-function MigrationLine({ useCase }: { useCase: IndustryUseCase }) {
-  const paths = migrationPaths(useCase)
+function MigrationLine({
+  useCase,
+  named = false,
+}: {
+  useCase: IndustryUseCase
+  /** Only the parts whose replacement is recorded: a story's fix, just above, names its own. */
+  named?: boolean
+}) {
+  const all = migrationPaths(useCase)
+  const paths = named ? all.filter((p) => p.replacements.length > 0) : all
   if (paths.length === 0) return null
   // The algorithms' standards may be final while the sector's own are not: say whose status it is.
   const status = MIGRATION_STATUS_FOR_USE[useCase.migrationStatus]
   const proposed = useCase.pqcClaimBasis === 'proposed'
   return (
     <div className="grid gap-1 text-sm text-foreground" data-migration-line>
+      {named && <p className="text-xs text-fg2">From our own record of this service:</p>}
       {paths.map((p) => (
         <p key={p.group}>
           {paths.length > 1 && <span className="font-bold">{p.label}. </span>}
@@ -1867,7 +1885,10 @@ function FixLinks({
 }) {
   const lesson = step.lesson ? learnLink(step.lesson) : undefined
   // Only a quantum break is fixed by moving to the replacement algorithms.
-  const path = story.kind === 'quantum' && useCase && migrationPaths(useCase).length > 0
+  const path =
+    story.kind === 'quantum' &&
+    useCase &&
+    migrationPaths(useCase).some((p) => p.replacements.length > 0)
   const fixDetail = [
     story.quantumAttack ? HOW_THE_FIX_STOPS_IT[story.quantumAttack] : '',
     // How far post-quantum adoption has come says nothing about a fix that is not cryptography.
@@ -1879,7 +1900,7 @@ function FixLinks({
     .join(' ')
   return (
     <div className="mt-2 space-y-2 rounded-xl border-2 border-border p-2.5">
-      {path && <MigrationLine useCase={useCase} />}
+      {path && <MigrationLine useCase={useCase} named />}
       {fixDetail && (
         <p className="text-xs text-fg2">
           <CityText>{fixDetail}</CityText>
@@ -1938,59 +1959,114 @@ function StoryThreatsLine({ story }: { story: CityStory }) {
   )
 }
 
-function StoryProvenanceLine({ story }: { story: CityStory }) {
-  if (story.recordId) {
-    const source = storyRecord(story.recordId)
+/** One document by its title and publisher, as a link: the Hub's own record of it, or the document. */
+function DocumentName({ record, cited }: { record?: NamedRecord; cited?: CitedDocument }) {
+  const document = record ? record.document : cited
+  const toRecord = record && (
+    <Link to={record.href} className="font-medium text-primary hover:underline">
+      {record.title}
+    </Link>
+  )
+  if (document)
     return (
-      <p className="mt-2.5 rounded-xl border border-border bg-muted/40 px-2.5 py-1.5 text-xs text-fg2">
-        <span className="font-semibold text-foreground">Source: </span>
-        <Link to={source.href} className="font-medium text-primary hover:underline">
-          {source.title}
-        </Link>{' '}
-        (
-        {source.publisher && (
-          <>
-            <CityText>{publisherInWords(source.publisher)}</CityText>,{' '}
-          </>
-        )}
-        {source.place})
-      </p>
-    )
-  }
-  if (story.citedSource) {
-    return (
-      <p className="mt-2.5 rounded-xl border border-border bg-muted/40 px-2.5 py-1.5 text-xs text-fg2">
-        <span className="font-semibold text-foreground">Source: </span>
+      <>
         <a
-          href={story.citedSource.url}
+          href={document.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-0.5 font-medium text-primary hover:underline"
+          className="font-medium text-primary hover:underline"
         >
-          {story.citedSource.title}
-          <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden />
+          {document.title}
+          <ArrowUpRight className="inline h-3 w-3" aria-hidden />
         </a>{' '}
-        ({story.citedSource.publisher}){' '}
-        {story.citedSource.alsoUrl && (
+        (
+        {record ? (
           <>
-            and{' '}
-            <a
-              href={story.citedSource.alsoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-0.5 font-medium text-primary hover:underline"
-            >
-              {story.citedSource.alsoTitle}
-              <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden />
-            </a>{' '}
-            ({story.citedSource.alsoPublisher}){' '}
+            {record.place}: {toRecord}
+          </>
+        ) : (
+          cited?.publisher
+        )}
+        )
+      </>
+    )
+  if (!record) return null
+  return (
+    <>
+      {toRecord} (
+      {record.publisher && (
+        <>
+          <CityText>{publisherInWords(record.publisher)}</CityText>,{' '}
+        </>
+      )}
+      {record.place}
+      {record.unverified && ', where it is not yet verified'})
+    </>
+  )
+}
+
+const documentTitle = (record?: NamedRecord, cited?: CitedDocument): string =>
+  (record?.document ?? record ?? cited)?.title ?? ''
+
+/** What the documents say about this step, each beside its name; or that the step is our own. */
+function StoryProvenanceLine({ story, phase }: { story: CityStory; phase: StoryPhase }) {
+  const record = story.recordId ? storyRecord(story.recordId) : undefined
+  const cited = story.citedSource
+  if (!record && !cited) return null
+  const { sources, retells } = sourcesOfStory(story.id)
+  const said = sources.filter((s) => s.says[phase])
+  // Every document of the story is named on every step, its own source first.
+  const others = sources.flatMap((s) => (s.recordId ? [storyRecord(s.recordId)] : []))
+  return (
+    <div
+      data-story-source
+      className="mt-2.5 grid gap-1 rounded-xl border border-border bg-muted/40 px-2.5 py-1.5 text-xs text-fg2"
+    >
+      {said.map((s) => (
+        <p key={s.recordId ?? 'own'} data-source-says>
+          <span className="font-semibold text-foreground">What the source says: </span>
+          <CityText>{s.says[phase] ?? ''}</CityText>
+          {sources.length > 1 && (
+            <> ({documentTitle(s.recordId ? storyRecord(s.recordId) : record, cited)})</>
+          )}
+        </p>
+      ))}
+      {said.length === 0 && (
+        <p data-own-explanation>
+          {retells?.includes(phase)
+            ? 'This step retells what the source says.'
+            : phase === 'fix'
+              ? 'This advice is ours, not the source’s.'
+              : 'This step is our own explanation, not a statement of the source.'}
+        </p>
+      )}
+      <p>
+        <span className="font-semibold text-foreground">
+          {others.length > 0 || cited?.alsoUrl ? 'Sources: ' : 'Source: '}
+        </span>
+        <DocumentName record={record} cited={cited} />
+        {cited?.alsoUrl && cited.alsoTitle && cited.alsoPublisher && (
+          <>
+            {' and '}
+            <DocumentName
+              cited={{
+                title: cited.alsoTitle,
+                publisher: cited.alsoPublisher,
+                url: cited.alsoUrl,
+              }}
+            />
           </>
         )}
-        · copy saved {story.citedSource.savedOn}
+        {others.map((r) => (
+          <Fragment key={r.href}>
+            {'; '}
+            <DocumentName record={r} />
+          </Fragment>
+        ))}
+        {cited && ` · copy saved ${cited.savedOn}`}
       </p>
-    )
-  }
-  return null
+    </div>
+  )
 }
 
 export function StoryViewer({
@@ -2019,10 +2095,26 @@ export function StoryViewer({
     story.kind === 'quantum'
       ? useCase
       : undefined
-  const [i, setI] = useState(() => openingStep(story, mode))
+  const inAddress = useContext(StoryStepContext)
+  const [own, setOwn] = useState(() => openingStep(story, mode))
+  // On the City page the step is kept in the address; a viewer drawn on its own keeps it itself.
+  const i = !inAddress
+    ? own
+    : inAddress.storyId === story.id
+      ? stepFromAddress(inAddress.raw, story.steps.length)
+      : openingStep(story, mode)
+  const setI = useCallback(
+    (n: number) => {
+      const to = Math.min(Math.max(n, 0), story.steps.length - 1)
+      if (inAddress) inAddress.setStep(story.id, to)
+      else setOwn(to)
+    },
+    [inAddress, story]
+  )
   const step = story.steps[i]
   const last = story.steps.length - 1
   const reportedCase = reportedCaseForStory(story)
+  const fromRealCase = aiStoryBasis(story) === 'reported'
   const panel = useReadingPanel(onClose, { returnFocus })
   const touchStartX = useRef<number | null>(null)
   const answered = useCityProgressStore((s) => s.answeredStoryIds.includes(story.id))
@@ -2041,12 +2133,12 @@ export function StoryViewer({
       if (!(e.target instanceof Node) || !panel.current?.contains(e.target)) return
       // In the check question the arrow keys choose an answer.
       if (e.target instanceof HTMLInputElement) return
-      if (e.key === 'ArrowRight') setI((n) => Math.min(last, n + 1))
-      if (e.key === 'ArrowLeft') setI((n) => Math.max(0, n - 1))
+      if (e.key === 'ArrowRight') setI(i + 1)
+      if (e.key === 'ArrowLeft') setI(i - 1)
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [last, panel])
+  }, [i, setI, panel])
   const phaseLabel = {
     normal: 'When it works',
     breach: 'The break',
@@ -2070,8 +2162,8 @@ export function StoryViewer({
         const endX = e.changedTouches[0]?.clientX
         if (startX === null || endX === undefined) return
         const delta = endX - startX
-        if (delta <= -45) setI((n) => Math.min(last, n + 1))
-        else if (delta >= 45) setI((n) => Math.max(0, n - 1))
+        if (delta <= -45) setI(i + 1)
+        else if (delta >= 45) setI(i - 1)
       }}
       className={
         fullScreen
@@ -2138,9 +2230,10 @@ export function StoryViewer({
               alt={`${step.title}. ${step.text}`}
               label={`${story.title} — ${step.title}`}
               frameClassName="mx-auto max-w-full rounded-2xl border border-border bg-muted"
-              // Smaller where a question follows, so the text and the question come up the panel.
-              imgClassName={`mx-auto block aspect-[3/2] w-auto max-w-full object-contain ${
-                hasQuestion ? 'max-h-[26dvh]' : 'max-h-[42dvh]'
+              // Sized by its width, so its place is kept before the picture has arrived. Smaller where
+              // a question follows, so the text and the question come up the panel.
+              imgClassName={`mx-auto block aspect-[3/2] h-auto w-full object-contain ${
+                hasQuestion ? 'max-w-[39dvh]' : 'max-w-[63dvh]'
               }`}
             />
           ) : step.phase !== 'attacker' ? null : (
@@ -2151,6 +2244,7 @@ export function StoryViewer({
           )}
           <p className={`${eyebrow} mt-3`}>
             {phaseLabel[step.phase]} · step {i + 1} of {story.steps.length}
+            {asks && ' · a question follows'}
           </p>
           <p className="font-display text-base font-semibold text-foreground">{step.title}</p>
           <p className="text-sm text-fg2">
@@ -2176,7 +2270,7 @@ export function StoryViewer({
           )}
           {(step.phase === 'attacker' || step.phase === 'impact') && story.gain && (
             <p className="mt-2 text-sm">
-              <WhoGains gain={story.gain} />
+              <WhoGains gain={story.gain} example={!fromRealCase} />
             </p>
           )}
           {i === last && <StoryCheck key={story.id} storyId={story.id} />}
@@ -2185,7 +2279,7 @@ export function StoryViewer({
               Skip the question
             </Button>
           )}
-          <StoryProvenanceLine story={story} />
+          <StoryProvenanceLine story={story} phase={step.phase} />
           <StoryThreatsLine story={story} />
           {i === last && story.kind === 'ai' && (
             <section className="mt-3" aria-label="What to do next">

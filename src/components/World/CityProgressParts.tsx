@@ -30,6 +30,7 @@ export function StoryCheck({ storyId }: { storyId: string }) {
             setAnswer(storyId, { picked: answer?.picked ?? [], checked: true })
             recordAnswer(storyId)
           },
+          onRetry: () => setAnswer(storyId, { picked: [], checked: false }),
         }}
       />
     </div>

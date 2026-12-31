@@ -21,6 +21,7 @@ import { ALL_BUILDINGS, CITY_BUILDINGS } from '../cityBuildings'
 import { hasUnlistedProtocols } from '../cityLinks'
 import type { MachineLink } from '../cityLayout'
 import { storiesForBuilding, storiesForUseCase, storyById, type CityStory } from '../cityStories'
+import { StoryStepContext } from '../storyStep'
 import { GLOBE_EXAMPLE_SITE, globeLayersOf } from '../globeCrypto'
 import { useCityFacts } from '../useCityFacts'
 import { WORLD_INTRO_TITLE, useWorldIntro } from '../useWorldIntro'
@@ -65,6 +66,7 @@ export function MobileWorldView() {
     activeBuildingId,
     activeUseCaseId,
     activeStoryId,
+    storyStep,
     activeRoomId,
     highlightThreatId,
     rawTab,
@@ -487,22 +489,24 @@ export function MobileWorldView() {
 
       {/* Full-screen swipeable StoryViewer */}
       {story && (
-        <StoryViewer
-          key={story.id}
-          fullScreen
-          story={story}
-          useCase={story.useCaseId ? useCases.get(story.useCaseId) : undefined}
-          mode={mode}
-          onClose={() => selectStory(null)}
-          // The building's sheet is drawn anew: its place in the list keeps the focus meanwhile.
-          returnFocus={() =>
-            selected
-              ? document.querySelector<HTMLElement>(
-                  `[data-place="${selected.id}"], [data-map-building="${selected.id}"]`
-                )
-              : null
-          }
-        />
+        <StoryStepContext.Provider value={storyStep}>
+          <StoryViewer
+            key={story.id}
+            fullScreen
+            story={story}
+            useCase={story.useCaseId ? useCases.get(story.useCaseId) : undefined}
+            mode={mode}
+            onClose={() => selectStory(null)}
+            // The building's sheet is drawn anew: its place in the list keeps the focus meanwhile.
+            returnFocus={() =>
+              selected
+                ? document.querySelector<HTMLElement>(
+                    `[data-place="${selected.id}"], [data-map-building="${selected.id}"]`
+                  )
+                : null
+            }
+          />
+        </StoryStepContext.Provider>
       )}
     </div>
   )

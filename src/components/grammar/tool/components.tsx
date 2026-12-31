@@ -985,7 +985,8 @@ export function OperationLog({
 export interface CheckQuestion {
   id: string
   prompt: string
-  options: { id: string; label: string }[]
+  /** `why`: for a wrong option, what is wrong with it, said when the learner chose it. */
+  options: { id: string; label: string; why?: string }[]
   correctId: string
   explanation: string
   /** More than one right answer: the options are check boxes, and the answer is the whole set. Overrides `correctId`. */
@@ -1011,6 +1012,8 @@ export interface CheckYourselfController {
   /** The questions whose answer has been checked. */
   checked: Record<string, boolean>
   onCheck: (question: CheckQuestion) => void
+  /** Given: after a wrong answer the learner may choose again, and the right one is not shown yet. */
+  onRetry?: (question: CheckQuestion) => void
 }
 
 const sameSet = (a: string[], b: string[]) =>
@@ -1081,6 +1084,14 @@ export function CheckYourself({
   const rightLabels = q.options
     .filter((o) => (several ? (q.correctIds ?? []).includes(o.id) : o.id === q.correctId))
     .map((o) => o.label)
+  // Another try is open: say what is wrong with the choice, and keep the right answer back.
+  const retry = checked && !correct ? controller?.onRetry : undefined
+  const whyWrong = correct
+    ? undefined
+    : q.options
+        .filter((o) => pickedIds.includes(o.id) && o.why)
+        .map((o) => o.why)
+        .join(' ')
   const pick = (id: string) => {
     if (controller) {
       if (checked) return
@@ -1123,7 +1134,8 @@ export function CheckYourself({
       >
         {q.options.map((o) => {
           const on = pickedIds.includes(o.id)
-          const right = several ? (q.correctIds ?? []).includes(o.id) : o.id === q.correctId
+          const isRight = several ? (q.correctIds ?? []).includes(o.id) : o.id === q.correctId
+          const right = isRight && !retry
           const descId = checked && (right || on) ? `${instanceId}-opt-${o.id}-verdict` : undefined
           return (
             <React.Fragment key={o.id}>
@@ -1190,8 +1202,13 @@ export function CheckYourself({
         >
           <p className="type-small">
             {correct ? 'Correct. ' : 'Not quite. '}
-            {q.explanation}
-            {!correct && pickedLabels.length > 0 && rightLabels.length > 0 && (
+            {whyWrong}
+            {whyWrong && !retry && ' '}
+            {(!retry || !whyWrong) && q.explanation}
+            {retry && pickedLabels.length > 0 && (
+              <span className="sr-only">{` You selected ${pickedLabels.join(', ')}.`}</span>
+            )}
+            {!correct && !retry && pickedLabels.length > 0 && rightLabels.length > 0 && (
               <span className="sr-only">
                 {` You selected ${pickedLabels.join(', ')}; correct ${rightLabels.length > 1 ? 'answers' : 'answer'}: ${rightLabels.join(', ')}.`}
               </span>
@@ -1217,6 +1234,17 @@ export function CheckYourself({
             }}
           >
             Check answer
+          </RoleButton>
+        )}
+        {retry && (
+          <RoleButton
+            emphasis="primary"
+            onClick={() => {
+              retry(q)
+              questionFocusRef.current?.focus()
+            }}
+          >
+            Try again
           </RoleButton>
         )}
         {!last && (!controller || checked) && (
