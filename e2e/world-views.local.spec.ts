@@ -139,6 +139,81 @@ test('with the keyboard alone: list of places, building, story, question, and ba
   expect(await focusedPlace(page)).toBe('bank')
 })
 
+for (const width of [1440, 1024])
+  test(`every place opened at ${width} px stands in clear view, free of the panels`, async ({
+    page,
+  }) => {
+    test.setTimeout(300_000)
+    await page.setViewportSize({ width, height: width === 1440 ? 900 : 768 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/world?level=city')
+    await expect(page.getByRole('img', { name: 'The City in 3D' })).toBeVisible({ timeout: 60_000 })
+    await expect(page.getByRole('progressbar', { name: 'Loading places' })).toHaveCount(0, {
+      timeout: 120_000,
+    })
+    // Below 1280 px the map controls start closed.
+    const all = page.getByRole('button', { name: 'All places' })
+    if (!(await all.isVisible())) await page.getByRole('button', { name: 'Map controls' }).click()
+    await all.click()
+    const seen = () =>
+      page.evaluate(() => {
+        const view = document.querySelector<HTMLElement>('[data-world-scene]')!
+        const place = JSON.parse(view.dataset.cityPlace ?? 'null') as {
+          id: string
+          box: [number, number, number, number]
+          hidden: number
+        } | null
+        if (!place) return null
+        const at = view.getBoundingClientRect()
+        const [left, top, right, bottom] = place.box
+        // The City itself is on top in the whole box: no panel, card, list or button.
+        let covered = 0
+        for (let i = 0; i <= 8; i++)
+          for (let j = 0; j <= 8; j++) {
+            const hit = document.elementFromPoint(
+              at.left + left + ((right - left) * i) / 8,
+              at.top + top + ((bottom - top) * j) / 8
+            )
+            if (hit?.tagName !== 'CANVAS' && hit !== view) covered++
+          }
+        return { id: place.id, covered, clear: place.hidden <= 0.12, wide: right - left > 60 }
+      })
+    for (const { id } of ALL_BUILDINGS) {
+      await page.locator(`[data-place="${id}"]`).click()
+      await expect
+        .poll(seen, { message: id, timeout: 30_000 })
+        .toEqual({ id, covered: 0, clear: true, wide: true })
+    }
+  })
+
+for (const width of [1440, 1024])
+  test(`on a first visit at ${width} px no name is under the card or another name`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => localStorage.removeItem('pqc-world-intro-storage'))
+    await page.setViewportSize({ width, height: width === 1440 ? 900 : 768 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/world?level=city')
+    await expect(page.locator('[data-world-intro]')).toBeVisible({ timeout: 60_000 })
+    await expect(page.getByRole('progressbar', { name: 'Loading places' })).toHaveCount(0, {
+      timeout: 120_000,
+    })
+    const names = () =>
+      page.evaluate(() => {
+        const shown = [...document.querySelectorAll<HTMLElement>('[data-city-name]')]
+          .filter((el) => el.style.visibility === 'visible')
+          .map((el) => el.getBoundingClientRect())
+        const card = document.querySelector('[data-world-intro]')!.getBoundingClientRect()
+        const meet = (a: DOMRect, b: DOMRect) =>
+          a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+        const clashes = shown.filter(
+          (a, i) => meet(a, card) || shown.slice(i + 1).some((b) => meet(a, b))
+        )
+        return { most: shown.length >= 16, clashes: clashes.length }
+      })
+    await expect.poll(names, { timeout: 30_000 }).toEqual({ most: true, clashes: 0 })
+  })
+
 test('Back goes from a story to its building, to the City, then to the page before', async ({
   page,
 }) => {
@@ -166,6 +241,39 @@ test('Back goes from a story to its building, to the City, then to the page befo
   await expect(panel).toHaveCount(0)
   await page.goBack()
   await expect(page).toHaveURL(/\/faq/)
+})
+
+test('Back undoes one step at a time: story, service, place', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.goto('/world?level=city')
+  await page.getByRole('button', { name: 'All places' }).click({ timeout: 60_000 })
+  await page.locator('[data-world-places] [data-place="street-car"]').click()
+  const panel = page.locator('aside[data-world-building]')
+  const services = panel.getByRole('heading', { name: /^What cryptography protects here/ })
+  await expect(services).toBeVisible()
+  await panel
+    .getByRole('button', { name: /OTA update|over-the-air/i })
+    .first()
+    .click()
+  const back = panel.getByRole('button', { name: 'All services' })
+  await expect(back).toBeVisible()
+  await expect(page).toHaveURL(/building=street-car&usecase=/)
+  await panel
+    .getByRole('button', { name: /See what happens/ })
+    .first()
+    .click()
+  const story = page.locator('aside[data-world-story]')
+  await expect(story).toBeVisible()
+  await page.goBack()
+  await expect(story).toHaveCount(0)
+  await expect(back).toBeVisible()
+  await page.goBack()
+  await expect(back).toHaveCount(0)
+  await expect(services).toBeVisible()
+  await expect(page).toHaveURL(/building=street-car$/)
+  await page.goBack()
+  await expect(panel).toHaveCount(0)
+  await expect(page).toHaveURL(/\/world\?level=city$/)
 })
 
 test('a story found by search opens in one step, so one Back undoes it', async ({ page }) => {
@@ -247,6 +355,67 @@ test('the Critical threats tour visits attacks and adds up on its last card', as
   await expect(card).toHaveCount(0)
   await expect(start).toBeFocused()
 })
+
+test('Back from the end of the tour goes to the last stop, then to the one before', async ({
+  page,
+}) => {
+  test.setTimeout(180_000)
+  await page.goto('/world?level=city')
+  await page.getByRole('button', { name: /Tour the critical threats/ }).click({ timeout: 60_000 })
+  const card = page.getByRole('region', { name: 'Critical threats tour' })
+  const total = Number((await card.innerText()).match(/stop 1 of (\d+)/i)?.[1])
+  const names: string[] = []
+  for (let i = 0; i < total; i++) {
+    await expect(card).toContainText(new RegExp(`stop ${i + 1} of ${total}`, 'i'))
+    // Every stop says in one sentence what the attack does, and leads to a story or says what to open.
+    await expect(card.locator('[data-tour-sentence]').first()).toHaveText(/\S.*\.$/)
+    names.push(await card.getByRole('heading', { level: 2 }).innerText())
+    await card.getByRole('button', { name: /Next stop|Finish/ }).click()
+  }
+  await expect(card).toContainText(new RegExp(`Critical attacks in ${total} buildings`))
+  for (let i = total - 1; i >= 0; i--) {
+    await page.goBack()
+    await expect(card).toContainText(new RegExp(`stop ${i + 1} of ${total}`, 'i'))
+    // eslint-disable-next-line security/detect-object-injection -- i counts the array's own places
+    await expect(card.getByRole('heading', { level: 2 })).toHaveText(names[i])
+  }
+})
+
+for (const width of [1440, 1024])
+  test(`at ${width}px an open story leaves the view switch and the top bar within reach`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/world?level=city&building=bank&mode=ai&story=bank-ai')
+    const story = page.locator('aside[data-world-story]')
+    await expect(story).toBeVisible({ timeout: 60_000 })
+    const box = (await story.boundingBox())!
+    expect(box.x + box.width).toBeLessThanOrEqual(width)
+    expect(box.y + box.height).toBeLessThanOrEqual(800)
+    // A trial click fails when anything lies over the target.
+    for (const name of ['Protected', 'Quantum breaks it', 'AI-assisted attack'])
+      await page.getByRole('radio', { name, exact: true }).first().click({ trial: true })
+    await page
+      .getByRole('link', { name: /^World/ })
+      .first()
+      .click({ trial: true })
+    // No link of the top bar is cut short.
+    const cut = await page
+      .locator('header a, nav a')
+      .evaluateAll((links) =>
+        links
+          .filter((a) =>
+            [a, ...a.querySelectorAll('*')].some(
+              (el) =>
+                getComputedStyle(el).textOverflow === 'ellipsis' &&
+                el.scrollWidth > el.clientWidth + 1 &&
+                el.clientWidth > 0
+            )
+          )
+          .map((a) => a.textContent)
+      )
+    expect(cut).toEqual([])
+  })
 
 test('the Globe badges are buttons: Tab and Enter open a site card', async ({ page }) => {
   await page.goto('/world?level=globe&mode=quantum')

@@ -48,8 +48,20 @@ describe('MobileWorldView (phone World UX)', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: 'Quantum' }))
     expect(screen.getByRole('radio', { name: 'Quantum' })).toHaveAttribute('aria-checked', 'true')
-    expect(screen.getByText(/exposed · .*Decrypt Later · .*Forge Later/i)).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        /services exposed · Places: Decrypt later, \d+ with a named scenario.* · Forge later, \d+/
+      )
+    ).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'Decrypt later' })).toBeInTheDocument()
+
+    // A chosen filter says both numbers in a sentence, and every place left says its own level.
+    fireEvent.click(screen.getByRole('radio', { name: 'Decrypt later' }))
+    expect(screen.getByText(/have a named attack scenario; \d+ more use/)).toBeInTheDocument()
+    for (const place of document.querySelectorAll('[data-place]'))
+      expect(place, place.textContent ?? '').toHaveTextContent(
+        /Decrypt later: (named attack scenario|exposed, no named scenario)/
+      )
 
     fireEvent.click(screen.getByRole('radio', { name: 'AI-assisted' }))
     expect(screen.getByRole('radio', { name: 'AI-assisted' })).toHaveAttribute(

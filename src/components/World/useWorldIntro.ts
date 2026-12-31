@@ -6,9 +6,37 @@ import { useWorldIntroStore } from '@/store/useWorldIntroStore'
 
 export const WORLD_INTRO_TITLE = 'How the World works'
 
-/** True when the address opens nothing by itself: only the level, or a campaign tag. */
+/** What a link can open or choose by itself. Any other key (the level, a campaign tag, the time of
+ *  day, one the World does not know) opens nothing, so the visitor still gets the card. */
+const OPENS_SOMETHING: ReadonlySet<string> = new Set([
+  'building',
+  'room',
+  'role',
+  'story',
+  'usecase',
+  'useCase',
+  'threat',
+  'module',
+  'tool',
+  'product',
+  'ref',
+  'protocol',
+  'mechanism',
+  'industry',
+  'mode',
+  'focus',
+  'sites',
+  'country',
+  'site',
+  'vendor',
+  'layer',
+  'tab',
+  'stop',
+])
+
+/** True when the address opens nothing by itself. */
 export function isPlainWorldVisit(params: URLSearchParams): boolean {
-  return [...params.keys()].every((key) => key === 'level' || key.startsWith('utm_'))
+  return ![...params.keys()].some((key) => OPENS_SOMETHING.has(key))
 }
 
 /**

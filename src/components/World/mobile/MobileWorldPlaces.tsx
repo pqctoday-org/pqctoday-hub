@@ -2,16 +2,28 @@
 // Phone Atlas view for the World: illustrated cards for every City building, filtered by group
 // and reacting live to the Protected / Quantum / AI mode switch.
 import { useMemo, useState } from 'react'
-import { ChevronRight, Eye, Images, PenLine, Search, ShieldCheck, X } from 'lucide-react'
-import { Chip, ChoiceChips, FacetPill, TagChip } from '@/components/grammar'
+import {
+  Bot,
+  ChevronRight,
+  CircleDashed,
+  Images,
+  Search,
+  ShieldCheck,
+  ShieldHalf,
+  X,
+} from 'lucide-react'
+import { ChoiceChips, FacetPill, TagChip } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { CITY_GROUPS, GROUP_SWATCH, type CityBuilding, type CityGroup } from '../cityBuildings'
+import { aiStoriesInWords } from '../cityAiStories'
 import { placePicture } from '../cityPlaces'
+import { storiesInBuilding } from '../cityProgress'
 import { CITY_ROOMS } from '../cityRooms'
-import { ATTACK_KIND_TEXT, type BuildingThreats } from '../cityThreats'
-import { isQuantumExposed, type BreakMode } from '../worldCrypto'
+import type { BuildingThreats } from '../cityThreats'
+import { QuantumLevels } from '../QuantumLevels'
+import { isQuantumExposed, type BreakMode, type QuantumFocus } from '../worldCrypto'
 import { buildWorldSearchIndex, filterWorldSearch, type WorldSearchEntry } from '../worldSearch'
 
 type PlaceFilter = 'all' | CityGroup
@@ -19,6 +31,8 @@ type PlaceFilter = 'all' | CityGroup
 interface MobileWorldPlacesProps {
   buildings: CityBuilding[]
   mode: BreakMode
+  /** In quantum mode each place says its level for this filter, or for both attacks. */
+  quantumFocus?: QuantumFocus
   casesOf: (b: CityBuilding) => IndustryUseCase[]
   threats: Map<string, BuildingThreats>
   highlightIds?: ReadonlySet<string> | null
@@ -33,9 +47,29 @@ function firstRoomOutcome(b: CityBuilding, mode: BreakMode) {
   return b.rooms.map((r) => CITY_ROOMS[r]?.[mode]).find(Boolean)
 }
 
+/** How many services have moved. Only a place where all have is shown as a success, with a tick. */
+function MovedCount({ moved, total }: { moved: number; total: number }) {
+  const state = moved === total ? 'all' : moved > 0 ? 'some' : 'none'
+  const Icon = { all: ShieldCheck, some: ShieldHalf, none: CircleDashed }[state]
+  return (
+    <span
+      data-moved={state}
+      className={`inline-flex items-center gap-1 font-semibold ${
+        state === 'all' ? 'text-status-success' : 'text-fg2'
+      }`}
+    >
+      <Icon className="h-3.5 w-3.5" aria-hidden />
+      {state === 'none'
+        ? `None of ${total} services post-quantum yet`
+        : `${moved} of ${total} services post-quantum`}
+    </span>
+  )
+}
+
 export function MobileWorldPlaces({
   buildings,
   mode,
+  quantumFocus = 'all',
   casesOf,
   threats,
   highlightIds = null,
@@ -167,11 +201,11 @@ export function MobileWorldPlaces({
             const cases = casesOf(b)
             const protectedCount = cases.filter((u) => u.migrationStatus === 'production').length
             const exposedCount = cases.filter(isQuantumExposed).length
-            const bt = threats.get(b.id)
             const pic = placePicture(b.id)
             const outcome = firstRoomOutcome(b, mode)
             const groupMeta = CITY_GROUPS.find((g) => g.id === b.group)
             const isTower = b.id === 'pqc-today'
+            const storyCount = storiesInBuilding(b).length
 
             return (
               <li key={b.id}>
@@ -220,36 +254,34 @@ export function MobileWorldPlaces({
                       )}
 
                       {mode === 'normal' && cases.length > 0 && (
-                        <span className="inline-flex items-center gap-1 font-semibold text-status-success">
-                          <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
-                          {protectedCount}/{cases.length} post-quantum
-                        </span>
+                        <MovedCount moved={protectedCount} total={cases.length} />
                       )}
 
                       {mode === 'quantum' && cases.length > 0 && (
-                        <span className="font-semibold text-status-error">
-                          {exposedCount}/{cases.length} exposed
+                        <span
+                          className={`font-semibold ${exposedCount > 0 ? 'text-status-error' : 'text-fg2'}`}
+                        >
+                          {exposedCount > 0 ? 'Up to ' : ''}
+                          {exposedCount} of {cases.length} exposed
                         </span>
                       )}
 
-                      {mode === 'quantum' && bt && bt.status === 'attacks' && (
-                        <>
-                          {bt.decryptLater && (
-                            <TagChip>
-                              <Eye className="mr-1 inline h-3 w-3" aria-hidden />
-                              {ATTACK_KIND_TEXT.decryptLater.label}
-                            </TagChip>
-                          )}
-                          {bt.forgeLater && (
-                            <TagChip>
-                              <PenLine className="mr-1 inline h-3 w-3" aria-hidden />
-                              {ATTACK_KIND_TEXT.forgeLater.label}
-                            </TagChip>
-                          )}
-                        </>
+                      {mode === 'quantum' && (
+                        <QuantumLevels cases={cases} bt={threats.get(b.id)} focus={quantumFocus} />
                       )}
 
-                      {mode === 'ai' && !isTower && <Chip family="origin" word="Sample" />}
+                      {mode === 'ai' && !isTower && (
+                        <span className="inline-flex items-center gap-1 font-semibold text-fg2">
+                          <Bot className="h-3.5 w-3.5" aria-hidden />
+                          {aiStoriesInWords(b)}
+                        </span>
+                      )}
+                      {mode !== 'ai' && storyCount > 0 && (
+                        <span className="inline-flex items-center gap-1 text-fg2">
+                          <Images className="h-3.5 w-3.5" aria-hidden />
+                          {storyCount} {storyCount === 1 ? 'story' : 'stories'}
+                        </span>
+                      )}
                     </div>
 
                     {outcome && (

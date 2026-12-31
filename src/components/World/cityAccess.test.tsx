@@ -12,8 +12,9 @@ import { CityPlacesList } from './CityPlacesList'
 import { BuildingPanel, StoryViewer, TourCard } from './CityPanels'
 import { CityPictureMap } from './CityPictureMap'
 import { ALL_BUILDINGS, CITY_GROUPS, type CityBuilding } from './cityBuildings'
-import { CITY_STORIES, storiesForUseCase, type CityStory } from './cityStories'
+import { CITY_STORIES, storiesForBuilding, storiesForUseCase, type CityStory } from './cityStories'
 import { buildingThreats } from './cityThreats'
+import { storiesInBuilding } from './cityProgress'
 import { isQuantumExposed, type BreakMode } from './worldCrypto'
 import { WorldView } from './WorldView'
 
@@ -100,7 +101,9 @@ describe('the list of places', () => {
       )
     }
     expect(
-      within(list).getByRole('button', { name: /^Bank \d+ of \d+ services quantum-exposed$/ })
+      within(list).getByRole('button', {
+        name: /^Bank Up to \d+ of \d+ services exposed to a quantum computer$/,
+      })
     ).toBeInTheDocument()
   })
 
@@ -158,14 +161,31 @@ describe('the building panel', () => {
       </MemoryRouter>
     )
 
-  it('puts the services first, then one story, with the rest behind a count', () => {
-    show({ stories: CITY_STORIES.slice(0, 3) })
+  it('puts one story at the top, above the services, with the full list behind a count', () => {
+    show({})
     const services = screen.getByRole('heading', { name: /What cryptography protects here/ })
     const [first, ...others] = screen.getAllByRole('button', { name: /^See what happens/ })
     expect(others).toHaveLength(0)
-    expect(services.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: /More stories \(2\)/ }))
-    expect(screen.getAllByRole('button', { name: /^See what happens/ })).toHaveLength(3)
+    expect(first.compareDocumentPosition(services) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const toggle = screen.getByRole('button', { name: /^Stories \(\d+\)/ })
+    const total = Number(toggle.textContent!.match(/\((\d+)\)/)![1])
+    expect(total).toBeGreaterThan(1)
+    fireEvent.click(toggle)
+    expect(screen.getAllByRole('button', { name: /^See what happens/ })).toHaveLength(total + 1)
+  })
+
+  it('offers a story at the top of every building that has one, in every view', () => {
+    for (const b of ALL_BUILDINGS) {
+      if (storiesInBuilding(b).length === 0) continue
+      for (const mode of ['normal', 'quantum', 'ai'] as const) {
+        const { unmount } = show({ id: b.id, mode, stories: storiesForBuilding(b.id) })
+        expect(
+          document.querySelector('[data-story-entry] button')?.textContent,
+          `${b.id} ${mode}`
+        ).toMatch(/^\s*See what happens: /)
+        unmount()
+      }
+    }
   })
 
   it('says which services a quantum computer breaks, in their names', () => {

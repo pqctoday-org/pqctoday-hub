@@ -97,17 +97,49 @@ describe('the World address in the browser history', () => {
     w.unmount()
   })
 
-  it('rewrites the step for a mode, a filter, a service and a phone tab', async () => {
+  it('adds a step for a service, and Back returns to its building', async () => {
+    const w = await open('/world')
+    await w.run(() => w.world().selectBuilding('bank'))
+    await w.run(() => w.world().selectUseCase('fin-hsm'))
+    await w.run(() => w.world().selectStory('bank-ai'))
+    expect(w.steps()).toBe(3)
+    await w.back()
+    expect([w.world().activeUseCaseId, w.world().activeStoryId]).toEqual(['fin-hsm', null])
+    await w.back()
+    expect([w.world().activeBuildingId, w.world().activeUseCaseId]).toEqual(['bank', null])
+    await w.back()
+    expect(w.world().activeBuildingId).toBeNull()
+    w.unmount()
+  })
+
+  it('goes back from a service to its building, and past both when the building closes', async () => {
+    const w = await open('/world?level=city')
+    await w.run(() => w.world().selectBuilding('bank'))
+    await w.run(() => w.world().selectUseCase('fin-hsm'))
+    await w.run(() => w.world().selectUseCase(null))
+    expect([w.world().activeBuildingId, w.world().activeUseCaseId]).toEqual(['bank', null])
+    await w.run(() => w.world().selectUseCase('fin-hsm'))
+    await w.run(() => w.world().setMode('quantum'))
+    await w.run(() => {
+      w.world().selectBuilding(null)
+      w.world().selectUseCase(null)
+    })
+    expect(Object.fromEntries(query())).toEqual({ level: 'city', mode: 'quantum' })
+    // Both steps are ahead, not behind.
+    await w.forward()
+    expect([w.world().activeBuildingId, w.world().activeUseCaseId]).toEqual(['bank', null])
+    w.unmount()
+  })
+
+  it('rewrites the step for a mode, a filter and a phone tab', async () => {
     const w = await open('/world?level=city&building=bank')
     await w.run(() => w.world().setMode('quantum'))
     await w.run(() => w.world().setQuantumFocus('hndl'))
-    await w.run(() => w.world().selectUseCase('fin-archives'))
     await w.run(() => w.world().setPhonePlace({ tab: 'tour', stop: 3 }))
     expect(w.steps()).toBe(0)
     expect(Object.fromEntries(query())).toMatchObject({
       mode: 'quantum',
       focus: 'hndl',
-      usecase: 'fin-archives',
       tab: 'tour',
       stop: '3',
     })

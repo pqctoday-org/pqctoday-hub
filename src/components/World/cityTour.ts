@@ -3,9 +3,10 @@
 // rates Critical, along one smooth route through the city that never doubles back. Each record is told
 // once, at the building whose picture story shows it (cityTour.test.ts checks every record is
 // visited exactly once and that the route never crosses itself).
+import { threatMatchesClass } from '@/components/Threats/threatClassification'
 import type { ThreatData } from '@/data/threatsData'
 import type { CityBuilding } from './cityBuildings'
-import { storyBuilding, storyById } from './cityStories'
+import { CITY_STORIES, storyBuilding, storyById, type CityStory } from './cityStories'
 import { isAttack } from './cityThreats'
 
 export { storyBuilding, storyById }
@@ -40,6 +41,24 @@ export interface TourStop {
   threats: ThreatData[]
   /** The building's other Critical records (deadlines, milestones, guidance, evidence). */
   underway: ThreatData[]
+}
+
+/** A quantum story of the stop's building, for a stop whose own attacks have none: one of the same
+ *  kind of attack (read later, fake later) when there is one. An implementation attack is of neither
+ *  kind, so it asks for no kind of story. */
+export function relatedStory(
+  stop: TourStop,
+  buildings: readonly CityBuilding[]
+): CityStory | undefined {
+  const here = CITY_STORIES.filter(
+    (s) => s.kind === 'quantum' && storyBuilding(s, buildings) === stop.buildingId
+  )
+  const wanted = stop.threats.some((t) => threatMatchesClass(t, 'hndl'))
+    ? 'decryptLater'
+    : stop.threats.some((t) => threatMatchesClass(t, 'hnfl'))
+      ? 'forgeLater'
+      : null
+  return (wanted && here.find((s) => s.quantumAttack === wanted)) || here[0]
 }
 
 /** Critical records that are not attacks and are listed by no building the tour stops at: left out

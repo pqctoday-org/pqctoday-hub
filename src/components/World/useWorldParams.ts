@@ -14,7 +14,7 @@ import { isCityLight, readCityLight, saveCityLight, type CityLight } from './cit
 import { storyBuilding, storyById } from './cityStories'
 import { globeLayersOf } from './globeCrypto'
 import { QUANTUM_FOCUS_OPTIONS, type BreakMode, type QuantumFocus } from './worldCrypto'
-import { useWorldAddress } from './useWorldAddress'
+import { useWorldAddress, type AddressStep } from './useWorldAddress'
 
 export type WorldLevel = 'globe' | 'city'
 
@@ -114,17 +114,15 @@ export function useWorldParams() {
     [rewrite]
   )
 
+  /** Open a building, or close it. `step` is for a view that closes it but is a step of its own. */
   const selectBuilding = useCallback(
-    (id: string | null) => {
+    (id: string | null, step: AddressStep = id ? 'open' : 'close') => {
       setResolvedRoomId(null)
-      rewrite(
-        (prev) => {
-          const p = keepPhonePlace(prev, new URLSearchParams({ level: 'city' }))
-          if (id) p.set('building', id)
-          return keepWorldMode(prev, p)
-        },
-        id ? 'open' : 'close'
-      )
+      rewrite((prev) => {
+        const p = keepPhonePlace(prev, new URLSearchParams({ level: 'city' }))
+        if (id) p.set('building', id)
+        return keepWorldMode(prev, p)
+      }, step)
     },
     [rewrite]
   )
@@ -159,15 +157,19 @@ export function useWorldParams() {
     [rewrite]
   )
 
+  /** Open a service of the open building, or go back to the list of its services. */
   const selectUseCase = useCallback(
     (useCaseId: string | null) => {
-      rewrite((prev) => {
-        const p = new URLSearchParams(prev)
-        p.delete('useCase')
-        if (useCaseId) p.set('usecase', useCaseId)
-        else p.delete('usecase')
-        return p
-      })
+      rewrite(
+        (prev) => {
+          const p = new URLSearchParams(prev)
+          p.delete('useCase')
+          if (useCaseId) p.set('usecase', useCaseId)
+          else p.delete('usecase')
+          return p
+        },
+        useCaseId ? 'open' : 'close'
+      )
     },
     [rewrite]
   )
