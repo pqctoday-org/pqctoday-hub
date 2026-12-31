@@ -323,8 +323,11 @@ test('Back undoes one step at a time: story, service, place', async ({ page }) =
 
 test('a story found by search opens in one step, so one Back undoes it', async ({ page }) => {
   await page.goto('/world?level=city')
-  await page.getByRole('button', { name: /^Search buildings/ }).click({ timeout: 60_000 })
-  await page.keyboard.type('Cloned voices')
+  const field = page.getByRole('combobox', { name: /^Search places/ })
+  await field.click({ timeout: 60_000 })
+  await field.fill('zzqq')
+  await expect(page.locator('[data-no-results]')).toContainText('No results for “zzqq”')
+  await field.fill('Cloned voices')
   await page.getByRole('option', { name: /Cloned voices/ }).click()
   await expect(page.locator('aside[data-world-story]')).toBeFocused()
   await expect(page).toHaveURL(/building=bank.*mode=ai.*story=bank-ai/)
@@ -396,6 +399,8 @@ test('the Critical threats tour visits attacks and adds up on its last card', as
     await card.getByRole('button', { name: /Next stop|Finish/ }).click()
   }
   await expect(card).toContainText(new RegExp(`Critical attacks in ${total} buildings`))
+  // The lines it speaks of have their colours explained beside them.
+  await expect(card.locator('[data-link-key] li').first()).toBeVisible()
   // Map controls step aside for the tour, and come back when Escape ends it.
   await expect(start).toBeHidden()
   await expect(card.getByRole('link', { name: 'Threats page' })).toHaveAttribute('href', '/threats')
@@ -700,4 +705,88 @@ test('a slow 3D City offers the flat map, keeps it on reload and gives a way bac
   await expect(map).toHaveCount(0)
   await expect(page.getByRole('group', { name: 'Camera controls' })).toBeVisible()
   expect(await page.evaluate(() => sessionStorage.getItem('world-city-view-choice'))).toBe('3d')
+})
+
+const FLAT_VIEWS = [
+  'mode=normal',
+  'mode=quantum',
+  'mode=quantum&focus=hndl',
+  'mode=quantum&focus=hnfl',
+  'mode=quantum&focus=pqc',
+  'mode=ai',
+]
+
+for (const [width, height] of [
+  [1440, 900],
+  [1024, 768],
+])
+  test(`the flat map at ${width}x${height} shows every place by name, clear of every card`, async ({
+    page,
+  }) => {
+    test.setTimeout(120_000)
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.addInitScript(() => {
+      sessionStorage.setItem('world-city-view-choice', 'flat')
+      sessionStorage.setItem('world-city-quantum-explainer-seen', '1')
+      sessionStorage.setItem('world-city-ai-explainer-seen', '1')
+    })
+    const faults = () =>
+      page.evaluate(() => {
+        const map = document.querySelector('[data-city-picture-map]')!.getBoundingClientRect()
+        const meet = (a: DOMRect, b: DOMRect) =>
+          a.left < b.right - 0.5 &&
+          b.left < a.right - 0.5 &&
+          a.top < b.bottom - 0.5 &&
+          b.top < a.bottom - 0.5
+        const cards = [...document.querySelectorAll<HTMLElement>('.glass-panel')]
+          .filter((el) => el.offsetHeight)
+          .map((el) => el.getBoundingClientRect())
+        const places = [...document.querySelectorAll('[data-map-building]')].map((el) => ({
+          id: el.getAttribute('data-map-building'),
+          plot: el.getBoundingClientRect(),
+          name: (el.querySelector('[data-map-name]') ?? el).getBoundingClientRect(),
+        }))
+        const out = [places.length, cards.length > 2 ? 'cards' : 'no cards'] as (string | number)[]
+        places.forEach((p, i) => {
+          if (
+            Math.min(p.plot.left, p.name.left) < map.left ||
+            Math.max(p.plot.right, p.name.right) > map.right ||
+            p.plot.top < map.top ||
+            p.name.bottom > map.bottom
+          )
+            out.push(`${p.id} is cut off`)
+          if (cards.some((c) => meet(c, p.name) || meet(c, p.plot))) out.push(`${p.id} is covered`)
+          for (const q of places.slice(i + 1))
+            if (meet(p.name, q.name)) out.push(`${p.id} meets ${q.id}`)
+        })
+        return out
+      })
+    const clear = [ALL_BUILDINGS.length, 'cards']
+    for (const view of FLAT_VIEWS) {
+      await page.goto(`/world?level=city&${view}`)
+      await expect(page.locator('[data-map-building]').first()).toBeVisible({ timeout: 60_000 })
+      await expect.poll(faults, { message: view }).toEqual(clear)
+    }
+    // Zooming out ends at the whole island, still with every place clear.
+    const out = page.getByRole('button', { name: 'Zoom out' })
+    for (let i = 0; i < 4; i++) await out.click()
+    await expect.poll(faults).toEqual(clear)
+  })
+
+test('opening a story on the flat map leaves the side rail and the map where they are', async ({
+  page,
+}) => {
+  await page.addInitScript(() => sessionStorage.setItem('world-city-view-choice', 'flat'))
+  await page.goto('/world?level=city&building=bank&mode=ai')
+  const map = page.locator('[data-city-picture-map]')
+  await expect(map).toBeVisible({ timeout: 60_000 })
+  const before = (await map.boundingBox())!.x
+  await page
+    .getByRole('button', { name: /^See what happens/ })
+    .first()
+    .click()
+  await expect(page.locator('aside[data-world-story]')).toBeVisible()
+  await expect.poll(async () => (await map.boundingBox())!.x).toBe(before)
+  await expect(page.locator('aside[data-rail-compact]')).toHaveCount(0)
 })

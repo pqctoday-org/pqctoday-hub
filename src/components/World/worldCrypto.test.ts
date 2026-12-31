@@ -34,8 +34,13 @@ describe('what a quantum computer breaks', () => {
     expect(isQuantumExposed(ssh)).toBe(false)
     expect(classifyUseCaseCrypto(ssh)).toBe('production-hybrid-kem')
 
-    const hsmRoots = byId.get('cloud-hsm-roots')!
-    expect(classifyUseCaseCrypto(hsmRoots)).toBe('production-full')
+    const certifiedHsm = byId.get('hsm-certified-product')!
+    expect(classifyUseCaseCrypto(certifiedHsm)).toBe('production-full')
+
+    // Still being tested: public keys at risk until the replacement is in production.
+    const cloudKeys = byId.get('cloud-hsm-roots')!
+    expect(cloudKeys.migrationStatus).toBe('pilot')
+    expect(classifyUseCaseCrypto(cloudKeys)).toBe('exposed')
 
     const pinKeys = byId.get('retail-pin-keys')!
     expect(classifyUseCaseCrypto(pinKeys)).toBe('legacy-symmetric')

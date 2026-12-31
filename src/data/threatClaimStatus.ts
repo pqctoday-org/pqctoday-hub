@@ -161,7 +161,9 @@ export function claimsCheckedText(lineage: ThreatLineage): string {
   if (checked === 0)
     return 'Its three main claims are not yet checked one by one against the source.'
   const claims = (n: number) => `${n} claim${n === 1 ? '' : 's'}`
-  const parts = [`${claims(checked)} checked against the source`]
+  const parts = [
+    `${claims(checked)} checked against the source${lineage.unconfirmed ? '' : ' and found there'}`,
+  ]
   if (lineage.unconfirmed)
     parts.push(
       `${lineage.supported} found there, ${lineage.unconfirmed} not found there (our own analysis)`

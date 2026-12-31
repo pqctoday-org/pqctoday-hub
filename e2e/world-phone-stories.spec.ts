@@ -25,6 +25,7 @@ test.beforeEach(async ({ page }) => {
 
 const QUANTUM = 'See what happens: Quantum break'
 const AI = 'See what happens: AI-assisted attack'
+const OTHER = 'See what happens: Not a cryptography break'
 
 const STORIES = [
   {
@@ -36,7 +37,7 @@ const STORIES = [
   {
     building: 'Street & car',
     useCase: /Connected cars: proving who is connected/,
-    kind: AI,
+    kind: OTHER,
     title: 'The real control center sends false orders',
   },
   {
@@ -49,7 +50,7 @@ const STORIES = [
     building: 'Street & car',
     useCase: /Warnings between vehicles/,
     kind: AI,
-    title: 'Honest cabs are voted out',
+    title: 'An honest cab is voted out',
   },
   {
     building: 'Smart home & factory floor',
@@ -175,6 +176,7 @@ test('on a phone, every tour stop starts with its map in view and nothing over t
   const total = await page.getByRole('button', { name: /^Jump to stop / }).count()
   expect(total).toBeGreaterThan(5)
   const header = page.getByRole('tablist', { name: 'World views' })
+  let passed = 0
 
   for (let stop = 1; stop <= total; stop++) {
     await expect(page.getByText(`Stop ${stop} of ${total}`).first()).toBeVisible()
@@ -216,9 +218,77 @@ test('on a phone, every tour stop starts with its map in view and nothing over t
       }
       return { passed, over: [...new Set(over)] }
     })
-    expect(covered.passed, `stop ${stop}`).toBeGreaterThan(0)
+    passed += covered.passed
     expect(covered.over, `stop ${stop}`).toEqual([])
     await page.getByRole('button', { name: /^(Next stop|Finish tour)$/ }).tap()
   }
   await expect(page.getByRole('heading', { name: /critical stops visited/ })).toBeFocused()
+  // A stop that fits the screen has nothing to scroll; the longer ones did pass behind the header.
+  expect(passed).toBeGreaterThan(0)
+})
+
+test('on a phone, the Map opens on the whole City with every name readable', async ({ page }) => {
+  for (const query of ['', '&mode=quantum&focus=hndl', '&mode=ai']) {
+    await page.goto(`/world?level=city&tab=map${query}`)
+    const names = page.locator('[data-map-legend] [data-map-name]')
+    await expect(names).toHaveCount(24)
+    const map = page.locator('[data-city-picture-map]')
+    const bar = page.getByRole('navigation').last()
+    const [box, foot] = [(await map.boundingBox())!, (await bar.boundingBox())!]
+    // The map and its list have more than half of the screen, all of it above the bar at the foot.
+    expect(box.height).toBeGreaterThan(422)
+    expect(box.y + box.height).toBeLessThanOrEqual(foot.y)
+    const cut = await names.evaluateAll((els) =>
+      els.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent)
+    )
+    expect(cut).toEqual([])
+    // The map glides to its place, so this waits for it.
+    const outside = () =>
+      map.evaluate((el) => {
+        const m = el.getBoundingClientRect()
+        const list = el.querySelector('[data-map-names]')!.getBoundingClientRect()
+        return [...el.querySelectorAll('[data-map-building] [data-map-number]')]
+          .map((n) => n.getBoundingClientRect())
+          .filter(
+            (r) => r.left < m.left || r.right > m.right || r.top < m.top || r.bottom > list.top
+          ).length
+      })
+    await expect.poll(outside).toBe(0)
+  }
+  await page.locator('[data-map-legend="bank"]').tap()
+  await expect(page.getByTestId('mobile-world-building-sheet')).toBeVisible()
+})
+
+test('on a phone, the tour needs no scrolling, and Back goes through its stops and the tabs', async ({
+  page,
+}) => {
+  await page.goto('/world?level=city')
+  await page.getByRole('tab', { name: 'Tour' }).tap()
+  const total = await page.getByRole('button', { name: /^Jump to stop / }).count()
+  const foot = (await page.getByRole('navigation').last().boundingBox())!
+  for (let stop = 1; stop <= total; stop++) {
+    await expect(page.getByText(`Stop ${stop} of ${total}`).first()).toBeVisible()
+    const next = page.getByRole('button', { name: /^(Next stop|Finish tour)$/ })
+    const [n, said] = [
+      (await next.boundingBox())!,
+      (await page.locator('[data-tour-sentence]').first().boundingBox())!,
+    ]
+    expect(said.y + said.height, `stop ${stop}`).toBeLessThanOrEqual(n.y)
+    expect(n.y + n.height, `stop ${stop}`).toBeLessThanOrEqual(foot.y)
+    await next.tap()
+  }
+  await expect(page.getByRole('heading', { name: /critical stops visited/ })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByText(`Stop ${total} of ${total}`).first()).toBeVisible()
+  await page.getByRole('tab', { name: 'Map' }).tap()
+  await expect(page.locator('[data-mobile-city-map]')).toBeVisible()
+  await page.goBack()
+  await expect(page.getByText(`Stop ${total} of ${total}`).first()).toBeVisible()
+})
+
+test('on a phone, a search that finds nothing says so and what to try', async ({ page }) => {
+  await page.goto('/world?level=city')
+  await page.getByRole('searchbox', { name: /^Search places/ }).fill('zzqq')
+  await expect(page.getByText('No results for “zzqq”')).toBeVisible()
+  await expect(page.getByText(/^Try a place/)).toBeVisible()
 })

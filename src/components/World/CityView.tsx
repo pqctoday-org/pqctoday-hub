@@ -2176,7 +2176,8 @@ export function CityView({
     if (!stop) {
       tourEndRef.current = selectedId !== null
       setSelectedId(null)
-      flyToRef.current?.(4, 4)
+      if (flatMap) cameraActionRef.current?.reset()
+      else flyToRef.current?.(4, 4)
       return
     }
     const b = ALL_BUILDINGS.find((x) => x.id === stop.buildingId)
