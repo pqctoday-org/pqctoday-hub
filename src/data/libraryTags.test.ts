@@ -14,6 +14,7 @@ import fs from 'fs'
 import path from 'path'
 import Papa from 'papaparse'
 import { DATA_FILENAMES } from './generated/dataFilenames.generated'
+import { canonicalThreatIndustry } from './threatRowRules'
 import { getLandscapeIndustries } from './industryLandscapeData'
 import { GEO_OVERLAY_LABELS, REGION_LABELS } from '@/components/Library/redesign/libraryRegions'
 import pqcVocabOverlay from './pqc-vocab-overlay.json'
@@ -58,7 +59,7 @@ describe('library tags stay on their lists', () => {
     expect(industries.size).toBe(24)
     const off = activeRows.flatMap((r) =>
       tokens(r.applicable_industries)
-        .filter((t) => !industries.has(t))
+        .filter((t) => !industries.has(canonicalThreatIndustry(t)))
         .map((t) => `${r.reference_id}: ${t}`)
     )
     expect(off, `off-list industries:\n  ${off.join('\n  ')}`).toEqual([])
