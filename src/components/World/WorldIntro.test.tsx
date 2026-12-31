@@ -168,7 +168,7 @@ describe('the first-visit card on a phone', () => {
     screenSize.desktop = false
     renderWorld('/world?level=globe')
     const sheet = await screen.findByTestId('mobile-world-intro-sheet')
-    expect(sheet).toHaveTextContent('The Globe shows real places that digital life depends on')
+    expect(sheet).toHaveTextContent('The Globe lists real places that digital life depends on')
     fireEvent.click(within(sheet).getByRole('button', { name: 'Show me an example place' }))
     await waitFor(() =>
       expect(screen.getByTestId('address')).toHaveTextContent(`site=${GLOBE_EXAMPLE_SITE}`)

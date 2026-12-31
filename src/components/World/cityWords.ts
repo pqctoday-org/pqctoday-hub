@@ -141,7 +141,7 @@ export const WRITTEN_OUT: Readonly<Record<string, string>> = {
   RPKI: 'signed internet routes',
   BGPsec: 'signed route paths',
   SEPP: 'gateway between mobile operators',
-  OT: 'industrial control systems',
+  OT: 'operational technology: the systems that run physical equipment',
   IoT: 'connected devices',
   WPA3: 'current Wi-Fi security',
   OCPP: 'language of charging stations',

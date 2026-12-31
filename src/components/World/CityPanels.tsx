@@ -784,7 +784,8 @@ function ThreatsSection({
               to={threatsUrl(ind.industry)}
               className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
             >
-              See all threats for {ind.industry}{' '}
+              {/* No sector's name holds a glossary word, so no button lands inside this link. */}
+              See all threats for <CityText>{ind.industry}</CityText>{' '}
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
             </Link>
           </li>
@@ -1750,7 +1751,9 @@ export function UseCaseCard({
       </div>
       <div className="mb-1 flex flex-wrap items-center gap-1.5">
         <TagChip>{subjectKind}</TagChip>
-        <span className="text-xs text-fg2">{u.industry}</span>
+        <span className="text-xs text-fg2">
+          <CityText>{u.industry}</CityText>
+        </span>
       </div>
       <h3 className="type-block-title">{serviceName(u)}</h3>
       {plain && (
@@ -1815,7 +1818,9 @@ export function UseCaseCard({
       <TechnicalRecord u={u} />
       {mode === 'quantum' && minor && (minor.attacks.length > 0 || minor.other.length > 0) && (
         <section className="mt-3">
-          <h4 className={eyebrow}>On the Threats page ({minor.industry})</h4>
+          <h4 className={eyebrow}>
+            On the Threats page: <CityText>{minor.industry}</CityText>
+          </h4>
           <ul className="grid gap-1.5">
             {minor.attacks.map((t) => (
               <ThreatItem key={t.threatId} t={t} industry={minor.industry} />
