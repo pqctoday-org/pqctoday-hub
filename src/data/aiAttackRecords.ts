@@ -665,6 +665,100 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     buildingIds: ['office-tower-every-organisation'],
     storyIds: [],
   },
+  {
+    id: 'AI-CLOU-002',
+    title: 'Intruder copies the code of two AI models',
+    industry: 'Cloud Computing / Data Centers',
+    date: '2026-12-24',
+    attackSummary:
+      'Google says an attacker exploited a vulnerability involving an employee credential and entered a separate cloud environment used for testing AI models. The notice does not say that the attacker used AI.',
+    impact:
+      'Code from versions of two widely available AI models was copied; Google found no sign of access to customer, user or training data.',
+    sourceTitle: 'Google: Unauthorized exfiltration from a testing environment',
+    sourceUrl:
+      'https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/',
+    libraryRecordId: 'AI-0060',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'High',
+    developing: true,
+    buildingIds: ['data-centre'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-HEAL-001',
+    title: 'A hospital group takes systems offline after a cyberattack',
+    industry: 'Healthcare / Pharmaceutical',
+    date: '2026-12',
+    attackSummary:
+      'Orlando Health, a US hospital group, took selected systems offline after a cyberattack. It said it was defending some systems against ARTEX, which it calls an AI-enabled hacking tool.',
+    impact:
+      'Staff worked for days without some systems, and on 24 December patients could not yet book appointments, pay bills or request prescription refills through its patient account.',
+    sourceTitle: 'Orlando Health: cyber event updates',
+    sourceUrl: 'https://www.orlandohealth.com/updates',
+    libraryRecordId: 'AI-0061',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'Critical',
+    developing: true,
+    buildingIds: ['hospital-pharmacy'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-EDUC-002',
+    title: 'Exam board shuts its financial-aid form after an intrusion',
+    industry: 'Education / Research',
+    date: '2026-11',
+    attackSummary:
+      'College Board, which runs US university entrance exams, found unauthorized activity in its account and financial-aid systems. Its preliminary assessment is that sophisticated AI tools were involved.',
+    impact:
+      'Intruders reached basic account information of some users; the aid application was still offline on 18 December and expected back in January 2027.',
+    sourceTitle: 'College Board: security incident updates',
+    sourceUrl: 'https://newsroom.collegeboard.org/securityupdates',
+    libraryRecordId: 'AI-0062',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'High',
+    developing: true,
+    buildingIds: ['university-campus'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-CRYP-002',
+    title: 'A copied staff voice opens 27 customer accounts',
+    industry: 'Cryptocurrency / Blockchain',
+    date: '2023-08-27',
+    attackSummary:
+      "An employee of the software company Retool entered a password on a false sign-in page. The attacker then phoned with an AI-made copy of a colleague's voice and got one more sign-in code.",
+    impact:
+      'The attacker took over the accounts of 27 customers, all in the crypto industry; Retool later reversed the takeovers.',
+    sourceTitle: "Retool: When MFA isn't actually MFA, 13 September 2023",
+    sourceUrl: 'https://retool.com/blog/mfa-isnt-mfa',
+    libraryRecordId: 'AI-0063',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'High',
+    buildingIds: ['digital-asset-exchange-custody-vault', 'software-company'],
+    storyIds: [],
+  },
+  {
+    id: 'AI-ITSO-002',
+    title: 'A message to an AI helper opens the way to a false release',
+    industry: 'IT Industry / Software',
+    date: '2026-02-17',
+    attackSummary:
+      'The maker of the coding tool Cline let an AI read public bug reports, and a report could contain hidden orders for it. After the flaw became public, an outsider used an exposed publishing token to release an unauthorized version.',
+    impact:
+      'The false version was available for about eight hours; the added package was harmless and no user data was taken.',
+    sourceTitle: 'Cline: Post-mortem of the unauthorized npm release, 24 February 2026',
+    sourceUrl: 'https://cline.bot/blog/post-mortem-unauthorized-cline-cli-npm',
+    libraryRecordId: 'AI-0064',
+    basis: 'incident',
+    sourceKind: 'official',
+    severity: 'Medium',
+    buildingIds: ['software-company'],
+    storyIds: [],
+  },
 ]
 
 const DATE_RE = /^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/
