@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
+import { CryptoApiDispatchMap } from './CryptoApiDispatchMap'
 import { PythonWorkbenchLink } from '@/components/ui/PythonWorkbenchLink'
 import React from 'react'
 import { Link } from 'react-router'
@@ -58,6 +59,9 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
             security models, and deployment targets. Understanding their relationships helps you
             choose correctly and design for crypto agility.
           </p>
+          <div className="my-3">
+            <CryptoApiDispatchMap />
+          </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-2">
             {[
               { name: 'JCA/JCE', year: 1997, org: 'Sun Microsystems' },

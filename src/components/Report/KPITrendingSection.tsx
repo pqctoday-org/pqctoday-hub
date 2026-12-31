@@ -44,15 +44,7 @@ const LineTooltip = ({ active, payload, label }: LineTooltipProps) => {
   const item = payload[0]
   const riskLevel = item.payload?.riskLevel
   return (
-    <div
-      style={{
-        background: 'hsl(var(--card))',
-        border: '1px solid hsl(var(--border))',
-        borderRadius: '0.5rem',
-        padding: '0.5rem 0.75rem',
-        fontSize: '0.8125rem',
-      }}
-    >
+    <div className="type-small rounded-lg border border-border bg-card px-3 py-2">
       <p style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</p>
       <p style={{ color: 'hsl(var(--primary))', fontWeight: 600 }}>Score: {item.value}</p>
       {riskLevel && (

@@ -86,7 +86,7 @@ export function StageCollapseToggle({ persona, value, onChange }: StageCollapseT
             <Button
               key={id}
               type="button"
-              variant={active ? 'gradient' : 'ghost'}
+              variant={active ? 'primary' : 'ghost'}
               size="sm"
               onClick={() => onChange(id)}
               className="h-6 gap-1 px-2 type-small"

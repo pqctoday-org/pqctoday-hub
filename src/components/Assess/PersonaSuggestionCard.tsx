@@ -2,6 +2,7 @@
 import React, { useMemo, useState } from 'react'
 import { Sparkles, ArrowRight, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { useAssessmentStore } from '@/store/useAssessmentStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { inferPersonaFromAssessment, PERSONAS } from '@/data/learningPersonas'
@@ -129,10 +130,10 @@ export const PersonaSuggestionCard: React.FC = () => {
             change back any time from the role chip in the page header.
           </p>
           <div className="flex items-center gap-2 mt-3 flex-wrap">
-            <Button variant="gradient" size="sm" onClick={handleSwitch} className="gap-1.5">
+            <RoleButton emphasis="primary" dense onClick={handleSwitch} className="gap-1.5">
               Switch to {inferredLabel}
               <ArrowRight size={12} aria-hidden="true" />
-            </Button>
+            </RoleButton>
             <Button variant="outline" size="sm" onClick={handleStay}>
               {currentLabel ? `Stay with ${currentLabel}` : 'Stay'}
             </Button>

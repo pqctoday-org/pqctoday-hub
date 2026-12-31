@@ -97,7 +97,7 @@ export const WorkshopPrereqList: React.FC<WorkshopPrereqListProps> = ({
         {regions.map((r) => (
           <Button
             key={r}
-            variant={pickedRegion === r ? 'gradient' : 'outline'}
+            variant={pickedRegion === r ? 'primary' : 'outline'}
             size="sm"
             className="flex-1"
             onClick={() => onPickRegion(r)}

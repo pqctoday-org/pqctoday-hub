@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import type { WorkshopCue, WorkshopFlow, WorkshopStep } from '@/types/Workshop'
 import { buildStepUrl } from '@/utils/workshopDeepLink'
 import { useWorkshopOverlayStore } from '@/store/useWorkshopOverlayStore'
@@ -247,10 +248,10 @@ export const WorkshopStepCard: React.FC<WorkshopStepCardProps> = ({
         </section>
 
         <section>
-          <Button onClick={openPage} variant="gradient" className="w-full">
+          <RoleButton onClick={openPage} emphasis="primary" className="w-full">
             <ExternalLink size={16} className="mr-2" />
             Open this page
-          </Button>
+          </RoleButton>
           <p className="mt-1 text-xs text-muted-foreground break-all">{buildStepUrl(step)}</p>
         </section>
 
@@ -313,9 +314,9 @@ export const WorkshopStepCard: React.FC<WorkshopStepCardProps> = ({
               >
                 <RotateCcw size={14} />
               </Button>
-              <Button
-                variant={paused ? 'gradient' : 'ghost'}
-                size="sm"
+              <RoleButton
+                emphasis={paused ? 'primary' : 'quiet'}
+                dense
                 onClick={paused ? showNextHint : handleSkipCue}
                 disabled={cueIdx + 1 >= visibleCues.length}
                 aria-label={paused ? 'Show next hint' : 'Skip to next cue'}
@@ -323,7 +324,7 @@ export const WorkshopStepCard: React.FC<WorkshopStepCardProps> = ({
               >
                 {paused ? 'Next hint' : 'Skip cue'}
                 <ChevronRight size={14} className="ml-1" />
-              </Button>
+              </RoleButton>
             </div>
           </div>
         )}
@@ -346,9 +347,9 @@ export const WorkshopStepCard: React.FC<WorkshopStepCardProps> = ({
                 ? `${visibleCues.length} hint${visibleCues.length === 1 ? '' : 's'}`
                 : `Hint ${cueIdx + 1} / ${visibleCues.length}`}
             </span>
-            <Button
-              variant={cueIdx + 1 < visibleCues.length ? 'gradient' : 'ghost'}
-              size="sm"
+            <RoleButton
+              emphasis={cueIdx + 1 < visibleCues.length ? 'primary' : 'quiet'}
+              dense
               onClick={showNextHint}
               disabled={cueIdx + 1 >= visibleCues.length}
               aria-label="Show next hint"
@@ -356,7 +357,7 @@ export const WorkshopStepCard: React.FC<WorkshopStepCardProps> = ({
             >
               Show next hint
               <ChevronRight size={14} className="ml-1" />
-            </Button>
+            </RoleButton>
           </div>
         )}
         <div className="flex items-center justify-between gap-2">
@@ -384,21 +385,21 @@ export const WorkshopStepCard: React.FC<WorkshopStepCardProps> = ({
           )}
 
           {onFinish ? (
-            <Button variant="gradient" size="sm" onClick={onFinish} aria-label="Finish workshop">
+            <RoleButton emphasis="primary" dense onClick={onFinish} aria-label="Finish workshop">
               <Check size={16} className="mr-1" />
               Finish
-            </Button>
+            </RoleButton>
           ) : (
-            <Button
-              variant="gradient"
-              size="sm"
+            <RoleButton
+              emphasis="primary"
+              dense
               onClick={onNext ?? undefined}
               disabled={!onNext}
               aria-label="Next step"
             >
               Next
               <ArrowRight size={16} className="ml-1" />
-            </Button>
+            </RoleButton>
           )}
         </div>
       </div>

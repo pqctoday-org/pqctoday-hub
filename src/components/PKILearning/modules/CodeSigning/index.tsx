@@ -3,6 +3,8 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { PenLine, ShieldCheck, Package, Globe, Cpu } from 'lucide-react'
 import { CodeSigningIntroduction } from './components/CodeSigningIntroduction'
+import { SecureBootChainMap } from './components/SecureBootChainMap'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { CodeSigningExercises } from './components/CodeSigningExercises'
 import { BinarySigning } from './workshop/BinarySigning'
 import { CertChainBuilder } from './workshop/CertChainBuilder'
@@ -92,6 +94,7 @@ export const CodeSigningModule: FC = () => (
     title="Code Signing & Supply Chain Security"
     description="Protect software distribution — from classical code signing to post-quantum ML-DSA package integrity."
     learn={(api) => <CodeSigningIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<SecureBootChainMap />} />}
     exercises={(api) => (
       <CodeSigningExercises
         onNavigateToWorkshop={api.goToWorkshop}

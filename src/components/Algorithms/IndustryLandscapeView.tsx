@@ -179,8 +179,8 @@ function MarketSizeBadge({ m }: { m: IndustryMarketSize }) {
     // statistical tables into a PQC document library would distort what the
     // library is for — so attribution stays visible without an outbound link.
     <span
-      title={`${m.figureAsStated} — ${m.mainSource} (${m.regionScope} ${metric}, ${m.marketSizeYear})`}
-      className="inline-flex max-w-full flex-wrap items-center gap-x-1 rounded-full bg-primary/10 px-2 py-0.5 text-left text-xs font-medium leading-snug text-primary"
+      aria-label={`${m.figureAsStated} — ${m.mainSource} (${m.regionScope} ${metric}, ${m.marketSizeYear})`}
+      className="type-small inline-flex max-w-full flex-wrap items-center gap-x-1 rounded-[4px] bg-primary/10 px-2 py-0.5 text-left font-medium leading-snug text-primary"
     >
       {formatMarketSize(m.marketSizeUsd)}
       <span className="font-normal">
@@ -401,10 +401,8 @@ function CertBadge({
           ? 'border-status-warning/40 bg-status-warning/10 text-status-warning'
           : 'border-border bg-muted text-muted-foreground'
       }`}
-      title={`${scheme}${detail ? ` — ${detail}` : ''}${
-        mandated
-          ? ' (named as a requirement in the cited standard — context, not a compliance determination)'
-          : ' (common industry practice; no mandating text in the reviewed sources)'
+      aria-label={`${scheme}${detail ? ` — ${detail}` : ''}${
+        mandated ? ' (mandated in cited standard)' : ' (common industry practice)'
       }`}
     >
       {scheme}
@@ -514,11 +512,9 @@ function StandardChip({ std }: { std: IndustryStandard }) {
   return (
     <Link
       to={libraryHref(std.libraryRef)}
-      title={`${std.standardLabel} (${std.standardsBody})${
+      aria-label={`${std.standardLabel} (${std.standardsBody})${
         evidence ? ` — ${evidence.toLowerCase()}, not a standard` : ''
-      } — references: ${
-        std.mechanismsReferenced.join(', ') || 'no specific mechanisms'
-      }. Opens the Library entry.`}
+      } — references: ${std.mechanismsReferenced.join(', ') || 'no specific mechanisms'}`}
       className="inline-flex items-center gap-1 rounded border border-border bg-card px-2 py-0.5 text-xs text-foreground hover:border-primary/60 hover:text-primary"
     >
       <BookMarked size={11} className="opacity-60" />
@@ -676,7 +672,7 @@ function UseCaseCard({
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <span
-            className={`shrink-0 rounded-full px-2 py-0.5 type-small font-medium ${STATUS_STYLE[uc.migrationStatus]}`}
+            className={`type-small shrink-0 rounded-[4px] px-2 py-0.5 font-medium ${STATUS_STYLE[uc.migrationStatus]}`}
           >
             {STATUS_LABEL[uc.migrationStatus]}
           </span>
@@ -850,7 +846,7 @@ function UseCaseCard({
                 : `/migrate?productIds=${uc.migrateProductRefs.map(encodeURIComponent).join(',')}`
             }
             className="inline-flex shrink-0 items-center gap-1 hover:text-primary"
-            title={`Open in the migrate catalog: ${uc.migrateProductRefs
+            aria-label={`Open in the migrate catalog: ${uc.migrateProductRefs
               .map((id) => softwareData.find((p) => p.productId === id)?.softwareName ?? id)
               .join(', ')}`}
           >
@@ -1110,8 +1106,8 @@ function CyberOpportunityBadge({ industry }: { industry: string }) {
   if (!est) return null
   return (
     <span
-      title={`Estimated cybersecurity-opportunity range — ${est.confidence} confidence. Basis: ${est.basis}. Not an official statistic: mixes ENISA sector data with lower-rigor semi-official surveys, self-computed. See INDUSTRY-CYBER-OPPORTUNITY-RANKING-REPORT-08172026.md.`}
-      className="inline-flex items-center gap-1 rounded-full bg-status-info/10 px-2 py-0.5 text-xs font-medium text-status-info"
+      aria-label={`Estimated cybersecurity opportunity range (${est.confidence} confidence). Basis: ${est.basis}`}
+      className="type-small inline-flex items-center gap-1 rounded-[4px] bg-status-info/10 px-2 py-0.5 font-medium text-status-info"
     >
       Est. cyber opportunity: {formatMarketSizeRange(est.lo, est.hi)}
       <span className="font-normal">({est.confidence} confidence)</span>
@@ -1597,8 +1593,8 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                   </span>
                   {mechanismDef.cycloneDxFamilies.length > 0 ? (
                     <span
-                      className="inline-flex items-center gap-1 rounded bg-primary/10 px-2 py-0.5 text-xs text-primary"
-                      title={`CycloneDX ${CYCLONEDX_REGISTRY.specVersion} cryptography registry algorithmFamily (registry data ${CYCLONEDX_REGISTRY.verifiedAgainst})`}
+                      className="type-small inline-flex items-center gap-1 rounded-[4px] bg-primary/10 px-2 py-0.5 text-primary"
+                      aria-label={`CycloneDX ${CYCLONEDX_REGISTRY.specVersion} algorithmFamily (${CYCLONEDX_REGISTRY.verifiedAgainst})`}
                     >
                       CycloneDX: {mechanismDef.cycloneDxFamilies.join(', ')}
                     </span>

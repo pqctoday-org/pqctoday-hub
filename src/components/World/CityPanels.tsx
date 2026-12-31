@@ -12,6 +12,7 @@ import {
   FacetPill,
   ImageLightbox,
   LearningFrame,
+  RoleButton,
   TagChip,
 } from '@/components/grammar'
 import { AskAssistantButton } from '@/components/ui/AskAssistantButton'
@@ -234,7 +235,7 @@ function ZoomablePicture({
           <img src={src} alt={alt} width={960} height={640} className={imgClassName} />
           <span
             aria-hidden
-            className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full border border-border bg-card/90 px-2 py-0.5 text-xs font-medium text-fg2 opacity-85 shadow-sm transition-opacity group-hover:opacity-100"
+            className="type-small pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-[4px] border border-border bg-card/90 px-2 py-0.5 font-medium text-fg2 opacity-85 shadow-sm transition-opacity group-hover:opacity-100"
           >
             <Maximize2 className="h-3 w-3" />
             Zoom
@@ -973,16 +974,15 @@ export function BuildingPanel({
             {(visibleBuildingStories.length > 0 || onOpenGlobe) && (
               <div className="grid gap-1.5 pt-0.5">
                 {visibleBuildingStories.map((s, idx) => (
-                  <Button
+                  <RoleButton
                     key={s.id}
-                    variant={idx === 0 ? 'gradient' : 'outline'}
-                    type="button"
-                    size="sm"
+                    emphasis={idx === 0 ? 'primary' : 'secondary'}
+                    dense
                     className="w-full justify-start gap-2"
                     onClick={() => openStory(s)}
                   >
                     <Images className="h-4 w-4 shrink-0" aria-hidden /> See what happens: {s.title}
-                  </Button>
+                  </RoleButton>
                 ))}
                 {onOpenGlobe && (
                   <Button
@@ -1514,20 +1514,19 @@ export function UseCaseCard({
       {stories.length > 0 && (
         <div className="mb-3 grid gap-2">
           {stories.map((s) => (
-            <Button
+            <RoleButton
               key={s.id}
-              variant={
+              emphasis={
                 stories.length === 1 || (s.kind === 'ai') === (mode === 'ai')
-                  ? 'gradient'
-                  : 'outline'
+                  ? 'primary'
+                  : 'secondary'
               }
-              type="button"
               className="h-auto w-full gap-2 whitespace-normal"
               onClick={() => openStory(s)}
             >
               <Images className="h-4 w-4 shrink-0" aria-hidden /> See what happens
               {stories.length > 1 && `: ${STORY_KIND_LABEL[s.kind]}`}
-            </Button>
+            </RoleButton>
           ))}
         </div>
       )}
@@ -1818,13 +1817,13 @@ export function StoryViewer({
             })}
           </div>
           {i < last ? (
-            <Button variant="gradient" type="button" onClick={() => setI(i + 1)}>
+            <RoleButton emphasis="primary" onClick={() => setI(i + 1)}>
               Next <ChevronRight className="h-4 w-4" aria-hidden />
-            </Button>
+            </RoleButton>
           ) : (
-            <Button variant="gradient" type="button" onClick={onClose}>
+            <RoleButton emphasis="primary" onClick={onClose}>
               Done
-            </Button>
+            </RoleButton>
           )}
         </footer>
       </div>
@@ -2004,14 +2003,14 @@ export function TourCard({
           <ChevronLeft className="h-4 w-4" aria-hidden /> Back
         </Button>
         {stop ? (
-          <Button variant="gradient" type="button" onClick={onNext}>
+          <RoleButton emphasis="primary" onClick={onNext}>
             {index + 1 < total ? 'Next stop' : 'Finish'}{' '}
             <ChevronRight className="h-4 w-4" aria-hidden />
-          </Button>
+          </RoleButton>
         ) : (
-          <Button variant="gradient" type="button" onClick={onLeave}>
+          <RoleButton emphasis="primary" onClick={onLeave}>
             Close
-          </Button>
+          </RoleButton>
         )}
       </div>
     </div>
@@ -2110,14 +2109,9 @@ export function Legend({
       >
         <div className="pt-2">
           {!touring && (
-            <Button
-              variant="gradient"
-              type="button"
-              className="mb-2.5 w-full gap-2"
-              onClick={onTour}
-            >
+            <RoleButton emphasis="primary" className="mb-2.5 w-full gap-2" onClick={onTour}>
               <Footprints className="h-4 w-4" aria-hidden /> Tour the critical threats
-            </Button>
+            </RoleButton>
           )}
           <ul className="mb-2 grid gap-1">
             {CITY_GROUPS.map((g) => (
@@ -2287,9 +2281,9 @@ export function AiExplainer({
         </Link>
       </p>
       <AiLessons />
-      <Button variant="gradient" type="button" className="mt-2 w-full" onClick={onClose}>
+      <RoleButton emphasis="primary" className="mt-2 w-full" onClick={onClose}>
         Got it
-      </Button>
+      </RoleButton>
     </Tag>
   )
 }
@@ -2353,9 +2347,9 @@ export function QuantumExplainer({
           <NextLinkItem link={QUANTUM_LESSON} kind="Learn" />
         </ul>
       )}
-      <Button variant="gradient" type="button" className="mt-2 w-full" onClick={onClose}>
+      <RoleButton emphasis="primary" className="mt-2 w-full" onClick={onClose}>
         Got it
-      </Button>
+      </RoleButton>
     </Tag>
   )
 }

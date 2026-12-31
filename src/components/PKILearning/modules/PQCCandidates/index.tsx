@@ -3,6 +3,8 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Workflow, Boxes, GitCompare, ShieldOff, Compass, Globe } from 'lucide-react'
 import { CandidatesIntroduction } from './components/CandidatesIntroduction'
+import { PqcRollingTracksVisual } from './components/PqcRollingTracksVisual'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { CandidatesExercises } from './components/CandidatesExercises'
 import { StandardizationLifecycle } from './workshop/StandardizationLifecycle'
 import { FamilyMathExplainer } from './workshop/FamilyMathExplainer'
@@ -112,6 +114,7 @@ export const PQCCandidatesModule: FC = () => (
     title="PQC Candidates & Standardization Lifecycle"
     description="How NIST evaluates new post-quantum mechanisms, the nine third-round signature on-ramp candidates (NIST IR 8610, May 2026) across four math families, and the worldwide parallel tracks that decide what actually ships."
     learn={(api) => <CandidatesIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<PqcRollingTracksVisual />} />}
     exercises={(api) => (
       <CandidatesExercises
         onNavigateToWorkshop={api.goToWorkshop}

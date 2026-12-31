@@ -280,7 +280,7 @@ export const HsmKeyAgreementPanel = ({
           <div className="space-y-2">
             <p className="text-xs font-medium text-foreground">Alice</p>
             <Button
-              variant={aliceHandles ? 'outline' : 'gradient'}
+              variant={aliceHandles ? 'outline' : 'primary'}
               size="sm"
               className="w-full"
               onClick={handleGenAlice}
@@ -302,7 +302,7 @@ export const HsmKeyAgreementPanel = ({
           <div className="space-y-2">
             <p className="text-xs font-medium text-foreground">Bob</p>
             <Button
-              variant={bobHandles ? 'outline' : 'gradient'}
+              variant={bobHandles ? 'outline' : 'primary'}
               size="sm"
               className="w-full"
               onClick={handleGenBob}
@@ -323,7 +323,7 @@ export const HsmKeyAgreementPanel = ({
         {/* Derive button */}
         <Button
           data-tour="pkcs-op-agree-derive"
-          variant="gradient"
+          variant="primary"
           size="sm"
           className="w-full"
           onClick={handleDerive}

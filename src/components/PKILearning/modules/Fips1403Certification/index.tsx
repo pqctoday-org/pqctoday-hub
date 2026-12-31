@@ -8,6 +8,8 @@ import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/
 import { CertIntroduction } from '@/components/PKILearning/modules/CryptoProductCertification/components/CertIntroduction'
 import { CertExercises } from '@/components/PKILearning/modules/CryptoProductCertification/components/CertExercises'
 import { SECTION_COMPONENTS } from './components/sectionRegistry'
+import { FipsAttackBoundaryMap } from './components/FipsAttackBoundaryMap'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { STEP_COMPONENTS } from './workshop/stepRegistry'
 import { ALL_EXERCISES } from './data/allExercises'
 import manifest from './manifest'
@@ -77,6 +79,7 @@ export const Fips1403CertificationModule: FC = () => (
         onNavigateToWorkshop={() => api.goToWorkshop()}
       />
     )}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<FipsAttackBoundaryMap />} />}
     exercises={(api) => (
       <CertExercises
         exercises={ALL_EXERCISES}

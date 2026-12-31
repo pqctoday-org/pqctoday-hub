@@ -169,7 +169,7 @@ export function MobilePlaygroundView() {
           <Chip family="category" word={DIFFICULTY_LABEL[tool.difficulty]} />
           {howItRuns && <HowItRunsChip word={howItRuns} />}
           {unmet.length > 0 && (
-            <span title={`Needs ${unmet.map((r) => REQUIREMENT_LABELS[r]).join(' and ')}`}>
+            <span aria-label={`Needs ${unmet.map((r) => REQUIREMENT_LABELS[r]).join(' and ')}`}>
               <Chip family="category" word="Needs a desktop" />
             </span>
           )}

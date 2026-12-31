@@ -407,7 +407,7 @@ function Goal() {
                 <span className="type-small">Verify →</span>
               </Link>
             ) : (
-              <p className="type-body flex min-h-[44px] items-center">{label}</p>
+              <p className="type-body flex min-h-touch items-center">{label}</p>
             )}
           </li>
         ))}

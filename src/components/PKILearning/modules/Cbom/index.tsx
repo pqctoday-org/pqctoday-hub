@@ -3,6 +3,8 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Layers, FileText, ShieldCheck, Fingerprint } from 'lucide-react'
 import { CbomIntroduction } from './components/CbomIntroduction'
+import { GhostCryptoDiscoveryMap } from './components/GhostCryptoDiscoveryMap'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { CbomExercises } from './components/CbomExercises'
 import { DependencyReconciliation } from './workshop/DependencyReconciliation'
 import { SourceCoverageMapper } from './workshop/SourceCoverageMapper'
@@ -80,6 +82,7 @@ export const CbomModule: FC = () => (
     title="Cryptography Bill of Materials (CBOM)"
     description="Choose a format, discover all your cryptography — including the crypto nobody tracks — and make the inventory machine-verifiable."
     learn={(api) => <CbomIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<GhostCryptoDiscoveryMap />} />}
     exercises={(api) => <CbomExercises onNavigateToWorkshop={api.goToWorkshop} />}
     workshopParts={PARTS}
     renderWorkshopStep={(index, configKey) => {

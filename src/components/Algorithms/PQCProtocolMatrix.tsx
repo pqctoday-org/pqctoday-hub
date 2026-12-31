@@ -459,7 +459,7 @@ function AvailabilityBadge({ count, tone }: { count: number; tone: 'oss' | 'comm
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium tabular-nums ${toneClass}`}
-      title={`${count} ${longLabel} implementation${count === 1 ? '' : 's'}`}
+      aria-label={`${count} ${longLabel} implementation${count === 1 ? '' : 's'}`}
     >
       ✓ {count}
     </span>
@@ -867,7 +867,7 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
             {!parent && p.inheritedBy && p.inheritedBy.length > 0 && (
               <span
                 className="inline-flex w-fit items-center gap-1 rounded-md border border-accent/30 bg-accent/10 px-1.5 py-0 type-small text-accent"
-                title={`Same PQC posture also covers: ${p.inheritedBy.join(', ')}`}
+                aria-label={`Same PQC posture also covers: ${p.inheritedBy.join(', ')}`}
               >
                 <GitBranch size={9} />
                 inherits: {p.inheritedBy.join(', ')}
@@ -879,7 +879,7 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
             {p.supersedes && p.supersedes.length > 0 && (
               <span
                 className="w-fit type-small leading-tight text-muted-foreground"
-                title={`This protocol is the post-quantum migration target for: ${p.supersedes
+                aria-label={`Post-quantum migration target for: ${p.supersedes
                   .map((id) => PROTOCOL_MATRIX.find((r) => r.id === id)?.name ?? id)
                   .join(', ')}`}
               >

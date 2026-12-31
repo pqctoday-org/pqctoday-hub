@@ -106,6 +106,7 @@ function LinkToUsSnippets() {
                   href={SITE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="type-body font-semibold"
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -115,8 +116,6 @@ function LinkToUsSnippets() {
                     color: 'lightcyan',
                     borderRadius: 8,
                     fontFamily: 'system-ui, sans-serif',
-                    fontSize: 14,
-                    fontWeight: 600,
                     textDecoration: 'none',
                     border: '1px solid teal',
                   }}
@@ -132,6 +131,7 @@ function LinkToUsSnippets() {
                   href={SITE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="type-body font-semibold"
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -141,8 +141,6 @@ function LinkToUsSnippets() {
                     color: 'darkslategray',
                     borderRadius: 8,
                     fontFamily: 'system-ui, sans-serif',
-                    fontSize: 14,
-                    fontWeight: 600,
                     textDecoration: 'none',
                     border: '1px solid lightblue',
                   }}

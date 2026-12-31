@@ -188,7 +188,7 @@ export function RelatedPanel({
                   data-related-pill={g.tab}
                   onClick={() => setChosen(g.tab)}
                   className={cn(
-                    'inline-flex min-h-[28px] items-center gap-1 rounded-[4px] px-2.5 py-[3px] text-[11.5px] font-semibold max-md:min-h-touch max-md:px-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                    'type-chip inline-flex min-h-[28px] items-center gap-1 rounded-[4px] px-2.5 py-[3px] font-semibold max-md:min-h-touch max-md:px-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
                     on
                       ? 'border border-highlight-border bg-highlight text-foreground'
                       : 'border border-border bg-card text-fg2 hover:bg-muted-strong'

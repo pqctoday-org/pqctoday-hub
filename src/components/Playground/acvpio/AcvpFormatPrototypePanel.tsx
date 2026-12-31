@@ -280,7 +280,7 @@ export const AcvpFormatPrototypePanel = ({
           ))}
         </div>
         <Button
-          variant="gradient"
+          variant="primary"
           size="sm"
           onClick={() => void run()}
           disabled={!prepared?.ok || running}

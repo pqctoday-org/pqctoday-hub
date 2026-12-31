@@ -71,11 +71,7 @@ export function ScopeConflictModal({
           >
             Cancel
           </Button>
-          <Button
-            variant="gradient"
-            onClick={onDeactivateIncumbent}
-            className="h-8 px-3 type-small"
-          >
+          <Button variant="primary" onClick={onDeactivateIncumbent} className="h-8 px-3 type-small">
             Deactivate {conflict.incumbent} and continue
           </Button>
         </div>

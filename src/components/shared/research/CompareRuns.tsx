@@ -9,6 +9,7 @@ import { useMemo, useState, type FC } from 'react'
 import { Link } from 'react-router'
 import { Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { Textarea } from '@/components/ui/textarea'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { useModuleStore } from '@/store/useModuleStore'
@@ -250,9 +251,9 @@ export const CompareRuns: FC = () => {
               className="text-xs"
             />
             <div className="flex flex-wrap items-center gap-2">
-              <Button size="sm" variant="gradient" onClick={onSave} data-testid="compare-runs-save">
+              <RoleButton emphasis="primary" dense onClick={onSave} data-testid="compare-runs-save">
                 Save reproduction record
-              </Button>
+              </RoleButton>
               {note && (
                 <span className="type-small text-status-success" role="status">
                   {note}

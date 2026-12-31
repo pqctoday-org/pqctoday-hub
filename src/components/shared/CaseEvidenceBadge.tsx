@@ -40,7 +40,7 @@ export const CaseEvidenceBadge = ({
             key={c}
             data-testid="case-evidence-badge"
             data-evidence={c}
-            title={`${EVIDENCE_CLASSES[c].label} — permitted claim: ${EVIDENCE_CLASSES[c].permittedClaim}`}
+            aria-label={`${EVIDENCE_CLASSES[c].label} — permitted claim: ${EVIDENCE_CLASSES[c].permittedClaim}`}
             className={clsx(
               'inline-block w-fit whitespace-nowrap rounded border px-1.5 py-0.5 type-small font-medium',
               c === 'nist-acvp-reference-sample'

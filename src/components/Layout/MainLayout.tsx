@@ -153,7 +153,6 @@ import {
   getGroupAbsences,
   getUngatedGroupablePaths,
   computeGroupDisplayPaths,
-  FOR_YOU_GROUP_BLURBS,
   RAIL_ICON_MAP,
   type RailRowTreatment,
 } from './railNav'
@@ -1311,7 +1310,6 @@ export const MainLayout = () => {
                         type="button"
                         onClick={() => setTheme(effectiveTheme === 'dark' ? 'light' : 'dark')}
                         aria-label={`Switch theme — currently ${hasSetThemePreference ? effectiveTheme : `system (${effectiveTheme})`}`}
-                        title={`Theme: ${hasSetThemePreference ? effectiveTheme : `System (${effectiveTheme})`} — click to toggle`}
                         className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] text-primary-legible transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                       >
                         <svg
@@ -1693,7 +1691,6 @@ export const MainLayout = () => {
                       aria-expanded={groupExpanded}
                       aria-controls={groupContentId}
                       aria-label={`${groupExpanded ? 'Hide' : 'Show'} ${group.label} (${renderedLinkCount})`}
-                      title={`${FOR_YOU_GROUP_BLURBS[group.id]} — click to ${groupExpanded ? 'hide' : 'show'}`}
                       className="flex min-h-[26px] w-full items-center justify-between gap-1 rounded-[4px] px-2.5 py-0.5 text-left type-small font-bold text-primary-legible transition-colors hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                     >
                       <span>{group.label}</span>

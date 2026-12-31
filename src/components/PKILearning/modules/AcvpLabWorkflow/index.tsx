@@ -4,6 +4,8 @@ import type { FC } from 'react'
 import { FileJson, ListChecks, Scale } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
 import { AcvpLabIntroduction } from './components/AcvpLabIntroduction'
+import { AcvpProtocolSequenceVisual } from './components/AcvpProtocolSequenceVisual'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { AcvpLabExercises } from './components/AcvpLabExercises'
 import { ReviewStatusNotice } from './components/ReviewStatusNotice'
 import { EvidenceClassifier } from './workshop/EvidenceClassifier'
@@ -66,6 +68,7 @@ export const AcvpLabWorkflowModule: FC = () => (
     title="ACVP Lab Workflow: From Vector Set to Evidence"
     description="How algorithm validation testing runs end to end — and how to state a result at exactly the evidence level it reached."
     learn={(api) => <AcvpLabIntroduction onNavigateToWorkshop={() => api.goToWorkshop()} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<AcvpProtocolSequenceVisual />} />}
     exercises={(api) => (
       <AcvpLabExercises onOpenWorkshopStep={(step) => api.openWorkshopStep(step)} />
     )}

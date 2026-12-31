@@ -14,6 +14,7 @@ import {
   Target,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
+import { QuantumUrgencyLadder } from './QuantumUrgencyLadder'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { describeIndustryBreachBaseline } from '@/data/roiBaselines'
 import { SourcedSectionPanel } from '@/components/PKILearning/common/SourcedSection'
@@ -215,6 +216,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               assets.
             </p>
           </div>
+          <QuantumUrgencyLadder />
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>

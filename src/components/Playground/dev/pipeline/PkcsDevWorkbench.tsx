@@ -1162,11 +1162,11 @@ export const PkcsDevWorkbench: React.FC<PkcsDevWorkbenchProps> = ({
  *  from inside the Code tab's own larger banner. */
 const SyncStatusChip: React.FC<{ detached: boolean }> = ({ detached }) =>
   detached ? (
-    <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-status-warning/5 px-2 py-0.5 font-mono type-code text-status-warning">
+    <span className="inline-flex items-center gap-1 rounded-[4px] border border-warning/30 bg-status-warning/5 px-2 py-0.5 font-mono type-code text-status-warning">
       ● custom script
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono type-code text-muted-foreground">
+    <span className="inline-flex items-center gap-1 rounded-[4px] border px-2 py-0.5 font-mono type-code text-muted-foreground">
       ✓ synced
     </span>
   )
@@ -1488,7 +1488,7 @@ const FlowArrow: React.FC<{ label?: string | null }> = ({ label }) => (
   <div className="flex flex-col items-center py-1 text-muted-foreground">
     <div className="w-px h-3.5 bg-border" />
     {label && (
-      <span className="font-mono type-code text-status-info px-2 py-0.5 bg-muted rounded-full border my-0.5 max-w-[320px] truncate">
+      <span className="font-mono type-code text-status-info px-2 py-0.5 bg-muted rounded-[4px] border my-0.5 max-w-[320px] truncate">
         {label}
       </span>
     )}

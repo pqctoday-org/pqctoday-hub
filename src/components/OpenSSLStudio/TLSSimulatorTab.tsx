@@ -306,7 +306,7 @@ export const TLSSimulatorTab: React.FC = () => {
         {lastRun && !framed && (
           <RoleButton
             onClick={saveRunRecord}
-            title="Downloads a small file with the settings, the results and what this run does not prove"
+            aria-label="Save what this run showed (settings, results, and scope)"
           >
             <Download size={16} aria-hidden="true" />
             Save what this run showed

@@ -280,7 +280,7 @@ export function MaturityEvidenceGrid({
                             className={`p-0 inline-flex items-center justify-center w-full min-h-[36px] rounded border transition-all font-semibold text-sm ${
                               isActive ? cls.cellActive : `${cls.cell} ${cls.badge}`
                             }`}
-                            title={`${count} requirement${count !== 1 ? 's' : ''} — Tier ${level} · ${p.label}`}
+                            aria-label={`${count} requirement${count !== 1 ? 's' : ''} — Tier ${level} · ${p.label}`}
                           >
                             {count}
                           </RoleButton>

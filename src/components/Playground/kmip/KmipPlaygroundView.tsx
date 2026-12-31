@@ -1195,7 +1195,8 @@ export function KmipPlaygroundView() {
             onClick={openGuide}
             data-testid="cacp-spec-status-chip"
             className="ml-1 h-auto rounded-full border border-status-warning/40 bg-status-warning/10 px-2 py-0.5 type-small font-semibold text-status-warning hover:bg-status-warning/20"
-            title="KMIP 3.0 is an OASIS committee draft (CSD02, May 2026), not yet a ratified Standard — what that means"
+            aria-label="KMIP 3.0 is an OASIS committee draft (CSD02, May 2026) — open guide for details"
+            title="KMIP 3.0 CSD02 (draft) — open guide"
           >
             <Flag size={10} className="mr-1" /> CSD02
           </Button>

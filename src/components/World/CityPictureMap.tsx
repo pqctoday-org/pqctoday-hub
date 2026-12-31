@@ -450,7 +450,7 @@ export function CityPictureMap({
                 if (e.currentTarget.matches(':focus-visible')) reveal(px, py)
               }}
             >
-              <span className="flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground shadow">
+              <span className="type-small flex items-center gap-1 rounded-[4px] bg-primary px-2 py-0.5 font-bold text-primary-foreground shadow">
                 <m.Icon className="h-3.5 w-3.5" aria-hidden />
                 {m.name}
               </span>

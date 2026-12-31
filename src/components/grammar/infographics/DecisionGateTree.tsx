@@ -5,11 +5,10 @@
  * Selecting a scenario highlights its path through each gate to its verdict; includes "Show as table".
  */
 import * as React from 'react'
-import { ArrowRight } from 'lucide-react'
+import { ArrowDown, ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { PlainTable, type BlockBase } from '../blocks'
 import { TONE_CLASS } from '../Chip'
-import { ChoiceChips } from '../ChoiceChips'
 import type { ChipTone } from '../chipRegistry'
 import { InfographicFrame } from './InfographicFrame'
 
@@ -69,22 +68,25 @@ export function DecisionGateTree({
 
   return (
     <InfographicFrame
-      frame={frame}
+      {...frame}
+      infographicId="decision-gate-tree"
       asTable={asTable}
       onToggleTable={() => setAsTable((v) => !v)}
       isEmpty={scenarios.length === 0}
       defaultEmptyThing="decision scenarios"
-      infographicId="decision-gate-tree"
+      variantStrip={
+        !asTable && scenarios.length > 1
+          ? {
+              label: scenarioLabel,
+              value: activeScenario?.id ?? '',
+              onChange: setScenarioId,
+              options: scenarios.map((s) => ({ value: s.id, label: s.label })),
+            }
+          : undefined
+      }
+      note={note}
+      source={source}
     >
-      {!asTable && scenarios.length > 1 && (
-        <ChoiceChips
-          label={scenarioLabel}
-          value={activeScenario?.id ?? ''}
-          onChange={setScenarioId}
-          options={scenarios.map((s) => ({ value: s.id, label: s.label }))}
-        />
-      )}
-
       {asTable ? (
         <PlainTable columns={tableColumns} rows={tableRows} />
       ) : activeScenario ? (
@@ -95,57 +97,62 @@ export function DecisionGateTree({
           >
             {gates.map((gate, i) => {
               const ans = answerByGate.get(gate.id)
+              const hasNext = i < gates.length - 1
               return (
-                <React.Fragment key={gate.id}>
-                  <li className="flex-1 rounded-[6px] border border-border bg-card p-3 flex flex-col justify-between gap-2">
+                <li
+                  key={gate.id}
+                  className="flex flex-1 flex-col gap-2 lg:flex-row lg:items-stretch"
+                >
+                  <div className="flex flex-1 flex-col justify-between gap-2 rounded-[6px] border border-border bg-card p-3">
                     <div>
                       <div className="type-eyebrow text-muted-foreground">Gate {gate.number}</div>
-                      <div className="mt-0.5 text-xs font-semibold text-foreground">
+                      <div className="mt-0.5 type-small font-semibold text-foreground">
                         {gate.question}
                       </div>
                     </div>
                     <span
                       className={cn(
-                        'inline-block self-start rounded border px-2 py-0.5 text-xs font-bold',
+                        'inline-block self-start rounded-[4px] border px-2 py-0.5 type-chip',
                         ans?.tone ? TONE_CLASS[ans.tone] : 'border-border bg-muted text-foreground'
                       )}
                     >
                       {ans?.answer ?? '—'}
                     </span>
-                  </li>
-                  {i < gates.length - 1 && (
-                    <li
+                  </div>
+                  {hasNext && (
+                    <span
                       aria-hidden="true"
-                      className="hidden lg:flex items-center text-muted-foreground shrink-0"
+                      className="flex shrink-0 items-center justify-center text-muted-foreground"
                     >
-                      <ArrowRight size={16} />
-                    </li>
+                      <ArrowDown size={14} className="lg:hidden" />
+                      <ArrowRight size={16} className="hidden lg:block" />
+                    </span>
                   )}
-                </React.Fragment>
+                </li>
               )
             })}
           </ol>
 
-          {/* Terminal verdict */}
+          {/* Terminal verdict callout card */}
           <div
             role="status"
-            className="flex flex-col gap-1.5 border-t border-border pt-3 sm:flex-row sm:items-baseline sm:gap-3"
+            className="flex flex-col gap-2 rounded-[6px] border border-border border-l-[3px] border-l-primary bg-card px-3.5 py-2.5 sm:flex-row sm:items-center sm:gap-3"
           >
-            <span
-              className={cn(
-                'inline-flex shrink-0 items-center rounded border px-2.5 py-0.5 text-xs font-bold',
-                TONE_CLASS[activeScenario.verdictTone]
-              )}
-            >
-              {activeScenario.verdict}
-            </span>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <span className="type-eyebrow shrink-0 text-muted-foreground">Outcome</span>
+              <span
+                className={cn(
+                  'inline-flex shrink-0 items-center rounded-[4px] border px-2.5 py-0.5 type-chip',
+                  TONE_CLASS[activeScenario.verdictTone]
+                )}
+              >
+                {activeScenario.verdict}
+              </span>
+            </div>
             <p className="type-small text-muted-foreground">{activeScenario.explanation}</p>
           </div>
         </div>
       ) : null}
-
-      {note && <p className="type-small text-muted-foreground">{note}</p>}
-      {source && <p className="text-[11px] text-muted-foreground">Source: {source}</p>}
     </InfographicFrame>
   )
 }

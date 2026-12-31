@@ -3,6 +3,8 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import { useState, useMemo, type FC } from 'react'
 import { Database, ListChecks, Scale, SlidersHorizontal, Map } from 'lucide-react'
 import { DataAssetIntroduction } from './components/DataAssetIntroduction'
+import { HndlConfidentialityWindowVisual } from './components/HndlConfidentialityWindowVisual'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { DataAssetExercises } from './components/DataAssetExercises'
 import { AssetInventoryBuilder } from './workshop/AssetInventoryBuilder'
 import { ClassificationChallenge } from './workshop/ClassificationChallenge'
@@ -175,6 +177,9 @@ export const DataAssetSensitivityModule: FC = () => (
     title="Data &amp; Asset Sensitivity Assessment"
     description="Classify your data assets, map compliance obligations across GDPR, HIPAA, NIS2, and CNSA 2.0, then generate a prioritized PQC migration list from a weighted sensitivity, retention, compliance, and HNDL-window score."
     learn={(api) => <DataAssetIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={
+      <ModuleVisualTab moduleId={manifest.id} diagram={<HndlConfidentialityWindowVisual />} />
+    }
     exercises={(api) => (
       <DataAssetExercises
         onNavigateToWorkshop={api.goToWorkshop}

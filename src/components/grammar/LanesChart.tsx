@@ -179,7 +179,7 @@ export function LanesChart({
                 >
                   <div className="w-[250px] shrink-0 py-1.5 pr-3">
                     <div className="flex items-center gap-1">
-                      <p className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] font-bold">
+                      <p className="type-small flex min-w-0 flex-1 items-center gap-1.5 font-bold">
                         {row.icon}
                         <span className="truncate">{row.label}</span>
                         <span className="type-small font-semibold text-muted-foreground">
@@ -199,7 +199,7 @@ export function LanesChart({
                       </div>
                     )}
                   </div>
-                  <div className="relative min-h-[44px] flex-1">
+                  <div className="relative min-h-touch flex-1">
                     {ticks.map((y) => (
                       <span
                         key={y}
@@ -258,7 +258,7 @@ export function LanesChart({
                 <>
                   <Chip family="category" word="Lane" />
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="flex min-w-0 items-center gap-1.5 text-[13px] font-bold">
+                    <span className="type-small flex min-w-0 items-center gap-1.5 font-bold">
                       {row.icon}
                       <span className="truncate">{row.label}</span>
                     </span>
@@ -305,7 +305,7 @@ export function LanesChart({
 
           {rows.length > limit && (
             <div className="flex flex-wrap items-center gap-2.5">
-              <p className="text-[12.5px] text-muted-foreground" aria-live="polite">
+              <p className="type-small text-muted-foreground" aria-live="polite">
                 Showing {Math.min(shown.length, rows.length)} of {rows.length}
               </p>
               <RoleButton emphasis="quiet" dense onClick={() => setShowAll((v) => !v)}>

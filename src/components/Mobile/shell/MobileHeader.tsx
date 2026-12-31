@@ -146,7 +146,7 @@ export function MobileHeader({ persona, onOpenPageActions, onOpenRoleSwitch }: M
                 )}
                 <p
                   data-testid="mobile-header-title"
-                  className="line-clamp-2 break-words type-stat font-extrabold leading-tight text-foreground max-[429px]:text-[15px]"
+                  className="line-clamp-2 break-words type-stat font-extrabold leading-tight text-foreground max-[429px]:type-block-title"
                 >
                   {title ?? 'PQC Today'}
                 </p>

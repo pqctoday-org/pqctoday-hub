@@ -12,6 +12,8 @@ import {
   GitBranch,
 } from 'lucide-react'
 import { CryptoDevAPIsIntroduction } from './components/CryptoDevAPIsIntroduction'
+import { CryptoApiDispatchMap } from './components/CryptoApiDispatchMap'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { CryptoDevAPIsExercises } from './components/CryptoDevAPIsExercises'
 import { APIArchitectureExplorer } from './workshop/APIArchitectureExplorer'
 import { LanguageEcosystemComparator } from './workshop/LanguageEcosystemComparator'
@@ -153,6 +155,7 @@ export const CryptoDevAPIsModule: FC = () => (
     questions={SECTION_QUESTIONS}
     description="Compare JCA/JCE, OpenSSL, PKCS#11, CNG, and Bouncy Castle across 7 languages — with PQC readiness, provider patterns, library selection, and migration guidance."
     learn={<CryptoDevAPIsIntroduction />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<CryptoApiDispatchMap />} />}
     exercises={(api) => (
       <CryptoDevAPIsExercises
         onNavigateToWorkshop={api.goToWorkshop}

@@ -379,6 +379,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
                   <div className="flex flex-wrap gap-2">
                     {contextSuggestions.map(({ fw, score }) => {
                       const selected = isSelected(fw)
+                      const matchTitle = `Match ${Math.round(score * 100)}% — click to ${selected ? 'remove' : 'add'} to your selection`
                       return (
                         <Button
                           key={fw.id}
@@ -390,7 +391,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
                               ? 'border-primary bg-primary/10 text-primary'
                               : 'border-border text-foreground hover:border-primary/40 hover:bg-primary/5'
                           )}
-                          title={`Cosine similarity ${score.toFixed(2)} — click to ${selected ? 'remove' : 'add'} to your selection`}
+                          title={matchTitle}
                         >
                           {!selected && <Plus size={10} />}
                           <span>{fw.label}</span>

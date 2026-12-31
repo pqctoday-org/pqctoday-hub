@@ -2,6 +2,8 @@
 import type { FC } from 'react'
 import { Server, BarChart3, Route, Shield, Gauge } from 'lucide-react'
 import { HsmPqcIntroduction } from './components/HsmPqcIntroduction'
+import { HsmBoundaryArchitectureVisual } from './components/HsmBoundaryArchitectureVisual'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { HsmPqcExercises } from './components/HsmPqcExercises'
 import { Pkcs11Simulator } from './workshop/Pkcs11Simulator'
 import { VendorComparison } from './workshop/VendorComparison'
@@ -91,6 +93,7 @@ export const HsmPqcModule: FC = () => (
     manifest={manifest}
     description="Deep dive into Hardware Security Modules: PKCS#11 v3.2 PQC mechanisms, vendor comparison, firmware migration, and FIPS 140-3 validation."
     learn={(api) => <HsmPqcIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<HsmBoundaryArchitectureVisual />} />}
     exercises={(api) => (
       <HsmPqcExercises
         onNavigateToWorkshop={api.goToWorkshop}

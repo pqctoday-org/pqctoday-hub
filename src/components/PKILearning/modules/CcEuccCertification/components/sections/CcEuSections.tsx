@@ -11,6 +11,7 @@
  * PP excerpts come from the public certified PP on the CC portal.
  */
 import type { ReactNode } from 'react'
+import { CcEuccRecognitionLadder } from '../CcEuccRecognitionLadder'
 import { Link } from 'react-router'
 import {
   AlertTriangle,
@@ -987,6 +988,7 @@ export const EuccScheme = () => (
     </Callout>
 
     <H3>What EUCC takes from Common Criteria, and what it adds</H3>
+    <CcEuccRecognitionLadder />
     <P>An EUCC evaluation is a Common Criteria evaluation run under EU law.</P>
     <P>
       <strong>Taken from Common Criteria:</strong> the CC:2022 criteria and the CEM evaluation

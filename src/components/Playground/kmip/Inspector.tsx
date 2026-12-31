@@ -143,7 +143,7 @@ export function Inspector({
           size="sm"
           disabled={objects.length === 0 && audit.length === 0}
           onClick={() => downloadSession(policy, policyYaml, objects, audit)}
-          title="Download the active policy, keystore, and audit trail as JSON"
+          aria-label="Download active policy, keystore, and audit trail as JSON"
           className="h-7 gap-1 px-2 type-small text-muted-foreground hover:text-foreground"
         >
           <Download size={12} /> session

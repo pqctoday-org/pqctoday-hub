@@ -89,7 +89,7 @@ function StatusBadge({
     return (
       <span
         className={clsx(
-          'inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium',
+          'type-small inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] font-medium',
           sev.className
         )}
         aria-label={`Severity: ${sev.label}`}
@@ -100,20 +100,20 @@ function StatusBadge({
   }
   if (status === 'yes') {
     return (
-      <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-destructive/12 text-destructive-legible border border-destructive/30 font-medium">
+      <span className="type-small inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-destructive/12 text-destructive-legible border border-destructive/30 font-medium">
         Recorded evidence
       </span>
     )
   }
   if (status === 'no') {
     return (
-      <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-muted text-foreground border border-border font-medium">
+      <span className="type-small inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-muted text-foreground border border-border font-medium">
         No recorded evidence
       </span>
     )
   }
   return (
-    <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-medium">
+    <span className="type-small inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-muted text-muted-foreground font-medium">
       Unknown
     </span>
   )
@@ -178,17 +178,17 @@ export const ImplementationAttacksView: React.FC<ImplementationAttacksViewProps>
             <span
               key={key}
               className={clsx(
-                'inline-flex items-center type-small px-2 py-0.5 rounded-full font-medium',
+                'type-small inline-flex items-center px-2 py-0.5 rounded-[4px] font-medium',
                 sev.className
               )}
             >
               {sev.label}
             </span>
           ))}
-          <span className="inline-flex items-center type-small px-2 py-0.5 rounded-full font-medium bg-muted text-foreground border border-border">
+          <span className="type-small inline-flex items-center px-2 py-0.5 rounded-[4px] font-medium bg-muted text-foreground border border-border">
             No recorded evidence
           </span>
-          <span className="inline-flex items-center type-small px-2 py-0.5 rounded-full font-medium bg-muted text-muted-foreground">
+          <span className="type-small inline-flex items-center px-2 py-0.5 rounded-[4px] font-medium bg-muted text-muted-foreground">
             Unknown
           </span>
         </div>

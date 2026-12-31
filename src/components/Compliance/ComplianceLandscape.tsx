@@ -611,7 +611,6 @@ export function ComplianceLandscape({
             dense
             onClick={() => onDismissRegionScope?.()}
             aria-label="Show all regions"
-            title="Narrowed to your region from your profile — click to show every region"
           >
             Your region: {regionScope.join(' + ')} · {verbLabel('showAll')}
           </RoleButton>

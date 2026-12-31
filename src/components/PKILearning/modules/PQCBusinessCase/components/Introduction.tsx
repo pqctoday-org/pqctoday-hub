@@ -15,6 +15,7 @@ import {
   Umbrella,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
+import { BusinessCaseRiskGate } from './BusinessCaseRiskGate'
 import { LearnStepper } from '@/components/PKILearning/LearnStepper'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import { RoleButton } from '@/components/grammar'
@@ -85,6 +86,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
             signature-forgery half of the estate — and whole sectors like OT, PKI operators, and
             code-signing shops — out of the argument.
           </p>
+          <BusinessCaseRiskGate />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex flex-col">
               <div className="flex items-center gap-2 mb-2">
