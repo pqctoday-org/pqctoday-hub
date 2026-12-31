@@ -11,7 +11,7 @@ export const MAP_MACHINES: {
   spot: readonly [number, number]
   opens: MachineLink
 }[] = [
-  { id: 'cab', name: 'Cabs', Icon: CarTaxiFront, spot: [20, 23], opens: MACHINES.cab },
+  { id: 'cab', name: 'Cabs', Icon: CarTaxiFront, spot: [20, 19.5], opens: MACHINES.cab },
   { id: 'rover', name: 'Rovers', Icon: Package, spot: [-25, 48], opens: MACHINES.deliveryRover },
   { id: 'robot', name: 'Robots', Icon: Bot, spot: [45.5, 52], opens: MACHINES.robot },
   { id: 'drone', name: 'Drones', Icon: Drone, spot: [30, 58], opens: MACHINES.drone },
