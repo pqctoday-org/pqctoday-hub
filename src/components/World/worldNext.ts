@@ -109,17 +109,27 @@ export interface UseCaseLearningFrame {
   withYourTools: string
 }
 
+/** "140-3 L3" as "140-3 Level 3". */
+export function certificationLevelInWords(level: string): string {
+  return level.replace(/ L(\d)/, ' Level $1')
+}
+
+/** True when the record names a scheme, rather than saying that none is specified. */
+export function namedScheme(scheme: string): boolean {
+  return !!scheme && !/^not[ -]specified$/i.test(scheme)
+}
+
 function describeCertEvidence(u: IndustryUseCase): string | null {
   const parts: string[] = []
   if (u.fipsCertification === 'mandated' || u.fipsCertification === 'de-facto') {
     const lvl =
       u.fipsCertificationLevel && u.fipsCertificationLevel !== 'not-specified'
-        ? ` (${u.fipsCertificationLevel})`
+        ? ` (${certificationLevelInWords(u.fipsCertificationLevel)})`
         : ''
     parts.push(`CMVP FIPS 140-3 certificate numbers${lvl} (not ACVP algorithm-only listings)`)
   }
   if (u.ccCertification === 'mandated' || u.ccCertification === 'de-facto') {
-    const scheme = u.ccScheme ? ` under ${u.ccScheme}` : ''
+    const scheme = namedScheme(u.ccScheme) ? ` under ${u.ccScheme}` : ''
     parts.push(`Common Criteria module certificates${scheme}`)
   }
   if (u.pciCertification === 'mandated' || u.pciCertification === 'de-facto') {
@@ -133,11 +143,19 @@ function describeCertEvidence(u: IndustryUseCase): string | null {
     )
   }
   if (!parts.length) return null
-  const joiner = u.certificationLogic === 'any-of' ? ' (any-of alternative routes) ' : ' '
+  const joiner = u.certificationLogic === 'any-of' ? ' (any one of these is enough) ' : ' '
   const future = u.certificationFutureDate
     ? ` and plan for the ${u.certificationFutureDate} certification transition`
     : ''
   return `request ${parts.join(' or ')}${joiner}rather than unverified vendor claims${future}`
+}
+
+/** A use case's migration status as words inside a sentence. */
+const MIGRATION_IN_WORDS: Record<IndustryUseCase['migrationStatus'], string> = {
+  production: 'in production',
+  pilot: 'being tested',
+  draft: 'its standards are still being drafted',
+  none: 'no migration recorded yet',
 }
 
 /**
@@ -169,7 +187,7 @@ export function learningFrameForUseCase(u: IndustryUseCase, broken: boolean): Us
       subjectKind === 'Long-lived records'
         ? ' (where archiving and transfer services protect long-lived records)'
         : ''
-    shows = `Maps the published cryptographic profile for ${u.useCaseLabel}${assetNote}: today it relies on ${classical}, which a future CRQC could break, with ${pqc}${constructions} as the target path (${u.migrationStatus} status).`
+    shows = `Maps the published cryptographic profile for ${u.useCaseLabel}${assetNote}: today it relies on ${classical}, which a future CRQC could break, with ${pqc}${constructions} as the target path (${MIGRATION_IN_WORDS[u.migrationStatus]}).`
   } else {
     shows = `Maps ${u.useCaseLabel} (${subjectKind.toLowerCase()}) using ${classical}, with no Shor-broken public-key mechanism listed in this record.`
   }
@@ -224,45 +242,38 @@ export function learningFrameForUseCase(u: IndustryUseCase, broken: boolean): Us
   return { shows, limits, withYourTools }
 }
 
-/** Concise R-Ladder Level 1 decision takeaway grounded in a building's services, protected assets, threats, and blast radius. */
-export function buildingDecisionTakeaway(
-  buildingName: string,
+/** What to do about this place, in plain words: shown under its own heading, below what is there. */
+export function buildingAdvice(
   cases: readonly IndustryUseCase[],
-  threats: { decryptLater: boolean; forgeLater: boolean; hasCritical: boolean } | undefined,
+  threats: { decryptLater: boolean; forgeLater: boolean } | undefined,
   inboundCount: number,
   brokenCount: number,
-  mode: 'normal' | 'quantum' | 'ai',
-  buildingId = ''
+  mode: 'normal' | 'quantum' | 'ai'
 ): string {
   if (cases.length === 0) {
-    return 'Choose a role below to see its PQC migration responsibilities and learning path.'
+    return 'Choose a role below to see its part in the move to post-quantum cryptography and its learning path.'
   }
-  const sector = sectorNounForBuilding(buildingId, buildingName)
   if (mode === 'ai') {
-    return `AI does not break ${sector} cryptography mathematically — prioritize key-store isolation, software-flaw audits, and phishing-resistant human approval checks.`
+    return 'AI does not break the mathematics of cryptography. Keep keys isolated, fix software flaws quickly, and use approval checks that a fake voice or message cannot pass.'
   }
   if (inboundCount >= 5) {
-    return `High blast radius: ${inboundCount} other city sectors depend on ${buildingName}. Sequence PQC migration here early so downstream services are not blocked.`
+    return `${inboundCount} other places in the City rely on this one, so move it to post-quantum cryptography early.`
   }
-  const hndl = Boolean(threats?.decryptLater) || hasConfidentialityExposure(cases)
-  const hnfl = Boolean(threats?.forgeLater) || hasAuthenticityExposure(cases)
-  const noThreatArticleNote =
-    !threats?.decryptLater && !threats?.forgeLater && (hndl || hnfl)
-      ? ' (cryptographic profile exposed; no sector Threats article published yet)'
-      : ''
-  if (hndl && hnfl) {
-    return `Act now on long-lived confidentiality (Decrypt later) while scheduling signature and identity cutover (Forge later) across ${brokenCount} exposed ${sector} item${brokenCount === 1 ? '' : 's'}${noThreatArticleNote}.`
+  const readLater = Boolean(threats?.decryptLater) || hasConfidentialityExposure(cases)
+  const forgeLater = Boolean(threats?.forgeLater) || hasAuthenticityExposure(cases)
+  if (readLater && forgeLater) {
+    return 'Start with data that must stay secret for years, because it can be recorded now and read later. Then plan new signatures, so that nobody can fake them later.'
   }
-  if (hndl) {
-    return `Act now: confidential transfers or archived records here face Record now, read later — prioritize PQC key exchange and key-wrapping first${noThreatArticleNote}.`
+  if (readLater) {
+    return 'Start now with data that must stay secret for years: it can be recorded today and read later.'
   }
-  if (hnfl) {
-    return `Plan migration: signatures and device/identity trust here face Fake a signature later — map signing keys, firmware, and trust anchors before CRQC arrival${noThreatArticleNote}.`
+  if (forgeLater) {
+    return 'Plan new signatures now: list the keys that sign, and the devices and people that trust them, before a quantum computer can fake them.'
   }
   if (brokenCount === 0) {
-    return `No unmigrated Shor-broken public-key items remain in this sector's Hub records; verify live endpoint negotiation and symmetric key-size hygiene.`
+    return 'No service recorded here still relies on public keys a quantum computer could break. Check that your own systems really use the new cryptography.'
   }
-  return `${brokenCount} of ${cases.length} recorded ${sector} items rely on quantum-vulnerable public-key cryptography — inventory where these protocols run in your estate.`
+  return 'List where these services use public keys that a quantum computer could break.'
 }
 
 /** R-Frame content at building level grounded in its actual subject mix, protocols, constructions, and certifications. */
@@ -310,7 +321,7 @@ export function learningFrameForBuilding(
     ? `Use your CBOM and network/TLS telemetry tools to locate ${protocols.join(', ')} across your ${sector} estate`
     : `Inventory the production systems, key stores, and vendors delivering ${sector} operations`
   const certClause = hasFipsOrCc
-    ? ', verify CMVP FIPS 140-3 / Common Criteria / PCI module certificate numbers (checking Any-Of vs. All-Of rules),'
+    ? ', verify CMVP FIPS 140-3 / Common Criteria / PCI module certificate numbers (checking whether one certificate is enough or all are needed),'
     : ','
   const withYourTools = `${protoClause}${certClause} and test ${pqcMechs.length ? pqcMechs.join(', ') : 'PQC'} key/signature sizes, interoperability, and downgrade monitoring in staging.`
 
@@ -358,4 +369,12 @@ export function buildingAiReferences(cases: IndustryUseCase[], limit = 4): Build
     publisher: doc.publisher,
     href: `/ai?open=${encodeURIComponent(doc.referenceId)}`,
   }))
+}
+
+/**
+ * A record's coming certification change as a reader sees it. Some records end with a note to
+ * editors about the "any-of" rule; the sentence before it already says one route remains.
+ */
+export function certificationChangeInWords(text: string): string {
+  return text.replace(/\s*(?:--|—)\s*the any-of logic above[^.]*(?=\.)/g, '')
 }

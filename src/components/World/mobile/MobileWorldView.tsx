@@ -226,9 +226,10 @@ export function MobileWorldView() {
             <>
               <span>
                 <span className="font-semibold text-foreground">
-                  {facts.summary.exposedServices}/{facts.summary.totalServices} services
+                  Up to {facts.summary.exposedServices} of {facts.summary.totalServices} services
                 </span>{' '}
-                use quantum-vulnerable public keys ({facts.summary.productionPqcServices} PQC).
+                rely on public keys a quantum computer could break;{' '}
+                {facts.summary.productionPqcServices} already use post-quantum cryptography.
               </span>
               <span className="flex shrink-0 flex-col items-end">
                 <Button
@@ -254,7 +255,7 @@ export function MobileWorldView() {
               <span>
                 {mode === 'ai'
                   ? 'AI gets around cryptography; it does not break its math.'
-                  : `${facts.summary.exposedServices}/${facts.summary.totalServices} exposed · ${facts.summary.hndlBuildings} Decrypt Later · ${facts.summary.hnflBuildings} Forge Later.`}
+                  : `Up to ${facts.summary.exposedServices} of ${facts.summary.totalServices} exposed · ${facts.summary.hndlBuildings} Decrypt Later · ${facts.summary.hnflBuildings} Forge Later.`}
               </span>
               <Button
                 type="button"
@@ -392,12 +393,9 @@ export function MobileWorldView() {
             nameOf={nameOf}
             rolePrompt={roleDecisionForBuilding(
               selectedPersona,
-              selected.name,
               casesOf(selected),
               facts.threats.get(selected.id),
-              facts.links.filter((l) => l.to === selected.id).length,
-              casesOf(selected).filter(isQuantumExposed).length,
-              selected.id
+              facts.links.filter((l) => l.to === selected.id).length
             )}
             onSelectBuilding={handleOpenBuilding}
             certificateCount={facts.certificates}
