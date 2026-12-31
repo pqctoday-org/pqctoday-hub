@@ -310,7 +310,7 @@ export function MobileTransitionWizard({
                           </span>
                         )}
                         {row.status && row.statusTier === 'regional' && (
-                          <Chip {...tierChip(row.statusTier, row.region)} />
+                          <Chip {...tierChip(row.statusTier, row.region, row.status)} />
                         )}
                         {row.status && row.statusTier === 'final' && (
                           <span className="type-small px-1 py-0.5 rounded border bg-status-success/10 text-status-success border-status-success/20">

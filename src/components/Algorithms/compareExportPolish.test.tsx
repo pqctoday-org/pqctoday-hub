@@ -57,14 +57,12 @@ describe('AlgorithmFilters — role default and "Everything"', () => {
   it('shows a role default chip with a clear button, and "Everything" is not pressed', () => {
     const h = mountFilters({ persona: 'executive', status: 'published-standard' })
     const chip = screen.getByTestId('role-default-filters')
-    expect(chip).toHaveTextContent('Role default: Published standard')
+    expect(chip).toHaveTextContent('Role default: Final')
     expect(screen.getByRole('button', { name: /Everything/ })).toHaveAttribute(
       'aria-pressed',
       'false'
     )
-    fireEvent.click(
-      within(chip).getByRole('button', { name: 'Clear role default filter: Published standard' })
-    )
+    fireEvent.click(within(chip).getByRole('button', { name: 'Clear role default filter: Final' }))
     expect(h.onStatusChange).toHaveBeenCalledWith('All')
   })
 
@@ -116,7 +114,7 @@ describe('phone compare', () => {
   it('shows maturity in reader words, never the internal tier id', () => {
     renderCompare(['ML-KEM-768', 'HQC-128'])
     const row = screen.getByRole('rowheader', { name: 'Maturity' }).closest('tr') as HTMLElement
-    expect(row).toHaveTextContent('Published standard')
+    expect(row).toHaveTextContent('Final')
     expect(row).toHaveTextContent('Selected; standard pending')
     // Raw tier ids only; reader text such as "Selected; standard pending" is fine.
     expect(row.textContent).not.toMatch(/fips-draft|round2-candidate|ietf-draft|\bfinal\b/)
@@ -184,6 +182,6 @@ describe('desktop comparison panel', () => {
     // HPKE-PQ: a stated public key shows even though its private key is missing.
     expect(screen.getAllByText(/1,184 B/).length).toBeGreaterThan(0)
     // ECDH P-256 baseline: no ciphertext exists, so it is not a research gap.
-    expect(screen.getAllByText('Not applicable').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Does not apply').length).toBeGreaterThan(0)
   })
 })

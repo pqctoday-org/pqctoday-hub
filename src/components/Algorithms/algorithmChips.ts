@@ -29,8 +29,26 @@ function regionalChip(region: string): ChipProps {
   }
 }
 
-/** The status chip of a row: Final for a published standard, Draft for a draft, a neutral chip for the rest. */
-export function tierChip(tier: AlgorithmStatusTier, region: string): ChipProps {
+/** Why a scheme is out, in one of two words: its submitters withdrew it, or the process did not pick it. */
+const WITHDRAWN: ChipProps = {
+  family: 'category',
+  word: 'Withdrawn',
+  title: 'Its own submitters withdrew it. It is not on a path to a standard.',
+}
+const NOT_SELECTED: ChipProps = {
+  family: 'category',
+  word: 'Not selected',
+  title: 'The selection process ended or moved on without this scheme.',
+}
+
+/**
+ * The status chip of a row: Final for a published standard, Draft for a draft, a neutral chip for the
+ * rest. The words are the ones the status filter and the legend use. `status` is the row's own status
+ * text; it says whether a scheme that is out was withdrawn or not selected.
+ */
+export function tierChip(tier: AlgorithmStatusTier, region: string, status = ''): ChipProps {
+  if (tier === 'round4-not-selected' || tier === 'eliminated')
+    return /withdrawn/i.test(status) ? WITHDRAWN : NOT_SELECTED
   if (tier === 'regional') return regionalChip(region)
   if (isCertifiedTier(tier)) return { family: 'lifecycle', word: 'Final' }
   const badge = tierBadge(tier)

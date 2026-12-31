@@ -67,8 +67,8 @@ export function AlgoCtaStrip({
         </Link>
       )}
       {!tryTo && (
-        <span className="text-[10px] text-muted-foreground" title={ctas.unavailableReason}>
-          Exact Try unavailable
+        <span className="type-small text-muted-foreground" title={ctas.unavailableReason}>
+          No playground exercise for {algoName} yet
         </span>
       )}
       {ctas.specUrl && (
@@ -87,7 +87,7 @@ export function AlgoCtaStrip({
           href={advisory.sourceUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[10px] text-status-warning"
+          className="type-small text-status-warning"
           title={advisory.note}
         >
           {advisory.label}

@@ -18,7 +18,7 @@ describe('tab introductions', () => {
   it('explains every status word the Transition Guide uses', () => {
     const explained = new Set(STATUS_WORDS.map((s) => String(s.chip.word)))
     for (const t of algorithmsData.filter((x) => x.status)) {
-      const word = String(tierChip(t.statusTier, t.region).word)
+      const word = String(tierChip(t.statusTier, t.region, t.status).word)
       expect(explained, `${word} (${t.status})`).toContain(word)
     }
     for (const s of STATUS_WORDS) expect(s.meaning.length).toBeGreaterThan(20)

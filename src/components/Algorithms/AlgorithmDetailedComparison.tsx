@@ -504,7 +504,7 @@ function BrowseTable({
       key: 'status',
       header: 'Maturity',
       phone: 'status',
-      render: (a) => <Chip {...tierChip(a.statusTier, a.region)} />,
+      render: (a) => <Chip {...tierChip(a.statusTier, a.region, a.status)} />,
     },
   ]
 
