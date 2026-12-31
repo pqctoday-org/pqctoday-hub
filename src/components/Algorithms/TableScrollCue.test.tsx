@@ -49,4 +49,30 @@ describe('TableScrollCue', () => {
     fireEvent.scroll(box)
     expect(screen.getByRole('button', { name: 'Show the columns to the right' })).toBeDisabled()
   })
+
+  it('speaks for the table after it, not for a smaller one before it', () => {
+    sized(900, 600)
+    const table = (
+      <table>
+        <tbody>
+          <tr>
+            <td>cell</td>
+          </tr>
+        </tbody>
+      </table>
+    )
+    render(
+      <section>
+        <div data-testid="before" style={{ overflowX: 'auto' }}>
+          {table}
+        </div>
+        <TableScrollCue />
+        <div data-testid="after" style={{ overflowX: 'auto' }}>
+          {table}
+        </div>
+      </section>
+    )
+    expect(screen.getByTestId('after')).toHaveAttribute('data-scroll-cue', 'shown')
+    expect(screen.getByTestId('before')).not.toHaveAttribute('data-scroll-cue')
+  })
 })
