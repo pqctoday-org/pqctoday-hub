@@ -65,6 +65,9 @@ const CITES_ITS_SOURCE = new Map([
   ],
 ])
 
+/** Its source describes an ordinary sign-in flaw: the story says so and claims no AI. */
+const SOURCE_WITHOUT_AI = new Set(['cab_fleet_control_ai'])
+
 /** Pictures not drawn or not yet seen by the owner. Empty before the release. */
 const AWAITING_PICTURES = new Set<string>([])
 
@@ -209,9 +212,9 @@ describe('city stories', () => {
       const text = [cause, ...s.steps.map((x) => x.text)].join(' ')
       expect(text, s.id).not.toMatch(/RSA-sig|RSA-kex/)
       if (s.kind === 'quantum') expect(cause, s.id).toMatch(/quantum computer/)
-      if (s.kind === 'ai') {
+      if (s.kind === 'ai') expect(text, s.id).not.toMatch(breaksMaths)
+      if (s.kind === 'ai' && !SOURCE_WITHOUT_AI.has(s.id)) {
         expect(cause, s.id).toMatch(/\bAI\b/)
-        expect(text, s.id).not.toMatch(breaksMaths)
         // An AI-assisted attack is named in the story itself, not only in its label.
         expect(
           s.steps
@@ -221,6 +224,29 @@ describe('city stories', () => {
         ).toBe(true)
       }
       if (s.kind === 'other') expect(cause, s.id).toMatch(/cryptography holds/)
+    }
+  })
+
+  it('say when a story comes from research or a forecast, not from a reported attack', () => {
+    const research = CITY_STORIES.filter((s) => s.basis === 'research')
+    expect(research.map((s) => s.id).sort()).toEqual([
+      'cab_fleet_control_ai',
+      'drone_link_ai',
+      'robot_fleet_ai',
+      'v2x_ai',
+      'vehicle_update_ai',
+    ])
+    const says = /\bnot (on )?a reported attack\b/
+    for (const s of CITY_STORIES)
+      expect(
+        s.steps.some((x) => says.test(x.text)),
+        s.id
+      ).toBe(s.basis === 'research')
+    for (const id of SOURCE_WITHOUT_AI) {
+      const s = CITY_STORIES.find((x) => x.id === id)!
+      const mentions = [s.cause, ...s.steps.map((x) => x.text)].join(' ').match(/\bAI\b/g)
+      expect(mentions, id).toHaveLength(1)
+      expect(s.steps.find((x) => x.phase === 'impact')?.text, id).toMatch(/does not mention AI/)
     }
   })
 
