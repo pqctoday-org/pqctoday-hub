@@ -1595,7 +1595,7 @@ export function CityView({
         } else if (m !== 'ai') {
           c = base.clone().lerp(new THREE.Color(PALETTE.protected), 0.2)
         }
-        // AI mode tints nothing: the Hub has no AI-attack records to colour a building by.
+        // AI mode tints nothing: too few buildings have an AI attack record for a colour to mean anything.
         mat.color.copy(c)
         evening.ownLight(mat, m === 'quantum' ? OWN_LIGHT.padExposed : OWN_LIGHT.pad)
       }

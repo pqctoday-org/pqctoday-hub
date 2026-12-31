@@ -11,6 +11,8 @@ export const threatsAiCopy = {
   framing: 'AI helps attackers succeed without breaking the mathematics of cryptography.',
   notice: 'About this content: educational — not a risk rating for your organization.',
   empty: 'AI attack records are being reviewed; none are published yet.',
+  coverage:
+    'Not a complete list: a case is shown only when its source is saved in our libraries. Research demonstrations are labelled and are not attacks.',
   severity:
     'Severity uses the same four levels as the Quantum side: the order this site suggests you study the records in, not a likelihood.',
 }

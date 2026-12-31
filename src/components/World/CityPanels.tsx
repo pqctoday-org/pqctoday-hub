@@ -46,7 +46,7 @@ import {
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
 import { aiAttacksHref } from '@/components/Threats/threatsUrlParams'
-import { AI_ATTACK_RECORDS, aiAttacksForStory } from '@/data/aiAttackRecords'
+import { AI_ATTACK_RECORDS, aiAttacksForStory, reportedCaseForStory } from '@/data/aiAttackRecords'
 import { AI_DOCUMENTS } from '@/data/aiReferencesData'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { THREAT_RECORD_TYPE_LABELS, getThreatRecordType } from '@/data/threatRecordTypes'
@@ -1770,7 +1770,10 @@ function StoryThreatsLine({ story }: { story: CityStory }) {
     ...threatIdsForStory(story, THREAT_ID_SET)
       .filter((id) => id !== story.recordId)
       .map((id) => ({ id, href: `/threats?open=${encodeURIComponent(id)}` })),
-    ...aiAttacksForStory(story).map((r) => ({ id: r.id, href: aiAttacksHref(r.id) })),
+    // A reported case is named in the story's header, with its link.
+    ...aiAttacksForStory(story)
+      .filter((r) => r !== reportedCaseForStory(story))
+      .map((r) => ({ id: r.id, href: aiAttacksHref(r.id) })),
   ]
   if (links.length === 0) return null
   return (
@@ -1867,6 +1870,7 @@ export function StoryViewer({
   const [i, setI] = useState(() => openingStep(story, mode))
   const step = story.steps[i]
   const last = story.steps.length - 1
+  const reportedCase = reportedCaseForStory(story)
   const panel = useReadingPanel(onClose, { returnFocus })
   const touchStartX = useRef<number | null>(null)
   useEffect(() => {
@@ -1930,6 +1934,18 @@ export function StoryViewer({
             <p className="text-xs text-fg2">
               {story.basis ? STORY_BASIS_HINT[story.basis] : STORY_KIND_HINT[story.kind]}
             </p>
+            {reportedCase && (
+              <p data-testid="story-reported-case" className="mt-1 text-xs text-fg2">
+                <span className="font-semibold text-foreground">Based on a reported case: </span>
+                <Link
+                  to={aiAttacksHref(reportedCase.id)}
+                  className="font-medium text-primary hover:underline"
+                >
+                  {reportedCase.title}
+                </Link>
+                . The setting and the people are illustrative.
+              </p>
+            )}
             <ShareButton
               title={story.title}
               url={worldStoryHref(story, storyBuilding(story, ALL_BUILDINGS))}
@@ -2567,7 +2583,7 @@ export function AiExplainer({
       </ul>
       <p className="mt-2 text-xs text-fg2">
         These are illustrative stories: each one shows how such an attack could work and who would
-        gain.{' '}
+        gain. A story based on a published record of a reported case says so and links to it.{' '}
         {AI_ATTACK_RECORDS.length === 0
           ? 'AI attack records are being reviewed, and none are published yet on the '
           : 'Reviewed AI attack records are on the '}
