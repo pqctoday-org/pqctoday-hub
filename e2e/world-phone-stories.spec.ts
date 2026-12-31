@@ -185,19 +185,39 @@ test('on a phone, every tour stop starts with its map in view and nothing over t
         return !!m && !!h && m.y >= h.y + h.height && m.y + m.height <= 844
       })
       .toBe(true)
-    // Scrolled, the header is still what a finger or an eye finds at every point of itself.
-    await page.mouse.wheel(0, 260)
+    // Scrolled until the stop's own marker is behind the header, the header is still what a finger
+    // or an eye finds at every point of itself.
     const covered = await header.evaluate((el) => {
-      const box = el.parentElement!.getBoundingClientRect()
-      const hits: string[] = []
-      for (let x = box.left + 6; x < box.right; x += 12)
-        for (let y = box.top + 6; y < box.bottom; y += 12) {
+      const bar = el.parentElement!
+      const root = document.querySelector('[data-mobile-world-tour] [data-city-picture-map]')!
+      let scroller: Element | null = root
+      while (
+        scroller &&
+        !(
+          scroller.scrollHeight > scroller.clientHeight + 40 &&
+          /auto|scroll/.test(getComputedStyle(scroller).overflowY)
+        )
+      )
+        scroller = scroller.parentElement
+      const from = (scroller ?? document.scrollingElement)!
+      const over: string[] = []
+      let passed = 0
+      for (let down = 40; down <= 320; down += 40) {
+        from.scrollTop = down
+        const box = bar.getBoundingClientRect()
+        for (const pin of root.querySelectorAll('[data-map-building]')) {
+          const p = pin.getBoundingClientRect()
+          const [x, y] = [p.left + p.width / 2, p.top + p.height / 2]
+          if (x <= box.left || x >= box.right || y <= box.top || y >= box.bottom) continue
+          passed++
           const at = document.elementFromPoint(x, y)
-          if (at && !el.parentElement!.contains(at)) hits.push(at.outerHTML.slice(0, 80))
+          if (!at || !bar.contains(at)) over.push(pin.getAttribute('data-map-building') ?? '')
         }
-      return hits
+      }
+      return { passed, over: [...new Set(over)] }
     })
-    expect(covered, `stop ${stop}`).toEqual([])
+    expect(covered.passed, `stop ${stop}`).toBeGreaterThan(0)
+    expect(covered.over, `stop ${stop}`).toEqual([])
     await page.getByRole('button', { name: /^(Next stop|Finish tour)$/ }).tap()
   }
   await expect(page.getByRole('heading', { name: /critical stops visited/ })).toBeFocused()
