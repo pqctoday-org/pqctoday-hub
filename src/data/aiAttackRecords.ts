@@ -592,13 +592,13 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
   },
   {
     id: 'AI-EDUC-001',
-    title: 'Stolen identities and AI coursework collect student aid',
+    title: 'Stolen identities and "super intelligence" coursework collect student aid',
     industry: 'Education / Research',
     date: '2026-10-29',
     attackSummary:
-      'The US Justice Department announced charges over a scheme that enrolls false students with stolen identities to collect student aid. It says fraudsters even use AI to complete the coursework, so that the payments continue.',
+      'The US Justice Department announced charges over a scheme that enrolls false students with stolen identities to collect student aid. It says fraudsters even use "super intelligence" to complete the coursework, so that the payments continue.',
     impact:
-      'The FBI has identified more than USD 32 million in losses in similar schemes; this is the whole fraud, not the AI part.',
+      'The FBI has identified more than USD 32 million in losses in similar schemes; this is the whole fraud, not only the part with "super intelligence".',
     sourceTitle: 'US Department of Justice: ghost student fraud indictments, 29 October 2026',
     sourceUrl:
       'https://www.justice.gov/opa/pr/justice-department-unveils-indictments-nationwide-ghost-student-fraud-scam-linked-kenyan',
