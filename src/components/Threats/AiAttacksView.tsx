@@ -30,7 +30,8 @@ import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
-import { knownThreatIndustries } from '@/data/threatsData'
+import { THREAT_SECTORS } from '@/data/threatRowRules'
+import { sectorsFromLink, UNKNOWN_SECTOR_MESSAGE } from './threatSectorLink'
 import {
   AI_ATTACK_BASIS_LABEL,
   AI_PART_LABEL,
@@ -40,7 +41,7 @@ import {
 import { getIndustryIcon } from './threatsHelper'
 import { ThreatListStatus } from './ThreatListStatus'
 import { ThreatSideSwitch } from './ThreatSideSwitch'
-import { aiAttacksHref, resolveIndustryParam, threatIdParam } from './threatsUrlParams'
+import { aiAttacksHref, threatIdParam } from './threatsUrlParams'
 
 const AiAttackViewer = lazy(() =>
   import('./AiAttackViewer').then((m) => ({ default: m.AiAttackViewer }))
@@ -119,19 +120,10 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
 
   const industries = useMemo(() => [...new Set(records.map((r) => r.industry))].sort(), [records])
   // The same reading of a sector link as the quantum side: current names, old names and slugs.
-  const wanted = (params.get('industry') ?? '')
-    .split(',')
-    .map((v) => v.trim())
-    .filter(Boolean)
-  const chosenIndustries = resolveIndustryParam(params.get('industry'), records)
-  const sectors = useMemo(() => [...knownThreatIndustries].map((industry) => ({ industry })), [])
-  const wantedWithoutCase = wanted
-    .filter((w) => resolveIndustryParam(w, records).length === 0)
-    .map((w) => resolveIndustryParam(w, sectors)[0] ?? w)
-  const sectorsWithoutCase = sectors
-    .map((s) => s.industry)
-    .filter((i) => !industries.includes(i))
-    .sort()
+  const { sectors: named, unknown } = sectorsFromLink(params.get('industry'))
+  const chosenIndustries = named.filter((s) => industries.includes(s))
+  const wantedWithoutCase = named.filter((s) => !industries.includes(s))
+  const sectorsWithoutCase = THREAT_SECTORS.filter((s) => !industries.includes(s))
   const part = AI_PART_FILTERS.find((p) => p === params.get('part')?.toLowerCase()) ?? null
   const basis: AiAttackBasis | null =
     AI_ATTACK_BASES.find((b) => b === params.get('basis')?.toLowerCase()) ?? null
@@ -231,6 +223,15 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
                 kind="not-found"
                 message={`No AI case "${openId}" is published. The link may be mistyped, or the record is still being reviewed.`}
                 onDismiss={() => write({ open: null })}
+              />
+            </div>
+          )}
+          {records.length > 0 && named.length === 0 && unknown.length > 0 && (
+            <div data-notice>
+              <DeepLinkNotice
+                kind="not-found"
+                message={UNKNOWN_SECTOR_MESSAGE}
+                onDismiss={() => write({ industry: null })}
               />
             </div>
           )}

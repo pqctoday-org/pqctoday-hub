@@ -13,8 +13,7 @@ import {
 } from './aiAttackRecords'
 import { libraryData } from './libraryData'
 import { findStandard } from './standardsRegistry'
-import { knownThreatIndustries } from './threatsData'
-import { canonicalThreatIndustry } from './threatRowRules'
+import { isThreatSector } from './threatRowRules'
 
 /**
  * AI library records added on the data branch, not yet in this checkout. Each is checked as soon as
@@ -97,12 +96,8 @@ describe('AI attack records', () => {
     })
 
   it('uses the sector names of the quantum side', () => {
-    for (const r of AI_ATTACK_RECORDS) {
-      expect(canonicalThreatIndustry(r.industry), r.id).toBe(r.industry)
-      expect(knownThreatIndustries.has(r.industry), `${r.id}: ${r.industry}`).toBe(true)
-    }
-    const [old] = loadAiAttackRecords([fixture({ industry: 'Critical Infrastructure / Energy' })])
-    expect(old.industry).toBe('Critical Infrastructure / OT')
+    for (const r of AI_ATTACK_RECORDS)
+      expect(isThreatSector(r.industry), `${r.id}: ${r.industry}`).toBe(true)
   })
 
   it('has a page address for every source, on the list that holds the document', () => {

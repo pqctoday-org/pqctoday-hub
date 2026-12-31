@@ -58,6 +58,43 @@ export const THREAT_INDUSTRY_ALIASES: Readonly<Record<string, string>> = {
   'Aerospace / Aviation': 'Aerospace / Aviation / Space',
 }
 
+/**
+ * The one list of sectors of the site's threats: the quantum side, the AI side, and every link to
+ * either (City, glossary, Assistant, lessons, business tools). A relevant sector stays here even when
+ * a side has no record for it yet; the page then names it and says so. A new sector is added here on
+ * purpose: threatSectors.test.ts fails when a dataset or a link uses a name outside the list.
+ */
+export const THREAT_SECTORS = [
+  'Aerospace / Aviation / Space',
+  'Automotive / Connected Vehicles',
+  'Cloud Computing / Data Centers',
+  'Critical Infrastructure / OT',
+  'Cross-Industry',
+  'Cryptocurrency / Blockchain',
+  'Education / Research',
+  'Finance & Banking',
+  'Government & Defense',
+  'Government Identity & Travel Documents',
+  'Hardware Security Modules',
+  'Healthcare / Pharmaceutical',
+  'Insurance',
+  'Internet of Things (IoT)',
+  'IT Industry / Software',
+  'Legal / Notary / eSignature',
+  'Media / Entertainment / DRM',
+  'Payment Card Industry',
+  'Rail / Transit',
+  'Retail & E-Commerce',
+  'Semiconductors / Secure Elements',
+  'Supply Chain / Logistics',
+  'Telecommunications',
+  'Water / Wastewater',
+] as const
+export type ThreatSector = (typeof THREAT_SECTORS)[number]
+
+export const isThreatSector = (label: string): label is ThreatSector =>
+  (THREAT_SECTORS as readonly string[]).includes(label)
+
 /** The industry label the Threats page shows (and filters on) for a raw CSV label. */
 export function canonicalThreatIndustry(raw: string): string {
   return THREAT_INDUSTRY_ALIASES[raw] ?? raw

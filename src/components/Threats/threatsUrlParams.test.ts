@@ -34,9 +34,9 @@ describe('threatsUrlParams', () => {
     expect(threatsIndustryHref('Finance & Banking', rows)).toBe(
       '/threats?industry=Finance%20%26%20Banking'
     )
-    // an old label still lands through the alias, and the link keeps the caller's label
+    // an old label still lands through the alias, and the link carries the name of today
     expect(threatsIndustryHref('Critical Infrastructure', rows)).toBe(
-      '/threats?industry=Critical%20Infrastructure'
+      '/threats?industry=Critical%20Infrastructure%20%2F%20OT'
     )
     // every threat of the sector drafted: no link
     expect(threatsIndustryHref('Water / Wastewater', rows)).toBeNull()

@@ -70,14 +70,14 @@ describe('ThreatsDashboard sectors awaiting a source (NAV-2)', () => {
     (ind) => !threatsData.some((t) => t.industry === ind)
   )
 
-  it('says so when a link names a sector the page does not have', async () => {
+  it('shows all sectors, and says so, for a mistyped sector from outside the site', async () => {
     render(
       <MemoryRouter initialEntries={['/threats?industry=Nonsense']}>
         <ThreatsDashboard />
       </MemoryRouter>
     )
     expect(
-      await screen.findByText(/names a sector the page does not have: "Nonsense"/)
+      await screen.findByText('We could not find that sector, so all sectors are shown.')
     ).toBeInTheDocument()
   })
 
