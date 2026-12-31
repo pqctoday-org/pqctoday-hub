@@ -1774,6 +1774,7 @@ function MigrationLine({
   const proposed = useCase.pqcClaimBasis === 'proposed'
   return (
     <div className="grid gap-1 text-sm text-foreground" data-migration-line>
+      {named && <p className="text-xs text-fg2">From our own record of this service:</p>}
       {paths.map((p) => (
         <p key={p.group}>
           {paths.length > 1 && <span className="font-bold">{p.label}. </span>}
