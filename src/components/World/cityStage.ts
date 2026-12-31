@@ -36,6 +36,7 @@ const SOLID_AGAIN = 0.02
 const CHECK_MS = 200
 
 const HOME = new THREE.Vector3(4, 0, 4)
+const HOME_FURTHEST = 700
 const HOME_DIRECTION = new THREE.Vector3(0, 142, 158).normalize()
 /** How far the launch site's own island reaches from its middle. */
 const LAUNCH_ISLAND = 25
@@ -93,12 +94,15 @@ export function createStage(city: {
   markerOf: (id: string) => { at: THREE.Vector3; r: number } | undefined
   /** The part of the view that the panels leave free. */
   freeArea: () => FreeArea
+  /** Told how far beyond the usual furthest distance the camera stands. */
+  haze: (beyond: number) => void
   /** True where the camera jumps instead of gliding. */
   jumps: () => boolean
 }): CityStage {
   const { camera, controls, view, canvas, solids, ghosts } = city
   const lens = (): Lens => ({ fov: camera.fov, width: view.clientWidth, height: view.clientHeight })
   const at = { x: view.clientWidth / 2, y: view.clientHeight / 2 }
+  const furthest = controls.maxDistance
 
   /** Move the picture so that what the camera turns about is at this point of the screen. */
   const aim = (x: number, y: number) => {
@@ -181,7 +185,7 @@ export function createStage(city: {
         fit = fitBest(corners, target, direction, lens(), rooms, {
           fill: 0.94,
           nearest: NEAREST,
-          furthest: controls.maxDistance,
+          furthest,
         })
         fits.set(key, fit)
       }
@@ -199,9 +203,11 @@ export function createStage(city: {
       HOME,
       HOME_DIRECTION,
       lens(),
-      roomOn({ w: width * 0.4, h: height * 0.45 }),
-      { fill: 0.95, furthest: controls.maxDistance }
+      roomOn({ w: width * 0.4, h: height * 0.25 }),
+      { fill: 0.95, furthest: HOME_FURTHEST }
     )
+    // With a card over the City, the whole island may need more distance than a visitor may zoom to.
+    controls.maxDistance = Math.max(furthest, fit.distance)
     return {
       target: HOME.clone(),
       offset: HOME_DIRECTION.clone().multiplyScalar(fit.distance),
@@ -377,6 +383,7 @@ export function createStage(city: {
       }
       controls.update()
       camera.updateMatrixWorld()
+      city.haze(Math.max(0, controls.getDistance() - furthest))
       const changed =
         !camera.matrixWorld.equals(lastSeen) || !camera.projectionMatrix.equals(lastLens)
       if (changed) {

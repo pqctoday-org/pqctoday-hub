@@ -484,7 +484,8 @@ export function CityView({
     // beyond the furthest building, so no place is dulled by it.
     const sky = createSky(PALETTE.sky, PALETTE.zenith, PALETTE.sky)
     scene.background = sky
-    scene.fog = new THREE.Fog(PALETTE.sky, 330, 950)
+    const fog = new THREE.Fog(PALETTE.sky, 330, 950)
+    scene.fog = fog
 
     const camera = new THREE.PerspectiveCamera(40, mount.clientWidth / mount.clientHeight, 1, 1600)
     camera.position.set(4, 142, 162)
@@ -1730,6 +1731,11 @@ export function CityView({
       ghosts,
       selected: () => viewRef.current.selectedId,
       markerOf: names.markerOf,
+      // The haze keeps its distance, so that the City is as clear from further away.
+      haze: (beyond) => {
+        fog.near = 330 + beyond
+        fog.far = 950 + beyond
+      },
       freeArea: () =>
         freeCityArea(
           sidePanelRef.current,
@@ -2245,7 +2251,7 @@ export function CityView({
                 <span
                   key={b.id}
                   data-city-name={b.id}
-                  className={`invisible absolute left-0 top-0 w-min rounded-md border bg-card px-1 text-center text-xs font-semibold leading-tight text-foreground ${GROUP_BORDER[b.group]}`}
+                  className={`invisible absolute left-0 top-0 w-min rounded-md border bg-card px-1 text-center text-xs font-semibold leading-tight text-foreground data-[far]:w-max data-[far]:whitespace-nowrap data-[far]:rounded-sm data-[far]:border-transparent data-[far]:bg-card/80 data-[far]:px-0.5 data-[far]:text-[10px] data-[far]:leading-none ${GROUP_BORDER[b.group]}`}
                 >
                   {mapName(b.name)}
                 </span>
