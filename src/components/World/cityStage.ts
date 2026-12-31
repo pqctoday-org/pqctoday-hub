@@ -29,7 +29,7 @@ const ROOM = { w: 150, h: 140 }
 /** Closer than this, a place loses its street and its neighbours tower over the camera. */
 const NEAREST = 70
 /** Half the length shown of a place that is very long, such as the airport's runway. */
-const LONGEST = 26
+const LONGEST = 17
 /** The share of a place something hides before it turns to glass, and before it is solid again. */
 const TURNS_TO_GLASS = 0.05
 const SOLID_AGAIN = 0.02
