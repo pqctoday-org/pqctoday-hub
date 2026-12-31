@@ -359,7 +359,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'The sensors cannot be trusted',
-        text: "Sensors that trust the maker's key can no longer be trusted.",
+        text: 'Sensors that trust the maker’s key can no longer be trusted. The company has to find every sensor of this make, in every warehouse, before it can rely on their readings again.',
         image: 'iot_firmware-impact.webp',
       },
       {
@@ -406,7 +406,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'Counterfeit cards keep passing',
-        text: 'Counterfeit identity cards pass the automated checks that trust the issuer.',
+        text: 'Counterfeit identity cards pass the automated checks. The check looks at the issuer’s signature. It cannot see that the issuer never made the card.',
         image: 'national_eid-impact.webp',
       },
       {
@@ -602,7 +602,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         title: 'What protects it',
         text: 'Banks move the connections that carry records to the archive to ML-KEM key exchange, and start with the records that must stay secret longest.',
         role: 'architect',
-        lesson: 'tls-basics',
+        lesson: 'data-asset-sensitivity',
         image: 'bank_archive-fix.webp',
       },
     ],
@@ -923,7 +923,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'Machines install the forged software',
-        text: "Machines that trust the publisher's signature accept and install the forged software.",
+        text: 'The machines run the group’s software with the trust that belongs to the publisher. Their users see a check that passed, and nothing that warns them.',
         image: 'signed_code-impact.webp',
       },
       {
@@ -978,7 +978,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         title: 'What protects it',
         text: 'The maker signs firmware updates with a post-quantum signature. Hash-based ones such as LMS and XMSS are good candidates.',
         role: 'cert-engineer',
-        lesson: 'hsm-pqc',
+        lesson: 'secure-boot-pqc',
         image: 'tpm_attest-fix.webp',
       },
     ],
@@ -1614,7 +1614,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         title: 'What protects it',
         text: 'The bank does not rely on a voice. It asks the customer to confirm in the bank’s app with something a caller cannot copy, such as a passkey on the customer’s own phone. Customers limit public recordings of their voice.',
         role: 'curious',
-        lesson: 'ai-crypto-attacks',
+        lesson: 'iam-pqc',
         image: 'bank-ai-fix.webp',
       },
     ],
@@ -1925,7 +1925,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         title: 'What protects it',
         text: 'The hospital uses phishing-resistant sign-in and watches outgoing network traffic for data leaving.',
         role: 'ops',
-        lesson: 'ai-crypto-attacks',
+        lesson: 'iam-pqc',
         image: 'hospital-ai-fix.webp',
       },
     ],
@@ -2137,7 +2137,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         title: 'What protects it',
         text: 'Updates carry hybrid signatures: a post-quantum algorithm is used together with today’s one.',
         role: 'developer',
-        lesson: 'code-signing',
+        lesson: 'aerospace-pqc',
         image: 'satellite-q-fix.webp',
       },
     ],
@@ -2373,7 +2373,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         title: 'What protects it',
         text: 'A well-tested sign-in keeps attackers out. Limited staff accounts, and a second person’s approval for orders to the whole fleet, reduce the harm if one account is taken over. Post-quantum signatures do not fix this one.',
         role: 'ops',
-        lesson: 'automotive-pqc',
+        lesson: 'iam-pqc',
         image: 'cab_fleet_control_ai-fix.webp',
       },
     ],
@@ -2941,6 +2941,224 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         role: 'ops',
         lesson: 'trust-services-pqc',
         image: 'backdated_timestamp-fix.webp',
+      },
+    ],
+  },
+  {
+    id: 'ledger_contract',
+    title: 'A secret contract on a shared ledger becomes readable',
+    kind: 'quantum',
+    useCaseId: 'fin-hsm',
+    recordId: 'FIN-002',
+    cause:
+      'A future quantum computer recovers the private key that unwraps the contract’s secret key, letting anyone who kept a copy of the ledger decrypt the contract.',
+    gain: {
+      actor: 'An attacker who kept a copy',
+      gain: 'They read terms that two companies meant to keep secret for years.',
+    },
+    steps: [
+      {
+        phase: 'normal',
+        title: 'The contract goes on the ledger',
+        text: 'A bank and its client record a ten-year contract on a shared ledger, a blockchain. On this ledger every member stores a full copy, so the two parties encrypt the contract before recording it. The bank keeps the private key that opens it in a protected key device.',
+      },
+      {
+        phase: 'breach',
+        title: 'An old copy can now be opened',
+        text: 'The ledger has since moved to post-quantum encryption. But a copy saved before the move still carries the old encryption, and a quantum computer can now undo it.',
+      },
+      {
+        phase: 'attacker',
+        title: 'The attacker opens their own copy',
+        text: 'The attacker got a member’s copy of the ledger years ago, when nobody could read the contract. Now they recover the private key, unlock the contract’s secret key and read the terms. They touch none of the bank’s systems, so the bank sees nothing.',
+      },
+      {
+        phase: 'impact',
+        title: 'The contract still has years to run',
+        text: 'The contract is still in force, and its prices and conditions are known to someone else. No later upgrade can protect a copy that has already been taken.',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'The bank protects the keys of new contracts with ML-KEM before a quantum computer exists, and starts with the contracts that must stay secret longest. For entries already copied there is no complete repair, so the most sensitive terms are best kept off the ledger.',
+        role: 'architect',
+        lesson: 'kms-pqc',
+      },
+    ],
+  },
+  {
+    id: 'ledger_copy',
+    title: 'A saved copy of the ledger gives up its private entries',
+    kind: 'quantum',
+    useCaseId: 'crypto-custody',
+    cause:
+      'A future quantum computer works out the private key behind a customer’s payment address, letting anyone who saved a copy of the ledger decrypt the private entries sent to that address.',
+    gain: {
+      actor: 'Someone who kept a copy',
+      gain: 'They read notes that customers meant to keep private.',
+    },
+    steps: [
+      {
+        phase: 'normal',
+        title: 'Anyone can hold a copy',
+        text: 'Anyone with a suitable computer can keep a full copy of a public ledger. On Bitcoin’s ledger the payments are visible to all. The Zcash ledger also carries encrypted entries, each with room for a short note. In this story, some of an exchange’s customers use them.',
+      },
+      {
+        phase: 'breach',
+        title: 'Some entries lose their cover',
+        text: 'An encrypted entry lies on the public ledger, but only the people involved can read it. A quantum computer changes that for an address the attacker knows: from the address it works out the key that opens the entries sent there.',
+      },
+      {
+        phase: 'attacker',
+        title: 'The attacker needs two things',
+        text: 'The attacker kept a copy of the ledger years ago, and knows the payment addresses of some customers. They need both. Entries sent to addresses they do not know stay closed to them.',
+      },
+      {
+        phase: 'impact',
+        title: 'Old payments tell more than before',
+        text: 'For those customers, the attacker reads the notes on payments made years ago. The network can change its cryptography for new payments, but not the copies that others already hold.',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'No quantum computer can do this today. Private entries would have to move to post-quantum encryption, for example with ML-KEM. The ledger’s developers say changes that protect future payments are under consideration. Old entries stay as they are, so customers show their payment addresses only to those who need them.',
+        role: 'architect',
+        lesson: 'digital-assets',
+      },
+    ],
+    citedSource: {
+      title: 'ZIP 2005: Ironwood Quantum Recoverability',
+      publisher: 'Zcash Improvement Proposals',
+      url: 'https://zips.z.cash/zip-2005',
+      alsoTitle: 'ZIP 302: Standardized Memo Field Format',
+      alsoPublisher: 'Zcash Improvement Proposals',
+      alsoUrl: 'https://zips.z.cash/zip-0302',
+      savedOn: '2027-01-01',
+    },
+  },
+  {
+    id: 'ot_remote_link',
+    title: 'An old recording shows how the plant is run',
+    kind: 'quantum',
+    useCaseId: 'energy-pipeline',
+    recordId: 'CRIT-002',
+    cause:
+      'A future quantum computer recovers the keys of recorded remote connections, letting the attacker decrypt the plant’s control traffic.',
+    gain: {
+      actor: 'An attacker who recorded the connection',
+      gain: 'They learn how the plant is built and controlled, before they attack anything.',
+    },
+    steps: [
+      {
+        phase: 'normal',
+        title: 'Engineers connect from far away',
+        text: 'Engineers reach a remote station through an encrypted connection, a VPN. The control messages inside may have no encryption of their own, so the VPN is what keeps them private.',
+      },
+      {
+        phase: 'breach',
+        title: 'Old recordings can be read',
+        text: 'Someone recorded the connection years ago, and those recordings can now be read. Plant equipment stays in service for a long time, so what they show is still true.',
+      },
+      {
+        phase: 'attacker',
+        title: 'The attacker learns the plant',
+        text: 'In the recordings the attacker finds passwords, a picture of the network and the instructions the machines follow. They have not sent a single command, so no alarm goes off.',
+      },
+      {
+        phase: 'impact',
+        title: 'The next attack gets easier',
+        text: 'The plant still runs normally. But a later attack now takes less effort and is more likely to succeed, because the attacker knows the plant from the inside.',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'The VPN sets up its keys with ML-KEM together with today’s method, so new recordings stay unreadable. The operator changes every password that crossed the old connection, and keeps the control network apart from other networks.',
+        role: 'ops',
+        lesson: 'ot-pqc',
+      },
+    ],
+  },
+  {
+    id: 'secure_boot_ot',
+    title: 'Harmful software passes the start-up check',
+    kind: 'quantum',
+    useCaseId: 'energy-nuclear',
+    recordId: 'CI-007',
+    cause:
+      'A future quantum computer recovers the private key that signs a computer’s start-up software, letting the attacker sign harmful software that the start-up check accepts.',
+    gain: {
+      actor: 'Extortion group',
+      gain: 'They keep a hidden way into the plant’s computer, with full rights over it.',
+    },
+    steps: [
+      {
+        phase: 'normal',
+        title: 'The computer checks itself first',
+        text: 'When a control computer at a power plant is switched on, it checks the signature on its start-up software before running it. This check is called Secure Boot. It is there to stop software that someone has altered.',
+      },
+      {
+        phase: 'breach',
+        title: 'The check approves harmful software',
+        text: 'Harmful start-up software now carries a valid signature. Secure Boot checks it, finds nothing wrong and starts it.',
+      },
+      {
+        phase: 'attacker',
+        title: 'The attacker goes in underneath',
+        text: 'The attacker is already inside the plant’s network and replaces the start-up software of one computer. The harmful part now starts first, before the programs that are meant to look for it.',
+      },
+      {
+        phase: 'impact',
+        title: 'Restarting does not help',
+        text: 'The attacker keeps a hidden way in. They can demand money, or steal or destroy data. Starting the computer again does not remove the harmful software, because Secure Boot approves it every time.',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'New plant computers should check their start-up software with a post-quantum signature such as LMS, XMSS or ML-DSA. In many devices this check cannot be changed later, so some computers have to be replaced, and the plant asks for it when it buys new ones.',
+        role: 'ops',
+        lesson: 'secure-boot-pqc',
+      },
+    ],
+  },
+  {
+    id: 'os_update',
+    title: 'A fake system update locks out every repair',
+    kind: 'quantum',
+    useCaseId: 'it-supplychain',
+    recordId: 'IT-011',
+    cause:
+      'A future quantum computer recovers the private key that signs an operating system’s updates, letting the attacker sign a fake update.',
+    gain: {
+      actor: 'Attacker',
+      gain: 'They control the computers, and nobody can take that control back with an update.',
+    },
+    steps: [
+      {
+        phase: 'normal',
+        title: 'Updates repair the system',
+        text: 'My computer updates its operating system by itself, when the maker’s signature on the update is valid. This is how weak spots get repaired.',
+      },
+      {
+        phase: 'breach',
+        title: 'A fake update is accepted',
+        text: 'The attacker gets a fake update with a valid signature onto the path the computer downloads from. The computer installs it like any other.',
+      },
+      {
+        phase: 'attacker',
+        title: 'The attacker closes the door',
+        text: 'The fake update gives the attacker control of the operating system. The first thing they change is the update program itself: from now on it refuses the maker’s updates.',
+      },
+      {
+        phase: 'impact',
+        title: 'The repair never arrives',
+        text: 'When the maker notices, it stops using the old key and publishes a repair. But the computers that took the fake update no longer accept it. Each of them would have to be set up again by hand.',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'The maker moves updates to a post-quantum signature such as ML-DSA or SLH-DSA early. The new check itself arrives as an update, so it has to be installed while the old signature can still be trusted.',
+        role: 'developer',
+        lesson: 'os-pqc',
       },
     ],
   },

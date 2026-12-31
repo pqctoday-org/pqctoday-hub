@@ -126,143 +126,141 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     storyTextHash: 'f50bda8e',
   },
   bitcoin: {
-    prompt: "What does the quantum computer work from to find the wallet's private key?",
+    prompt: 'Bitcoin has no post-quantum signature yet. What limits the danger today?',
     options: [
-      { id: 'a', label: "The wallet's exposed public key" },
+      { id: 'a', label: 'Using addresses that do not show the public key' },
       {
         id: 'b',
-        label: "The amounts of the wallet's earlier payments",
-        why: 'Amounts of payments say nothing about the key. The public key does.',
+        label: 'Using one address for all payments',
+        why: 'An address that is used again has already shown its public key.',
       },
       {
         id: 'c',
-        label: 'A password shared by an employee',
-        why: 'No employee is involved. The key is calculated from something anyone can see.',
+        label: 'Choosing a longer password for the wallet',
+        why: 'A password protects the wallet program. The attack works from the public key instead.',
       },
       {
         id: 'd',
-        label: 'The address the money is sent to',
-        why: 'The receiving address plays no part in finding the key.',
+        label: 'Sending the funds back and forth',
+        why: 'Each payment shows a public key, so more payments show more keys.',
       },
     ],
     correctId: 'a',
     explanation:
-      'A sufficiently capable quantum computer works out the private key from the exposed public key, and the attacker can then sign a transfer nobody approved.',
+      'The attack starts from a public key that others can see. As long as the key stays hidden, there is nothing to start from.',
     answerFrom: [
-      'A sufficiently capable quantum computer works out the private key from the exposed public key.',
+      'The company moves its funds to addresses that do not show their public key, and does not use an address twice.',
     ],
     storyTextHash: 'c1cc75a7',
   },
   scada: {
-    prompt:
-      "Why does every substation unit that trusts the maker's key accept the altered software?",
+    prompt: 'The maker adds a new signature. What about controllers that cannot learn to check it?',
     options: [
       {
         id: 'a',
-        label: 'The units install any software without checking its signature',
-        why: 'The units do check the signature. The trouble is that the forged one passes the check.',
+        label: 'They become safe as soon as the maker signs with it',
+        why: 'The new signature protects only a controller that checks it.',
       },
       {
         id: 'b',
-        label: 'An operator approves it on each unit',
-        why: 'No person approves the software on each unit in this story. The unit trusts the signature.',
+        label: 'They stop needing updates',
+        why: 'They still need updates, and they still trust the old signature.',
       },
       {
         id: 'c',
-        label: 'The maker released it by mistake',
-        why: 'The maker never released it. Someone else signed it with the maker’s key.',
+        label: 'They refuse every update that has two signatures',
+        why: 'The new signature is added beside today’s. The danger is that they keep relying on the old one.',
       },
-      { id: 'd', label: 'The attacker signed it with that key' },
+      { id: 'd', label: 'They are replaced or kept apart from other networks' },
     ],
     correctId: 'd',
     explanation:
-      'With the recovered key, the attacker signs altered software as the maker, and every unit that trusts that key will accept it.',
+      'A new signature helps only where the controller can check it. Older controllers have to be replaced, or kept where an attacker cannot reach them.',
     answerFrom: [
-      'With the recovered key, the attacker signs altered controller software as the maker. Every substation unit that trusts that key will accept it.',
+      'Controllers that cannot learn to check the new signature have to be replaced or kept apart from other networks.',
     ],
     storyTextHash: '912fef33',
   },
   ami: {
-    prompt: 'What helps the utility tell its real meters from devices with forged certificates?',
+    prompt: 'Which meters are not open to this attack?',
     options: [
       {
         id: 'a',
-        label: 'Collecting the meter readings less often',
-        why: 'Fewer readings do not tell a real meter from a false one.',
+        label: 'Meters that send their reading only once a month',
+        why: 'A forged identity works at any time. How often a meter reports does not matter.',
       },
-      { id: 'b', label: 'Post-quantum certificates for the meters' },
+      { id: 'b', label: 'Meters that use a shared secret key' },
       {
         id: 'c',
-        label: 'Hiding the meter readings from the operator',
-        why: 'Hiding the readings from the operator would not stop a false meter from sending them.',
+        label: 'Meters with the newest certificates of today’s kind',
+        why: 'A new certificate of today’s kind can be forged in the same way.',
       },
       {
         id: 'd',
-        label: 'Accepting any device that says it is a meter',
-        why: 'Accepting any device is what lets false meters in.',
+        label: 'None, because every meter works the same way',
+        why: 'Some meters use certificates, and many others use a shared secret key.',
       },
     ],
     correctId: 'b',
     explanation:
-      'The false meters rely on forged certificates. A post-quantum certificate is designed so that even a quantum computer cannot forge it.',
-    answerFrom: [
-      'Meters get post-quantum certificates, for example signed with ML-DSA, and the utility’s systems learn to check them.',
-    ],
+      'The attack recovers a private key from a public one. A meter that uses a shared secret key has no public key to start from.',
+    answerFrom: ['Meters that use a shared secret key are not open to this attack.'],
     storyTextHash: '4274a327',
   },
   medical_device: {
-    prompt: "What can the attacker do with the maker's private key?",
+    prompt: 'One monitor never took the false firmware. Why does it have to be checked too?',
     options: [
       {
         id: 'a',
-        label: "Read the hospital's patient records",
-        why: 'A signing key does not open patient records. It lets the attacker sign software.',
+        label: 'Its screen may have been damaged by the attack',
+        why: 'The attack replaces firmware. It does not damage a screen.',
       },
-      { id: 'b', label: 'Sign altered firmware that the monitors accept' },
+      { id: 'b', label: 'It trusts the same key, so it could have accepted it' },
       {
         id: 'c',
-        label: 'Switch off the signature check on every monitor',
-        why: 'The check stays on. The forged firmware passes it.',
+        label: 'Monitors infect each other over the power line',
+        why: 'Nothing spreads between the monitors here. They share the key they trust.',
       },
       {
         id: 'd',
-        label: 'Stop the maker from releasing new firmware',
-        why: 'The maker can still release firmware. The attacker can now do so in the maker’s name.',
+        label: 'The maker has stopped making this model',
+        why: 'The story does not say so. The reason is the key that all these monitors trust.',
       },
     ],
     correctId: 'b',
     explanation:
-      'With the recovered key, the attacker signs altered firmware as the maker, and every monitor that trusts that key accepts it.',
+      'The false firmware carries a valid signature, so staff cannot tell from the signature which monitors took it. Every monitor that trusts the key has to be checked.',
     answerFrom: [
-      'With the recovered key, the attacker signs altered firmware as the maker. Every monitor that trusts that key will accept it, in every hospital that uses the model.',
+      'Every monitor that trusts that key will accept it',
+      'can no longer rely on any monitor that trusts the maker’s key',
     ],
     storyTextHash: 'dd183deb',
   },
   vehicle_update: {
-    prompt: 'Which change protects the cars against forged updates?',
+    prompt: 'Some carmakers split the signing between several keys. What does that change?',
     options: [
       {
         id: 'a',
-        label: 'Releasing updates more often',
-        why: 'More updates signed in the old way can be forged just the same.',
+        label: 'Nothing, because one key always opens the others',
+        why: 'Each key is separate. Recovering one does not hand over the others.',
       },
       {
         id: 'b',
-        label: 'Letting parked cars install updates without a check',
-        why: 'Without a check, a car would take any update at all.',
+        label: 'The cars no longer check any signature',
+        why: 'The cars still check. They ask for more than one valid signature.',
       },
       {
         id: 'c',
-        label: 'Encrypting the updates but still signing with ECDSA',
-        why: 'Encryption hides an update, but it does not prove who made it.',
+        label: 'The keys can no longer be recovered',
+        why: 'A quantum computer could still recover each key. It would have to do so more than once.',
       },
-      { id: 'd', label: 'Signing the firmware with ML-DSA or LMS' },
+      { id: 'd', label: 'The attacker needs more than one key' },
     ],
     correctId: 'd',
     explanation:
-      'The attack forges an update signed with ECDSA, so the fix is to sign vehicle software with a post-quantum signature such as ML-DSA or LMS.',
+      'Splitting the signing makes the attack harder: one recovered key is not enough. It does not replace a post-quantum signature.',
     answerFrom: [
-      'The maker signs vehicle software with a post-quantum signature such as ML-DSA or LMS.',
+      'Some update systems split the signing between several keys. The attacker would then need more than one.',
     ],
     storyTextHash: 'a3e3e355',
   },
@@ -295,63 +293,60 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       'Every sensor that trusts the maker takes it as genuine, across all the sites that use them.',
     ],
-    storyTextHash: '37dc186e',
+    storyTextHash: 'dad3679f',
   },
   national_eid: {
-    prompt: 'Why does a forged identity card pass the automated check?',
+    prompt: 'The fix names two methods. Which one makes a card hard to forge?',
     options: [
       {
         id: 'a',
-        label: 'The check looks only at the photo on the card',
-        why: 'The photo is not what the automated check relies on. It checks the issuer’s signature.',
+        label: 'ML-KEM, which protects the exchange with the card reader',
+        why: 'ML-KEM keeps the exchange private. It does not show who made the card.',
       },
       {
         id: 'b',
-        label: 'It is a genuine card that was stolen from its owner',
-        why: 'The card is not stolen. It was newly made and signed with the recovered key.',
+        label: 'Both do the same work',
+        why: 'One signs, the other sets up secret keys. A card needs both, for different reasons.',
       },
-      { id: 'c', label: 'It is signed with the recovered key of a trusted issuer' },
+      { id: 'c', label: 'ML-DSA, which signs the card' },
       {
         id: 'd',
-        label: 'A member of staff lets it through by hand',
-        why: 'Nobody lets the forger through by hand. The machine itself accepts the card.',
+        label: 'Neither, because only the photo counts',
+        why: 'The reader checks the issuer’s signature on the chip, so the signature is what counts here.',
       },
     ],
     correctId: 'c',
     explanation:
-      'With the recovered signing key, the group makes cards that every system trusting that issuer accepts.',
+      'ML-DSA is a signature: it shows that the issuer made the card. ML-KEM sets up secret keys: it keeps the exchange with the reader private.',
     answerFrom: [
-      'With the recovered signing key, the group makes identity cards that every system trusting that issuer accepts.',
+      'Issuers sign identity cards with ML-DSA and protect the exchange with the card reader with ML-KEM.',
     ],
-    storyTextHash: 'b13481e9',
+    storyTextHash: 'dfb4a656',
   },
   qualified_signature: {
-    prompt: "What can the attacker do with the signer's recovered key?",
+    prompt: 'Which documents lose their value as proof?',
     options: [
       {
         id: 'a',
-        label: 'Read old contracts, but not change or sign them',
-        why: 'It is the other way round: a signing key lets someone sign, not read.',
+        label: 'Only documents signed after the key was recovered',
+        why: 'The key is the same for earlier documents, so they can be altered and signed again.',
       },
       {
         id: 'b',
-        label: 'Cancel signatures the signer has already made',
-        why: 'Signatures already made stay as they are. The danger is a new one that looks the same.',
+        label: 'Only the one contract the attacker changed',
+        why: 'The attacker could have changed any other document with the same key.',
       },
       {
         id: 'c',
-        label: "Delete the signer's own copy of a contract",
-        why: 'The key gives no access to anyone’s files.',
+        label: 'None, because the signature check still works',
+        why: 'The check still runs, but it now approves altered documents as well.',
       },
-      { id: 'd', label: 'Change a contract and sign it as the real signer' },
+      { id: 'd', label: 'Every document that rests on the signer’s key' },
     ],
     correctId: 'd',
     explanation:
-      'The altered contract carries a signature that checks out, so it still appears authentic.',
-    answerFrom: [
-      'With the recovered key, the attacker changes contracts and signs them as the real signer.',
-      'An altered document carries a signature that checks out.',
-    ],
+      'The check cannot tell the real signer from someone who has the key. So the doubt falls on everything that rests on that key.',
+    answerFrom: ['Any document that rests on that key can be changed and still look authentic.'],
     storyTextHash: 'd1233f5c',
   },
   ehr_exchange: {
@@ -470,60 +465,55 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     storyTextHash: '601406c5',
   },
   v2x: {
-    prompt: 'Why can cars no longer rely on the warning system?',
+    prompt: 'Why is ML-DSA not simply switched on for road messages?',
     options: [
-      { id: 'a', label: 'Cars can no longer trust the messages they receive' },
+      { id: 'a', label: 'A study finds its signatures too large for the radio channel' },
       {
         id: 'b',
-        label: 'The warnings arrive too slowly for drivers to react',
-        why: 'Speed is not the problem. The warnings arrive in time and are false.',
+        label: 'It can be broken by a quantum computer',
+        why: 'ML-DSA is designed to resist a quantum computer. The question is its size.',
       },
       {
         id: 'c',
-        label: 'The cars have lost their radio connection',
-        why: 'The radio works. What it carries can no longer be believed.',
+        label: 'Cars are not allowed to receive signed messages',
+        why: 'Cars receive signed messages today. That is how the warnings are checked.',
       },
       {
         id: 'd',
-        label: "The drivers' past trips have been decrypted",
-        why: 'Nothing is decrypted here. The attacker forges new messages.',
+        label: 'Road authorities do not send warnings any more',
+        why: 'The warnings go on. What has to change is the signature on them.',
       },
     ],
     correctId: 'a',
     explanation:
-      'Forged warnings pass as genuine, so cars can no longer trust messages from each other or from the roadside.',
-    answerFrom: [
-      'Cars can no longer trust messages from each other or from the roadside.',
-      'With the recovered signing key, the attacker sends forged hazard warnings that cars treat as genuine.',
-    ],
+      'A signature travels with each warning. The radio channel has little room, so the size of a signature matters as much as its strength.',
+    answerFrom: ['a European study finds its signatures too large for the radio channel'],
     storyTextHash: 'ab3ac9e2',
   },
   dnssec: {
-    prompt: 'Why does the signature check not warn people that the address is false?',
+    prompt: 'The false address passes the signature check. What could still warn the customers?',
     options: [
       {
         id: 'a',
-        label: "The bank's domain was never signed",
-        why: 'The domain is signed. The false answer passes because it is signed too.',
+        label: 'The internet’s address book, which spots the attacker',
+        why: 'The address book is what gives the false answer, with a valid signature.',
       },
       {
         id: 'b',
-        label: 'The resolver skips the check for banks',
-        why: 'The check is made for the bank as for any other name. It is the forged signature that passes it.',
+        label: 'The bank’s old address, which stops working',
+        why: 'The bank’s own address may keep working. The customers are just not sent there.',
       },
       {
         id: 'c',
-        label: "A virus on each customer's device hides the warning",
-        why: 'Nothing on the customer’s device is infected. The lookup itself gives a false answer.',
+        label: 'The signature on the next answer',
+        why: 'The attacker signs the next answer too, with the same recovered key.',
       },
-      { id: 'd', label: 'The false answer is signed with the recovered zone key' },
+      { id: 'd', label: 'Their browser, which checks the bank’s website certificate' },
     ],
     correctId: 'd',
     explanation:
-      'The group signs its own answers with the recovered zone key, so a false answer is accepted.',
-    answerFrom: [
-      "With the recovered zone key, the group signs its own answers for the bank's domain.",
-    ],
+      'Two separate checks protect the visit. The signed answer gives the address, and the website certificate shows who is at that address.',
+    answerFrom: ['Their browser still checks the bank’s website certificate.'],
     storyTextHash: '7fa0dcdc',
   },
   cloud_kms: {
@@ -608,7 +598,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       'The group signs an altered program with the recovered key, so update systems everywhere treat it as an official release and install it on their own.',
     ],
-    storyTextHash: 'd4d5759a',
+    storyTextHash: 'c2e2d7c7',
   },
   tpm_attest: {
     prompt: 'What is lost on a laptop that takes the false firmware?',
@@ -639,32 +629,29 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     storyTextHash: '49bf0047',
   },
   diploma: {
-    prompt:
-      'Once a powerful quantum computer exists, why could the signature check alone miss a forged degree?',
+    prompt: 'How does a list of issued degrees expose a forged one?',
     options: [
       {
         id: 'a',
-        label: 'The university has stopped signing its degrees',
-        why: 'The university still signs its degrees. The forger can now do so too.',
+        label: 'It hides the names of the students',
+        why: 'Hiding names would not help a checker. The list shows which degrees are real.',
       },
       {
         id: 'b',
-        label: "The check compares only the student's photo",
-        why: 'A signature check looks at the signature, not at a photo.',
+        label: 'It makes old signatures impossible to copy',
+        why: 'Old signatures can still be forged. The list gives the checker something else to compare with.',
       },
-      { id: 'c', label: 'The attacker could have the university’s signing key' },
+      { id: 'c', label: 'The forged degree is not on it' },
       {
         id: 'd',
-        label: 'The forger is using a genuine degree stolen from a graduate',
-        why: 'The degree is not stolen. It was never issued at all.',
+        label: 'It shows a photo of every forger',
+        why: 'The list holds the degrees that were issued. It knows nothing about the forger.',
       },
     ],
     correctId: 'c',
     explanation:
-      'A powerful quantum computer could recover the university’s private signing key, so a forged degree would carry a valid signature.',
-    answerFrom: [
-      'A powerful quantum computer recovers the university’s private signing key, so a forged degree can pass the signature check.',
-    ],
+      'The signature on a forged degree looks right. But the university never issued that degree, so it is missing from the signed list.',
+    answerFrom: ['A forged degree is not on it.'],
     storyTextHash: 'b9921c25',
   },
   software_supplychain: {
@@ -865,58 +852,58 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     storyTextHash: '620dca6b',
   },
   matter_enrollment: {
-    prompt: 'Why do smart-home hubs let the false devices in?',
+    prompt: 'Is it enough to put new post-quantum certificates in the devices?',
     options: [
       {
         id: 'a',
-        label: 'The hubs accept every device without checking its certificate',
-        why: 'The hubs do check the certificate. The forged one passes.',
+        label: 'Yes, the hubs do not take part in the check',
+        why: 'The hub is the one that checks the certificate before it lets a device in.',
       },
-      { id: 'b', label: 'They carry forged certificates that check out' },
+      { id: 'b', label: 'No, the hubs also have to learn to check them' },
       {
         id: 'c',
-        label: 'The certified manufacturer built them',
-        why: 'The manufacturer did not build them. Only the certificate says so.',
+        label: 'Yes, as long as the devices are switched off at night',
+        why: 'Switching a device off does not change which certificates the hub accepts.',
       },
       {
         id: 'd',
-        label: 'The residents typed in the wrong password',
-        why: 'No password lets them in. The certificate does.',
+        label: 'No, the homes need a faster internet connection',
+        why: 'The speed of the connection has nothing to do with checking a certificate.',
       },
     ],
     correctId: 'b',
     explanation:
-      'The hub checks the certificate, and a forged certificate signed with the maker’s own key passes that check.',
+      'A certificate protects only if the other side can check it. Devices and hubs have to change together, and a standard has to say how.',
     answerFrom: [
-      'The attacker builds counterfeit devices with certificates signed with the recovered key.',
+      'Device makers need certificates with a post-quantum signature, and hubs have to learn to check them.',
     ],
     storyTextHash: '5eef21b8',
   },
   routing_origin: {
-    prompt: 'What does the forged origin record make networks do?',
+    prompt: 'The traffic reaches the attacker. What may still be protected?',
     options: [
       {
         id: 'a',
-        label: 'Shut down the payment service for good',
-        why: 'The service keeps running. Its traffic goes to the wrong place.',
+        label: 'The route, because it corrects itself',
+        why: 'Networks trust the forged record, so the traffic keeps going the wrong way.',
       },
-      { id: 'b', label: "Send the service's traffic to the attacker" },
+      { id: 'b', label: 'The content, if the connection is encrypted' },
       {
         id: 'c',
-        label: "Reveal the routing authority's private key",
-        why: 'The key was recovered before. The record is what the attacker makes with it.',
+        label: 'The time at which each message was sent',
+        why: 'Whoever receives the traffic can see when it arrives.',
       },
       {
         id: 'd',
-        label: 'Refuse all traffic from the attacker',
-        why: 'It does the opposite: the networks send traffic to the attacker.',
+        label: 'Nothing, because the attacker can now read all of it',
+        why: 'Receiving traffic is not the same as reading it. An encrypted connection keeps its content private.',
       },
     ],
     correctId: 'b',
     explanation:
-      'Networks that check origins trust the false route, so traffic meant for the service flows to the attacker.',
+      'The origin record decides where traffic goes. Whether someone can read it depends on another protection, the encryption of the connection.',
     answerFrom: [
-      "The attacker publishes a signed record claiming the service's addresses. Networks that check origins now trust the false route, and traffic meant for the whole service flows to the attacker.",
+      'What is inside may still be protected by other means, such as the encryption of the connection.',
     ],
     storyTextHash: '949cfc7d',
   },
@@ -1168,60 +1155,57 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     storyTextHash: 'c45c40fe',
   },
   'airport-q': {
-    prompt:
-      'If aircraft broadcasts were signed with one of today’s public-key signatures, what could an attacker with a powerful quantum computer do?',
+    prompt: 'Today these broadcasts carry no signature. What does the story say comes first?',
     options: [
       {
         id: 'a',
-        label: 'Steer the aircraft from the ground',
-        why: 'A forged broadcast does not steer an aircraft. It gives a false identity or position.',
+        label: 'Waiting until a quantum computer exists',
+        why: 'Unsigned broadcasts can be faked already, with no quantum computer.',
       },
       {
         id: 'b',
-        label: "Listen to the passengers' phone calls",
-        why: 'Phone calls of passengers are not part of these broadcasts.',
+        label: 'Hiding the flights from the public',
+        why: 'Hiding a flight does not show whether a broadcast is genuine.',
       },
       {
         id: 'c',
-        label: 'Stop aircraft from sending any broadcast',
-        why: 'Stopping broadcasts would mean blocking the radio, which needs no quantum computer.',
+        label: 'Turning the broadcasts off',
+        why: 'Aircraft broadcast their identity and position so that others can see them.',
       },
-      { id: 'd', label: "Fake an aircraft's identity" },
+      { id: 'd', label: 'Signing the broadcasts at all' },
     ],
     correctId: 'd',
     explanation:
-      "The quantum computer could break the signature, so the attacker could forge it and fake an aircraft's identity.",
+      'Without any signature, a broadcast can be faked with ordinary equipment. A post-quantum signature helps only once broadcasts are signed.',
     answerFrom: [
-      'An attacker with such a computer could forge the signature and fake an aircraft’s identity.',
+      'Broadcasts without a signature can be faked with no quantum computer at all, so signing them comes first.',
     ],
     storyTextHash: 'd7edc8d6',
   },
   'port-q': {
-    prompt: 'What could electronic trade documents lose if their signatures can be faked?',
+    prompt: 'Signatures can now be faked. What could a dishonest signer do?',
     options: [
       {
         id: 'a',
-        label: 'Their secrecy, while they stay provably authentic',
-        why: 'Secrecy is not the point. Without trustworthy signatures the documents are not provably authentic.',
+        label: 'Read the documents of every other port',
+        why: 'A signature shows who signed. It does not hide or open documents.',
       },
-      { id: 'b', label: 'The guarantee that they are authentic' },
+      { id: 'b', label: 'Deny having signed a document' },
       {
         id: 'c',
-        label: 'The possibility of being sent electronically',
-        why: 'They could still be sent. Nobody could rely on them.',
+        label: 'Move the cargo without a ship',
+        why: 'The document says who owns the goods. It does not move them.',
       },
       {
         id: 'd',
-        label: 'The list of goods they describe',
-        why: 'The list of goods stays in the document. Who signed it is in doubt.',
+        label: 'Repair the old signatures',
+        why: 'A signer cannot repair them. The trade has to move to a new kind of signature.',
       },
     ],
     correctId: 'b',
     explanation:
-      'An attacker could make false signatures, so a signature would no longer prove that a document is genuine.',
-    answerFrom: [
-      'Nobody could be sure that a document is genuine, and a signer could deny having signed it.',
-    ],
+      'A signature protects both sides: it shows who signed, and it stops the signer from denying it. When it can be faked, both are lost.',
+    answerFrom: ['a signer could deny having signed it'],
     storyTextHash: '75ce756a',
   },
   'satellite-q': {
@@ -1622,30 +1606,30 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     storyTextHash: 'fb4cbdbc',
   },
   interbank_payment: {
-    prompt: 'Why does the settlement system accept the attacker’s instruction?',
+    prompt: 'Is the recovered key enough to make a real payment system pay?',
     options: [
-      { id: 'a', label: 'It carries a signature that passes the check' },
+      { id: 'a', label: 'Not by itself, because there are further checks to pass' },
       {
         id: 'b',
-        label: 'A bank employee confirms it by phone',
-        why: 'No employee confirms it. The system trusts the signature.',
+        label: 'Yes, because a valid signature is the only check',
+        why: 'A real payment system has further checks beside the signature.',
       },
       {
         id: 'c',
-        label: 'The system does not check signatures',
-        why: 'The system does check signatures. The forged one passes.',
+        label: 'No, because the signature will be refused',
+        why: 'The signature is accepted. It was made with the bank’s own key.',
       },
       {
         id: 'd',
-        label: 'It arrives on the bank’s own computer',
-        why: 'The computer it comes from does not count. The signature does.',
+        label: 'Yes, but only for small payments',
+        why: 'The story sets no limit on the amount. What stands in the way are the further checks.',
       },
     ],
     correctId: 'a',
     explanation:
-      'The system accepts messages with a valid signature, and the bank’s recovered key gives the forged message one.',
+      'The key gives the forged message a valid signature. A real payment system does not rely on the signature alone.',
     answerFrom: [
-      'The settlement system accepts only messages with a valid signature. With the recovered key, a forged message carries a valid signature.',
+      'A real payment system has further checks, which the attacker would also have to pass.',
     ],
     storyTextHash: '2f9f5a13',
   },
@@ -1734,6 +1718,151 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
       'The attacker writes a new document and signs a time stamp for it that carries a date in the past.',
     ],
     storyTextHash: '62418f64',
+  },
+  ledger_contract: {
+    prompt:
+      'The ledger moved to post-quantum encryption. Why could the attacker still read the contract?',
+    options: [
+      {
+        id: 'a',
+        label: 'The bank forgot to switch the new encryption on',
+        why: 'The ledger did move to the new encryption. The old copy did not.',
+      },
+      { id: 'b', label: 'Their copy was saved before the move' },
+      {
+        id: 'c',
+        label: 'They broke into the bank’s key device',
+        why: 'The attacker touched none of the bank’s systems. Their own copy was enough.',
+      },
+      {
+        id: 'd',
+        label: 'The quantum computer broke the new encryption too',
+        why: 'Post-quantum encryption is designed to resist a quantum computer. The copy still had the old kind.',
+      },
+    ],
+    correctId: 'b',
+    explanation:
+      'A copy saved before the move still carries the old encryption. Changing the ledger does not change copies that others already hold.',
+    answerFrom: [
+      'a copy saved before the move still carries the old encryption',
+      'No later upgrade can protect a copy that has already been taken.',
+    ],
+    storyTextHash: 'c0895e0e',
+  },
+  ledger_copy: {
+    prompt: 'Besides a copy of the ledger, what does the attacker need to read an encrypted entry?',
+    options: [
+      {
+        id: 'a',
+        label: 'The password of an employee of the exchange',
+        why: 'The attack happens on the attacker’s own copy. Nobody at the exchange is involved.',
+      },
+      {
+        id: 'b',
+        label: 'The customer’s phone',
+        why: 'The phone is never touched. The key is worked out from the address.',
+      },
+      { id: 'c', label: 'The payment address it was sent to' },
+      {
+        id: 'd',
+        label: 'Nothing, because the copy is enough',
+        why: 'The copy holds the encrypted entries. To open one, the attacker also needs the address it was sent to.',
+      },
+    ],
+    correctId: 'c',
+    explanation:
+      'The quantum computer starts from the address and works out the key behind it. Without the address there is nothing to start from.',
+    answerFrom: [
+      'from the address it works out the key that opens the entries sent there',
+      'Entries sent to addresses they do not know stay closed to them.',
+    ],
+    storyTextHash: 'acb594da',
+  },
+  ot_remote_link: {
+    prompt: 'The attacker sent no command to the plant. What have they gained?',
+    options: [
+      { id: 'a', label: 'Knowledge that makes a later attack easier' },
+      {
+        id: 'b',
+        label: 'Control of the machines',
+        why: 'Reading recordings does not move a machine. The attacker has sent no command.',
+      },
+      {
+        id: 'c',
+        label: 'A way to change the old recordings',
+        why: 'The recordings are the attacker’s own copy. Changing them would change nothing at the plant.',
+      },
+      {
+        id: 'd',
+        label: 'Nothing, because the plant still runs normally',
+        why: 'The plant runs normally, but the attacker now knows its passwords and its network.',
+      },
+    ],
+    correctId: 'a',
+    explanation:
+      'Reading is not controlling. But passwords, network plans and control instructions prepare a later attack, and they stay true for as long as the equipment stays.',
+    answerFrom: [
+      'They have not sent a single command',
+      'a later attack now takes less effort and is more likely to succeed',
+    ],
+    storyTextHash: '280a766c',
+  },
+  secure_boot_ot: {
+    prompt: 'The engineers restart the computer. Why is the harmful software still there?',
+    options: [
+      {
+        id: 'a',
+        label: 'Secure Boot is switched off during a restart',
+        why: 'Secure Boot runs at every start. It finds a valid signature and lets the software through.',
+      },
+      {
+        id: 'b',
+        label: 'The attacker logs in again after each restart',
+        why: 'The attacker does not need to come back. The software starts with the computer.',
+      },
+      {
+        id: 'c',
+        label: 'It hides in the engineers’ own laptops',
+        why: 'It sits in the start-up software of the plant’s computer, not in a laptop.',
+      },
+      { id: 'd', label: 'The start-up check approves it each time' },
+    ],
+    correctId: 'd',
+    explanation:
+      'The harmful software carries a valid signature. A check that looks only at the signature approves it at every start.',
+    answerFrom: [
+      'Harmful start-up software now carries a valid signature.',
+      'because Secure Boot approves it every time',
+    ],
+    storyTextHash: 'eacb5b39',
+  },
+  os_update: {
+    prompt: 'Why must the new signature check be installed before a quantum computer exists?',
+    options: [
+      {
+        id: 'a',
+        label: 'Post-quantum signatures stop working once one exists',
+        why: 'They are designed to keep working against a quantum computer.',
+      },
+      {
+        id: 'b',
+        label: 'The maker will not be allowed to publish updates afterwards',
+        why: 'The maker can still publish updates. Computers that took the fake one no longer accept them.',
+      },
+      { id: 'c', label: 'It arrives as an update, which the old signature must still protect' },
+      {
+        id: 'd',
+        label: 'Old computers cannot store a new signature',
+        why: 'The story names no such limit. What matters is whether the delivery can still be trusted.',
+      },
+    ],
+    correctId: 'c',
+    explanation:
+      'The change is delivered by the very system it protects. Once the old signature can be forged, an update that brings the new check can be faked or refused.',
+    answerFrom: [
+      'The new check itself arrives as an update, so it has to be installed while the old signature can still be trusted.',
+    ],
+    storyTextHash: '0f224b93',
   },
 }
 

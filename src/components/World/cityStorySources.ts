@@ -1023,6 +1023,140 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
     ],
     retells: ['fix'],
   },
+  ledger_contract: {
+    sources: [
+      {
+        says: {
+          normal:
+            'The Federal Reserve paper lists long-term financial contracts recorded on a blockchain among the data that can be stored today and revealed later (section 4.3). Its example is Bitcoin. The bank, its client and the way they encrypt the contract, with a secret key that is itself locked with a public key, are our example.',
+          breach:
+            'The paper’s own example: data is copied in 2025, the network changes its cryptography in 2027, and the copy is still decrypted in 2030 (figure 1).',
+          impact:
+            'The paper finds no complete solution for the privacy of entries recorded before the change (section 4.4).',
+          fix: 'The paper says that what counts is how long the data must stay protected (figure 1). Using ML-KEM for the keys of contracts, starting with the longest-lived ones and keeping sensitive terms off the ledger is our advice.',
+        },
+      },
+      {
+        recordId: 'PKCS11-V32-OS-OASIS',
+        says: {
+          fix: 'This standard for protected key devices includes ML-KEM.',
+        },
+      },
+    ],
+  },
+  ledger_copy: {
+    sources: [
+      {
+        says: {
+          normal:
+            'ZIP 302 describes the short note as an “encrypted memo field”. ZIP 2005 says the encrypted entry is published on the ledger. The exchange and its customers are our example.',
+          breach:
+            'ZIP 2005 says the encryption of these entries is subject to “Harvest Now, Decrypt Later” attacks, and that the key can be found for a known address (security analysis).',
+          attacker:
+            'ZIP 2005 says the attack needs both the encrypted entry and the receiver’s address, and that privacy holds where the address is unknown.',
+          impact:
+            'ZIP 2005 speaks only of reducing the risk for future transfers. What the attacker reads in this story is our example.',
+          fix: 'ZIP 2005 says protocol changes are under consideration to reduce this risk for future transfers. It names no method: ML-KEM and care with addresses are our advice.',
+        },
+      },
+      {
+        recordId: 'FRB-FEDS-2025093-Blockchain-PQC',
+        says: {
+          normal:
+            'The Federal Reserve paper says any computer operator can join the Bitcoin network and receive a full copy of the ledger, and that its payments are already public (sections 4.1 and 4.4).',
+          impact:
+            'The paper says that changing a ledger’s cryptography does not protect earlier entries (section 4.4).',
+        },
+      },
+      {
+        recordId: 'FIPS 203',
+        says: {
+          fix: 'ML-KEM is the US federal standard for setting up a shared secret key that is designed to resist a quantum computer.',
+        },
+      },
+    ],
+  },
+  ot_remote_link: {
+    sources: [
+      {
+        says: {
+          breach:
+            'The BISI report warns that recorded control traffic could later reveal network plans and control logic, which stay relevant because the systems are used for so long.',
+          impact:
+            'The report says this would significantly reduce the effort of later attacks and make them more likely to succeed. It rates such attacks as highly unlikely today.',
+        },
+      },
+      {
+        recordId: 'US-CISA-PQC-OT-2024',
+        says: {
+          normal:
+            'The US agency CISA says plants may use VPNs to link sites where the control systems underneath may not use encryption.',
+          attacker:
+            'CISA lists what decrypted traffic could give away: login details, insight into the network, and control code or designs. It also says that reading secrets matters less in control systems than in office systems.',
+          fix: 'CISA advises strong separation of control networks and quantum-resistant algorithms where they fit. Changing the passwords is our advice.',
+        },
+      },
+      {
+        recordId: 'draft-ietf-ipsecme-ikev2-mlkem-09',
+        says: {
+          fix: 'This internet draft adds ML-KEM to the key setup of a common VPN protocol, by itself or beside a traditional method. It is not a finished standard.',
+        },
+      },
+    ],
+  },
+  secure_boot_ot: {
+    sources: [
+      {
+        says: {
+          breach:
+            'The RAND study says code signed with a forged signature would be trusted by default. It puts code signing first among the things to update in industrial control systems.',
+        },
+      },
+      {
+        recordId: 'US-CISA-PQC-OT-2024',
+        says: {
+          normal:
+            'The US agency CISA describes Secure Boot as the protection of a system’s core software and firmware.',
+          impact:
+            'CISA warns of lasting hidden access with high rights, used for extortion or to destroy or steal data. It expects quantum attacks on control systems only in rare critical cases.',
+          fix: 'CISA says operators may be forced to replace some hardware.',
+        },
+      },
+      {
+        recordId: 'NSA CNSA 2.0 FAQ',
+        says: {
+          fix: 'The US National Security Agency lists LMS and XMSS for signing firmware and software, and ML-DSA for any signature. It says the method that checks firmware is often fixed for the life of a system, and urges buyers to make sure of post-quantum protection at the time of purchase. Its rules are for US national security systems.',
+        },
+      },
+    ],
+  },
+  os_update: {
+    sources: [
+      {
+        says: {
+          attacker:
+            'The EU agency ENISA warns that an attacker could take control of the operating system through a fake upgrade and prevent any later one from fixing the problem (section 1). How the update program is changed is our explanation.',
+          fix: 'ENISA says it is important to have replacements in place well in advance (conclusions).',
+          breach:
+            'ENISA warns that a fake upgrade could be made to pass once a quantum computer exists (section 1). How the fake update reaches the computer is our explanation.',
+          impact:
+            'ENISA says old keys can be withdrawn once a signature system is broken, and that the attacker could prevent later upgrades from fixing the problem (section 1). Setting up each computer again is our explanation.',
+        },
+      },
+      {
+        recordId: 'FIPS 204',
+        says: {
+          fix: 'ML-DSA is a US federal standard for post-quantum signatures.',
+        },
+      },
+      {
+        recordId: 'FIPS 205',
+        says: {
+          fix: 'SLH-DSA is a second US federal standard for post-quantum signatures.',
+        },
+      },
+    ],
+  },
 }
 
 /** The notes of a story; an empty list for one whose sources are not described. */

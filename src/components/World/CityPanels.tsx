@@ -2,7 +2,16 @@
 // The city's cards and controls, drawn in the Hub's shared Storybook Blue grammar: hover card,
 // building panel, use-case card, picture-story viewer, the critical-threats tour card, the legend
 // and the first-time explainer of the two quantum attack types.
-import { Fragment, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import {
+  Fragment,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import {
   CHIP_FAMILIES,
   Chip,
@@ -103,6 +112,7 @@ import {
 } from './cityStories'
 import {
   THREAT_STORY,
+  WHY_NO_STORY,
   relatedStory,
   storyBuilding,
   storyById,
@@ -1415,23 +1425,66 @@ function NextLinkItem({ link, kind }: { link: NextLink; kind: string }) {
   )
 }
 
+/** "What to do next": a list under its heading, or closed behind it. */
+function WhatToDoNext({
+  heading: Heading = 'h3',
+  folded,
+  children,
+}: {
+  heading?: 'h3' | 'h4'
+  folded: boolean
+  children: ReactNode
+}) {
+  const [open, setOpen] = useState(!folded)
+  const listId = useId()
+  return (
+    <section className="mt-3" aria-label="What to do next">
+      <Heading className={eyebrow}>
+        {folded ? (
+          <Button
+            variant="ghost"
+            type="button"
+            aria-expanded={open}
+            aria-controls={listId}
+            onClick={() => setOpen(!open)}
+            className="-ml-2 h-auto gap-1 px-2 py-1 max-md:min-h-touch"
+          >
+            What to do next
+            <ChevronRight
+              className={`h-4 w-4 transition-transform motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}
+              aria-hidden
+            />
+          </Button>
+        ) : (
+          'What to do next'
+        )}
+      </Heading>
+      <div id={listId} hidden={!open}>
+        {children}
+      </div>
+    </section>
+  )
+}
+
 /** Where to go next from a service: its lesson, hands-on tools, products and sources on the site. */
 export function NextStepsBlock({
   useCase,
   heading: Heading = 'h4',
   recordOnly = false,
+  folded = false,
 }: {
   useCase: IndustryUseCase
   heading?: 'h3' | 'h4'
   /** After a story where the cryptography did not fail: its post-quantum steps would not help there. */
   recordOnly?: boolean
+  /** Closed behind its heading until it is opened: after a story, the question comes first. */
+  folded?: boolean
 }) {
   const n = nextSteps(useCase)
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const forRole = roleNextStep(selectedPersona)
   return (
-    <section className="mt-3" aria-label="What to do next">
-      <Heading className={eyebrow}>What to do next</Heading>
+    <WhatToDoNext heading={Heading} folded={folded}>
       <ul className="grid gap-1">
         {forRole && <NextLinkItem link={forRole} kind="For your role" />}
         {!recordOnly && (
@@ -1458,7 +1511,7 @@ export function NextStepsBlock({
         )}
         <NextLinkItem link={n.record} kind="Full record" />
       </ul>
-    </section>
+    </WhatToDoNext>
   )
 }
 
@@ -2299,13 +2352,17 @@ export function StoryViewer({
           <StoryProvenanceLine story={story} phase={step.phase} />
           <StoryThreatsLine story={story} />
           {i === last && story.kind === 'ai' && (
-            <section className="mt-3" aria-label="What to do next">
-              <h3 className={eyebrow}>What to do next</h3>
+            <WhatToDoNext folded>
               <AiLessons />
-            </section>
+            </WhatToDoNext>
           )}
           {i === last && story.kind !== 'ai' && useCase && (
-            <NextStepsBlock useCase={useCase} heading="h3" recordOnly={story.kind === 'other'} />
+            <NextStepsBlock
+              useCase={useCase}
+              heading="h3"
+              recordOnly={story.kind === 'other'}
+              folded
+            />
           )}
         </div>
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-3">
@@ -2378,6 +2435,7 @@ export function TourStopStory({
 }) {
   const untold = untoldThreats(stop)
   if (untold.length === 0) return null
+  const why = untold.length === 1 ? WHY_NO_STORY[untold[0].threatId] : undefined
   const story = relatedStory(stop, ALL_BUILDINGS)
   if (!story)
     return (
@@ -2388,11 +2446,13 @@ export function TourStopStory({
   return (
     <div className="mt-2 grid gap-1" data-tour-related-story>
       <p className="text-xs text-fg2">
-        {untold.length === stop.threats.length
-          ? untold.length === 1
-            ? 'No story shows this attack yet.'
-            : 'No story shows these attacks yet.'
-          : `No story shows “${untold.map(threatHeadline).join('” or “')}” yet.`}{' '}
+        {why
+          ? why
+          : untold.length === stop.threats.length
+            ? untold.length === 1
+              ? 'No story shows this attack yet.'
+              : 'No story shows these attacks yet.'
+            : `No story shows “${untold.map(threatHeadline).join('” or “')}” yet.`}{' '}
         Another attack at this place, as a story:
       </p>
       <BuildingStoryButton story={story} emphasis="secondary" openStory={openStory} />

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What a story says its source says, held to the wording of that source.
 import { describe, expect, it } from 'vitest'
-import { CITY_STORIES, storyById } from './cityStories'
+import { WRITTEN_STORIES } from './cityStories'
 import { storyRecord } from './cityRecords'
 import { STORY_SOURCES, sourcesOfStory } from './cityStorySources'
 
 const step = (id: string, phase: string) =>
-  storyById(id)?.steps.find((s) => s.phase === phase)?.text ?? ''
+  WRITTEN_STORIES.find((s) => s.id === id)?.steps.find((s) => s.phase === phase)?.text ?? ''
 
 /** What protects a story that no post-quantum method fixes, in the words of its fix step. */
 const PROTECTION_NAMED: Readonly<Record<string, RegExp>> = {
@@ -32,11 +32,11 @@ const PROTECTION_NAMED: Readonly<Record<string, RegExp>> = {
 
 describe('the fix step of every story', () => {
   it('names a protection: a post-quantum method for a quantum break, a control for the others', () => {
-    const others = CITY_STORIES.filter((s) => s.kind !== 'quantum').map((s) => s.id)
+    const others = WRITTEN_STORIES.filter((s) => s.kind !== 'quantum').map((s) => s.id)
     expect(Object.keys(PROTECTION_NAMED).sort()).toEqual(others.sort())
     const method =
       /\b(ML-KEM|ML-DSA|SLH-DSA|LMS|XMSS|post-quantum|quantum-resistant|quantum-safe|hybrid signatures)\b/
-    for (const s of CITY_STORIES)
+    for (const s of WRITTEN_STORIES)
       expect(step(s.id, 'fix'), s.id).toMatch(
         s.kind === 'quantum' ? method : PROTECTION_NAMED[s.id]
       )
@@ -88,9 +88,9 @@ describe('the sources of every story', () => {
   const looksLikeAnId = /^(?=.*-)(?=.*\d|.*-.*-)[A-Za-z0-9][\w.-]*$/
 
   it('say of each step what a document says, that it retells it, or that it is our own', () => {
-    const ids = new Set(CITY_STORIES.map((s) => s.id))
+    const ids = new Set(WRITTEN_STORIES.map((s) => s.id))
     for (const id of Object.keys(STORY_SOURCES)) expect(ids.has(id), id).toBe(true)
-    for (const s of CITY_STORIES) {
+    for (const s of WRITTEN_STORIES) {
       const { sources, retells = [] } = sourcesOfStory(s.id)
       const covered = new Set([...retells, ...sources.flatMap((x) => Object.keys(x.says))])
       expect(covered.size, `${s.id} has no step its source covers`).toBeGreaterThan(0)
@@ -105,7 +105,7 @@ describe('the sources of every story', () => {
   })
 
   it('are real records, named by title and publisher, with a page to open', () => {
-    for (const s of CITY_STORIES) {
+    for (const s of WRITTEN_STORIES) {
       const own = s.recordId ? [s.recordId] : []
       const further = sourcesOfStory(s.id).sources.flatMap((x) => (x.recordId ? [x.recordId] : []))
       expect(new Set([...own, ...further]).size, `${s.id} names a source twice`).toBe(
