@@ -138,10 +138,18 @@ describe('transition guide labels', () => {
   it('labels the KpqC winners as the January 2025 final selection', () => {
     expect(algorithmsData.some((r) => r.status === 'KpqC Round 2')).toBe(false)
     const kr = algorithmsData.filter((r) => r.status === KPQC_FINAL)
-    expect(kr.length).toBe(12)
-    for (const row of kr) {
+    // Four rows name the winning family; the other twelve name one parameter set each.
+    const families = kr.filter((r) => /\(KpqC [^)]+\)$/.test(r.pqc))
+    const parameterSets = kr.filter((r) => !families.includes(r))
+    expect(families.length).toBe(4)
+    expect(parameterSets.length).toBe(12)
+    for (const row of kr) expect(row.statusTier, row.pqc).toBe('regional')
+    for (const row of families) {
+      expect(row.standardizationDate, row.pqc).toContain('KpqC Final Winner')
+      expect(row.statusUrl, row.pqc).toBe('https://www.kpqc.or.kr')
+    }
+    for (const row of parameterSets) {
       expect(row.standardizationDate, row.pqc).toBe(KPQC_FINAL)
-      expect(row.statusTier, row.pqc).toBe('regional')
       expect(row.statusUrl, row.pqc).toBe('https://www.kpqc.or.kr/competition_02.html')
     }
   })
