@@ -486,7 +486,7 @@ export const CITY_BUILDINGS: CityBuilding[] = [
 export const PQC_TODAY_TOWER: CityBuilding = {
   id: 'pqc-today',
   name: 'PQC Today',
-  models: [],
+  models: ['pqc-today'],
   size: 12,
   group: 'shared',
   color: BUILDING_COLOR['pqc-today'],
