@@ -559,10 +559,11 @@ export function cityPieces(): Piece[] {
     [ROAD / 4, -20, Math.PI / 2, MACHINES.cab],
   ] as const)
     pieces.push({ model: 'robocab', x, z, turn, width: 3.6, opens })
-  for (const [x, z] of [
-    [50, 38.4],
-    [10.5, 38.4],
-    [-10, -7.8],
+  for (const [x, z, reach] of [
+    [50, 38.4, 4.5],
+    [10.5, 38.4, 4.5],
+    // Between two signals.
+    [-10, -7.8, 3.4],
   ] as const)
     pieces.push({
       model: 'robot',
@@ -571,7 +572,7 @@ export function cityPieces(): Piece[] {
       y: KERB,
       turn: -Math.PI / 2,
       width: 1.15,
-      reach: { x: 4.5, z: 0 },
+      reach: { x: reach, z: 0 },
       opens: MACHINES.robot,
     })
   for (const [x, z, y, rx, rz] of [

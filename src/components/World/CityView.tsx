@@ -110,6 +110,7 @@ import {
   type Piece,
 } from './cityLayout'
 import { LOW_DETAIL_HIDES, cityFurniture } from './cityFurniture'
+import { createPeople } from './cityPeople'
 import { RUNWAY, cityGround, cityScenery } from './cityScenery'
 import { flightAt } from './cityFlight'
 import { createEvening, markLamps, OWN_LIGHT, type CityEvening } from './cityEvening'
@@ -1700,6 +1701,8 @@ export function CityView({
         .catch(reportMissing)
     }
 
+    const people = createPeople({ scene, model, onError: reportMissing })
+
     const applyMode = (m: BreakMode) => {
       for (const b of ALL_BUILDINGS) {
         const mat = accents.get(b.id)
@@ -1870,6 +1873,7 @@ export function CityView({
       surfaces.setDetail(detail)
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, pixelRatio))
       for (const mesh of extras) mesh.visible = to !== 'low'
+      people.setShown(to !== 'low')
       redrawShadows()
       water.plain()
       if (sun.shadow.mapSize.x === shadowMap) return
@@ -1928,6 +1932,7 @@ export function CityView({
         shadeTrain()
 
         bats.update(elapsedSec)
+        people.step(elapsedSec)
         // Street cars, buses, and river cargo boats (in-place InstancedMesh transform updates).
         for (const group of movingVehicles) {
           for (let i = 0; i < group.pieces.length; i++) {
@@ -2164,6 +2169,7 @@ export function CityView({
       stageRef.current = null
       renameRef.current = null
       ghosts.dispose()
+      people.dispose()
       scene.traverse((o) => {
         if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose()
         const mesh = o as THREE.Mesh
