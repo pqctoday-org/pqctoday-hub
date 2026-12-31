@@ -13,7 +13,7 @@ export { storyBuilding, storyById }
 
 /** The picture story that shows a Critical or High attack record, only where the story is about the
  *  same system; records without one are listed only. */
-export const THREAT_STORY: Record<string, string> = {
+const STORY_OF_RECORD: Record<string, string> = {
   'CI-006': 'scada',
   'AUTO-001': 'v2x',
   'AUTO-003': 'vehicle_update',
@@ -34,7 +34,18 @@ export const THREAT_STORY: Record<string, string> = {
   'CRYPTO-002': 'ethereum_account',
   'RETAIL-001': 'online_checkout',
   'LEG-003': 'backdated_timestamp',
+  'FIN-002': 'ledger_contract',
+  'CRYPTO-003': 'ledger_copy',
+  'CRIT-002': 'ot_remote_link',
+  'CI-007': 'secure_boot_ot',
+  'IT-011': 'os_update',
+  'MEDIA-002': 'streaming_licence',
 }
+
+/** The same, for the stories that are shown. A record whose story still waits for pictures has none. */
+export const THREAT_STORY: Record<string, string> = Object.fromEntries(
+  Object.entries(STORY_OF_RECORD).filter(([, storyId]) => storyById(storyId))
+)
 
 export interface TourStop {
   buildingId: string

@@ -1023,6 +1023,151 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
     ],
     retells: ['fix'],
   },
+  ledger_contract: {
+    sources: [
+      {
+        says: {
+          normal:
+            'The Federal Reserve paper lists long-term financial contracts recorded on a blockchain among the data that can be stored today and revealed later (section 4.3). Its example is Bitcoin. The bank and its client are ours.',
+          breach:
+            'The paper’s own example: data is copied in 2025, the network changes its cryptography in 2027, and the copy is still decrypted in 2030 (figure 1).',
+          impact:
+            'The paper finds no complete solution for the privacy of entries recorded before the change (section 4.4).',
+        },
+      },
+      {
+        recordId: 'PKCS11-V32-OS-OASIS',
+        says: {
+          fix: 'This standard for protected key devices includes ML-KEM. Keeping sensitive terms off the ledger is our advice.',
+        },
+      },
+    ],
+  },
+  ledger_copy: {
+    sources: [
+      {
+        says: {
+          normal:
+            'The Federal Reserve paper says any computer operator can join the Bitcoin network and receive a continuously updating copy of the ledger (section 4.1). The encrypted notes are our example.',
+          breach:
+            'The paper says data that is already public is not at risk of being revealed, while private data and communications on such a network are (sections 4.3 and 4.4).',
+          attacker:
+            'The paper describes this path: join the network, keep a copy of the ledger, and use a quantum computer on it later (section 4).',
+          impact:
+            'The paper says revealed data could allow deeper analysis of early transactions (section 4.3), and that changing the network does not protect earlier ones (section 4.4).',
+        },
+      },
+      {
+        recordId: 'FIPS 203',
+        says: {
+          fix: 'ML-KEM is the US federal standard for setting up a shared secret key that is designed to resist a quantum computer. Keeping private details off the ledger is our advice.',
+        },
+      },
+    ],
+  },
+  ot_remote_link: {
+    sources: [
+      {
+        says: {
+          breach:
+            'The BISI report warns that recorded control traffic could later reveal network plans and control logic, which stay relevant because the systems are used for so long.',
+          impact:
+            'The report says this would significantly reduce the effort of later attacks and make them more likely to succeed. It rates such attacks as highly unlikely today.',
+        },
+      },
+      {
+        recordId: 'US-CISA-PQC-OT-2024',
+        says: {
+          normal:
+            'The US agency CISA says plants use VPNs to link sites where the control systems underneath may not use encryption.',
+          attacker:
+            'CISA lists what decrypted traffic could give away: login details, insight into the network, and control code or designs. It also says that reading secrets matters less in control systems than in office systems.',
+          fix: 'CISA advises strong separation of control networks and quantum-resistant algorithms where they fit. Changing the passwords is our advice.',
+        },
+      },
+      {
+        recordId: 'draft-ietf-ipsecme-ikev2-mlkem-09',
+        says: {
+          fix: 'This internet draft adds ML-KEM to the key setup of a common VPN protocol, by itself or beside a traditional method. It is not a finished standard.',
+        },
+      },
+    ],
+  },
+  secure_boot_ot: {
+    sources: [
+      {
+        says: {
+          breach:
+            'The RAND study says code signed with a forged signature would be trusted by default. It puts code signing first among the things to update in industrial control systems.',
+        },
+      },
+      {
+        recordId: 'US-CISA-PQC-OT-2024',
+        says: {
+          normal:
+            'The US agency CISA describes Secure Boot as the protection of a system’s core software and firmware.',
+          impact:
+            'CISA warns of lasting hidden access with high rights, used for extortion or to destroy or steal data. It expects quantum attacks on control systems only in rare critical cases.',
+          fix: 'CISA says operators may be forced to replace some hardware.',
+        },
+      },
+      {
+        recordId: 'NSA CNSA 2.0 FAQ',
+        says: {
+          fix: 'The US National Security Agency lists LMS and XMSS for signing firmware and software, and ML-DSA for any signature. It says the method that checks firmware is often fixed for the life of a system.',
+        },
+      },
+    ],
+  },
+  os_update: {
+    sources: [
+      {
+        says: {
+          attacker:
+            'The EU agency ENISA warns that an attacker could take control of the operating system through a fake upgrade and prevent any later one from fixing the problem (section 1). How the update program is changed is our explanation.',
+          fix: 'ENISA says it is important to have replacements in place well in advance (conclusions).',
+        },
+      },
+      {
+        recordId: 'FIPS 204',
+        says: {
+          fix: 'ML-DSA is a US federal standard for post-quantum signatures.',
+        },
+      },
+      {
+        recordId: 'FIPS 205',
+        says: {
+          fix: 'SLH-DSA is a second US federal standard for post-quantum signatures.',
+        },
+      },
+    ],
+  },
+  streaming_licence: {
+    sources: [
+      {
+        says: {
+          breach:
+            'The study found no post-quantum protection in three widely used systems: Google Widevine, Apple FairPlay and Microsoft PlayReady.',
+        },
+      },
+      {
+        recordId: 'A-First-Look-at-Digital-Rights-Management-Systems-for-Secure',
+        says: {
+          normal:
+            'The full study describes this exchange for Apple FairPlay, with an RSA key (section III). The other two systems work differently in detail.',
+          impact:
+            'The study rates this risk as low for now, because no large quantum computer exists (section V).',
+          fix: 'The study strongly urges a faster move to post-quantum algorithms for licences and authentication (section VI). It names no algorithm.',
+        },
+      },
+      {
+        recordId: 'FIPS 203',
+        says: {
+          fix: 'ML-KEM is the US federal standard for setting up a shared secret key that is designed to resist a quantum computer.',
+        },
+      },
+    ],
+  },
 }
 
 /** The notes of a story; an empty list for one whose sources are not described. */

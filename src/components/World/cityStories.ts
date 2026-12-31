@@ -87,8 +87,22 @@ export const STORY_BASIS_HINT: Record<StoryBasis, string> = {
     'An illustrative scenario based on a threat assessment, not on a reported malicious attack.',
 }
 
-/** Stories held back until the source they retell is saved and checked: kept in the data, never shown. */
-export const HELD_STORIES: ReadonlySet<string> = new Set(['charging'])
+/** Held back until the source it retells is saved and checked. */
+const AWAITING_A_RECORD: readonly string[] = ['charging']
+
+/**
+ * Stories kept in the data but never shown: one still waits for its source, the others for a picture
+ * on one of their steps. A story appears everywhere, the tour included, once its last picture is named.
+ */
+export const HELD_STORIES: ReadonlySet<string> = new Set([
+  ...AWAITING_A_RECORD,
+  ...RAW_STORIES.filter((s) => s.steps.some((step) => !step.image)).map((s) => s.id),
+])
+
+/** Every story that is written and has its source, shown or still waiting for pictures. */
+export const WRITTEN_STORIES: readonly CityStory[] = RAW_STORIES.filter(
+  (s) => !AWAITING_A_RECORD.includes(s.id)
+)
 
 export const CITY_STORIES: CityStory[] = RAW_STORIES.filter((s) => !HELD_STORIES.has(s.id)).map(
   (s) => ({
