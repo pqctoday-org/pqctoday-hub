@@ -7,7 +7,10 @@ export interface ModuleDecisionScenario {
   domainTitle: string
   roleDecisionPrompt: string
   artifactLabel: string
-  algorithmVariant: { operation: 'signature' | 'kem'; variant: 44 | 65 | 87 | 512 | 768 | 1024 }
+  algorithmVariant: {
+    operation: 'signature' | 'kem'
+    variant: 44 | 65 | 87 | 512 | 768 | 1024 | 'SLH-DSA-SHA2-192s'
+  }
   validCaseExplanation: string
   adverseFailureExplanation: string
   recoveryActionExplanation: string
@@ -1873,23 +1876,26 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
   },
   'trust-services-pqc': {
     moduleId: 'trust-services-pqc',
+    // ETSI TS 119 312 V2.2.1, clause A.9: Table A.8 says an issuer of time-stamps "should support
+    // SLH-DSA, XMSS or LMS (PQC)"; for more than 20 years the unit should use one of them or a hybrid.
     domainTitle:
-      'ETSI Qualified Trust Services (QTSP) & Long-Term Archive Timestamping (ML-DSA-87)',
+      'ETSI Qualified Trust Services (QTSP) & Long-Term Archive Timestamping (SLH-DSA, XMSS or LMS)',
     roleDecisionPrompt:
-      'Validate ETSI EN 319 411/421 QTSP archival timestamps (`PAdES-LTA` / `CAdES-A`) signed with `ML-DSA-87` to preserve long-term legal non-repudiation.',
-    artifactLabel: 'Fictional QTSP RFC 3161 / CAdES-A archive timestamp signature (ML-DSA-87)',
-    algorithmVariant: { operation: 'signature', variant: 87 },
+      'Decide whether a trust service provider’s archive timestamps (PAdES-LTA / CAdES-A) will still prove when a document existed decades from now. For signing timestamps, ETSI TS 119 312 V2.2.1 lists three hash-based signatures: SLH-DSA, XMSS and LMS.',
+    artifactLabel:
+      'Fictional QTSP RFC 3161 / CAdES-A archive timestamp signature (SLH-DSA-SHA2-192s)',
+    algorithmVariant: { operation: 'signature', variant: 'SLH-DSA-SHA2-192s' },
     validCaseExplanation:
-      'The Long-Term Validation (LTV) verifier confirms the intact 4,627 B `ML-DSA-87` archive timestamp signature over the historical document and validation material.',
+      'The Long-Term Validation (LTV) verifier confirms the intact 16,224 B `SLH-DSA-SHA2-192s` archive timestamp signature over the historical document and validation material.',
     adverseFailureExplanation:
-      'Flipping 1 byte of the `ML-DSA-87` archive timestamp signature causes LTV verification to return `false`, invalidating the archival proof of existence.',
+      'Flipping 1 byte of the `SLH-DSA-SHA2-192s` archive timestamp signature causes LTV verification to return `false`, invalidating the archival proof of existence.',
     recoveryActionExplanation:
       'Retrieve the redundant intact RFC 4998 / RFC 6283 Evidence Record Syntax (ERS) timestamp chain from the QTSP archive.',
     transferQuestion: {
       prompt:
         'What changes if a 30-year notarized contract was originally signed with RSA-2048 in 2024 and is NOT re-timestamped with a post-quantum QTSP archive timestamp before 2030?',
       changedAssumptionOutcome:
-        'Once RSA-2048 is deprecated or broken, an attacker can backdate forged alterations to the contract; applying an `ML-DSA-87` archive timestamp before classical deprecation locks in prior integrity.',
+        'Once RSA-2048 is deprecated or broken, an attacker can backdate forged alterations to the contract; applying an archive timestamp signed with SLH-DSA, XMSS or LMS before then preserves the proof that the contract existed unaltered.',
     },
     productionToolCheck:
       'Generate a staging `PAdES-LTA` / `CAdES-A` signature with a PQC archive timestamp and test LTV validation after revoking/expiring the inner classical cert.',
