@@ -4,9 +4,11 @@ import type { FC } from 'react'
 import { lazy, Suspense } from 'react'
 import { ShieldCheck, PenLine, Lock, FlaskConical } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 import { EmailSigningIntroduction } from './components/EmailSigningIntroduction'
 import { EmailSigningExercises } from './components/EmailSigningExercises'
+import { CmsKemSequenceVisual } from './components/EmailSigningVisuals'
 import { SMIMECertViewer } from './workshop/SMIMECertViewer'
 import { CMSSigningDemo } from './workshop/CMSSigningDemo'
 import { CMSEncryptionDemo } from './workshop/CMSEncryptionDemo'
@@ -82,6 +84,7 @@ export const EmailSigningModule: FC = () => (
     questions={SECTION_QUESTIONS}
     title="Email & Document Signing (S/MIME, CMS)"
     description="Master CMS structures for email signing and encryption — from classical S/MIME to post-quantum KEMs."
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<CmsKemSequenceVisual />} />}
     learn={(api) => <EmailSigningIntroduction onNavigateToWorkshop={() => api.goToWorkshop()} />}
     exercises={(api) => (
       <EmailSigningExercises

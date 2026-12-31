@@ -2,10 +2,12 @@
 import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import { FileKey, GitBranch, RefreshCw, Server } from 'lucide-react'
 import { ModuleShell, type WorkshopFrame } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { workshopPartsFromManifest } from '@/components/PKILearning/common/workshopParts'
 import manifest from './manifest'
 import { MLSIntroduction } from './components/MLSIntroduction'
 import { MLSExercises } from './components/MLSExercises'
+import { MLSProviderBoundaryVisual } from './components/MLSVisuals'
 import { TreeKEMVisualizer } from './workshop/TreeKEMVisualizer'
 import { ProviderArchitecture } from './workshop/ProviderArchitecture'
 import { MLSCryptoOperations } from './workshop/MLSCryptoOperations'
@@ -65,6 +67,7 @@ export function MLSGroupMessagingModule() {
     <ModuleShell
       manifest={manifest}
       questions={SECTION_QUESTIONS}
+      visual={<ModuleVisualTab moduleId={manifest.id} diagram={<MLSProviderBoundaryVisual />} />}
       learn={(api) => <MLSIntroduction onNavigateToWorkshop={() => api.goToWorkshop()} />}
       exercises={(api) => (
         <MLSExercises onNavigateToWorkshop={(step) => api.goToWorkshop(step ?? 0)} />
