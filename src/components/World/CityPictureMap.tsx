@@ -144,7 +144,8 @@ export function CityPictureMap({
 
   const names = useRef<HTMLDivElement>(null)
   const [namesHeight, setNamesHeight] = useState(0)
-  const room = { w: size.w || 320, h: size.h || 320 }
+  // Until it is measured, an ordinary screen.
+  const room = size.w ? size : phone ? { w: 390, h: 540 } : { w: 1280, h: 800 }
   const inset: Insets = phone
     ? { top: 4, right: 0, bottom: legend ? namesHeight : 0, left: 0 }
     : { top: insetTop, ...EDGES }
@@ -168,7 +169,11 @@ export function CityPictureMap({
   }, [numbered, size.w, namesHeight, showMachines, mode, focusLevels])
 
   const latest = useRef({ fit, whole, minW, size, covered, insetTop })
-  latest.current = { fit, whole, minW, size, covered, insetTop }
+  const viewNow = useRef(view)
+  useLayoutEffect(() => {
+    latest.current = { fit, whole, minW, size, covered, insetTop }
+    viewNow.current = view
+  })
   const zoomBy = useCallback(
     (factor: number) =>
       setMoved((m) => {
@@ -231,35 +236,37 @@ export function CityPictureMap({
   // The panel of an opened place may cover the place itself: then the map moves it into the open.
   const coverRight = covered?.right ?? 0
   const coverBottom = covered?.bottom ?? 0
-  const viewNow = useRef(view)
-  viewNow.current = view
   useEffect(() => {
     if (phone) return
-    const open = buildings.find((b) => b.id === selectedId)
-    if (!open) {
-      if (movedForPlace.current) setMoved(null)
-      movedForPlace.current = false
-      asked.current = null
-      return
-    }
-    const { size: s, insetTop: top } = latest.current
-    if (!s.w) return
-    const v = viewNow.current
-    const { px, yTop, yEnd } = plotOf(open)
-    // A place flown to is set in its room again when the panel beside it opens.
-    if (asked.current) {
-      setMoved(showing(...asked.current, v.w))
-      asked.current = null
-      return
-    }
-    const x = s.w / 2 + (px - v.cx) * v.w
-    const y0 = s.h / 2 + (yTop - v.cy) * v.w * ratio
-    const y1 = s.h / 2 + (yEnd - v.cy) * v.w * ratio + 24
-    const clear =
-      x > EDGES.left / 2 && x < s.w - coverRight - 50 && y0 > top && y1 < s.h - coverBottom
-    if (clear) return
-    movedForPlace.current = true
-    setMoved(showing(px, (yTop + yEnd) / 2, v.w))
+    // Once the panel is drawn.
+    const frame = requestAnimationFrame(() => {
+      const open = buildings.find((b) => b.id === selectedId)
+      if (!open) {
+        if (movedForPlace.current) setMoved(null)
+        movedForPlace.current = false
+        asked.current = null
+        return
+      }
+      const { size: s, insetTop: top } = latest.current
+      if (!s.w) return
+      const v = viewNow.current
+      const { px, yTop, yEnd } = plotOf(open)
+      // A place flown to is set in its room again when the panel beside it opens.
+      if (asked.current) {
+        setMoved(showing(...asked.current, v.w))
+        asked.current = null
+        return
+      }
+      const x = s.w / 2 + (px - v.cx) * v.w
+      const y0 = s.h / 2 + (yTop - v.cy) * v.w * ratio
+      const y1 = s.h / 2 + (yEnd - v.cy) * v.w * ratio + 24
+      const clear =
+        x > EDGES.left / 2 && x < s.w - coverRight - 50 && y0 > top && y1 < s.h - coverBottom
+      if (clear) return
+      movedForPlace.current = true
+      setMoved(showing(px, (yTop + yEnd) / 2, v.w))
+    })
+    return () => cancelAnimationFrame(frame)
   }, [selectedId, buildings, phone, coverRight, coverBottom, showing])
 
   // The wheel zooms, as it does in 3D. React's own wheel handler cannot stop the page scrolling.

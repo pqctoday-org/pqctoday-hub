@@ -113,9 +113,9 @@ export function MobileWorldTour({
       <section>
         <div className="flex items-center justify-between text-xs">
           <span className="font-bold text-foreground">
-            Critical threats tour{' '}
+            Critical threats tour ·{' '}
             <span className="font-semibold text-primary">
-              · {done ? 'Tour complete' : `Stop ${index + 1} of ${stops.length}`}
+              {done ? 'Tour complete' : `Stop ${index + 1} of ${stops.length}`}
             </span>
           </span>
           <Button
