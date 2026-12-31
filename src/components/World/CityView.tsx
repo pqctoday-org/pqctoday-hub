@@ -40,7 +40,13 @@ import {
 } from './worldCrypto'
 import { personaBuildingIds, roleDecisionForBuilding } from './worldPersona'
 import { CityPictureMap } from './CityPictureMap'
-import { createSpeedCheck, readCityChoice, saveCityChoice, type CityChoice } from './citySpeed'
+import {
+  CITY_QUALITY,
+  createQualityCheck,
+  readCityChoice,
+  saveCityChoice,
+  type CityChoice,
+} from './citySpeed'
 import { buildWorldSearchIndex, type WorldSearchEntry } from './worldSearch'
 import { readingCardArea } from './worldCardLayout'
 
@@ -73,6 +79,8 @@ import {
   deckSlope,
   type MachineLink,
 } from './cityLayout'
+import { createRipples, createSky, createSoftShadows, groundFootprint } from './cityLook'
+import { mergeStillParts } from './cityMerge'
 import { LIMB_SWING, walkPose } from './robotWalk'
 import {
   buildRoadGraph,
@@ -106,6 +114,31 @@ const DRONE_ROTOR_SPIN: Record<string, number> = {
   'rotor-3': -24,
   'rotor-4': 24,
 }
+
+/** Pieces that move about the City: they carry a soft shadow instead of casting one. */
+const MOVING_MODELS = new Set([
+  'car-a',
+  'car-b',
+  'car-c',
+  'robocab',
+  'bus',
+  'boat',
+  'kayak',
+  'paddleboard',
+  'robot',
+  'delivery-rover',
+  'drone',
+])
+
+/** How much wider a moving thing's soft shadow is than the thing itself; 1.3 for road vehicles. */
+const SHADOW_SPREAD: Partial<Record<string, number>> = { fly: 0.8, walk: 1.5, paddle: 0.95 }
+/** How strongly glass reflects the sky. Higher turns pale panels white. */
+const GLASS_SKY = 0.65
+
+/** How much wider a building's contact shadow is than the building: the rest fades out around it. */
+const CONTACT_SPREAD = 1.25
+/** Places that lie flat on their own plot, where a contact shadow would only outline the plot. */
+const NO_CONTACT = new Set(['airport', 'container-port'])
 
 const EXPLAINER_KEY = {
   quantum: 'world-city-quantum-explainer-seen',
@@ -172,6 +205,9 @@ export function CityView({
   const [slow, setSlow] = useState(false)
   const flatMap = webglFallback || choice === 'flat'
   const offerFlatMap = slow && choice === null && !flatMap
+  /** Places whose models have arrived or failed, while some are still on their way. */
+  const [arriving, setArriving] = useState<{ ready: number; total: number } | null>(null)
+  const [partsMissing, setPartsMissing] = useState(false)
   const focusBackTo3d = useRef(false)
   const chooseView = (next: CityChoice) => {
     saveCityChoice(next)
@@ -331,17 +367,27 @@ export function CityView({
       setWebglFallback(true)
     }
     renderer.domElement.addEventListener('webglcontextlost', onContextLost, false)
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, CITY_QUALITY.full.pixelRatio))
     renderer.setSize(mount.clientWidth, mount.clientHeight)
     renderer.shadowMap.enabled = true
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    renderer.shadowMap.type = THREE.PCFShadowMap
+    // The sun and the buildings stand still, so their shadows are drawn once and kept until something
+    // that casts one arrives, rises or settles. Moving things carry a soft shadow of their own.
+    renderer.shadowMap.autoUpdate = false
+    const redrawShadows = () => {
+      renderer.shadowMap.needsUpdate = true
+    }
+    redrawShadows()
     mount.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
-    scene.background = new THREE.Color(PALETTE.sky)
-    scene.fog = new THREE.Fog(PALETTE.sky, 260, 520)
+    // The sky is palest at the horizon, where the sea fades into the same colour. The fade starts
+    // beyond the furthest building, so no place is dulled by it.
+    const sky = createSky(PALETTE.sky, PALETTE.zenith, PALETTE.sky)
+    scene.background = sky
+    scene.fog = new THREE.Fog(PALETTE.sky, 330, 950)
 
-    const camera = new THREE.PerspectiveCamera(40, mount.clientWidth / mount.clientHeight, 1, 950)
+    const camera = new THREE.PerspectiveCamera(40, mount.clientWidth / mount.clientHeight, 1, 1600)
     camera.position.set(4, 142, 162)
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.target.set(4, 0, 4)
@@ -373,20 +419,32 @@ export function CityView({
     scene.environment = envTarget.texture
     // Sun, sky and reflections together stay below full brightness, or pale colours turn plain white.
     scene.environmentIntensity = 0.15
+    // Water and glass reflect a plain sky of their own, or the low setting above would leave them dull.
+    // Below the horizon glass reflects the streets, which keeps its own colour deep.
+    const skyFor = (below: string) => {
+      const map = createSky(PALETTE.sky, PALETTE.zenith, below)
+      const target = pmrem.fromEquirectangular(map)
+      map.dispose()
+      return target
+    }
+    const skyEnvTarget = skyFor(PALETTE.kerb)
+    const glassEnvTarget = skyFor(PALETTE.streetReflection)
     pmrem.dispose()
 
-    scene.add(new THREE.HemisphereLight(LIGHT_COLOR.sky, LIGHT_COLOR.ground, 1.15))
-    const sun = new THREE.DirectionalLight(LIGHT_COLOR.sun, 1.6)
-    sun.position.set(40, 85, 30)
+    scene.add(new THREE.HemisphereLight(LIGHT_COLOR.sky, LIGHT_COLOR.ground, 0.95))
+    // A fixed late-morning sun: it lights the fronts and leaves one side of each building in shade.
+    const sun = new THREE.DirectionalLight(LIGHT_COLOR.sun, 2.3)
+    sun.position.set(60, 80, 42)
     sun.castShadow = true
     sun.shadow.bias = -0.0004
     sun.shadow.normalBias = 0.06
-    sun.shadow.mapSize.set(4096, 4096)
+    sun.shadow.radius = 3
+    sun.shadow.mapSize.set(CITY_QUALITY.full.shadowMap, CITY_QUALITY.full.shadowMap)
     Object.assign(sun.shadow.camera, { left: -165, right: 165, top: 145, bottom: -145, far: 430 })
     scene.add(sun)
 
     // Land, river, streets with lane markings, and the railway out to the port. Every flat slab shares
-    // one box shape and one material per colour.
+    // one box shape, and all slabs of one colour are one draw call.
     const unitBox = new THREE.BoxGeometry(1, 1, 1)
     const colours = new Map<string, THREE.MeshStandardMaterial>()
     const paint = (color: string) => {
@@ -394,6 +452,7 @@ export function CityView({
       if (!m) colours.set(color, (m = new THREE.MeshStandardMaterial({ color })))
       return m
     }
+    const slabs = new Map<string, THREE.Matrix4[]>()
     const flat = (
       w: number,
       d: number,
@@ -403,16 +462,35 @@ export function CityView({
       color: string,
       h = 0.1
     ) => {
-      const m = new THREE.Mesh(unitBox, paint(color))
-      m.scale.set(w, h, d)
-      m.position.set(x, y + h / 2, z)
-      m.receiveShadow = true
-      scene.add(m)
-      return m
+      const at = new THREE.Matrix4().makeTranslation(x, y + h / 2, z)
+      const slab = at.multiply(new THREE.Matrix4().makeScale(w, h, d))
+      slabs.set(color, [...(slabs.get(color) ?? []), slab])
+    }
+    /** Draw the slabs laid since the last call. */
+    const drawSlabs = () => {
+      for (const [color, laid] of slabs) {
+        const mesh = new THREE.InstancedMesh(unitBox, paint(color), laid.length)
+        laid.forEach((m, i) => mesh.setMatrixAt(i, m))
+        mesh.receiveShadow = true
+        scene.add(mesh)
+      }
+      slabs.clear()
     }
     // Continuous ocean water plane surrounding the sculpted island coastline.
     const WATER_Y = -0.2
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), paint(PALETTE.water))
+    const SEA_SIZE = 2400
+    const RIPPLE_SIZE = 45
+    const ripples = createRipples()
+    ripples.repeat.setScalar(SEA_SIZE / RIPPLE_SIZE)
+    const seaMat = new THREE.MeshStandardMaterial({
+      color: PALETTE.water,
+      roughness: 0.2,
+      envMap: skyEnvTarget.texture,
+      envMapIntensity: 0.9,
+      normalMap: ripples,
+      normalScale: new THREE.Vector2(0.11, 0.11),
+    })
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(SEA_SIZE, SEA_SIZE), seaMat)
     sea.rotation.x = -Math.PI / 2
     sea.position.set(10, WATER_Y, 4)
     sea.receiveShadow = true
@@ -457,6 +535,7 @@ export function CityView({
       for (const pz of [RIVER_MIN_Z + 5, RIVER_MAX_Z - 5]) {
         flat(ROAD + 0.8, 1.1, bx, pz, -0.55, PALETTE.kerb, 0.5)
       }
+      drawSlabs()
     }
     const gz1 = sgz1
     const streets = cityStreets()
@@ -547,6 +626,7 @@ export function CityView({
       const to = station.z - stationLot.d / 2
       flat(ROAD, to - from, station.x, (from + to) / 2, 0, PALETTE.road, 0.04)
     }
+    drawSlabs()
 
     // Buildings you can open: a soft pad under each one carries the break colour, and a ring in
     // its group's colour says whether it is everyday life, behind the scenes or shared.
@@ -567,19 +647,71 @@ export function CityView({
       baseY: number
     } | null = null
 
+    /** The rocket, its flame and the catch arms, which move on their own. */
+    const rocketParts = (): THREE.Object3D[] =>
+      rocketRig
+        ? [rocketRig.rocket, rocketRig.plume, rocketRig.armLeft, rocketRig.armRight].filter(
+            (o) => o !== null
+          )
+        : []
+
     // Commuter train gliding along the railway and pausing at the station.
     const train = buildTrain()
+    mergeStillParts(train)
     const stationX = station?.x ?? 40
     train.position.set(stationX, 0.32, RAIL_Z)
     train.traverse((o) => {
       if ((o as THREE.Mesh).isMesh) {
-        o.castShadow = true
         o.receiveShadow = true
         o.userData.buildingId = 'train-station-railway'
         pickables.push(o)
       }
     })
     scene.add(train)
+
+    // One soft shadow for the train and one for each moving thing, all in a single draw call.
+    const allPieces = cityPieces()
+    const movingShadows = createSoftShadows(
+      1 + allPieces.filter((p) => MOVING_MODELS.has(p.model)).length,
+      { core: 0.35, corner: 3, strength: 0.58 }
+    )
+    let movingShadowCount = 1
+    scene.add(movingShadows.mesh)
+    const shadeTrain = () => movingShadows.set(0, train.position.x, 0.34, RAIL_Z, 23, 3.4)
+    shadeTrain()
+    // The darkening where buildings and trees meet the ground, in one draw call for each shape.
+    const isTree = (name: string) => name.startsWith('tree')
+    const buildingContacts = createSoftShadows(
+      allPieces.length + ALL_BUILDINGS.reduce((n, b) => n + Math.max(1, b.models.length), 0),
+      { core: 0.7, corner: 6, strength: 0.5 }
+    )
+    const treeContacts = createSoftShadows(allPieces.filter((p) => isTree(p.model)).length, {
+      core: 0,
+      corner: 2,
+      strength: 0.55,
+    })
+    scene.add(buildingContacts.mesh, treeContacts.mesh)
+    let buildingContactCount = 0
+    let treeContactCount = 0
+    /** Each openable building's contact shadows, so they go when the building is dimmed. */
+    const contactsOf = new Map<string, ((shown: boolean) => void)[]>()
+    const addContact = (id: string, x: number, z: number, w: number, d: number) => {
+      const i = buildingContactCount++
+      const lay = (shown: boolean) =>
+        buildingContacts.set(
+          i,
+          x,
+          KERB + 0.04,
+          z,
+          shown ? w * CONTACT_SPREAD : 0,
+          shown ? d * CONTACT_SPREAD : 0
+        )
+      lay(true)
+      contactsOf.set(id, [...(contactsOf.get(id) ?? []), lay])
+    }
+
+    /** How far a shadow falls from what casts it, for each unit of height. */
+    const sunLean = { x: -sun.position.x / sun.position.y, z: -sun.position.z / sun.position.y }
 
     for (const b of ALL_BUILDINGS) {
       const g = new THREE.Group()
@@ -634,8 +766,10 @@ export function CityView({
           pickables.push(o)
         }
       })
+      for (const s of spinners) s.traverse((o) => (o.castShadow = false))
       groups.set(b.id, g)
       scene.add(g)
+      if (b.id === 'pqc-today') addContact(b.id, b.x, b.z, 7, 7)
     }
 
     // Dependency links: soft arcs from each building to the shared infrastructure it relies on.
@@ -725,10 +859,13 @@ export function CityView({
         for (const obj of badges.get(b.id) ?? []) {
           obj.visible = !faded
         }
+        for (const lay of contactsOf.get(b.id) ?? []) lay(!faded)
         // Gently elevate highlighted buildings so they pop above the dimmed city.
         const grp = groups.get(b.id)
         if (grp && hovered !== b.id) {
-          grp.position.y = highlighted ? 0.5 : 0
+          const y = highlighted ? 0.5 : 0
+          if (grp.position.y !== y) redrawShadows()
+          grp.position.y = y
         }
         for (const mat of fadeable.get(b.id) ?? []) {
           if (mat.userData.baseTransparent === undefined)
@@ -747,14 +884,41 @@ export function CityView({
     const loader = new GLTFLoader()
     const cache = new Map<string, Promise<THREE.Object3D>>()
     const loaded: THREE.Object3D[] = []
+    /** Glass and polished panels show the sky; everything rougher keeps the soft light it had. */
+    const reflectSky = (m: THREE.MeshStandardMaterial) => {
+      if (m.roughness >= 0.2 || m.emissive.getHex() !== 0) return
+      m.envMap = glassEnvTarget.texture
+      m.envMapIntensity = GLASS_SKY
+    }
     /** Models still on their way. */
     let loading = 0
+    const placesToLoad = ALL_BUILDINGS.filter((b) => b.models.length > 0)
+    let placesReady = 0
+    setPartsMissing(false)
+    setArriving({ ready: 0, total: placesToLoad.length })
+    const placeSettled = () => {
+      if (!alive) return
+      placesReady++
+      setArriving(
+        placesReady < placesToLoad.length
+          ? { ready: placesReady, total: placesToLoad.length }
+          : null
+      )
+    }
+    const reportMissing = () => {
+      if (alive) setPartsMissing(true)
+    }
     const model = (name: string) => {
       let p = cache.get(name)
       if (!p) {
         loading++
         p = loader.loadAsync(`${MODEL_DIR}${name}.glb`).then((gltf) => {
           loaded.push(gltf.scene)
+          gltf.scene.traverse((o) => {
+            const { material } = o as THREE.Mesh
+            for (const m of material ? [material].flat() : [])
+              if (m instanceof THREE.MeshStandardMaterial) reflectSky(m)
+          })
           return gltf.scene
         })
         const arrived = () => {
@@ -768,7 +932,8 @@ export function CityView({
     /** Scale a copy of a model so its footprint is `width` wide and stand it on the ground. */
     const place = (src: THREE.Object3D, width: number) => {
       const copy = src.clone()
-      const box = new THREE.Box3().setFromObject(copy)
+      // Measured point by point: a part turned inside its model would otherwise lift it off the ground.
+      const box = new THREE.Box3().setFromObject(copy, true)
       const size = box.getSize(new THREE.Vector3())
       const s = width / Math.max(size.x, size.z, 0.01)
       copy.scale.setScalar(s)
@@ -925,6 +1090,13 @@ export function CityView({
                 }
               }
             }
+            // Within one building only: each still fades, lifts and is picked on its own.
+            const movingParts = b.id === 'launch-site' ? rocketParts() : []
+            mergeStillParts(holder, (mesh) => {
+              for (let o: THREE.Object3D | null = mesh; o; o = o.parent)
+                if (movingParts.includes(o)) return true
+              return false
+            })
             const own = fadeable.get(b.id) ?? []
             holder.traverse((o) => {
               const mesh = o as THREE.Mesh
@@ -939,8 +1111,11 @@ export function CityView({
               mesh.userData.buildingId = b.id
               pickables.push(mesh)
             })
+            for (const part of movingParts) part.traverse((o) => (o.castShadow = false))
             g.add(holder)
             holders.push(holder)
+            const foot = NO_CONTACT.has(b.id) ? null : groundFootprint(holder, 0.6)
+            if (foot) addContact(b.id, foot.x, foot.z, foot.w, foot.d)
             remaining -= 1
             if (remaining === 0 && b.id !== 'pqc-today') {
               // Mount a gently spinning rooftop icon medallion above the building so each sector
@@ -984,7 +1159,6 @@ export function CityView({
               backFace.rotation.y = Math.PI
               pivot.add(rimMesh, frontFace, backFace)
               for (const m of [mast, rimMesh, frontFace, backFace]) {
-                m.castShadow = true
                 m.userData.buildingId = b.id
                 pickables.push(m)
               }
@@ -994,26 +1168,30 @@ export function CityView({
               spinners.push(pivot)
             }
             applyView()
+            redrawShadows()
           })
-          .catch(() => {
-            /* The pad stays clickable if a model cannot load. */
-          })
+          // The pad stays clickable if a model cannot load.
+          .catch(reportMissing)
       })
+      if (n > 0) void Promise.allSettled(b.models.map(model)).then(placeSettled)
     }
     // The modelled bridges stand at true size over the lake; a level road stands in if one cannot load.
     for (const bx of BRIDGE_XS) {
       model(BRIDGE_MODELS[bx])
         .then((src) => {
           if (!alive) return
+          mergeStillParts(src)
           src.position.set(bx, 0, RIVER_Z)
           src.traverse((o) => {
             o.castShadow = true
             o.receiveShadow = true
           })
           scene.add(src)
+          redrawShadows()
         })
         .catch(() => {
           if (alive) levelBridge(bx)
+          reportMissing()
         })
     }
     // Sculpted organic North/South islands, Starbase launch islet, and sandy coastal headlands.
@@ -1025,9 +1203,10 @@ export function CityView({
           const land = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
           if (land?.name === 'IslandTurf') land.color.set(PALETTE.ground)
         })
+        mergeStillParts(src)
         scene.add(src)
       })
-      .catch(() => {})
+      .catch(reportMissing)
     // Planted banks, trail and rocks, modelled in the City's own coordinates.
     model('lakeside')
       .then((src) => {
@@ -1036,9 +1215,11 @@ export function CityView({
           o.castShadow = true
           o.receiveShadow = true
         })
+        mergeStillParts(src)
         scene.add(src)
+        redrawShadows()
       })
-      .catch(() => {})
+      .catch(reportMissing)
     const bats = buildBats()
     scene.add(bats.mesh)
     // Dynamic vehicle instances (street cars, buses, river boats) updated in place with zero extra draw calls.
@@ -1056,6 +1237,8 @@ export function CityView({
         reach: { x: number; z: number }
         traffic?: RoadVehicle
       }[]
+      /** Moves piece `i`'s soft shadow under it. */
+      shade?: (i: number, x: number, y: number, z: number, turn: number, slope: number) => void
       /** Machines only: unseen spheres that make a small moving model easy to point at. */
       targets?: THREE.InstancedMesh
       /** LEO satellites only: faint optical inter-satellite laser link line connecting the train. */
@@ -1073,12 +1256,17 @@ export function CityView({
 
     // The ordinary city: each kind of piece is one instanced draw, however many stand in the town.
     const byModel = new Map<string, ReturnType<typeof cityPieces>>()
-    for (const p of cityPieces()) byModel.set(p.model, [...(byModel.get(p.model) ?? []), p])
+    for (const p of allPieces) byModel.set(p.model, [...(byModel.get(p.model) ?? []), p])
     for (const [name, pieces] of byModel) {
       model(name)
-        .then((src) => {
+        .then((whole) => {
           if (!alive) return
-          src.updateMatrixWorld(true)
+          const swingOf = (o: THREE.Object3D) =>
+            LIMB_SWING[o.name] ?? LIMB_SWING[o.parent?.name ?? '']
+          const spinOf = (o: THREE.Object3D) =>
+            DRONE_ROTOR_SPIN[o.name] ?? DRONE_ROTOR_SPIN[o.parent?.name ?? '']
+          const src = whole.clone()
+          mergeStillParts(src, (o) => swingOf(o) !== undefined || spinOf(o) !== undefined)
           const box = new THREE.Box3().setFromObject(src)
           const size = box.getSize(new THREE.Vector3())
           const c = box.getCenter(new THREE.Vector3())
@@ -1114,16 +1302,41 @@ export function CityView({
             if (!mesh.isMesh) return
             const inst = new THREE.InstancedMesh(mesh.geometry, mesh.material, instances.length)
             instances.forEach((m, i) => inst.setMatrixAt(i, m.clone().multiply(mesh.matrixWorld)))
-            inst.castShadow = true
+            inst.castShadow = !MOVING_MODELS.has(name) && !isOrbit
             inst.receiveShadow = true
             scene.add(inst)
             created.push({
               inst,
               world: mesh.matrixWorld.clone(),
-              swing: LIMB_SWING[mesh.name] ?? LIMB_SWING[mesh.parent?.name ?? ''],
-              spin: DRONE_ROTOR_SPIN[mesh.name] ?? DRONE_ROTOR_SPIN[mesh.parent?.name ?? ''],
+              swing: swingOf(mesh),
+              spin: spinOf(mesh),
             })
           })
+          redrawShadows()
+          if (!MOVING_MODELS.has(name) && !isOrbit && name !== 'lamp') {
+            const foot = groundFootprint(src, size.y * 0.06)
+            pieces.forEach((p) => {
+              const s = p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE
+              const y = (p.y ?? KERB) + 0.05
+              if (isTree(name)) {
+                const wide = Math.max(size.x, size.z) * s * 0.9
+                treeContacts.set(treeContactCount++, p.x, y, p.z, wide, wide)
+              } else if (foot) {
+                const at = new THREE.Vector3(foot.x - c.x, 0, foot.z - c.z)
+                  .multiplyScalar(s)
+                  .applyAxisAngle(new THREE.Vector3(0, 1, 0), p.turn)
+                buildingContacts.set(
+                  buildingContactCount++,
+                  p.x + at.x,
+                  y,
+                  p.z + at.z,
+                  foot.w * s * CONTACT_SPREAD,
+                  foot.d * s * CONTACT_SPREAD,
+                  p.turn
+                )
+              }
+            })
+          }
           // A small moving machine is easier to select through a sphere around it than by its own shape.
           let targets: THREE.InstancedMesh | undefined
           if (pieces.some((p) => p.opens)) {
@@ -1219,7 +1432,32 @@ export function CityView({
               }
             })
             if (kind === 'road') separateInitialOverlaps(roadVehicles)
+            // A flyer's shadow is small and falls to one side; the others lie right under the piece.
+            let shade: MovingInstanced['shade']
+            if (MOVING_MODELS.has(name)) {
+              const first = movingShadowCount
+              movingShadowCount += groupPieces.length
+              const spread = SHADOW_SPREAD[kind] ?? 1.3
+              shade = (i, x, y, z, turn, slope) => {
+                const { s } = groupPieces[i]
+                const drop = kind === 'fly' ? y - KERB : 0
+                movingShadows.set(
+                  first + i,
+                  x + sunLean.x * drop,
+                  kind === 'boat' || kind === 'paddle' ? WATER_Y + 0.05 : y - drop + 0.05,
+                  z + sunLean.z * drop,
+                  size.x * s * spread,
+                  size.z * s * (spread + 0.15),
+                  turn,
+                  slope
+                )
+              }
+              groupPieces.forEach((p, i) =>
+                shade?.(i, p.x, kind === 'road' ? deckHeight(p.x, p.z) : p.y, p.z, p.turn, 0)
+              )
+            }
             movingVehicles.push({
+              shade,
               targets,
               orbitLink,
               kind,
@@ -1229,7 +1467,7 @@ export function CityView({
             })
           }
         })
-        .catch(() => {})
+        .catch(reportMissing)
     }
 
     const applyMode = (m: BreakMode) => {
@@ -1283,6 +1521,7 @@ export function CityView({
       const hi = viewRef.current.highlightIds
       const baseLift = id && hi !== null && hi.has(id) ? 0.5 : 0
       g.position.y = on ? baseLift + 0.6 : baseLift
+      redrawShadows()
     }
     const onMove = (ev: PointerEvent) => {
       const over = pick(ev)
@@ -1332,7 +1571,8 @@ export function CityView({
       from: THREE.Vector3
       to: THREE.Vector3
       offsetFrom: THREE.Vector3
-      start: number
+      /** Set by the first frame drawn after take-off. */
+      start: number | null
       ms: number
       lift: number
     } | null = null
@@ -1351,7 +1591,7 @@ export function CityView({
         from: controls.target.clone(),
         to,
         offsetFrom: camera.position.clone().sub(controls.target),
-        start: performance.now(),
+        start: null,
         ms: Math.min(2000, 900 + hop * 9),
         lift: Math.min(0.3, hop / 250),
       }
@@ -1379,21 +1619,36 @@ export function CityView({
     const scratchM = new THREE.Matrix4()
     const scratchOut = new THREE.Matrix4()
     let lastTickNow = trainStart
-    const checkSpeed = createSpeedCheck()
-    const tick = (now: number) => {
+    const checkQuality = createQualityCheck()
+    const reduceDetail = () => {
+      const { pixelRatio, shadowMap } = CITY_QUALITY.reduced
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, pixelRatio))
+      sun.shadow.mapSize.set(shadowMap, shadowMap)
+      // The next frame makes a new shadow map at the new size.
+      sun.shadow.map?.depthTexture?.dispose()
+      sun.shadow.map?.dispose()
+      sun.shadow.map = null
+      redrawShadows()
+    }
+    // Time spent not drawing, taken off the clock so everything carries on from where it stopped.
+    let pausedMs = 0
+    let resumed = false
+    const tick = (frameTime: number) => {
       frame = requestAnimationFrame(tick)
-      if (checkSpeed(now, loading > 0 || document.hidden) === 'slow') setSlow(true)
+      if (resumed) {
+        resumed = false
+        pausedMs = frameTime - lastTickNow
+        checkQuality(frameTime, true)
+      }
+      const now = frameTime - pausedMs
+      const speed = checkQuality(frameTime, loading > 0)
+      if (speed === 'reduce') reduceDetail()
+      else if (speed === 'slow') setSlow(true)
       const dt = Math.min(0.05, Math.max(0, (now - lastTickNow) / 1000))
       lastTickNow = now
-      if (!reducedMotion && !document.hidden) {
+      if (!reducedMotion) {
         const elapsedSec = (now - trainStart) / 1000
-        // Slowly rotate the sun so architectural shadows and glass reflections sweep across the City.
-        const sunAngle = elapsedSec * 0.07 + 0.64
-        sun.position.set(
-          Math.cos(sunAngle) * 62,
-          72 + 14 * Math.sin(sunAngle * 0.5),
-          Math.sin(sunAngle) * 62
-        )
+        ripples.offset.set(elapsedSec * 0.008, elapsedSec * 0.005)
         stepRoadTraffic(roadVehicles, dt)
         for (const s of spinners) s.rotation.y += 0.01
         // Smooth shuttle along the railway with a gentle stop beside the train station.
@@ -1415,6 +1670,7 @@ export function CityView({
           tx = trainMaxX + (stationX - trainMaxX) * ease
         }
         train.position.x = tx
+        shadeTrain()
 
         bats.update(elapsedSec)
         // Street cars, buses, and river cargo boats (in-place InstancedMesh transform updates).
@@ -1504,6 +1760,7 @@ export function CityView({
               scratchZ.makeRotationZ(roll)
               scratchM.multiply(scratchZ)
             }
+            group.shade?.(i, x, y, z, turn, group.kind === 'road' ? roll : 0)
             scratchM.multiply(scratchS).multiply(group.centre)
             for (const m of group.meshes) {
               scratchOut.copy(scratchM).multiply(m.world)
@@ -1519,6 +1776,7 @@ export function CityView({
         }
       }
       if (flight) {
+        flight.start ??= now
         const k = Math.min(1, (now - flight.start) / flight.ms)
         const e = k * k * (3 - 2 * k)
         controls.target.lerpVectors(flight.from, flight.to, e)
@@ -1621,9 +1879,37 @@ export function CityView({
     }
     frame = requestAnimationFrame(tick)
 
+    // Nothing is drawn while nobody can see it: the tab is hidden, the City is scrolled out of view,
+    // or an enlarged picture fills the screen. A side panel leaves the City in view, so it keeps moving.
+    let onScreen = true
+    let drawing = true
+    const updateDrawing = () => {
+      const seen =
+        onScreen && !document.hidden && !document.querySelector('body > [data-image-lightbox]')
+      if (seen === drawing) return
+      drawing = seen
+      cancelAnimationFrame(frame)
+      if (!seen) return
+      resumed = true
+      frame = requestAnimationFrame(tick)
+    }
+    const viewObserver = new IntersectionObserver((entries) => {
+      onScreen = entries[entries.length - 1].isIntersecting
+      updateDrawing()
+    })
+    viewObserver.observe(mount)
+    // An enlarged picture is added straight to the page body.
+    const pictureObserver = new MutationObserver(updateDrawing)
+    pictureObserver.observe(document.body, { childList: true })
+    document.addEventListener('visibilitychange', updateDrawing)
+    updateDrawing()
+
     return () => {
       alive = false
       cancelAnimationFrame(frame)
+      viewObserver.disconnect()
+      pictureObserver.disconnect()
+      document.removeEventListener('visibilitychange', updateDrawing)
       ro.disconnect()
       renderer.domElement.removeEventListener('pointermove', onMove)
       renderer.domElement.removeEventListener('pointerdown', onDown)
@@ -1654,7 +1940,11 @@ export function CityView({
           for (const mat of Array.isArray(mesh.material) ? mesh.material : [mesh.material])
             mat.dispose()
         })
+      ripples.dispose()
+      sky.dispose()
       envTarget.dispose()
+      skyEnvTarget.dispose()
+      glassEnvTarget.dispose()
       renderer.dispose()
       renderer.forceContextLoss()
       renderer.domElement.remove()
@@ -1905,6 +2195,41 @@ export function CityView({
               </>
             )}
           </p>
+          {!flatMap && arriving && (
+            <div
+              role="progressbar"
+              aria-label="Loading places"
+              aria-valuemin={0}
+              aria-valuemax={arriving.total}
+              aria-valuenow={arriving.ready}
+              className="glass-panel px-3 py-1 text-xs text-fg2"
+            >
+              Loading places {arriving.ready} of {arriving.total}
+            </div>
+          )}
+          {!flatMap && partsMissing && !offerFlatMap && (
+            <p className="glass-panel pointer-events-auto flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-3 py-1 text-center text-xs text-fg2">
+              <span role="status">
+                Parts of the 3D City did not load. The flat map shows every place.
+              </span>
+              <Button
+                variant="link"
+                type="button"
+                className="h-auto p-0 text-xs font-bold"
+                onClick={() => chooseView('flat')}
+              >
+                Use the flat map
+              </Button>
+              <Button
+                variant="link"
+                type="button"
+                className="h-auto p-0 text-xs font-bold"
+                onClick={() => setPartsMissing(false)}
+              >
+                Keep 3D
+              </Button>
+            </p>
+          )}
           {mode === 'quantum' && onChangeQuantumFocus && (
             <div className="glass-panel pointer-events-auto flex flex-col items-center gap-1 p-1">
               <ChoiceChips

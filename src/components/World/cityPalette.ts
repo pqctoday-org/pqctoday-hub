@@ -8,7 +8,11 @@ const LINK_VIOLET = '#8a75ae'
 
 /** The scene: ground, roads, water, rail, and the Protected / Quantum tints. */
 export const PALETTE = {
+  /** The sky at the horizon, and straight up. */
   sky: '#dde9ee',
+  zenith: '#9abed6',
+  /** What glass reflects below the horizon: shaded streets. */
+  streetReflection: '#4b5c68',
   /** The open land around the City. */
   ground: '#c2d4b0',
   road: '#8f9ba6',
@@ -17,12 +21,15 @@ export const PALETTE = {
   lawn: '#cfe3c6',
   yard: '#d9d6cc',
   island: '#d8dcc8',
-  water: '#a8c9da',
+  /** The water itself; the sky it reflects makes it lighter. */
+  water: '#92b2be',
   /** The sea as it looks in the flat map picture, to carry on around its edges. */
   pictureSea: '#adcedf',
   rail: '#b9aea0',
   sleeper: '#8a6f57',
   steel: '#7d8894',
+  /** Soft shadows on the ground: a dark blue-grey, since open shade is lit by the sky. */
+  shadow: '#27343f',
   pad: '#eef0e6',
   wall: '#f7f8fa',
   quantum: '#ad6d64',
@@ -36,11 +43,11 @@ export const PALETTE = {
   linkDefault: LINK_VIOLET,
 }
 
-/** Lights: a white sky over a green-grey ground, and a white sun. */
+/** Lights: a cool pale sky, sunlight bounced off warm ground, and a slightly warm late-morning sun. */
 export const LIGHT_COLOR = {
-  sky: '#ffffff',
-  ground: '#b9c4bc',
-  sun: '#ffffff',
+  sky: '#f3f8ff',
+  ground: '#c6c3b4',
+  sun: '#fff8ec',
 }
 
 /** The ring under each building, by group. Same values as the legend's theme tokens
@@ -80,7 +87,7 @@ export const BUILDING_COLOR = {
 } as const satisfies Record<string, string>
 
 /** Rooftop sector-icon foreground and rim ring colour. */
-export const BADGE_INK = LIGHT_COLOR.sky
+export const BADGE_INK = '#ffffff'
 
 /** Commuter train livery colours, reusing the city palette so the train matches its station. */
 export const TRAIN_PALETTE = {

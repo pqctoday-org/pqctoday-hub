@@ -1,17 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Whether the 3D City runs fast enough on this computer. Without a working graphics chip the City
-// draws about one frame a second, so a slow start is noticed and the flat map is offered instead.
+// draws about one frame a second, so a slow start is noticed. The City is first drawn with less detail;
+// if that is still too slow, the flat map is offered instead.
 
 /** Below this many frames a second the City is hard to use. */
 export const SLOW_FPS = 15
+/** Below this many frames a second the City is drawn with less detail. */
+export const REDUCE_FPS = 30
 /** The first moments after the models arrive are always uneven, so they do not count. */
 export const SETTLE_MS = 2000
 export const MEASURE_MS = 4000
 
+/** How finely the City is drawn: the most screen pixels per CSS pixel, and the shadow map's side. */
+export const CITY_QUALITY = {
+  full: { pixelRatio: 2, shadowMap: 4096 },
+  reduced: { pixelRatio: 1.25, shadowMap: 2048 },
+} as const
+
 export type CitySpeed = 'measuring' | 'ok' | 'slow'
 
 /** Give it every frame's time. It starts over while `paused` (models loading, tab hidden). */
-export function createSpeedCheck() {
+export function createSpeedCheck(slowBelow = SLOW_FPS) {
   let start: number | null = null
   let from: number | null = null
   let frames = 0
@@ -32,8 +41,25 @@ export function createSpeedCheck() {
     }
     frames++
     const ms = now - from
-    if (ms >= MEASURE_MS) result = (frames * 1000) / ms < SLOW_FPS ? 'slow' : 'ok'
+    if (ms >= MEASURE_MS) result = (frames * 1000) / ms < slowBelow ? 'slow' : 'ok'
     return result
+  }
+}
+
+/**
+ * The steps down for a slow computer, given every frame's time like the check above. `reduce` is
+ * answered once, when the City should be drawn with less detail; the speed is then measured again,
+ * and only a City that is still too slow is called `slow`.
+ */
+export function createQualityCheck() {
+  let reduced = false
+  let check = createSpeedCheck(REDUCE_FPS)
+  return (now: number, paused: boolean): CitySpeed | 'reduce' => {
+    const speed = check(now, paused)
+    if (speed !== 'slow' || reduced) return speed
+    reduced = true
+    check = createSpeedCheck()
+    return 'reduce'
   }
 }
 
