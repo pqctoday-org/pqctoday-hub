@@ -803,7 +803,8 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
     header,
     className: 'w-[128px] max-w-[128px]',
     phone: key === 'pureKem' || key === 'hybridKem' ? 'meta' : undefined,
-    phoneText: (p) => `${header}: ${stageText(p.dimensions[key], specOwner(p))}`,
+    // The card puts the column's name before this.
+    phoneText: (p) => stageText(p.dimensions[key], specOwner(p)),
     render: (p) => (
       <DimensionBadge
         status={p.dimensions[key]}
@@ -1078,7 +1079,8 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
   const tiles: StatTile[] = [
     {
       id: 'tracked',
-      label: isPhone ? 'protocols' : 'protocols tracked',
+      label: 'protocols tracked',
+      shortLabel: isPhone ? 'protocols' : undefined,
       value: String(filteredRows.length),
       hint: filteredRows.length !== shownTotal ? `of ${shownTotal}` : undefined,
       action: 'See the list ›',
@@ -1087,7 +1089,8 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
     },
     {
       id: 'final',
-      label: isPhone ? 'final' : 'with a final spec',
+      label: 'with a final spec',
+      shortLabel: isPhone ? 'final' : undefined,
       value: String(rowsWith(['rfc'], 'all').length),
       action: 'Filter the list ›',
       pressed: statusFilter.length === 1 && statusFilter[0] === 'rfc',
@@ -1095,7 +1098,8 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
     },
     {
       id: 'draft',
-      label: isPhone ? 'draft' : 'with a draft spec',
+      label: 'with a draft spec',
+      shortLabel: isPhone ? 'draft' : undefined,
       value: String(rowsWith(['draft'], 'all').length),
       action: 'Filter the list ›',
       pressed: statusFilter.length === 1 && statusFilter[0] === 'draft',
@@ -1103,7 +1107,8 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
     },
     {
       id: 'deployment',
-      label: isPhone ? 'deployed' : 'with reviewed deployment evidence',
+      label: 'with reviewed deployment evidence',
+      shortLabel: isPhone ? 'deployed' : undefined,
       value: String(rowsWith([], 'has-deployment').length),
       action: 'Filter the list ›',
       pressed: availabilityFilter === 'has-deployment',

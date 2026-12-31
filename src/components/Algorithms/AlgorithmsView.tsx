@@ -822,9 +822,8 @@ export function AlgorithmsView({
     const tiles: StatTile[] = [
       {
         id: 'rows',
-        label: isPhone
-          ? plural(shown.rows, 'row', 'rows')
-          : plural(shown.rows, 'row in the list', 'rows in the list'),
+        label: plural(shown.rows, 'row in the list', 'rows in the list'),
+        shortLabel: isPhone ? plural(shown.rows, 'row', 'rows') : undefined,
         value: num(shown.rows),
         valueTestId: 'transition-rows',
         hint: outOf(shown.rows, all.rows),
@@ -835,9 +834,8 @@ export function AlgorithmsView({
       },
       {
         id: 'paths',
-        label: isPhone
-          ? plural(shown.paths, 'path', 'paths')
-          : plural(shown.paths, 'transition path', 'transition paths'),
+        label: plural(shown.paths, 'transition path', 'transition paths'),
+        shortLabel: isPhone ? plural(shown.paths, 'path', 'paths') : undefined,
         value: num(shown.paths),
         valueTestId: 'transition-paths',
         hint: outOf(shown.paths, all.paths),
@@ -845,13 +843,12 @@ export function AlgorithmsView({
       },
       {
         id: 'classical',
-        label: isPhone
-          ? 'classical'
-          : plural(
-              shown.classicalAlgorithms.length,
-              'distinct classical algorithm',
-              'distinct classical algorithms'
-            ),
+        label: plural(
+          shown.classicalAlgorithms.length,
+          'distinct classical algorithm',
+          'distinct classical algorithms'
+        ),
+        shortLabel: isPhone ? 'classical' : undefined,
         value: num(shown.classicalAlgorithms.length),
         valueTestId: 'transition-classical',
         hint: outOf(shown.classicalAlgorithms.length, all.classicalAlgorithms.length),
@@ -859,13 +856,12 @@ export function AlgorithmsView({
       },
       {
         id: 'final',
-        label: isPhone
-          ? 'final NIST'
-          : plural(
-              shown.finalNistStandards.length,
-              'final NIST standard cited',
-              'final NIST standards cited'
-            ),
+        label: plural(
+          shown.finalNistStandards.length,
+          'final NIST standard cited',
+          'final NIST standards cited'
+        ),
+        shortLabel: isPhone ? 'final NIST' : undefined,
         value: num(shown.finalNistStandards.length),
         valueTestId: 'transition-final-standards',
         hint: outOf(shown.finalNistStandards.length, all.finalNistStandards.length),
@@ -983,7 +979,8 @@ export function AlgorithmsView({
     const tiles: StatTile[] = [
       {
         id: 'algorithms',
-        label: isPhone ? 'sets' : 'parameter sets',
+        label: 'parameter sets',
+        shortLabel: isPhone ? 'sets' : undefined,
         value: num(filteredAlgorithms.length),
         hint: filteredAlgorithms.length !== total ? `of ${num(total)}` : undefined,
         action: 'See the list ›',
@@ -992,7 +989,8 @@ export function AlgorithmsView({
       },
       {
         id: 'signatures',
-        label: isPhone ? 'signature' : 'signature parameter sets',
+        label: 'signature parameter sets',
+        shortLabel: isPhone ? 'signature' : undefined,
         value: num(slots.countWith({ fn: 'Signature' })),
         action: 'Filter the list ›',
         pressed: filterFunction === 'Signature',
@@ -1000,7 +998,8 @@ export function AlgorithmsView({
       },
       {
         id: 'kems',
-        label: isPhone ? 'KEM' : 'KEM parameter sets',
+        label: 'KEM parameter sets',
+        shortLabel: isPhone ? 'KEM' : undefined,
         value: num(slots.countWith({ fn: 'KEM' })),
         action: 'Filter the list ›',
         pressed: filterFunction === 'KEM',
@@ -1008,7 +1007,8 @@ export function AlgorithmsView({
       },
       {
         id: 'final',
-        label: isPhone ? 'final NIST' : 'in Final NIST standards',
+        label: 'in Final NIST standards',
+        shortLabel: isPhone ? 'final NIST' : undefined,
         value: num(slots.countWith({ quickView: 'final-nist-standards' })),
         action: 'Filter the list ›',
         pressed: quickView === 'final-nist-standards',

@@ -587,6 +587,8 @@ export function CompareBlock({ fields, columns, onRemove, ...frame }: CompareBlo
 export interface StatTile {
   id: string
   label: string
+  /** Shown in place of `label` where the strip is narrow; a screen reader still hears `label`. */
+  shortLabel?: string
   value: string
   hint?: string
   /** A short cue word for a tile past its threshold, drawn under the value ("Review cue"). */
@@ -650,7 +652,16 @@ export function StatTiles({
               >
                 {t.value}
               </span>
-              <span className="text-xs text-muted-foreground">{t.label}</span>
+              {t.shortLabel ? (
+                <>
+                  <span className="text-xs text-muted-foreground" aria-hidden="true">
+                    {t.shortLabel}
+                  </span>
+                  <span className="sr-only">{t.label}</span>
+                </>
+              ) : (
+                <span className="text-xs text-muted-foreground">{t.label}</span>
+              )}
               {t.hint && <span className="sr-only">{t.hint}</span>}
               {t.cue && (
                 <span className="type-eyebrow text-status-warning" data-stat-cue>

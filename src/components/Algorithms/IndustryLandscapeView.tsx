@@ -1733,9 +1733,11 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
       ...plainTile(
         k,
         // eslint-disable-next-line security/detect-object-injection -- one of four fixed keys
-        isPhone ? STATUS_SHORT[k] : STATUS_LABEL[k],
+        STATUS_LABEL[k],
         rows.filter((u) => u.migrationStatus === k).length
       ),
+      // eslint-disable-next-line security/detect-object-injection -- one of four fixed keys
+      shortLabel: isPhone ? STATUS_SHORT[k] : undefined,
       action: migration === k ? 'Show all use cases ›' : 'Filter the list ›',
       pressed: migration === k,
       onSelect: () => pickMigration(migration === k ? null : k),

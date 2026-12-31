@@ -60,6 +60,9 @@ for (const width of [1440, 1024, 390]) {
     for (const [name, url] of PAGES) {
       await page.goto(url)
       await expect(page.getByTestId('tab-intro')).toBeVisible({ timeout: 30_000 })
+      // The coverage table is built from a file: wait for its rows, or the check reads an empty page.
+      if (name.startsWith('Validation'))
+        await expect(page.locator('main table').nth(2)).toBeVisible({ timeout: 30_000 })
       await expect.poll(() => cutTables(page), { message: name, timeout: 15_000 }).toEqual([])
     }
   })
@@ -195,4 +198,13 @@ test('the keyboard can skip the filters', async ({ page }) => {
   expect(
     await page.evaluate(() => !!document.activeElement?.closest('[data-shape-slot="main"]'))
   ).toBe(true)
+})
+
+test('a protocol card on a phone names each column once', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/algorithms?tab=protocol-support')
+  const card = page.getByRole('button', { name: /SSH/ }).first()
+  await expect(card).toBeVisible({ timeout: 30_000 })
+  await expect(card).toContainText('Pure KEM')
+  await expect(card).not.toContainText(/Pure KEM\s+Pure KEM/)
 })
