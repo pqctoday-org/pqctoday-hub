@@ -78,6 +78,7 @@ import {
   deckSlope,
   type MachineLink,
 } from './cityLayout'
+import { createSoftShadows } from './cityLook'
 import { LIMB_SWING, walkPose } from './robotWalk'
 import {
   buildRoadGraph,
@@ -111,6 +112,21 @@ const DRONE_ROTOR_SPIN: Record<string, number> = {
   'rotor-3': -24,
   'rotor-4': 24,
 }
+
+/** Pieces that move about the City: they carry a soft shadow instead of casting one. */
+const MOVING_MODELS = new Set([
+  'car-a',
+  'car-b',
+  'car-c',
+  'robocab',
+  'bus',
+  'boat',
+  'kayak',
+  'paddleboard',
+  'robot',
+  'delivery-rover',
+  'drone',
+])
 
 const EXPLAINER_KEY = {
   quantum: 'world-city-quantum-explainer-seen',
@@ -329,6 +345,13 @@ export function CityView({
     renderer.setSize(mount.clientWidth, mount.clientHeight)
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.PCFShadowMap
+    // The sun and the buildings stand still, so their shadows are drawn once and kept until something
+    // that casts one arrives, rises or settles. Moving things carry a soft shadow of their own.
+    renderer.shadowMap.autoUpdate = false
+    const redrawShadows = () => {
+      renderer.shadowMap.needsUpdate = true
+    }
+    redrawShadows()
     mount.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
@@ -403,6 +426,7 @@ export function CityView({
       m.position.set(x, y + h / 2, z)
       m.receiveShadow = true
       scene.add(m)
+      redrawShadows()
       return m
     }
     // Continuous ocean water plane surrounding the sculpted island coastline.
@@ -568,13 +592,25 @@ export function CityView({
     train.position.set(stationX, 0.32, RAIL_Z)
     train.traverse((o) => {
       if ((o as THREE.Mesh).isMesh) {
-        o.castShadow = true
         o.receiveShadow = true
         o.userData.buildingId = 'train-station-railway'
         pickables.push(o)
       }
     })
     scene.add(train)
+
+    // One soft shadow for the train and one for each moving thing, all in a single draw call.
+    const allPieces = cityPieces()
+    const movingShadows = createSoftShadows(
+      1 + allPieces.filter((p) => MOVING_MODELS.has(p.model)).length,
+      { core: 0.35, corner: 3, strength: 0.58 }
+    )
+    let movingShadowCount = 1
+    scene.add(movingShadows.mesh)
+    const shadeTrain = () => movingShadows.set(0, train.position.x, 0.34, RAIL_Z, 23, 3.4)
+    shadeTrain()
+    /** How far a shadow falls from what casts it, for each unit of height. */
+    const sunLean = { x: -sun.position.x / sun.position.y, z: -sun.position.z / sun.position.y }
 
     for (const b of ALL_BUILDINGS) {
       const g = new THREE.Group()
@@ -629,6 +665,7 @@ export function CityView({
           pickables.push(o)
         }
       })
+      for (const s of spinners) s.traverse((o) => (o.castShadow = false))
       groups.set(b.id, g)
       scene.add(g)
     }
@@ -723,7 +760,9 @@ export function CityView({
         // Gently elevate highlighted buildings so they pop above the dimmed city.
         const grp = groups.get(b.id)
         if (grp && hovered !== b.id) {
-          grp.position.y = highlighted ? 0.5 : 0
+          const y = highlighted ? 0.5 : 0
+          if (grp.position.y !== y) redrawShadows()
+          grp.position.y = y
         }
         for (const mat of fadeable.get(b.id) ?? []) {
           if (mat.userData.baseTransparent === undefined)
@@ -934,6 +973,15 @@ export function CityView({
               mesh.userData.buildingId = b.id
               pickables.push(mesh)
             })
+            // The rocket, its flame and the catch arms move.
+            if (rocketRig && b.id === 'launch-site')
+              for (const part of [
+                rocketRig.rocket,
+                rocketRig.plume,
+                rocketRig.armLeft,
+                rocketRig.armRight,
+              ])
+                part?.traverse((o) => (o.castShadow = false))
             g.add(holder)
             holders.push(holder)
             remaining -= 1
@@ -979,7 +1027,6 @@ export function CityView({
               backFace.rotation.y = Math.PI
               pivot.add(rimMesh, frontFace, backFace)
               for (const m of [mast, rimMesh, frontFace, backFace]) {
-                m.castShadow = true
                 m.userData.buildingId = b.id
                 pickables.push(m)
               }
@@ -989,6 +1036,7 @@ export function CityView({
               spinners.push(pivot)
             }
             applyView()
+            redrawShadows()
           })
           .catch(() => {
             /* The pad stays clickable if a model cannot load. */
@@ -1006,6 +1054,7 @@ export function CityView({
             o.receiveShadow = true
           })
           scene.add(src)
+          redrawShadows()
         })
         .catch(() => {
           if (alive) levelBridge(bx)
@@ -1032,6 +1081,7 @@ export function CityView({
           o.receiveShadow = true
         })
         scene.add(src)
+        redrawShadows()
       })
       .catch(() => {})
     const bats = buildBats()
@@ -1051,6 +1101,8 @@ export function CityView({
         reach: { x: number; z: number }
         traffic?: RoadVehicle
       }[]
+      /** Moves piece `i`'s soft shadow under it. */
+      shade?: (i: number, x: number, y: number, z: number, turn: number, slope: number) => void
       /** Machines only: unseen spheres that make a small moving model easy to point at. */
       targets?: THREE.InstancedMesh
       /** LEO satellites only: faint optical inter-satellite laser link line connecting the train. */
@@ -1068,7 +1120,7 @@ export function CityView({
 
     // The ordinary city: each kind of piece is one instanced draw, however many stand in the town.
     const byModel = new Map<string, ReturnType<typeof cityPieces>>()
-    for (const p of cityPieces()) byModel.set(p.model, [...(byModel.get(p.model) ?? []), p])
+    for (const p of allPieces) byModel.set(p.model, [...(byModel.get(p.model) ?? []), p])
     for (const [name, pieces] of byModel) {
       model(name)
         .then((src) => {
@@ -1109,7 +1161,7 @@ export function CityView({
             if (!mesh.isMesh) return
             const inst = new THREE.InstancedMesh(mesh.geometry, mesh.material, instances.length)
             instances.forEach((m, i) => inst.setMatrixAt(i, m.clone().multiply(mesh.matrixWorld)))
-            inst.castShadow = true
+            inst.castShadow = !MOVING_MODELS.has(name) && !isOrbit
             inst.receiveShadow = true
             scene.add(inst)
             created.push({
@@ -1119,6 +1171,7 @@ export function CityView({
               spin: DRONE_ROTOR_SPIN[mesh.name] ?? DRONE_ROTOR_SPIN[mesh.parent?.name ?? ''],
             })
           })
+          redrawShadows()
           // A small moving machine is easier to select through a sphere around it than by its own shape.
           let targets: THREE.InstancedMesh | undefined
           if (pieces.some((p) => p.opens)) {
@@ -1214,7 +1267,32 @@ export function CityView({
               }
             })
             if (kind === 'road') separateInitialOverlaps(roadVehicles)
+            // A flyer's shadow is small and falls to one side; the others lie right under the piece.
+            let shade: MovingInstanced['shade']
+            if (MOVING_MODELS.has(name)) {
+              const first = movingShadowCount
+              movingShadowCount += groupPieces.length
+              const spread = kind === 'fly' ? 1 : kind === 'walk' ? 1.5 : 1.3
+              shade = (i, x, y, z, turn, slope) => {
+                const { s } = groupPieces[i]
+                const drop = kind === 'fly' ? y - KERB : 0
+                movingShadows.set(
+                  first + i,
+                  x + sunLean.x * drop,
+                  kind === 'boat' || kind === 'paddle' ? WATER_Y + 0.05 : y - drop + 0.05,
+                  z + sunLean.z * drop,
+                  size.x * s * spread,
+                  size.z * s * (spread + 0.15),
+                  turn,
+                  slope
+                )
+              }
+              groupPieces.forEach((p, i) =>
+                shade?.(i, p.x, kind === 'road' ? deckHeight(p.x, p.z) : p.y, p.z, p.turn, 0)
+              )
+            }
             movingVehicles.push({
+              shade,
               targets,
               orbitLink,
               kind,
@@ -1278,6 +1356,7 @@ export function CityView({
       const hi = viewRef.current.highlightIds
       const baseLift = id && hi !== null && hi.has(id) ? 0.5 : 0
       g.position.y = on ? baseLift + 0.6 : baseLift
+      redrawShadows()
     }
     const onMove = (ev: PointerEvent) => {
       const over = pick(ev)
@@ -1384,6 +1463,7 @@ export function CityView({
       sun.shadow.map?.depthTexture?.dispose()
       sun.shadow.map?.dispose()
       sun.shadow.map = null
+      redrawShadows()
     }
     // Time spent not drawing, taken off the clock so everything carries on from where it stopped.
     let pausedMs = 0
@@ -1424,6 +1504,7 @@ export function CityView({
           tx = trainMaxX + (stationX - trainMaxX) * ease
         }
         train.position.x = tx
+        shadeTrain()
 
         bats.update(elapsedSec)
         // Street cars, buses, and river cargo boats (in-place InstancedMesh transform updates).
@@ -1513,6 +1594,7 @@ export function CityView({
               scratchZ.makeRotationZ(roll)
               scratchM.multiply(scratchZ)
             }
+            group.shade?.(i, x, y, z, turn, group.kind === 'road' ? roll : 0)
             scratchM.multiply(scratchS).multiply(group.centre)
             for (const m of group.meshes) {
               scratchOut.copy(scratchM).multiply(m.world)

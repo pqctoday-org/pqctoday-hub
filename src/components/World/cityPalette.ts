@@ -23,6 +23,8 @@ export const PALETTE = {
   rail: '#b9aea0',
   sleeper: '#8a6f57',
   steel: '#7d8894',
+  /** Soft shadows on the ground: a dark blue-grey, since open shade is lit by the sky. */
+  shadow: '#27343f',
   pad: '#eef0e6',
   wall: '#f7f8fa',
   quantum: '#ad6d64',
