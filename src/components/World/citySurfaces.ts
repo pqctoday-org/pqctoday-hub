@@ -137,6 +137,7 @@ const FRAGMENT_HEAD = /* glsl */ `
   flat varying vec3 vCityX;
   flat varying vec3 vCityY;
   uniform sampler2DArray citySheet;
+  uniform bool cityRelief;
   const float CITY_SIZE[${SURFACES.length}] = ${glslList(SURFACE_SIZE)};
   const float CITY_RELIEF[${SURFACES.length}] = ${glslList(RELIEF)};
   // Half the square root of the factor is stored.
@@ -189,8 +190,8 @@ const FRAGMENT_ROUGHNESS = /* glsl */ `
 `
 
 const FRAGMENT_NORMAL = /* glsl */ `
-#if defined(CITY_SHEET) && defined(CITY_RELIEF_ON)
-  float cityDepth = CITY_RELIEF[cityKind];
+#ifdef CITY_SHEET
+  float cityDepth = cityRelief ? CITY_RELIEF[cityKind] : 0.0;
   // Relief fades out where the surface is too far away for it to show.
   cityDepth *= 1.0 - smoothstep(70.0, 130.0, length(vViewPosition));
   if (cityDepth > 0.001) {
@@ -296,6 +297,8 @@ export function createSurfaces(
   const sheet: { value: THREE.DataArrayTexture } = { value: plainSheet() }
   const dressed = new Set<THREE.Material>()
   let detail: SurfaceDetail = 'rich'
+  /** A switch, not a program of its own: building every program again would stop the City for seconds. */
+  const relief = { value: true }
   let alive = true
   const picture = new Image()
   const cut = () => {
@@ -317,18 +320,18 @@ export function createSurfaces(
     material.onBeforeCompile = (shader) => {
       shader.uniforms.citySheet = sheet
       shader.uniforms.citySurface = surface
+      shader.uniforms.cityRelief = relief
       const defines: string[] = []
       if (points) defines.push('CITY_POINTS')
       if (ground) defines.push('CITY_GROUND')
       if (detail !== 'flat') defines.push('CITY_SHEET')
-      if (detail === 'rich') defines.push('CITY_RELIEF_ON')
       const head = defines.map((d) => `#define ${d}\n`).join('')
       addSurfaces(shader)
       extend?.(shader, material)
       shader.vertexShader = head + shader.vertexShader
       shader.fragmentShader = head + shader.fragmentShader
     }
-    material.customProgramCacheKey = () => `city|${points}|${ground}|${detail}`
+    material.customProgramCacheKey = () => `city|${points}|${ground}|${detail !== 'flat'}`
     material.needsUpdate = true
   }
 
@@ -343,12 +346,14 @@ export function createSurfaces(
       }),
     setDetail: (next) => {
       if (next === detail) return
+      const newProgram = next === 'flat' || detail === 'flat'
       detail = next
+      relief.value = next === 'rich'
       if (next === 'flat') {
         sheet.value.dispose()
         sheet.value = plainSheet()
       } else cut()
-      for (const m of dressed) m.needsUpdate = true
+      if (newProgram) for (const m of dressed) m.needsUpdate = true
     },
     dispose: () => {
       alive = false

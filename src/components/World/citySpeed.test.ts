@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   CITY_CHOICE_KEY,
+  createFrameSpacer,
   createQualityCheck,
   createSpeedCheck,
   readCityChoice,
@@ -83,6 +84,40 @@ describe('City quality steps', () => {
     const seen = new Set<string>()
     for (let t = 60_016; t <= 70_000; t += 16) seen.add(check(t, false))
     expect([...seen]).toEqual(['measuring', 'ok'])
+  })
+})
+
+describe('a hopelessly slow City', () => {
+  it('is noticed after a few frames, but one long pause is not enough', () => {
+    expect(run(createSpeedCheck(), 500, 5000).r).toBe('slow')
+    const check = createSpeedCheck()
+    const { t } = run(check, 16.7, 2500)
+    expect(check(t + 1500, false)).toBe('measuring')
+    expect(run(check, 16.7, 8000, t + 1516).r).toBe('ok')
+  })
+})
+
+describe('City frame spacing', () => {
+  /** Runs for `ms` where a drawn frame takes `cost` and any other one 16 ms; counts the drawn ones. */
+  function drawn(cost: number, ms: number) {
+    const leaveOut = createFrameSpacer()
+    let n = 0
+    for (let t = 0; t < ms;) {
+      const skip = leaveOut(t)
+      if (!skip) n++
+      t += skip ? 16 : cost
+    }
+    return n
+  }
+
+  it('leaves the page as much time as a slow City takes', () => {
+    const n = drawn(400, 10_000)
+    expect(n).toBeGreaterThanOrEqual(12)
+    expect(n).toBeLessThanOrEqual(13)
+  })
+
+  it('draws every frame of a City that is quick after all', () => {
+    expect(drawn(16, 1600)).toBe(100)
   })
 })
 
