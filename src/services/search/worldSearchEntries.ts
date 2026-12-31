@@ -48,6 +48,25 @@ export async function worldSearchEntries(): Promise<RAGChunk[]> {
   return [...buildings, ...stories]
 }
 
+let warnedWorldMissing = false
+
+/**
+ * The City's entries for a search index built in the browser, or none when they cannot be loaded
+ * (a tab left open while a new version of the site went live): the rest of the site stays
+ * searchable. Says so once in the console.
+ */
+export async function worldSearchEntriesOrNone(): Promise<RAGChunk[]> {
+  try {
+    return await worldSearchEntries()
+  } catch (err) {
+    if (!warnedWorldMissing) {
+      warnedWorldMissing = true
+      console.warn('[Search] World places and stories could not be loaded into search:', err)
+    }
+    return []
+  }
+}
+
 /**
  * The same entries with the text a meaning-based search needs: a story's steps, and what a building
  * covers. For whoever builds the search corpus; the site itself uses `worldSearchEntries()`.
