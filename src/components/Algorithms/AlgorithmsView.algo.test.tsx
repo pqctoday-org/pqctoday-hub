@@ -332,9 +332,12 @@ describe('AlgorithmsView — phone routes', () => {
 
   it('?algo alone shows the page itself on a phone (header and tab bar), with no tab pinned first', async () => {
     renderAt('/algorithms?algo=ml-kem-768')
+    // The page behind the loading frame is the one that must keep the header and the tab bar.
+    expect(await screen.findByTestId('detailed-body')).toBeInTheDocument()
     expect(
-      await screen.findByRole('heading', { level: 1, name: /Post-Quantum Algorithms/ })
+      screen.getByRole('heading', { level: 1, name: /Post-Quantum Algorithms/ })
     ).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Detailed Comparison' })).toBeInTheDocument()
   })
 
   it('opens a non-default algorithm on a phone as it does on a wide screen', async () => {

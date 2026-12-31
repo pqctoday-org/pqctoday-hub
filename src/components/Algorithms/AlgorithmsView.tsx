@@ -39,6 +39,9 @@ import {
   tabIdOfParam,
   useAlgorithmExplorer,
 } from './useAlgorithmExplorer'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { loadIndustryLandscape } from '@/data/industryLandscapeData'
+import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
 import { logAlgorithmView } from '@/utils/analytics'
@@ -83,7 +86,7 @@ const ALGO_PERSONA_HINTS: Record<PersonaId, string> = {
     'Detailed Comparison has the full parameter sets and cross-family security comparisons; Validation › Implementation Attacks has the side-channel and fault-injection notes per family.',
   'cert-engineer':
     'Validation has known-answer tests you can run and implementation-attack notes per family. A CAVP algorithm validation is the prerequisite for a module certificate, not the certificate itself.',
-  ops: "Start with Published standard, then inspect reviewed deployment evidence. Check your exact product's documentation and validation status before deployment.",
+  ops: "Start with the Final status filter, then inspect reviewed deployment evidence. Check your exact product's documentation and validation status before deployment.",
   curious:
     'You unlocked the full comparison. Three common starting points from the published NIST standards (ML-KEM-768, ML-DSA-65, SLH-DSA-SHA2-128s) are pre-highlighted; the other rows are there to compare against.',
 }
@@ -101,6 +104,7 @@ export function AlgorithmsView({
   simEmbedParams?: string
 } = {}) {
   const phoneGutter = usePhoneGutter(simEmbed)
+  const isPhone = useIsMobileShell()
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const selectedRegion = usePersonaStore((s) => s.selectedRegion)
   const viewAccess = usePersonaStore((s) => s.viewAccess)
@@ -414,16 +418,46 @@ export function AlgorithmsView({
       }
     : undefined
 
+  // The count beside the title is the open tab's own list, whole: the filters change the strip below it.
+  const headerCount = (() => {
+    switch (activeTab) {
+      case 'transition':
+        return {
+          value: transitionCounts(explorer.transitionData).rows,
+          unit: 'transition rows',
+          title:
+            'One row for each classical algorithm, key size, purpose and region, before filters.',
+        }
+      case 'detailed':
+        return {
+          value: algorithmData.length,
+          unit: 'parameter sets',
+          title: `Each named size of an algorithm is one parameter set. ${catalogueFreshness.label}. This is the imported file date, not proof that every row was reviewed on that date.`,
+        }
+      case 'support':
+        return {
+          value: PROTOCOL_MATRIX.filter((p) => !p.historical).length,
+          unit: 'protocols',
+          title: 'Protocols in use, before filters. Deprecated ones are listed on request.',
+        }
+      case 'landscape':
+        return {
+          value: loadIndustryLandscape().useCases.length,
+          unit: 'use cases',
+          title: 'Use cases in every industry, before filters.',
+        }
+      default:
+        return undefined
+    }
+  })()
+
   const header = simEmbed ? null : (
     <PageHeader
       title="Post-Quantum Algorithms & Protocols"
       decision={PILOT_ALGORITHMS.decision}
-      takeaway={PILOT_ALGORITHMS.takeaway}
-      count={{
-        value: algorithmData.length,
-        unit: 'parameter sets',
-        title: `Each named size of an algorithm is one parameter set. ${catalogueFreshness.label}. This is the imported file date, not proof that every row was reviewed on that date.`,
-      }}
+      // On a phone the advice waits in "How to read this list", so the first record is on the first screen.
+      takeaway={isPhone ? undefined : PILOT_ALGORITHMS.takeaway}
+      count={headerCount?.value ? headerCount : undefined}
       forYou={forYou}
       titleClassName="page-title"
     />
@@ -477,7 +511,11 @@ export function AlgorithmsView({
     <>
       <NoticeLine
         compact
-        notA="algorithm certification, product validation, compliance, or a performance prediction"
+        notA={
+          isPhone
+            ? 'product or compliance advice'
+            : 'algorithm certification, product validation, compliance, or a performance prediction'
+        }
         more={
           <div className="flex flex-col gap-2">
             <section aria-label="Educational boundary">
@@ -522,21 +560,26 @@ export function AlgorithmsView({
     />
   )
 
+  const learningFrame = (
+    <LearningFrame
+      variant="light"
+      establishes={PILOT_ALGORITHMS.learningFrame.establishes}
+      doesNot={PILOT_ALGORITHMS.learningFrame.doesNot}
+    />
+  )
   const shell: AlgorithmsShell = {
     header,
     notice,
-    learningFrame: simEmbed ? undefined : (
-      <LearningFrame
-        variant="light"
-        establishes={PILOT_ALGORITHMS.learningFrame.establishes}
-        doesNot={PILOT_ALGORITHMS.learningFrame.doesNot}
-      />
-    ),
+    // On a phone it follows the list, which a reader came for.
+    learningFrame: simEmbed || isPhone ? undefined : learningFrame,
     nextAction: simEmbed ? undefined : (
-      <NextAction
-        hubStep={PILOT_ALGORITHMS.nextAction.hubStep}
-        ownToolsStep={PILOT_ALGORITHMS.nextAction.ownToolsStep}
-      />
+      <div className="flex flex-col gap-3">
+        <NextAction
+          hubStep={PILOT_ALGORITHMS.nextAction.hubStep}
+          ownToolsStep={PILOT_ALGORITHMS.nextAction.ownToolsStep}
+        />
+        {isPhone && learningFrame}
+      </div>
     ),
     tabs,
     className: cn('pb-24', phoneGutter),
@@ -779,7 +822,9 @@ export function AlgorithmsView({
     const tiles: StatTile[] = [
       {
         id: 'rows',
-        label: plural(shown.rows, 'row in the list', 'rows in the list'),
+        label: isPhone
+          ? plural(shown.rows, 'row', 'rows')
+          : plural(shown.rows, 'row in the list', 'rows in the list'),
         value: num(shown.rows),
         valueTestId: 'transition-rows',
         hint: outOf(shown.rows, all.rows),
@@ -790,7 +835,9 @@ export function AlgorithmsView({
       },
       {
         id: 'paths',
-        label: plural(shown.paths, 'transition path', 'transition paths'),
+        label: isPhone
+          ? plural(shown.paths, 'path', 'paths')
+          : plural(shown.paths, 'transition path', 'transition paths'),
         value: num(shown.paths),
         valueTestId: 'transition-paths',
         hint: outOf(shown.paths, all.paths),
@@ -798,11 +845,13 @@ export function AlgorithmsView({
       },
       {
         id: 'classical',
-        label: plural(
-          shown.classicalAlgorithms.length,
-          'distinct classical algorithm',
-          'distinct classical algorithms'
-        ),
+        label: isPhone
+          ? 'classical'
+          : plural(
+              shown.classicalAlgorithms.length,
+              'distinct classical algorithm',
+              'distinct classical algorithms'
+            ),
         value: num(shown.classicalAlgorithms.length),
         valueTestId: 'transition-classical',
         hint: outOf(shown.classicalAlgorithms.length, all.classicalAlgorithms.length),
@@ -810,11 +859,13 @@ export function AlgorithmsView({
       },
       {
         id: 'final',
-        label: plural(
-          shown.finalNistStandards.length,
-          'final NIST standard cited',
-          'final NIST standards cited'
-        ),
+        label: isPhone
+          ? 'final NIST'
+          : plural(
+              shown.finalNistStandards.length,
+              'final NIST standard cited',
+              'final NIST standards cited'
+            ),
         value: num(shown.finalNistStandards.length),
         valueTestId: 'transition-final-standards',
         hint: outOf(shown.finalNistStandards.length, all.finalNistStandards.length),
@@ -932,7 +983,7 @@ export function AlgorithmsView({
     const tiles: StatTile[] = [
       {
         id: 'algorithms',
-        label: 'parameter sets',
+        label: isPhone ? 'sets' : 'parameter sets',
         value: num(filteredAlgorithms.length),
         hint: filteredAlgorithms.length !== total ? `of ${num(total)}` : undefined,
         action: 'See the list ›',
@@ -941,7 +992,7 @@ export function AlgorithmsView({
       },
       {
         id: 'signatures',
-        label: 'signature parameter sets',
+        label: isPhone ? 'signature' : 'signature parameter sets',
         value: num(slots.countWith({ fn: 'Signature' })),
         action: 'Filter the list ›',
         pressed: filterFunction === 'Signature',
@@ -949,7 +1000,7 @@ export function AlgorithmsView({
       },
       {
         id: 'kems',
-        label: 'KEM parameter sets',
+        label: isPhone ? 'KEM' : 'KEM parameter sets',
         value: num(slots.countWith({ fn: 'KEM' })),
         action: 'Filter the list ›',
         pressed: filterFunction === 'KEM',
@@ -957,7 +1008,7 @@ export function AlgorithmsView({
       },
       {
         id: 'final',
-        label: 'in Final NIST standards',
+        label: isPhone ? 'final NIST' : 'in Final NIST standards',
         value: num(slots.countWith({ quickView: 'final-nist-standards' })),
         action: 'Filter the list ›',
         pressed: quickView === 'final-nist-standards',
