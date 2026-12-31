@@ -14,11 +14,15 @@ import { loadIndustryLandscape } from './industryLandscapeData'
 import { threatsIndustryHref } from '@/components/Threats/threatsUrlParams'
 import { sectorsFromLink } from '@/components/Threats/threatSectorLink'
 import { buildThreatsUrl } from '@/hooks/assessment/generators'
+import { BREACH_INDUSTRIES } from '@/components/BusinessCenter/lib/breachIndustries'
+import { AVAILABLE_INDUSTRIES } from '@/hooks/assessmentData'
+import { INDUSTRY_ICONS } from './regionIndustryOptions'
 import { AI_ATTACK_RECORDS } from './aiAttackRecords'
 import { INDUSTRY_TO_THREATS_MAP } from './assessmentReferenceData'
 import { threatsData } from './threatsData'
 import {
   canonicalThreatIndustry,
+  CRITICAL_INFRASTRUCTURE_SECTOR,
   isRetiredThreatStatus,
   isThreatSector,
   THREAT_INDUSTRY_ALIASES,
@@ -173,16 +177,42 @@ describe('links to a sector of the Threats page', () => {
     }
   })
 
+  // Assess and the visitor profile store a shorter list. A name of it covers one or more sectors:
+  // Technology, Manufacturing and Energy & Utilities each open several. "Other" covers no sector.
+  it('from every name of the shorter Assess and profile list open its sectors', () => {
+    expect(AVAILABLE_INDUSTRIES).toContain('Energy & Utilities')
+    for (const industry of [
+      ...AVAILABLE_INDUSTRIES,
+      ...BREACH_INDUSTRIES,
+      ...Object.keys(INDUSTRY_ICONS),
+    ]) {
+      const { sectors, unknown } = sectorsFromLink(industry)
+      if (industry === 'Other') {
+        expect(buildThreatsUrl(industry)).toBe('/threats')
+        continue
+      }
+      expect(unknown, industry).toEqual([])
+      expect(sectors.length, industry).toBeGreaterThan(0)
+      expect(known(buildThreatsUrl(industry)), industry).toBe(true)
+    }
+    const energy = new URL(buildThreatsUrl('Energy & Utilities'), 'https://x.test')
+    expect(energy.searchParams.get('industry')?.split(',')[0]).toBe(CRITICAL_INFRASTRUCTURE_SECTOR)
+  })
+
   it('in an older name, a slug or the Assess page name open the sector of today', () => {
     expect(sectorsFromLink('Aerospace / Aviation').sectors).toEqual([
       'Aerospace / Aviation / Space',
     ])
     expect(sectorsFromLink('Critical Infrastructure / Energy').sectors).toEqual([
-      'Critical Infrastructure / OT',
+      CRITICAL_INFRASTRUCTURE_SECTOR,
     ])
     expect(sectorsFromLink('energy-critical-infrastructure').sectors).toEqual([
-      'Critical Infrastructure / OT',
+      CRITICAL_INFRASTRUCTURE_SECTOR,
     ])
+    expect(sectorsFromLink('Critical Infrastructure / OT').sectors).toEqual([
+      CRITICAL_INFRASTRUCTURE_SECTOR,
+    ])
+    expect(sectorsFromLink('Cross-Industry / HSM').sectors).toEqual(['Hardware Security Modules'])
     expect(sectorsFromLink('Healthcare').sectors).toContain('Healthcare / Pharmaceutical')
     expect(sectorsFromLink('Nonsense')).toEqual({ sectors: [], unknown: ['Nonsense'] })
   })

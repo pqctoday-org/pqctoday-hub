@@ -118,7 +118,10 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
   const [params, setParams] = useSearchParams()
   const records = useMemo(() => loadAiAttackRecords(given), [given])
 
-  const industries = useMemo(() => [...new Set(records.map((r) => r.industry))].sort(), [records])
+  const industries = useMemo<string[]>(
+    () => [...new Set(records.map((r) => r.industry))].sort(),
+    [records]
+  )
   // The same reading of a sector link as the quantum side: current names, old names and slugs.
   const { sectors: named, unknown } = sectorsFromLink(params.get('industry'))
   const chosenIndustries = named.filter((s) => industries.includes(s))

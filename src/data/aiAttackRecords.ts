@@ -163,7 +163,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
   {
     id: 'AI-ENER-001',
     title: 'AI agents attack nuclear safety and energy bodies',
-    industry: 'Critical Infrastructure / OT',
+    industry: 'Critical Infrastructure / Energy & OT',
     date: '2026-07',
     attackSummary:
       "Canada's cyber security centre describes an attack on Taiwanese government systems, including nuclear safety and energy organizations. It says the attackers used several AI agents to scout, exploit flaws, change their route and take data.",

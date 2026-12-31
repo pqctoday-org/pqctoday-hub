@@ -19,6 +19,7 @@
  * it names the sector that matches a set of industries.
  */
 import { loadLatestCSV, splitSemicolon } from './csvUtils'
+import { canonicalThreatIndustry } from './threatRowRules'
 
 interface RawReferenceRow {
   category: string
@@ -64,7 +65,7 @@ const { data: rows } = loadLatestCSV<RawReferenceRow, ReferenceRow>(
         return {
           kind: 'industry',
           sector: row.id,
-          threatIndustries: splitSemicolon(row.threat_industries),
+          threatIndustries: splitSemicolon(row.threat_industries).map(canonicalThreatIndustry),
           threatScore: num(row.industry_threat),
         }
       case 'use_case':
