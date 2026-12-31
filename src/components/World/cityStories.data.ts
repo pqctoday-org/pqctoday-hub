@@ -755,7 +755,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     useCaseId: 'cross-dnssec',
     recordId: 'arXiv-2603-28728',
     cause:
-      'A future quantum computer recovers the zone-signing RSA or ECDSA private key from its published public key, letting the attacker sign altered DNS answers.',
+      'A future quantum computer recovers the RSA or ECDSA private key that signs a bank’s DNS entries from its published public key, letting the attacker sign false answers.',
     gain: {
       actor: 'Criminal group',
       gain: 'They receive the visitors meant for the bank.',

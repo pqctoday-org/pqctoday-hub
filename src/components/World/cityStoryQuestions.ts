@@ -524,7 +524,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       "With the recovered zone key, the group signs its own answers for the bank's domain.",
     ],
-    storyTextHash: '13c6bc22',
+    storyTextHash: '7e56ecae',
   },
   cloud_kms: {
     prompt: 'Why does recovering the wrapping key expose the company’s data?',
