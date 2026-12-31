@@ -38,6 +38,7 @@ export const BUILDING_COLOR = {
 
 /** Colours that more than one thing in the scene has. */
 const NEAR_WHITE = '#f7f8fa'
+const GRASS = '#c2d4b0'
 const BARE_GROUND = '#d8dcc8'
 const WARM_STONE = '#c6c3b4'
 const DARK_BLUE_GREY = '#27343f'
@@ -52,11 +53,11 @@ export const PALETTE = {
   /** What glass reflects below the horizon: shaded streets. */
   streetReflection: BUILDING_COLOR['office-tower-every-organisation'],
   /** The open land around the City. */
-  ground: '#c2d4b0',
+  ground: GRASS,
   road: '#8f9ba6',
   dash: NEAR_WHITE,
   kerb: '#c9d0d3',
-  lawn: '#cfe3c6',
+  lawn: GRASS,
   yard: BARE_GROUND,
   island: BARE_GROUND,
   /** The water itself; the sky it reflects makes it lighter. */
