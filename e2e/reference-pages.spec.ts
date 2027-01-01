@@ -21,8 +21,9 @@ for (const [path, prefix] of [
     const idOf = () => new URL(page.url()).searchParams.get('id')
     expect(idOf()).toBeNull()
 
+    // The first document of the list: the "Open records beside the list" layout button stands above it.
     await page
-      .getByRole('main')
+      .getByRole('region', { name: 'Documents' })
       .getByRole('button', { name: /^Open / })
       .first()
       .click()
