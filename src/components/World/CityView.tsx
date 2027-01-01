@@ -554,6 +554,8 @@ export function CityView({
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.target.set(4, 0, 4)
     controls.enableDamping = true
+    // Moving the City slides it along the ground; the camera never sinks with it.
+    controls.screenSpacePanning = false
     controls.maxPolarAngle = Math.PI * 0.45
     controls.minDistance = 25
     controls.maxDistance = 380
@@ -1780,6 +1782,9 @@ export function CityView({
     const pointer = new THREE.Vector2()
     const pick = (ev: PointerEvent): { id: string; machine?: MachineLink } | null => {
       const rect = renderer.domElement.getBoundingClientRect()
+      // A name opens its own place, whatever is drawn behind it.
+      const named = names.nameAt(ev.clientX - rect.left, ev.clientY - rect.top)
+      if (named) return { id: named }
       pointer.set(
         ((ev.clientX - rect.left) / rect.width) * 2 - 1,
         -((ev.clientY - rect.top) / rect.height) * 2 + 1
@@ -1815,11 +1820,11 @@ export function CityView({
       if (ev.buttons !== 0) return clearHover()
       const over = pick(ev)
       const id = over && !over.machine ? over.id : null
+      names.setHovered(id)
       if (id !== hovered) {
         setLift(hovered, false)
         setLift(id, true)
         hovered = id
-        names.setHovered(id)
       }
       cardUp = over !== null
       renderer.domElement.style.cursor = over ? 'pointer' : 'grab'
@@ -2454,7 +2459,7 @@ export function CityView({
                   key={b.id}
                   data-city-name={b.id}
                   // Without transitions, so that a name's size can be measured as soon as it changes.
-                  className={`invisible absolute left-0 top-0 w-min transition-none rounded-md border bg-card px-1 text-center text-xs font-semibold leading-tight text-foreground data-[far]:w-max data-[far]:whitespace-nowrap data-[far]:rounded-sm data-[far]:border-transparent data-[far]:bg-card/80 data-[far]:px-0.5 data-[far]:text-sim-chip data-[far]:leading-none ${GROUP_BORDER[b.group]}`}
+                  className={`invisible absolute left-0 top-0 w-min transition-none rounded-md border bg-card px-1 text-center text-xs font-semibold leading-tight text-foreground data-[hover]:border-primary data-[hover]:bg-card data-[hover]:underline data-[far]:w-max data-[far]:whitespace-nowrap data-[far]:rounded-sm data-[far]:border-transparent data-[far]:bg-card/80 data-[far]:px-0.5 data-[far]:text-sim-chip data-[far]:leading-none ${GROUP_BORDER[b.group]}`}
                 >
                   {mapName(b.name)}
                 </span>

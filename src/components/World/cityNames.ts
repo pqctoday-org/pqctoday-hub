@@ -35,6 +35,8 @@ interface Label {
   line?: Size
   far: boolean
   side?: LabelSide
+  /** Where it is drawn now; none while it is left out. */
+  box?: Box
 }
 
 interface Marker {
@@ -57,6 +59,8 @@ export interface CityNames {
   /** A faded place keeps neither marker nor name. */
   setShown: (id: string, shown: boolean) => void
   setHovered: (id: string | null) => void
+  /** The place whose name is at this point of the view. A name is a part of its marker to the pointer. */
+  nameAt: (x: number, y: number) => string | null
   /** The page elements that hold the names; empty while they are switched off. */
   attach: (box: HTMLElement | null) => void
   /** Call before every drawing. */
@@ -78,6 +82,9 @@ export function createNames(city: {
     const from = view.getBoundingClientRect()
     const next: Box[] = []
     for (const el of document.querySelectorAll(PANELS)) {
+      // The card at the pointer comes and goes: the names stay where they are, or the one pointed at
+      // would move away from the click.
+      if (el.matches('.pointer-events-none.z-30')) continue
       const r = el.getBoundingClientRect()
       if (r.width > 0 && r.right > from.left && r.bottom > from.top)
         next.push({
@@ -92,7 +99,13 @@ export function createNames(city: {
     dirty = true
   }
   let hovered: string | null = null
+  /** The pointer is on the name itself, which then keeps its size and does not move away from it. */
+  let onName = false
   let lastSelected: string | null = null
+  /** The view has come to rest: say where the markers are. */
+  let tell = false
+  /** The name last found under the pointer. */
+  let namedAt: string | null = null
   let dirty = true
   let checkedAt = -Infinity
   let unchecked = true
@@ -130,9 +143,10 @@ export function createNames(city: {
           inTheWay.filter((s) => s.id !== m.id)
         ).share > 0
     dirty = true
+    tell = true
   }
 
-  const layOut = (selected: string | null) => {
+  const layOut = (selected: string | null, still: boolean) => {
     const width = view.clientWidth
     const height = view.clientHeight
     const seen: { m: Marker; x: number; y: number; r: number; size: number; far: number }[] = []
@@ -161,6 +175,12 @@ export function createNames(city: {
         far: depth,
       })
     }
+    if (tell) {
+      tell = false
+      view.dataset.cityPins = JSON.stringify(
+        Object.fromEntries(seen.map(({ m, x, y, r }) => [m.id, [x, y, r].map(Math.round)]))
+      )
+    }
     if (labels.size === 0) return
     const first = (id: string) => (id === selected ? 0 : id === hovered ? 1 : 2)
     seen.sort((a, b) => first(a.m.id) - first(b.m.id) || a.far - b.far)
@@ -173,13 +193,24 @@ export function createNames(city: {
       { x0: -FAR_OFF, x1: FAR_OFF, y0: -FAR_OFF, y1: 0 },
       { x0: -FAR_OFF, x1: FAR_OFF, y0: height, y1: FAR_OFF },
     ]
+    // The name under the pointer stays where it is while the camera does, so that a click finds it.
+    const held = still && onName && hovered !== null ? labels.get(hovered) : undefined
+    const heldAt = held?.box
+    if (heldAt) taken.push(heldAt)
     const asks: LabelAsk[] = []
     for (const { m, x, y, r, size } of seen) {
       const l = labels.get(m.id)
       const chosen = m.id === selected
-      if (!l || l.large.w === 0 || (m.behind && !chosen && m.id !== hovered)) continue
+      if (
+        !l ||
+        (heldAt && l === held) ||
+        l.large.w === 0 ||
+        (m.behind && !chosen && m.id !== hovered)
+      )
+        continue
       if (x < 0 || x > width || y < 0 || y > height) continue
-      l.far = !chosen && m.id !== hovered && size < (l.far ? LARGE_FROM : LEAST_RADIUS)
+      if (!(onName && m.id === hovered))
+        l.far = !chosen && m.id !== hovered && size < (l.far ? LARGE_FROM : LEAST_RADIUS)
       asks.push({
         id: m.id,
         x,
@@ -196,10 +227,20 @@ export function createNames(city: {
             : undefined,
       })
     }
-    const placed = placeLabels(asks, taken)
+    let placed = placeLabels(asks, taken)
+    if (placed.size < asks.length) {
+      // A name kept to its old side may leave no room for another: then all of them start afresh.
+      const afresh = placeLabels(
+        asks.map((ask) => ({ ...ask, last: undefined })),
+        taken
+      )
+      if (afresh.size > placed.size) placed = afresh
+    }
     for (const [id, l] of labels) {
+      if (heldAt && l === held) continue
       const at = placed.get(id)
       l.side = at?.side
+      l.box = at?.box
       l.el.style.visibility = at ? 'visible' : 'hidden'
       if (!at) continue
       l.el.toggleAttribute('data-far', l.far)
@@ -242,8 +283,17 @@ export function createNames(city: {
       dirty = true
     },
     setHovered: (id) => {
-      if (id !== hovered) dirty = true
+      const named = id !== null && id === namedAt
+      if (id !== hovered || named !== onName) dirty = true
       hovered = id
+      onName = named
+      for (const [other, l] of labels) l.el.toggleAttribute('data-hover', other === id)
+    },
+    nameAt: (x, y) => {
+      namedAt = null
+      for (const [id, { box }] of labels)
+        if (box && x >= box.x0 && x <= box.x1 && y >= box.y0 && y <= box.y1) namedAt = id
+      return namedAt
     },
     attach: (box) => {
       labels.clear()
@@ -278,7 +328,7 @@ export function createNames(city: {
       if (changed || dirty || selected !== lastSelected) {
         lastSelected = selected
         dirty = false
-        layOut(selected)
+        layOut(selected, !changed)
       }
       if (reducedMotion) return
       let i = 0
