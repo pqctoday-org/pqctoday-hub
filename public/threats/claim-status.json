@@ -1,6 +1,6 @@
 {
- "csv": "quantum_threats_hsm_industries_01012027_r11.csv",
- "generatedAt": "2027-01-01T09:44:02+00:00",
+ "csv": "quantum_threats_hsm_industries_01012027_r12.csv",
+ "generatedAt": "2027-01-01T10:08:21+00:00",
  "note": "Claim-ledger verdicts on each row's cited document, only where the verdict was reached on the file and exact claim text cited today. Verdict words only; no document text.",
  "rows": {
   "AUS-FIN-002": {
@@ -72,9 +72,8 @@
      "verdict": "MATCH"
     },
     "pqc_replacement": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-15",
-     "verdict": "supported"
+     "decidedAt": "2027-01-01",
+     "verdict": "undeterminable"
     },
     "threat_description": {
      "basis": "codex-review",
@@ -197,8 +196,8 @@
      "verdict": "supported"
     },
     "main_source": {
-     "decidedAt": "2026-12-11",
-     "verdict": "MATCH"
+     "decidedAt": "2027-01-01",
+     "verdict": "undeterminable"
     },
     "pqc_replacement": {
      "basis": "second-source",
@@ -546,8 +545,8 @@
      "verdict": "supported"
     },
     "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
+     "decidedAt": "2027-01-01",
+     "verdict": "undeterminable"
     }
    },
    "evidenceSha256": "777f2e43986e2936"
@@ -646,8 +645,8 @@
      "verdict": "supported"
     },
     "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
+     "decidedAt": "2027-01-01",
+     "verdict": "undeterminable"
     },
     "pqc_replacement": {
      "basis": "codex-review",
