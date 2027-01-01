@@ -40,7 +40,7 @@ export const content: ModuleContent = {
     // Sources of the answers in the "Common questions" blocks and the Q&A tab.
     getStandard('CISA-Quantum-Readiness-Roadmap'),
     getStandard('Document-management-Portable-document-format-Part-1-PDF-1-7'),
-    getStandard('ETSI-TS-119-312-V2-1-1-Electronic-Signatures-and-Trust-Infra'),
+    getStandard('ETSI-TS-119-312-V2-2-1-Electronic-Signatures-and-Trust-Infra'),
     getStandard('NIST CSWP 39'),
     getStandard('NIST IR 8547'),
     getStandard('RFC 4998'),
