@@ -38,6 +38,14 @@ export const BUILDING_COLOR = {
 
 /** Colours that more than one thing in the scene has. */
 const NEAR_WHITE = '#f7f8fa'
+const OFF_WHITE = '#f1f0ec'
+const SILVER = '#c9d0d3'
+const BLACK = '#26292e'
+const BRICK_RED = '#a5433b'
+const YELLOW = '#e0b03c'
+const GREY_GREEN = '#4b7f6a'
+const DEEP_TEAL = '#2f7f77'
+const SEA_BLUE = '#5f92a8'
 const GRASS = '#c2d4b0'
 const BARE_GROUND = '#d8dcc8'
 const WARM_STONE = '#c6c3b4'
@@ -56,12 +64,10 @@ export const PALETTE = {
   ground: GRASS,
   road: '#8f9ba6',
   dash: NEAR_WHITE,
-  kerb: '#c9d0d3',
+  kerb: SILVER,
   lawn: GRASS,
   yard: BARE_GROUND,
   island: BARE_GROUND,
-  /** The water itself; the sky it reflects makes it lighter. */
-  water: '#92b2be',
   /** The sea as it looks in the flat map picture, to carry on around its edges. */
   pictureSea: '#6aa4c0',
   rail: WARM_STONE,
@@ -84,7 +90,7 @@ export const PALETTE = {
 
 /** The water: open sea, the river, the shallows of each, and foam. */
 export const WATER = {
-  sea: '#5f92a8',
+  sea: SEA_BLUE,
   river: '#6f9a90',
   shallows: '#96c6c1',
   riverEdge: '#a3b792',
@@ -94,7 +100,7 @@ export const WATER = {
 /** Clouds and far hills, by day and in the evening. */
 export const SKY = {
   zenith: '#7fabd0',
-  cloud: '#ffffff',
+  cloud: NEAR_WHITE,
   cloudShade: '#c3d0dc',
   sunGlow: '#fff2d6',
   hills: '#7f9aa8',
@@ -106,25 +112,35 @@ export const SKY = {
 /** Vehicle paint. Most cars in a city are white, silver, grey or black; the rest bring some colour. */
 export const PAINT = {
   cars: [
-    '#e9eaea',
-    '#c4c9cc',
+    OFF_WHITE,
+    SILVER,
     '#7d868c',
     '#2e3439',
-    '#f1f0ec',
-    '#3f6f9f',
-    '#a5433b',
-    '#59707e',
-    '#4d7a63',
+    OFF_WHITE,
+    BUILDING_COLOR.bank,
+    BRICK_RED,
+    BUILDING_COLOR['office-tower-every-organisation'],
+    GREY_GREEN,
     '#c9b48e',
   ],
-  vans: ['#f0f0ec', '#f0f0ec', '#3e6f96', '#d9a233', '#c4c9cc'],
-  lorries: ['#a5433b', '#3f6f9f', '#4b7f6a', '#d07a34'],
-  taxi: '#e0b03c',
-  bus: '#2f7f77',
-  airliners: ['#3f78a8', '#b8693e', '#2f7f72', '#7e4a5a', '#d9a233'],
-  boats: ['#f4f2ea', '#2f4a5e', '#a5433b', '#5f8f9f'],
+  vans: [
+    OFF_WHITE,
+    OFF_WHITE,
+    BUILDING_COLOR.bank,
+    BUILDING_COLOR['power-plant-substation'],
+    SILVER,
+  ],
+  lorries: [BRICK_RED, BUILDING_COLOR.bank, GREY_GREEN, '#d07a34'],
+  taxi: YELLOW,
+  bus: DEEP_TEAL,
+  airliners: ['#3f78a8', '#b8693e', DEEP_TEAL, '#7e4a5a', BUILDING_COLOR['power-plant-substation']],
+  boats: [OFF_WHITE, '#2f4a5e', BRICK_RED, SEA_BLUE],
   buoys: ['#c2473b', '#3f8a5f'],
-  parasols: ['#c2574b', '#3f7f78', '#d9a233'],
+  parasols: [
+    BUILDING_COLOR['hospital-pharmacy'],
+    DEEP_TEAL,
+    BUILDING_COLOR['power-plant-substation'],
+  ],
 } as const
 
 /** Fields and markings on the ground. */
@@ -136,7 +152,7 @@ export const FIELD = {
   crop: '#9dbf7e',
   cropRow: '#8a7a5c',
   line: NEAR_WHITE,
-  bay: '#e3b23c',
+  bay: YELLOW,
 } as const
 
 /** The people of the City: many shades of skin and hair, and what they wear. */
@@ -148,24 +164,24 @@ export const PEOPLE = {
     '#7a3f3f',
     '#e4e0d4',
     '#5b7a5a',
-    '#c08a3a',
+    BUILDING_COLOR['digital-asset-exchange-custody-vault'],
     '#3b3f47',
     '#8a5a78',
     '#5c9198',
     '#b8563f',
-    '#9aa3aa',
+    PALETTE.road,
     '#2f6b66',
     '#d8c8a4',
   ],
-  legs: ['#2b3442', '#3a4a63', '#4a4640', '#6b6455', '#23262b', '#85796a'],
+  legs: [DARK_BLUE_GREY, '#3a4a63', '#4a4640', '#6b6455', BLACK, '#85796a'],
   /** High-visibility jackets and work trousers. */
-  crew: ['#e8a52a', '#c9d64a'],
+  crew: [BUILDING_COLOR['power-plant-substation'], '#c9d64a'],
   crewLegs: '#2f3b52',
   /** The two sides on the football pitch, their keepers and the referee. */
-  teams: ['#b5413a', '#2f5f96'],
-  keeper: '#d9b23a',
-  referee: '#26292e',
-  shorts: '#eceae4',
+  teams: [BRICK_RED, '#2f5f96'],
+  keeper: YELLOW,
+  referee: BLACK,
+  shorts: OFF_WHITE,
 } as const
 
 /** Lights: a cool pale sky, sunlight bounced off warm ground, and a slightly warm late-morning sun. */
@@ -216,7 +232,7 @@ export const GROUP_RING_COLOR: Record<'life' | 'support' | 'shared', string> = {
 }
 
 /** Rooftop sector-icon foreground and rim ring colour. */
-export const BADGE_INK = '#ffffff'
+export const BADGE_INK = NEAR_WHITE
 
 /** Commuter train livery colours, reusing the city palette so the train matches its station. */
 export const TRAIN_PALETTE = {
