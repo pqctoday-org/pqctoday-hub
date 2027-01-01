@@ -790,3 +790,193 @@ test('opening a story on the flat map leaves the side rail and the map where the
   await expect.poll(async () => (await map.boundingBox())!.x).toBe(before)
   await expect(page.locator('aside[data-rail-compact]')).toHaveCount(0)
 })
+
+// What is open on the Globe, in the address and in the browser's history.
+const openFromSearch = async (page: Page, name: string) => {
+  const globe = page.frameLocator('iframe')
+  if (!(await globe.locator('#map-records-panel').isVisible()))
+    await globe.locator('#toggle-records').click({ timeout: 60_000 })
+  await globe.getByRole('searchbox', { name: 'Search map records' }).fill(name)
+  await globe
+    .locator('#inventory')
+    .getByRole('button')
+    .filter({ hasText: new RegExp(`^${name}`) })
+    .first()
+    .click()
+  await expect(globe.locator('#record-detail h3').first()).toContainText(name)
+}
+
+test('Back goes through the places opened on the Globe one at a time', async ({ page }) => {
+  test.slow()
+  await page.goto('/world?level=globe')
+  const title = page.frameLocator('iframe').locator('#record-detail h3').first()
+  await openFromSearch(page, 'Mercamadrid')
+  await expect(page).toHaveURL(/[?&]site=/)
+  const first = page.url()
+  await openFromSearch(page, 'Cisco')
+  await expect(page).not.toHaveURL(first)
+  await page.goBack()
+  await expect(page).toHaveURL(first)
+  await expect(title).toHaveText('Mercamadrid')
+  await page.goBack()
+  await expect(page).toHaveURL(/\/world\?level=globe$/)
+  await expect(title).toBeHidden()
+  await page.goForward()
+  await expect(title).toHaveText('Mercamadrid')
+})
+
+test('every way of closing a Globe place clears it from the address', async ({ page }) => {
+  test.slow()
+  await page.goto('/world?level=globe')
+  const globe = page.frameLocator('iframe')
+  const ways = [
+    () => globe.locator('#record-drawer-close').click(),
+    () => page.keyboard.press('Escape'),
+    () => globe.locator('#map-back').click(),
+  ]
+  for (const close of ways) {
+    await openFromSearch(page, 'Mercamadrid')
+    await expect(page).toHaveURL(/[?&]site=/)
+    await close()
+    await expect(page).not.toHaveURL(/[?&](site|near|country)=/)
+    await expect(globe.locator('#record-detail')).toBeHidden()
+  }
+})
+
+test('a country on the Globe is a step of its own', async ({ page }) => {
+  test.slow()
+  await page.goto('/world?level=globe')
+  const globe = page.frameLocator('iframe')
+  await globe.locator('[data-flag-action]').first().press('Enter', { timeout: 60_000 })
+  await expect(page).toHaveURL(/[?&]country=/)
+  await page.goBack()
+  await expect(page).not.toHaveURL(/country=/)
+  await expect(globe.locator('#country-record-detail')).toBeHidden()
+})
+
+test('Enter on a Globe marker moves into its card or list, and closing comes back', async ({
+  page,
+}) => {
+  await page.goto('/world?level=globe')
+  const globe = page.frameLocator('iframe')
+  const pin = globe.locator('.pin[role="button"]').first()
+  await expect(pin).toBeVisible({ timeout: 60_000 })
+  await pin.focus()
+  await page.keyboard.press('Enter')
+  const focused = globe.locator('#record-detail :focus')
+  await expect(focused).toHaveCount(1)
+  await expect(page).toHaveURL(/[?&](site|near)=/)
+  await page.keyboard.press('Escape')
+  await expect(globe.locator('#record-detail')).toBeHidden()
+  await expect(globe.locator('.pin:focus')).toHaveCount(1)
+  await expect(page).not.toHaveURL(/[?&](site|near)=/)
+})
+
+for (const [mode, heading] of [
+  ['quantum', 'What a quantum computer could break'],
+  ['ai', 'How attackers could use AI'],
+])
+  test(`a Globe card starts with the ${mode} scene in that mode`, async ({ page }) => {
+    await page.goto(
+      `/world?level=globe&mode=${mode}&site=banking-payments-t2-eurosystem-frankfurt-germany`
+    )
+    const box = page.frameLocator('iframe').locator('.crypto-protection')
+    await expect(box.locator('h4').first()).toHaveText(heading, { timeout: 60_000 })
+    const order = await box.evaluate((node) => node.textContent ?? '')
+    expect(order.indexOf('Illustrative scenario')).toBeGreaterThan(0)
+    expect(order.indexOf('Illustrative scenario')).toBeLessThan(
+      order.indexOf('Services recorded for this kind of place')
+    )
+    await expect(box).toContainText('serves the euro area, not one country')
+  })
+
+test('the layers chosen on the Globe stay after a reload and after a page opened from it', async ({
+  page,
+}) => {
+  test.slow()
+  await page.goto('/world?level=globe')
+  const globe = page.frameLocator('iframe')
+  const layer = globe.locator('#category-public-services')
+  await globe.locator('#toggle-layers').click({ timeout: 60_000 })
+  await expect(layer).not.toBeChecked()
+  await layer.click()
+  await expect(layer).toBeChecked()
+  await page.reload()
+  await expect(layer).toBeChecked({ timeout: 60_000 })
+  await openFromSearch(page, 'Cisco')
+  await globe
+    .locator('#record-detail')
+    .getByRole('link', { name: /on the Migrate page/ })
+    .click()
+  await expect(page).toHaveURL(/\/migrate/)
+  await page.goBack()
+  await expect(layer).toBeChecked({ timeout: 60_000 })
+  await expect(globe.locator('#record-detail h3').first()).toContainText('Cisco')
+})
+
+test('a link to a place or country that is not on the Globe says so', async ({ page }) => {
+  for (const [query, text] of [
+    ['site=no-such-place', 'names a place that is not on the Globe'],
+    ['country=Atlantis', 'names a country that is not on the Globe'],
+  ]) {
+    await page.goto(`/world?level=globe&${query}`)
+    await expect(page.locator('[data-world-missing]')).toContainText(text, { timeout: 60_000 })
+    await expect(page).not.toHaveURL(/no-such-place|Atlantis/)
+  }
+})
+
+test('the Globe stands still while the pointer is over it', async ({ page }) => {
+  await page.goto('/world?level=globe')
+  const pin = page.frameLocator('iframe').locator('.pin[role="button"]').first()
+  await expect(pin).toBeVisible({ timeout: 60_000 })
+  const at = () =>
+    page
+      .frameLocator('iframe')
+      .locator('#pins')
+      .evaluate(
+        (node) =>
+          node.innerHTML.length +
+          [...node.querySelectorAll('.pin')].map((p) => p.getAttribute('transform')).join()
+      )
+  await page.mouse.move(700, 450)
+  await page.waitForTimeout(1500)
+  const still = await at()
+  await page.waitForTimeout(2500)
+  expect(await at()).toBe(still)
+})
+
+test('a country card returns to its tab after a page opened from it', async ({ page }) => {
+  test.slow()
+  await page.goto('/world?level=globe&country=Germany')
+  const card = page.frameLocator('iframe').locator('#country-record-detail')
+  const tab = card.locator('[data-presence-tab]', { hasText: 'Compliance' })
+  await tab.click({ timeout: 60_000 })
+  await card.locator('#country-resource-items a').first().click()
+  await expect(page).toHaveURL(/\/compliance/)
+  await page.goBack()
+  await expect(tab).toHaveAttribute('aria-pressed', 'true', { timeout: 60_000 })
+})
+
+test('the words over the map keep their contrast in the dark theme', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/world?level=globe&mode=quantum&country=Germany')
+  const globe = page.frameLocator('iframe')
+  for (const id of ['#crypto-legend', '#map-back', '#zoom-level', '.map-credit']) {
+    const part = globe.locator(id)
+    await expect(part).toBeVisible({ timeout: 60_000 })
+    const contrast = await part.evaluate((node) => {
+      const light = (color: string) => {
+        const [r, g, b] = color
+          .match(/[\d.]+/g)!
+          .slice(0, 3)
+          .map((v) => Number(v) / 255)
+          .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+      }
+      const style = getComputedStyle(node)
+      const [a, b] = [light(style.color), light(style.backgroundColor)].sort((x, y) => y - x)
+      return (a + 0.05) / (b + 0.05)
+    })
+    expect(contrast, id).toBeGreaterThanOrEqual(4.5)
+  }
+})

@@ -49,7 +49,7 @@ function IntroBody({ level = 'city', onSelect, onTour, phone = false }: IntroPro
           {globe ? 'Show me an example place' : 'Select a building'}
         </RoleButton>
         <RoleButton emphasis="secondary" type="button" className="gap-2" onClick={onTour}>
-          <Footprints className="h-4 w-4" aria-hidden /> Take the tour
+          <Footprints className="h-4 w-4" aria-hidden /> {globe ? 'Tour the City' : 'Take the tour'}
         </RoleButton>
       </div>
     </>

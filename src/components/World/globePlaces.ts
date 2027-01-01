@@ -19,6 +19,7 @@ import {
   describeThreat,
   describeUse,
   GLOBE_LAYER_LINKS,
+  globeCrypto,
   layerThreatRecords,
   layerUseCases,
   notStarted,
@@ -27,7 +28,8 @@ import {
 } from './globeCrypto'
 import { GLOBE_LAYER_OUTCOMES } from './globeLayerOutcomes'
 import { countryInText, placeNameInText, recordCountries } from './globePlaceNames'
-import { isQuantumExposed } from './worldCrypto'
+import { serviceName } from './cityServiceWords'
+import { isQuantumExposed, type BreakMode } from './worldCrypto'
 
 const EU_MEMBERS = new Set([
   'Austria',
@@ -144,7 +146,6 @@ const THREAT_LAYERS: Record<string, readonly string[]> = {
 const THREAT_REGION: Record<string, Region> = { 'AERO-009': 'Europe', 'RAIL-006': 'Europe' }
 
 function threatFits(t: ThreatData, layer: string, countries: readonly string[]): boolean {
-  // eslint-disable-next-line security/detect-object-injection
   const only = THREAT_LAYERS[t.threatId]
   if (only && !only.includes(layer)) return false
   const region =
@@ -167,7 +168,7 @@ const KIND: Record<string, string> = {
   terrestrial: 'a land network that links research and education',
   'bitcoin-mining': 'a Bitcoin mining site',
   'validator-hosting': 'a place where blockchain validators are hosted',
-  'public-client-footprint': 'a place where many public blockchain nodes were counted',
+  'public-client-footprint': 'an organization behind a public blockchain network or its software',
   'banking-payments': 'a system that settles payments between banks',
   'stock-exchanges': 'a stock exchange',
   'emv-payments': 'a card payment network',
@@ -210,19 +211,103 @@ const KIND: Record<string, string> = {
   'water-treatment': 'a water treatment plant',
   hospitals: 'a hospital',
   'pharma-manufacturing': 'a medicine factory',
-  'dns-root': 'an operator of the internet’s root name servers',
+  'dns-root': 'one of the internet’s thirteen root name servers',
   'internet-exchanges': 'a place where internet networks exchange traffic',
   'certificate-authorities': 'an issuer of the certificates that identify websites',
+}
+
+/** Kinds of place whose map point is the office of an organization that can work in many countries:
+ *  it is said to be based there, never that its service is "in" that country. */
+const ORGANIZATION_LAYERS = new Set([
+  'payment-acquirers',
+  'payment-processing',
+  'public-client-footprint',
+  'car-makers-charging',
+  'device-makers',
+  'broadcasters-studios',
+  'identity-issuers',
+  'insurers',
+  'trust-service-providers',
+  'grid-operators',
+  'certificate-authorities',
+  'emv-payments',
+])
+/** Records that name several companies or systems at once, such as "AWS; Azure". */
+const SEVERAL: Record<string, string> = {
+  cloud: 'for their cloud data centers',
+  ai: 'for a computing center for AI',
+  'banking-payments': 'as systems that settle payments between banks',
+  'dns-root': 'as two of the internet’s thirteen root name servers',
+}
+/** AI models: the map point is an office of the developer or its parent, not where the model runs. */
+const MODEL_LAYERS = new Set(['commercial-security-llms', 'open-security-llms'])
+/** Routes that join places, where "in A and B" would say too much. */
+const BETWEEN_LAYERS = new Set([
+  'subsea',
+  'commercial-shipping',
+  'civil-air',
+  'passenger-rail',
+  'gas-pipelines',
+  'oil-pipelines',
+  'grid-interconnectors',
+])
+
+interface WiderSystem {
+  /** What it is, after "is on this map as", from the place's own record. */
+  is: string
+  /** The region whose records apply to it, when that is not the country of its map point. */
+  region?: Region
+}
+/** Systems that serve more than the country their map point stands in, by the record's older id. */
+export const WIDER_SYSTEMS: Record<string, WiderSystem> = {
+  'banking-payments-t2-eurosystem-frankfurt-germany': {
+    is: 'the Eurosystem’s service for settling large payments in euros. It serves the euro area, not one country; its map point is the European Central Bank’s city, Frankfurt',
+    region: 'European Union',
+  },
+  'banking-payments-swift-interbank-messaging-la-hulpe-belgium': {
+    is: 'the cooperative that carries payment messages between banks in many countries. It is based in Belgium',
+  },
+  'banking-payments-cips-cross-border-rmb-settlement-china': {
+    is: 'a system that settles payments in renminbi, China’s currency, across borders',
+  },
+  'dns-root-iana': {
+    is: 'the office that looks after the internet’s root zone, the list at the top of every web address. It is based in the United States',
+  },
+  'emergency-services-ercc-brussels': {
+    is: 'the European Commission’s center for coordinating emergency help between countries. It is based in Belgium',
+    region: 'European Union',
+  },
 }
 
 export interface PlaceDeadline {
   text: string
   href: string
+  /** Why this date is not the one the country's own card gives first. */
+  note?: string
+}
+
+/** What one mode shows first on a place's card: the same on the Globe and on the phone. */
+export interface PlaceScene {
+  /** The card's heading in this mode. */
+  heading: string
+  /** The scene's own title. */
+  title: string
+  /** Quantum only: how many services are exposed, and how many have started to move. */
+  exposure?: string
+  text?: string
+  /** An illustration, not something reported at this place. */
+  illustrative: boolean
+  gain?: string
+  sources?: { label: string; href: string }[]
 }
 
 export interface GlobePlace {
+  /** What the place is, from its own record. */
+  what: string
   /** What the place is and why it matters, from its own record and its kind of site's. */
   why: string
+  /** Each mode's scene. */
+  scenes: Record<BreakMode, PlaceScene>
   /** Says which part is general to the kind of site. */
   general: string
   /** Up to four of the services recorded for this kind of place that apply in its country. */
@@ -278,6 +363,7 @@ function placeDeadline(
   // A route crosses borders: no single country's deadline is its own.
   if (!industry || countries.length !== 1) return undefined
   const [country] = countries
+  const own = nearestDeadline(country, year)[0]
   const scopes = EU_MEMBERS.has(country) ? [country, 'European Union'] : [country]
   for (const scope of scopes) {
     const next = nearestDeadline(scope, year, industry)[0]
@@ -285,6 +371,12 @@ function placeDeadline(
     return {
       text: `${upperFirst(countryInText(scope))}, ${next.event.endYear}: ${next.event.title}`,
       href: timelineEventPageUrl(next.lane, next.event.eventId ?? next.event.title),
+      note:
+        scope !== country
+          ? `${upperFirst(countryInText(country))} is a member of the European Union and has no deadline of its own on record for this kind of place.`
+          : own && own.event.endYear < next.event.endYear
+            ? `The country card for ${countryInText(country)} gives ${own.event.endYear} first: “${own.event.title}”. That record is not for this kind of place${own.event.industries?.length ? `; it covers ${list(own.event.industries)}` : ''}.`
+            : undefined,
     }
   }
   return undefined
@@ -306,7 +398,8 @@ const regionsOf = (uses: IndustryUseCase[]): string =>
 /** "The services recorded … include A and B. 2 of the 3 rely on …", for the use cases given. */
 function servicesText(uses: IndustryUseCase[], subject: string): string {
   const one = uses.length === 1
-  const labels = [...new Set(uses.map((u) => u.useCaseLabel.split(' — ')[0]))]
+  // The same plain names as the list beneath the sentence.
+  const labels = [...new Set(uses.map(serviceName))].map((name) => `“${name}”`)
   const names = labels.slice(0, 2)
   const verb =
     labels.length > names.length ? 'include' : one ? 'is' : names.length === 1 ? 'cover' : 'are'
@@ -320,25 +413,127 @@ function servicesText(uses: IndustryUseCase[], subject: string): string {
   return `${services} ${count} on public-key cryptography that a large quantum computer could break, and ${exposed.length === 1 ? 'needs' : 'need'} a post-quantum replacement.`
 }
 
+/** Where the map point stands, in the words that fit what the record says stands there. */
+function standsIn(record: WorldSite | WorldRoute, countries: string[]): string {
+  if (!countries.length) return ''
+  const where = list(countries.map(countryInText))
+  if ('routeId' in record)
+    return countries.length < 2 || !BETWEEN_LAYERS.has(record.layer)
+      ? ` in ${where}`
+      : record.layer === 'grid-interconnectors'
+        ? `, linking ${where}`
+        : ` between ${where}`
+  if (MODEL_LAYERS.has(record.layer))
+    return `. Its map point is an office of its developer or the developer’s parent, in ${where}`
+  if (record.layer === 'navigation-satellites') return `, located in ${where}`
+  // The server answers from many places around the world: only its operator has one.
+  if (record.layer === 'dns-root') return `. Its operator is based in ${where}`
+  // "…the chips that protect a computer’s keys, in Germany": the place belongs to the maker.
+  if (!ORGANIZATION_LAYERS.has(record.layer))
+    return `${KIND[record.layer]?.includes(',') ? ',' : ''} in ${where}`
+  if (/registered-office$/.test(record.siteStatus))
+    return `, with its registered office in ${where}`
+  if (record.siteStatus === 'operator-city') return `, with an office in ${where}`
+  return /headquarters$/.test(record.siteStatus) || record.layer === 'public-client-footprint'
+    ? `, based in ${where}`
+    : ` in ${where}`
+}
+
+/** One sentence on what the place is. */
+function whatText(record: WorldSite | WorldRoute, countries: string[]): string {
+  const name = upperFirst(placeNameInText(record))
+  // An armed service's name already holds its country and what it is.
+  if (record.layer.startsWith('defense-'))
+    return `${name} is one of the national armed services on this map.`
+  const wider = WIDER_SYSTEMS[record.legacyId]
+  if (wider) return `${name} is on this map as ${wider.is}.`
+  const several = / and |; /.test(name) ? SEVERAL[record.layer] : undefined
+  if (several)
+    return `${list(name.split(/; | and /))} are on this map ${several}${standsIn(record, countries)}.`
+  const kind =
+    record.layer === 'payment-processing' &&
+    'siteStatus' in record &&
+    /(headquarters|registered-office)$/.test(record.siteStatus)
+      ? 'a payment company'
+      : (KIND[record.layer] ?? 'a place')
+  return `${name} is on this map as ${kind}${standsIn(record, countries)}.`
+}
+
 function whyText(
   record: WorldSite | WorldRoute,
+  what: string,
   here: IndustryUseCase[],
-  other: IndustryUseCase[],
-  countries: string[]
+  other: IndustryUseCase[]
 ): string {
-  const name = upperFirst(placeNameInText(record))
-  const where = countries.length ? ` in ${list(countries.map(countryInText))}` : ''
-  // An armed service's name already holds its country and what it is.
-  const is = record.layer.startsWith('defense-')
-    ? `${name} is one of the national armed services on this map.`
-    : `${name} is on this map as ${KIND[record.layer] ?? 'a place'}${where}.`
   const { noRing, note } = GLOBE_LAYER_LINKS[record.layer]
   const services = noRing
     ? note
     : here.length
       ? servicesText(here, 'places of this kind')
       : `The Hub has no service recorded for a place of this kind here yet. ${servicesText(other, `such places in ${regionsOf(other)}`)}`
-  return `Why it matters: ${is} ${services}`
+  return `Why it matters: ${what} ${services}`
+}
+
+const SCENE_TITLE: Record<BreakMode, string> = {
+  normal: 'While the cryptography holds',
+  quantum: 'If a quantum computer breaks it',
+  ai: 'In an AI-assisted attack',
+}
+
+/** How many of the recorded services are exposed, and how many have started to move. */
+function exposureText(total: number, exposed: number, unstarted: number): string {
+  const started = exposed - unstarted
+  const has = (n: number) => (n === 1 ? 'has' : 'have')
+  const breaks = 'on public-key cryptography a large quantum computer could break'
+  if (total === 1)
+    return `The service recorded for this kind of place relies ${breaks}. It has ${started ? 'a' : 'no'} post-quantum migration in pilot or production.`
+  const moved = unstarted
+    ? `${unstarted} ${has(unstarted)} no post-quantum migration in pilot or production${started ? `; ${started} ${has(started)} one in pilot or production` : ''}`
+    : `${exposed === 1 ? 'It has' : 'All have'} a post-quantum migration in pilot or production`
+  return `Across places of this kind, ${exposed} of ${total} services ${exposed === 1 ? 'relies' : 'rely'} ${breaks}. ${moved}.`
+}
+
+let layerCrypto: Record<string, GlobeLayerCrypto> | undefined
+
+/** What each mode shows first for a place. */
+function placeScenes(
+  layer: GlobeLayerCrypto,
+  /** Why a quantum computer breaks nothing that these sites do, where the records say so. */
+  apart: string | undefined,
+  place: Pick<GlobePlace, 'total' | 'exposed' | 'unstarted' | 'sceneFits'>
+): Record<BreakMode, PlaceScene> {
+  const scene = (mode: BreakMode): PlaceScene => {
+    // A scene about another region's system is not this place's.
+    const outcome = place.sceneFits ? layer[mode] : undefined
+    const exposure =
+      mode === 'quantum' && layer.level !== 'none' && place.exposed > 0
+        ? exposureText(place.total, place.exposed, place.unstarted)
+        : undefined
+    const none = {
+      normal: undefined,
+      quantum: exposure
+        ? undefined
+        : (apart ??
+          'The Hub records nothing at this kind of place here that a quantum computer would break.'),
+      ai: 'The Hub has no AI-assisted attack scene for this kind of place. AI does not break the mathematics of cryptography: it helps attackers find flaws, steal keys or imitate people.',
+    }[mode]
+    return {
+      heading:
+        mode === 'ai'
+          ? 'How attackers could use AI'
+          : mode === 'quantum'
+            ? 'What a quantum computer could break'
+            : 'Protected by cryptography',
+      title: outcome || exposure ? SCENE_TITLE[mode] : 'What the Hub has on record',
+      exposure,
+      text: outcome ? `${outcome.indicator}. ${outcome.impact}` : none,
+      illustrative: !!outcome && mode !== 'normal',
+      gain: outcome?.gain ? `${outcome.gain.actor}. ${outcome.gain.gain}` : undefined,
+      sources:
+        outcome && 'sources' in outcome ? (outcome.sources as PlaceScene['sources']) : undefined,
+    }
+  }
+  return { normal: scene('normal'), quantum: scene('quantum'), ai: scene('ai') }
 }
 
 /** Spells out HNDL the first time a card uses it, in the order the card is read. */
@@ -370,8 +565,10 @@ export function globePlace(
   casesById ??= new Map(loadIndustryLandscape().useCases.map((u) => [u.useCaseId, u]))
   const countries = recordCountries(record)
   // "Europe" as a place on the map, such as a payment region, has no country of its own.
-  const where =
-    !countries.length && 'place' in record && /\bEurope(an)?\b/.test(record.place)
+  const region = WIDER_SYSTEMS[record.legacyId]?.region
+  const where = region
+    ? [region]
+    : !countries.length && 'place' in record && /\bEurope(an)?\b/.test(record.place)
       ? ['European Union']
       : countries
   const cases = layerUseCases(record.layer, casesById)
@@ -389,15 +586,25 @@ export function globePlace(
   const exposed = here.filter(isQuantumExposed)
   const building = ALL_BUILDINGS.find((b) => b.id === link.building)!
   const name = placeNameInText(record)
+  const what = whatText(record, countries)
+  layerCrypto ??= globeCrypto(loadIndustryLandscape().useCases)
+  const counts = {
+    total: here.length,
+    exposed: exposed.length,
+    unstarted: exposed.filter(notStarted).length,
+    sceneFits:
+      here.length > 0 &&
+      !other.some((u) => u.useCaseId === GLOBE_LAYER_OUTCOMES[record.layer]?.quantum?.useCaseId),
+  }
   return explainFirstHndl({
-    why: whyText(record, here, other, countries),
+    what,
+    why: whyText(record, what, here, other),
+    scenes: placeScenes(layerCrypto[record.layer], link.noRing ? link.note : undefined, counts),
+    ...counts,
     general: !here.length
       ? `What follows is for comparison. It is not a statement about ${name}.`
       : `The services, figures and threats below describe this kind of place in general, as shown in the City’s ${building.name}. They are not a statement about ${name}.`,
     uses: here.slice(0, 4).map(describeUse),
-    total: here.length,
-    exposed: exposed.length,
-    unstarted: exposed.filter(notStarted).length,
     elsewhere: other.length
       ? {
           label: `Recorded for ${regionsOf(other)}, for comparison`,
@@ -409,10 +616,11 @@ export function globePlace(
       .map((t) => describeThreat(t, attacks.has(t) || shared.includes(t), industry)),
     threatsTotal: threats.length,
     threatsHref: industry ? threatsUrl(industry) : undefined,
-    sceneFits:
-      here.length > 0 &&
-      !other.some((u) => u.useCaseId === GLOBE_LAYER_OUTCOMES[record.layer]?.quantum?.useCaseId),
-    deadline: placeDeadline(countries, industry && canonicalThreatIndustry(industry), year),
+    deadline: placeDeadline(
+      region ? [region] : countries,
+      industry && canonicalThreatIndustry(industry),
+      year
+    ),
   })
 }
 

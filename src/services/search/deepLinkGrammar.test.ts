@@ -283,6 +283,7 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'sites',
     'country',
     'site',
+    'near',
     'vendor',
     'layer',
     'role',

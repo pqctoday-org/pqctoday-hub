@@ -5,6 +5,7 @@ import { leadersData } from '@/data/leadersData'
 import { vendorMap } from '@/data/vendorData'
 import type { Vendor } from '@/types/MigrateTypes'
 import { worldLayers, type WorldRoute, type WorldSite } from '@/data/worldSourcesData'
+import routesOfCountry from './globeRouteCountries.json'
 import { GLOBE_COUNTRIES, globeCountryName } from './worldCoverage'
 
 const LAYER_LABEL = new Map(worldLayers.map((l) => [l.layerId, l.label]))
@@ -293,4 +294,23 @@ export function recordCountries(record: WorldSite | WorldRoute): string[] {
   const countries = [...new Set(named)]
   // One country found in a name such as "Bolivia–Brazil" is only half of the route.
   return countries.length > 1 ? countries : []
+}
+
+/** Where a route runs, from its record. Some records go on to say how the line is drawn on the map:
+ *  that part is not for readers. The Globe leaves out the same parts. */
+export const routeDetail = (route: WorldRoute): string =>
+  route.detail
+    .split(/;\s*|\.\s+(?=[A-Z])/)
+    .map((part) => part.trim().replace(/\.$/, ''))
+    .filter(
+      (part) => part && !/^(render|show|draw|track|generali[sz]ed|one illustrative)\b/i.test(part)
+    )
+    .map((part) => part.replace(/^Select documented terrestrial legs of the/, 'Parts of the'))
+    .join('; ')
+
+/** Whether a route's line on the Globe passes through a country or lands beside its coast: the same
+ *  answer as the Globe's country card, kept beside this file because the phone has no map lines. */
+export function routeReaches(routeId: string, country: string): boolean {
+  const name = normalizeCountryToken(country) ?? country
+  return (routesOfCountry as Record<string, string[]>)[name]?.includes(routeId) ?? false
 }

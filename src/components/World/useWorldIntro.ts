@@ -28,6 +28,7 @@ const OPENS_SOMETHING: ReadonlySet<string> = new Set([
   'sites',
   'country',
   'site',
+  'near',
   'vendor',
   'layer',
   'tab',

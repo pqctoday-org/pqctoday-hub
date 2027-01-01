@@ -75,6 +75,7 @@ export function MobileWorldView() {
     sitesOf,
     rawCountry,
     rawSite,
+    rawNear,
     rawVendor,
     rawLayer,
     go,
@@ -392,6 +393,7 @@ export function MobileWorldView() {
             country={rawCountry}
             vendor={rawVendor}
             site={rawSite}
+            near={rawNear}
             layer={rawLayer}
             onSelectCountry={(nextCountry) =>
               nextCountry ? go({ level: 'globe', country: nextCountry }) : go({ level: 'globe' })

@@ -6,7 +6,8 @@
 //   else (mode, filters, clean-ups) rewrites the current step.
 // - Changes made in the same moment become one step: they are gathered and written together.
 // - Closing goes back to the step the opening came from, so Back does not open the place again. A
-//   building closed from one of its services goes back past both steps. When the step to go back to
+//   building closed from one of its services goes back past both steps, and so does a Globe place
+//   opened from another. When the step to go back to
 //   shows something else (or the visitor arrived by a link), closing rewrites instead.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
@@ -39,14 +40,17 @@ function viewKey(params: URLSearchParams, ignoreMode = false): string {
 
 /**
  * How many steps back closing leads to `to`: the nearest opener that shows it, looking past the steps
- * inside the same building. 0 when none does.
+ * inside the same building, or past other places opened on the Globe. 0 when none does.
  */
 function stepsBackTo(to: URLSearchParams, from: URLSearchParams, state: unknown): number {
   const wanted = viewKey(to, true)
   for (const [i, address] of openedFrom(state).entries()) {
     const opener = new URLSearchParams(address)
     if (viewKey(opener, true) === wanted) return i + 1
-    if (!from.has('building') || opener.get('building') !== from.get('building')) return 0
+    // On the Globe every open place, marker or country lies over the same map.
+    const onGlobe = from.get('level') === 'globe' && opener.get('level') === 'globe'
+    if (!onGlobe && (!from.has('building') || opener.get('building') !== from.get('building')))
+      return 0
   }
   return 0
 }

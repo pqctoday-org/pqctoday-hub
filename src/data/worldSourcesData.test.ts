@@ -173,8 +173,8 @@ describe('World sources', () => {
     // Bridge and analytics events expected by WorldView.tsx
     expect(html).toContain('pqc-world-site-opened')
     expect(html).toContain('pqc-world-navigate')
-    expect(html).toContain('openCountry')
-    expect(html).toContain('openSite')
+    expect(html).toContain('pqc-world-panel-state')
+    expect(html).toMatch(/\bshow\(\w+\)\{/)
     expect(html).toContain('openVendor')
 
     // Every Migrate vendor linked in globe.html is listed in GLOBE_VENDOR_IDS (and vice versa)

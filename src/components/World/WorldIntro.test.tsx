@@ -85,7 +85,7 @@ describe('the first-visit card on desktop', () => {
 
   it('starts the critical-threats tour, from the Globe too', async () => {
     renderWorld('/world?level=globe')
-    fireEvent.click(screen.getByRole('button', { name: 'Take the tour' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tour the City' }))
     expect(
       await screen.findByRole('region', { name: 'Critical threats tour' }, { timeout: 5000 })
     ).toHaveTextContent(/stop 1 of/i)
