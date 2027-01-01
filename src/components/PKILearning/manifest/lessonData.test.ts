@@ -564,6 +564,9 @@ describe('the move changed nothing a page shows', () => {
         'web-gateway-pqc',
       ]
       for (const id of REVISED_IN_4260) expected[id] += 1
+      // 4.262.0 corrected three lessons (one recorded update each).
+      const REVISED_IN_4262 = ['custody-pqc-migration', 'digital-assets', 'email-signing']
+      for (const id of REVISED_IN_4262) expected[id] += 1
     }
     if (key === 'catalog') {
       expect(expected['ai-crypto-attacks'].description).toBe(AI_ATTACKS_DESCRIPTION.was)
