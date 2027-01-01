@@ -466,7 +466,7 @@ export function QuestionOptionsBlock({
           <li key={q.question}>
             <StoryButton
               variant="quiet"
-              className="h-auto min-h-[32px] w-full justify-start whitespace-normal px-0 py-1 text-left leading-tight"
+              className="h-auto min-h-[32px] w-full justify-start whitespace-normal px-0 py-1 text-left text-xs leading-tight"
               onClick={() => onAsk(q.question)}
             >
               {q.question}
