@@ -119,6 +119,7 @@ import {
   protocolLensSlug,
   resolveProtocolParam,
   threatChangeParam,
+  threatClassParam,
   threatDetailTabParam,
   threatIdParam,
   threatSideParam,
@@ -165,6 +166,7 @@ import { aiAttackById } from '@/data/aiAttackRecords'
 import { ThreatSeverityNote } from './ThreatSeverityNote'
 import { ListLandscapeLink, ProtocolMatchLine, ThreatListStatus } from './ThreatListStatus'
 import { ThreatSideSwitch } from './ThreatSideSwitch'
+import { knownRecordType, unknownLinkValues, withoutUnknown } from './unknownLinkValues'
 
 const AiAttacksView = lazy(() =>
   import('./AiAttacksView').then((m) => ({ default: m.AiAttacksView }))
@@ -333,7 +335,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
     criticalityParam(searchParams)
   )
   const [selectedClass, setSelectedClass] = useState<string>(
-    () => searchParams.get('class') ?? 'All'
+    () => threatClassParam(searchParams) ?? 'All'
   )
   const [selectedRecordType, setSelectedRecordType] = useState<ThreatRecordView | null>(() =>
     resolveThreatRecordTypeParam(searchParams.get('type'))
@@ -472,7 +474,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
     const indParam = searchParams.get('industry')
     const idParam = threatIdParam(searchParams)
     const nextCrit = criticalityParam(searchParams)
-    const nextClass = searchParams.get('class') ?? 'All'
+    const nextClass = threatClassParam(searchParams) ?? 'All'
     const nextRecordType = resolveThreatRecordTypeParam(searchParams.get('type'))
     const nextQ = searchParams.get('q') ?? ''
     const nextSort = threatSortFieldParam(searchParams.get('sort'))
@@ -1027,7 +1029,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
         searchParams.get('severity') ?? searchParams.get('criticality'),
         CRITICALITY_LEVELS
       ),
-      threatClass: searchParams.get('class'),
+      threatClass: threatClassParam(searchParams),
       recordType: resolveThreatRecordTypeParam(searchParams.get('type')),
       query: searchParams.get('q') ?? '',
       change: threatChangeParam(searchParams),
@@ -2227,6 +2229,51 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
     />
   )
 
+  // ── A filter value in the link that this page does not have ──
+  const linkSectors = sectorsFromLink(searchParams.get('industry'))
+  const unknownValues = unknownLinkValues(searchParams, [
+    { key: 'protocol', name: 'protocol', known: () => protocolLens !== null },
+    {
+      key: 'severity',
+      name: 'severity',
+      known: (v) => severityFromParam(v, CRITICALITY_LEVELS) !== null,
+    },
+    { key: 'class', name: 'class', known: () => threatClassParam(searchParams) !== null },
+    {
+      key: 'type',
+      name: 'record type',
+      known: knownRecordType,
+      instead: 'the threat scenarios are shown',
+    },
+    { key: 'change', name: 'kind of change', known: () => change !== null },
+    { key: 'tier', name: 'source trust level', known: () => tierFilter.length > 0 },
+    {
+      key: 'sort',
+      name: 'sort order',
+      known: (v) => threatSortFieldParam(v) === v,
+      instead: 'the most urgent records come first',
+    },
+    // With no sector known at all, a line of its own says so.
+    {
+      key: 'industry',
+      name: 'industry',
+      known: () => linkSectors.unknown.length === 0 || linkSectors.sectors.length === 0,
+      unknownPart: linkSectors.unknown.join(', '),
+      instead: 'it is left out',
+    },
+  ])
+  const dropUnknownValues = (keys: readonly string[]) =>
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        for (const [k, v] of Object.entries(withoutUnknown(keys, linkSectors.sectors)))
+          if (v) next.set(k, v)
+          else next.delete(k)
+        return next
+      },
+      { replace: true }
+    )
+
   // ── The notice band: what the catalog is, with the longer notes behind More ──
   const notice = simEmbed ? null : (
     <>
@@ -2262,6 +2309,15 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
           </div>
         }
       />
+      {unknownValues && (
+        <div data-notice>
+          <DeepLinkNotice
+            kind="not-found"
+            message={unknownValues.message}
+            onDismiss={() => dropUnknownValues(unknownValues.keys)}
+          />
+        </div>
+      )}
       {sectorNotice && (
         <div data-notice>
           <DeepLinkNotice

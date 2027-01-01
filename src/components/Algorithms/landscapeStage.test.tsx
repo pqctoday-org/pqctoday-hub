@@ -80,4 +80,18 @@ describe('the stage of a use case', () => {
     renderAt('&migration=draft')
     expect(listed()).toEqual([...ids(isPublished), ...ids(isInDraft)].sort())
   })
+
+  it('the words beside "Proposed" do not deny the drafts that the "PQC drafts" badge speaks of', () => {
+    const both = useCases.filter((u) => isInDraft(u) && u.pqcClaimBasis === 'proposed')
+    expect(both.length).toBeGreaterThan(0)
+    renderAt('&migration=in-draft')
+    for (const u of both) {
+      const card = cards().find((c) => c.dataset.useCase === u.useCaseId)!
+      expect(within(card).getByText(STAGE_LABEL['in-draft'])).toBeInTheDocument()
+      expect(
+        within(card).getByText(/early drafts, plans, studies or trials.*no published standard/)
+      ).toBeInTheDocument()
+      expect(card).not.toHaveTextContent(/no standard, finished or in progress/)
+    }
+  })
 })

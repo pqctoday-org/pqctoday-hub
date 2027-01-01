@@ -399,8 +399,8 @@ test('the Critical threats tour visits attacks and adds up on its last card', as
     await card.getByRole('button', { name: /Next stop|Finish/ }).click()
   }
   await expect(card).toContainText(new RegExp(`Critical attacks in ${total} buildings`))
-  // An attack without a story is no stop, and is named here instead.
-  await expect(card.locator('[data-tour-untold]')).toContainText('not on the tour')
+  // Every Critical attack has a story, so none is named here as left out.
+  await expect(card.locator('[data-tour-untold]')).toHaveCount(0)
   // The lines it speaks of have their colours explained beside them.
   await expect(card.locator('[data-link-key] li').first()).toBeVisible()
   // Map controls step aside for the tour, and come back when Escape ends it.

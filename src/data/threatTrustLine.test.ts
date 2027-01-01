@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
 import { lineageFor } from './threatClaimStatus'
-import { publishedAfter, trustLineFor, type TrustFacts } from './threatTrustLine'
+import {
+  checkedPartChangedOn,
+  publishedAfter,
+  threatTrustLine,
+  trustLineFor,
+  type TrustFacts,
+} from './threatTrustLine'
+import { threatsData } from './threatsData'
 
 const base: TrustFacts = {
   lastVerified: '2026-12-20',
@@ -13,6 +20,31 @@ const base: TrustFacts = {
 describe('the one trust line of a threat', () => {
   it('says when the record was checked, and nothing more when all is well', () => {
     expect(trustLineFor(base)).toBe('Checked against its source on 20 Dec 2026.')
+  })
+  it('says when a text or the source changed after the check', () => {
+    expect(trustLineFor({ ...base, changedOn: '2027-01-01' })).toBe(
+      'Checked against its source on 20 Dec 2026, before the last change.'
+    )
+    // Changed and checked on one day, or checked later: nothing to add.
+    expect(trustLineFor({ ...base, changedOn: '2026-12-20' })).not.toMatch(/last change/)
+    const on = new Date(2027, 0, 1)
+    expect(checkedPartChangedOn({ status: 'Updated', changedFields: ['mainSource'] }, on)).toBe(
+      '2027-01-01'
+    )
+    // The lessons or the severity changed: the check of the texts still stands.
+    expect(
+      checkedPartChangedOn({ status: 'Updated', changedFields: ['relatedModules'] }, on)
+    ).toBeUndefined()
+    expect(checkedPartChangedOn({ status: 'New', changedFields: ['mainSource'] }, on)).toBe(
+      undefined
+    )
+  })
+  it('holds for every published record', () => {
+    for (const t of threatsData) {
+      const changed = checkedPartChangedOn(t)
+      if (t.lastVerified && changed && changed > t.lastVerified)
+        expect(threatTrustLine(t), t.threatId).toMatch(/before the last change|a new check is due/)
+    }
   })
   it('asks for a new check when the source came out after the last one', () => {
     expect(trustLineFor({ ...base, published: '2026-12-29' })).toMatch(/a new check is due/)

@@ -1,6 +1,6 @@
 {
- "csv": "quantum_threats_hsm_industries_01012027_r7.csv",
- "generatedAt": "2027-01-01T08:21:44+00:00",
+ "csv": "quantum_threats_hsm_industries_01012027_r8.csv",
+ "generatedAt": "2027-01-01T08:39:44+00:00",
  "note": "Claim-ledger verdicts on each row's cited document, only where the verdict was reached on the file and exact claim text cited today. Verdict words only; no document text.",
  "rows": {
   "AUS-FIN-002": {
@@ -102,6 +102,26 @@
    },
    "evidenceSha256": "7ff5a740b8bc0d10"
   },
+  "CI-007": {
+   "claims": {
+    "main_source": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "MATCH"
+    },
+    "threat_description": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "supported"
+    },
+    "vetting_body": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "FOUND"
+    }
+   },
+   "evidenceSha256": "dba4051cf19460d8"
+  },
   "CLOUD-001": {
    "claims": {
     "crypto_at_risk": {
@@ -127,9 +147,28 @@
   },
   "CRIT-002": {
    "claims": {
+    "crypto_at_risk": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "supported"
+    },
     "main_source": {
      "decidedAt": "2026-11-12",
      "verdict": "MATCH"
+    },
+    "pqc_replacement": {
+     "basis": "second-source",
+     "decidedAt": "2027-01-01",
+     "primaryVerdict": "supported",
+     "secondSource": "US-CISA-PQC-OT-2024",
+     "verdict": "supported"
+    },
+    "threat_description": {
+     "basis": "second-source",
+     "decidedAt": "2027-01-01",
+     "primaryVerdict": "supported",
+     "secondSource": "US-CISA-PQC-OT-2024",
+     "verdict": "supported"
     }
    },
    "evidenceSha256": "9bad2cd46e74ca53"
@@ -237,6 +276,30 @@
    },
    "evidenceSha256": "e8c9b064ca103559"
   },
+  "CRYPTO-002": {
+   "claims": {
+    "crypto_at_risk": {
+     "basis": "second-source",
+     "decidedAt": "2027-01-01",
+     "primaryVerdict": "supported",
+     "secondSource": "Ethereum-Yellow-Paper",
+     "verdict": "supported"
+    },
+    "pqc_replacement": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "supported"
+    },
+    "threat_description": {
+     "basis": "second-source",
+     "decidedAt": "2027-01-01",
+     "primaryVerdict": "supported",
+     "secondSource": "Ethereum-Yellow-Paper",
+     "verdict": "supported"
+    }
+   },
+   "evidenceSha256": "cf2eacb5ab8d4ce3"
+  },
   "CRYPTO-003": {
    "claims": {
     "crypto_at_risk": {
@@ -263,6 +326,37 @@
     }
    },
    "evidenceSha256": "e8c9b064ca103559"
+  },
+  "EDU-005": {
+   "claims": {
+    "crypto_at_risk": {
+     "basis": "second-source",
+     "decidedAt": "2027-01-01",
+     "primaryVerdict": "supported",
+     "secondSource": "Post-quantum-cryptography-PQC-in-higher-education-quantum-se",
+     "verdict": "supported"
+    },
+    "pqc_replacement": {
+     "basis": "second-source",
+     "decidedAt": "2027-01-01",
+     "primaryVerdict": "supported",
+     "secondSource": "RFC-10024",
+     "verdict": "supported"
+    },
+    "threat_description": {
+     "basis": "second-source",
+     "decidedAt": "2027-01-01",
+     "primaryVerdict": "supported",
+     "secondSource": "Post-quantum-cryptography-PQC-in-higher-education-quantum-se",
+     "verdict": "supported"
+    },
+    "vetting_body": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "FOUND"
+    }
+   },
+   "evidenceSha256": "3ef8058bbf245d86"
   },
   "FIN-002": {
    "claims": {
@@ -370,6 +464,13 @@
   },
   "HLTH-002": {
    "claims": {
+    "crypto_at_risk": {
+     "basis": "second-source",
+     "decidedAt": "2027-01-01",
+     "primaryVerdict": "supported",
+     "secondSource": "HHS-HIPAA-Security-Rule-NPRM-2025",
+     "verdict": "supported"
+    },
     "main_source": {
      "decidedAt": "2026-09-24",
      "verdict": "MATCH"
@@ -387,6 +488,36 @@
    },
    "evidenceSha256": "777f2e43986e2936"
   },
+  "HSM-003": {
+   "claims": {
+    "crypto_at_risk": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "supported"
+    },
+    "main_source": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "MATCH"
+    },
+    "pqc_replacement": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "supported"
+    },
+    "threat_description": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "supported"
+    },
+    "vetting_body": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "FOUND"
+    }
+   },
+   "evidenceSha256": "0f735143806f56c4"
+  },
   "INSU-001": {
    "claims": {
     "crypto_at_risk": {
@@ -399,6 +530,11 @@
      "decidedAt": "2026-09-24",
      "verdict": "MATCH"
     },
+    "pqc_replacement": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "supported"
+    },
     "threat_description": {
      "basis": "codex-review",
      "codexLog": "cx-20260925T015312Z-50f5ef68",
@@ -407,6 +543,36 @@
     }
    },
    "evidenceSha256": "152028af9fd8f61a"
+  },
+  "INTE-001": {
+   "claims": {
+    "main_source": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "MATCH"
+    },
+    "pqc_replacement": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "supported"
+    },
+    "related_standards": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "FOUND"
+    },
+    "threat_description": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "supported"
+    },
+    "vetting_body": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "FOUND"
+    }
+   },
+   "evidenceSha256": "45ff9e6aaf034bd2"
   },
   "IOT-003": {
    "claims": {
@@ -455,6 +621,85 @@
     }
    },
    "evidenceSha256": "7d8428f6433221fa"
+  },
+  "LEG-003": {
+   "claims": {
+    "crypto_at_risk": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "supported"
+    },
+    "main_source": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "MATCH"
+    },
+    "pqc_replacement": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "supported"
+    },
+    "vetting_body": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "FOUND"
+    }
+   },
+   "evidenceSha256": "82186872b93bc7c5"
+  },
+  "MEDIA-002": {
+   "claims": {
+    "crypto_at_risk": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "supported"
+    },
+    "main_source": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "MATCH"
+    },
+    "pqc_replacement": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "supported"
+    },
+    "threat_description": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "supported"
+    }
+   },
+   "evidenceSha256": "ff79a35587224f79"
+  },
+  "PCI-010": {
+   "claims": {
+    "crypto_at_risk": {
+     "basis": "second-source",
+     "decidedAt": "2027-01-01",
+     "primaryVerdict": "supported",
+     "secondSource": "Post-Quantum-Payment-Card-Industry-Use-Cases-Card-Provisioni",
+     "verdict": "supported"
+    },
+    "main_source": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "MATCH"
+    },
+    "threat_description": {
+     "basis": "second-source",
+     "decidedAt": "2027-01-01",
+     "primaryVerdict": "supported",
+     "secondSource": "OSMP-Annual-Report-2023",
+     "verdict": "supported"
+    },
+    "vetting_body": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "FOUND"
+    }
+   },
+   "evidenceSha256": "03ae3c7def83c98b"
   },
   "RETAIL-001": {
    "claims": {
@@ -522,6 +767,112 @@
     }
    },
    "evidenceSha256": "87543ef079c822f1"
+  },
+  "TELCO-011": {
+   "claims": {
+    "crypto_at_risk": {
+     "basis": "second-source",
+     "decidedAt": "2027-01-01",
+     "primaryVerdict": "supported",
+     "secondSource": "GSMA-PQ01",
+     "verdict": "supported"
+    },
+    "main_source": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "MATCH"
+    },
+    "pqc_replacement": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "supported"
+    },
+    "related_standards": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "FOUND"
+    },
+    "threat_description": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "supported"
+    },
+    "vetting_body": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "FOUND"
+    }
+   },
+   "evidenceSha256": "952f1e5a78210221"
+  },
+  "TELCO-012": {
+   "claims": {
+    "crypto_at_risk": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "supported"
+    },
+    "main_source": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "MATCH"
+    },
+    "pqc_replacement": {
+     "basis": "second-source",
+     "decidedAt": "2027-01-01",
+     "primaryVerdict": "supported",
+     "secondSource": "3GPP-Post-Quantum-Cryptography-SA3-Overview",
+     "verdict": "supported"
+    },
+    "related_standards": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "FOUND"
+    },
+    "threat_description": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "supported"
+    },
+    "vetting_body": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "FOUND"
+    }
+   },
+   "evidenceSha256": "952f1e5a78210221"
+  },
+  "TELCO-013": {
+   "claims": {
+    "crypto_at_risk": {
+     "basis": "second-source",
+     "decidedAt": "2027-01-01",
+     "primaryVerdict": "supported",
+     "secondSource": "PQ-SUCI-MLKEM-Profile-C-2025",
+     "verdict": "supported"
+    },
+    "main_source": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "MATCH"
+    },
+    "related_standards": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "FOUND"
+    },
+    "threat_description": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "supported"
+    },
+    "vetting_body": {
+     "basis": "codex-review",
+     "decidedAt": "2027-01-01",
+     "verdict": "FOUND"
+    }
+   },
+   "evidenceSha256": "952f1e5a78210221"
   }
  },
  "source": "threats",

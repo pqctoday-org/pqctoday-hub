@@ -58,7 +58,8 @@ export function severityFromParam(raw: string | null, present: readonly string[]
 /**
  * The same query with the old record and severity keys rewritten to the URL contract's: `?id=` and
  * `?threat=` become `?open=`, `?criticality=` becomes `?severity=` (its slug). Anything else is kept.
- * `levels` are the criticality levels the page knows, so an unknown old value is dropped, not carried.
+ * `levels` are the criticality levels the page knows. An unknown value is carried as it is, so the
+ * page can say that it does not know it.
  */
 export function canonicalThreatParams(
   params: URLSearchParams,
@@ -70,9 +71,11 @@ export function canonicalThreatParams(
   next.delete('threat')
   if (id) next.set('open', id)
   if (next.has('criticality')) {
-    const level = severityFromParam(next.get('severity') ?? next.get('criticality'), levels)
+    const raw = next.get('severity') ?? next.get('criticality') ?? ''
+    const level = severityFromParam(raw, levels)
     next.delete('criticality')
     if (level) next.set('severity', severitySlug(level))
+    else if (raw && severitySlug(raw) !== 'all') next.set('severity', raw)
     else next.delete('severity')
   }
   return next
@@ -257,6 +260,8 @@ export function protocolLensSlug(label: string): string {
  * by slug or by label (case-insensitive). Null for absent or unknown values —
  * a stale or mistyped protocol leaves the lens off rather than filtering the
  * list to nothing. `protocols` is passed in so this module stays data-free.
+ *
+ * One word of a label is enough when no other label has it: "TLS" means "TLS / HTTPS".
  */
 export function resolveProtocolParam(
   param: string | null,
@@ -265,10 +270,14 @@ export function resolveProtocolParam(
   const raw = param?.trim()
   if (!raw) return null
   const slug = threatIndustrySlug(raw)
-  return (
-    protocols.find((p) => p.toLowerCase() === raw.toLowerCase() || protocolLensSlug(p) === slug) ??
-    null
+  const exact = protocols.find(
+    (p) => p.toLowerCase() === raw.toLowerCase() || protocolLensSlug(p) === slug
   )
+  if (exact) return exact
+  const byWord = protocols.filter(
+    (p) => slug.length >= 3 && protocolLensSlug(p).split('-').includes(slug)
+  )
+  return byWord.length === 1 ? byWord[0] : null
 }
 
 /** The slug in an industry anchor (`#industry-<slug>`). */

@@ -1,0 +1,4 @@
+{
+  "about": "Our English translations of source quotes that are in another language. Each entry has the quote exactly as the sources file holds it, its language code (lang), the language's English name (language) and our translation (english). A quote that changes loses its translation until it is translated again. The Globe page and the phone list both read this file.",
+  "translations": []
+}
