@@ -5,7 +5,7 @@
  * filter row, the At a glance tiles, the left facet column, the main block, named closed sections and
  * the one record viewer. Nothing sits between two slots.
  */
-import { Fragment, useState, useMemo, useEffect, type ReactNode } from 'react'
+import { Fragment, useRef, useState, useMemo, useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { AlgorithmComparison } from './AlgorithmComparison'
 import { NIST_ASD_SYMMETRIC_NOTE, NIST_ASD_SYMMETRIC_SOURCES } from './transitionGuidance'
@@ -15,6 +15,7 @@ import { IndustryLandscapeView } from './IndustryLandscapeView'
 import { AlgorithmValidationView } from './AlgorithmValidationView'
 import { AlgorithmCompareBar } from './AlgorithmCompareBar'
 import { AlgorithmComparisonPanel } from './AlgorithmComparisonPanel'
+import { comparisonParts } from './comparisonParts'
 import { TabIntro } from './TabIntro'
 import { transitionCounts } from './transitionCounts'
 import { AlgorithmsTabFrame, type AlgorithmsShell } from './AlgorithmsTabFrame'
@@ -39,6 +40,7 @@ import {
   tabIdOfParam,
   useAlgorithmExplorer,
 } from './useAlgorithmExplorer'
+import { useScrollReturn } from './useScrollReturn'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
@@ -49,7 +51,11 @@ import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { useScrollToDeepLinkTarget, deepLinkSelector } from '@/hooks/useScrollToDeepLinkTarget'
 import type { AlgorithmTransition } from '@/data/algorithmsData'
-import { getCatalogueFreshness, getWithheldCatalogueRows } from '@/data/pqcAlgorithmsData'
+import {
+  getCatalogueFreshness,
+  getWithheldCatalogueRows,
+  isClassical,
+} from '@/data/pqcAlgorithmsData'
 import {
   algoMatchesHighlight,
   highlightRowSelector,
@@ -74,22 +80,27 @@ import {
 } from '@/components/grammar'
 import { PILOT_ALGORITHMS } from '@/data/pilotGrammarCopy'
 
+/** What each role can do with the list, in a sentence or two. */
 const ALGO_PERSONA_HINTS: Record<PersonaId, string> = {
   executive:
-    'Start with published NIST standards. ML-KEM-768 and ML-DSA-65 are common general-purpose examples; CNSA 2.0 separately specifies stronger parameter sets for US National Security Systems.',
+    'Ask which of your systems still rely on RSA or elliptic curves, and whether their suppliers have a date for ML-KEM and ML-DSA. Under NIST guidance those classical algorithms are deprecated after 2030 and disallowed after 2035.',
   developer:
-    'Use the explicit maturity filters to separate published standards, pending selections, drafts, and candidates. Compare sizes, then measure the same operation on your target.',
+    'Before you swap an algorithm, check that the new keys, ciphertexts and signatures fit your buffers, packets and certificates: most are larger. Build on a published standard, and measure on your own target.',
   architect:
-    'Use the Transition tab to explore candidate paths from classical algorithms, then check protocol, API, key-lifecycle, and validation constraints.',
-  grc: 'Use the Transition tab to learn which standards and candidate migration paths may be relevant. This educational view does not determine applicability or product compliance.',
+    'Treat each path as a starting point, not a drop-in replacement. Check that your protocol already has a specification for the new algorithm, and that your keys can be rotated to it.',
+  grc: 'Use the transition dates to rank findings: a system on a listed classical algorithm needs a plan before the date its authority sets. This list does not decide which rules apply to you, and a standard here does not show that a product complies.',
   researcher:
-    'Detailed Comparison has the full parameter sets and cross-family security comparisons; Validation › Implementation Attacks has the side-channel and fault-injection notes per family.',
+    'Check the status and its source before you build on a scheme: some were withdrawn or not selected. Where a size or level is missing, take it from the specification, not from a neighbouring row.',
   'cert-engineer':
-    'Validation has known-answer tests you can run and implementation-attack notes per family. A CAVP algorithm validation is the prerequisite for a module certificate, not the certificate itself.',
-  ops: "Start with the Final status filter, then inspect reviewed deployment evidence. Check your exact product's documentation and validation status before deployment.",
+    'Plan the algorithm tests first. A CAVP validation of each algorithm comes before the module certificate; it is not the certificate itself.',
+  ops: "Find which of your services still negotiate these classical algorithms. Before you turn on a replacement, check your exact product's documentation and validation status.",
   curious:
-    'You unlocked the full comparison. Three common starting points from the published NIST standards (ML-KEM-768, ML-DSA-65, SLH-DSA-SHA2-128s) are pre-highlighted; the other rows are there to compare against.',
+    'These algorithms protect web pages, messages and software updates. A large quantum computer could break the classical ones; the replacements are designed to resist it. Three common starting points are marked: ML-KEM-768, ML-DSA-65 and SLH-DSA-SHA2-128s.',
 }
+
+/** The two lists behind this page, as a reader would call them. */
+const TRANSITION_DATA_NAME = 'PQC Today list of algorithm transitions'
+const CATALOGUE_DATA_NAME = 'PQC Today list of algorithms and parameter sets'
 
 const num = (n: number) => n.toLocaleString('en-GB')
 
@@ -137,6 +148,7 @@ export function AlgorithmsView({
     handleDetailModeChange,
     handleToggleCompare,
     handleToggleTransitionRow,
+    canCompareTransition,
     handleClearCompare,
     handleOpenComparison,
     handleExportCsv,
@@ -163,6 +175,10 @@ export function AlgorithmsView({
     transitionNotFound,
     closeTransition,
   } = explorer
+
+  // Back from a Library record, a lesson or another tab: the same place in the list.
+  const pageRef = useRef<HTMLDivElement>(null)
+  useScrollReturn(pageRef, !simEmbed)
 
   const catalogueFreshness = getCatalogueFreshness(metadata?.date)
   const catalogueQuality = useMemo(
@@ -362,9 +378,7 @@ export function AlgorithmsView({
       title: 'Post-Quantum Algorithms & Protocols',
       // Each tab draws its own Data source line under its list; Info goes to it.
       dataSource: {
-        name: `${transitionMetadata?.filename ?? 'algorithms_transitions.csv'}, ${
-          metadata?.filename ?? 'pqc_complete_algorithm_reference.csv'
-        }`,
+        name: `${TRANSITION_DATA_NAME}, ${CATALOGUE_DATA_NAME}`,
         updated: metadata?.date ?? transitionMetadata?.date,
         inPage: true,
       },
@@ -420,6 +434,8 @@ export function AlgorithmsView({
 
   // The count beside the title is the open tab's own list, whole: the filters change the strip below it.
   const headerCount = (() => {
+    // The simplified view shows no list, so it gives only the one number its card explains.
+    if (isCuriousPreview) return undefined
     switch (activeTab) {
       case 'transition':
         return {
@@ -509,41 +525,43 @@ export function AlgorithmsView({
     ) : null
   const notice = (
     <>
-      <NoticeLine
-        compact
-        notA={
-          isPhone
-            ? 'product or compliance advice'
-            : 'algorithm certification, product validation, compliance, or a performance prediction'
-        }
-        more={
-          <div className="flex flex-col gap-2">
-            <section aria-label="Educational boundary">
-              <strong className="text-foreground">Educational boundary.</strong> This explorer
-              compares algorithm standards, catalog records, protocol maturity, and tests included
-              in PQC Today. It does not certify an algorithm, validate a product, establish
-              compliance, or predict performance on your system. Follow each source and measure your
-              own implementation before making a deployment decision.
-            </section>
-            <section aria-label="Catalog evidence health" className="text-muted-foreground">
-              <p>
-                <strong className="text-foreground">Catalog evidence health:</strong>{' '}
-                {catalogueFreshness.label}. This is the imported file date, not proof that every row
-                was reviewed on that date. The source file does not yet record a row reviewer,
-                verification method, source locator, or next-review date.
-              </p>
-              <p className="mt-1" data-testid="catalogue-row-counts">
-                {algorithmData.length} catalog rows shown
-                {withheldTotal > 0 &&
-                  `; ${withheldTotal} withheld (${withheldParts.join(', ')}) because they cannot support a defensible comparison yet`}
-                . Of the rows shown, {catalogueQuality.missingSource} lack either a source
-                identifier or status link and {catalogueQuality.researchGaps} have at least one
-                missing or unresearched field. Open a row to inspect its available provenance.
-              </p>
-            </section>
-          </div>
-        }
-      />
+      <div ref={pageRef}>
+        <NoticeLine
+          compact
+          notA={
+            isPhone
+              ? 'product or compliance advice'
+              : 'algorithm certification, product validation, compliance, or a performance prediction'
+          }
+          more={
+            <div className="flex flex-col gap-2">
+              <section aria-label="Educational boundary">
+                <strong className="text-foreground">Educational boundary.</strong> This explorer
+                compares algorithm standards, catalog records, protocol maturity, and tests included
+                in PQC Today. It does not certify an algorithm, validate a product, establish
+                compliance, or predict performance on your system. Follow each source and measure
+                your own implementation before making a deployment decision.
+              </section>
+              <section aria-label="Catalog evidence health" className="text-muted-foreground">
+                <p>
+                  <strong className="text-foreground">Catalog evidence health:</strong>{' '}
+                  {catalogueFreshness.label}. This is the imported file date, not proof that every
+                  row was reviewed on that date. The source file does not yet record a row reviewer,
+                  verification method, source locator, or next-review date.
+                </p>
+                <p className="mt-1" data-testid="catalogue-row-counts">
+                  {algorithmData.length} catalog rows shown
+                  {withheldTotal > 0 &&
+                    `; ${withheldTotal} withheld (${withheldParts.join(', ')}) because they cannot support a defensible comparison yet`}
+                  . Of the rows shown, {catalogueQuality.missingSource} lack either a source
+                  identifier or status link and {catalogueQuality.researchGaps} have at least one
+                  missing or unresearched field. Open a row to inspect its available provenance.
+                </p>
+              </section>
+            </div>
+          }
+        />
+      </div>
       {algoNotFoundNotice}
       {transitionNotFoundNotice}
       {highlightNoticeEls}
@@ -787,8 +805,8 @@ export function AlgorithmsView({
   }
 
   // The snapshot the rows come from, under the list so its date stays next to the rows.
-  const dataLine = (file: { filename: string; date: Date | null } | null | undefined) =>
-    file ? <DataSourceLine name={file.filename} updated={file.date ?? undefined} /> : null
+  const dataLine = (name: string, file: { date: Date | null } | null | undefined) =>
+    file ? <DataSourceLine name={name} updated={file.date ?? undefined} /> : null
 
   const infoModal = (
     <AlgorithmInfoSection
@@ -874,7 +892,7 @@ export function AlgorithmsView({
         id: 'comparison',
         title: 'Comparison',
         summary: 'The picked rows side by side, with their classical baseline',
-        count: comparisonAlgos.length,
+        count: comparisonParts(comparisonAlgos, baselineAlgo).compared.length,
         defaultOpen: true,
         content: (
           <div ref={comparisonPanelRef}>
@@ -924,7 +942,8 @@ export function AlgorithmsView({
               filteredData={filteredTransitions}
               compareSet={compareSet}
               compareType={compareType}
-              maxCompareReached={compareKeys.length >= MAX_COMPARE - 1}
+              maxCompareReached={compareKeys.length >= MAX_COMPARE}
+              canPick={canCompareTransition}
               onToggleTransitionRow={handleToggleTransitionRow}
               onOpenRow={openTransition}
               onCloseRow={closeTransition}
@@ -947,11 +966,12 @@ export function AlgorithmsView({
               ))}
               .
             </p>
-            {dataLine(transitionMetadata)}
+            {dataLine(TRANSITION_DATA_NAME, transitionMetadata)}
             <AlgorithmCompareBar
               compareKeys={compareKeys}
               baselineName={baselineName}
               compareType={compareType}
+              classicalNames={comparisonAlgos.filter(isClassical).map((a) => a.name)}
               onRemove={(key) => handleToggleCompare(key)}
               onClearAll={handleClearCompare}
               onCompare={handleOpenComparison}
@@ -1049,7 +1069,7 @@ export function AlgorithmsView({
               onOpenAlgorithm={openAlgorithm}
               onClearFilters={slots.clearFilters}
             />
-            {dataLine(metadata)}
+            {dataLine(CATALOGUE_DATA_NAME, metadata)}
           </>
         }
         sections={sections}

@@ -124,7 +124,7 @@ test('phone Detailed Comparison supports a bounded three-pick comparison without
     .last()
     .click()
   // The comparison is one block of at most three columns: the fixed baseline and the two picks.
-  await expect(page.getByRole('heading', { name: /Comparing 2 Algorithms/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Comparing 2 algorithms/ })).toBeVisible()
   await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(2)
 
   const overflow = await page.evaluate(

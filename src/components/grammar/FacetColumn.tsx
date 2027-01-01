@@ -13,6 +13,8 @@ export interface FacetColumnItem {
   onToggle: (next: boolean) => void
   /** A hover note (why a row is lifted for the reader's role). */
   title?: string
+  /** Cannot be chosen now: it would show nothing. A chosen row can always be turned off. */
+  disabled?: boolean
   /** A small mark before the label (a dot for "has new or updated"). */
   mark?: React.ReactNode
   /** Put forward for the reader's role: a star before the label, always visible, with its note as the hover text. */
@@ -89,6 +91,7 @@ function Group({ group }: { group: FacetColumnGroup }) {
                 ) : undefined
               }
               title={it.title}
+              disabled={it.disabled && !it.pressed}
               pressed={it.pressed}
               onToggle={it.onToggle}
             />

@@ -29,6 +29,20 @@ export type AiAttackPart = (typeof AI_ATTACK_PARTS)[number]
 export const AI_ATTACK_SOURCE_KINDS = ['official', 'own-platform', 'vendor'] as const
 export type AiAttackSourceKind = (typeof AI_ATTACK_SOURCE_KINDS)[number]
 
+/**
+ * What a defense text is: advice the source gives; what the victim, a platform or an authority did;
+ * or what exposed the case. Advice is never written, or shown, as something that happened.
+ */
+export const AI_DEFENCE_KINDS = ['advice', 'done', 'caught'] as const
+export type AiDefenceKind = (typeof AI_DEFENCE_KINDS)[number]
+
+export interface AiAttackDefence {
+  kind: AiDefenceKind
+  /** What the source says, and no more. */
+  text: string
+  sourceUrl: string
+}
+
 export interface AiAttackRecord {
   id: string
   title: string
@@ -54,6 +68,11 @@ export interface AiAttackRecord {
   buildingIds: string[]
   /** City stories that retell it. */
   storyIds: string[]
+  /**
+   * What defends against the attack, from a source we read. `null`: we read the source and it gives
+   * none. Left out: not written yet, which the page says differently.
+   */
+  defence?: AiAttackDefence | null
 }
 
 /**
@@ -839,6 +858,12 @@ export function aiAttackProblems(records: readonly AiAttackRecord[]): string[] {
     if (r.basis === 'incident' && !(r.sourceKind && AI_ATTACK_SOURCE_KINDS.includes(r.sourceKind)))
       out.push(`${name}: an incident must say who reports it`)
     if (r.basis === 'research' && r.sourceKind) out.push(`${name}: research has no source kind`)
+    if (r.defence) {
+      if (!AI_DEFENCE_KINDS.includes(r.defence.kind)) out.push(`${name}: unknown kind of defense`)
+      if (!r.defence.text.trim()) out.push(`${name}: no defense text`)
+      if (!/^https:\/\//.test(r.defence.sourceUrl))
+        out.push(`${name}: the defense source address is not https`)
+    }
   }
   return out
 }

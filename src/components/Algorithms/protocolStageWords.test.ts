@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
 import { PROTOCOL_MATRIX, type DimensionStatus } from '@/data/pqcProtocolMatrix'
-import { specOwner, stageLabel, stageText } from './protocolStageWords'
+import {
+  protocolReviewNote,
+  specOwner,
+  stageFacts,
+  stageLabel,
+  stageText,
+} from './protocolStageWords'
 
 const row = (id: string) => {
   const found = PROTOCOL_MATRIX.find((r) => r.id === id)
@@ -39,5 +45,33 @@ describe('protocol stage words', () => {
     }
     expect([...words.na]).toEqual(['— N/A'])
     expect([...words.none]).toEqual(['✗ None'])
+  })
+
+  it('gives the open record the same stage words as its row, for every protocol', () => {
+    for (const r of PROTOCOL_MATRIX) {
+      const words = Object.values(r.dimensions).map((d) => stageLabel(d, specOwner(r)).word)
+      const facts = stageFacts(r)
+      expect(facts).toHaveLength(4)
+      facts.forEach((f, i) => expect(f.value.replace(/ \(stage \d of 7\)$/, '')).toBe(words[i]))
+      for (const f of facts) expect(f.label).not.toMatch(/Kem|Sig\b/)
+    }
+    expect(stageFacts(row('kerberos')).map((f) => f.value)).toEqual([
+      'Working group draft (stage 4 of 7)',
+      'Working group draft (stage 4 of 7)',
+      'Need identified (stage 1 of 7)',
+      expect.any(String),
+    ])
+  })
+
+  it('says "not yet reviewed" exactly where no check date is recorded', () => {
+    for (const r of PROTOCOL_MATRIX) {
+      const dates = Object.values(r.dimensions).filter((d) => d.lastReviewed)
+      const note = protocolReviewNote(r)
+      if (dates.length === 0) expect(note, r.id).toMatch(/^Not yet reviewed/)
+      else expect(note, r.id).toMatch(/^Checked against the cited documents: /)
+    }
+    expect(protocolReviewNote(row('pkcs11'))).toBe(
+      'Checked against the cited documents: Pure KEM, Pure signature (13 Dec 2026). The other stages have no check date recorded.'
+    )
   })
 })

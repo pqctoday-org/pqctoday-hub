@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import { ArrowRight, BookOpen, Earth, Images, ShieldCheck } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import {
+  Chip,
   Heading,
   RecordViewer,
   goPath,
@@ -24,7 +25,7 @@ import {
   aiAttackSourceLabel,
   caseDate,
 } from './aiAttackLabels'
-import { aiDefence, aiLessons } from './aiDefence'
+import { AI_ADVICE_NOTE, AI_DEFENCE_LABEL, aiDefences, aiLessons } from './aiDefence'
 import { LandscapeLinks } from './LandscapeLinks'
 import { aiCaseLinks, mergeRelated, relatedHref } from './threatRelatedItems'
 import { aiAttacksHref, threatsIndustryHref } from './threatsUrlParams'
@@ -76,7 +77,7 @@ function WorldLinks({ record }: { record: AiAttackRecord }) {
 
 /** What protects against the case, as far as the site says, and the lessons that teach it. */
 function Defence({ record }: { record: AiAttackRecord }) {
-  const defence = aiDefence(record)
+  const { own, story, none } = aiDefences(record)
   const lessons = aiLessons(record)
   return (
     <section
@@ -84,21 +85,45 @@ function Defence({ record }: { record: AiAttackRecord }) {
       data-testid="ai-defence"
     >
       <Heading className="type-eyebrow mb-2 flex items-center gap-2 text-heading">
-        <ShieldCheck size={14} aria-hidden="true" /> What protects against this
+        <ShieldCheck size={14} aria-hidden="true" /> Defense
       </Heading>
-      {defence ? (
-        <>
-          <p className="type-body">{defence.text}</p>
-          <p className="mt-1 type-small text-muted-foreground">
-            From our City story &ldquo;{defence.storyTitle}&rdquo;, which illustrates this case.
+      <div className="flex flex-col gap-3">
+        {own && (
+          <div data-testid="ai-defence-own" data-defence-kind={own.kind}>
+            <p className="mb-1 flex flex-wrap items-center gap-2 type-small font-semibold">
+              <Chip family="category" word={AI_DEFENCE_LABEL[own.kind].word} />
+              {AI_DEFENCE_LABEL[own.kind].heading}
+            </p>
+            <p className="type-body break-words">{own.text}</p>
+            {own.kind === 'advice' && (
+              <p className="mt-1 type-small text-muted-foreground">{AI_ADVICE_NOTE}</p>
+            )}
+            <p className="mt-1 type-small">
+              <a
+                href={own.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline max-md:inline-flex max-md:min-h-touch max-md:items-center"
+              >
+                Source: {new URL(own.sourceUrl).hostname.replace(/^www\./, '')}
+              </a>
+            </p>
+          </div>
+        )}
+        {story && (
+          <div data-testid="ai-defence-story">
+            <p className="type-body">{story.text}</p>
+            <p className="mt-1 type-small text-muted-foreground">
+              From our City story &ldquo;{story.storyTitle}&rdquo;, which illustrates this case.
+            </p>
+          </div>
+        )}
+        {none && (
+          <p className="type-body text-muted-foreground">
+            {none} These lessons teach how to protect against attacks like it.
           </p>
-        </>
-      ) : (
-        <p className="type-body text-muted-foreground">
-          This record does not name a defense yet. These lessons teach how to protect against
-          attacks like it.
-        </p>
-      )}
+        )}
+      </div>
       <ul className="mt-2 flex flex-col gap-1" aria-label="Lessons">
         {lessons.map((l) => (
           <li key={l.slug}>

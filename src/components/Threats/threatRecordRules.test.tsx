@@ -14,7 +14,7 @@ import { allCollectionReferences } from '@/data/referenceCollections'
 import { THREAT_CLAIM_STATUS } from '@/data/threatClaimStatus'
 import { threatsData } from '@/data/threatsData'
 import { AiAttackViewer } from './AiAttackViewer'
-import { aiDefence, aiLessons } from './aiDefence'
+import { aiDefences, aiLessons } from './aiDefence'
 import { landscapeUseCases } from './threatLandscape'
 import { ThreatViewerHost } from './ThreatViewerHost'
 
@@ -130,8 +130,11 @@ describe.each(AI_ATTACK_RECORDS.map((r) => [r.id, r] as const))('AI case %s', (_
     expect(landscape[0].getAttribute('href')).toMatch(/^\/algorithms\?tab=landscape/)
     // What protects against it: the defense a story states, or a plain "not named", and lessons.
     const defence = within(screen.getByTestId('ai-defence'))
-    const own = aiDefence(record)
-    expect(defence.getByText(own ? own.text : /does not name a defense yet/)).toBeInTheDocument()
+    const { own, story, none } = aiDefences(record)
+    expect([own, story, none].filter(Boolean).length).toBeGreaterThan(0)
+    for (const text of [own?.text, story?.text].filter((t) => t !== undefined))
+      expect(defence.getByText(text)).toBeInTheDocument()
+    if (none) expect(screen.getByTestId('ai-defence')).toHaveTextContent(none)
     expect(aiLessons(record).length).toBeGreaterThan(0)
     expect(defence.getAllByRole('link', { name: /^Lesson: / }).length).toBe(
       aiLessons(record).length

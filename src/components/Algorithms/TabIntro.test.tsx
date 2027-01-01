@@ -8,7 +8,7 @@ import { libraryData } from '@/data/libraryData'
 import { tierChip } from './algorithmChips'
 import { RowResourceLinks, rowResources } from './RowResourceLinks'
 import { isRejectedPath, pqcNameOf } from './transitionPaths'
-import { STATUS_WORDS, TAB_INTRO, TabIntro } from './TabIntro'
+import { LANDSCAPE_VIEW_INTRO, STATUS_WORDS, TAB_INTRO, TabIntro } from './TabIntro'
 
 describe('tab introductions', () => {
   it('opens every tab with at least one full sentence', () => {
@@ -29,6 +29,23 @@ describe('tab introductions', () => {
     expect(screen.getByText('What the status words mean')).toBeInTheDocument()
     rerender(<TabIntro tab="landscape" />)
     expect(screen.queryByText('What the status words mean')).not.toBeInTheDocument()
+  })
+})
+
+describe('the Industry Landscape views', () => {
+  it.each(['mechanism', 'construction', 'parameter'] as const)(
+    'the %s view says what to pick there, not "pick an industry"',
+    (view) => {
+      render(<TabIntro tab="landscape" view={view} />)
+      // eslint-disable-next-line security/detect-object-injection -- typed key of a constant map
+      expect(screen.getByText(LANDSCAPE_VIEW_INTRO[view].text)).toBeInTheDocument()
+      expect(screen.queryByText(/Pick an industry/)).toBeNull()
+    }
+  )
+
+  it('the Industry view keeps its own text', () => {
+    render(<TabIntro tab="landscape" view="industry" />)
+    expect(screen.getByText(/^Pick an industry/)).toBeInTheDocument()
   })
 })
 

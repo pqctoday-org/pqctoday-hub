@@ -186,6 +186,8 @@ export interface DataTableProps<T> extends BlockBase {
   childrenLabel?: (row: T, open: boolean, count: number) => string
   /** The table runs with the page: no inner scroll box (default: a 70vh box that scrolls). */
   flowing?: boolean
+  /** On a phone a card's meta line wraps instead of ending in an ellipsis. */
+  phoneWrapMeta?: boolean
   /** A row whose children must show (a link or a search reached one of them): open while this is true. */
   expandWhen?: (row: T) => boolean
 }
@@ -241,6 +243,7 @@ export function DataTable<T>({
   getChildren,
   childrenLabel,
   flowing = false,
+  phoneWrapMeta = false,
   expandWhen,
   restore,
   onLayoutChange,
@@ -364,6 +367,7 @@ export function DataTable<T>({
         key={`${path.join('>')}>${tag}`}
         tag={tag}
         className={depth > 0 ? 'ml-6' : undefined}
+        wrapMeta={phoneWrapMeta}
         title={
           phone('title')
             .map((c) => phoneText(c, r))
@@ -520,13 +524,25 @@ export interface CompareColumn {
 export interface CompareBlockProps extends BlockBase {
   /** The rows of the comparison. */
   fields: { key: string; label: string; numeric?: boolean }[]
-  /** Up to 3 columns; the URL holds them in ?compare=. */
+  /** Up to `maxColumns` columns; the URL holds them in ?compare=. */
   columns: CompareColumn[]
+  /**
+   * How many columns show (default 3). With more, each keeps a readable width and the table scrolls
+   * sideways in its own box when they do not fit.
+   */
+  maxColumns?: number
   onRemove: (id: string) => void
 }
 
-export function CompareBlock({ fields, columns, onRemove, ...frame }: CompareBlockProps) {
-  const cols = columns.slice(0, 3)
+export function CompareBlock({
+  fields,
+  columns,
+  onRemove,
+  maxColumns = 3,
+  ...frame
+}: CompareBlockProps) {
+  const cols = columns.slice(0, maxColumns)
+  const wide = maxColumns > 3
   return (
     <BlockFrame
       {...frame}
@@ -541,7 +557,11 @@ export function CompareBlock({ fields, columns, onRemove, ...frame }: CompareBlo
                 Field
               </th>
               {cols.map((c) => (
-                <th key={c.id} scope="col" className="px-3 py-2 text-left">
+                <th
+                  key={c.id}
+                  scope="col"
+                  className={cn('px-3 py-2 text-left', wide && 'min-w-[8rem] align-top')}
+                >
                   <span className="type-body font-semibold">{c.title}</span>{' '}
                   {c.note && <span className="type-eyebrow">{c.note}</span>}{' '}
                   {!c.fixed && (
@@ -561,13 +581,20 @@ export function CompareBlock({ fields, columns, onRemove, ...frame }: CompareBlo
           <tbody>
             {fields.map((f) => (
               <tr key={f.key} className="border-t border-border">
-                <th scope="row" className="type-eyebrow px-3 py-2 text-left">
+                <th
+                  scope="row"
+                  className={cn(
+                    'type-eyebrow px-3 py-2 text-left',
+                    // The row's name stays in view while its columns scroll past it.
+                    wide && 'sticky left-0 z-[1] bg-background align-top max-md:max-w-[6.5rem]'
+                  )}
+                >
                   {f.label}
                 </th>
                 {cols.map((c) => {
                   const v = c.values[f.key]
                   return (
-                    <td key={c.id} className="px-3 py-2">
+                    <td key={c.id} className={cn('px-3 py-2', wide && 'align-top')}>
                       {f.numeric ||
                       typeof v === 'number' ||
                       v === null ||

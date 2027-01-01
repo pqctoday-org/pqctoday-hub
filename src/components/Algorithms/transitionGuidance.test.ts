@@ -2,6 +2,8 @@
 import { describe, it, expect } from 'vitest'
 import { algorithmsData } from '@/data/algorithmsData'
 import {
+  hasClassicalPartDate,
+  hasNoEndDate,
   NIST_ASD_SYMMETRIC_NOTE,
   NIST_ASD_SYMMETRIC_SOURCES,
   transitionDateSource,
@@ -22,13 +24,27 @@ describe('transitionDateSource', () => {
     expect(transitionDateSource('2035 (Disallowed)', 'IETF')).toBe('not-recorded')
   })
 
-  it('clarifies IETF Hybrid KEM rows reflect NIST IR 8547 classical-component disallowance', () => {
-    expect(transitionDateSource('2035 (Disallowed)', 'IETF', 'Hybrid KEM')).toBe(
-      'ietf-hybrid-classical-nist-ir-8547'
-    )
-    expect(transitionDateSource('2035 (Disallowed)', 'IETF', 'Hybrid KEM (HPKE)')).toBe(
-      'ietf-hybrid-classical-nist-ir-8547'
-    )
+  it('a pair with a NIST-approved part has no end date; its classical part may have one', () => {
+    const pair = { function: 'Hybrid KEM', pqc: 'X25519MLKEM768 (Hybrid Level 3)' }
+    expect(hasNoEndDate({ ...pair, deprecationDate: '' })).toBe(true)
+    expect(hasClassicalPartDate({ ...pair, deprecationDate: '' })).toBe(false)
+    expect(hasNoEndDate({ ...pair, deprecationDate: '2035 (Disallowed)' })).toBe(false)
+    expect(hasClassicalPartDate({ ...pair, deprecationDate: '2035 (Disallowed)' })).toBe(true)
+    expect(hasClassicalPartDate({ ...pair, deprecationDate: '2040' })).toBe(false)
+  })
+
+  it('never says so without an approved part, or for a single algorithm', () => {
+    for (const row of [
+      { function: 'Hybrid KEM', pqc: 'ECDH-P384 + NTRU+ (KpqC Level 3)' },
+      { function: 'Hybrid KEM', pqc: 'X25519 + HQC-128' },
+      { function: 'Hybrid KEM with Access Control', pqc: 'Covercrypt (ETSI TS 104 015)' },
+      { function: 'Encryption/KEM', pqc: 'ML-KEM-768 (NIST Level 3)' },
+      { function: 'Composite Signature', pqc: 'ML-DSA-44-RSA2048-PSS' },
+    ])
+      for (const deprecationDate of ['', '2035 (Disallowed)']) {
+        expect(hasNoEndDate({ ...row, deprecationDate }), row.pqc).toBe(false)
+        expect(hasClassicalPartDate({ ...row, deprecationDate }), row.pqc).toBe(false)
+      }
   })
 
   it('leaves older or differently worded NIST dates unattributed', () => {

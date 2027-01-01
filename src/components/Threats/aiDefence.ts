@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * What protects against an AI case, from what the site already holds and nothing else: the "What
- * protects it" step of the City story that retells the case. A case with no such story says that no
- * defense is recorded for it, and offers the lessons instead.
+ * What protects against an AI case, from what the site already holds and nothing else: the record's
+ * own defense, then the "What protects it" step of the City story that retells the case. A case with
+ * neither says so, and offers the lessons.
  */
 import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
 import { storyById } from '@/components/World/cityStories'
-import { aiHadPart, type AiAttackRecord } from '@/data/aiAttackRecords'
+import {
+  aiHadPart,
+  type AiAttackDefence,
+  type AiAttackRecord,
+  type AiDefenceKind,
+} from '@/data/aiAttackRecords'
 import { findCollectionReference } from '@/data/referenceCollections'
 import { sectorLesson } from './threatLandscape'
 
@@ -23,6 +28,42 @@ export function aiDefence(record: Pick<AiAttackRecord, 'storyIds'>): AiDefence |
     if (story && fix) return { text: fix.text, storyTitle: story.title }
   }
   return null
+}
+
+/** How each kind is announced. Only "Done" and "Caught" speak of the case itself. */
+export const AI_DEFENCE_LABEL: Record<AiDefenceKind, { word: string; heading: string }> = {
+  advice: { word: 'Advice', heading: 'What the source recommends' },
+  done: { word: 'Done', heading: 'What was done in this case' },
+  caught: { word: 'Caught', heading: 'How this case was noticed' },
+}
+export const AI_ADVICE_NOTE = 'This is advice. It does not say that anyone did this in this case.'
+
+/** The source was read and gives no defense. True also of a theft, a fraud or a conviction. */
+export const AI_NO_DEFENCE_IN_SOURCE = 'The source does not say how to prevent a case like this.'
+/** Nobody has written the defense down yet: says nothing about the source. */
+export const AI_DEFENCE_NOT_WRITTEN = 'This record does not name a defense yet.'
+
+const plain = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+
+/** All the record can tell, in reading order; the story is left out when it only repeats the record. */
+export function aiDefences(record: Pick<AiAttackRecord, 'storyIds' | 'defence'>): {
+  own: AiAttackDefence | null
+  story: AiDefence | null
+  /** What to say when there is neither. */
+  none: string | null
+} {
+  const own = record.defence ?? null
+  const story = aiDefence(record)
+  const repeats =
+    own !== null &&
+    story !== null &&
+    (plain(own.text).includes(plain(story.text)) || plain(story.text).includes(plain(own.text)))
+  const missing = record.defence === null ? AI_NO_DEFENCE_IN_SOURCE : AI_DEFENCE_NOT_WRITTEN
+  return { own, story: repeats ? null : story, none: own || story ? null : missing }
 }
 
 export interface AiLesson {
