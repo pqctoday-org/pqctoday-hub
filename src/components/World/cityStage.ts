@@ -12,6 +12,7 @@ import {
   facingPoints,
   fitBest,
   hiddenFrom,
+  keepOverLand,
   type Hidden,
   type Lens,
   type ScreenRect,
@@ -40,6 +41,14 @@ const HOME_FURTHEST = 700
 const HOME_DIRECTION = new THREE.Vector3(0, 142, 158).normalize()
 /** How far the launch site's own island reaches from its middle. */
 const LAUNCH_ISLAND = 25
+/** The land a visitor may move about: the town's island and the launch site's. */
+const GROUNDS = {
+  ...LAND,
+  maxX: Math.max(
+    LAND.maxX,
+    ...ALL_BUILDINGS.filter((b) => b.id === 'launch-site').map((b) => b.x + LAUNCH_ISLAND)
+  ),
+}
 /** What the first view has to show: the town with every place in it, and the launch
  * site's island. The places count as tall enough for a marker with its name above it. */
 const HOME_POINTS = [
@@ -232,15 +241,25 @@ export function createStage(city: {
   let next: { place: CityBuilding | null; glide: boolean } | null = null
   /** The visitor has moved the camera since it last went somewhere by itself. */
   let moved = false
+  let steppedAt = 0
+  const eyeBefore = new THREE.Vector3()
   let complete = false
 
+  /** The City keeps turning for a moment after a drag. Going somewhere ends that, or it would arrive askew. */
+  const stopTurning = () => {
+    controls.enableDamping = false
+    controls.update()
+    controls.enableDamping = true
+  }
   const put = (stand: Stand) => {
     flight = null
+    stopTurning()
     controls.target.copy(stand.target)
     camera.position.copy(stand.target).add(stand.offset)
     aim(stand.at.x, stand.at.y)
   }
   const go = (stand: Stand) => {
+    stopTurning()
     const from: Stand = {
       target: controls.target.clone(),
       offset: camera.position.clone().sub(controls.target),
@@ -303,6 +322,8 @@ export function createStage(city: {
     flight = null
   })
 
+  /** What the camera turned about in the last drawing. */
+  const before = new THREE.Vector3()
   const lastSeen = new THREE.Matrix4()
   const lastLens = new THREE.Matrix4()
   let checkedAt = -Infinity
@@ -332,7 +353,9 @@ export function createStage(city: {
       stale = true
     },
     reframe: () => {
-      if (next) return
+      // About to go where it should. A place closed before the camera set off is not flown to.
+      if (next && (next.place?.id ?? null) === city.selected()) return
+      next = null
       const b = byId(city.selected())
       if (b) {
         if (!inSight(b)) stage.show(b)
@@ -384,7 +407,22 @@ export function createStage(city: {
         )
         if (k >= 1) flight = null
       }
+      // The turn after a drag dies away in the same time on a slow screen as on a fast one.
+      const passed = Math.min(1000, Math.max(1, now - steppedAt))
+      steppedAt = now
+      controls.dampingFactor = 1 - Math.pow(0.95, (passed * 60) / 1000)
+      eyeBefore.copy(camera.position)
       controls.update()
+      // What is left of it is too little to see: end it here.
+      if (!dragging && !flight && moved) {
+        const left = eyeBefore.distanceTo(camera.position) / controls.dampingFactor
+        if (left > 0 && left < controls.getDistance() * 3e-4) stopTurning()
+      }
+      if (moved && !flight) {
+        const by = Math.hypot(controls.target.x - before.x, controls.target.z - before.z)
+        keepOverLand(controls.target, camera.position, GROUNDS, by)
+      }
+      before.copy(controls.target)
       camera.updateMatrixWorld()
       city.haze(Math.max(0, controls.getDistance() - furthest))
       const changed =
@@ -397,6 +435,13 @@ export function createStage(city: {
       if (stale && !flight && now - checkedAt > CHECK_MS) {
         checkedAt = now
         stale = false
+        const seen = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse)
+        // Where the camera stands, what it turns about, and how it puts a point on the screen.
+        view.dataset.cityCamera = JSON.stringify({
+          eye: camera.position.toArray(),
+          target: controls.target.toArray(),
+          seen: seen.elements,
+        })
         const b = byId(city.selected())
         if (b) {
           const hidden = clearView(b, camera.position)

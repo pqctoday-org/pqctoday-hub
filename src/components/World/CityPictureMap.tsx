@@ -32,6 +32,7 @@ import {
   type MapView as View,
 } from './cityMapView'
 import { FOCUS_PAD_COLOR, PALETTE } from './cityPalette'
+import { LAND } from './cityLayout'
 import { CITY_PICTURE, mapName, onPicture } from './cityPicture'
 import { MAP_MACHINES } from './mapMachines'
 import {
@@ -289,6 +290,8 @@ export function CityPictureMap({
 
   /** Keyboard focus on a place outside the window brings it into view. */
   const reveal = (px: number, py: number) => {
+    // With numbers on it the map shows every place, and the list beside it takes the keyboard.
+    if (numbered) return
     const x = left + px * w
     const y = top + py * h
     if (x < 60 || x > size.w - 60 || y < (phone ? 40 : insetTop) || y > size.h - 60)
@@ -538,10 +541,13 @@ export function CityPictureMap({
               // The numbered list under the map holds the same places as full-size buttons.
               aria-hidden={numbered || undefined}
               tabIndex={numbered ? -1 : undefined}
-              className={`group absolute flex h-auto min-h-0 min-w-touch gap-0 whitespace-normal p-0 hover:bg-transparent -translate-x-1/2 cursor-pointer flex-col items-center rounded-lg focus-visible:outline-none ${
+              className={`group absolute flex h-auto min-h-0 min-w-touch gap-0 whitespace-normal p-0 hover:bg-transparent -translate-x-1/2 cursor-pointer flex-col items-center rounded-lg focus-visible:outline-none pointer-events-none *:pointer-events-auto ${
                 faded ? 'opacity-40' : ''
-              } ${selected ? 'z-20' : 'z-10 hover:z-20 focus-visible:z-20'}`}
+              } ${selected ? 'z-30' : 'z-(--row) hover:z-30 focus-visible:z-30'}`}
               style={{
+                // A name hangs under its building, over the roofs of the place to the south: it is on top
+                // there, so that a click on a name always opens its own place.
+                ['--row' as string]: 10 + rowOf(b),
                 left: `${px * 100}%`,
                 top: `${yTop * 100}%`,
                 width: `${Math.max(0.045, x1 - x0) * 100}%`,
@@ -640,7 +646,7 @@ export function CityPictureMap({
               variant="ghost"
               data-map-machine={m.id}
               aria-label={`${m.name}. ${m.opens.label}`}
-              className={`absolute z-10 flex h-auto min-h-touch p-0 hover:bg-transparent -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center hover:z-20 focus-visible:z-20 ${
+              className={`absolute z-20 flex h-auto min-h-touch p-0 hover:bg-transparent -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center hover:z-30 focus-visible:z-30 ${
                 isFaded(owner) ? 'opacity-40' : ''
               }`}
               style={{ left: `${px * 100}%`, top: `${py * 100}%` }}
@@ -736,6 +742,9 @@ export function CityPictureMap({
     </div>
   )
 }
+
+/** How far north a place is, from 0 to 9. */
+const rowOf = (b: CityBuilding) => Math.round((9 * (LAND.maxZ - b.z)) / (LAND.maxZ - LAND.minZ))
 
 const GROUP_LINE = {
   life: 'border-city-life',

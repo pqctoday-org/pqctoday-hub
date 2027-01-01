@@ -7,6 +7,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ALL_BUILDINGS } from './cityBuildings'
 import {
+  LOWEST_EYE,
   PLACE_ANGLES,
   chooseAngle,
   cornersOf,
@@ -15,6 +16,7 @@ import {
   fitBest,
   fitInto,
   hiddenFrom,
+  keepOverLand,
   lineMeets,
   pileOf,
   type Solid,
@@ -98,6 +100,38 @@ describe('fitting a place on the screen', () => {
     const narrow = { x: 0, y: 0, w: 60, h: 700 }
     const direction = directionOf({ turn: 0, rise: 38 })
     expect(fitBest(points, centre, direction, lens, [narrow, rect]).rect).toBe(rect)
+  })
+})
+
+describe('a City that is moved about', () => {
+  const land = { minX: -90, maxX: 90, minZ: -90, maxZ: 100 }
+
+  it('stays under the camera, however far it is pushed', () => {
+    const target = v(400, 9, -700)
+    const eye = v(400, 13, -676)
+    keepOverLand(target, eye, land, 50)
+    expect(target.x).toBeLessThan(110)
+    expect(target.z).toBeGreaterThan(-110)
+    expect(target.y).toBe(0)
+    // The camera goes along, so the City is seen from the same side.
+    expect(eye.clone().sub(target).toArray()).toEqual([0, 4, 24])
+  })
+
+  it('never lets the camera under the surface', () => {
+    const target = v(0, 0, 0)
+    const eye = v(0, -40, 60)
+    keepOverLand(target, eye, land, 0)
+    expect(eye.y).toBe(LOWEST_EYE)
+  })
+
+  it('leaves a camera over the land where it is', () => {
+    const target = v(10, 6, 20)
+    const eye = v(10, 30, 60)
+    keepOverLand(target, eye, land, 0)
+    expect([target.toArray(), eye.toArray()]).toEqual([
+      [10, 6, 20],
+      [10, 30, 60],
+    ])
   })
 })
 

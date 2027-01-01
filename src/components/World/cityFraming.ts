@@ -148,6 +148,30 @@ export function hiddenFrom(
   return { share: lost / points.length, by }
 }
 
+/** How far past the land the point the camera turns about may be moved. */
+const AROUND = 12
+/** The camera is never lower than this: above the street, the quay and the waves. */
+export const LOWEST_EYE = 3
+
+/**
+ * Keep the camera over the City: what it turns about stays on the land or close to it, and comes down to
+ * the ground as it is moved about; the camera moves along with it and stays above the surface.
+ * `moved` is how far it was moved since the last time.
+ */
+export function keepOverLand(
+  target: THREE.Vector3,
+  eye: THREE.Vector3,
+  land: { minX: number; maxX: number; minZ: number; maxZ: number },
+  moved: number
+): void {
+  const offset = eye.clone().sub(target)
+  target.x = Math.min(land.maxX + AROUND, Math.max(land.minX - AROUND, target.x))
+  target.z = Math.min(land.maxZ + AROUND, Math.max(land.minZ - AROUND, target.z))
+  target.y = Math.max(0, target.y - Math.max(0, moved) / 2)
+  eye.copy(target).add(offset)
+  eye.y = Math.max(LOWEST_EYE, eye.y)
+}
+
 export interface Framing {
   /** How far the camera stands from what it turns about. */
   distance: number
