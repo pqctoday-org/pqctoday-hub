@@ -28,6 +28,7 @@ describe('the people of the City', () => {
   })
 
   it('keep off the roads', () => {
+    const onRoad: string[] = []
     for (const p of people)
       for (const { x, z } of placesOf(p))
         for (const s of cityStreets()) {
@@ -35,8 +36,9 @@ describe('the people of the City', () => {
             x > Math.min(s.x1, s.x2) - ROAD / 2 - 0.05 && x < Math.max(s.x1, s.x2) + ROAD / 2 + 0.05
           const inZ =
             z > Math.min(s.z1, s.z2) - ROAD / 2 - 0.05 && z < Math.max(s.z1, s.z2) + ROAD / 2 + 0.05
-          expect(inX && inZ, `${p.posture} ${x},${z}`).toBe(false)
+          if (inX && inZ) onRoad.push(`${p.posture} ${x},${z}`)
         }
+    expect(onRoad).toEqual([])
   })
 
   it('do not walk through what stands on the pavement', () => {
@@ -45,13 +47,15 @@ describe('the people of the City', () => {
         q.model
       )
     )
+    // One assertion for all: millions of single ones take half a minute on a slow machine.
+    const hits: string[] = []
     for (const p of people.filter((q) => q.posture !== 'sit'))
       for (const { x, z } of placesOf(p))
         for (const q of standing)
-          expect(
-            Math.hypot(q.x - x, q.z - z),
-            `${p.posture} ${x},${z} by ${q.model}`
-          ).toBeGreaterThan(0.33)
+          if (!(Math.hypot(q.x - x, q.z - z) > 0.33))
+            hits.push(`${p.posture} ${x},${z} by ${q.model}`)
+    expect(standing.length).toBeGreaterThan(0)
+    expect(hits).toEqual([])
   })
 
   it('leave the robots and the rovers their way', () => {
