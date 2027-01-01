@@ -29,6 +29,14 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.262.1] - 2027-01-01
+
+Fixes message-label overlap in the TLS 1.3 handshake diagram in the TLS Basics Learn module.
+
+### Fixed
+
+- **TLS 1.3 handshake diagram labels no longer overlap across rows** [view:/learn] [persona:developer] [persona:architect] [persona:ops] [persona:curious]: kept handshake message labels in normal layout flow inside the TLS Basics module diagram so adjacent exchange rows remain readable at every viewport width.
+
 ## [4.262.0] - 2027-01-01
 
 63 more Learn modules gain code-based diagrams with Show as table views alongside site-wide visual polish, the 3D City gains newly modelled buildings, realistic materials, trees and an evening mode alongside check questions and keyboard navigation, the Threats page expands to cover both Quantum and AI attack scenarios with 38 AI cases and 25 new quantum scenarios, and national algorithm, sector, Globe and reference data are updated.
