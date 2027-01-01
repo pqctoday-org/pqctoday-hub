@@ -172,7 +172,7 @@ function buildImplAssuranceRungs(): ClaimLadderRung[] {
       doesNotProve:
         'Does not verify constant-time binary execution, side-channel leakage resistance, zeroization, or fault-injection countermeasures.',
       checkHow:
-        'Pair ACVP certificates with CI disassembly gates banning secret-path DIV/branches and valid-vs-tampered timing tests on the shipping binary.',
+        'Pair the CAVP validation certificate (earned through ACVP testing) with CI disassembly gates banning secret-path DIV/branches and valid-vs-tampered timing tests on the shipping binary.',
     },
     {
       id: 'impl-rung-tvla',
