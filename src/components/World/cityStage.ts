@@ -37,6 +37,8 @@ const SOLID_AGAIN = 0.02
 const CHECK_MS = 200
 /** One card may close and the next open a moment after the City was asked to fit its free room. */
 const CARDS_SETTLE_MS = 1000
+/** The same where drawing is slow, in drawings. */
+const CARDS_SETTLE_DRAWINGS = 12
 
 const HOME = new THREE.Vector3(4, 0, 4)
 const HOME_FURTHEST = 700
@@ -258,6 +260,7 @@ export function createStage(city: {
   /** The visitor has moved the camera since it last went somewhere by itself. */
   let moved = false
   let reframedAt = -Infinity
+  let drawnSince = Infinity
   let steppedAt = 0
   const eyeBefore = new THREE.Vector3()
   let complete = false
@@ -372,10 +375,12 @@ export function createStage(city: {
       stale = true
     },
     panelsMoved: () => {
-      if (performance.now() - reframedAt < CARDS_SETTLE_MS) stage.reframe()
+      if (performance.now() - reframedAt < CARDS_SETTLE_MS || drawnSince < CARDS_SETTLE_DRAWINGS)
+        stage.reframe()
     },
     reframe: () => {
       reframedAt = performance.now()
+      drawnSince = 0
       // About to go where it should. A place closed before the camera set off is not flown to.
       if (next && (next.place?.id ?? null) === city.selected()) return
       next = null
@@ -394,6 +399,7 @@ export function createStage(city: {
       }
     },
     step: (now, loaded) => {
+      drawnSince++
       if (loaded && !complete) {
         // The buildings around the open place are known now, and may stand in front of it.
         complete = true
