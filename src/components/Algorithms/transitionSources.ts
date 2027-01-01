@@ -6,7 +6,13 @@
  */
 import { algorithmsData, type AlgorithmTransition } from '@/data/algorithmsData'
 import { resolveLibraryRef } from './libraryRef'
-import { transitionDateSource } from './transitionGuidance'
+import { symmetricDateRule } from './symmetricDateSources'
+import {
+  COMBINED_NO_END_DATE,
+  hasClassicalPartDate,
+  hasNoEndDate,
+  transitionDateSource,
+} from './transitionGuidance'
 
 export interface RowSource {
   /** The document's own short name: "NIST IR 8547". */
@@ -63,11 +69,25 @@ export function statusSource(
 /** Dates that carry their own document in the row: a national body's list gives both. */
 type DatedRow = Pick<
   AlgorithmTransition,
-  'deprecationDate' | 'region' | 'function' | 'status' | 'statusUrl' | 'statusTier'
+  | 'classical'
+  | 'pqc'
+  | 'deprecationDate'
+  | 'region'
+  | 'function'
+  | 'status'
+  | 'statusUrl'
+  | 'statusTier'
 >
 
 export type DateSource =
-  | { kind: 'document'; source: RowSource }
+  | {
+      kind: 'document'
+      source: RowSource
+      /** When the line says more than "Date set by": what each document covers, in order. */
+      parts?: { lead: string; source: RowSource }[]
+      /** A sentence on the part of the date that no recorded document covers. */
+      gap?: string
+    }
   /** The row has a date and the data does not record who set it. */
   | { kind: 'not-recorded' }
   /** There is no date to source. */
@@ -82,9 +102,27 @@ const OPEN_DATE = /^TBD\b/
  */
 export function dateSource(t: DatedRow, rows: readonly DatedRow[] = algorithmsData): DateSource {
   const date = t.deprecationDate.trim()
+  if (hasNoEndDate(t) || hasClassicalPartDate(t)) {
+    const source = sourceFor('NIST IR 8547', IR_8547_PDF)
+    return { kind: 'document', source, parts: [{ lead: 'Source:', source }] }
+  }
   if (!date || OPEN_DATE.test(date)) return { kind: 'none' }
-  const nist = transitionDateSource(t.deprecationDate, t.region, t.function)
-  if (nist === 'nist-ir-8547' || nist === 'ietf-hybrid-classical-nist-ir-8547')
+  const rule = symmetricDateRule(t)
+  if (rule) {
+    const parts = rule.parts.map((p) => ({ lead: p.lead, source: sourceFor(p.label, p.url) }))
+    if (!rule.gap) return { kind: 'document', source: parts[0].source, parts }
+    // The missing document counts once the Library holds it.
+    const source = sourceFor(rule.gap.document.label, rule.gap.document.url)
+    return source.inLibrary
+      ? {
+          kind: 'document',
+          source: parts[0].source,
+          parts: [...parts, { lead: rule.gap.document.lead, source }],
+        }
+      : { kind: 'document', source: parts[0].source, parts, gap: rule.gap.sentence }
+  }
+  const nist = transitionDateSource(t.deprecationDate, t.region)
+  if (nist === 'nist-ir-8547')
     return { kind: 'document', source: sourceFor('NIST IR 8547', IR_8547_PDF) }
   if (nist === 'not-recorded') return { kind: 'not-recorded' }
   const guidance = [t, ...rows].find(
@@ -104,4 +142,15 @@ export function readerDate(label: string): string {
     .replace(/^TBD\s*[—-]\s*(.+)$/, 'No date set yet ($1)')
     .replace(/\bnational standard TBD\b/, 'national standard not published yet')
     .replace(/~(?=\d{4})/g, 'about ')
+}
+
+const NO_DATE = 'No transition date is published'
+
+/** The transition date as the page prints it, with words for a row that has none. */
+export function transitionDateWords(
+  t: Pick<AlgorithmTransition, 'function' | 'pqc' | 'deprecationDate'>
+): string {
+  if (hasNoEndDate(t)) return COMBINED_NO_END_DATE
+  if (hasClassicalPartDate(t)) return `Classical part: ${readerDate(t.deprecationDate)}`
+  return readerDate(t.deprecationDate) || NO_DATE
 }
