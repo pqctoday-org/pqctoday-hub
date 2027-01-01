@@ -67,6 +67,7 @@ import {
 import { buildWorldSearchIndex, type WorldSearchEntry } from './worldSearch'
 import { mapName } from './cityPicture'
 import { pileOf, type Solid } from './cityFraming'
+import { buildBats } from './cityBats'
 import { createNames } from './cityNames'
 import { createStage, type CityStage } from './cityStage'
 import { createGhosts } from './cityGhosts'
@@ -2027,7 +2028,6 @@ export function CityView({
         train.position.x = tx
         shadeTrain()
 
-        bats.update(elapsedSec)
         people.step(elapsedSec)
         // Street cars, buses, and river cargo boats (in-place InstancedMesh transform updates).
         for (const group of movingVehicles) {
@@ -2130,6 +2130,7 @@ export function CityView({
           if (group.targets) group.targets.boundingSphere = null
         }
       }
+      bats.update(reducedMotion ? 1 : (now - trainStart) / 1000, camera.position)
       // In quantum mode, links into a selected shared building pulse red: a break there spreads.
       const sel = viewRef.current.selectedId
       for (const l of linkLines) {
@@ -3015,47 +3016,4 @@ function buildTrain(): THREE.Group {
   }
 
   return train
-}
-
-/** Bats streaming east from under the Congress Avenue bridge, one instanced draw. */
-function buildBats(count = 130) {
-  const wings = new THREE.BufferGeometry()
-  // Two raised wings; squeezing them vertically makes them beat.
-  wings.setAttribute(
-    'position',
-    new THREE.Float32BufferAttribute(
-      [-0.12, 0, 0, 0.14, 0, 0, -0.1, 0.2, 0.42, -0.12, 0, 0, -0.1, 0.2, -0.42, 0.14, 0, 0],
-      3
-    )
-  )
-  const mat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(PALETTE.steel).multiplyScalar(0.35),
-    side: THREE.DoubleSide,
-  })
-  const mesh = new THREE.InstancedMesh(wings, mat, count)
-  mesh.frustumCulled = false
-  const m = new THREE.Matrix4()
-  const q = new THREE.Quaternion()
-  const up = new THREE.Vector3(0, 0, 1)
-  const at = new THREE.Vector3()
-  const size = new THREE.Vector3()
-  const update = (t: number) => {
-    for (let i = 0; i < count; i++) {
-      const seed = i * 2.399
-      const u = (t * 0.045 + i / count) % 1
-      const spread = 0.8 + 5 * u
-      at.set(
-        2 + 34 * u + Math.sin(seed * 3 + t * 0.7) * spread * 0.5,
-        0.9 + 13 * Math.pow(u, 1.4) + Math.sin(seed + t * 1.3) * spread * 0.35,
-        RIVER_Z + Math.cos(seed * 1.7 + t * 0.5) * spread
-      )
-      const s = 0.95 * Math.min(1, u * 9, (1 - u) * 6)
-      size.set(s, s * Math.sin(t * 14 + seed), s)
-      q.setFromAxisAngle(up, 0.35)
-      mesh.setMatrixAt(i, m.compose(at, q, size))
-    }
-    mesh.instanceMatrix.needsUpdate = true
-  }
-  update(1)
-  return { mesh, update }
 }
