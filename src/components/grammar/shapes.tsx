@@ -213,7 +213,7 @@ export interface ListPageProps {
 }
 
 /**
- * How far the open record reaches over the page, in px (0 with none open, or below 1,280 px where it
+ * How far the open record reaches over the page, in px (0 with none open, or below 1,024 px where it
  * covers the list on purpose). Measured: the page is centred, so it depends on the window and the menu.
  */
 function useViewerRoom(ref: React.RefObject<HTMLElement | null>, on: boolean): number {
@@ -227,7 +227,7 @@ function useViewerRoom(ref: React.RefObject<HTMLElement | null>, on: boolean): n
     const measure = () => {
       const viewer = root.querySelector<HTMLElement>(':scope > [data-record-viewer]')
       const over =
-        viewer && window.innerWidth >= 1280
+        viewer && window.innerWidth >= 1024
           ? root.getBoundingClientRect().right - viewer.getBoundingClientRect().left + 16
           : 0
       setRoom(Math.max(0, Math.round(over)))
@@ -330,13 +330,16 @@ export function ListPage({
         data-split-preview={splitPreview && Boolean(viewer) ? 'true' : undefined}
         className={cn(
           'grid gap-5',
-          facets && splitPreview && viewer
-            ? 'lg:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)_420px]'
-            : facets
-              ? 'lg:grid-cols-[200px_minmax(0,1fr)]'
-              : splitPreview && viewer
-                ? 'xl:grid-cols-[minmax(0,1fr)_420px]'
-                : ''
+          facets && roomForViewer > 0
+            ? // Below 1,280 px the open record takes the place of the filters, not of the list.
+              'xl:grid-cols-[200px_minmax(0,1fr)]'
+            : facets && splitPreview && viewer
+              ? 'lg:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)_420px]'
+              : facets
+                ? 'lg:grid-cols-[200px_minmax(0,1fr)]'
+                : splitPreview && viewer
+                  ? 'xl:grid-cols-[minmax(0,1fr)_420px]'
+                  : ''
         )}
       >
         {facets && (
@@ -345,6 +348,7 @@ export function ListPage({
             data-shape-slot="facets"
             className={cn(
               'lg:border-r lg:border-border lg:pr-4',
+              roomForViewer > 0 && 'lg:max-xl:hidden',
               stickyFacets &&
                 'lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto'
             )}
