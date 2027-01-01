@@ -39,7 +39,12 @@ import {
   samePlaceRecords,
   siteDisplayName,
 } from '../globePlaceNames'
-import { sourceStatement, withoutMapNotes } from '../globeMapNotes'
+import {
+  sourceStatement,
+  translationOf,
+  withoutMapNotes,
+  type QuoteTranslation,
+} from '../globeMapNotes'
 import { countryLine, globePlace, NO_AI_SCENE, type PlaceScene } from '../globePlaces'
 import { CountryFlag } from '@/components/common/CountryFlag'
 import { globeRecordCards } from '../globeRecordCards'
@@ -79,6 +84,18 @@ const SOURCES_BY_RECORD = (() => {
   return m
 })()
 
+/** A quote in another language, said to be so, with our English translation under it. */
+function InEnglish({ translation }: { translation: QuoteTranslation }) {
+  return (
+    <span className="mt-0.5 block not-italic text-fg2">
+      <span className="font-semibold">
+        In English (our translation from {translation.language}):
+      </span>{' '}
+      {translation.english}
+    </span>
+  )
+}
+
 function RecordProvenance({ recordId, illustrative }: { recordId: string; illustrative: boolean }) {
   const state = evidenceState(recordId)
   const sources = SOURCES_BY_RECORD.get(recordId) ?? []
@@ -95,25 +112,31 @@ function RecordProvenance({ recordId, illustrative }: { recordId: string; illust
       {sources.length > 0 && (
         <Expander title={sources.length === 1 ? 'Source' : `Sources (${sources.length})`} compact>
           <ul className="mt-1 grid gap-1.5 text-xs">
-            {sources.map((src) => (
-              <li
-                key={src.sourceRowId}
-                className="rounded-lg border border-border bg-background p-2 text-fg2"
-              >
-                {src.quoteFound && src.quote.trim() && (
-                  <p className="italic text-foreground">&ldquo;{src.quote}&rdquo;</p>
-                )}
-                <a
-                  href={src.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-1 inline-flex items-center gap-0.5 font-medium text-primary hover:underline"
+            {sources.map((src) => {
+              const translation = translationOf(src.quote)
+              return (
+                <li
+                  key={src.sourceRowId}
+                  className="rounded-lg border border-border bg-background p-2 text-fg2"
                 >
-                  {src.title || 'Source document'}
-                  <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden />
-                </a>
-              </li>
-            ))}
+                  {src.quoteFound && src.quote.trim() && (
+                    <p className="italic text-foreground">
+                      <span lang={translation?.lang}>&ldquo;{src.quote}&rdquo;</span>
+                      {translation && <InEnglish translation={translation} />}
+                    </p>
+                  )}
+                  <a
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 inline-flex items-center gap-0.5 font-medium text-primary hover:underline"
+                  >
+                    {src.title || 'Source document'}
+                    <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden />
+                  </a>
+                </li>
+              )
+            })}
           </ul>
         </Expander>
       )}
@@ -280,12 +303,14 @@ function RecordLine({
   detail: string
   claim: string
 }) {
-  const { says, quote } = sourceStatement(recordId, claim)
+  const { says, quote, translation } = sourceStatement(recordId, claim)
   if (withoutMapNotes(detail) || says)
     return <p className="text-xs text-foreground">{withoutMapNotes(detail) || says}</p>
   return quote ? (
     <p className="text-xs text-foreground">
-      <span className="font-semibold">What the source says:</span> &ldquo;{quote}&rdquo;
+      <span className="font-semibold">What the source says:</span>{' '}
+      <span lang={translation?.lang}>&ldquo;{quote}&rdquo;</span>
+      {translation && <InEnglish translation={translation} />}
     </p>
   ) : null
 }
