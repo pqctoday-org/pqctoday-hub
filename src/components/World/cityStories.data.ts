@@ -614,9 +614,9 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     useCaseId: 'id-emrtd-passport',
     recordId: 'ICAO-TAG-TRIP-5-WP-18',
     cause:
-      'A future quantum computer recovers the RSA or ECDSA signing key of the passport issuer, letting a forger make a passport chip that passes the automated gate.',
+      'A future quantum computer recovers the RSA or ECDSA signing key of the passport issuer, letting forgers make a passport chip that passes the automated gate.',
     gain: {
-      actor: 'Forger',
+      actor: 'Forgers',
       gain: 'They let people cross borders under false identities.',
     },
     steps: [
@@ -634,8 +634,8 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       },
       {
         phase: 'attacker',
-        title: 'The forger signs passport chips',
-        text: 'With the issuer’s signing key, the forger signs passport chips that border checks elsewhere accept as genuine.',
+        title: 'The forgers sign passport chips',
+        text: 'With the issuer’s signing key, the forgers sign passport chips that border checks elsewhere accept as genuine.',
         image: 'passport_gate-attacker.webp',
       },
       {
@@ -1721,7 +1721,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'Other networks may miss it',
-        text: 'Other providers are less likely to spot the calls as false. They cannot see who placed a call, so they rely on the first carrier’s mark. The carrier was set to pay a $1 million civil penalty.',
+        text: 'Other providers are less likely to spot the calls as false. They usually cannot see who placed a call, so they rely on the first carrier’s mark. The carrier was set to pay a $1 million civil penalty.',
         image: 'telecom-ai-impact.webp',
       },
       {
@@ -1860,7 +1860,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'A demand for money',
-        text: 'At least 17 organizations were targeted, including in healthcare. Some ransom demands passed $500,000. The AI used stolen financial data to suggest how much to ask for. A backup does not help here, because the attacker already has the data.',
+        text: 'At least 17 organizations were targeted, including in healthcare. Some ransom demands passed $500,000. The AI used stolen financial data to suggest how much to ask for. A backup does not remove this threat, because the attacker already has the data.',
         image: 'hospital-ai-impact.webp',
       },
       {
@@ -1913,7 +1913,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The provider gives every account the least access it needs and sets its defenses as if attackers are already inside. One stolen account then opens only a small part of the data.',
+        text: 'The provider gives every account the least access it needs and sets its defenses as if attackers are already inside. One stolen account then opens less of the data.',
         role: 'architect',
         lesson: 'ai-security-pqc',
         image: 'software-ai-fix.webp',

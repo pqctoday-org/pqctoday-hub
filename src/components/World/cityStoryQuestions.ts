@@ -432,9 +432,9 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     explanation:
       "The forged chips are signed with the issuer's own key, so the gates cannot tell them from genuine ones.",
     answerFrom: [
-      'With the issuer’s signing key, the forger signs passport chips that border checks elsewhere accept as genuine.',
+      'With the issuer’s signing key, the forgers sign passport chips that border checks elsewhere accept as genuine.',
     ],
-    storyTextHash: 'e60fe088',
+    storyTextHash: '6a5419e1',
   },
   emv_card: {
     prompt: 'Where do the counterfeit cards pass as genuine?',
@@ -1043,7 +1043,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
       'The carrier labels the calls with its highest level of caller ID trust.',
       'Other providers are less likely to spot the calls as false.',
     ],
-    storyTextHash: 'd3456a0d',
+    storyTextHash: '9c02c3ce',
   },
   'notary-ai': {
     prompt: 'What does AI do in this attack?',
@@ -1124,7 +1124,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       'Instead of locking the files, the attacker copies them and threatens to publish them.',
     ],
-    storyTextHash: 'd689f826',
+    storyTextHash: 'dbec097d',
   },
   'software-ai': {
     prompt: 'How does one break-in affect roughly 200 organizations?',
@@ -1154,7 +1154,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
       'AI agents use that foothold to pull out the customers’ data, doing nearly all of the work.',
       'Data belonging to roughly 200 of the provider’s customer organizations is taken.',
     ],
-    storyTextHash: '0b11ffc2',
+    storyTextHash: '44d30736',
   },
   'airport-q': {
     prompt: 'Today these broadcasts carry no signature. What does the story say comes first?',

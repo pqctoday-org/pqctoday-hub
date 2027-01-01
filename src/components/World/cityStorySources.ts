@@ -196,7 +196,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         says: {
           breach:
-            'An ICAO paper says an attacker with a quantum computer could calculate a country’s signing keys and issue passports that would appear genuine to the check (paragraph 3.2).',
+            'An ICAO paper says an attacker with a quantum computer could calculate a country’s signing keys and issue passports that would appear genuine to the check (paragraph 3.2). What the gates hold is our own explanation.',
           attacker:
             'An ICAO paper says an attacker with a quantum computer could calculate a country’s signing keys and issue passports that would appear genuine to the check (paragraph 3.2).',
           impact:
@@ -287,7 +287,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
         recordId: 'NIST-SP-800-63B-4',
         says: {
           impact:
-            'US sign-in guidance says that a comparison based on voice shall not be used (section 3.2.3.2).',
+            'US sign-in guidance says that a comparison based on voice shall not be used (section 3.2.3.2). Why a false call is hard to tell apart is our own explanation.',
           fix: 'US sign-in guidance rules out voice as proof, and describes sign-in methods that resist phishing by using a cryptographic key (section 3.2.5).',
         },
       },
@@ -443,7 +443,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
     sources: [
       {
         says: {
-          fix: 'An analysis of the case says Swift launched a feature in 2019 that checks payment messages as they are sent, against rules set by the customer (section 3.3). That it can spot uncharacteristic payments is Swift’s own claim.',
+          fix: 'An analysis of the case says Swift launched a feature in 2019 that checks payment messages as they are sent, against rules set by the customer (section 3.3). That it can spot uncharacteristic payments is Swift’s own claim. That stronger cryptography would not stop this is our own conclusion.',
         },
       },
     ],
@@ -506,10 +506,12 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
         says: {
           impact:
             'The report names healthcare, emergency services, government and religious institutions among the targets. It does not say that a hospital’s patient records were taken. The remark on backups is ours.',
+          breach:
+            'The report says an AI coding agent scouted networks, collected passwords and got in. That one password may open another computer is our own explanation.',
         },
       },
     ],
-    retells: ['breach', 'attacker'],
+    retells: ['attacker'],
   },
   'satellite-q': {
     sources: [
@@ -649,7 +651,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         recordId: 'NIST SP 800-207',
         says: {
-          fix: 'NIST’s guide to “zero trust” recommends the least access needed for each task, and acting as if an attacker were already on the network.',
+          fix: 'NIST’s guide to “zero trust” recommends the least access needed for each task, and acting as if an attacker were already on the network. What that does for a stolen account is our own explanation.',
         },
       },
     ],
@@ -981,8 +983,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
           fix: 'The report says the attacks used familiar ways in, such as stolen passwords, unpatched devices and exposed services. The advice is ours.',
           attacker:
             'The report says the group targeted a Southeast Asian government agency and took citizen records. It does not say how the group got into that agency.',
-          impact:
-            'The report names these three kinds of data. What they can be used for is our own explanation.',
+          impact: 'The report names these three kinds of data. The rest is our own explanation.',
         },
       },
     ],
