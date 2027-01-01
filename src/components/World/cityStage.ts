@@ -49,6 +49,13 @@ const GROUNDS = {
     ...ALL_BUILDINGS.filter((b) => b.id === 'launch-site').map((b) => b.x + LAUNCH_ISLAND)
   ),
 }
+/** Every place, from its paving to its marker. */
+const CLOSE_POINTS = ALL_BUILDINGS.flatMap((b) =>
+  [-1, 1].flatMap((side) =>
+    [0, 26].map((y) => new THREE.Vector3(b.x + (side * b.size) / 2, y, b.z + (y ? 0 : b.size / 2)))
+  )
+)
+const CLOSE_RISES = [42, 36, 30]
 /** What the first view has to show: the town with every place in it, and the launch
  * site's island. The places count as tall enough for a marker with its name above it. */
 const HOME_POINTS = [
@@ -210,19 +217,24 @@ export function createStage(city: {
 
   const homeStand = (): Stand => {
     const { width, height } = lens()
-    const fit = fitBest(
-      HOME_POINTS,
-      HOME,
-      HOME_DIRECTION,
-      lens(),
-      roomOn({ w: width * 0.3, h: height * 0.25 }),
-      { fill: 0.95, furthest: HOME_FURTHEST }
-    )
+    const rooms = roomOn({ w: width * 0.3, h: height * 0.25 })
+    const fitFrom = (points: readonly THREE.Vector3[], direction: THREE.Vector3) => ({
+      direction,
+      ...fitBest(points, HOME, direction, lens(), rooms, { fill: 0.95, furthest: HOME_FURTHEST }),
+    })
+    let fit = fitFrom(HOME_POINTS, HOME_DIRECTION)
+    // A card leaves the City little room: then show the places, without the fields and beaches round
+    // them, and from as low as makes them largest.
+    if (fit.distance > furthest)
+      for (const rise of CLOSE_RISES) {
+        const close = fitFrom(CLOSE_POINTS, directionOf({ turn: 0, rise }))
+        if (close.distance < fit.distance) fit = close
+      }
     // With a card over the City, the whole island may need more distance than a visitor may zoom to.
     controls.maxDistance = Math.max(furthest, fit.distance)
     return {
       target: HOME.clone(),
-      offset: HOME_DIRECTION.clone().multiplyScalar(fit.distance),
+      offset: fit.direction.clone().multiplyScalar(fit.distance),
       at: fit.at,
     }
   }

@@ -11,6 +11,9 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import { Line2 } from 'three/examples/jsm/lines/Line2.js'
+import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js'
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { Minus, Plus, RotateCcw } from 'lucide-react'
 import emblemUrl from '@/assets/brand-emblem.png'
@@ -963,9 +966,13 @@ export function CityView({
     const linkLines: {
       from: string
       to: string
-      mesh: THREE.Mesh
-      mat: THREE.MeshBasicMaterial
+      mesh: THREE.Group
+      mat: LineMaterial
     }[] = []
+    // As wide on the screen from afar as from close by, on a pale edge that parts them from the roofs.
+    const linkEdge = new LineMaterial({ color: PALETTE.wall, linewidth: 6, transparent: true })
+    linkEdge.opacity = 0.9
+    linkEdge.depthWrite = false
     for (const l of facts.links) {
       const a = ALL_BUILDINGS.find((b) => b.id === l.from)
       const z = ALL_BUILDINGS.find((b) => b.id === l.to)
@@ -973,14 +980,25 @@ export function CityView({
       const start = new THREE.Vector3(a.x, 2, a.z)
       const end = new THREE.Vector3(z.x, 2, z.z)
       const mid = start.clone().add(end).multiplyScalar(0.5)
-      mid.y = 8 + start.distanceTo(end) * 0.12
+      mid.y = 14 + start.distanceTo(end) * 0.3
       const curve = new THREE.QuadraticBezierCurve3(start, mid, end)
-      const mat = new THREE.MeshBasicMaterial({
+      const mat = new LineMaterial({
         color: PALETTE.link[l.to] ?? PALETTE.linkDefault,
+        linewidth: 3.5,
         transparent: true,
-        opacity: 0.85,
       })
-      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.45, 6, false), mat)
+      mat.depthWrite = false
+      const shape = new LineGeometry().setPositions(curve.getPoints(40).flatMap((p) => p.toArray()))
+      const mesh = new THREE.Group()
+      for (const [m, order] of [
+        [linkEdge, 1],
+        [mat, 2],
+      ] as const) {
+        const line = new Line2(shape, m)
+        line.renderOrder = order
+        line.raycast = () => {}
+        mesh.add(line)
+      }
       mesh.visible = false
       scene.add(mesh)
       linkLines.push({ from: l.from, to: l.to, mesh, mat })
@@ -2091,7 +2109,7 @@ export function CityView({
           l.mat.opacity = reducedMotion ? 0.9 : 0.55 + 0.4 * Math.sin(now / 220)
         } else {
           l.mat.color.set(PALETTE.link[l.to] ?? PALETTE.linkDefault)
-          l.mat.opacity = 0.85
+          l.mat.opacity = 1
         }
       }
       // SpaceX Falcon launch, retro-burn descent, and Mechazilla catch-arm landing cycle (26 s).
@@ -2303,7 +2321,7 @@ export function CityView({
   // The flat map keeps every place below the cards over it, however many lines they take.
   const banner = useRef<HTMLDivElement>(null)
   const [mapTop, setMapTop] = useState<number>()
-  const bannerShown = !explainer && !introOpen && !placesShown && (!touring || offerFlatMap)
+  const bannerShown = !explainer && !introOpen && !placesShown && (tour === null || offerFlatMap)
   useEffect(() => {
     const el = banner.current
     // Beside an open panel the cards are narrow and tall: the map keeps the room it had.

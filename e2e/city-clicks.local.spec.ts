@@ -355,6 +355,25 @@ for (const { width, height, flat } of [
     await page.getByRole('button', { name: 'Show dependencies' }).click({ trial: true })
   })
 
+test('at 1024 x 768 the end of the tour shows the City large, above the card', async ({ page }) => {
+  test.setTimeout(300_000)
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await openCity(page)
+  await page.getByRole('button', { name: 'Map controls' }).click()
+  await page.getByRole('button', { name: 'Tour the critical threats' }).click()
+  const card = page.getByRole('region', { name: 'Critical threats tour' })
+  for (let stop = 0; stop < 40 && !(await card.getByText('End of the tour').count()); stop++)
+    await card.getByRole('button', { name: /^(Next stop|Finish)/ }).click()
+  await expect(card.getByText('End of the tour')).toBeVisible()
+  await expect(page.getByTestId('city-context-banner')).toHaveCount(0)
+  await settled(page)
+  const pins = Object.values(await pinsOf(page))
+  const across = Math.max(...pins.map((p) => p.x)) - Math.min(...pins.map((p) => p.x))
+  expect(across).toBeGreaterThan(420)
+  const top = (await card.boundingBox())!.y
+  for (const pin of pins) expect(pin.y + pin.r).toBeLessThan(top)
+})
+
 test('on the phone the tour shows the quantum view and rings its building', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/world?level=city')
