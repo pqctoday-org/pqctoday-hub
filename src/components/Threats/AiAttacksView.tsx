@@ -55,6 +55,8 @@ import {
 import { getIndustryIcon } from './threatsHelper'
 import { ListLandscapeLink, ThreatListStatus } from './ThreatListStatus'
 import { ThreatSideSwitch } from './ThreatSideSwitch'
+import { aiListNewLine } from './aiListNew'
+import { unknownLinkValues, withoutUnknown } from './unknownLinkValues'
 import { aiAttacksHref, severityFromParam, severitySlug, threatIdParam } from './threatsUrlParams'
 
 const AiAttackViewer = lazy(() =>
@@ -219,6 +221,30 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
   const sort = SORTS.find((s) => s.id === params.get('sort'))?.id ?? 'severity'
   const isPhone = useIsMobileShell()
   const openId = threatIdParam(params)
+  const newLine = aiListNewLine()
+  const unknownValues =
+    records.length > 0
+      ? unknownLinkValues(params, [
+          { key: 'kind', name: 'kind of attack', known: () => kind !== null },
+          { key: 'part', name: 'part of AI', known: () => part !== null },
+          { key: 'basis', name: 'basis', known: () => basis !== null },
+          { key: 'severity', name: 'severity', known: () => severity !== null },
+          {
+            key: 'sort',
+            name: 'sort order',
+            known: (v) => SORTS.some((s) => s.id === v),
+            instead: 'the most urgent cases come first',
+          },
+          // With no sector known at all, a line of its own says so.
+          {
+            key: 'industry',
+            name: 'industry',
+            known: () => unknown.length === 0 || named.length === 0,
+            unknownPart: unknown.join(', '),
+            instead: 'it is left out',
+          },
+        ])
+      : null
   const openRecord = openId ? records.find((r) => r.id === openId) : undefined
 
   /** Write some keys and leave the rest; opening a record is a step Back undoes. */
@@ -508,6 +534,15 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
               />
             </div>
           )}
+          {unknownValues && (
+            <div data-notice>
+              <DeepLinkNotice
+                kind="not-found"
+                message={unknownValues.message}
+                onDismiss={() => write(withoutUnknown(unknownValues.keys, named))}
+              />
+            </div>
+          )}
           {records.length > 0 && named.length === 0 && unknown.length > 0 && (
             <div data-notice>
               <DeepLinkNotice
@@ -565,6 +600,11 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
                 filters={activeFilters}
                 onClearAll={clearAll}
               />
+              {newLine && (
+                <p className="type-small font-semibold" data-testid="ai-list-new">
+                  {newLine}
+                </p>
+              )}
               <p className="type-small text-muted-foreground">
                 {threatsAiCopy.parts} {threatsAiCopy.coverage} {threatsAiCopy.severity}
               </p>
