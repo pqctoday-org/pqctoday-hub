@@ -105,7 +105,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
             'An internet standards draft says a quantum computer could break the RSA or ECDSA signatures on firmware updates, so attackers could spread malicious ones (section 7).',
           impact:
             'The draft says malicious firmware would undermine all other protections of such a chip (section 7).',
-          fix: 'The draft calls LMS and XMSS good candidates for firmware and says SLH-DSA and ML-DSA may also work (section 7.1). It is a draft, not a finished standard.',
+          fix: 'The draft says ML-DSA may work for firmware. It calls two hash-based signatures, LMS and XMSS, good candidates and says a third, SLH-DSA, may work too (section 7.1). It is a draft, not a finished standard.',
         },
       },
     ],
