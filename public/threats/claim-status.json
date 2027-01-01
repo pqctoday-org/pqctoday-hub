@@ -1,26 +1,20 @@
 {
- "csv": "quantum_threats_hsm_industries_11152026_r5.csv",
- "generatedAt": "2026-11-15T01:09:43+00:00",
+ "csv": "quantum_threats_hsm_industries_01012027_r7.csv",
+ "generatedAt": "2027-01-01T08:21:44+00:00",
  "note": "Claim-ledger verdicts on each row's cited document, only where the verdict was reached on the file and exact claim text cited today. Verdict words only; no document text.",
  "rows": {
   "AUS-FIN-002": {
    "claims": {
     "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014737Z-3871a573",
-     "decidedAt": "2026-09-25",
+     "decidedAt": "2026-11-12",
      "verdict": "supported"
     },
     "main_source": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014737Z-3871a573",
-     "decidedAt": "2026-09-25",
+     "decidedAt": "2026-11-12",
      "verdict": "MATCH"
     },
     "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014737Z-3871a573",
-     "decidedAt": "2026-09-25",
+     "decidedAt": "2026-11-12",
      "verdict": "supported"
     },
     "threat_description": {
@@ -30,9 +24,7 @@
      "verdict": "supported"
     },
     "vetting_body": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014737Z-3871a573",
-     "decidedAt": "2026-09-25",
+     "decidedAt": "2026-11-12",
      "verdict": "FOUND"
     }
    },
@@ -54,10 +46,6 @@
      "basis": "codex-review",
      "codexLog": "cx-20260925T014904Z-24690708",
      "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "decidedAt": "2026-09-24",
      "verdict": "supported"
     },
     "vetting_body": {
@@ -84,11 +72,6 @@
      "decidedAt": "2026-11-15",
      "verdict": "supported"
     },
-    "related_standards": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-15",
-     "verdict": "FOUND"
-    },
     "threat_description": {
      "basis": "codex-review",
      "decidedAt": "2026-11-15",
@@ -105,74 +88,28 @@
   "AUTO-003": {
    "claims": {
     "crypto_at_risk": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-15",
+     "decidedAt": "2026-12-21",
      "verdict": "supported"
     },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-15",
-     "verdict": "supported"
+    "main_source": {
+     "decidedAt": "2026-12-21",
+     "verdict": "MATCH"
     },
     "threat_description": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-15",
+     "decidedAt": "2026-12-21",
      "verdict": "supported"
     }
    },
    "evidenceSha256": "7ff5a740b8bc0d10"
   },
-  "CI-001": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015059Z-b8847ac3",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "related_standards": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015059Z-b8847ac3",
-     "decidedAt": "2026-09-25",
-     "verdict": "FOUND"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015059Z-b8847ac3",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "6d665e181c863264"
-  },
   "CLOUD-001": {
    "claims": {
     "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014722Z-3b4de690",
-     "decidedAt": "2026-09-25",
+     "decidedAt": "2026-11-12",
      "verdict": "supported"
     },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
     "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014722Z-3b4de690",
-     "decidedAt": "2026-09-25",
+     "decidedAt": "2026-11-12",
      "verdict": "supported"
     },
     "threat_description": {
@@ -182,611 +119,43 @@
      "verdict": "supported"
     },
     "vetting_body": {
-     "decidedAt": "2026-09-24",
+     "decidedAt": "2026-11-12",
      "verdict": "FOUND"
     }
    },
    "evidenceSha256": "e9ac6aa530c8c5ed"
   },
-  "CLOUD-002": {
-   "claims": {
-    "crypto_at_risk": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "27fdec9bc2daa912"
-  },
-  "CLOUD-003": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-14",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-14",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-14",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "decidedAt": "2026-10-30",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-10-30",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "1cd010673502d04f"
-  },
-  "CLOUD-004": {
-   "claims": {
-    "crypto_at_risk": {
-     "decidedAt": "2026-11-12",
-     "verdict": "undeterminable"
-    },
-    "main_source": {
-     "decidedAt": "2026-11-12",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "second-source",
-     "decidedAt": "2026-11-14",
-     "primaryVerdict": "supported",
-     "secondSource": "AU-ASD-ISM-Crypto-2024",
-     "verdict": "supported"
-    },
-    "related_standards": {
-     "decidedAt": "2026-11-12",
-     "verdict": "FOUND"
-    },
-    "threat_description": {
-     "basis": "second-source",
-     "decidedAt": "2026-11-12",
-     "primaryVerdict": "supported",
-     "secondSource": "Post-quantum-questions-to-ask-your-vendors-Cyber-gov-au",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-11-12",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "147271600180dfd0"
-  },
-  "CRIT-001": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015203Z-f54fc580",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "4bd13ec99c8aa44f"
-  },
   "CRIT-002": {
    "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015312Z-50f5ef68",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
     "main_source": {
-     "decidedAt": "2026-09-24",
+     "decidedAt": "2026-11-12",
      "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "second-source",
-     "codexLog": "cx-20260925T015312Z-50f5ef68",
-     "decidedAt": "2026-09-25",
-     "primaryVerdict": "supported",
-     "secondSource": "US-CISA-PQC-OT-2024",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "second-source",
-     "codexLog": "cx-20260925T015312Z-50f5ef68",
-     "decidedAt": "2026-09-25",
-     "primaryVerdict": "supported",
-     "secondSource": "US-CISA-PQC-OT-2024",
-     "verdict": "supported"
     }
    },
    "evidenceSha256": "9bad2cd46e74ca53"
-  },
-  "CROS-001": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015107Z-b8f50de2",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015107Z-b8f50de2",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015107Z-b8f50de2",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "af5079f06124542c"
-  },
-  "CROS-002": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015107Z-b8f50de2",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015107Z-b8f50de2",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015107Z-b8f50de2",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "dba4051cf19460d8"
-  },
-  "CROS-003": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015107Z-b8f50de2",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015107Z-b8f50de2",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015107Z-b8f50de2",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    }
-   },
-   "evidenceSha256": "6ae7ef892d8697d1"
-  },
-  "CROS-004": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "second-source",
-     "codexLog": "cx-20260925T015210Z-8ed745af",
-     "decidedAt": "2026-09-25",
-     "primaryVerdict": "supported",
-     "secondSource": "NIST-SP-800-131A-Rev2",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015210Z-8ed745af",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "f601cdf25c000b43"
-  },
-  "CROS-005": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015210Z-8ed745af",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015210Z-8ed745af",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015210Z-8ed745af",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "1baf13e8ae81bd47"
-  },
-  "CROS-006": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015306Z-1320c9c1",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015306Z-1320c9c1",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "49dd74e588ded9b4"
-  },
-  "CROS-007": {
-   "claims": {
-    "crypto_at_risk": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015305Z-a72f41ae",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "0a04dee6c23f966c"
-  },
-  "CROS-008": {
-   "claims": {
-    "crypto_at_risk": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-11-12",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "decidedAt": "2026-11-12",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "decidedAt": "2026-11-12",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-11-12",
-     "verdict": "NOT-FOUND"
-    }
-   },
-   "evidenceSha256": "6ed12447abf9b0a3"
-  },
-  "CROS-009": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015305Z-a72f41ae",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015305Z-a72f41ae",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015305Z-a72f41ae",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "b650ceef5a3d56bd"
-  },
-  "CROSS-002": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "second-source",
-     "decidedAt": "2026-10-28",
-     "primaryVerdict": "supported",
-     "secondSource": "NIST-SP-800-57-Pt1-R6",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-10-28",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "second-source",
-     "decidedAt": "2026-10-28",
-     "primaryVerdict": "supported",
-     "secondSource": "FIPS 203",
-     "verdict": "supported"
-    },
-    "related_standards": {
-     "decidedAt": "2026-10-28",
-     "verdict": "FOUND"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-14",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-10-28",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "1cd010673502d04f"
-  },
-  "CROSS-004": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014727Z-e66a0e56",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014727Z-e66a0e56",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "related_standards": {
-     "decidedAt": "2026-09-24",
-     "verdict": "NOT-FOUND"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014727Z-e66a0e56",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014727Z-e66a0e56",
-     "decidedAt": "2026-09-25",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "d995ec99296bc13d"
-  },
-  "CROSS-006": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-15",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "basis": "codex-review",
-     "decidedAt": "2026-09-25",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "related_standards": {
-     "basis": "codex-review",
-     "decidedAt": "2026-09-25",
-     "verdict": "FOUND"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-14",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "basis": "codex-review",
-     "decidedAt": "2026-09-25",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "d802f4849a52d180"
-  },
-  "CROSS-007": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014717Z-2a1234ac",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014717Z-2a1234ac",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014717Z-2a1234ac",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    }
-   },
-   "evidenceSha256": "e76b0ea3abe5606e"
-  },
-  "CROSS-008": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014717Z-2a1234ac",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015636Z-02214978",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "related_standards": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    },
-    "threat_description": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "41e427a461c1ae0c"
   },
   "CROSS-009": {
    "claims": {
     "crypto_at_risk": {
      "basis": "second-source",
-     "decidedAt": "2026-09-24",
+     "decidedAt": "2026-12-11",
      "primaryVerdict": "undeterminable",
      "secondSource": "RFC 6605",
      "verdict": "supported"
     },
     "main_source": {
-     "decidedAt": "2026-09-24",
+     "decidedAt": "2026-12-11",
      "verdict": "MATCH"
     },
     "pqc_replacement": {
      "basis": "second-source",
-     "decidedAt": "2026-09-24",
-     "primaryVerdict": "undeterminable",
+     "decidedAt": "2026-12-11",
+     "primaryVerdict": "supported",
      "secondSource": "draft-fregly-research-agenda-for-pqc-dnssec-02",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "decidedAt": "2026-09-24",
      "verdict": "supported"
     }
    },
-   "evidenceSha256": "8e45c4909b2eb481"
+   "evidenceSha256": "d4637a7e7fe6cf91"
   },
   "CROSS-010": {
    "claims": {
@@ -795,22 +164,6 @@
      "codexLog": "cx-20260925T015046Z-0b1363d4",
      "decidedAt": "2026-09-25",
      "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015046Z-0b1363d4",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "related_standards": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015046Z-0b1363d4",
-     "decidedAt": "2026-09-25",
-     "verdict": "FOUND"
     },
     "threat_description": {
      "basis": "second-source",
@@ -821,155 +174,6 @@
     }
    },
    "evidenceSha256": "9dd50ead252322dc"
-  },
-  "CROSS-011": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015046Z-0b1363d4",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015046Z-0b1363d4",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015046Z-0b1363d4",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "483c8097e5f0760d"
-  },
-  "CROSS-012": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T112707Z-6af49f9a",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T112707Z-6af49f9a",
-     "decidedAt": "2026-09-25",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T112707Z-6af49f9a",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    }
-   },
-   "evidenceSha256": "ec64c97f9f88b116"
-  },
-  "CROSS-013": {
-   "claims": {
-    "crypto_at_risk": {
-     "decidedAt": "2026-10-16",
-     "verdict": "undeterminable"
-    },
-    "main_source": {
-     "decidedAt": "2026-10-16",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "decidedAt": "2026-10-16",
-     "verdict": "undeterminable"
-    },
-    "related_standards": {
-     "decidedAt": "2026-10-16",
-     "verdict": "FOUND"
-    },
-    "threat_description": {
-     "decidedAt": "2026-10-16",
-     "verdict": "undeterminable"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-10-16",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "eb20e7379d4fff39"
-  },
-  "CROSS-014": {
-   "claims": {
-    "crypto_at_risk": {
-     "decidedAt": "2026-10-28",
-     "verdict": "contradicted"
-    },
-    "main_source": {
-     "decidedAt": "2026-10-28",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "decidedAt": "2026-10-28",
-     "verdict": "undeterminable"
-    },
-    "related_standards": {
-     "decidedAt": "2026-10-28",
-     "verdict": "FOUND"
-    },
-    "threat_description": {
-     "decidedAt": "2026-10-28",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-10-28",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "1cd010673502d04f"
-  },
-  "CROSS-015": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015115Z-338e95ad",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015115Z-338e95ad",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "related_standards": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015115Z-338e95ad",
-     "decidedAt": "2026-09-25",
-     "verdict": "FOUND"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015115Z-338e95ad",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "cc32391022c1382a"
   },
   "CROSS-017": {
    "claims": {
@@ -990,12 +194,6 @@
      "codexLog": "cx-20260925T112728Z-cce7da25",
      "decidedAt": "2026-09-25",
      "verdict": "supported"
-    },
-    "related_standards": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T112728Z-cce7da25",
-     "decidedAt": "2026-09-25",
-     "verdict": "FOUND"
     },
     "threat_description": {
      "basis": "codex-review",
@@ -1039,27 +237,6 @@
    },
    "evidenceSha256": "e8c9b064ca103559"
   },
-  "CRYPTO-002": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015606Z-7b050aff",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015606Z-7b050aff",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    }
-   },
-   "evidenceSha256": "e3438bbcd4a90002"
-  },
   "CRYPTO-003": {
    "claims": {
     "crypto_at_risk": {
@@ -1086,161 +263,6 @@
     }
    },
    "evidenceSha256": "e8c9b064ca103559"
-  },
-  "EDU-005": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "second-source",
-     "codexLog": "cx-20260925T041756Z-193d1231",
-     "decidedAt": "2026-09-25",
-     "primaryVerdict": "supported",
-     "secondSource": "Planning-for-post-quantum-cryptography-Cyber-gov-au",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T041756Z-193d1231",
-     "decidedAt": "2026-09-25",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "second-source",
-     "codexLog": "cx-20260925T041756Z-193d1231",
-     "decidedAt": "2026-09-25",
-     "primaryVerdict": "supported",
-     "secondSource": "RFC 10024",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "second-source",
-     "codexLog": "cx-20260925T041756Z-193d1231",
-     "decidedAt": "2026-09-25",
-     "primaryVerdict": "supported",
-     "secondSource": "Planning-for-post-quantum-cryptography-Cyber-gov-au",
-     "verdict": "supported"
-    }
-   },
-   "evidenceSha256": "1b64163dc218f3f2"
-  },
-  "ENER-001": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "second-source",
-     "codexLog": "cx-20260925T015210Z-8ed745af",
-     "decidedAt": "2026-09-25",
-     "primaryVerdict": "supported",
-     "secondSource": "NIST SP 800-82 Rev. 3",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015210Z-8ed745af",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015210Z-8ed745af",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "7366767bd44a0c3f"
-  },
-  "ENERGY-002": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014741Z-75cfb4c5",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014741Z-75cfb4c5",
-     "decidedAt": "2026-09-25",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014741Z-75cfb4c5",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014741Z-75cfb4c5",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    }
-   },
-   "evidenceSha256": "36298f81ac3e22d1"
-  },
-  "ENERGY-003": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014741Z-75cfb4c5",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014741Z-75cfb4c5",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "related_standards": {
-     "decidedAt": "2026-09-24",
-     "verdict": "NOT-FOUND"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014741Z-75cfb4c5",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    }
-   },
-   "evidenceSha256": "1bf355bcca74556b"
-  },
-  "FIN-001": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014727Z-ba0270d2",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014727Z-ba0270d2",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014727Z-ba0270d2",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    }
-   },
-   "evidenceSha256": "86ae1261da72c5fd"
   },
   "FIN-002": {
    "claims": {
@@ -1296,569 +318,61 @@
    },
    "evidenceSha256": "7662ed9e1a117303"
   },
-  "FIN-005": {
+  "GOVID-001": {
    "claims": {
     "crypto_at_risk": {
-     "decidedAt": "2026-09-24",
+     "decidedAt": "2026-12-21",
      "verdict": "supported"
     },
     "main_source": {
-     "decidedAt": "2026-09-24",
+     "decidedAt": "2026-12-21",
      "verdict": "MATCH"
     },
     "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014727Z-ba0270d2",
-     "decidedAt": "2026-09-25",
+     "decidedAt": "2026-12-21",
      "verdict": "supported"
     },
     "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014727Z-ba0270d2",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    }
-   },
-   "evidenceSha256": "ffade61cadf72cdf"
-  },
-  "FINA-001": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015121Z-eb1cfe87",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015121Z-eb1cfe87",
-     "decidedAt": "2026-09-25",
+     "decidedAt": "2026-12-21",
      "verdict": "supported"
     },
     "vetting_body": {
-     "decidedAt": "2026-09-24",
+     "decidedAt": "2026-12-21",
      "verdict": "FOUND"
     }
    },
-   "evidenceSha256": "3a4c18893d54c215"
+   "evidenceSha256": "82977138bd85ee75"
   },
-  "FINA-002": {
+  "GOVID-002": {
    "claims": {
     "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015107Z-b8f50de2",
-     "decidedAt": "2026-09-25",
+     "decidedAt": "2026-12-21",
      "verdict": "supported"
     },
     "main_source": {
-     "decidedAt": "2026-09-24",
+     "decidedAt": "2026-12-21",
      "verdict": "MATCH"
     },
     "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015107Z-b8f50de2",
-     "decidedAt": "2026-09-25",
+     "decidedAt": "2026-12-21",
      "verdict": "supported"
     },
     "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015107Z-b8f50de2",
-     "decidedAt": "2026-09-25",
+     "decidedAt": "2026-12-21",
      "verdict": "supported"
     },
     "vetting_body": {
-     "decidedAt": "2026-09-24",
+     "decidedAt": "2026-12-21",
      "verdict": "FOUND"
     }
    },
-   "evidenceSha256": "d38bca6b63b84d8a"
-  },
-  "FINA-003": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015203Z-f54fc580",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015203Z-f54fc580",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "9e65246094de6dd2"
-  },
-  "FINA-004": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015306Z-1320c9c1",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015306Z-1320c9c1",
-     "decidedAt": "2026-09-25",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015306Z-1320c9c1",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015306Z-1320c9c1",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015306Z-1320c9c1",
-     "decidedAt": "2026-09-25",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "1b59b60028730127"
-  },
-  "FINA-005": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015306Z-1320c9c1",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015306Z-1320c9c1",
-     "decidedAt": "2026-09-25",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015306Z-1320c9c1",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015306Z-1320c9c1",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015306Z-1320c9c1",
-     "decidedAt": "2026-09-25",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "42fcd4328fbdabf4"
-  },
-  "FINA-006": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015306Z-1320c9c1",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015306Z-1320c9c1",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "820631b855f7ed03"
-  },
-  "FINA-007": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015312Z-50f5ef68",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015312Z-50f5ef68",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015312Z-50f5ef68",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "07ec39dcfa220fe7"
-  },
-  "FINA-008": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015305Z-a72f41ae",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015305Z-a72f41ae",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015305Z-a72f41ae",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "d4a71a4aec61915c"
-  },
-  "FINA-009": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015305Z-b6a1e18f",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015305Z-b6a1e18f",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015305Z-b6a1e18f",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "e8f4f260340865a9"
-  },
-  "FINA-010": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015305Z-b6a1e18f",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015305Z-b6a1e18f",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015305Z-b6a1e18f",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "44cb39d17d6972b6"
-  },
-  "FINA-011": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015305Z-b6a1e18f",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015305Z-b6a1e18f",
-     "decidedAt": "2026-09-25",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015305Z-b6a1e18f",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015305Z-b6a1e18f",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015305Z-b6a1e18f",
-     "decidedAt": "2026-09-25",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "42fcd4328fbdabf4"
-  },
-  "GOV-001": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014737Z-3871a573",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014737Z-3871a573",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "related_standards": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014737Z-3871a573",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "5abe0a74a66d146b"
-  },
-  "GOV-002": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "second-source",
-     "decidedAt": "2026-09-25",
-     "primaryVerdict": "supported",
-     "secondSource": "GSA-FICAM-PQC-Readiness",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "related_standards": {
-     "basis": "codex-review",
-     "decidedAt": "2026-09-25",
-     "verdict": "FOUND"
-    },
-    "threat_description": {
-     "basis": "second-source",
-     "decidedAt": "2026-11-14",
-     "primaryVerdict": "supported",
-     "secondSource": "NSA CNSA 2.0 FAQ",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "5abe0a74a66d146b"
-  },
-  "GOV-003": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014737Z-3871a573",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014737Z-3871a573",
-     "decidedAt": "2026-09-25",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014737Z-3871a573",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "related_standards": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014737Z-3871a573",
-     "decidedAt": "2026-09-25",
-     "verdict": "FOUND"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014737Z-3871a573",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014737Z-3871a573",
-     "decidedAt": "2026-09-25",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "1ea38ebed8aac584"
-  },
-  "GOV-005": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "related_standards": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    },
-    "threat_description": {
-     "basis": "second-source",
-     "decidedAt": "2026-11-14",
-     "primaryVerdict": "supported",
-     "secondSource": "NSA CNSA 2.0 FAQ",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "5abe0a74a66d146b"
-  },
-  "HEAL-001": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015203Z-f54fc580",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015203Z-f54fc580",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015203Z-f54fc580",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "d2ca3890adefea10"
+   "evidenceSha256": "caf78aff74ed6104"
   },
   "HLTH-002": {
    "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014912Z-759de367",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
     "main_source": {
      "decidedAt": "2026-09-24",
      "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014912Z-759de367",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
     },
     "threat_description": {
      "basis": "codex-review",
@@ -1873,36 +387,6 @@
    },
    "evidenceSha256": "777f2e43986e2936"
   },
-  "HSM-003": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-15",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-15",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-15",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-15",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-15",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "d40fce9eaef47ab6"
-  },
   "INSU-001": {
    "claims": {
     "crypto_at_risk": {
@@ -1915,12 +399,6 @@
      "decidedAt": "2026-09-24",
      "verdict": "MATCH"
     },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T015312Z-50f5ef68",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
     "threat_description": {
      "basis": "codex-review",
      "codexLog": "cx-20260925T015312Z-50f5ef68",
@@ -1930,41 +408,8 @@
    },
    "evidenceSha256": "152028af9fd8f61a"
   },
-  "INTE-001": {
-   "claims": {
-    "crypto_at_risk": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "a1df6f8dc4918705"
-  },
   "IOT-003": {
    "claims": {
-    "crypto_at_risk": {
-     "basis": "second-source",
-     "codexLog": "cx-20260925T014912Z-759de367",
-     "decidedAt": "2026-09-25",
-     "primaryVerdict": "supported",
-     "secondSource": "draft-ietf-jose-pq-composite-sigs",
-     "verdict": "supported"
-    },
     "main_source": {
      "decidedAt": "2026-09-24",
      "verdict": "MATCH"
@@ -1974,10 +419,6 @@
      "codexLog": "cx-20260925T014912Z-759de367",
      "decidedAt": "2026-09-25",
      "verdict": "supported"
-    },
-    "related_standards": {
-     "decidedAt": "2026-09-24",
-     "verdict": "PARTIAL"
     },
     "threat_description": {
      "basis": "second-source",
@@ -1989,59 +430,6 @@
     }
    },
    "evidenceSha256": "c841af39dd2164e0"
-  },
-  "IT-002": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014854Z-58139aa0",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014854Z-58139aa0",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    }
-   },
-   "evidenceSha256": "80f878e72c4090e7"
-  },
-  "IT-003": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "related_standards": {
-     "basis": "codex-review",
-     "decidedAt": "2026-09-25",
-     "verdict": "FOUND"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-14",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "b98b60db14db876e"
   },
   "LEG-001": {
    "claims": {
@@ -2068,89 +456,14 @@
    },
    "evidenceSha256": "7d8428f6433221fa"
   },
-  "LEG-003": {
+  "RETAIL-001": {
    "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-15",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-15",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-15",
-     "verdict": "supported"
-    },
-    "related_standards": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-15",
-     "verdict": "FOUND"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "decidedAt": "2026-11-15",
-     "verdict": "supported"
-    }
-   },
-   "evidenceSha256": "7d8428f6433221fa"
-  },
-  "MEDIA-002": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014900Z-f602cc2a",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "second-source",
-     "codexLog": "cx-20260925T014900Z-f602cc2a",
-     "decidedAt": "2026-09-25",
-     "primaryVerdict": "supported",
-     "secondSource": "draft-ietf-lamps-cms-composite-kem",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014900Z-f602cc2a",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    }
-   },
-   "evidenceSha256": "b8f4455f8ce13005"
-  },
-  "PAYM-001": {
-   "claims": {
-    "crypto_at_risk": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
     "vetting_body": {
      "decidedAt": "2026-09-24",
      "verdict": "FOUND"
     }
    },
-   "evidenceSha256": "1144cffc4ee871f5"
+   "evidenceSha256": "5e6b9093b84007b9"
   },
   "TELCO-001": {
    "claims": {
@@ -2159,41 +472,6 @@
      "codexLog": "cx-20260925T014945Z-b27df3bb",
      "decidedAt": "2026-09-25",
      "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014945Z-b27df3bb",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014945Z-b27df3bb",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "13b67e85fa816ac6"
-  },
-  "TELCO-002": {
-   "claims": {
-    "crypto_at_risk": {
-     "basis": "codex-review",
-     "codexLog": "cx-20260925T014945Z-b27df3bb",
-     "decidedAt": "2026-09-25",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
     },
     "pqc_replacement": {
      "basis": "codex-review",
@@ -2244,31 +522,6 @@
     }
    },
    "evidenceSha256": "87543ef079c822f1"
-  },
-  "TELE-001": {
-   "claims": {
-    "crypto_at_risk": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "main_source": {
-     "decidedAt": "2026-09-24",
-     "verdict": "MATCH"
-    },
-    "pqc_replacement": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "threat_description": {
-     "decidedAt": "2026-09-24",
-     "verdict": "supported"
-    },
-    "vetting_body": {
-     "decidedAt": "2026-09-24",
-     "verdict": "FOUND"
-    }
-   },
-   "evidenceSha256": "a2985867e8e10162"
   }
  },
  "source": "threats",

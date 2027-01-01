@@ -56,7 +56,7 @@ export const TOUR_SENTENCES: Readonly<Record<string, TourSentence>> = {
   'CRYPTO-002': {
     title: 'The key to an Ethereum account could be worked out',
     text: 'Once an Ethereum account has sent a transaction its public key can be seen by anyone, and a quantum computer could work out the private key that controls the account.',
-    recordHash: 'd39c1a69',
+    recordHash: 'fc60b0d9',
   },
   'CRYPTO-003': {
     title: 'A shared ledger copied today could be read later',
@@ -91,7 +91,7 @@ export const TOUR_SENTENCES: Readonly<Record<string, TourSentence>> = {
   'HLTH-002': {
     title: 'Health data in the cloud could be read later',
     text: 'Only 4% of healthcare and life sciences organizations have encrypted 80% or more of their sensitive cloud data, and 59% are concerned that today’s data will be decrypted in the future.',
-    recordHash: 'd5dfa17a',
+    recordHash: 'e57486ad',
   },
   'GOVID-001': {
     title: 'Fraudulent passports could carry a genuine signature',
@@ -115,7 +115,7 @@ export const TOUR_SENTENCES: Readonly<Record<string, TourSentence>> = {
   'CRIT-002': {
     title: 'Messages between industrial machines could be read later',
     text: 'Many industrial control systems still use RSA, which a quantum computer could break, so encrypted messages collected today could be decrypted later.',
-    recordHash: '17e7f053',
+    recordHash: 'a2a3c762',
   },
 }
 

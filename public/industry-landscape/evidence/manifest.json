@@ -1132,7 +1132,12 @@
       "unified": "current",
       "admittedAt": "2026-09-11",
       "admittedBy": "admit.py --stamp-existing",
-      "stampedAt": "2026-09-17T12:58:23.721688+00:00"
+      "stampedAt": "2026-09-17T12:58:23.721688+00:00",
+      "ok": false,
+      "superseded_file": "_superseded-01012027/threats/MEDIA-002.html",
+      "supersededAt": "2027-01-01T08:17:49.090563+00:00",
+      "supersededBy": "evidence replacement",
+      "superseded_reason": "The record now cites the full paper; the old copy is its abstract page (OA-1231-WTA-32) — replaced by MEDIA-002.pdf"
     },
     {
       "refId": "pci-emv",
