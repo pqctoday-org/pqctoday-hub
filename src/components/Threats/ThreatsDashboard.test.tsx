@@ -415,7 +415,7 @@ describe('ThreatsDashboard', () => {
       expect(rowTags()).toHaveLength(4)
     })
 
-    it('?severity= filters, and the tiles count over the other filters', () => {
+    it('?severity= filters; the tiles keep the totals of the whole list and say so', () => {
       render(
         <MemoryRouter initialEntries={['/threats?severity=critical&type=all']}>
           <ThreatsDashboard />
@@ -423,8 +423,10 @@ describe('ThreatsDashboard', () => {
       )
       expect(rowTags()).toEqual(['THR-001'])
       expect(glanceTile(/Critical/)).toHaveAttribute('aria-pressed', 'true')
-      // The other tiles still show what pressing them would leave.
       expect(glanceTile(/High/)).toHaveTextContent('1')
+      expect(
+        screen.getByText(/^All \d+ records, before your filters\. The list shows 1\.$/)
+      ).toBeInTheDocument()
     })
 
     it('?criticality=Unrated filters to the blank-criticality row', () => {

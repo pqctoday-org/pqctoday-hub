@@ -12,7 +12,8 @@ import {
   lensProtocolsFor,
   protocolBasisFor,
   protocolsForThreat,
-  threatTouchesProtocol,
+  protocolCounts,
+  threatMatchesProtocol,
 } from './threatProtocolLens'
 import { threatsData, type ThreatItem } from './threatsData'
 
@@ -58,9 +59,28 @@ describe('threat protocol lens', () => {
     const offered = lensProtocolsFor(threatsData)
     expect(offered.length).toBeGreaterThan(0)
     for (const p of offered) {
-      const hits = threatsData.filter((t) => threatTouchesProtocol(t, p))
+      const hits = threatsData.filter((t) => threatMatchesProtocol(t, p))
       expect(hits.length, `protocol "${p}" matches no active threat`).toBeGreaterThan(0)
     }
+  })
+
+  it.each(LENS_PROTOCOLS)(
+    '%s: takes stated records only, until the inferred are asked for',
+    (p) => {
+      const basis = threatsData.map((t) => protocolBasisFor(t, p))
+      const counts = protocolCounts(threatsData, p)
+      expect(counts.stated).toBe(basis.filter((b) => b === 'stated').length)
+      expect(counts.inferred).toBe(basis.filter((b) => b === 'inferred').length)
+      expect(threatsData.filter((t) => threatMatchesProtocol(t, p))).toHaveLength(counts.stated)
+      expect(threatsData.filter((t) => threatMatchesProtocol(t, p, true))).toHaveLength(
+        counts.stated + counts.inferred
+      )
+    }
+  )
+
+  it('does not read a common English word as a protocol', () => {
+    for (const words of ['a swift change', 'to fix it', 'no matter what', 'it does matter'])
+      expect(protocolsForThreat(threat({ description: words })), words).toEqual([])
   })
 
   it('drops a protocol no row touches, keeping the filter order', () => {

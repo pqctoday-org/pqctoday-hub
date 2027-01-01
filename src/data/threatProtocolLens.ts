@@ -48,14 +48,18 @@ const PROTOCOL_PATTERNS: { protocol: string; match: RegExp }[] = [
   { protocol: 'PKI / X.509', match: /\b(PKI|X\.509|certificate authority)\b/i },
   { protocol: 'VPN / IPsec', match: /\b(VPN|IPsec|IKEv2)\b/i },
   { protocol: 'SCADA / OT', match: /\b(SCADA|Modbus|DNP3|OPC ?UA)\b/i },
+  // SWIFT, FIX, Matter and RADIUS are also ordinary words: only the protocol's own capitals count.
   // OpenSSH has no word boundary before "SSH"; name it explicitly (CROSS-011).
   { protocol: 'SSH', match: /\b(?:Open)?SSH\b/i },
   { protocol: 'S/MIME & email', match: /\b(S\/MIME|PGP|OpenPGP)\b/i },
   { protocol: 'DNSSEC / BGP / RPKI', match: /\b(DNSSEC|BGP|RPKI)\b/i },
-  { protocol: 'Payments (SWIFT, EMV, FIX)', match: /\b(SWIFT|EMV|FIX protocol|FIX)\b/i },
+  { protocol: 'Payments (SWIFT, EMV, FIX)', match: /\b(SWIFT|EMV|FIX)\b/ },
   { protocol: 'Vehicle & avionics', match: /\b(V2X|CAN ?bus|ADS-?B|ACARS|IEEE 1609)\b/i },
-  { protocol: 'IoT (MQTT, CoAP, Matter)', match: /\b(MQTT|CoAP|Matter|Zigbee|LoRaWAN)\b/i },
-  { protocol: 'Network auth (EAP, 802.1X)', match: /\b(EAP|802\.1X|RADIUS)\b/i },
+  {
+    protocol: 'IoT (MQTT, CoAP, Matter)',
+    match: /\b(MQTT|CoAP|Zigbee|LoRaWAN|Matter (?:protocol|standard|devices?))\b/,
+  },
+  { protocol: 'Network auth (EAP, 802.1X)', match: /\b(EAP|802\.1X|RADIUS)\b/ },
 ]
 
 /**
@@ -113,18 +117,40 @@ export function protocolBasisFor(threat: ThreatItem, protocol: string): Protocol
   return protocolsForThreat(threat).find((m) => m.protocol === protocol)?.basis ?? null
 }
 
-/** True when a threat touches the given protocol by either route. */
-export function threatTouchesProtocol(threat: ThreatItem, protocol: string): boolean {
-  return protocolsForThreat(threat).some((m) => m.protocol === protocol)
+/**
+ * True when a threat belongs under the given protocol. The record has to name the protocol itself;
+ * `includeInferred` also takes the records that only name an algorithm the protocol uses.
+ */
+export function threatMatchesProtocol(
+  threat: ThreatItem,
+  protocol: string,
+  includeInferred = false
+): boolean {
+  const basis = protocolBasisFor(threat, protocol)
+  return basis === 'stated' || (includeInferred && basis === 'inferred')
+}
+
+/** How many of `rows` name the protocol, and how many more only use an algorithm it also uses. */
+export function protocolCounts(
+  rows: readonly ThreatItem[],
+  protocol: string
+): { stated: number; inferred: number } {
+  const counts = { stated: 0, inferred: 0 }
+  for (const t of rows) {
+    const basis = protocolBasisFor(t, protocol)
+    if (basis === 'stated') counts.stated += 1
+    else if (basis === 'inferred') counts.inferred += 1
+  }
+  return counts
 }
 
 /**
- * The lens protocols that match at least one of `rows`, in filter order. The
- * filter offers only these: a chip that returns nothing is a dead end, and
- * which protocols the corpus touches moves as rows are trimmed to what their
- * documents state (the 2026-09-24 claim check left no row naming SWIFT, EMV
- * or FIX).
+ * The lens protocols that match at least one of `rows`, in filter order. The filter offers only
+ * these: a chip that returns nothing is a dead end, and which protocols the records name moves as
+ * rows are trimmed to what their documents state.
  */
-export function lensProtocolsFor(rows: readonly ThreatItem[]): string[] {
-  return LENS_PROTOCOLS.filter((p) => rows.some((t) => threatTouchesProtocol(t, p)))
+export function lensProtocolsFor(rows: readonly ThreatItem[], includeInferred = false): string[] {
+  return LENS_PROTOCOLS.filter((p) =>
+    rows.some((t) => threatMatchesProtocol(t, p, includeInferred))
+  )
 }

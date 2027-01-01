@@ -162,6 +162,7 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'prefs',
     'view',
     'protocol',
+    'inferred',
     'threattab',
     'change',
     'type',
@@ -173,6 +174,7 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'side',
     'basis',
     'part',
+    'kind',
   ],
   '/leaders': [
     'leader',
