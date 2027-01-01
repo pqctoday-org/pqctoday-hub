@@ -51,6 +51,7 @@ import {
   type StatTile,
 } from '@/components/grammar'
 import { FilterDrawer } from '@/components/common/FilterDrawer'
+import { useIsNarrowDesktop } from './useIsNarrowDesktop'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { TabIntro } from './TabIntro'
 import { TableScrollCue } from './TableScrollCue'
@@ -487,6 +488,7 @@ export interface PQCProtocolMatrixProps {
 
 export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrixProps = {}) {
   const isPhone = useIsMobileShell()
+  const isNarrow = useIsNarrowDesktop()
   const [realSearchParams, realSetSearchParams] = useSearchParams()
   // Embedded: read an empty param set and drop every write, so the matrix
   // never seeds from — or leaks matrix*/protocol into — /simulation's URL.
@@ -1000,7 +1002,16 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
       ],
     },
   ]
-  const facetColumn = <FacetColumn groups={facetGroups} label="Filter the protocols" />
+  // A filter that would show nothing cannot be chosen; one in force can always be turned off.
+  const facetColumn = (
+    <FacetColumn
+      groups={facetGroups.map((g) => ({
+        ...g,
+        items: g.items?.map((i) => ({ ...i, disabled: i.count === 0 })),
+      }))}
+      label="Filter the protocols"
+    />
+  )
 
   // ── Filters in force ──
   const activeFilters: ActiveFilter[] = [
@@ -1048,6 +1059,16 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
       onClearAll={clearAll}
     />
   )
+  const wideFilters = (
+    <FilterRow
+      facetKey="protocol"
+      lens={lensBar}
+      facets={[]}
+      value={null}
+      onFacetChange={() => undefined}
+      search={search}
+    />
+  )
   const filters = isPhone ? (
     <div data-filter-part className="flex items-center gap-1.5">
       {filtersSheet}
@@ -1061,15 +1082,14 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
         />
       </div>
     </div>
+  ) : isNarrow ? (
+    // The matrix needs the width, so the filter groups wait behind the Filters button.
+    <div data-filter-part className="flex items-start gap-1.5">
+      {filtersSheet}
+      <div className="min-w-0 flex-1">{wideFilters}</div>
+    </div>
   ) : (
-    <FilterRow
-      facetKey="protocol"
-      lens={lensBar}
-      facets={[]}
-      value={null}
-      onFacetChange={() => undefined}
-      search={search}
-    />
+    wideFilters
   )
 
   // ── At a glance: the doors, each narrowing the list ──
@@ -1381,7 +1401,7 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
       filters={filters}
       activeFilters={{ filters: activeFilters, onClearAll: clearAll }}
       tiles={tilesBlock}
-      facets={isPhone ? undefined : facetColumn}
+      facets={isPhone || isNarrow ? undefined : facetColumn}
       facetsLabel="Filter the protocols"
       mainTarget="section-algorithm-protocol-support"
       main={view === 'rows' ? rowsView : heatmap}
