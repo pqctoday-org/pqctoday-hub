@@ -94,6 +94,8 @@ export interface ThreatLineage {
   /** When the source identity was checked (YYYY-MM-DD), if recorded. */
   sourceCheckedAt?: string
   supported: number
+  /** Of `supported`, how many were found in another document than the one the row cites. */
+  supportedElsewhere: number
   /** Of `supported`, how many an AI second reader (the Codex claim check)
    *  confirmed, rather than the pipeline's own claim check. */
   supportedBySecondReader: number
@@ -104,10 +106,19 @@ export interface ThreatLineage {
   notChecked: number
 }
 
-export function lineageFor(threatId: string, status: ThreatClaimStatusFile | null): ThreatLineage {
+/**
+ * `statedByOwnSource`: claims the row lists its own cited document for, so a check made on another
+ * document does not say that the claim is only there.
+ */
+export function lineageFor(
+  threatId: string,
+  status: ThreatClaimStatusFile | null,
+  statedByOwnSource: readonly string[] = []
+): ThreatLineage {
   const claims = status?.rows?.[threatId]?.claims
   const main = claims?.main_source
   let supported = 0
+  let supportedElsewhere = 0
   let supportedBySecondReader = 0
   let unconfirmed = 0
   for (const col of CHECKED_CLAIM_COLUMNS) {
@@ -117,12 +128,15 @@ export function lineageFor(threatId: string, status: ThreatClaimStatusFile | nul
     if (verdict === 'supported') {
       supported += 1
       if (entry?.basis === 'codex-review') supportedBySecondReader += 1
+      if (entry?.basis === 'second-source' && !statedByOwnSource.includes(col))
+        supportedElsewhere += 1
     } else if (verdict === 'undeterminable' || verdict === 'contradicted') unconfirmed += 1
   }
   return {
     sourceConfirmed: main?.verdict?.trim().toUpperCase() === 'MATCH',
     sourceCheckedAt: main?.decidedAt?.trim() || undefined,
     supported,
+    supportedElsewhere,
     supportedBySecondReader,
     unconfirmed,
     notChecked: CHECKED_CLAIM_COLUMNS.length - supported - unconfirmed,
@@ -130,8 +144,11 @@ export function lineageFor(threatId: string, status: ThreatClaimStatusFile | nul
 }
 
 /** `lineageFor` against the bundled file. */
-export function getThreatLineage(threatId: string): ThreatLineage {
-  return lineageFor(threatId, THREAT_CLAIM_STATUS)
+export function getThreatLineage(
+  threatId: string,
+  statedByOwnSource?: readonly string[]
+): ThreatLineage {
+  return lineageFor(threatId, THREAT_CLAIM_STATUS, statedByOwnSource)
 }
 
 /**
@@ -155,19 +172,40 @@ export function sourceIdentityText(
  * How many of the three main claims were checked one by one, and with what result. It always says
  * so when some, or all, are not checked yet. The claims are the description, the cryptography at risk and the candidate response. A reader is told
  * when AI did the second reading, never left to assume that a person did.
+ *
+ * A claim found in another document than the cited one is never counted as found in the source.
+ * `othersNamed`: the page names those other documents under this line.
  */
-export function claimsCheckedText(lineage: ThreatLineage): string {
+export function claimsCheckedText(lineage: ThreatLineage, othersNamed = true): string {
   const checked = lineage.supported + lineage.unconfirmed
   if (checked === 0)
     return 'Its three main claims are not yet checked one by one against the source.'
   const claims = (n: number) => `${n} claim${n === 1 ? '' : 's'}`
-  const parts = [
-    `${claims(checked)} checked against the source${lineage.unconfirmed ? '' : ' and found there'}`,
-  ]
-  if (lineage.unconfirmed)
+  const elsewhere = lineage.supportedElsewhere
+  const inSource = lineage.supported - elsewhere
+  const where = othersNamed
+    ? 'in the other documents named below'
+    : 'in a document other than the source cited here'
+  const parts: string[] = []
+  if (elsewhere > 0) {
     parts.push(
-      `${lineage.supported} found there, ${lineage.unconfirmed} not found there (our own analysis)`
+      inSource === 0
+        ? `${claims(elsewhere)} checked and found ${where}`
+        : `${claims(lineage.supported)} checked: ${inSource} found in the source, ${elsewhere} ${where}`
     )
+    if (lineage.unconfirmed)
+      parts.push(
+        `${claims(lineage.unconfirmed)} checked and ${lineage.unconfirmed} not found there (our own analysis)`
+      )
+  } else {
+    parts.push(
+      `${claims(checked)} checked against the source${lineage.unconfirmed ? '' : ' and found there'}`
+    )
+    if (lineage.unconfirmed)
+      parts.push(
+        `${lineage.supported} found there, ${lineage.unconfirmed} not found there (our own analysis)`
+      )
+  }
   if (lineage.notChecked) parts.push(`${lineage.notChecked} not checked yet`)
   const reader = lineage.supportedBySecondReader ? ' AI helped with the reading.' : ''
   return `${parts.join('; ')}.${reader}`
@@ -215,16 +253,29 @@ const CLAIM_WORDS: Record<string, string> = {
  * What each approved second source states: "the threat description and the replacement". Only the
  * claims it was checked to state. A source with no recognised claim gets no line. The page writes
  * the line with the document's title, never its id.
+ *
+ * `only`: the cited document does not state these, so the record owes them to this source. Claims
+ * for which that is not known get a line of their own, which does not say that both state them.
  */
 export function secondSourceLines(
   sources: SecondarySource[] | undefined
-): { ref: string; claims: string }[] {
+): { ref: string; claims: string; only: boolean }[] {
   return (sources ?? []).flatMap((s) => {
-    const words = s.claims.map((c) => CLAIM_WORDS[c]).filter(Boolean)
-    if (words.length === 0) return []
-    const list =
-      words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0]
-    return [{ ref: s.ref, claims: list }]
+    const line = (claims: string[], only: boolean) => {
+      const words = claims.map((c) => CLAIM_WORDS[c]).filter(Boolean)
+      if (words.length === 0) return []
+      const list =
+        words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0]
+      return [{ ref: s.ref, claims: list, only }]
+    }
+    const only = s.only ?? []
+    return [
+      ...line(only, true),
+      ...line(
+        s.claims.filter((c) => !only.includes(c)),
+        false
+      ),
+    ]
   })
 }
 

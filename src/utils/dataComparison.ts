@@ -30,6 +30,24 @@ function withCurrentSectorNames(value: unknown): unknown {
 const comparable = (value: unknown): string | undefined =>
   JSON.stringify(withCurrentSectorNames(value))
 
+/** The content fields of a record that differ from its previous version, in the record's own order. */
+export function changedFields<T extends object>(
+  current: T,
+  previous: T,
+  idField: keyof T
+): string[] {
+  const before = previous as Record<string, unknown>
+  return Object.entries(current)
+    .filter(
+      ([key, value]) =>
+        key !== idField &&
+        !NOT_CONTENT.has(key) &&
+        // eslint-disable-next-line security/detect-object-injection -- a key of the record itself
+        comparable(value) !== comparable(before[key])
+    )
+    .map(([key]) => key)
+}
+
 /**
  * Compares two arrays of objects to identify new and updated items.
  *
@@ -66,22 +84,7 @@ export function compareDatasets<T extends object>(
       // ID doesn't exist in previous dataset -> New
       statusMap.set(id, 'New')
     } else {
-      // ID exists, check for content changes
-      // We convert to Record<string, unknown> to iterate keys
-      const currentRecord = currentItem as Record<string, unknown>
-      const previousRecord = previousItem as Record<string, unknown>
-
-      const hasChanged = Object.keys(currentRecord).some((key) => {
-        // Skip comparing the ID field itself
-        if (key === idField) return false
-
-        if (NOT_CONTENT.has(key)) return false
-
-        // eslint-disable-next-line security/detect-object-injection
-        return comparable(currentRecord[key]) !== comparable(previousRecord[key])
-      })
-
-      if (hasChanged) {
+      if (changedFields(currentItem, previousItem, idField).length > 0) {
         statusMap.set(id, 'Updated')
       }
     }

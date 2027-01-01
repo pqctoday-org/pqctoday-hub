@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What makes a record "New" or "Updated" for a reader.
 import { describe, expect, it } from 'vitest'
-import { compareDatasets } from './dataComparison'
+import { changedFields, compareDatasets } from './dataComparison'
 
 const row = {
   id: 'A',
@@ -44,5 +44,15 @@ describe('New and Updated marks', () => {
 
   it('counts a move to another sector', () => {
     expect(statusOf({ industry: 'Insurance' })).toBe('Updated')
+  })
+})
+
+describe('changedFields', () => {
+  it('names the fields that differ, never the id or our own notes', () => {
+    const before = { id: 'A', text: 'one', list: ['x'], dataQualityNotes: 'first' }
+    expect(
+      changedFields({ ...before, text: 'two', dataQualityNotes: 'second' }, before, 'id')
+    ).toEqual(['text'])
+    expect(changedFields({ ...before }, before, 'id')).toEqual([])
   })
 })
