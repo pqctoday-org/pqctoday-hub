@@ -6,6 +6,8 @@ import { MemoryRouter } from 'react-router'
 import { ShamirSeedBackupWorkshop } from './workshop/ShamirSeedBackupWorkshop'
 import { ACCOUNT_TYPE_PROFILES, HW_CLAIM_CARDS } from './data/custodyPqcData'
 import { SOURCE_CLAIMS } from './data/sourceClaims'
+import * as sectionQuestions from './data/sectionQuestions'
+import ragSummary from './rag-summary.md?raw'
 
 describe('CustodyPqcMigration content', () => {
   it('says SLIP-39 guesses can be tested below the threshold, with no outsider digest check', () => {
@@ -30,6 +32,13 @@ describe('CustodyPqcMigration content', () => {
   it('does not file a key-establishment side-channel study as transaction signing', () => {
     for (const card of HW_CLAIM_CARDS.filter((c) => c.correctPart === 'transaction-signing')) {
       expect(card.statement).not.toMatch(/ML-KEM|side-channel/i)
+    }
+  })
+
+  it('says Ethereum accounts are not switched to post-quantum signatures automatically', () => {
+    for (const text of [JSON.stringify(sectionQuestions), ragSummary]) {
+      expect(text).toContain('it will not switch accounts automatically')
+      expect(text).not.toMatch(/upgrade existing accounts in place/)
     }
   })
 })
