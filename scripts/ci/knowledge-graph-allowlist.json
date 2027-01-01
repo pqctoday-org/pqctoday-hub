@@ -1,0 +1,12 @@
+{
+  "reason": "Three RSA signature entries have a practice tool that is not linked yet.",
+  "until": "2027-03-31",
+  "owner": "Approved by the site owner on 1 January 2027.",
+  "records": {
+    "algorithms_without_lab": {
+      "ALG:rsa-2048-signature": "The Playground's PKCS#11 signing panel offers RSA key pairs of this size, but its title does not name them, so no practice tool is linked yet.",
+      "ALG:rsa-3072-signature": "The Playground's PKCS#11 signing panel offers RSA key pairs of this size, but its title does not name them, so no practice tool is linked yet.",
+      "ALG:rsa-4096-signature": "The Playground's PKCS#11 signing panel offers RSA key pairs of this size, but its title does not name them, so no practice tool is linked yet."
+    }
+  }
+}
