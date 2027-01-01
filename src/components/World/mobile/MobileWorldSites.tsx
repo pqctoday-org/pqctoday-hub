@@ -36,9 +36,11 @@ import {
   placeHubLinks,
   routeDetail,
   routeReaches,
+  samePlaceRecords,
   siteDisplayName,
 } from '../globePlaceNames'
-import { countryLine, globePlace, type PlaceScene } from '../globePlaces'
+import { sourceStatement, withoutMapNotes } from '../globeMapNotes'
+import { countryLine, globePlace, NO_AI_SCENE, type PlaceScene } from '../globePlaces'
 import { CountryFlag } from '@/components/common/CountryFlag'
 import { globeRecordCards } from '../globeRecordCards'
 import { GLOBE_COUNTRIES } from '../worldCoverage'
@@ -57,11 +59,12 @@ interface MobileWorldSitesProps {
   onSelectCountry?: (country: string | null) => void
   onClearSitesFilter: () => void
   onOpenBuilding: (buildingId: string) => void
+  onOpenSite: (siteId: string) => void
 }
 
 function outcomeText(layer: GlobeLayerCrypto, mode: BreakMode): string | undefined {
   const o = layer[mode]
-  if (!o) return undefined
+  if (!o) return mode === 'ai' ? NO_AI_SCENE : undefined
   return `${o.indicator}. ${o.impact}`
 }
 
@@ -267,12 +270,36 @@ interface ItemProps {
   onOpenBuilding: (buildingId: string) => void
 }
 
+/** What the record says about the place, or what its source says: never a note of our own. */
+function RecordLine({
+  recordId,
+  detail,
+  claim,
+}: {
+  recordId: string
+  detail: string
+  claim: string
+}) {
+  const { says, quote } = sourceStatement(recordId, claim)
+  if (withoutMapNotes(detail) || says)
+    return <p className="text-xs text-foreground">{withoutMapNotes(detail) || says}</p>
+  return quote ? (
+    <p className="text-xs text-foreground">
+      <span className="font-semibold">What the source says:</span> &ldquo;{quote}&rdquo;
+    </p>
+  ) : null
+}
+
 /** One place in the list. */
-function SiteItem({ site: s, mode, onOpenBuilding }: ItemProps & { site: WorldSite }) {
+function SiteItem({
+  site: s,
+  mode,
+  onOpenBuilding,
+  onOpenSite,
+}: ItemProps & { site: WorldSite; onOpenSite: (siteId: string) => void }) {
+  const others = samePlaceRecords(s).filter((o) => o !== s)
   // In the quantum and AI views the scene comes before the record's own line.
-  const claim = (s.detail || s.claim) && (
-    <p className="text-xs text-foreground">{s.detail || s.claim}</p>
-  )
+  const claim = <RecordLine recordId={s.siteId} detail={s.detail} claim={s.claim} />
   const link = GLOBE_LAYER_LINKS[s.layer]
   const building = link ? ALL_BUILDINGS.find((b) => b.id === link.building) : undefined
   return (
@@ -292,6 +319,23 @@ function SiteItem({ site: s, mode, onOpenBuilding }: ItemProps & { site: WorldSi
 
       <PlaceRecord recordId={s.siteId} mode={mode} />
       {mode !== 'normal' && claim}
+
+      {others.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs" data-also-listed>
+          <span className="font-semibold text-foreground">Also on the Globe as</span>
+          {others.map((o) => (
+            <Button
+              key={o.siteId}
+              type="button"
+              variant="link"
+              className="h-auto p-0 text-xs font-bold"
+              onClick={() => onOpenSite(o.siteId)}
+            >
+              {layerLabel(o.layer)}
+            </Button>
+          ))}
+        </div>
+      )}
 
       <RecordProvenance recordId={s.siteId} illustrative={s.illustrative} />
 
@@ -337,7 +381,7 @@ function RouteItem({ route: r, mode, onOpenBuilding }: ItemProps & { route: Worl
         </div>
         <TagChip>Corridor</TagChip>
       </div>
-      <p className="text-xs text-foreground">{routeDetail(r) || r.claim}</p>
+      <RecordLine recordId={r.routeId} detail={routeDetail(r)} claim={r.claim} />
       <PlaceRecord recordId={r.routeId} mode={mode} />
       <RecordProvenance recordId={r.routeId} illustrative={r.illustrative} />
       {building && (
@@ -374,6 +418,7 @@ export function MobileWorldSites({
   onSelectCountry,
   onClearSitesFilter,
   onOpenBuilding,
+  onOpenSite,
 }: MobileWorldSitesProps) {
   const layers = useMemo(() => globeCrypto(loadIndustryLandscape().useCases), [])
   const records = useMemo(() => globeRecordCards(), [])
@@ -417,7 +462,7 @@ export function MobileWorldSites({
 
   const filteredSites = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return shownWorldSites.filter((s) => {
+    const matching = shownWorldSites.filter((s) => {
       if (allowedLayerKeys && !allowedLayerKeys.has(s.layer)) return false
       if (site && s.siteId !== site && s.legacyId !== site) return false
       if (nearIds && !nearIds.has(s.siteId)) return false
@@ -425,9 +470,17 @@ export function MobileWorldSites({
       if (country && !matchesCountry(s, country)) return false
       if (q) {
         const hay =
-          `${siteDisplayName(s)} ${s.place} ${layerLabel(s.layer)} ${s.claim}`.toLowerCase()
+          `${siteDisplayName(s)} ${s.place} ${layerLabel(s.layer)} ${withoutMapNotes(s.claim)}`.toLowerCase()
         if (!hay.includes(q)) return false
       }
+      return true
+    })
+    // One organization at one place is one entry, whatever kinds of site it is.
+    const seen = new Set<WorldSite[]>()
+    return matching.filter((s) => {
+      const group = samePlaceRecords(s)
+      if (seen.has(group)) return false
+      seen.add(group)
       return true
     })
   }, [allowedLayerKeys, site, nearIds, vendor, country, query])
@@ -441,7 +494,8 @@ export function MobileWorldSites({
       if (vendor || nearIds) return false
       if (country && !routeReaches(r.routeId, country)) return false
       if (q) {
-        const hay = `${r.name} ${routeDetail(r)} ${layerLabel(r.layer)} ${r.claim}`.toLowerCase()
+        const hay =
+          `${r.name} ${routeDetail(r)} ${layerLabel(r.layer)} ${withoutMapNotes(r.claim)}`.toLowerCase()
         if (!hay.includes(q)) return false
       }
       return true
@@ -620,7 +674,13 @@ export function MobileWorldSites({
             <>
               <ul className="grid grid-cols-1 gap-2.5" data-testid="mobile-world-individual-sites">
                 {filteredSites.slice(0, visibleCount).map((s) => (
-                  <SiteItem key={s.siteId} site={s} mode={mode} onOpenBuilding={onOpenBuilding} />
+                  <SiteItem
+                    key={s.siteId}
+                    site={s}
+                    mode={mode}
+                    onOpenBuilding={onOpenBuilding}
+                    onOpenSite={onOpenSite}
+                  />
                 ))}
               </ul>
 
@@ -777,6 +837,7 @@ export function MobileWorldSites({
                     <h2 className="type-block-title text-foreground">{fullTitle}</h2>
                     <TagChip>Hub record</TagChip>
                   </div>
+                  {mode === 'ai' && <p className="text-xs text-foreground">{card.noAi}</p>}
                   {card.lead.map((line) => (
                     <p key={line} className="text-xs text-fg2">
                       {line}

@@ -474,6 +474,13 @@ function whyText(
   return `Why it matters: ${what} ${services}`
 }
 
+/** Said wherever a kind of place has no AI-assisted attack scene. */
+export const NO_AI_SCENE =
+  'The Hub has no AI-assisted attack scene for this kind of place. AI does not break the mathematics of cryptography: it helps attackers find flaws, steal keys or imitate people.'
+/** The same, where the scene on record is about the services of another country or region. */
+const AI_SCENE_ELSEWHERE =
+  'The Hub’s AI-assisted attack scene for this kind of place is about services recorded for another country or region, so it is not shown here. AI does not break the mathematics of cryptography: it helps attackers find flaws, steal keys or imitate people.'
+
 const SCENE_TITLE: Record<BreakMode, string> = {
   normal: 'While the cryptography holds',
   quantum: 'If a quantum computer breaks it',
@@ -515,7 +522,7 @@ function placeScenes(
         ? undefined
         : (apart ??
           'The Hub records nothing at this kind of place here that a quantum computer would break.'),
-      ai: 'The Hub has no AI-assisted attack scene for this kind of place. AI does not break the mathematics of cryptography: it helps attackers find flaws, steal keys or imitate people.',
+      ai: layer.ai ? AI_SCENE_ELSEWHERE : NO_AI_SCENE,
     }[mode]
     return {
       heading:
@@ -524,7 +531,12 @@ function placeScenes(
           : mode === 'quantum'
             ? 'What a quantum computer could break'
             : 'Protected by cryptography',
-      title: outcome || exposure ? SCENE_TITLE[mode] : 'What the Hub has on record',
+      title:
+        outcome || exposure
+          ? SCENE_TITLE[mode]
+          : mode === 'ai'
+            ? 'No AI-assisted attack scene here'
+            : 'What the Hub has on record',
       exposure,
       text: outcome ? `${outcome.indicator}. ${outcome.impact}` : none,
       illustrative: !!outcome && mode !== 'normal',
