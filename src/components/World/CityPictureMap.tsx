@@ -473,12 +473,15 @@ export function CityPictureMap({
                         key={tourRoute.buildingIds[i]}
                         cx={cx}
                         cy={cy}
-                        r={overview ? 1.1 : isCurrent ? 1.05 : 0.65}
+                        // Round the building of this stop, so that the building stays in sight.
+                        r={overview ? 1.1 : isCurrent ? 2.6 : 0.5}
                         vectorEffect="non-scaling-stroke"
-                        strokeWidth={overview ? 1 : 2}
+                        strokeWidth={overview ? 1 : isCurrent ? 4 : 2}
                         className={
                           isCurrent
-                            ? 'fill-primary stroke-foreground'
+                            ? overview
+                              ? 'fill-primary stroke-foreground'
+                              : 'fill-none stroke-primary'
                             : isVisited
                               ? 'fill-primary stroke-card'
                               : 'fill-card stroke-primary'

@@ -310,7 +310,7 @@ describe('the phone tabs', () => {
     expect(tour).toHaveFocus()
     expect(tour).toHaveAttribute('tabindex', '0')
     fireEvent.click(screen.getByRole('button', { name: /^Jump to stop 3/ }))
-    await waitFor(() => expect(address()).toBe('?level=city&tab=tour&stop=3'))
+    await waitFor(() => expect(address()).toBe('?level=city&tab=tour&mode=quantum&stop=3'))
     fireEvent.keyDown(tour, { key: 'Home' })
     await waitFor(() => expect(address()).toBe('?level=city&stop=3'))
     expect(screen.getByRole('tab', { name: 'Places', selected: true })).toHaveFocus()

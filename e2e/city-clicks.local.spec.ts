@@ -354,3 +354,18 @@ for (const { width, height, flat } of [
     // The last of the map controls can still be reached.
     await page.getByRole('button', { name: 'Show dependencies' }).click({ trial: true })
   })
+
+test('on the phone the tour shows the quantum view and rings its building', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/world?level=city')
+  await page.getByRole('tab', { name: 'Tour' }).click()
+  await expect(page.getByRole('radio', { name: 'Quantum' })).toBeChecked()
+  await page.getByRole('button', { name: 'Next stop' }).click()
+  const ring = page.locator('[data-tour-route] circle').nth(1)
+  // An open ring, wider than the building's mark, so that the building shows through it.
+  await expect(ring).toHaveCSS('fill', 'none')
+  expect((await ring.boundingBox())!.width).toBeGreaterThan(50)
+  // One step back is the stop before; leaving the tour gives the view back.
+  await page.getByRole('tab', { name: 'Places' }).click()
+  await expect(page.getByRole('radio', { name: 'Protected' })).toBeChecked()
+})

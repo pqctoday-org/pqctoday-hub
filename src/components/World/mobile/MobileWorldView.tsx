@@ -3,7 +3,7 @@
 // + step-by-step Critical Threats Tour (Tour) + filterable Globe Sites & Routes directory (Sites).
 // Lazily loaded by WorldView on phones (< 600px shorter side) so phones never download Three.js
 // or the 4.2 MB globe.html iframe while keeping full URL deep-link parity with desktop.
-import { useEffect, useMemo, useState, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { ChoiceChips, RoleButton } from '@/components/grammar'
 import { MobileSheet } from '@/components/Mobile/primitives/Sheet'
 import { Button } from '@/components/ui/button'
@@ -102,6 +102,20 @@ export function MobileWorldView() {
     Math.max((Number.parseInt(rawStop ?? '', 10) || 1) - 1, 0),
     facts.tourStops.length
   )
+  // As on the desktop, the tour shows its attacks in the quantum view, then gives back the view before it.
+  const touring = tab === 'tour' && tourIndex < facts.tourStops.length
+  const modeBeforeTour = useRef<typeof mode | null>(null)
+  const wasTouring = useRef(false)
+  useEffect(() => {
+    if (touring && !wasTouring.current) {
+      modeBeforeTour.current = mode === 'quantum' ? null : mode
+      if (mode !== 'quantum') setMode('quantum')
+    } else if (!touring && wasTouring.current && modeBeforeTour.current && mode === 'quantum')
+      setMode(modeBeforeTour.current)
+    wasTouring.current = touring
+    // Only the start and the end of the tour change the view.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [touring])
   const setTourIndex = (i: number) => setPhonePlace({ stop: i > 0 ? i + 1 : null })
   const intro = useWorldIntro(params, `${level}|${mode}|${activeBuildingId ?? ''}`)
   const startFromIntro = () => {
@@ -381,7 +395,7 @@ export function MobileWorldView() {
             onInspectBuilding={handleOpenBuilding}
             onOpenStory={setStory}
             onGoToMap={() => handleSelectTab('map')}
-            onHowItWorks={howItWorks}
+            onHowItWorks={intro.show}
           />
         )}
 
