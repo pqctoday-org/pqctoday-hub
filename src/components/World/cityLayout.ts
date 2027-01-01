@@ -428,11 +428,29 @@ function fillLot(lot: Lot, rand: () => number): Piece[] {
       // Three kinds of terrace, so that no two blocks side by side are the same.
       const kinds = ['rowhomes', 'rowhomes-bay', 'rowhomes-modern']
       const first = (GRID_X.indexOf(lot.x) + GRID_Z.indexOf(lot.z)) % 3
+      /** Each terrace has its own height and its own brick, by where it stands. */
+      const terrace = (kind: number, dx: number, dz: number, turn: number) => {
+        const [height, light, warm] = chanceAt(lot.x + dx, lot.z + dz)
+        const shade = 0.78 + 0.3 * light
+        return at(kinds[kind % 3], dx, dz, turn, {
+          tall: 0.84 + 0.4 * height,
+          tint: [shade * (0.94 + 0.14 * warm), shade, shade * (1.06 - 0.16 * warm)],
+        })
+      }
+      // One corner differs from block to block: flats, two newer houses, or one more terrace.
+      const corner = [
+        [at('flats-terrace', 3.5, 4, S, { tall: 0.72 })],
+        [
+          at('modern-house', 2, 4.2, S, { width: 4.6 }),
+          at('bungalow', 5.4, 4.2, S, { width: 3.6 }),
+        ],
+        [terrace(first + 1, 3.6, 4.4, S)],
+      ][GRID_X.indexOf(lot.x) % 3]
       return [
-        at(kinds[first], -3.5, 4.4, S),
-        at(kinds[(first + 1) % 3], 3.6, 4.4, S),
-        at(kinds[(first + 2) % 3], -3.5, -4.4, N),
-        at(kinds[first], 3.6, -4.4, N),
+        terrace(first, -3.5, 4.4, S),
+        ...corner,
+        terrace(first + 2, -3.5, -4.4, N),
+        terrace(first, 3.6, -4.4, N),
         ...[-3.45, 3.5].flatMap((dx) => [at('garden', dx, 1.35, S), at('garden', dx, -1.35, N)]),
         tree(-1, 0),
         tree(2.5, 0.4),
@@ -631,7 +649,7 @@ export function cityPieces(): Piece[] {
       z,
       y,
       turn: 0,
-      width: 3.4,
+      width: 1.7,
       reach: { x: rx, z: rz },
       opens: MACHINES.drone,
     })

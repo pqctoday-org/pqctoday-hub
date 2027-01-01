@@ -163,4 +163,27 @@ describe('city layout (Austin-to-Texas-Coast miniature)', () => {
     }
     expect(parts).toHaveLength(14)
   })
+
+  it('has no two terrace blocks alike, and drones smaller than the cabs below them', () => {
+    const pieces = cityPieces()
+    const blocks = lots
+      .filter((l) => l.fill === 'rows')
+      .map((l) =>
+        JSON.stringify(
+          pieces
+            .filter(
+              (p) =>
+                /^(rowhomes|flats|modern-house|bungalow)/.test(p.model) &&
+                Math.abs(p.x - l.x) < l.w / 2 &&
+                Math.abs(p.z - l.z) < l.d / 2
+            )
+            .map((p) => [p.model, p.tall?.toFixed(1)])
+        )
+      )
+    expect(blocks.length).toBeGreaterThan(3)
+    expect(new Set(blocks).size).toBe(blocks.length)
+    const width = (model: string) =>
+      Math.max(...pieces.filter((p) => p.model === model).map((p) => p.width!))
+    expect(width('drone')).toBeLessThanOrEqual(width('robocab') / 2)
+  })
 })
