@@ -57,7 +57,10 @@ describe('the Globe link to cryptography', () => {
 
   it('ships a Globe page whose card names the break in the quantum view, not the protection', () => {
     const page = readFileSync(resolve(process.cwd(), 'public/world/globe.html'), 'utf-8')
-    expect(page).toContain('What a quantum computer could break')
+    // The card takes its heading from the place's scene for the chosen mode (globePlaces.test.ts).
+    expect(page).toMatch(/\w+\.scenes\[\w+\]/)
+    expect(page).toMatch(/\("h4",\w+\.heading\)/)
+    expect(page).not.toContain('"Protected by cryptography"')
     expect(page).not.toMatch(/\} more services in the City/)
   })
 
