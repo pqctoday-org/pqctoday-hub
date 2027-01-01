@@ -76,7 +76,9 @@ test.describe('Algorithms — persona-aware defaults (plan §P0.2 / P1.2)', () =
     // Persona hint specific to executive is present: the page header's "For you" line names the
     // role and opens its note.
     await openForYou(page, 'Executive / Business Leader')
-    await expect(page.locator('[data-for-you]').getByText(/published NIST standards/)).toBeVisible()
+    await expect(
+      page.locator('[data-for-you]').getByText(/Ask which of your systems still rely on RSA/)
+    ).toBeVisible()
   })
 
   test('ops lands on Transition with the published-standard preset', async ({ page }) => {

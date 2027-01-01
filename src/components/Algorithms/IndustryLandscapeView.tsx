@@ -428,7 +428,7 @@ const CLAIM_BASIS_LABEL: Record<PqcClaimBasis, { label: string; tone: string; he
   proposed: {
     label: 'Proposed',
     tone: 'border-status-error/40 bg-status-error/10 text-status-error',
-    help: 'Proposed for this use, but we found no standard, finished or in progress, that says how to do it here. The algorithms themselves may already be standardized.',
+    help: 'Proposed for this use: there are early drafts, plans, studies or trials, but we found no published standard that says how to do it here. The algorithms themselves may already be standardized.',
   },
   none: { label: '', tone: '', help: '' },
 }

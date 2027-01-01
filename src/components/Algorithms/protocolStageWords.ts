@@ -134,25 +134,46 @@ export function stageFacts(
   })
 }
 
+/** "Pure KEM, Pure signature (17 Oct 2026); …": the columns, grouped by the day they were checked. */
+const byDay = (dates: Map<string, string[]>): string =>
+  [...dates]
+    .map(([date, names]) => `${names.join(', ')} (${formatDate(date, 'day', { relative: false })})`)
+    .join('; ')
+
 /**
- * What was checked and what was not. A protocol with no check date on any of its four stages is not
- * yet reviewed, and the line says so; one with dates names the stages they cover, and no others.
+ * The day a stage caption says its own document was looked up. Only an explicit "checked on" date
+ * counts: a caption also carries the dates of drafts, adoptions and calls, which are not checks.
+ */
+export function stageLookupDate(stageNote: string | undefined): string | null {
+  return (
+    stageNote?.match(/\b(?:re-checked|verified live|checked) (\d{4}-\d{2}-\d{2})\b/i)?.[1] ?? null
+  )
+}
+
+/**
+ * What was checked and what was not. A stage with a review date was checked against its documents;
+ * one whose caption only dates a look-up had the progress of its draft checked, and the line says
+ * no more than that. A protocol with neither is not yet reviewed.
  */
 export function protocolReviewNote(row: Pick<ProtocolMatrixRow, 'dimensions'>): string {
-  const byDate = new Map<string, string[]>()
+  const reviewed = new Map<string, string[]>()
+  const lookedUp = new Map<string, string[]>()
   let unchecked = 0
   for (const { key, column } of DIMENSIONS) {
     // eslint-disable-next-line security/detect-object-injection -- one of four fixed keys
-    const date = row.dimensions[key].lastReviewed
-    if (date) byDate.set(date, [...(byDate.get(date) ?? []), column])
+    const { lastReviewed, stageNote } = row.dimensions[key]
+    const date = lastReviewed ?? stageLookupDate(stageNote)
+    const group = lastReviewed ? reviewed : lookedUp
+    if (date) group.set(date, [...(group.get(date) ?? []), column])
     else unchecked += 1
   }
-  if (byDate.size === 0)
+  if (reviewed.size + lookedUp.size === 0)
     return 'Not yet reviewed: no check date is recorded for this protocol. Follow the linked documents before you rely on a stage.'
-  const checked = [...byDate]
-    .map(([date, names]) => `${names.join(', ')} (${formatDate(date, 'day', { relative: false })})`)
-    .join('; ')
-  return `Checked against the cited documents: ${checked}.${
-    unchecked > 0 ? ' The other stages have no check date recorded.' : ''
-  }`
+  return [
+    reviewed.size > 0 && `Checked against the cited documents: ${byDay(reviewed)}.`,
+    lookedUp.size > 0 && `Progress of the draft last checked: ${byDay(lookedUp)}.`,
+    unchecked > 0 && 'The other stages have no check date recorded.',
+  ]
+    .filter(Boolean)
+    .join(' ')
 }
