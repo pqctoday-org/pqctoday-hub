@@ -52,6 +52,30 @@ const RFC_8205 = rfc(8205, 'BGPsec Protocol Specification')
 /** States that route leaks are outside what BGP path security covers. */
 const RFC_7132 = rfc(7132, 'Threat Model for BGP Path Security')
 
+/** Kinds of site whose service is the remote control of substations and plant. */
+const REMOTE_CONTROL: { normal: GlobeOutcome; quantum: GlobeOutcome } = {
+  normal: {
+    indicator: 'Control commands authenticated',
+    impact:
+      'Where cryptography protects control commands and sensor telemetry, the method differs by protocol. IEC 62351, used to secure IEC 61850 substation automation, provides for TLS with X.509 certificates on TCP/IP connections. DNP3 Secure Authentication, as a 2019 US national laboratory report describes it, relies on pre-shared keys to authenticate messages, and lets them be changed remotely under symmetric or asymmetric cryptography.',
+    useCaseId: 'energy-scada',
+    algorithm: 'RSA, ECDSA, ECDH (use case energy-scada)',
+    sources: [lib('PNNL-29313-RADIANCE')],
+  },
+  quantum: {
+    attack: 'forgeLater',
+    indicator: 'Malware passes Secure Boot',
+    impact:
+      'Secure Boot checks signatures so that only trusted core software and firmware start. Where those are classical public-key signatures such as RSA or ECDSA, an attacker with a powerful enough quantum computer could forge them. Malware could then pass Secure Boot on an operational technology system and leave a lasting backdoor. If that let an attacker falsify control signals in power generation, it could cause large-scale disruption or safety incidents.',
+    useCaseId: 'energy-scada',
+    algorithm: 'RSA, ECDSA (source); RSA, ECDSA, ECDH (use case energy-scada)',
+    sources: [
+      lib('US-CISA-PQC-OT-2024'),
+      lib('Mapping-Quantum-Threats-An-Engineering-Inventory-of-Cryptogr'),
+    ],
+  },
+}
+
 /** Globe layer id → its scenes, where the City room does not fit or there is none. */
 export const GLOBE_LAYER_OUTCOMES: Record<
   string,
@@ -120,28 +144,11 @@ export const GLOBE_LAYER_OUTCOMES: Record<
       ],
     },
   },
-  'grid-interconnectors': {
-    normal: {
-      indicator: 'Control commands authenticated',
-      impact:
-        'Where cryptography protects control commands and sensor telemetry, the method differs by protocol. IEC 62351, used to secure IEC 61850 substation automation, provides for TLS with X.509 certificates on TCP/IP connections. DNP3 Secure Authentication, as a 2019 US national laboratory report describes it, relies on pre-shared keys to authenticate messages, and lets them be changed remotely under symmetric or asymmetric cryptography.',
-      useCaseId: 'energy-scada',
-      algorithm: 'RSA, ECDSA, ECDH (use case energy-scada)',
-      sources: [lib('PNNL-29313-RADIANCE')],
-    },
-    quantum: {
-      attack: 'forgeLater',
-      indicator: 'Malware passes Secure Boot',
-      impact:
-        'Secure Boot checks signatures so that only trusted core software and firmware start. Where those are classical public-key signatures such as RSA or ECDSA, an attacker with a powerful enough quantum computer could forge them. Malware could then pass Secure Boot on an operational technology system and leave a lasting backdoor. If that let an attacker falsify control signals in power generation, it could cause large-scale disruption or safety incidents.',
-      useCaseId: 'energy-scada',
-      algorithm: 'RSA, ECDSA (source); RSA, ECDSA, ECDH (use case energy-scada)',
-      sources: [
-        lib('US-CISA-PQC-OT-2024'),
-        lib('Mapping-Quantum-Threats-An-Engineering-Inventory-of-Cryptogr'),
-      ],
-    },
-  },
+  'grid-interconnectors': REMOTE_CONTROL,
+  // The utility room's scenes are about customers' meters, which a power plant does not run.
+  'coal-generation': REMOTE_CONTROL,
+  'gas-generation': REMOTE_CONTROL,
+  'renewable-generation': REMOTE_CONTROL,
   'hydro-generation': {
     normal: {
       indicator: 'Control commands authenticated',
