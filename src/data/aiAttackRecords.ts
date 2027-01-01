@@ -5,6 +5,7 @@
  * list may be empty; the page says so rather than showing examples.
  */
 
+import type { AiAttackKind } from './aiAttackKinds'
 import type { ThreatSector } from './threatRowRules'
 
 /** A reported event, or something shown in research and not reported as an attack. */
@@ -58,6 +59,8 @@ export interface AiAttackRecord {
   /** The Library (or AI library) record of the source. */
   libraryRecordId: string
   aiPart: AiAttackPart
+  /** The kind of attack, or two when the record states both. Left out when no kind fits. */
+  kinds?: readonly AiAttackKind[]
   basis: AiAttackBasis
   /** Every incident names it; a research demonstration has none. */
   sourceKind?: AiAttackSourceKind
@@ -99,6 +102,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'Medium',
     buildingIds: ['airport'],
     storyIds: ['drone_link_ai'],
+    kinds: ['misled-ai'],
   },
   {
     id: 'AI-AUTO-002',
@@ -118,6 +122,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'Medium',
     buildingIds: ['street-car'],
     storyIds: ['v2x_ai'],
+    kinds: ['misled-ai'],
   },
   {
     id: 'AI-CLOU-001',
@@ -138,6 +143,8 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'High',
     buildingIds: ['data-centre'],
     storyIds: [],
+    defence: null,
+    kinds: ['stolen-ai'],
   },
   {
     id: 'AI-GOVE-001',
@@ -159,6 +166,12 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     developing: true,
     buildingIds: ['government-defence-building'],
     storyIds: [],
+    defence: {
+      kind: 'done',
+      text: "The ministry blocked the attacker's addresses, switched off the identity check that was bypassed, and began strengthening the checks between the two systems. It adds that several AI scanning tools together find more than one alone.",
+      sourceUrl: 'https://moda.gov.tw/press/press-releases/21940',
+    },
+    kinds: ['hacking'],
   },
   {
     id: 'AI-CRYP-001',
@@ -178,6 +191,12 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'Critical',
     buildingIds: ['digital-asset-exchange-custody-vault'],
     storyIds: [],
+    defence: {
+      kind: 'done',
+      text: 'Binance says it closed the entry points, rebuilt or replaced the affected systems, and added tighter device controls and wallet-service risk controls.',
+      sourceUrl: 'https://www.binance.com/en/blog/community/3229153443759566763',
+    },
+    kinds: ['hacking'],
   },
   {
     id: 'AI-ENER-001',
@@ -197,6 +216,8 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'High',
     buildingIds: ['power-plant-substation'],
     storyIds: [],
+    defence: null,
+    kinds: ['hacking'],
   },
   {
     id: 'AI-IOTD-001',
@@ -215,6 +236,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'Medium',
     buildingIds: ['smart-home-factory-floor'],
     storyIds: ['robot_fleet_ai'],
+    kinds: ['misled-ai'],
   },
   {
     id: 'AI-ITSO-001',
@@ -234,6 +256,13 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'High',
     buildingIds: ['software-company'],
     storyIds: [],
+    defence: {
+      kind: 'advice',
+      text: 'Google advises package managers that block automatic install scripts, and giving build systems only the access they need. In this case one such role had far too much.',
+      sourceUrl:
+        'https://services.google.com/fh/files/misc/cloud_threat_horizons_report_h12026.pdf',
+    },
+    kinds: ['poisoned-software', 'hacking'],
   },
   {
     id: 'AI-CROS-002',
@@ -254,6 +283,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'High',
     buildingIds: ['data-centre'],
     storyIds: ['server-ai'],
+    kinds: ['hacking'],
   },
   {
     id: 'AI-AERO-001',
@@ -273,6 +303,12 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'High',
     buildingIds: ['airport'],
     storyIds: [],
+    defence: {
+      kind: 'done',
+      text: 'Anthropic says it banned accounts linked to the group, took measures to detect and disrupt further misuse, and worked with authorities, industry partners and victims.',
+      sourceUrl: 'https://www.anthropic.com/threat-intelligence-report-september-2026',
+    },
+    kinds: ['hacking'],
   },
   {
     id: 'AI-AUTO-001',
@@ -295,6 +331,8 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     developing: true,
     buildingIds: ['street-car', 'government-defence-building'],
     storyIds: [],
+    defence: null,
+    kinds: ['hacking'],
   },
   {
     id: 'AI-FINA-001',
@@ -314,6 +352,12 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'High',
     buildingIds: ['bank'],
     storyIds: [],
+    defence: {
+      kind: 'advice',
+      text: 'The Hong Kong government points to a stronger check: read the chip in the identity card and compare it with official records, as well as checking the face. Banks plan to add this step by step.',
+      sourceUrl: 'https://www.info.gov.hk/gia/general/202606/03/P2026060300535.htm',
+    },
+    kinds: ['identity-check'],
   },
   {
     id: 'AI-FINA-002',
@@ -332,6 +376,12 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'High',
     buildingIds: ['bank'],
     storyIds: [],
+    defence: {
+      kind: 'advice',
+      text: 'The FBI advises listing every application that can be reached from the internet, giving accounts only the access they need, and limiting how many customer records one session can request.',
+      sourceUrl: 'https://www.ic3.gov/CSA/2026/261113.pdf',
+    },
+    kinds: ['hacking'],
   },
   {
     id: 'AI-GOVE-002',
@@ -351,6 +401,8 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'Medium',
     buildingIds: ['government-defence-building'],
     storyIds: [],
+    defence: null,
+    kinds: ['false-evidence'],
   },
   {
     id: 'AI-TRAV-001',
@@ -370,6 +422,12 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'High',
     buildingIds: ['passport-office-border-gate'],
     storyIds: [],
+    defence: {
+      kind: 'caught',
+      text: 'The automatic border gate flagged that the face did not match, and border officers then questioned the man until he admitted it.',
+      sourceUrl: 'https://www.immigration.gov.tw/5385/7229/7238/420758/cp_news',
+    },
+    kinds: ['identity-check'],
   },
   {
     id: 'AI-TRAV-002',
@@ -390,6 +448,8 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     developing: true,
     buildingIds: ['airport'],
     storyIds: [],
+    defence: null,
+    kinds: ['hacking'],
   },
   {
     id: 'AI-HEAL-002',
@@ -409,6 +469,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'High',
     buildingIds: ['hospital-pharmacy'],
     storyIds: ['hospital-ai'],
+    kinds: ['hacking'],
   },
   {
     id: 'AI-INSU-001',
@@ -429,6 +490,8 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'High',
     buildingIds: ['insurance-office'],
     storyIds: [],
+    defence: null,
+    kinds: ['false-evidence'],
   },
   {
     id: 'AI-INSU-002',
@@ -449,6 +512,8 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'Medium',
     buildingIds: ['insurance-office'],
     storyIds: [],
+    defence: null,
+    kinds: ['false-evidence'],
   },
   {
     id: 'AI-LEGA-001',
@@ -469,6 +534,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'High',
     buildingIds: ['notary-law-office'],
     storyIds: ['notary-ai'],
+    kinds: ['identity-check'],
   },
   {
     id: 'AI-MEDI-001',
@@ -490,6 +556,8 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'High',
     buildingIds: ['cinema-broadcaster'],
     storyIds: [],
+    defence: null,
+    kinds: ['hacking'],
   },
   {
     id: 'AI-MEDI-002',
@@ -510,6 +578,12 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'Medium',
     buildingIds: ['cinema-broadcaster'],
     storyIds: [],
+    defence: {
+      kind: 'advice',
+      text: 'The agencies advise regular software updates, watching served content for unexpected changes, and giving the web server only the rights it needs.',
+      sourceUrl: 'https://www.ic3.gov/CSA/2024/241030.pdf',
+    },
+    kinds: ['hacking', 'false-evidence'],
   },
   {
     id: 'AI-RETA-001',
@@ -530,6 +604,8 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'Medium',
     buildingIds: ['shop-till-card'],
     storyIds: [],
+    defence: null,
+    kinds: ['identity-check'],
   },
   {
     id: 'AI-RETA-002',
@@ -549,6 +625,12 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'Low',
     buildingIds: ['shop-till-card'],
     storyIds: [],
+    defence: {
+      kind: 'caught',
+      text: "The shopping platform's data monitoring showed many refund-only orders going to one address, and it reported them to the police.",
+      sourceUrl: 'https://ntrd.jsjc.gov.cn/zt/fzxw/202606/t20260624_1339471.shtml',
+    },
+    kinds: ['false-evidence'],
   },
   {
     id: 'AI-PCIN-001',
@@ -568,6 +650,12 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'High',
     buildingIds: ['shop-till-card'],
     storyIds: [],
+    defence: {
+      kind: 'done',
+      text: 'Anthropic says it banned accounts linked to the group, took measures to detect and disrupt further misuse, and worked with authorities, industry partners and victims.',
+      sourceUrl: 'https://www.anthropic.com/threat-intelligence-report-september-2026',
+    },
+    kinds: ['hacking'],
   },
   {
     id: 'AI-TELE-001',
@@ -588,6 +676,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'High',
     buildingIds: ['telecom-mast-exchange'],
     storyIds: ['telecom-ai'],
+    kinds: ['copied-person'],
   },
   {
     id: 'AI-TELE-002',
@@ -608,6 +697,8 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'Medium',
     buildingIds: ['telecom-mast-exchange'],
     storyIds: [],
+    defence: null,
+    kinds: ['copied-person'],
   },
   {
     id: 'AI-EDUC-001',
@@ -628,6 +719,12 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'High',
     buildingIds: ['university-campus'],
     storyIds: [],
+    defence: {
+      kind: 'done',
+      text: 'Investigators found 830,840 student-aid IDs that may be fraudulent and recommended that the Department of Education disable them.',
+      sourceUrl:
+        'https://www.justice.gov/opa/pr/justice-department-unveils-indictments-nationwide-ghost-student-fraud-scam-linked-kenyan',
+    },
   },
   {
     id: 'AI-SEMI-001',
@@ -648,6 +745,8 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'High',
     buildingIds: ['chip-factory'],
     storyIds: [],
+    defence: null,
+    kinds: ['stolen-ai'],
   },
   {
     id: 'AI-SEMI-002',
@@ -668,6 +767,12 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'High',
     buildingIds: ['chip-factory'],
     storyIds: [],
+    defence: {
+      kind: 'advice',
+      text: 'Unit 42 says basic measures still work against AI-run attacks: careful handling of accounts and passwords, fewer exposed systems, and software patches.',
+      sourceUrl: 'https://unit42.paloaltonetworks.com/cairn-framework-ai-autonomous-attacks/',
+    },
+    kinds: ['hacking'],
   },
   {
     id: 'AI-LOGI-001',
@@ -688,6 +793,13 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'Medium',
     buildingIds: ['container-port'],
     storyIds: [],
+    defence: {
+      kind: 'advice',
+      text: 'CrowdStrike advises updating the sign-on server (Apereo CAS 7.3.8.3 or later) and limiting which outside addresses it may contact.',
+      sourceUrl:
+        'https://www.crowdstrike.com/en-us/blog/crowdstrike-observed-llm-assisted-campaign-against-apereo-cas/',
+    },
+    kinds: ['hacking'],
   },
   {
     id: 'AI-RAIL-001',
@@ -708,6 +820,13 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'Medium',
     buildingIds: ['train-station-railway'],
     storyIds: [],
+    defence: {
+      kind: 'done',
+      text: "Network Rail does not rely on a picture alone. It checks such reports against drivers' reports, cameras and sensors on the structure, and sends staff to inspect.",
+      sourceUrl:
+        'https://questions-statements.parliament.uk/written-questions/detail/2025-12-08/hl12767',
+    },
+    kinds: ['false-evidence'],
   },
   {
     id: 'AI-CROS-001',
@@ -727,6 +846,12 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'High',
     buildingIds: ['office-tower-every-organisation'],
     storyIds: [],
+    defence: {
+      kind: 'advice',
+      text: "Hong Kong police advise testing who is on the screen: ask the person to make certain movements, use the conversation to test who it is, and confirm a relative's or friend's request for money with a phone call.",
+      sourceUrl: 'https://www.info.gov.hk/gia/general/202406/26/P2024062600192.htm',
+    },
+    kinds: ['copied-person'],
   },
   {
     id: 'AI-CLOU-002',
@@ -748,6 +873,13 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     developing: true,
     buildingIds: ['data-centre'],
     storyIds: [],
+    defence: {
+      kind: 'done',
+      text: "Google says its security teams blocked the attacker's access to the testing environment.",
+      sourceUrl:
+        'https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/',
+    },
+    kinds: ['stolen-ai'],
   },
   {
     id: 'AI-HEAL-001',
@@ -768,6 +900,12 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     developing: true,
     buildingIds: ['hospital-pharmacy'],
     storyIds: [],
+    defence: {
+      kind: 'done',
+      text: 'Orlando Health says it took selected systems offline on purpose, to protect its patients, staff and organization, and is working with industry experts to restore access.',
+      sourceUrl: 'https://www.orlandohealth.com/updates',
+    },
+    kinds: ['hacking'],
   },
   {
     id: 'AI-EDUC-002',
@@ -788,6 +926,7 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     developing: true,
     buildingIds: ['university-campus'],
     storyIds: [],
+    kinds: ['hacking'],
   },
   {
     id: 'AI-CRYP-002',
@@ -807,6 +946,12 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'High',
     buildingIds: ['digital-asset-exchange-custody-vault', 'software-company'],
     storyIds: [],
+    defence: {
+      kind: 'advice',
+      text: 'Retool says hardware security keys (FIDO2) resist this attack, because there is no code to give away. It also keeps a person in the loop for important actions.',
+      sourceUrl: 'https://retool.com/blog/mfa-isnt-mfa',
+    },
+    kinds: ['copied-person'],
   },
   {
     id: 'AI-ITSO-002',
@@ -826,6 +971,12 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     severity: 'Medium',
     buildingIds: ['software-company'],
     storyIds: [],
+    defence: {
+      kind: 'done',
+      text: 'Cline removed the AI helper that read public reports and ended long-lived publishing tokens. Any future automation may only read and cannot run commands.',
+      sourceUrl: 'https://cline.bot/blog/post-mortem-unauthorized-cline-cli-npm',
+    },
+    kinds: ['misled-ai', 'poisoned-software'],
   },
 ]
 

@@ -217,7 +217,9 @@ describe('links into the AI side', () => {
     show('?side=ai&open=AI-SEMI-001')
     const viewer = await screen.findByLabelText(/^Record: Engineer convicted/)
     expect(
-      within(viewer).getByRole('link', { name: /^Library record of this source: / })
+      within(viewer).getByRole('link', {
+        name: /^Record of this source on our AI in cybersecurity page: /,
+      })
     ).toHaveAttribute('href', '/ai?id=AI%3AAI-0042')
     expect(within(viewer).queryByText(/No linked records yet/)).not.toBeInTheDocument()
     expect(within(viewer).getByText('AI was the target')).toBeInTheDocument()
@@ -291,5 +293,37 @@ describe('finding a case on the AI side', () => {
     } finally {
       act(() => usePersonaStore.getState().setIndustries([]))
     }
+  })
+})
+
+describe('the kind of attack', () => {
+  const KINDS = [
+    record({ kinds: ['copied-person'] }),
+    record({ id: 'TEST-2', title: 'Second', kinds: ['copied-person', 'hacking'] }),
+    record({ id: 'TEST-3', title: 'Third' }),
+  ]
+  const facet = (name: RegExp) => screen.queryByRole('button', { name })
+
+  it('shows no filter and ignores the key while no case has a kind', () => {
+    show('?side=ai&kind=hacking', RECORDS)
+    expect(screen.queryByText('Kind of attack')).not.toBeInTheDocument()
+    expect(tags()).toHaveLength(2)
+  })
+
+  it('counts a case of two kinds under both, and the total stays the number of cases', () => {
+    show('?side=ai', KINDS)
+    expect(facet(/^Copied voice or face\s*2$/)).toBeInTheDocument()
+    expect(facet(/^AI-assisted hacking\s*1$/)).toBeInTheDocument()
+    expect(facet(/^Misled AI system/)).not.toBeInTheDocument()
+    expect(screen.getByText('A case of two kinds is counted in both.')).toBeInTheDocument()
+    expect(tags()).toHaveLength(3)
+  })
+
+  it('filters through the address, and back', () => {
+    show('?side=ai&kind=hacking', KINDS)
+    expect(tags()).toEqual(['TEST-2'])
+    fireEvent.click(facet(/^Copied voice or face\s*2$/)!)
+    expect(query().get('kind')).toBe('copied-person')
+    expect(tags()).toHaveLength(2)
   })
 })

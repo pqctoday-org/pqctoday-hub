@@ -39,7 +39,10 @@ export const AI_DEFENCE_LABEL: Record<AiDefenceKind, { word: string; heading: st
 export const AI_ADVICE_NOTE = 'This is advice. It does not say that anyone did this in this case.'
 
 /** The source was read and gives no defense. True also of a theft, a fraud or a conviction. */
-export const AI_NO_DEFENCE_IN_SOURCE = 'The source does not say how to prevent a case like this.'
+export const AI_NO_DEFENCE_IN_SOURCE = 'The source does not say how to prevent an attack like this.'
+/** The source gives advice against attacks of this kind: saying that it gives none would be wrong. */
+export const AI_GENERAL_ADVICE_BELOW =
+  'The source gives general advice against attacks of this kind: see below.'
 /** Nobody has written the defense down yet: says nothing about the source. */
 export const AI_DEFENCE_NOT_WRITTEN = 'This record does not name a defense yet.'
 

@@ -90,6 +90,16 @@ export function threatSourceRecord(threat: ThreatItem): ThreatSourceRecord | nul
   return findSourceRecord(threat, documents, findStandard, retiredDocuments)
 }
 
+/** Whether a document id names the very document the threat cites. */
+export function isOwnSource(threat: ThreatItem, ref: string): boolean {
+  const own = threatSourceRecord(threat)
+  const other = findStandard(ref)
+  if (!other) return false
+  if (own && own.matchedBy !== 'newer' && own.record.id === other.id) return true
+  const key = sameDocumentKey(threat.sourceUrl)
+  return key !== null && sameDocumentKey(other.url) === key
+}
+
 const ISSUER: Record<TrustedSource['sourceType'], string> = {
   Government: 'a government or public body',
   Standards_Body: 'a standards or international body',

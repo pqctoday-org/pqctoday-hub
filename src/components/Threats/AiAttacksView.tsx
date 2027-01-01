@@ -23,6 +23,7 @@ import {
   type DataColumn,
   type FacetColumnGroup,
 } from '@/components/grammar'
+import { AI_ATTACK_KIND_LABEL, AI_ATTACK_KINDS } from '@/data/aiAttackKinds'
 import {
   AI_ATTACK_BASES,
   AI_ATTACK_SEVERITIES,
@@ -60,6 +61,13 @@ const AiAttackViewer = lazy(() =>
   import('./AiAttackViewer').then((m) => ({ default: m.AiAttackViewer }))
 )
 
+/** "AI was the method · Nov 2026", where the two have no column of their own. */
+const partAndDate = (r: AiAttackRecord) => `${AI_PART_LABEL[r.aiPart]} · ${caseDate(r)}`
+/** The kind of attack in words, or '' for a case without one. */
+const kindWords = (r: AiAttackRecord) =>
+  // eslint-disable-next-line security/detect-object-injection -- closed union
+  (r.kinds ?? []).map((k) => AI_ATTACK_KIND_LABEL[k]).join(' · ')
+
 const COLUMNS: DataColumn<AiAttackRecord>[] = [
   {
     key: 'title',
@@ -68,14 +76,15 @@ const COLUMNS: DataColumn<AiAttackRecord>[] = [
       <span className="flex flex-col gap-0.5">
         <span className="type-body font-semibold break-words">{r.title}</span>
         <code className="type-code text-muted-foreground">{r.id}</code>
-        {/* Below 1280 px the date has no column of its own. */}
-        <span className="type-small text-muted-foreground xl:hidden">{caseDate(r)}</span>
+        {/* Below 1280 px what AI was and the date have no column of their own. */}
+        <span className="type-small text-muted-foreground xl:hidden">{partAndDate(r)}</span>
+        {kindWords(r) && <span className="type-small text-muted-foreground">{kindWords(r)}</span>}
         {r.developing && <span className="type-small text-status-warning">{DEVELOPING_LABEL}</span>}
       </span>
     ),
     phone: 'title',
     phoneText: (r) => (r.developing ? `${r.title} (${DEVELOPING_LABEL.toLowerCase()})` : r.title),
-    className: 'min-w-[190px]',
+    className: 'min-w-[170px]',
   },
   {
     key: 'industry',
@@ -98,7 +107,7 @@ const COLUMNS: DataColumn<AiAttackRecord>[] = [
     key: 'part',
     header: 'Part of AI',
     render: (r) => <span className="break-words">{AI_PART_LABEL[r.aiPart]}</span>,
-    // Below 1280 px the filters and the open record give it; the basis and the date keep their place.
+    // Below 1280 px it stands under the title.
     className: 'min-w-[96px] max-xl:hidden',
   },
   {
@@ -135,7 +144,10 @@ const COLUMNS_BESIDE_RECORD: DataColumn<AiAttackRecord>[] = COLUMNS.filter((c) =
           <span className="flex flex-col gap-0.5">
             <span className="type-body font-semibold break-words">{r.title}</span>
             <code className="type-code text-muted-foreground">{r.id}</code>
-            <span className="type-small text-muted-foreground">{caseDate(r)}</span>
+            <span className="type-small text-muted-foreground">{partAndDate(r)}</span>
+            {kindWords(r) && (
+              <span className="type-small text-muted-foreground">{kindWords(r)}</span>
+            )}
           </span>
         ),
       }
@@ -160,6 +172,7 @@ const matchesCase = (r: AiAttackRecord, query: string): boolean => {
     r.sourceTitle,
     AI_PART_LABEL[r.aiPart],
     AI_ATTACK_BASIS_LABEL[r.basis],
+    kindWords(r),
   ]
     .join(' ')
     .toLowerCase()
@@ -196,6 +209,9 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
   const wantedWithoutCase = named.filter((s) => !industries.includes(s))
   const sectorsWithoutCase = THREAT_SECTORS.filter((s) => !industries.includes(s))
   const part = AI_PART_FILTERS.find((p) => p === params.get('part')?.toLowerCase()) ?? null
+  // Only the kinds that some case is of: with none there is no filter, and the key does nothing.
+  const kinds = AI_ATTACK_KINDS.filter((k) => records.some((r) => r.kinds?.includes(k)))
+  const kind = kinds.find((k) => k === params.get('kind')?.toLowerCase()) ?? null
   const basis: AiAttackBasis | null =
     AI_ATTACK_BASES.find((b) => b === params.get('basis')?.toLowerCase()) ?? null
   const severity = severityFromParam(params.get('severity'), AI_ATTACK_SEVERITIES)
@@ -228,13 +244,14 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
   }
 
   /** One test for every filter; the count of a filter leaves that filter out. */
-  const passes = (r: AiAttackRecord, skip?: 'industry' | 'severity' | 'basis' | 'part') =>
+  const passes = (r: AiAttackRecord, skip?: 'industry' | 'severity' | 'basis' | 'part' | 'kind') =>
     (skip === 'industry' ||
       chosenIndustries.length === 0 ||
       chosenIndustries.includes(r.industry)) &&
     (skip === 'severity' || !severity || r.severity === severity) &&
     (skip === 'basis' || !basis || r.basis === basis) &&
     (skip === 'part' || !part || aiHadPart(r, part)) &&
+    (skip === 'kind' || !kind || !!r.kinds?.includes(kind)) &&
     (!query.trim() || matchesCase(r, query.trim()))
   // `records` comes most urgent first; the sort is stable, so equal records keep that order.
   const rows = records
@@ -269,7 +286,8 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
     return () => clearPageActions()
   }, [])
 
-  const clearAll = () => write({ industry: null, basis: null, part: null, severity: null, q: null })
+  const clearAll = () =>
+    write({ industry: null, basis: null, part: null, kind: null, severity: null, q: null })
   const activeFilters: ActiveFilter[] = [
     ...(industryIsSaved
       ? [
@@ -309,6 +327,16 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
     ...(part
       ? [{ id: 'part', label: AI_PART_LABEL[part], onClear: () => write({ part: null }) }]
       : []),
+    ...(kind
+      ? [
+          {
+            id: 'kind',
+            // eslint-disable-next-line security/detect-object-injection -- closed union
+            label: `Kind of attack: ${AI_ATTACK_KIND_LABEL[kind]}`,
+            onClear: () => write({ kind: null }),
+          },
+        ]
+      : []),
   ]
 
   const search = {
@@ -340,6 +368,28 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
     />
   )
   const facetGroups: FacetColumnGroup[] = [
+    ...(kinds.length > 0
+      ? [
+          {
+            id: 'kind',
+            title: 'Kind of attack',
+            active: kind !== null,
+            items: kinds.map((k) => ({
+              id: k,
+              // eslint-disable-next-line security/detect-object-injection -- closed union
+              label: AI_ATTACK_KIND_LABEL[k],
+              count: records.filter((r) => passes(r, 'kind') && r.kinds?.includes(k)).length,
+              pressed: kind === k,
+              onToggle: (on: boolean) => write({ kind: on ? k : null }),
+            })),
+            children: records.some((r) => (r.kinds?.length ?? 0) > 1) ? (
+              <p className="type-small text-muted-foreground">
+                A case of two kinds is counted in both.
+              </p>
+            ) : undefined,
+          },
+        ]
+      : []),
     {
       id: 'part',
       title: 'What AI was in the case',
@@ -541,10 +591,16 @@ export function AiAttacksView({ records: given }: { records?: readonly AiAttackR
                     metaLimit: 2,
                     ladderOrder: true,
                     summary: r.attackSummary,
-                    chips: <Chip family="severity" word={r.severity} />,
+                    chips: (
+                      <>
+                        <Chip family="severity" word={r.severity} />
+                        <Chip family="category" word={AI_PART_LABEL[r.aiPart]} />
+                      </>
+                    ),
                     details: (
                       <p className="type-small">
-                        {AI_PART_LABEL[r.aiPart]} · {aiAttackSourceLabel(r)}
+                        {kindWords(r) && `${kindWords(r)} · `}
+                        {aiAttackSourceLabel(r)}
                         {r.developing && ` · ${DEVELOPING_LABEL}`}
                       </p>
                     ),

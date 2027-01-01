@@ -8,14 +8,18 @@ import { describe, it, expect } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
+import { AI_ATTACK_ADVICE } from '@/data/aiAttackKinds'
 import { AI_ATTACK_RECORDS } from '@/data/aiAttackRecords'
 import { libraryData } from '@/data/libraryData'
 import { allCollectionReferences } from '@/data/referenceCollections'
 import { THREAT_CLAIM_STATUS } from '@/data/threatClaimStatus'
+import { isOwnSource } from '@/data/threatSourceRecord'
 import { threatsData } from '@/data/threatsData'
+import { sourceGivesAdvice } from './AiAttackAdviceBlock'
 import { AiAttackViewer } from './AiAttackViewer'
-import { aiDefences, aiLessons } from './aiDefence'
+import { AI_GENERAL_ADVICE_BELOW, aiDefences, aiLessons } from './aiDefence'
 import { landscapeUseCases } from './threatLandscape'
+import { ThreatSourceAndTrust } from './ThreatDetailBody'
 import { ThreatViewerHost } from './ThreatViewerHost'
 
 const noop = () => undefined
@@ -34,7 +38,20 @@ function opensDocument(href: string): boolean {
 }
 
 const libraryLinks = (root: HTMLElement) =>
-  [...root.querySelectorAll('a')].filter((a) => /^Library record/.test(a.textContent?.trim() ?? ''))
+  [...root.querySelectorAll('a')].filter((a) =>
+    /^(Library record|Record) of this source/.test(a.textContent?.trim() ?? '')
+  )
+
+/** The words of the link say which page it opens. */
+const expectHonestLabel = (link: HTMLAnchorElement) => {
+  const page = new URL(link.href).pathname
+  const words = link.textContent ?? ''
+  expect(words.startsWith('Library record of this source: ')).toBe(page === '/library')
+  expect(words.includes('on our AI in cybersecurity page')).toBe(page === '/ai')
+  expect(words.includes('on our Quantum computing and quantum cryptography page')).toBe(
+    page === '/quantum'
+  )
+}
 
 const trustNote = () => document.querySelectorAll('[data-fixed-line="trust-note"]')
 
@@ -52,6 +69,7 @@ describe.each(threatsData.map((t) => [t.threatId, t] as const))('threat %s', (_i
       const links = libraryLinks(own)
       expect(links).toHaveLength(1)
       expect(opensDocument(links[0].getAttribute('href')!)).toBe(true)
+      expectHonestLabel(links[0])
     } else {
       const direct = screen.getByTestId('threat-source-direct')
       expect(direct.textContent).toMatch(/\S/)
@@ -122,6 +140,7 @@ describe.each(AI_ATTACK_RECORDS.map((r) => [r.id, r] as const))('AI case %s', (_
     const links = libraryLinks(document.body)
     expect(links).toHaveLength(1)
     expect(opensDocument(links[0].getAttribute('href')!)).toBe(true)
+    expectHonestLabel(links[0])
     expect(screen.getByRole('link', { name: /Open cited source/ })).toHaveAttribute(
       'href',
       record.sourceUrl
@@ -134,7 +153,10 @@ describe.each(AI_ATTACK_RECORDS.map((r) => [r.id, r] as const))('AI case %s', (_
     expect([own, story, none].filter(Boolean).length).toBeGreaterThan(0)
     for (const text of [own?.text, story?.text].filter((t) => t !== undefined))
       expect(defence.getByText(text)).toBeInTheDocument()
-    if (none) expect(screen.getByTestId('ai-defence')).toHaveTextContent(none)
+    if (none)
+      expect(screen.getByTestId('ai-defence')).toHaveTextContent(
+        sourceGivesAdvice(record, AI_ATTACK_ADVICE) ? AI_GENERAL_ADVICE_BELOW : none
+      )
     expect(aiLessons(record).length).toBeGreaterThan(0)
     expect(defence.getAllByRole('link', { name: /^Lesson: / }).length).toBe(
       aiLessons(record).length
@@ -148,5 +170,45 @@ describe('sectors in the Landscape', () => {
   it('every sector with a record on either side has use cases there', () => {
     const sectors = new Set([...threatsData, ...AI_ATTACK_RECORDS].map((r) => r.industry))
     expect([...sectors].filter((s) => landscapeUseCases(s).length === 0)).toEqual([])
+  })
+})
+
+describe('the other documents of a threat', () => {
+  const open = (threat: (typeof threatsData)[number]) =>
+    render(
+      <MemoryRouter>
+        <ThreatSourceAndTrust threat={threat} />
+      </MemoryRouter>
+    )
+
+  it('never lists the cited source again', () => {
+    const own = threatsData.filter((t) => t.secondarySources?.some((s) => isOwnSource(t, s.ref)))
+    for (const t of own) {
+      const view = open(t)
+      for (const line of screen.queryAllByTestId('second-source'))
+        for (const s of t.secondarySources!.filter((x) => isOwnSource(t, x.ref)))
+          expect(line.innerHTML).not.toContain(`ref=${encodeURIComponent(s.ref)}"`)
+      view.unmount()
+    }
+  })
+
+  it('does not say "also" where nobody recorded that both documents state it', () => {
+    const t = threatsData.find((x) => x.secondarySources?.some((s) => !isOwnSource(x, s.ref)))!
+    const other = t.secondarySources!.find((s) => !isOwnSource(t, s.ref))!.ref
+    const view = open({
+      ...t,
+      secondarySources: [{ ref: other, claims: ['pqc_replacement'] }],
+    })
+    expect(screen.getByTestId('second-source')).toHaveTextContent(
+      /^Stated in .*: the replacement\.$/
+    )
+    view.unmount()
+    open({
+      ...t,
+      secondarySources: [{ ref: other, claims: ['pqc_replacement'], only: ['pqc_replacement'] }],
+    })
+    expect(screen.getByTestId('second-source')).toHaveTextContent(
+      /^The replacement: this part comes from .*, not from the source named above\.$/
+    )
   })
 })

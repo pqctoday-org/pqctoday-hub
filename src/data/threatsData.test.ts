@@ -97,6 +97,15 @@ describe('second-source columns', () => {
     expect(parseSecondarySources(undefined, undefined)).toEqual([])
   })
 
+  it('marks the claims that the cited document does not state, only where the row says so', () => {
+    expect(
+      parseSecondarySources('A;B', 'threat_description@A;pqc_replacement@B', 'pqc_replacement')
+    ).toEqual([
+      { ref: 'A', claims: ['threat_description'] },
+      { ref: 'B', claims: ['pqc_replacement'], only: ['pqc_replacement'] },
+    ])
+  })
+
   it('the bundled data carries the approved second sources', () => {
     const byId = new Map(threatsData.map((t) => [t.threatId, t]))
     expect(byId.get('CROSS-010')?.secondarySources).toEqual([

@@ -30,6 +30,7 @@ export type ThreatExclusion =
   | 'mine'
   | 'tier'
   | 'lens'
+  | 'lens-inferred'
   | 'nice'
   | 'prof'
   | 'country'
@@ -50,6 +51,8 @@ export interface ThreatScope {
   /** Caller-evaluated filters that need page state (trust tier, protocol lens). */
   tierExcludes?: boolean
   lensExcludes?: boolean
+  /** The protocol lens hides it only because the record does not name the protocol itself. */
+  lensNeedsInferred?: boolean
   /** The NICE area / proficiency / geography lens pills, evaluated by the caller. */
   niceExcludes?: boolean
   profExcludes?: boolean
@@ -65,6 +68,7 @@ export function threatExclusions(threat: ThreatItem, scope: ThreatScope): Threat
     out.push('persona-scope')
   }
   if (scope.lensExcludes) out.push('lens')
+  else if (scope.lensNeedsInferred) out.push('lens-inferred')
   if (scope.criticality && !criticalityMatches(scope.criticality, threat.criticality))
     out.push('criticality')
   if (
@@ -93,7 +97,9 @@ const EXCLUSION_LABELS: Record<ThreatExclusion, string> = {
   q: 'cleared the search',
   mine: 'turned off “My threats only” for this visit',
   tier: 'cleared the source trust filter',
-  lens: 'cleared the protocol lens',
+  lens: 'cleared the protocol filter',
+  'lens-inferred':
+    'added the records that do not name the protocol but use an algorithm it also uses',
   nice: 'cleared the NICE area lens',
   prof: 'cleared the proficiency lens',
   country: 'cleared the geography lens',

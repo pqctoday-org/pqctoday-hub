@@ -41,7 +41,7 @@ import {
   getThreatRecordType,
   isImplementationAttack,
 } from '@/data/threatRecordTypes'
-import { threatSourceKindLine, threatSourceRecord } from '@/data/threatSourceRecord'
+import { isOwnSource, threatSourceKindLine, threatSourceRecord } from '@/data/threatSourceRecord'
 import { ThreatResponsePractice } from '@/components/Threats/ThreatResponsePractice'
 import { getSocUseCases, getIrPlaybooks, getShorTier, SHOR_TIER_DEFS } from './threatClassification'
 import {
@@ -63,6 +63,8 @@ import {
   sourceIdentityText,
 } from '@/data/threatClaimStatus'
 import { aiAttacksHref, type ThreatDetailTab } from './threatsUrlParams'
+import { sourceRecordLabel } from './sourceRecordLabel'
+import { threatChangeLine } from './threatChangeLine'
 import { classChipProps, severityChipProps } from './threatGrammar'
 import { LandscapeLinks } from './LandscapeLinks'
 import { ThreatWorldLinks } from './ThreatWorldLinks'
@@ -112,6 +114,8 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
     [threat.pqcReplacement]
   )
 
+  const changeLine = threatChangeLine(threat)
+
   // A record opens at its top. The tab bar below brings its chosen tab into view when it appears,
   // which scrolls the viewer past the description; this effect runs after the tab bar's own.
   const root = useRef<HTMLDivElement>(null)
@@ -122,6 +126,11 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
 
   return (
     <div ref={root} className="space-y-6" data-testid="threat-detail-body">
+      {changeLine && (
+        <p className="type-small text-foreground" data-testid="threat-change">
+          {changeLine}
+        </p>
+      )}
       <p className="type-small leading-relaxed text-muted-foreground">
         <span className="font-semibold text-foreground/80">Why this site priority: </span>
         {sitePriorityRationale(threat)}
@@ -360,11 +369,19 @@ export const ThreatSourceAndTrust: React.FC<{ threat: ThreatItem }> = ({ threat 
     [threat.threatId, threat.secondarySources]
   )
   const secondSources = useMemo(
-    () => secondSourceLines(threat.secondarySources),
-    [threat.secondarySources]
+    // The cited source is named above: listing it again as another document would repeat it.
+    () => secondSourceLines(threat.secondarySources?.filter((s) => !isOwnSource(threat, s.ref))),
+    [threat]
   )
-  const lineage = useMemo(() => getThreatLineage(threat.threatId), [threat.threatId])
-  const claimsLine = claimsCheckedText(lineage)
+  const lineage = useMemo(
+    () =>
+      getThreatLineage(
+        threat.threatId,
+        threat.secondarySources?.filter((s) => isOwnSource(threat, s.ref)).flatMap((s) => s.claims)
+      ),
+    [threat]
+  )
+  const claimsLine = claimsCheckedText(lineage, secondSources.length > 0)
   const sourceFacts = sourceFactLines(threat)
   const sourceKind = threatSourceKindLine(threat)
   const sourceRecord = threatSourceRecord(threat)
@@ -417,7 +434,7 @@ export const ThreatSourceAndTrust: React.FC<{ threat: ThreatItem }> = ({ threat 
                 className="inline-flex items-start gap-2 font-semibold text-primary hover:underline max-md:min-h-touch"
               >
                 <Library size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-                <span>Library record of this source: {sourceRecord.record.title}</span>
+                <span>{sourceRecordLabel(sourceRecord.record.id, sourceRecord.record.title)}</span>
               </Link>
               {sourceRecord.matchedBy === 'title' && (
                 <span className="block text-muted-foreground">
@@ -486,15 +503,23 @@ export const ThreatSourceAndTrust: React.FC<{ threat: ThreatItem }> = ({ threat 
             </p>
           )}
           {secondSources.map((s) => (
-            <p key={s.ref} className="mt-2 type-small text-muted-foreground leading-relaxed">
-              Also stated in{' '}
+            <p
+              key={`${s.ref}|${s.only}`}
+              className="mt-2 type-small text-muted-foreground leading-relaxed"
+              data-testid="second-source"
+            >
+              {s.only
+                ? `${s.claims.charAt(0).toUpperCase()}${s.claims.slice(1)}: ${
+                    s.claims.includes(' and ') ? 'these parts come' : 'this part comes'
+                  } from`
+                : 'Stated in'}{' '}
               <Link
                 to={`/library?ref=${encodeURIComponent(s.ref)}`}
                 className="text-primary hover:underline"
               >
                 {findStandard(s.ref)?.title || 'another document in our Library'}
               </Link>
-              : {s.claims}.
+              {s.only ? ', not from the source named above.' : `: ${s.claims}.`}
             </p>
           ))}
         </div>

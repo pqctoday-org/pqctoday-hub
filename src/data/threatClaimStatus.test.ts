@@ -76,11 +76,21 @@ describe('approved second sources', () => {
         { ref: 'RFC 1', claims: ['not_a_claim'] },
       ])
     ).toEqual([
-      { ref: 'RFC 6605', claims: 'the cryptography at risk' },
+      { ref: 'RFC 6605', claims: 'the cryptography at risk', only: false },
       {
         ref: 'draft-x-00',
         claims: 'the cryptography at risk, the replacement and the threat description',
+        only: false,
       },
+    ])
+    // What the cited document does not state has a line of its own.
+    expect(
+      secondSourceLines([
+        { ref: 'X', claims: ['crypto_at_risk', 'pqc_replacement'], only: ['pqc_replacement'] },
+      ])
+    ).toEqual([
+      { ref: 'X', claims: 'the replacement', only: true },
+      { ref: 'X', claims: 'the cryptography at risk', only: false },
     ])
     expect(secondSourceLines(undefined)).toEqual([])
   })
@@ -108,6 +118,7 @@ describe('threat lineage — the Evidence panel (ruling R2)', () => {
       sourceConfirmed: true,
       sourceCheckedAt: '2026-09-24',
       supported: 1,
+      supportedElsewhere: 0,
       supportedBySecondReader: 0,
       unconfirmed: 2,
       notChecked: 0,
@@ -116,6 +127,30 @@ describe('threat lineage — the Evidence panel (ruling R2)', () => {
     expect(claimsCheckedText(l)).toBe(
       '3 claims checked against the source; 1 found there, 2 not found there (our own analysis).'
     )
+  })
+
+  it('never counts a claim found in another document as found in the cited one', () => {
+    const ledger = (description: string): ThreatClaimStatusFile => ({
+      rows: {
+        E: {
+          claims: {
+            threat_description: { verdict: 'supported', basis: description },
+            crypto_at_risk: { verdict: 'supported', basis: 'second-source' },
+            pqc_replacement: { verdict: 'supported', basis: 'second-source' },
+          },
+        },
+      },
+    })
+    expect(claimsCheckedText(lineageFor('E', ledger('second-source')))).toBe(
+      '3 claims checked and found in the other documents named below.'
+    )
+    expect(claimsCheckedText(lineageFor('E', ledger('')))).toBe(
+      '3 claims checked: 1 found in the source, 2 in the other documents named below.'
+    )
+    // The second document is the cited one: found in the source.
+    expect(
+      claimsCheckedText(lineageFor('E', ledger(''), ['crypto_at_risk', 'pqc_replacement']))
+    ).toBe('3 claims checked against the source and found there.')
   })
 
   it('says when an AI second reader (the Codex claim check) confirmed a claim', () => {
