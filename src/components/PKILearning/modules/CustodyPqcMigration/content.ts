@@ -114,6 +114,7 @@ export const content: ModuleContent = {
     getStandard('Bitcoin-and-Quantum-Computing'),
     getStandard('Cryptographic-Module-Validation-Program-FAQs'),
     getStandard('EU-NIS-CG-Roadmap-v1.1'),
+    getStandard('Ethereum-quantum-computing-and-AI-FAQ'),
     getStandard('EU-Roadmap-on-PQC-Frequently-Asked-Questions'),
     getStandard('KMIP-V2-1-OASIS'),
     getStandard('Key-Management-Interoperability-Protocol-Specification-Versi'),

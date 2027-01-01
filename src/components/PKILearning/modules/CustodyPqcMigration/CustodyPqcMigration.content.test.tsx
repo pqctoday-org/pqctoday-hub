@@ -41,4 +41,12 @@ describe('CustodyPqcMigration content', () => {
       expect(text).not.toMatch(/upgrade existing accounts in place/)
     }
   })
+
+  it('gives individual holders only the advice its sources carry', () => {
+    for (const text of [JSON.stringify(sectionQuestions), ragSummary]) {
+      expect(text).toContain('BTC holders can lower their risk by not reusing addresses')
+      expect(text).toContain('unexpected message about a quantum migration as a likely scam')
+      expect(text).not.toMatch(/holders on a Ledger do not need to migrate|products sold as making/)
+    }
+  })
 })
