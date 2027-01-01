@@ -109,10 +109,10 @@ describe('AlgorithmsView', () => {
       expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
       // Each tab draws its own Data source line under its list, so the page registers inPage:
       // the layout adds no second line and the top bar's Info goes to the page's own. Both files
-      // still name Info and the Sources drawer.
+      // still name Info and the Sources drawer, as a reader would call them.
       await waitFor(() =>
         expect(usePageActionsStore.getState().current?.dataSource).toMatchObject({
-          name: expect.stringMatching(/transitions.*\.csv, .*\.csv/),
+          name: 'PQC Today list of algorithm transitions, PQC Today list of algorithms and parameter sets',
           inPage: true,
         })
       )
@@ -383,11 +383,11 @@ describe('AlgorithmsView', () => {
         )
         // Every persona hint contains at least one of these stable, persona-specific phrases.
         const hintMarkers: Record<typeof persona, RegExp> = {
-          executive: /published NIST standards/,
-          developer: /explicit maturity filters/,
-          architect: /Use the Transition tab/,
-          researcher: /Validation › Implementation Attacks has the side-channel/,
-          ops: /Start with the Final status filter/,
+          executive: /Ask which of your systems still rely on RSA/,
+          developer: /fit your buffers, packets and certificates/,
+          architect: /starting point, not a drop-in replacement/,
+          researcher: /some were withdrawn or not selected/,
+          ops: /which of your services still negotiate/,
         }
         expect(await screen.findByText(hintMarkers[persona])).toBeInTheDocument()
         unmount()
@@ -431,7 +431,7 @@ describe('AlgorithmsView', () => {
           <AlgorithmsView />
         </MemoryRouter>
       )
-      expect(await screen.findByText(/Validation has known-answer tests/)).toBeInTheDocument()
+      expect(await screen.findByText(/Plan the algorithm tests first/)).toBeInTheDocument()
       expect(screen.queryByText(/opens first/)).not.toBeInTheDocument()
     })
 

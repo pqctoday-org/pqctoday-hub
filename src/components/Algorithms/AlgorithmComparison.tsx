@@ -21,11 +21,7 @@ import {
   transitionFunctionLabel,
   type AlgorithmTransition,
 } from '../../data/algorithmsData'
-import {
-  formatAlgorithmSize,
-  loadPQCAlgorithmsData,
-  type AlgorithmDetail,
-} from '../../data/pqcAlgorithmsData'
+import { loadPQCAlgorithmsData, type AlgorithmDetail } from '../../data/pqcAlgorithmsData'
 import { logEvent } from '../../utils/analytics'
 import { transitionMatchesHighlight, transitionRowId } from './highlightMatch'
 import { transitionGroupKey, transitionKnowledgeTag } from './transitionGroups'
@@ -41,17 +37,24 @@ import {
   pathGroups,
   pqcNameOf,
 } from './transitionPaths'
-import { dateSource, readerDate, statusSource, type RowSource } from './transitionSources'
+import {
+  dateSource,
+  readerDate,
+  statusSource,
+  transitionDateWords,
+  type RowSource,
+} from './transitionSources'
 import { threatsToAlgorithm } from './algorithmThreats'
 import { compareMissingLast, isMissingDataLabel } from '@/components/ui/missingData'
-import { SpacedMissingAwareText } from './MissingValueCue'
+import { sizeSentence } from './sizeWords'
 import { AlgorithmCheckButton } from './AlgorithmCheckButton'
 import { jurisdictionStanceForRegion, type JurisdictionStance } from './cnsa20'
 import { pairingNote, tierChip } from './algorithmChips'
-import { shownRegion } from './algorithmFilterOptions'
+import { filterValueLabel, regionWords, shownRegion } from './algorithmFilterOptions'
 import { transitionConsequence } from '@/data/algorithmConsequence'
 import {
-  IETF_HYBRID_CLASSICAL_DISALLOWANCE_NOTE,
+  COMBINED_CLASSICAL_DATE_NOTE,
+  hasClassicalPartDate,
   TRANSITION_GUIDANCE_NOTE,
   transitionDateSource,
 } from './transitionGuidance'
@@ -110,7 +113,12 @@ function DateSourceLine({ t }: { t: AlgorithmTransition }) {
     <span className="type-small text-muted-foreground" data-testid="date-source">
       {source.kind === 'document' ? (
         <>
-          Date set by <SourceLink source={source.source} />
+          {(source.parts ?? [{ lead: 'Date set by', source: source.source }]).map((part) => (
+            <span key={part.lead} className="block">
+              {part.lead} <SourceLink source={part.source} />
+            </span>
+          ))}
+          {source.gap}
         </>
       ) : (
         DATE_SOURCE_MISSING
@@ -176,6 +184,8 @@ interface AlgorithmComparisonProps {
   compareSet: Set<string>
   compareType: 'KEM' | 'Signature' | null
   maxCompareReached: boolean
+  /** Whether this row still fits in the comparison (its classical algorithm may already be in it). */
+  canPick?: (t: AlgorithmTransition) => boolean
   onToggleTransitionRow: (t: AlgorithmTransition) => void
   /** The page keeps the open row in its address (?transition=); without it the open row is local. */
   onOpenRow?: (t: AlgorithmTransition) => void
@@ -201,7 +211,7 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
   const pqcName = pqcNameOf(t)
   const consequence = transitionConsequence(t.classical, pqcName)
   const stance = HYBRID_FUNCTIONS.has(t.function) ? jurisdictionStanceForRegion(t.region) : null
-  const noteSource = transitionDateSource(t.deprecationDate, t.region, t.function)
+  const noteSource = transitionDateSource(t.deprecationDate, t.region)
   const pairing = pairingNote(t.region)
   const caution = isRejectedPath(t) ? null : pathCaution(t)
   const threats = threatsToAlgorithm(t.classical)
@@ -236,11 +246,16 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
         value: transitionReplacementLabel(t),
         full: true,
       },
-      { key: 'region', label: 'Region', value: shownRegion(t.region), full: true },
+      {
+        key: 'region',
+        label: 'Region',
+        value: t.region ? filterValueLabel('region', t.region) : '',
+        full: true,
+      },
       {
         key: 'deprecation',
         label: 'Transition date',
-        value: readerDate(t.deprecationDate) || 'No reviewed transition date recorded',
+        value: transitionDateWords(t),
         full: true,
       },
       {
@@ -265,16 +280,14 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
           <p className="type-small font-semibold text-status-warning">{caution.sentence}.</p>
         )}
         <div className="flex flex-col gap-0.5">
+          {hasClassicalPartDate(t) && (
+            <p className="type-small text-muted-foreground">{COMBINED_CLASSICAL_DATE_NOTE}</p>
+          )}
           <DateSourceLine t={t} />
           <StatusSourceLine t={t} />
         </div>
         {noteSource === 'nist-ir-8547' && (
           <p className="type-small text-muted-foreground">{TRANSITION_GUIDANCE_NOTE}</p>
-        )}
-        {noteSource === 'ietf-hybrid-classical-nist-ir-8547' && (
-          <p className="type-small text-muted-foreground">
-            {IETF_HYBRID_CLASSICAL_DISALLOWANCE_NOTE}
-          </p>
         )}
         {threats && (
           <div data-testid="algorithm-threats" className="type-small">
@@ -341,6 +354,7 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
   compareSet,
   compareType,
   maxCompareReached,
+  canPick,
   onToggleTransitionRow,
   onOpenRow,
   onCloseRow,
@@ -394,6 +408,8 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
           value = row.pqc
           break
         case 'deprecation': {
+          // The date of a pair's classical part is not a date for the pair.
+          if (hasClassicalPartDate(row)) return null
           const year = row.deprecationDate.match(/\d{4}/)?.[0]
           if (!year) return null
           // Entries with "Deprecated" phase sort before "Disallowed"-only (more urgent)
@@ -548,8 +564,7 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
                   <Chip family="category" word={`L${detail.securityLevel}`} />
                 )}
                 <span className="type-small text-muted-foreground">
-                  Public key size:{' '}
-                  <SpacedMissingAwareText text={formatAlgorithmSize(detail, 'publicKey')} />
+                  Public key size: {sizeSentence(detail, 'publicKey')}
                 </span>
               </span>
             )}
@@ -563,15 +578,17 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
       header: 'Region',
       sortable: true,
       className: 'w-[5.5rem]',
-      phone: 'meta',
-      phoneText: (r) => shownRegion(r.t.region),
       render: (r) => {
         const stance = HYBRID_FUNCTIONS.has(r.t.function)
           ? jurisdictionStanceForRegion(r.t.region)
           : null
+        const region = r.t.region ? regionWords(r.t.region) : null
         return (
           <span className="flex flex-col items-start gap-1">
-            {r.t.region && <Chip family="category" word={shownRegion(r.t.region)} />}
+            {region && <Chip family="category" word={region.name} />}
+            {region?.place && (
+              <span className="type-small text-muted-foreground">{region.place}</span>
+            )}
             {stance && (
               <Chip
                 family="category"
@@ -637,27 +654,25 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
       sortable: true,
       className: 'min-w-[9rem] xl:min-w-[14rem]',
       phone: 'meta',
-      phoneText: (r) => readerDate(r.t.deprecationDate) || 'No reviewed transition date recorded',
+      // The date is what the row is for, so the card's second line opens with it.
+      phoneMeta: (r) => (
+        <>
+          <strong className="font-semibold text-foreground">{transitionDateWords(r.t)}</strong>
+          {r.t.region && ` · ${regionWords(r.t.region).name}`}
+        </>
+      ),
       render: (r) => {
         // A closed row speaks for its most finished path, never for whichever comes first in the file.
         const t = r.kids ? leadingPath(r.kids.map((k) => k.t)) : r.t
-        const noteSource = transitionDateSource(t.deprecationDate, t.region, t.function)
+        const noteSource = transitionDateSource(t.deprecationDate, t.region)
         return (
           <span className="flex flex-col gap-1">
-            <span
-              title={
-                noteSource === 'nist-ir-8547'
-                  ? TRANSITION_GUIDANCE_NOTE
-                  : noteSource === 'ietf-hybrid-classical-nist-ir-8547'
-                    ? IETF_HYBRID_CLASSICAL_DISALLOWANCE_NOTE
-                    : undefined
-              }
-            >
-              {readerDate(t.deprecationDate) || 'No reviewed transition date recorded'}
+            <span title={noteSource === 'nist-ir-8547' ? TRANSITION_GUIDANCE_NOTE : undefined}>
+              {transitionDateWords(t)}
             </span>
-            {noteSource === 'ietf-hybrid-classical-nist-ir-8547' && (
+            {hasClassicalPartDate(t) && (
               <span className="type-small text-muted-foreground">
-                For the classical half only; this is not an IETF deadline.
+                {COMBINED_CLASSICAL_DATE_NOTE}
               </span>
             )}
             <DateSourceLine t={t} />
@@ -667,6 +682,8 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
       },
     },
   ]
+
+  const fits = (t: AlgorithmTransition) => (canPick ? canPick(t) : !maxCompareReached)
 
   const openRow = (tag: string) => {
     // A row with several paths opens the first of them (the viewer shows the classical algorithm's record).
@@ -737,6 +754,7 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
         emptyThing="transitions"
         onClearFilters={onClearFilters}
         pageSize={25}
+        phoneWrapMeta
         restore={restored?.layout}
         onLayoutChange={setLayout}
         flowing
@@ -748,7 +766,7 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
           disabled: (r) => {
             const isSignature = getTransitionFunctionGroup(r.t.function) === 'Signature'
             return !(
-              !maxCompareReached &&
+              fits(r.t) &&
               (compareType === null || compareType === (isSignature ? 'Signature' : 'KEM'))
             )
           },
@@ -756,9 +774,9 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
           title: (r) =>
             compareSet.has(pqcNameOf(r.t))
               ? 'Remove from comparison'
-              : maxCompareReached
-                ? 'Maximum reached'
-                : 'Compare classical + PQC',
+              : fits(r.t)
+                ? 'Compare this path with the algorithm it replaces'
+                : 'The comparison is full. Remove a pick first.',
           label: (r) => `Compare ${r.t.classical} → ${r.t.pqc}`,
         }}
         cellControls

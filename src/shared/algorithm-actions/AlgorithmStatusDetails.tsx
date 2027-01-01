@@ -6,14 +6,14 @@ export function AlgorithmStatusDetails({ name }: { name: string }) {
   if (!assertions.length) return null
   return (
     <details className="type-small font-normal normal-case text-muted-foreground">
-      <summary className="cursor-pointer">Status context</summary>
+      <summary className="cursor-pointer">What standards bodies and agencies say</summary>
       <ul className="space-y-2 p-2 max-w-md">
         {assertions.map((a) => (
           <li key={`${a.authority}:${a.kind}`}>
             <strong>
               {a.authority}: {a.value}
             </strong>
-            <p>{a.document}</p>
+            {a.document !== a.value && <p>{a.document}</p>}
             <p>{a.conditions}</p>
             {a.documentDate && (
               <p>
@@ -27,7 +27,7 @@ export function AlgorithmStatusDetails({ name }: { name: string }) {
               </p>
             )}
             <a className="underline" href={a.sourceUrl} target="_blank" rel="noopener noreferrer">
-              Source
+              Read the {a.authority} source
             </a>
           </li>
         ))}

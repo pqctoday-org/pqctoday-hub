@@ -47,25 +47,41 @@ export function shownRegion(region: string): string {
   return REGION_ALIASES.get(region) ?? region
 }
 
+/** The joint guidance of two agencies, listed under each of them. */
+const JOINT_REGIONS: ReadonlyMap<string, readonly string[]> = new Map([
+  ['BSI/ANSSI', ['BSI', 'ANSSI']],
+])
+
+/** The regions a row is listed and counted under: a joint BSI/ANSSI row is in both. */
+export function listedRegions(region: string): readonly string[] {
+  const shown = shownRegion(region)
+  return JOINT_REGIONS.get(shown) ?? [shown]
+}
+
+/** True when a row of `region` belongs to the region a reader (or a link) filters by. */
+export function regionMatches(region: string, filter: string): boolean {
+  return shownRegion(region) === shownRegion(filter) || listedRegions(region).includes(filter)
+}
+
 // One entry per shown region: every distinct region of the two files behind the page (the
 // Transition Guide's and the Detailed Comparison's), after REGION_ALIASES. The drift guard test
 // fails when a value in either file has no entry here, or an entry has no row.
 export const REGION_ITEMS = [
   { id: 'All', label: 'All Regions' },
   { id: 'NIST', label: 'NIST (US)' },
-  { id: 'IETF', label: 'IETF (Global)' },
+  { id: 'IETF', label: 'IETF (global)' },
   { id: 'ETSI', label: 'ETSI (Europe)' },
   { id: 'BSI', label: 'BSI (Germany)' },
   { id: 'ANSSI', label: 'ANSSI (France)' },
-  { id: 'BSI/ANSSI', label: 'BSI/ANSSI (Germany/France)' },
+  { id: 'BSI/ANSSI', label: 'BSI and ANSSI (Germany and France)' },
   { id: 'ECCG', label: 'ECCG (EU)' },
   { id: 'ASD', label: 'ASD (Australia)' },
   { id: 'CRYPTREC', label: 'CRYPTREC (Japan)' },
   { id: 'ACN', label: 'ACN (Italy)' },
   { id: 'CCN', label: 'CCN (Spain)' },
-  { id: 'KR', label: 'KR (South Korea)' },
-  { id: 'CN', label: 'CN (China)' },
-  { id: 'Global', label: 'Global' },
+  { id: 'KR', label: 'South Korea' },
+  { id: 'CN', label: 'China' },
+  { id: 'Global', label: 'Not tied to one region' },
 ]
 
 // The words are the ones the row chips (`tierChip`) and the legend use. The ids stay: links carry them.
@@ -109,4 +125,11 @@ export function filterValueLabel(key: FilterKey, value: string): string {
   if (key === 'level') return `Level ${value}`
   const id = key === 'region' ? shownRegion(value) : value
   return items?.find((i) => i.id === id)?.label ?? value
+}
+
+/** A region in two parts for a narrow cell: the agency and the country it speaks for. */
+export function regionWords(region: string): { name: string; place?: string } {
+  const label = filterValueLabel('region', region)
+  const at = label.indexOf(' (')
+  return at === -1 ? { name: label } : { name: label.slice(0, at), place: label.slice(at + 2, -1) }
 }

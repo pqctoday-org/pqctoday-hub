@@ -9,6 +9,8 @@ interface AlgorithmCompareBarProps {
   baselineName: string | null
   /** Function type locked by the first pick (KEM vs Signature), if any. */
   compareType?: 'KEM' | 'Signature' | null
+  /** The picks that are the classical algorithms the others replace. */
+  classicalNames?: readonly string[]
   onRemove: (key: string) => void
   onClearAll: () => void
   onCompare: () => void
@@ -18,6 +20,7 @@ export function AlgorithmCompareBar({
   compareKeys,
   baselineName,
   compareType,
+  classicalNames,
   onRemove,
   onClearAll,
   onCompare,
@@ -26,7 +29,9 @@ export function AlgorithmCompareBar({
   if (compareKeys.length === 0) return null
 
   const canCompare = compareKeys.length >= 2
-  const emptySlots = Math.max(0, MAX_COMPARE - compareKeys.length)
+  // The same number the comparison's heading gives: the classical algorithms are what it compares with.
+  const comparedCount =
+    compareKeys.filter((k) => !classicalNames?.includes(k)).length || compareKeys.length
 
   return (
     <div
@@ -36,9 +41,7 @@ export function AlgorithmCompareBar({
         <div className="flex items-center gap-2 shrink-0 max-md:min-w-0 max-md:shrink max-md:overflow-x-auto max-md:no-scrollbar">
           <Scale size={15} className="text-secondary hidden sm:block" />
           <span className="text-sm font-medium text-foreground hidden sm:block whitespace-nowrap">
-            {compareKeys.length > MAX_COMPARE
-              ? `${compareKeys.length} selected (up to ${MAX_COMPARE} compared)`
-              : `${compareKeys.length} of ${MAX_COMPARE} selected`}
+            {compareKeys.length} of {MAX_COMPARE} places used
           </span>
 
           {/* Locked function type — set by the first pick */}
@@ -67,7 +70,12 @@ export function AlgorithmCompareBar({
                 key={name}
                 className="flex items-center gap-0.5 sm:gap-1 type-small sm:text-xs bg-secondary/10 text-foreground border border-secondary/20 rounded-full pl-2 pr-1 py-0.5 whitespace-nowrap"
               >
-                <span className="truncate max-w-[70px] sm:max-w-[120px]">{name}</span>
+                {classicalNames?.includes(name) && (
+                  <span className="text-muted-foreground">Replaces</span>
+                )}
+                <span className="truncate max-w-[70px] sm:max-w-[140px]" title={name}>
+                  {name}
+                </span>
                 <Button
                   variant="ghost"
                   type="button"
@@ -77,14 +85,6 @@ export function AlgorithmCompareBar({
                 >
                   <X size={12} aria-hidden="true" />
                 </Button>
-              </span>
-            ))}
-            {Array.from({ length: emptySlots }).map((_, i) => (
-              <span
-                key={`slot-${i}`}
-                className="type-small text-muted-foreground border border-dashed border-border rounded-[4px] px-2 sm:px-3 py-0.5 select-none whitespace-nowrap"
-              >
-                + add
               </span>
             ))}
           </div>
@@ -107,7 +107,7 @@ export function AlgorithmCompareBar({
             className="gap-1.5 h-7 sm:h-8 px-2.5 sm:px-4 type-small sm:text-sm font-medium"
           >
             <ArrowRightLeft size={12} className="sm:w-3.5 sm:h-3.5" />
-            <span className="hidden sm:inline">Compare ({compareKeys.length})</span>
+            <span className="hidden sm:inline">Compare ({comparedCount})</span>
             <span className="sm:hidden">Compare</span>
           </Button>
         </div>
