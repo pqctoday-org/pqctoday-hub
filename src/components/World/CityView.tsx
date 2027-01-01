@@ -1057,7 +1057,7 @@ export function CityView({
         if (mat.transparent !== transparent) mat.needsUpdate = true
         mat.transparent = transparent
         mat.opacity = faded ? 0.1 : glass
-        mat.depthWrite = !faded && mat.userData.baseDepthWrite === true
+        mat.depthWrite = !faded && glass > 0 && mat.userData.baseDepthWrite === true
       })
     }
     // The group, quantum filter, AI stories, search and role each fade the places that do not match.
