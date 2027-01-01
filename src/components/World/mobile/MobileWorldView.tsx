@@ -415,6 +415,7 @@ export function MobileWorldView() {
             }
             onClearSitesFilter={() => go({ level: 'globe' })}
             onOpenBuilding={(id) => go({ level: 'city', building: id, tab: null })}
+            onOpenSite={(id) => go({ level: 'globe', site: id })}
           />
         )}
       </div>

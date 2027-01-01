@@ -982,3 +982,42 @@ test('the words over the map keep their contrast in the dark theme', async ({ pa
     expect(contrast, id).toBeGreaterThanOrEqual(4.5)
   }
 })
+
+test('a card comes back at the line the reader left, from a long list', async ({ page }) => {
+  test.slow()
+  await page.goto('/world?level=globe&country=Germany')
+  const globe = page.frameLocator('iframe')
+  await globe.locator('#country-show-more').click({ timeout: 60_000 })
+  const panel = globe.locator('#map-records-panel')
+  const link = globe.locator('#country-record-detail a[href*="/leaders?country="]').last()
+  await link.scrollIntoViewIfNeeded()
+  const before = await panel.evaluate((node) => node.scrollTop)
+  expect(before).toBeGreaterThan(200)
+  await link.click()
+  await expect(page).toHaveURL(/\/leaders/)
+  await page.goBack()
+  await expect(globe.locator('#country-resource-items li').nth(6)).toBeAttached({ timeout: 60_000 })
+  await expect.poll(() => panel.evaluate((node) => node.scrollTop)).toBeGreaterThan(before - 20)
+})
+
+test('on a small map the key is short, and opens on request', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await page.goto('/world?level=globe&mode=quantum')
+  const key = page.frameLocator('iframe').locator('#crypto-legend')
+  await expect(key).toContainText('Red: most', { timeout: 60_000 })
+  const height = async () => (await key.boundingBox())!.height
+  expect(await height()).toBeLessThan(70)
+  await key.getByRole('button', { name: 'Full key' }).click()
+  await expect(key.getByText('Outline only: all exposed services migrating')).toBeVisible()
+  await key.getByRole('button', { name: 'Shorter key' }).click()
+  await expect(key.getByText('Outline only: all exposed services migrating')).toBeHidden()
+})
+
+test('a port card quotes its source, never the note on how ports were chosen', async ({ page }) => {
+  await page.goto('/world?level=globe&site=container-port-tanger-med')
+  const card = page.frameLocator('iframe').locator('#record-detail')
+  await expect(card).toContainText('“The four container terminals at Tanger Med', {
+    timeout: 60_000,
+  })
+  await expect(card).not.toContainText('selected from 2025')
+})

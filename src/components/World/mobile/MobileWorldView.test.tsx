@@ -298,6 +298,43 @@ describe('MobileWorldView (phone World UX)', () => {
     expect(screen.queryByRole('link', { name: 'Timeline' })).not.toBeInTheDocument()
   })
 
+  it('lists an organization with several kinds of site once, and opens the other records', async () => {
+    renderMobileWorld('/world?level=globe&mode=quantum&country=Brazil')
+    fireEvent.change(await screen.findByRole('searchbox'), { target: { value: 'IX.br' } })
+    const list = screen.getByTestId('mobile-world-individual-sites')
+    expect(list.children).toHaveLength(1)
+    expect(list).toHaveTextContent('Also on the Globe as')
+    const heading = list.querySelector('h2')!.textContent
+    const other = list.querySelector<HTMLButtonElement>('[data-also-listed] button')!
+    const kind = other.textContent!
+    fireEvent.click(other)
+    await waitFor(() =>
+      expect(screen.getByTestId('mobile-world-individual-sites')).toHaveTextContent(kind)
+    )
+    expect(
+      screen.getByTestId('mobile-world-individual-sites').querySelector('h2')
+    ).not.toHaveTextContent(heading!)
+    expect(screen.getByRole('radio', { name: 'Quantum' })).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it('shows a port’s source in its own words, never our note on how ports were chosen', async () => {
+    renderMobileWorld('/world?level=globe&site=container-port-tanger-med')
+    const list = await screen.findByTestId('mobile-world-individual-sites')
+    expect(list).not.toHaveTextContent('selected from')
+    expect(list).toHaveTextContent(
+      /What the source says: “The four container terminals at Tanger Med/
+    )
+  })
+
+  it('says plainly where a kind of place has no AI-assisted attack scene', async () => {
+    renderMobileWorld('/world?level=globe&mode=ai')
+    await screen.findByRole('tablist', { name: 'World views' })
+    expect(
+      screen.getAllByText(/^The Hub has no AI-assisted attack scene for this kind of place\./)
+        .length
+    ).toBeGreaterThan(2)
+  })
+
   it('matches physical site country rather than vendor HQ or partial substring', () => {
     const usSite = shownWorldSites.find(
       (s) => s.layer !== 'migrate-hq' && /\bUSA\b|United States/i.test(s.place)

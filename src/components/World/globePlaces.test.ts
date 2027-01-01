@@ -120,6 +120,15 @@ describe('what a place is', () => {
     }
   })
 
+  it('says plainly where there is no AI-assisted attack scene', () => {
+    for (const s of sites) {
+      const { ai } = textOf(s.siteId).scenes
+      if (ai.illustrative) continue
+      expect(ai.title, s.siteId).toBe('No AI-assisted attack scene here')
+      expect(ai.text, s.siteId).toMatch(/no AI-assisted attack scene|so it is not shown here/)
+    }
+  })
+
   it('explains a deadline that is not the first one on the country’s card', () => {
     let explained = 0
     for (const s of sites) {
