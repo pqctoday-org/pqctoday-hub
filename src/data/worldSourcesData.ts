@@ -31,6 +31,8 @@ export interface WorldSite {
   lat: number
   lon: number
   coordinatePrecision: string
+  /** What stands at the map point: a head office, a registered office, a plant… */
+  siteStatus: string
   illustrative: boolean
   /** The fact the site stands for; a quote must back it for the site to count as verified. */
   claim: string
@@ -88,6 +90,7 @@ export const worldSites: WorldSite[] = loadLatestCSV<Raw, WorldSite>(
           lat: Number(r.lat),
           lon: Number(r.lon),
           coordinatePrecision: r.coordinate_precision,
+          siteStatus: r.site_status ?? '',
           illustrative: r.illustrative === 'yes',
           claim: r.claim,
           detail: r.detail || r.scope || '',

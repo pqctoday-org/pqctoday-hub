@@ -7,7 +7,7 @@ import { storiesForUseCase } from '../cityStories'
 import { WorldView } from '../WorldView'
 import { MAP_MACHINES } from '../mapMachines'
 import { matchesCountry } from '../globePlaceNames'
-import { shownWorldSites } from '@/data/worldSourcesData'
+import { shownWorldRoutes, shownWorldSites } from '@/data/worldSourcesData'
 
 vi.mock('../worldScreen', () => ({
   WORLD_MIN_SCREEN_SIDE: 600,
@@ -243,6 +243,59 @@ describe('MobileWorldView (phone World UX)', () => {
     await screen.findByRole('tablist', { name: 'World views' })
     expect(screen.getByTestId('mobile-world-sites-filter-banner')).toBeInTheDocument()
     expect(screen.queryByText('Migrate Hq')).not.toBeInTheDocument()
+  })
+
+  it('starts a place with the scene of the chosen mode', async () => {
+    const t2 = 'site=banking-payments-t2-eurosystem-frankfurt-germany'
+    for (const [mode, heading, title] of [
+      ['normal', 'Protected by cryptography', 'While the cryptography holds'],
+      ['quantum', 'What a quantum computer could break', 'If a quantum computer breaks it'],
+      ['ai', 'How attackers could use AI', 'In an AI-assisted attack'],
+    ]) {
+      const { unmount } = renderMobileWorld(`/world?level=globe&${t2}&mode=${mode}`)
+      expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument()
+      const scene = document.querySelector('[data-place-scene]')!
+      expect(scene).toHaveTextContent(title)
+      expect(scene.textContent!.includes('Illustrative scenario')).toBe(mode !== 'normal')
+      unmount()
+    }
+  })
+
+  it('lists the places of a numbered marker, and a route by its own link', async () => {
+    const [a, b] = shownWorldSites
+    const number = (id: string) => id.replace('WS-', '')
+    const { unmount } = renderMobileWorld(
+      `/world?level=globe&near=${number(a.siteId)}.${number(b.siteId)}`
+    )
+    const list = await screen.findByTestId('mobile-world-individual-sites')
+    expect(list.children).toHaveLength(2)
+    unmount()
+    const route = shownWorldRoutes[0]
+    renderMobileWorld(`/world?level=globe&site=${route.legacyId}`)
+    const routes = await screen.findByTestId('mobile-world-individual-routes')
+    expect(routes.children).toHaveLength(1)
+    expect(routes).toHaveTextContent(route.name)
+  })
+
+  it('finds a route from the search of the Sites list', async () => {
+    renderMobileWorld('/world?level=globe&country=France')
+    fireEvent.change(await screen.findByRole('searchbox'), { target: { value: 'Dunant' } })
+    expect(screen.getByText('No site matches, but the routes do:')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Matching routes' })).toHaveTextContent('Dunant')
+  })
+
+  it('names the Community page as the site does, and says when a country is unknown', async () => {
+    const { unmount } = renderMobileWorld('/world?level=globe&country=France')
+    expect(await screen.findByRole('link', { name: 'Community' })).toHaveAttribute(
+      'href',
+      '/leaders?country=France'
+    )
+    unmount()
+    renderMobileWorld('/world?level=globe&country=Atlantis')
+    expect(await screen.findByTestId('mobile-world-sites-filter-banner')).toHaveTextContent(
+      'This link names a country that is not on the Globe.'
+    )
+    expect(screen.queryByRole('link', { name: 'Timeline' })).not.toBeInTheDocument()
   })
 
   it('matches physical site country rather than vendor HQ or partial substring', () => {

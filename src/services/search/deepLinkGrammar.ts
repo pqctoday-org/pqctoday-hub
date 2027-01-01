@@ -365,6 +365,7 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'sites',
       'country',
       'site',
+      'near',
       'vendor',
       'layer',
       'role',

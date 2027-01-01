@@ -50,7 +50,7 @@ export function quantumMakersCard(): GlobeRecordCard {
 function supplierCard(supplies: string): GlobeRecordCard {
   const factory = ALL_BUILDINGS.find((b) => b.id === 'chip-factory')
   return {
-    title: 'Protected by cryptography',
+    title: 'No cryptography on record',
     lead: [
       `Sites of this kind supply ${supplies} for chipmaking. The site records no cryptography and no documented threat for them.`,
       'The City’s Chip factory shows the security chips that chip factories make and the cryptography they carry.',
