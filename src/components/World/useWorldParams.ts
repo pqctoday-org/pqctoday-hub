@@ -174,15 +174,29 @@ export function useWorldParams() {
 
   /** Another phone tab or tour stop: a step of its own, so Back returns to the one before. */
   const setPhonePlace = useCallback(
-    (next: { tab?: string | null; stop?: number | null }) => {
+    (next: { tab?: string | null; stop?: string | null }) => {
       rewrite((prev) => {
         const p = new URLSearchParams(prev)
         if (next.tab) p.set('tab', next.tab)
         else if (next.tab === null) p.delete('tab')
-        if (next.stop) p.set('stop', String(next.stop))
+        if (next.stop) p.set('stop', next.stop)
         else if (next.stop === null) p.delete('stop')
         return p
       }, 'open')
+    },
+    [rewrite]
+  )
+
+  /** A link to a tour stop that is one no more shows the place itself, and adds no step. */
+  const leaveTourFor = useCallback(
+    (buildingId: string) => {
+      rewrite((prev) => {
+        const p = new URLSearchParams(prev)
+        p.delete('tab')
+        p.delete('stop')
+        if (!p.get('building')) p.set('building', buildingId)
+        return p
+      })
     },
     [rewrite]
   )
@@ -464,5 +478,6 @@ export function useWorldParams() {
     selectUseCase,
     selectStory,
     setPhonePlace,
+    leaveTourFor,
   }
 }

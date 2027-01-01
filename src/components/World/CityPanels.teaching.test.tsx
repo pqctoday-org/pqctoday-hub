@@ -138,7 +138,7 @@ describe('the fix step', () => {
 
   it('names today’s algorithms, the replacement with its standard, and the status', () => {
     expect(fixLine('medical_device')).toHaveTextContent(
-      'Today: RSA, ECDSA → Proposed for this use: ML-DSA (FIPS 204), LMS (stateful hash-based signature, NIST SP 800-208) · Standards for adopting post-quantum algorithms in this use are still being drafted.'
+      'Today: RSA, ECDSA → Proposed for this use: ML-DSA (FIPS 204), LMS (stateful hash-based signature, NIST SP 800-208) · A post-quantum standard for this use is published. We have found no use of it here yet.'
     )
   })
 
@@ -223,6 +223,16 @@ describe('a story’s header and source', () => {
       'href',
       expect.stringContaining('AI-AERO-002')
     )
+  })
+
+  it('names no case of the Threats page beside a story that tells another one', () => {
+    for (const id of ['government-ai', 'software-ai']) {
+      const { unmount } = openStory(story(id))
+      expect(screen.getByText('Reported attacks'), id).toBeInTheDocument()
+      expect(screen.queryByTestId('story-reported-case'), id).toBeNull()
+      expect(screen.queryByTestId('story-threats-link'), id).toBeNull()
+      unmount()
+    }
   })
 
   it('links the second source when there is one', () => {

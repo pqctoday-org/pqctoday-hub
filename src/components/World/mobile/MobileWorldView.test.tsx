@@ -260,6 +260,33 @@ describe('MobileWorldView (phone World UX)', () => {
     }
   })
 
+  it.each([
+    ['stop=13', /Stop 12 of 12/, 'Car'],
+    ['stop=street-car', /Stop 12 of 12/, 'Car'],
+    ['stop=3', /Stop 3 of 12/, 'Government'],
+    ['stop=14', /Tour complete/, 'critical stops visited'],
+  ])('opens the tour at the place a saved link names (%s)', async (stop, where, heading) => {
+    renderMobileWorld(`/world?tab=tour&${stop}`)
+    await screen.findByRole('tablist', { name: 'World views' })
+    expect(screen.getByText(where)).toBeInTheDocument()
+    expect(
+      document.querySelector('[data-mobile-world-tour] h2')?.textContent?.toLowerCase()
+    ).toContain(heading.toLowerCase())
+    const untold = document.querySelector('[data-tour-untold="MEDIA-002"]')
+    if (stop === 'stop=14') expect(untold).toHaveTextContent(/One Critical attack is not on the/)
+    else expect(untold).toBeNull()
+  })
+
+  it('opens the cinema itself for a link to the stop it once was', async () => {
+    renderMobileWorld('/world?tab=tour&stop=12')
+    const sheet = await screen.findByTestId('mobile-world-building-sheet')
+    expect(sheet).toHaveTextContent(/Cinema/)
+    expect(screen.getByRole('tab', { name: 'Places', hidden: true })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+  })
+
   it('preserves Critical Threats Tour progress when switching tabs', async () => {
     renderMobileWorld('/world')
     await screen.findByRole('tablist', { name: 'World views' })

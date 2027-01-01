@@ -53,8 +53,14 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { threatMatchesClass } from '@/components/Threats/threatClassification'
+import { stageOf, type LandscapeStage } from '@/components/Algorithms/landscapeStage'
 import { aiAttacksHref } from '@/components/Threats/threatsUrlParams'
-import { AI_ATTACK_RECORDS, aiAttacksForStory, reportedCaseForStory } from '@/data/aiAttackRecords'
+import {
+  AI_ATTACK_RECORDS,
+  aiAttacksForStory,
+  loadAiAttackRecords,
+  reportedCaseForStory,
+} from '@/data/aiAttackRecords'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { THREAT_RECORD_TYPE_LABELS, getThreatRecordType } from '@/data/threatRecordTypes'
 import { canonicalThreatIndustry } from '@/data/threatRowRules'
@@ -116,6 +122,7 @@ import {
   storyById,
   untoldThreats,
   type TourStop,
+  type UntouredAttack,
 } from './cityTour'
 import { publishedTitle, tourSentence, tourTitle } from './cityTourText'
 import { CityLinkKey } from './CityLinkKey'
@@ -125,6 +132,7 @@ import {
   AI_STORY_BASES,
   AI_STORY_BASIS_LABEL,
   aiStoriesInWords,
+  aiStoriesOf,
   aiStoryBasis,
 } from './cityAiStories'
 import { ALGORITHM_EXPLANATIONS } from '@/data/algorithmExplanations'
@@ -644,6 +652,11 @@ function ThreatItem({
           </Button>
         )}
       </div>
+      {Object.hasOwn(WHY_NO_STORY, t.threatId) && (
+        <p className="mt-1 text-xs text-fg2" data-why-no-story>
+          {WHY_NO_STORY[t.threatId]}
+        </p>
+      )}
     </li>
   )
 }
@@ -913,7 +926,7 @@ function StoryEntry({
       {!matched && (
         <p className="text-xs text-fg2">
           {mode === 'ai'
-            ? 'No AI-assisted attack story here yet. This one is about another kind of attack:'
+            ? 'This story is about another kind of attack:'
             : 'No story here for this view yet. This one is about another kind of attack:'}
         </p>
       )}
@@ -928,6 +941,45 @@ function StoryEntry({
             ))}
           </ul>
         </Expander>
+      )}
+    </section>
+  )
+}
+
+/** For a place without an AI story: that there is none, and the reported cases the Threats page holds. */
+function PlaceWithoutAiStory({ building, mode }: { building: CityBuilding; mode: BreakMode }) {
+  if (aiStoriesOf(building).length > 0) return null
+  const cases = loadAiAttackRecords().filter(
+    (r) => r.basis === 'incident' && r.buildingIds.includes(building.id)
+  )
+  return (
+    <section
+      className="mb-3 rounded-xl border border-border bg-muted/40 px-2.5 py-2 text-sm text-fg2"
+      aria-label="AI attacks at a place like this"
+      data-no-ai-story
+    >
+      <p>
+        We have no story about an AI-assisted attack at this place.{' '}
+        {cases.length === 0
+          ? 'The Threats page lists no reported AI case for a place like it either.'
+          : `The Threats page lists ${cases.length === 1 ? 'a reported AI case' : `${cases.length} reported AI cases`} for a place like it:`}
+      </p>
+      {cases.length > 0 && (
+        <ul className="mt-1 grid gap-1">
+          {cases.map((r) => (
+            <li key={r.id}>
+              <Link
+                to={aiAttacksHref(r.id)}
+                className="font-medium text-primary hover:underline max-md:inline-flex max-md:min-h-touch max-md:items-center"
+              >
+                {r.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {mode === 'ai' && building.rooms.some((r) => CITY_ROOMS[r]?.ai) && (
+        <p className="mt-1">The AI scene further down is an example of our own.</p>
       )}
     </section>
   )
@@ -1093,6 +1145,7 @@ export function BuildingPanel({
               </p>
             )}
           </section>
+          {!tower && mode === 'ai' && <PlaceWithoutAiStory building={building} mode={mode} />}
           <StoryEntry
             stories={offeredStories}
             matched={matching.length > 0}
@@ -1100,7 +1153,8 @@ export function BuildingPanel({
             listKey={`stories-${building.id}-${mode}`}
             openStory={openStory}
           />
-          {!tower && (
+          {!tower && mode !== 'ai' && <PlaceWithoutAiStory building={building} mode={mode} />}
+          {!tower && (mode !== 'ai' || aiStoriesOf(building).length > 0) && (
             <section className="mb-3" aria-label="In numbers">
               {mode === 'ai' ? (
                 // Quantum readiness says nothing about an AI-assisted attack: say what the stories rest on.
@@ -1407,10 +1461,12 @@ function UseCaseMark({
 }
 
 /** How far the use has come, said of the use: the algorithms' own standards may be final. */
-const MIGRATION_STATUS_FOR_USE: Record<IndustryUseCase['migrationStatus'], string> = {
+const MIGRATION_STATUS_FOR_USE: Record<LandscapeStage, string> = {
   production: 'Some products already use post-quantum protection here. Check yours.',
   pilot: 'Post-quantum protection is being tested for this use.',
-  draft: 'Standards for adopting post-quantum algorithms in this use are still being drafted.',
+  published:
+    'A post-quantum standard for this use is published. We have found no use of it here yet.',
+  'in-draft': 'Standards for adopting post-quantum algorithms in this use are still being drafted.',
   none: 'We have no reviewed evidence yet that this service is moving to post-quantum protection.',
 }
 
@@ -1833,7 +1889,7 @@ export function UseCaseCard({
                 : 'text-foreground'
             }
           >
-            {MIGRATION_STATUS_FOR_USE[u.migrationStatus]}
+            {MIGRATION_STATUS_FOR_USE[stageOf(u)]}
           </span>
         </p>
       )}
@@ -1915,7 +1971,7 @@ function MigrationLine({
   const paths = story ? storyMigrationPaths(story, useCase) : migrationPaths(useCase)
   if (paths.length === 0) return null
   // The algorithms' standards may be final while the sector's own are not: say whose status it is.
-  const status = MIGRATION_STATUS_FOR_USE[useCase.migrationStatus]
+  const status = MIGRATION_STATUS_FOR_USE[stageOf(useCase)]
   // A story's text says when no method has been settled: "Replacement" beside it would say one has.
   const proposed =
     useCase.pqcClaimBasis === 'proposed' || (story && useCase.migrationStatus !== 'production')
@@ -1962,9 +2018,7 @@ function FixLinks({
   const fixDetail = [
     story.quantumAttack ? HOW_THE_FIX_STOPS_IT[story.quantumAttack] : '',
     // How far post-quantum adoption has come says nothing about a fix that is not cryptography.
-    useCase && !path && story.kind === 'quantum'
-      ? MIGRATION_STATUS_FOR_USE[useCase.migrationStatus]
-      : '',
+    useCase && !path && story.kind === 'quantum' ? MIGRATION_STATUS_FOR_USE[stageOf(useCase)] : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -2509,6 +2563,28 @@ export function TourRecord({ t, openStory }: { t: ThreatData; openStory: (s: Cit
   )
 }
 
+/** The Critical attacks without a stop, each with its place and why no story tells it. */
+export function UntouredAttacks({
+  untold,
+  nameOf,
+}: {
+  untold: readonly UntouredAttack[]
+  nameOf: (id: string) => string
+}) {
+  return untold.map(({ threat: t, buildingId }) => (
+    <p key={t.threatId} className="mt-1 text-sm text-fg2" data-tour-untold={t.threatId}>
+      One Critical attack is not on the tour:{' '}
+      <Link
+        to={threatsUrl(canonicalThreatIndustry(t.industry), t.threatId)}
+        className="text-primary hover:underline"
+      >
+        {tourTitle(t)}
+      </Link>{' '}
+      ({nameOf(buildingId)}). <CityText>{WHY_NO_STORY[t.threatId]}</CityText>
+    </p>
+  ))
+}
+
 export function TourCard({
   stop,
   index,
@@ -2518,7 +2594,10 @@ export function TourCard({
   threatCount,
   underwayCount,
   leftOut,
+  untold,
+  nameOf,
   panelOpen,
+  storyOpen = false,
   onBack,
   onNext,
   onSelectStop,
@@ -2536,8 +2615,13 @@ export function TourCard({
   underwayCount: number
   /** Critical records that are not attacks and sit outside the tour's buildings. */
   leftOut: number
+  /** Critical attacks without a stop, named at the end. */
+  untold: readonly UntouredAttack[]
+  nameOf: (id: string) => string
   /** What is open on the right: the card keeps to the space beside it. */
   panelOpen: SidePanel | boolean
+  /** A story is open: it has its own Back and Next, so the card keeps to its text. */
+  storyOpen?: boolean
   onBack: () => void
   onNext: () => void
   onSelectStop?: (index: number) => void
@@ -2600,7 +2684,8 @@ export function TourCard({
       ) : (
         <>
           <h2 className="type-section-title">
-            You visited all {threatCount} Critical attacks in {total} buildings
+            You visited {untold.length === 0 && 'all '}
+            {threatCount} Critical attacks in {total} buildings
           </h2>
           <p className="mt-1 text-sm text-fg2">
             {underwayCount > 0 &&
@@ -2613,6 +2698,7 @@ export function TourCard({
             </Link>{' '}
             lists every threat scenario, and keeps the other records apart as background.
           </p>
+          <UntouredAttacks untold={untold} nameOf={nameOf} />
           <p className="mt-1 text-sm text-fg2">
             The coloured lines in the City now join these buildings to the shared services they rely
             on:
@@ -2631,7 +2717,7 @@ export function TourCard({
           </p>
         </>
       )}
-      {onSelectStop && total > 1 && (
+      {onSelectStop && total > 1 && !storyOpen && (
         <div
           className="mt-2.5 flex flex-wrap items-center gap-1"
           role="group"
@@ -2664,21 +2750,23 @@ export function TourCard({
           })}
         </div>
       )}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <Button variant="outline" type="button" disabled={index === 0} onClick={onBack}>
-          <ChevronLeft className="h-4 w-4" aria-hidden /> Back
-        </Button>
-        {stop ? (
-          <RoleButton emphasis="primary" onClick={onNext}>
-            {index + 1 < total ? 'Next stop' : 'Finish'}{' '}
-            <ChevronRight className="h-4 w-4" aria-hidden />
-          </RoleButton>
-        ) : (
-          <RoleButton emphasis="primary" onClick={onLeave}>
-            Close
-          </RoleButton>
-        )}
-      </div>
+      {!storyOpen && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <Button variant="outline" type="button" disabled={index === 0} onClick={onBack}>
+            <ChevronLeft className="h-4 w-4" aria-hidden /> Back
+          </Button>
+          {stop ? (
+            <RoleButton emphasis="primary" onClick={onNext}>
+              {index + 1 < total ? 'Next stop' : 'Finish'}{' '}
+              <ChevronRight className="h-4 w-4" aria-hidden />
+            </RoleButton>
+          ) : (
+            <RoleButton emphasis="primary" onClick={onLeave}>
+              Close
+            </RoleButton>
+          )}
+        </div>
+      )}
     </div>
   )
 }
