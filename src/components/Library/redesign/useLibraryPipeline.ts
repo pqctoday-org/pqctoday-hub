@@ -167,6 +167,8 @@ const ORG_BY_TRUSTED_SOURCE: Record<string, string> = {
   'pci-ssc': 'PCI SSC',
   nerc: 'NERC',
   'aeec-sae': 'SAE ITC (ARINC)',
+  imo: 'IMO',
+  unisig: 'UNISIG',
   'ethereum-foundation': 'Ethereum Foundation',
   'common-criteria-portal': 'CCRA',
 }

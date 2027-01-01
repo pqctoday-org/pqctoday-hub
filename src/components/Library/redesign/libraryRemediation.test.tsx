@@ -208,6 +208,8 @@ describe('organisation filter', () => {
 
   it('falls back to the trusted source, then to the document type', () => {
     expect(org({ authorsOrOrganization: 'J. Doe', trustedSourceId: 'nist-csrc' })).toEqual(['NIST'])
+    expect(org({ authorsOrOrganization: 'J. Doe', trustedSourceId: 'imo' })).toEqual(['IMO'])
+    expect(org({ authorsOrOrganization: 'J. Doe', trustedSourceId: 'unisig' })).toEqual(['UNISIG'])
     expect(org({ authorsOrOrganization: 'J. Doe', documentType: 'Internet-Draft' })).toEqual([
       'IETF',
     ])
