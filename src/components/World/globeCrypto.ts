@@ -30,6 +30,10 @@ interface LayerLink {
   also?: string[]
   /** No exposure ring: what a quantum computer breaks here is not what these sites do. */
   noRing?: boolean
+  /** Services whose lesson is about something else than this kind of site, by exact id. */
+  noLesson?: string[]
+  /** The room's outcomes that are about a service this kind of site does not run. */
+  noScene?: ('normal' | 'quantum' | 'ai')[]
 }
 
 /** Globe layer id → the City building that shows how its cryptography works. */
@@ -54,8 +58,20 @@ export const GLOBE_LAYER_LINKS: Record<string, LayerLink> = {
     pick: ['telco-transport', 'telco-routing'],
   },
   'telecom-centers': { building: 'telecom-mast-exchange' },
-  subsea: { building: 'telecom-mast-exchange', pick: ['telco-transport', 'telco-routing'] },
-  terrestrial: { building: 'telecom-mast-exchange', pick: ['telco-transport', 'telco-routing'] },
+  // Cables and land networks carry internet traffic: the mobile network's own links, its scenes and
+  // its 5G lesson are left out.
+  subsea: {
+    building: 'telecom-mast-exchange',
+    pick: ['telco-routing'],
+    room: null,
+    noLesson: ['telco-routing'],
+  },
+  terrestrial: {
+    building: 'telecom-mast-exchange',
+    pick: ['telco-routing'],
+    room: null,
+    noLesson: ['telco-routing'],
+  },
   'bitcoin-mining': {
     building: 'digital-asset-exchange-custody-vault',
     pick: ['crypto-bitcoin', 'crypto-bip324', 'crypto-tx-signing'],
@@ -113,10 +129,20 @@ export const GLOBE_LAYER_LINKS: Record<string, LayerLink> = {
   },
   'cyber-education': { building: 'university-campus' },
   'ai-education': { building: 'university-campus' },
-  'civil-air': { building: 'airport' },
+  // Airline flights: no drone commands.
+  'civil-air': {
+    building: 'airport',
+    pick: ['aero-avionics-pki', 'aero-atc-datalink', 'aero-cpdlc'],
+  },
   'international-airports': { building: 'airport' },
-  'passenger-rail': { building: 'train-station-railway' },
-  'commercial-shipping': { building: 'container-port' },
+  // The line, not the station gate: no travel cards.
+  'passenger-rail': { building: 'train-station-railway', pick: ['rail-'] },
+  // The voyage, not the port's border checks: no customs declarations, and no scene about them.
+  'commercial-shipping': {
+    building: 'container-port',
+    pick: ['supply-maritime', 'supply-ebl'],
+    noScene: ['quantum'],
+  },
   'commercial-ports': { building: 'container-port' },
   'car-makers-charging': {
     building: 'street-car',
@@ -363,14 +389,15 @@ export function layerThreatRecords(
   }
 }
 
-/** One use case, as the Globe's cards list it. */
-export function describeUse(u: IndustryUseCase): GlobeUse {
+/** One use case, as the cards of a kind of site list it: without a lesson that is not about it. */
+export function describeUse(u: IndustryUseCase, layer: string): GlobeUse {
   const steps = nextSteps(u, 2)
   return {
     id: u.useCaseId,
     label: serviceName(u),
     href: landscapeHref(u.useCaseId),
-    learn: steps.learn,
+    // eslint-disable-next-line security/detect-object-injection
+    learn: GLOBE_LAYER_LINKS[layer]?.noLesson?.includes(u.useCaseId) ? undefined : steps.learn,
     tools: steps.tools.length ? steps.tools : undefined,
     source: steps.source,
     today: u.classicalMechanisms.map(mechanism),
@@ -411,12 +438,15 @@ export function globeCrypto(useCases: IndustryUseCase[]): Record<string, GlobeLa
     const exposed = cases.filter(isQuantumExposed)
     const unstarted = exposed.filter(notStarted).length
     const room = link.room === null ? undefined : CITY_ROOMS[link.room ?? b.rooms[0]]
+    const scene = (mode: 'normal' | 'quantum' | 'ai') =>
+      // eslint-disable-next-line security/detect-object-injection
+      link.noScene?.includes(mode) ? undefined : room?.[mode]
     // eslint-disable-next-line security/detect-object-injection
     const own = GLOBE_LAYER_OUTCOMES[layer]
     // eslint-disable-next-line security/detect-object-injection
     out[layer] = {
       building: { id: b.id, name: b.name },
-      uses: cases.slice(0, 4).map(describeUse),
+      uses: cases.slice(0, 4).map((u) => describeUse(u, layer)),
       note: [whyItMatters(layer, exposed.length, cases.length, link.noRing), link.note]
         .filter(Boolean)
         .join(' '),
@@ -428,9 +458,9 @@ export function globeCrypto(useCases: IndustryUseCase[]): Record<string, GlobeLa
       threats: records.slice(0, 4).map((r) => describeThreat(r, attacks.has(r), mainIndustry)),
       threatsTotal: records.length,
       threatsHref: mainIndustry ? threatsUrl(mainIndustry) : undefined,
-      normal: own?.normal ?? room?.normal,
-      quantum: own?.quantum ?? room?.quantum,
-      ai: room?.ai,
+      normal: own?.normal ?? scene('normal'),
+      quantum: own?.quantum ?? scene('quantum'),
+      ai: scene('ai'),
     }
   }
   return out

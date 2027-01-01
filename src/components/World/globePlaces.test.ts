@@ -70,6 +70,95 @@ describe('what the Globe says about one place', () => {
   })
 })
 
+describe('what a route shows: only what fits the route itself', () => {
+  const OT = 'OT & Industrial Control Systems PQC'
+  const AIR = 'Aerospace PQC'
+  /** Each kind of route: its services with the lesson each one links to. */
+  const FITS: Record<string, [service: string, lesson: string | undefined][]> = {
+    'civil-air': [
+      ['aero-avionics-pki', AIR],
+      ['aero-atc-datalink', AIR],
+      ['aero-cpdlc', AIR],
+    ],
+    'commercial-shipping': [
+      ['supply-maritime', undefined],
+      ['supply-ebl', undefined],
+    ],
+    'gas-pipelines': [
+      ['energy-pipeline', OT],
+      ['energy-pipeline-authentication', OT],
+    ],
+    'oil-pipelines': [
+      ['energy-pipeline', OT],
+      ['energy-pipeline-authentication', OT],
+    ],
+    'grid-interconnectors': [['energy-scada', OT]],
+    subsea: [['telco-routing', undefined]],
+    terrestrial: [['telco-routing', undefined]],
+  }
+  const RAIL: Record<string, string[]> = {
+    'passenger-rail-northeast-corridor': ['rail-ptc'],
+    'passenger-rail-tgv-paris-lyon-marseille': ['rail-frmcs', 'rail-etcs'],
+    'passenger-rail-tokaido-shinkansen': [],
+  }
+  const routesOf = (layer: string) => shownWorldRoutes.filter((r) => r.layer === layer)
+
+  it('covers every kind of route', () => {
+    expect([...new Set(shownWorldRoutes.map((r) => r.layer))].sort()).toEqual(
+      [...Object.keys(FITS), 'passenger-rail'].sort()
+    )
+  })
+
+  it.each(Object.entries(FITS))('%s', (layer, fits) => {
+    for (const r of routesOf(layer)) {
+      const place = globePlace(r.routeId, YEAR)!
+      expect(
+        place.uses.map((u) => [u.id, u.learn?.label]),
+        r.name
+      ).toEqual(fits)
+      expect(place.total, r.name).toBe(fits.length)
+      expect(place.elsewhere, r.name).toBeUndefined()
+    }
+  })
+
+  it('passenger-rail: the train control of its own region, and never travel cards', () => {
+    for (const r of routesOf('passenger-rail')) {
+      const place = globePlace(r.routeId, YEAR)!
+      const ids = place.uses.map((u) => u.id)
+      for (const id of ids) expect(id, r.name).toMatch(/^rail-/)
+      for (const u of place.uses) expect(u.learn?.label, r.name).toBe(OT)
+      expect(place.elsewhere, r.name).toBeUndefined()
+      if (RAIL[r.legacyId]) expect([...ids].sort(), r.name).toEqual([...RAIL[r.legacyId]].sort())
+    }
+    for (const id of Object.keys(RAIL)) expect(globePlace(id, YEAR), id).toBeTruthy()
+  })
+
+  it('a card with no service says so, and promises no list', () => {
+    const empty = shownWorldRoutes.filter((r) => !globePlace(r.routeId, YEAR)!.total)
+    expect(empty.length).toBeGreaterThan(0)
+    for (const r of empty) {
+      const place = globePlace(r.routeId, YEAR)!
+      expect(place.why, r.name).toMatch(
+        /The Hub has no service recorded for a route of this kind here yet\.$/
+      )
+      expect(place.general, r.name).not.toMatch(/service|below|follows/)
+      for (const scene of Object.values(place.scenes))
+        expect(scene.text ?? scene.exposure, r.name).toBeTruthy()
+    }
+  })
+
+  it('shows no mobile-network scene on a cable, and no customs scene on a voyage', () => {
+    for (const r of [...routesOf('subsea'), ...routesOf('terrestrial')])
+      for (const scene of Object.values(globePlace(r.routeId, YEAR)!.scenes))
+        expect(scene.text ?? '', r.name).not.toMatch(/roam|subscriber|call|operator/i)
+    for (const r of routesOf('commercial-shipping')) {
+      const { quantum } = globePlace(r.routeId, YEAR)!.scenes
+      expect(quantum.text, r.name).toBeUndefined()
+      expect(quantum.exposure, r.name).toBeTruthy()
+    }
+  })
+})
+
 describe('what a place is', () => {
   const textOf = (id: string) => globePlace(id, YEAR)!
 

@@ -277,6 +277,21 @@ describe('MobileWorldView (phone World UX)', () => {
     expect(routes).toHaveTextContent(route.name)
   })
 
+  it('shows on a route only what fits it, and no services where none do', async () => {
+    const open = async (id: string) => {
+      const view = renderMobileWorld(`/world?level=globe&site=${id}`)
+      return { ...view, list: await screen.findByTestId('mobile-world-individual-routes') }
+    }
+    const cable = await open('subsea-marea')
+    expect(cable.list).toHaveTextContent('The routes internet traffic takes')
+    expect(cable.list).not.toHaveTextContent(/Lesson:|masts/)
+    cable.unmount()
+    const line = await open('passenger-rail-tokaido-shinkansen')
+    expect(line.list).toHaveTextContent('no service recorded for a route of this kind')
+    expect(line.list).not.toHaveTextContent(/Lesson:|Travel cards|for comparison|services/i)
+    for (const ul of line.list.querySelectorAll('ul')) expect(ul.children.length).toBeGreaterThan(0)
+  })
+
   it('finds a route from the search of the Sites list', async () => {
     renderMobileWorld('/world?level=globe&country=France')
     fireEvent.change(await screen.findByRole('searchbox'), { target: { value: 'Dunant' } })

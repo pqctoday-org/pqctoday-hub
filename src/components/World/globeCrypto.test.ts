@@ -89,7 +89,10 @@ describe('the Globe link to cryptography', () => {
         for (const m of [...u.today, ...u.fix]) expect(m, layer).toMatch(/ /)
       }
       if (GLOBE_LAYER_LINKS[layer].room === null) continue
-      expect(info.quantum?.impact, layer).toBeTruthy()
+      // Shipping's City scene is about a customs declaration, which the voyage does not make.
+      if (GLOBE_LAYER_LINKS[layer].noScene?.includes('quantum'))
+        expect(info.quantum, layer).toBeUndefined()
+      else expect(info.quantum?.impact, layer).toBeTruthy()
       expect(info.ai?.impact, layer).toMatch(/\bAI (finds|helps|imitates)\b/)
     }
   })

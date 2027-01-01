@@ -470,7 +470,9 @@ function whyText(
     ? note
     : here.length
       ? servicesText(here, 'places of this kind')
-      : `The Hub has no service recorded for a place of this kind here yet. ${servicesText(other, `such places in ${regionsOf(other)}`)}`
+      : !other.length
+        ? 'The Hub has no service recorded for a route of this kind here yet.'
+        : `The Hub has no service recorded for a place of this kind here yet. ${servicesText(other, `such places in ${regionsOf(other)}`)}`
   return `Why it matters: ${what} ${services}`
 }
 
@@ -588,7 +590,9 @@ export function globePlace(
     const region = useRegion(u.useCaseId)
     return !region || where.some((c) => inRegion(c, region))
   })
-  const other = cases.filter((u) => !here.includes(u))
+  const isRoute = 'routeId' in record
+  // A route's card lists only what the route itself can run, never another region's system.
+  const other = isRoute ? [] : cases.filter((u) => !here.includes(u))
   const { records, attacks, industry } = layerThreatRecords(record.layer, casesById)
   // A record of a cross-industry service, such as internet routing, can belong to a kind of site too.
   const shared = threatsData.filter(
@@ -605,7 +609,8 @@ export function globePlace(
     exposed: exposed.length,
     unstarted: exposed.filter(notStarted).length,
     sceneFits:
-      here.length > 0 &&
+      // A railway scene describes any railway, whether or not its country's train control is on record.
+      (here.length > 0 || isRoute) &&
       !other.some((u) => u.useCaseId === GLOBE_LAYER_OUTCOMES[record.layer]?.quantum?.useCaseId),
   }
   return explainFirstHndl({
@@ -614,13 +619,15 @@ export function globePlace(
     scenes: placeScenes(layerCrypto[record.layer], link.noRing ? link.note : undefined, counts),
     ...counts,
     general: !here.length
-      ? `What follows is for comparison. It is not a statement about ${name}.`
+      ? isRoute
+        ? `The scenes here describe this kind of route in general, as shown in the City’s ${building.name}. They are not a statement about ${name}.`
+        : `What follows is for comparison. It is not a statement about ${name}.`
       : `The services, figures and threats below describe this kind of place in general, as shown in the City’s ${building.name}. They are not a statement about ${name}.`,
-    uses: here.slice(0, 4).map(describeUse),
+    uses: here.slice(0, 4).map((u) => describeUse(u, record.layer)),
     elsewhere: other.length
       ? {
           label: `Recorded for ${regionsOf(other)}, for comparison`,
-          uses: other.slice(0, 4).map(describeUse),
+          uses: other.slice(0, 4).map((u) => describeUse(u, record.layer)),
         }
       : undefined,
     threats: threats

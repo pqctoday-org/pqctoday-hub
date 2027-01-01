@@ -228,7 +228,14 @@ function PlaceRecord({ recordId, mode }: { recordId: string; mode: BreakMode }) 
         {normal ? place.why : place.why.replace(`${place.what} `, '')}
       </p>
       {normal && <SceneBlock scene={scene} />}
-      <Expander title="Services, threats and deadlines" compact>
+      <Expander
+        title={
+          place.uses.length || place.elsewhere
+            ? 'Services, threats and deadlines'
+            : 'Threats and deadlines'
+        }
+        compact
+      >
         <div className="mt-1 space-y-2 text-xs">
           <p className="text-fg2">{place.general}</p>
           {place.uses.length > 0 && <PlaceUses uses={place.uses} />}
