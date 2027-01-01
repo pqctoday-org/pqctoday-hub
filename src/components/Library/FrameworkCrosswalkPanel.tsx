@@ -71,10 +71,14 @@ const APP_H_LONG_TAIL = [
   { name: 'Bluetooth', context: 'Personal-area-network pairing & link encryption' },
 ] as const
 
+/** Trusted sources a row of this framework may name. */
+const FRAMEWORK_SOURCE_IDS: readonly string[] = ['applied-quantum', 'pqc-framework']
+
 /**
  * Detect the Applied Quantum framework library entry whose appendices this panel
  * shows (FRAMEWORK_VERSION, v2.1). The rows carry `manual_category=Migration
- * Guidance` and `trusted_source_id=applied-quantum`; the panel used to look for
+ * Guidance` and name either the publisher (`applied-quantum`) or the framework's
+ * own site (`pqc-framework`) as their trusted source; the panel used to look for
  * `manual_category=applied-quantum`, which no row has, so it never rendered.
  * The version is matched too: the other Applied Quantum rows (the v3.0
  * "Universal Version") are separate documents whose appendices this panel does
@@ -82,7 +86,7 @@ const APP_H_LONG_TAIL = [
  */
 export function isAppliedQuantumFramework(item: LibraryItem): boolean {
   if (item.manualCategory === 'applied-quantum') return true
-  if (item.trustedSourceId !== 'applied-quantum') return false
+  if (!FRAMEWORK_SOURCE_IDS.includes(item.trustedSourceId ?? '')) return false
   // `AQ-PQC-Migration-Framework-v2.1-2026` / "… Framework (v2.1)".
   return (
     item.referenceId.includes(`-${FRAMEWORK_VERSION}-`) ||
