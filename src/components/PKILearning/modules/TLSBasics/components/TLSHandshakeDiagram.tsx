@@ -198,7 +198,7 @@ export const TLSHandshakeDiagram: React.FC<TLSHandshakeDiagramProps> = ({ mTLSEn
           <div className="absolute right-12 top-0 bottom-0 w-px bg-tertiary/20" />
 
           {/* Messages */}
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {dynamicMessages.map((msg, i) => {
               // Insert encryption boundary before first encrypted message
               const showBoundary = i > 0 && msg.encrypted && !dynamicMessages[i - 1].encrypted
@@ -211,9 +211,9 @@ export const TLSHandshakeDiagram: React.FC<TLSHandshakeDiagramProps> = ({ mTLSEn
               return (
                 <React.Fragment key={i}>
                   {showBoundary && (
-                    <div className="relative flex items-center gap-2 py-2 my-1">
+                    <div className="relative flex items-center gap-2 py-2 my-2">
                       <div className="flex-1 border-t border-dashed border-success/30" />
-                      <span className="type-eyebrow text-success flex items-center gap-1 shrink-0">
+                      <span className="type-eyebrow text-success flex items-center gap-1 shrink-0 bg-muted/30 px-2">
                         <Lock size={10} /> Handshake keys derived
                       </span>
                       <div className="flex-1 border-t border-dashed border-success/30" />
@@ -278,10 +278,13 @@ const MessageArrow: React.FC<{
         )}
       />
 
-      {/* Arrow line + label */}
-      <div className="flex-1 relative mx-2">
+      {/* Arrow line + label (label stays in normal flow so multi-line rows never overlap) */}
+      <div className="flex-1 relative mx-2 py-1">
         <div
-          className={clsx('h-px w-full', encrypted ? 'bg-success/50' : 'bg-muted-foreground/30')}
+          className={clsx(
+            'absolute inset-x-0 top-1/2 -translate-y-1/2 h-px',
+            encrypted ? 'bg-success/50' : 'bg-muted-foreground/30'
+          )}
         />
 
         {/* Arrowhead */}
@@ -299,8 +302,8 @@ const MessageArrow: React.FC<{
         )}
 
         {/* Label */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-background px-2">
-          <div className="flex items-center gap-1.5">
+        <div className="relative z-10 mx-auto w-fit max-w-[calc(100%-24px)] rounded bg-background px-3 py-1 text-center">
+          <div className="flex items-center justify-center gap-1.5 flex-wrap">
             {encrypted ? (
               <Lock size={10} className="text-success shrink-0" />
             ) : (
@@ -319,7 +322,7 @@ const MessageArrow: React.FC<{
             )}
           </div>
           {sublabel && (
-            <div className="type-small text-muted-foreground text-center whitespace-nowrap">
+            <div className="type-small text-muted-foreground text-center leading-snug">
               {sublabel}
             </div>
           )}
