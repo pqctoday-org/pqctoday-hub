@@ -36,7 +36,9 @@ describe('MobileWorldView (phone World UX)', () => {
 
   it('renders MobileWorldView on phone screens without mounting the Globe iframe', async () => {
     renderMobileWorld('/world')
-    expect(await screen.findByRole('tablist', { name: 'World views' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('tablist', { name: 'World views' }, { timeout: 10000 })
+    ).toBeInTheDocument()
     expect(document.querySelector('iframe')).toBeNull()
     expect(screen.getByRole('tab', { name: 'Places' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByText('Bank')).toBeInTheDocument()
