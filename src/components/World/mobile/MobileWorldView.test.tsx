@@ -362,9 +362,8 @@ describe('MobileWorldView (phone World UX)', () => {
     expect(
       document.querySelector('[data-mobile-world-tour] h2')?.textContent?.toLowerCase()
     ).toContain(heading.toLowerCase())
-    const untold = document.querySelector('[data-tour-untold="MEDIA-002"]')
-    if (stop === 'stop=14') expect(untold).toHaveTextContent(/One Critical attack is not on the/)
-    else expect(untold).toBeNull()
+    // Every Critical attack has a story now, so the last card names none that is left out.
+    expect(document.querySelector('[data-tour-untold]')).toBeNull()
   })
 
   it.each([

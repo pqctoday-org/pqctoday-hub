@@ -126,9 +126,14 @@ describe('critical threats tour', () => {
     }
   })
 
-  it('leaves the cinema out of the stops and names its attack at the end', () => {
+  it('leaves the cinema out, and names its attack at the end only while it is Critical', () => {
     expect(tour.some((s) => s.buildingId === 'cinema-broadcaster')).toBe(false)
-    expect(untouredAttacks(ALL_BUILDINGS, records).map((u) => u.buildingId)).toEqual([
+    // Its record is rated High now, so the last card has nothing to name.
+    expect(untouredAttacks(ALL_BUILDINGS, records)).toEqual([])
+    const asCritical = records.map((t) =>
+      t.threatId === 'MEDIA-002' ? { ...t, criticality: 'Critical' as const } : t
+    )
+    expect(untouredAttacks(ALL_BUILDINGS, asCritical).map((u) => u.buildingId)).toEqual([
       'cinema-broadcaster',
     ])
   })
