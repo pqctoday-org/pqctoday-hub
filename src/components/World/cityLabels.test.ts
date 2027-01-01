@@ -53,6 +53,27 @@ describe('placeLabels', () => {
     expect(names.get('first')?.side).not.toBe('below')
   })
 
+  it('keeps a name off the building of a neighbour where another side is free', () => {
+    const places = [
+      { id: 'a', box: { x0: 80, y0: 100, x1: 120, y1: 160 } },
+      { id: 'b', box: { x0: 110, y0: 60, x1: 240, y1: 140 } },
+    ]
+    const a = ask('a', 100, 100, { sides: ['right', 'left'] })
+    expect(placeLabels([a], []).get('a')?.side).toBe('right')
+    expect(placeLabels([a], [], { places }).get('a')?.side).toBe('left')
+    // Its own building is no reason to move, and a name with no other side is still shown.
+    expect(placeLabels([a], [], { places: [places[0]] }).get('a')?.side).toBe('right')
+    expect(placeLabels([{ ...a, sides: ['right'] }], [], { places }).size).toBe(1)
+  })
+
+  it('leaves out the farther name where names have to stand further apart', () => {
+    const near = ask('near', 100, 100, { sides: ['below'] })
+    const box = labelBox(near, 'below')
+    const far = ask('far', 100 + box.x1 - box.x0 + 6, 100, { sides: ['below'] })
+    expect(placeLabels([near, far], []).size).toBe(2)
+    expect([...placeLabels([near, far], [], { clear: 30 }).keys()]).toEqual(['near'])
+  })
+
   it('keeps a name on the side it was on', () => {
     expect(placeLabels([ask('a', 100, 100, { last: 'left' })], []).get('a')?.box).toEqual(
       labelBox(ask('a', 100, 100), 'left')

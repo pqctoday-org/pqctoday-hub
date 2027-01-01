@@ -2,7 +2,7 @@
 // The places' round markers and names. A marker always faces the viewer and keeps a readable size; the
 // name beside it is part of the page, laid over the 3D City, so it is as sharp as any other text.
 import * as THREE from 'three'
-import { hiddenFrom, type Solid } from './cityFraming'
+import { cornersOf, hiddenFrom, type Solid } from './cityFraming'
 import { markerBox, placeLabels, type Box, type LabelAsk, type LabelSide } from './cityLabels'
 
 /** A marker is never drawn narrower or wider than this, in pixels from its middle to its edge. */
@@ -20,6 +20,10 @@ const CHECK_MS = 200
  */
 const LARGE_FROM = 15
 const FAR_OFF = 1e5
+/** From this angle above the ground upwards every place is named; below it the names stand further apart. */
+const HIGH_RISE = (30 * Math.PI) / 180
+const LOW_RISE = (10 * Math.PI) / 180
+const LOW_CLEAR = 14
 /** What may lie over the City, in the page's own terms. */
 const PANELS = '.glass-panel, aside, [data-world-intro]'
 
@@ -146,6 +150,23 @@ export function createNames(city: {
     tell = true
   }
 
+  /** The box a building fills on the screen; none when a part of it is behind the camera. */
+  const onScreen = (id: string, width: number, height: number): Box | null => {
+    const at = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }
+    for (const box of solids.get(id)?.boxes ?? [])
+      for (const corner of cornersOf(box)) {
+        if (corner.applyMatrix4(camera.matrixWorldInverse).z > -camera.near) return null
+        corner.applyMatrix4(camera.projectionMatrix)
+        const x = ((corner.x + 1) / 2) * width
+        const y = ((1 - corner.y) / 2) * height
+        at.x0 = Math.min(at.x0, x)
+        at.x1 = Math.max(at.x1, x)
+        at.y0 = Math.min(at.y0, y)
+        at.y1 = Math.max(at.y1, y)
+      }
+    return at.x1 > at.x0 ? at : null
+  }
+
   const layOut = (selected: string | null, still: boolean) => {
     const width = view.clientWidth
     const height = view.clientHeight
@@ -197,6 +218,16 @@ export function createNames(city: {
     const held = still && onName && hovered !== null ? labels.get(hovered) : undefined
     const heldAt = held?.box
     if (heldAt) taken.push(heldAt)
+    // Seen from low down the places stand one behind the other: then the nearer ones are named.
+    const rise = Math.asin(Math.min(1, Math.max(-1, camera.getWorldDirection(point).y * -1)))
+    const low = 1 - Math.min(1, Math.max(0, (rise - LOW_RISE) / (HIGH_RISE - LOW_RISE)))
+    const room = {
+      places: seen.flatMap(({ m }) => {
+        const box = onScreen(m.id, width, height)
+        return box ? [{ id: m.id, box }] : []
+      }),
+      clear: LOW_CLEAR * low,
+    }
     const asks: LabelAsk[] = []
     for (const { m, x, y, r, size } of seen) {
       const l = labels.get(m.id)
@@ -227,12 +258,13 @@ export function createNames(city: {
             : undefined,
       })
     }
-    let placed = placeLabels(asks, taken)
+    let placed = placeLabels(asks, taken, room)
     if (placed.size < asks.length) {
       // A name kept to its old side may leave no room for another: then all of them start afresh.
       const afresh = placeLabels(
         asks.map((ask) => ({ ...ask, last: undefined })),
-        taken
+        taken,
+        room
       )
       if (afresh.size > placed.size) placed = afresh
     }
@@ -281,6 +313,7 @@ export function createNames(city: {
       if (!m || m.shown === shown) return
       m.shown = shown
       dirty = true
+      tell = true
     },
     setHovered: (id) => {
       const named = id !== null && id === namedAt

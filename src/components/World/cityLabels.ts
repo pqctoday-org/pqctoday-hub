@@ -50,6 +50,27 @@ export function labelBox({ x, y, r, w, h }: LabelAsk, side: LabelSide, slide = 0
   return { x0: left, y0: top, x1: left + w, y1: top + h }
 }
 
+/** What the names keep off where they can, and how far apart they stand. */
+export interface LabelRoom {
+  /** Places on the screen: a name on a neighbour's building would seem to be the neighbour's. */
+  places?: readonly { id: string; box: Box }[]
+  /** Free space kept around each name, in pixels. */
+  clear?: number
+}
+
+const wider = (b: Box, by: number): Box =>
+  by === 0 ? b : { x0: b.x0 - by, y0: b.y0 - by, x1: b.x1 + by, y1: b.y1 + by }
+
+/** How much of a box others cover, where 1 is all of it once. */
+const coveredBy = (b: Box, others: readonly Box[]) =>
+  others.reduce((sum, o) => {
+    const w = Math.min(b.x1, o.x1) - Math.max(b.x0, o.x0)
+    const h = Math.min(b.y1, o.y1) - Math.max(b.y0, o.y0)
+    return w > 0 && h > 0 ? sum + (w * h) / ((b.x1 - b.x0) * (b.y1 - b.y0)) : sum
+  }, 0)
+/** A name leaves the side it is on only for one that is clearly better. */
+const STAYS = 0.25
+
 type Placed = Map<string, { side: LabelSide; box: Box; oneLine: boolean }>
 
 /** How many names may step over, one after the other, to make room for one more. */
@@ -59,7 +80,11 @@ const STEPS = 3
  * Place the names, the most important first. `taken` are the parts of the screen to keep clear. For a
  * name with no free side, names already placed step over to other sides of their own, if that helps.
  */
-export function placeLabels(asks: readonly LabelAsk[], taken: readonly Box[]): Placed {
+export function placeLabels(
+  asks: readonly LabelAsk[],
+  taken: readonly Box[],
+  { places = [], clear = 0 }: LabelRoom = {}
+): Placed {
   let placed: Placed = new Map()
   const byId = new Map(asks.map((ask) => [ask.id, ask]))
   const options = new Map(
@@ -78,7 +103,17 @@ export function placeLabels(asks: readonly LabelAsk[], taken: readonly Box[]): P
         ...ways(ask, false),
         ...(ask.line ? ways({ ...ask, ...ask.line }, true) : []),
       ].filter(({ box }) => !taken.some((t) => boxesMeet(t, box)))
-      return [ask.id, free]
+      if (places.length === 0) return [ask.id, free]
+      const neighbours = places.filter((p) => p.id !== ask.id).map((p) => p.box)
+      const costed = free
+        .map((option) => ({ option, on: coveredBy(option.box, neighbours) }))
+        // In steps, so that a hair's breadth does not decide against the better side.
+        .map(({ option, on }) => ({
+          option,
+          cost: Math.round(Math.max(0, on - (option.side === last ? STAYS : 0)) * 10),
+        }))
+        .sort((a, b) => a.cost - b.cost)
+      return [ask.id, costed.map(({ option }) => option)]
     })
   )
   /** Put one name in, moving others out of its way while `steps` last. Null if it cannot be done. */
@@ -89,7 +124,9 @@ export function placeLabels(asks: readonly LabelAsk[], taken: readonly Box[]): P
     fixed: ReadonlySet<string>
   ): Placed | null => {
     for (const option of options.get(ask.id)!) {
-      const others = [...on].filter(([id, p]) => id !== ask.id && boxesMeet(p.box, option.box))
+      const others = [...on].filter(
+        ([id, p]) => id !== ask.id && boxesMeet(wider(p.box, clear), option.box)
+      )
       if (others.length > 0 && (steps === 0 || others.some(([id]) => fixed.has(id)))) continue
       let next: Placed | null = new Map(on).set(ask.id, option)
       const held = new Set(fixed).add(ask.id)
