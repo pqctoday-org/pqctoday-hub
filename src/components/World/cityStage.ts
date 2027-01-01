@@ -320,6 +320,8 @@ export function createStage(city: {
     if (!dragging) return
     moved = true
     flight = null
+    // The visitor's own turn counts, also where the camera was about to go back by itself.
+    next = null
   })
 
   /** What the camera turned about in the last drawing. */

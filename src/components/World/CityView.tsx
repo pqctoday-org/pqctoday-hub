@@ -2753,30 +2753,37 @@ export function CityView({
           3D is not available on this computer, so this is a picture of the City.
         </p>
       )}
-      <Legend
-        key={flatMap ? 'flat' : '3d'}
-        startCollapsed={flatMap || !roomy}
-        hidden={cardOpen || tour !== null}
-        filter={filter}
-        setFilter={setFilter}
-        showLinks={showLinks}
-        setShowLinks={setShowLinks}
-        showNames={showNames}
-        setShowNames={flatMap ? undefined : setShowNames}
-        light={light}
-        onChangeLight={flatMap ? undefined : onChangeLight}
-        onTour={() => goTour(0)}
-        onPlaces={openPlaces}
-        touring={tour !== null}
-        mode={mode}
-        searchEntries={searchEntries}
-        onSelectSearch={handleSelectSearch}
-        activeSearchLabel={searchHighlight?.label ?? null}
-        onClearSearch={() => setSearchHighlight(null)}
-        roleLabel={roleLabel}
-        roleFilter={roleFilter}
-        onToggleRoleFilter={() => setRoleFilter((v) => !v)}
-      />
+      {/* The map controls end below the camera's buttons, and scroll in a low window. */}
+      <div
+        className={`pointer-events-none absolute inset-x-0 bottom-0 *:pointer-events-auto *:max-h-[calc(100%-0.75rem)] *:overflow-y-auto ${
+          flatMap && !webglFallback ? 'top-[19.5rem]' : 'top-[15.25rem]'
+        }`}
+      >
+        <Legend
+          key={flatMap ? 'flat' : '3d'}
+          startCollapsed={flatMap || !roomy}
+          hidden={cardOpen || tour !== null}
+          filter={filter}
+          setFilter={setFilter}
+          showLinks={showLinks}
+          setShowLinks={setShowLinks}
+          showNames={showNames}
+          setShowNames={flatMap ? undefined : setShowNames}
+          light={light}
+          onChangeLight={flatMap ? undefined : onChangeLight}
+          onTour={() => goTour(0)}
+          onPlaces={openPlaces}
+          touring={tour !== null}
+          mode={mode}
+          searchEntries={searchEntries}
+          onSelectSearch={handleSelectSearch}
+          activeSearchLabel={searchHighlight?.label ?? null}
+          onClearSearch={() => setSearchHighlight(null)}
+          roleLabel={roleLabel}
+          roleFilter={roleFilter}
+          onToggleRoleFilter={() => setRoleFilter((v) => !v)}
+        />
+      </div>
       {selected && (
         <BuildingPanel
           storyOpen={!!story}

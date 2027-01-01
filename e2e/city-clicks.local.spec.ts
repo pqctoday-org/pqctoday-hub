@@ -313,3 +313,44 @@ test('on the phone every number on the map and name in its list opens its own pl
       await expect.poll(() => openId(page), { message: `${id} closes` }).toBeNull()
     }
 })
+
+for (const { width, height, flat } of [
+  { width: 1440, height: 900, flat: false },
+  { width: 1024, height: 768, flat: false },
+  { width: 1024, height: 768, flat: true },
+])
+  test(`at ${width} x ${height} the open map controls leave the camera's buttons free${flat ? ' on the flat map' : ''}`, async ({
+    page,
+  }) => {
+    test.setTimeout(180_000)
+    await page.setViewportSize({ width, height })
+    if (flat) await page.goto('/world?level=city#flat')
+    else await openCity(page)
+    await page.getByRole('radio', { name: VIEWS[0] }).click()
+    const reset = page.getByRole('button', { name: 'Reset camera view' })
+    const buttons = ['Zoom in', 'Zoom out', 'Reset camera view', ...(flat ? ['Back to 3D'] : [])]
+    const free = async (when: string) => {
+      for (const name of buttons)
+        await page.getByRole('button', { name }).click({ trial: true, timeout: 10_000 })
+      const on = await reset.evaluate((el) => {
+        const r = el.getBoundingClientRect()
+        // Its four corners too: no part of it lies under a card.
+        return [
+          [r.left + 4, r.top + 4],
+          [r.right - 4, r.top + 4],
+          [r.left + 4, r.bottom - 4],
+          [r.right - 4, r.bottom - 4],
+        ].every(([x, y]) => el.contains(document.elementFromPoint(x, y)))
+      })
+      expect(on, when).toBe(true)
+    }
+    const gotIt = page.getByRole('button', { name: 'Got it' })
+    await expect(gotIt).toBeVisible()
+    await free('with the Quantum card')
+    await gotIt.click()
+    const controls = page.getByRole('button', { name: 'Map controls' })
+    if ((await controls.getAttribute('aria-expanded')) !== 'true') await controls.click()
+    await free('with the map controls open')
+    // The last of the map controls can still be reached.
+    await page.getByRole('button', { name: 'Show dependencies' }).click({ trial: true })
+  })
