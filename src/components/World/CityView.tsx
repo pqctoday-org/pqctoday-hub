@@ -11,6 +11,9 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import { Line2 } from 'three/examples/jsm/lines/Line2.js'
+import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js'
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { Minus, Plus, RotateCcw } from 'lucide-react'
 import emblemUrl from '@/assets/brand-emblem.png'
@@ -64,6 +67,7 @@ import {
 import { buildWorldSearchIndex, type WorldSearchEntry } from './worldSearch'
 import { mapName } from './cityPicture'
 import { pileOf, type Solid } from './cityFraming'
+import { buildBats } from './cityBats'
 import { createNames } from './cityNames'
 import { createStage, type CityStage } from './cityStage'
 import { createGhosts } from './cityGhosts'
@@ -93,6 +97,9 @@ import {
   STREET_Y,
   LOT,
   RAIL_Z,
+  RING_GAP,
+  RING_REACH,
+  bufferStops,
   ROAD_MODELS,
   RIVER_MAX_Z,
   RIVER_MIN_Z,
@@ -785,6 +792,8 @@ export function CityView({
     scene.add(sleepers)
     for (const dz of [-0.5, 0.5])
       flat(railLen, 0.18, (railFrom + railTo) / 2, RAIL_Z + dz, 0.2, PALETTE.steel, 0.12)
+    for (const { w, d, h, x, y, z, part } of bufferStops(railFrom, railTo))
+      flat(w, d, x, z, y, PALETTE[BUFFER_COLOUR[part]], h)
     // The airport road leaves the town's south street and crosses the railway.
     const airport = ALL_BUILDINGS.find((b) => b.id === 'airport')
     const airportLot = lots.find((l) => l.buildingId === 'airport')
@@ -812,8 +821,20 @@ export function CityView({
     const groups = new Map<string, THREE.Group>()
     const rings = new Map<string, THREE.Mesh>()
     const ringMats = new Map<string, THREE.MeshStandardMaterial>()
+    /** The parts of a ring, and how much larger it is drawn round a place that a filter picks out. */
+    const ringFrames = new Map<
+      string,
+      { band: THREE.Mesh; gap: THREE.Mesh; w: number; d: number }
+    >()
+    const gapMat = paint(PALETTE.wall)
     const badges = new Map<string, THREE.Object3D[]>()
-    const names = createNames({ camera, solids, view: mount, reducedMotion })
+    const names = createNames({
+      camera,
+      solids,
+      view: mount,
+      reducedMotion,
+      onPanels: () => stageRef.current?.panelsMoved(),
+    })
     let rocketRig: {
       rocket: THREE.Object3D
       plume: THREE.Object3D | null
@@ -908,6 +929,21 @@ export function CityView({
       // The street beside a place does not open it.
       band.raycast = () => {}
       ringMesh.add(band)
+      // Between the coloured paving of a place picked out and its ring: without it the two are one patch.
+      const gap = new THREE.Mesh(
+        new THREE.BoxGeometry(lw + 2 * RING_GAP, 0.04, ld + 2 * RING_GAP),
+        gapMat
+      )
+      gap.position.y = band.position.y + 0.04
+      gap.raycast = () => {}
+      gap.visible = false
+      ringMesh.add(gap)
+      ringFrames.set(b.id, {
+        band,
+        gap,
+        w: (lw + 2 * RING_REACH) / (lw + 3.2),
+        d: (ld + 2 * RING_REACH) / (ld + 3.2),
+      })
       ringMesh.position.y = (KERB - 0.04) / 2
       ringMesh.visible = false
       rings.set(b.id, ringMesh)
@@ -963,9 +999,13 @@ export function CityView({
     const linkLines: {
       from: string
       to: string
-      mesh: THREE.Mesh
-      mat: THREE.MeshBasicMaterial
+      mesh: THREE.Group
+      mat: LineMaterial
     }[] = []
+    // As wide on the screen from afar as from close by, on a pale edge that parts them from the roofs.
+    const linkEdge = new LineMaterial({ color: PALETTE.wall, linewidth: 6, transparent: true })
+    linkEdge.opacity = 0.9
+    linkEdge.depthWrite = false
     for (const l of facts.links) {
       const a = ALL_BUILDINGS.find((b) => b.id === l.from)
       const z = ALL_BUILDINGS.find((b) => b.id === l.to)
@@ -973,14 +1013,25 @@ export function CityView({
       const start = new THREE.Vector3(a.x, 2, a.z)
       const end = new THREE.Vector3(z.x, 2, z.z)
       const mid = start.clone().add(end).multiplyScalar(0.5)
-      mid.y = 8 + start.distanceTo(end) * 0.12
+      mid.y = 14 + start.distanceTo(end) * 0.3
       const curve = new THREE.QuadraticBezierCurve3(start, mid, end)
-      const mat = new THREE.MeshBasicMaterial({
+      const mat = new LineMaterial({
         color: PALETTE.link[l.to] ?? PALETTE.linkDefault,
+        linewidth: 3.5,
         transparent: true,
-        opacity: 0.85,
       })
-      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.45, 6, false), mat)
+      mat.depthWrite = false
+      const shape = new LineGeometry().setPositions(curve.getPoints(40).flatMap((p) => p.toArray()))
+      const mesh = new THREE.Group()
+      for (const [m, order] of [
+        [linkEdge, 1],
+        [mat, 2],
+      ] as const) {
+        const line = new Line2(shape, m)
+        line.renderOrder = order
+        line.raycast = () => {}
+        mesh.add(line)
+      }
       mesh.visible = false
       scene.add(mesh)
       linkLines.push({ from: l.from, to: l.to, mesh, mat })
@@ -1013,7 +1064,7 @@ export function CityView({
         if (mat.transparent !== transparent) mat.needsUpdate = true
         mat.transparent = transparent
         mat.opacity = faded ? 0.1 : glass
-        mat.depthWrite = !faded && mat.userData.baseDepthWrite === true
+        mat.depthWrite = !faded && glass > 0 && mat.userData.baseDepthWrite === true
       })
     }
     // The group, quantum filter, AI stories, search and role each fade the places that do not match.
@@ -1061,7 +1112,11 @@ export function CityView({
             showExposure ||
             (!faded &&
               ((f !== 'all' && (b.group === f || b.group === 'shared')) || (hi !== null && !soft)))
-          if (highlighted && activeFocusColor !== null) {
+          const picked = highlighted && activeFocusColor !== null
+          const frame = ringFrames.get(b.id)!
+          frame.gap.visible = picked
+          frame.band.scale.set(picked ? frame.w : 1, 1, picked ? frame.d : 1)
+          if (picked) {
             ringMat.color.set(activeFocusColor)
           } else if (showExposure) {
             const share = facts.exposure.get(b.id) ?? 0
@@ -1979,7 +2034,6 @@ export function CityView({
         train.position.x = tx
         shadeTrain()
 
-        bats.update(elapsedSec)
         people.step(elapsedSec)
         // Street cars, buses, and river cargo boats (in-place InstancedMesh transform updates).
         for (const group of movingVehicles) {
@@ -2082,6 +2136,7 @@ export function CityView({
           if (group.targets) group.targets.boundingSphere = null
         }
       }
+      bats.update(reducedMotion ? 1 : (now - trainStart) / 1000, camera.position)
       // In quantum mode, links into a selected shared building pulse red: a break there spreads.
       const sel = viewRef.current.selectedId
       for (const l of linkLines) {
@@ -2091,7 +2146,7 @@ export function CityView({
           l.mat.opacity = reducedMotion ? 0.9 : 0.55 + 0.4 * Math.sin(now / 220)
         } else {
           l.mat.color.set(PALETTE.link[l.to] ?? PALETTE.linkDefault)
-          l.mat.opacity = 0.85
+          l.mat.opacity = 1
         }
       }
       // SpaceX Falcon launch, retro-burn descent, and Mechazilla catch-arm landing cycle (26 s).
@@ -2303,7 +2358,7 @@ export function CityView({
   // The flat map keeps every place below the cards over it, however many lines they take.
   const banner = useRef<HTMLDivElement>(null)
   const [mapTop, setMapTop] = useState<number>()
-  const bannerShown = !explainer && !introOpen && !placesShown && (!touring || offerFlatMap)
+  const bannerShown = !explainer && !introOpen && !placesShown && (tour === null || offerFlatMap)
   useEffect(() => {
     const el = banner.current
     // Beside an open panel the cards are narrow and tall: the map keeps the room it had.
@@ -2753,30 +2808,37 @@ export function CityView({
           3D is not available on this computer, so this is a picture of the City.
         </p>
       )}
-      <Legend
-        key={flatMap ? 'flat' : '3d'}
-        startCollapsed={flatMap || !roomy}
-        hidden={cardOpen || tour !== null}
-        filter={filter}
-        setFilter={setFilter}
-        showLinks={showLinks}
-        setShowLinks={setShowLinks}
-        showNames={showNames}
-        setShowNames={flatMap ? undefined : setShowNames}
-        light={light}
-        onChangeLight={flatMap ? undefined : onChangeLight}
-        onTour={() => goTour(0)}
-        onPlaces={openPlaces}
-        touring={tour !== null}
-        mode={mode}
-        searchEntries={searchEntries}
-        onSelectSearch={handleSelectSearch}
-        activeSearchLabel={searchHighlight?.label ?? null}
-        onClearSearch={() => setSearchHighlight(null)}
-        roleLabel={roleLabel}
-        roleFilter={roleFilter}
-        onToggleRoleFilter={() => setRoleFilter((v) => !v)}
-      />
+      {/* The map controls end below the camera's buttons, and scroll in a low window. */}
+      <div
+        className={`pointer-events-none absolute inset-x-0 bottom-0 *:pointer-events-auto *:max-h-[calc(100%-0.75rem)] *:overflow-y-auto ${
+          flatMap && !webglFallback ? 'top-[19.5rem]' : 'top-[15.25rem]'
+        }`}
+      >
+        <Legend
+          key={flatMap ? 'flat' : '3d'}
+          startCollapsed={flatMap || !roomy}
+          hidden={cardOpen || tour !== null}
+          filter={filter}
+          setFilter={setFilter}
+          showLinks={showLinks}
+          setShowLinks={setShowLinks}
+          showNames={showNames}
+          setShowNames={flatMap ? undefined : setShowNames}
+          light={light}
+          onChangeLight={flatMap ? undefined : onChangeLight}
+          onTour={() => goTour(0)}
+          onPlaces={openPlaces}
+          touring={tour !== null}
+          mode={mode}
+          searchEntries={searchEntries}
+          onSelectSearch={handleSelectSearch}
+          activeSearchLabel={searchHighlight?.label ?? null}
+          onClearSearch={() => setSearchHighlight(null)}
+          roleLabel={roleLabel}
+          roleFilter={roleFilter}
+          onToggleRoleFilter={() => setRoleFilter((v) => !v)}
+        />
+      </div>
       {selected && (
         <BuildingPanel
           storyOpen={!!story}
@@ -2880,6 +2942,9 @@ export function CityView({
   )
 }
 
+/** Each part of a buffer stop in its own colour. */
+const BUFFER_COLOUR = { bank: 'rail', post: 'steel', beam: 'quantum', stripe: 'wall' } as const
+
 /** Stylized electric passenger train (locomotive + 3 carriages) that runs along RAIL_Z. */
 function buildTrain(): THREE.Group {
   const train = new THREE.Group()
@@ -2960,47 +3025,4 @@ function buildTrain(): THREE.Group {
   }
 
   return train
-}
-
-/** Bats streaming east from under the Congress Avenue bridge, one instanced draw. */
-function buildBats(count = 130) {
-  const wings = new THREE.BufferGeometry()
-  // Two raised wings; squeezing them vertically makes them beat.
-  wings.setAttribute(
-    'position',
-    new THREE.Float32BufferAttribute(
-      [-0.12, 0, 0, 0.14, 0, 0, -0.1, 0.2, 0.42, -0.12, 0, 0, -0.1, 0.2, -0.42, 0.14, 0, 0],
-      3
-    )
-  )
-  const mat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(PALETTE.steel).multiplyScalar(0.35),
-    side: THREE.DoubleSide,
-  })
-  const mesh = new THREE.InstancedMesh(wings, mat, count)
-  mesh.frustumCulled = false
-  const m = new THREE.Matrix4()
-  const q = new THREE.Quaternion()
-  const up = new THREE.Vector3(0, 0, 1)
-  const at = new THREE.Vector3()
-  const size = new THREE.Vector3()
-  const update = (t: number) => {
-    for (let i = 0; i < count; i++) {
-      const seed = i * 2.399
-      const u = (t * 0.045 + i / count) % 1
-      const spread = 0.8 + 5 * u
-      at.set(
-        2 + 34 * u + Math.sin(seed * 3 + t * 0.7) * spread * 0.5,
-        0.9 + 13 * Math.pow(u, 1.4) + Math.sin(seed + t * 1.3) * spread * 0.35,
-        RIVER_Z + Math.cos(seed * 1.7 + t * 0.5) * spread
-      )
-      const s = 0.95 * Math.min(1, u * 9, (1 - u) * 6)
-      size.set(s, s * Math.sin(t * 14 + seed), s)
-      q.setFromAxisAngle(up, 0.35)
-      mesh.setMatrixAt(i, m.compose(at, q, size))
-    }
-    mesh.instanceMatrix.needsUpdate = true
-  }
-  update(1)
-  return { mesh, update }
 }

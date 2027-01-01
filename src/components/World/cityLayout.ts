@@ -60,6 +60,51 @@ export const GULF_MAX_X = 144
 export const RAIL_Z = 68
 export const AIRPORT_ROAD_X = 20
 export const LAND = { minX: -94, maxX: SHORE_X, minZ: -94, maxZ: 106 }
+/** Round a place picked out by a filter: pale paving up to here from its lot, and its ring up to there. */
+export const RING_GAP = 1.3
+export const RING_REACH = 2.7
+
+interface StopPart {
+  part: 'bank' | 'post' | 'beam' | 'stripe'
+  w: number
+  d: number
+  h: number
+  x: number
+  /** Its underside. */
+  y: number
+  z: number
+}
+
+/** The buffer stop at each end of the railway: a striped beam on two posts before a bank of gravel. */
+export function bufferStops(from: number, to: number): StopPart[] {
+  return [
+    { end: from, out: -1 },
+    { end: to, out: 1 },
+  ].flatMap(({ end, out }): StopPart[] => [
+    { part: 'bank', w: 3.4, d: 4.6, h: 0.5, x: end + out * 1.7, y: 0, z: RAIL_Z },
+    { part: 'bank', w: 1.8, d: 3.4, h: 0.5, x: end + out * 1.9, y: 0.5, z: RAIL_Z },
+    ...[-0.8, 0.8].map((dz): StopPart => ({
+      part: 'post',
+      w: 0.4,
+      d: 0.4,
+      h: 1.3,
+      x: end - out * 0.3,
+      y: 0.12,
+      z: RAIL_Z + dz,
+    })),
+    { part: 'beam', w: 0.45, d: 2.8, h: 0.5, x: end - out * 0.55, y: 1, z: RAIL_Z },
+    ...[-0.7, 0.7].map((dz): StopPart => ({
+      part: 'stripe',
+      w: 0.5,
+      d: 0.6,
+      h: 0.46,
+      x: end - out * 0.56,
+      y: 1.02,
+      z: RAIL_Z + dz,
+    })),
+  ])
+}
+
 /** Height of the kerb: lots stand this much above the street. */
 export const KERB = 0.3
 
@@ -383,11 +428,29 @@ function fillLot(lot: Lot, rand: () => number): Piece[] {
       // Three kinds of terrace, so that no two blocks side by side are the same.
       const kinds = ['rowhomes', 'rowhomes-bay', 'rowhomes-modern']
       const first = (GRID_X.indexOf(lot.x) + GRID_Z.indexOf(lot.z)) % 3
+      /** Each terrace has its own height and its own brick, by where it stands. */
+      const terrace = (kind: number, dx: number, dz: number, turn: number) => {
+        const [height, light, warm] = chanceAt(lot.x + dx, lot.z + dz)
+        const shade = 0.78 + 0.3 * light
+        return at(kinds[kind % 3], dx, dz, turn, {
+          tall: 0.84 + 0.4 * height,
+          tint: [shade * (0.94 + 0.14 * warm), shade, shade * (1.06 - 0.16 * warm)],
+        })
+      }
+      // One corner differs from block to block: flats, two newer houses, or one more terrace.
+      const corner = [
+        [at('flats-terrace', 3.5, 4, S, { tall: 0.72 })],
+        [
+          at('modern-house', 2, 4.2, S, { width: 4.6 }),
+          at('bungalow', 5.4, 4.2, S, { width: 3.6 }),
+        ],
+        [terrace(first + 1, 3.6, 4.4, S)],
+      ][GRID_X.indexOf(lot.x) % 3]
       return [
-        at(kinds[first], -3.5, 4.4, S),
-        at(kinds[(first + 1) % 3], 3.6, 4.4, S),
-        at(kinds[(first + 2) % 3], -3.5, -4.4, N),
-        at(kinds[first], 3.6, -4.4, N),
+        terrace(first, -3.5, 4.4, S),
+        ...corner,
+        terrace(first + 2, -3.5, -4.4, N),
+        terrace(first, 3.6, -4.4, N),
         ...[-3.45, 3.5].flatMap((dx) => [at('garden', dx, 1.35, S), at('garden', dx, -1.35, N)]),
         tree(-1, 0),
         tree(2.5, 0.4),
@@ -586,7 +649,7 @@ export function cityPieces(): Piece[] {
       z,
       y,
       turn: 0,
-      width: 3.4,
+      width: 1.7,
       reach: { x: rx, z: rz },
       opens: MACHINES.drone,
     })

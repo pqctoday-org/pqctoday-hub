@@ -7,6 +7,10 @@ import {
   GULF_MAX_X,
   LAND,
   RAIL_Z,
+  RING_GAP,
+  RING_REACH,
+  ROAD,
+  bufferStops,
   RIVER_MAX_Z,
   RIVER_MIN_Z,
   SHORE_X,
@@ -137,5 +141,49 @@ describe('city layout (Austin-to-Texas-Coast miniature)', () => {
             `${m.x},${m.z}`
           ).toBe(false)
     }
+  })
+
+  it('has room in the street for the rings of two neighbours', () => {
+    expect(RING_REACH * 2).toBeLessThan(ROAD)
+    expect(RING_REACH - RING_GAP).toBeGreaterThan(1)
+  })
+
+  it('ends the railway at a buffer stop that stands across both rails', () => {
+    const parts = bufferStops(LAND.minX, SHORE_X - 6)
+    for (const end of [LAND.minX, SHORE_X - 6]) {
+      const here = parts.filter((p) => Math.abs(p.x - end) < 5)
+      const beam = here.find((p) => p.part === 'beam')!
+      expect(beam.d / 2).toBeGreaterThan(0.5)
+      expect(beam.z).toBe(RAIL_Z)
+      // It stands on its posts, above the rails, and the bank behind it stays clear of the quay.
+      for (const post of here.filter((p) => p.part === 'post'))
+        expect(post.y + post.h).toBeGreaterThan(beam.y)
+      for (const bank of here.filter((p) => p.part === 'bank'))
+        expect(bank.x + bank.w / 2).toBeLessThan(SHORE_X)
+    }
+    expect(parts).toHaveLength(14)
+  })
+
+  it('has no two terrace blocks alike, and drones smaller than the cabs below them', () => {
+    const pieces = cityPieces()
+    const blocks = lots
+      .filter((l) => l.fill === 'rows')
+      .map((l) =>
+        JSON.stringify(
+          pieces
+            .filter(
+              (p) =>
+                /^(rowhomes|flats|modern-house|bungalow)/.test(p.model) &&
+                Math.abs(p.x - l.x) < l.w / 2 &&
+                Math.abs(p.z - l.z) < l.d / 2
+            )
+            .map((p) => [p.model, p.tall?.toFixed(1)])
+        )
+      )
+    expect(blocks.length).toBeGreaterThan(3)
+    expect(new Set(blocks).size).toBe(blocks.length)
+    const width = (model: string) =>
+      Math.max(...pieces.filter((p) => p.model === model).map((p) => p.width!))
+    expect(width('drone')).toBeLessThanOrEqual(width('robocab') / 2)
   })
 })

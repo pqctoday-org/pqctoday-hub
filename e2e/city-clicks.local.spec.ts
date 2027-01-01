@@ -313,3 +313,82 @@ test('on the phone every number on the map and name in its list opens its own pl
       await expect.poll(() => openId(page), { message: `${id} closes` }).toBeNull()
     }
 })
+
+for (const { width, height, flat } of [
+  { width: 1440, height: 900, flat: false },
+  { width: 1024, height: 768, flat: false },
+  { width: 1024, height: 768, flat: true },
+])
+  test(`at ${width} x ${height} the open map controls leave the camera's buttons free${flat ? ' on the flat map' : ''}`, async ({
+    page,
+  }) => {
+    test.setTimeout(180_000)
+    await page.setViewportSize({ width, height })
+    if (flat) await page.goto('/world?level=city#flat')
+    else await openCity(page)
+    await page.getByRole('radio', { name: VIEWS[0] }).click()
+    const reset = page.getByRole('button', { name: 'Reset camera view' })
+    const buttons = ['Zoom in', 'Zoom out', 'Reset camera view', ...(flat ? ['Back to 3D'] : [])]
+    const free = async (when: string) => {
+      for (const name of buttons)
+        await page.getByRole('button', { name }).click({ trial: true, timeout: 10_000 })
+      const on = await reset.evaluate((el) => {
+        const r = el.getBoundingClientRect()
+        // Its four corners too: no part of it lies under a card.
+        return [
+          [r.left + 4, r.top + 4],
+          [r.right - 4, r.top + 4],
+          [r.left + 4, r.bottom - 4],
+          [r.right - 4, r.bottom - 4],
+        ].every(([x, y]) => el.contains(document.elementFromPoint(x, y)))
+      })
+      expect(on, when).toBe(true)
+    }
+    const gotIt = page.getByRole('button', { name: 'Got it' })
+    await expect(gotIt).toBeVisible()
+    await free('with the Quantum card')
+    await gotIt.click()
+    const controls = page.getByRole('button', { name: 'Map controls' })
+    if ((await controls.getAttribute('aria-expanded')) !== 'true') await controls.click()
+    await free('with the map controls open')
+    // The last of the map controls can still be reached.
+    await page.getByRole('button', { name: 'Show dependencies' }).click({ trial: true })
+  })
+
+test('at 1024 x 768 the end of the tour shows the City large, above the card', async ({ page }) => {
+  test.setTimeout(300_000)
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await openCity(page)
+  await page.getByRole('button', { name: 'Map controls' }).click()
+  await page.getByRole('button', { name: 'Tour the critical threats' }).click()
+  const card = page.getByRole('region', { name: 'Critical threats tour' })
+  for (let stop = 0; stop < 40 && !(await card.getByText('End of the tour').count()); stop++)
+    await card.getByRole('button', { name: /^(Next stop|Finish)/ }).click()
+  await expect(card.getByText('End of the tour')).toBeVisible()
+  await expect(page.getByTestId('city-context-banner')).toHaveCount(0)
+  await settled(page)
+  const across = async () => {
+    const xs = Object.values(await pinsOf(page)).map((p) => p.x)
+    return Math.max(...xs) - Math.min(...xs)
+  }
+  await expect.poll(across, { timeout: 30_000 }).toBeGreaterThan(420)
+  const pins = Object.values(await pinsOf(page))
+  const top = (await card.boundingBox())!.y
+  for (const pin of pins) expect(pin.y + pin.r).toBeLessThan(top)
+})
+
+test('on the phone the tour shows the quantum view and rings its building', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/world?level=city')
+  await page.getByRole('tab', { name: 'Tour' }).click()
+  await expect(page.getByRole('radio', { name: 'Quantum' })).toBeChecked()
+  await page.getByRole('button', { name: 'Next stop' }).click()
+  const ring = page.locator('[data-tour-route] circle').nth(1)
+  // An open ring, wider than the building's mark, so that the building shows through it.
+  await expect(ring).toHaveCSS('fill', 'none')
+  // The map comes closer first.
+  await expect.poll(async () => (await ring.boundingBox())!.width).toBeGreaterThan(50)
+  // One step back is the stop before; leaving the tour gives the view back.
+  await page.getByRole('tab', { name: 'Places' }).click()
+  await expect(page.getByRole('radio', { name: 'Protected' })).toBeChecked()
+})

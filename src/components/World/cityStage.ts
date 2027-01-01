@@ -35,6 +35,10 @@ const LONGEST = 17
 const TURNS_TO_GLASS = 0.05
 const SOLID_AGAIN = 0.02
 const CHECK_MS = 200
+/** One card may close and the next open a moment after the City was asked to fit its free room. */
+const CARDS_SETTLE_MS = 1000
+/** The same where drawing is slow, in drawings. */
+const CARDS_SETTLE_DRAWINGS = 12
 
 const HOME = new THREE.Vector3(4, 0, 4)
 const HOME_FURTHEST = 700
@@ -49,6 +53,13 @@ const GROUNDS = {
     ...ALL_BUILDINGS.filter((b) => b.id === 'launch-site').map((b) => b.x + LAUNCH_ISLAND)
   ),
 }
+/** Every place, from its paving to its marker. */
+const CLOSE_POINTS = ALL_BUILDINGS.flatMap((b) =>
+  [-1, 1].flatMap((side) =>
+    [0, 26].map((y) => new THREE.Vector3(b.x + (side * b.size) / 2, y, b.z + (y ? 0 : b.size / 2)))
+  )
+)
+const CLOSE_RISES = [42, 36, 30]
 /** What the first view has to show: the town with every place in it, and the launch
  * site's island. The places count as tall enough for a marker with its name above it. */
 const HOME_POINTS = [
@@ -79,6 +90,8 @@ export interface CityStage {
   look: () => void
   /** Panels have opened or closed: move only if what was in sight no longer is. */
   reframe: () => void
+  /** The cards over the City have moved: fit their free room again if they were still settling. */
+  panelsMoved: () => void
   resized: () => void
   /** Call before every drawing. True when the camera has moved. */
   step: (now: number, loaded: boolean) => boolean
@@ -210,19 +223,24 @@ export function createStage(city: {
 
   const homeStand = (): Stand => {
     const { width, height } = lens()
-    const fit = fitBest(
-      HOME_POINTS,
-      HOME,
-      HOME_DIRECTION,
-      lens(),
-      roomOn({ w: width * 0.3, h: height * 0.25 }),
-      { fill: 0.95, furthest: HOME_FURTHEST }
-    )
+    const rooms = roomOn({ w: width * 0.3, h: height * 0.25 })
+    const fitFrom = (points: readonly THREE.Vector3[], direction: THREE.Vector3) => ({
+      direction,
+      ...fitBest(points, HOME, direction, lens(), rooms, { fill: 0.95, furthest: HOME_FURTHEST }),
+    })
+    let fit = fitFrom(HOME_POINTS, HOME_DIRECTION)
+    // A card leaves the City little room: then show the places, without the fields and beaches round
+    // them, and from as low as makes them largest.
+    if (fit.distance > furthest)
+      for (const rise of CLOSE_RISES) {
+        const close = fitFrom(CLOSE_POINTS, directionOf({ turn: 0, rise }))
+        if (close.distance < fit.distance) fit = close
+      }
     // With a card over the City, the whole island may need more distance than a visitor may zoom to.
     controls.maxDistance = Math.max(furthest, fit.distance)
     return {
       target: HOME.clone(),
-      offset: HOME_DIRECTION.clone().multiplyScalar(fit.distance),
+      offset: fit.direction.clone().multiplyScalar(fit.distance),
       at: fit.at,
     }
   }
@@ -241,6 +259,8 @@ export function createStage(city: {
   let next: { place: CityBuilding | null; glide: boolean } | null = null
   /** The visitor has moved the camera since it last went somewhere by itself. */
   let moved = false
+  let reframedAt = -Infinity
+  let drawnSince = Infinity
   let steppedAt = 0
   const eyeBefore = new THREE.Vector3()
   let complete = false
@@ -320,6 +340,8 @@ export function createStage(city: {
     if (!dragging) return
     moved = true
     flight = null
+    // The visitor's own turn counts, also where the camera was about to go back by itself.
+    next = null
   })
 
   /** What the camera turned about in the last drawing. */
@@ -352,7 +374,13 @@ export function createStage(city: {
     look: () => {
       stale = true
     },
+    panelsMoved: () => {
+      if (performance.now() - reframedAt < CARDS_SETTLE_MS || drawnSince < CARDS_SETTLE_DRAWINGS)
+        stage.reframe()
+    },
     reframe: () => {
+      reframedAt = performance.now()
+      drawnSince = 0
       // About to go where it should. A place closed before the camera set off is not flown to.
       if (next && (next.place?.id ?? null) === city.selected()) return
       next = null
@@ -371,6 +399,7 @@ export function createStage(city: {
       }
     },
     step: (now, loaded) => {
+      drawnSince++
       if (loaded && !complete) {
         // The buildings around the open place are known now, and may stand in front of it.
         complete = true

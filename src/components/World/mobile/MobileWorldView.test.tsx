@@ -193,6 +193,11 @@ describe('MobileWorldView (phone World UX)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Next stop/i }))
     expect(screen.getAllByText(/Stop 2 of/i).length).toBeGreaterThan(0)
+
+    // The tour shows quantum attacks, and the view switch says so; afterwards the view is as before.
+    expect(screen.getByRole('radio', { name: 'Quantum' })).toBeChecked()
+    fireEvent.click(screen.getByRole('tab', { name: 'Places' }))
+    expect(screen.getByRole('radio', { name: 'Protected' })).toBeChecked()
   })
 
   it('honors Globe & Sites deep links (?level=globe&sites=bank) and resets filter', async () => {

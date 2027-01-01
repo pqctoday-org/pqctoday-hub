@@ -24,8 +24,8 @@ describe('the City picture behind the flat map', () => {
       streets: cityStreets(),
     }
     expect({ plan: digest(JSON.stringify(plan)), picture: digest(file) }).toEqual({
-      plan: '534095f549d41639',
-      picture: '20c2648acd1292fb',
+      plan: 'fc33dd17c721c41d',
+      picture: '0ea79166563984b9',
     })
   })
 

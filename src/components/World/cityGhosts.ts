@@ -3,8 +3,8 @@
 // a town building shares its shape and materials with others of its kind, so it steps aside for a copy.
 import * as THREE from 'three'
 
-/** How much is left to see of a building that has turned to glass. */
-const GLASS = 0.14
+/** How much is left to see of a building that has turned to glass: nothing, or it would look like a fault. */
+const GLASS = 0
 const FADE_SECONDS = 0.35
 
 export interface CityGhosts {
@@ -93,7 +93,9 @@ export function createGhosts(city: {
     if (!town.has(id)) return city.onPlace(place)
     if (turned.has(id) && !copies.has(id)) stepAside(id)
     if (!turned.has(id)) return comeBack(id)
-    for (const m of materialsOf(copies.get(id)!.group)) m.opacity = opacityOf(id)
+    const { group } = copies.get(id)!
+    group.visible = opacityOf(id) > 0
+    for (const m of materialsOf(group)) m.opacity = opacityOf(id)
   }
 
   return {
