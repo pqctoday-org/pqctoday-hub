@@ -51,6 +51,26 @@ const PUBLISHER_FROM_DOCUMENT: Readonly<Record<string, string>> = {
     'US Federal Aviation Administration',
 }
 
+/** Publishers our records name by a short form, a document number or a legal entity. */
+const PUBLISHER_IN_FULL: Readonly<Record<string, string>> = {
+  cloudsa: 'Cloud Security Alliance',
+  'NIST SP 800-63B-4': 'NIST',
+  'Uptane Community and Joint Development Foundation Projects, LLC, Uptane Series': 'Uptane',
+}
+
+/** Threats records that name their document by a whole citation: the document's own title, used only
+ *  while the record still names that document. */
+const DOCUMENT_TITLE: Readonly<Record<string, string>> = {
+  'CI-007':
+    'Evaluating cryptographic vulnerabilities created by quantum computing in industrial control systems',
+  'CROSS-010': 'How can RPKI be made quantum-safe?',
+}
+
+const documentTitleOf = (threatId: string, mainSource: string): string => {
+  const title = Object.hasOwn(DOCUMENT_TITLE, threatId) ? DOCUMENT_TITLE[threatId] : undefined
+  return title && mainSource.includes(title) ? title : mainSource
+}
+
 /** A document the Library holds, or undefined: nothing is named that the Library does not name. */
 export function libraryRecord(ref: string): NamedRecord | undefined {
   const item = LIBRARY.get(resolveLibraryRef(ref) ?? ref)
@@ -79,7 +99,11 @@ export function documentRecord(ref: string): NamedRecord | undefined {
 
 /** "NIST" as it is; a list of authors by the first of them, without their employers in brackets. */
 export function publisherInWords(publisher: string): string {
+  const full = PUBLISHER_IN_FULL[publisher]
+  if (full) return full
+  // The brackets go first: what they hold may itself be a list.
   const names = publisher
+    .replace(/\s*\([^()]*\)/g, '')
     .split(/\s*;\s*/)
     .map((name) => name.replace(/\s*\(.*$/, ''))
     .filter(Boolean)
@@ -98,7 +122,7 @@ export function storyRecord(recordId: string): NamedRecord {
       title: threatHeadline(threat),
       href,
       place: 'on the Threats page',
-      document: { title: threat.mainSource, url: threat.sourceUrl },
+      document: { title: documentTitleOf(recordId, threat.mainSource), url: threat.sourceUrl },
     }
   // A record retired since keeps its address: the Threats page says what happened to it.
   if (retiredThreats.has(recordId))
