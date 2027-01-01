@@ -1394,7 +1394,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'Falcon', 'ECDSA'],
     taxonomyStandards: ['FIPS 203', 'FIPS 204', 'FIPS 205', 'PKCS#11', 'RFC 10024'],
-    contentVersion: 8,
+    contentVersion: 9,
     seoTitle: 'Custody PQC Migration — HSM, MPC, SLIP-39 & Smart Accounts | PQC Today',
     seoDescription:
       'What a quantum attacker changes for digital-asset custody and how to migrate: HSM/MPC/enclave deltas, PQ threshold research, SLIP-39 seeds, hardware wallet claims, and PQ smart accounts.',
@@ -1682,7 +1682,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     playgroundTool: 'bitcoin-flow',
     taxonomyAlgorithms: ['Falcon', 'ML-DSA', 'ML-KEM', 'SLH-DSA'],
     taxonomyStandards: ['RFC 10024', 'FIPS 140-3'],
-    contentVersion: 26,
+    contentVersion: 27,
     seoTitle: 'Digital Assets & PQC — Bitcoin, Ethereum, Solana Crypto Threats | PQC Today',
     seoDescription:
       'Quantum threats to blockchain: how PQC impacts Bitcoin, Ethereum, and Solana. Key derivation, address generation, and post-quantum migration paths.',
@@ -1814,7 +1814,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     playgroundTool: 'email-signing',
     taxonomyAlgorithms: ['ML-DSA'],
     taxonomyStandards: ['JOSE', 'X.509'],
-    contentVersion: 23,
+    contentVersion: 24,
     seoTitle: 'Email & Document Signing — S/MIME PQC Migration | PQC Today',
     seoDescription:
       'Post-quantum email security: S/MIME signing workflows, KEM-based CMS encryption (RFC 9629), and PQC migration path for enterprise email.',

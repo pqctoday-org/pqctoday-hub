@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'email-signing',
   version: '1.0.0',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-29',
+  lastEdited: '2027-01-01',
 
   standards: [
     getStandard('FIPS 203'),
