@@ -34,8 +34,9 @@ describe('what a quantum computer breaks', () => {
     expect(isQuantumExposed(ssh)).toBe(false)
     expect(classifyUseCaseCrypto(ssh)).toBe('production-hybrid-kem')
 
+    // A published standard, but no use in production found: still exposed.
     const certifiedHsm = byId.get('hsm-certified-product')!
-    expect(classifyUseCaseCrypto(certifiedHsm)).toBe('production-full')
+    expect(classifyUseCaseCrypto(certifiedHsm)).toBe('exposed')
 
     // Still being tested: public keys at risk until the replacement is in production.
     const cloudKeys = byId.get('cloud-hsm-roots')!

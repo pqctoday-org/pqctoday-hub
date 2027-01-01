@@ -351,9 +351,9 @@ describe('MobileWorldView (phone World UX)', () => {
   })
 
   it.each([
-    ['stop=13', /Stop 12 of 12/, 'Car'],
-    ['stop=street-car', /Stop 12 of 12/, 'Car'],
-    ['stop=3', /Stop 3 of 12/, 'Government'],
+    ['stop=13', /Stop 11 of 11/, 'Car'],
+    ['stop=street-car', /Stop 11 of 11/, 'Car'],
+    ['stop=3', /Stop 1 of 11/, 'Government'],
     ['stop=14', /Tour complete/, 'critical stops visited'],
   ])('opens the tour at the place a saved link names (%s)', async (stop, where, heading) => {
     renderMobileWorld(`/world?tab=tour&${stop}`)
@@ -367,10 +367,14 @@ describe('MobileWorldView (phone World UX)', () => {
     else expect(untold).toBeNull()
   })
 
-  it('opens the cinema itself for a link to the stop it once was', async () => {
-    renderMobileWorld('/world?tab=tour&stop=12')
+  it.each([
+    ['12', /Cinema/],
+    ['4', /Hospital/],
+    ['hospital-pharmacy', /Hospital/],
+  ])('opens the place itself for a link to a stop it once was (%s)', async (stop, name) => {
+    renderMobileWorld(`/world?tab=tour&stop=${stop}`)
     const sheet = await screen.findByTestId('mobile-world-building-sheet')
-    expect(sheet).toHaveTextContent(/Cinema/)
+    expect(sheet).toHaveTextContent(name)
     expect(screen.getByRole('tab', { name: 'Places', hidden: true })).toHaveAttribute(
       'aria-selected',
       'true'
