@@ -290,7 +290,7 @@ export const PAGE_PERSONA_NOTES: Record<string, PagePersonaNotes> = {
   },
   '/algorithms': {
     executive:
-      'The “What one high-assurance profile specifies” box explains that CNSA 2.0 names ML-KEM-1024 and ML-DSA-87 for US National Security Systems without presenting that profile as a universal federal mandate.',
+      'On the Transition Guide and Detailed Comparison tabs, the folded box “What one high-assurance profile specifies”, below the list, explains that CNSA 2.0 names ML-KEM-1024 and ML-DSA-87 for US National Security Systems without presenting that profile as a universal federal mandate.',
     grc: 'The Transition Guide lists candidate PQC migration paths, region, publication status, and transition timing. It is educational evidence—not a compliance determination—so confirm applicability in the primary policy and product documentation.',
     developer:
       'Detailed Comparison sorts objective size and RAM fields, labels heterogeneous catalog performance text as illustrative, and includes a same-harness hardware case study. Validation › “Known-answer checks” runs pinned vectors in your browser.',
