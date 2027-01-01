@@ -927,6 +927,11 @@ export const AI_ATTACK_RECORDS: readonly AiAttackRecord[] = [
     buildingIds: ['university-campus'],
     storyIds: [],
     kinds: ['hacking'],
+    defence: {
+      kind: 'done',
+      text: 'College Board reset user passwords as an added precaution and restored account functions step by step. By 15 December 2026 all account functions were available again, but its financial-aid application, CSS Profile, was still offline.',
+      sourceUrl: 'https://newsroom.collegeboard.org/securityupdates',
+    },
   },
   {
     id: 'AI-CRYP-002',
