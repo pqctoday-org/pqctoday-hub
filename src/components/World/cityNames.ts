@@ -76,6 +76,8 @@ export function createNames(city: {
   solids: Map<string, Solid>
   view: HTMLElement
   reducedMotion: boolean
+  /** The cards, lists and buttons over the City have changed place or size. */
+  onPanels?: () => void
 }): CityNames {
   const { camera, solids, view, reducedMotion } = city
   const markers = new Map<string, Marker>()
@@ -101,6 +103,7 @@ export function createNames(city: {
     if (JSON.stringify(next) === JSON.stringify(panels)) return
     panels = next
     dirty = true
+    city.onPanels?.()
   }
   let hovered: string | null = null
   /** The pointer is on the name itself, which then keeps its size and does not move away from it. */

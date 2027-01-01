@@ -367,9 +367,12 @@ test('at 1024 x 768 the end of the tour shows the City large, above the card', a
   await expect(card.getByText('End of the tour')).toBeVisible()
   await expect(page.getByTestId('city-context-banner')).toHaveCount(0)
   await settled(page)
+  const across = async () => {
+    const xs = Object.values(await pinsOf(page)).map((p) => p.x)
+    return Math.max(...xs) - Math.min(...xs)
+  }
+  await expect.poll(across, { timeout: 30_000 }).toBeGreaterThan(420)
   const pins = Object.values(await pinsOf(page))
-  const across = Math.max(...pins.map((p) => p.x)) - Math.min(...pins.map((p) => p.x))
-  expect(across).toBeGreaterThan(420)
   const top = (await card.boundingBox())!.y
   for (const pin of pins) expect(pin.y + pin.r).toBeLessThan(top)
 })
@@ -383,7 +386,8 @@ test('on the phone the tour shows the quantum view and rings its building', asyn
   const ring = page.locator('[data-tour-route] circle').nth(1)
   // An open ring, wider than the building's mark, so that the building shows through it.
   await expect(ring).toHaveCSS('fill', 'none')
-  expect((await ring.boundingBox())!.width).toBeGreaterThan(50)
+  // The map comes closer first.
+  await expect.poll(async () => (await ring.boundingBox())!.width).toBeGreaterThan(50)
   // One step back is the stop before; leaving the tour gives the view back.
   await page.getByRole('tab', { name: 'Places' }).click()
   await expect(page.getByRole('radio', { name: 'Protected' })).toBeChecked()

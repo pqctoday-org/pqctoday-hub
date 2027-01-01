@@ -35,6 +35,8 @@ const LONGEST = 17
 const TURNS_TO_GLASS = 0.05
 const SOLID_AGAIN = 0.02
 const CHECK_MS = 200
+/** One card may close and the next open a moment after the City was asked to fit its free room. */
+const CARDS_SETTLE_MS = 1000
 
 const HOME = new THREE.Vector3(4, 0, 4)
 const HOME_FURTHEST = 700
@@ -86,6 +88,8 @@ export interface CityStage {
   look: () => void
   /** Panels have opened or closed: move only if what was in sight no longer is. */
   reframe: () => void
+  /** The cards over the City have moved: fit their free room again if they were still settling. */
+  panelsMoved: () => void
   resized: () => void
   /** Call before every drawing. True when the camera has moved. */
   step: (now: number, loaded: boolean) => boolean
@@ -253,6 +257,7 @@ export function createStage(city: {
   let next: { place: CityBuilding | null; glide: boolean } | null = null
   /** The visitor has moved the camera since it last went somewhere by itself. */
   let moved = false
+  let reframedAt = -Infinity
   let steppedAt = 0
   const eyeBefore = new THREE.Vector3()
   let complete = false
@@ -366,7 +371,11 @@ export function createStage(city: {
     look: () => {
       stale = true
     },
+    panelsMoved: () => {
+      if (performance.now() - reframedAt < CARDS_SETTLE_MS) stage.reframe()
+    },
     reframe: () => {
+      reframedAt = performance.now()
       // About to go where it should. A place closed before the camera set off is not flown to.
       if (next && (next.place?.id ?? null) === city.selected()) return
       next = null

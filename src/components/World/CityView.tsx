@@ -828,7 +828,13 @@ export function CityView({
     >()
     const gapMat = paint(PALETTE.wall)
     const badges = new Map<string, THREE.Object3D[]>()
-    const names = createNames({ camera, solids, view: mount, reducedMotion })
+    const names = createNames({
+      camera,
+      solids,
+      view: mount,
+      reducedMotion,
+      onPanels: () => stageRef.current?.panelsMoved(),
+    })
     let rocketRig: {
       rocket: THREE.Object3D
       plume: THREE.Object3D | null

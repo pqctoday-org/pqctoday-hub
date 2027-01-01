@@ -2636,7 +2636,7 @@ export function TourCard({
     <div
       ref={card as React.RefObject<HTMLDivElement>}
       tabIndex={-1}
-      className={`glass-panel pointer-events-auto absolute bottom-3 z-40 mx-auto max-w-[560px] p-3 outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid max-md:bottom-[calc(var(--mobile-nav-height,64px)+0.75rem)] ${readingArea(panelOpen)}`}
+      className={`glass-panel pointer-events-auto absolute bottom-3 z-40 mx-auto ${stop ? 'max-w-[560px]' : 'max-w-[560px] lg:max-w-[860px]'} p-3 outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid max-md:bottom-[calc(var(--mobile-nav-height,64px)+0.75rem)] ${readingArea(panelOpen)}`}
       role="region"
       aria-label="Critical threats tour"
     >
