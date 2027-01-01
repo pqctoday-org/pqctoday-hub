@@ -30,7 +30,13 @@ import {
 } from '../../data/pqcProtocolMatrix'
 import { KnowledgeRecordViewer, RoleButton, type ViewerExtra } from '@/components/grammar'
 import { SpecLink } from './SpecLink'
-import { specOwner, stageLabel, type SpecOwner } from './protocolStageWords'
+import {
+  protocolReviewNote,
+  specOwner,
+  stageFacts,
+  stageLabel,
+  type SpecOwner,
+} from './protocolStageWords'
 import { resolveToolLink, toolLinkLabel, toolLinkTitle } from './matrixToolLink'
 import { SuccessorButton } from './SuccessorButton'
 import { replacedRows, successorOf } from './protocolMatrixState'
@@ -491,12 +497,12 @@ export function ProtocolDetail({ protocol, onSelectProtocol }: ProtocolDetailPro
           <DimensionPanel label="Pure KEM" status={protocol.dimensions.pureKem} owner={owner} />
           <DimensionPanel label="Hybrid KEM" status={protocol.dimensions.hybridKem} owner={owner} />
           <DimensionPanel
-            label="Pure Signature"
+            label="Pure signature"
             status={protocol.dimensions.pureSig}
             owner={owner}
           />
           <DimensionPanel
-            label="Hybrid Signature"
+            label="Hybrid signature"
             status={protocol.dimensions.hybridSig}
             owner={owner}
           />
@@ -674,8 +680,19 @@ export function protocolViewerExtra(
     protocol.latestRelease.find((d) => d.url)?.url ??
     protocol.latestDraft.find((d) => d.url)?.url ??
     protocol.sources?.find((s) => s.url)?.url
+  const successor = successorOf(protocol)
   return {
     summary: protocol.description,
+    typeLabel: 'Protocol',
+    // A reader knows a protocol by its name; the address and Copy link carry the ID.
+    hideTag: true,
+    trustNote: protocolReviewNote(protocol),
+    // The file's coarse values ("experimental") are replaced by the stages the row itself shows.
+    omitFacts: ['list', 'pureKem', 'hybridKem', 'pureSig', 'hybridSig', 'supersededByProtocolId'],
+    facts: [
+      ...stageFacts(protocol),
+      ...(successor ? [{ key: 'successor', label: 'Move to', value: successor.name }] : []),
+    ],
     detail: <ProtocolDetail protocol={protocol} onSelectProtocol={onSelectProtocol} />,
     openSource: primaryDocUrl ? { href: primaryDocUrl, label: 'Open document' } : undefined,
     endorseUrl: buildEndorsementUrl({

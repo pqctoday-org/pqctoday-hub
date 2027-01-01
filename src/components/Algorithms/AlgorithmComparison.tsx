@@ -287,10 +287,10 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
                   </Link>
                 </li>
               ))}
-              {threats.threats.length > 3 && (
+              {threats.threats.length > 3 && threats.searchName && (
                 <li>
                   <Link to={threats.listHref} className={linkClass}>
-                    More threats that name {threats.searchName} →
+                    More threats: search for “{threats.searchName}” →
                   </Link>
                 </li>
               )}

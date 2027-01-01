@@ -11,6 +11,7 @@ import {
   type DraftStage,
   type ProtocolMatrixRow,
 } from '@/data/pqcProtocolMatrix'
+import { formatDate } from '@/lib/format'
 
 const SPEC_BODIES: readonly (readonly [RegExp, string])[] = [
   [/^TCG\b/, 'TCG'],
@@ -90,4 +91,68 @@ export function stageLabel(status: DimensionStatus, owner: SpecOwner): StageLabe
 export function stageText(status: DimensionStatus, owner: SpecOwner): string {
   const { level, mark, word } = stageLabel(status, owner)
   return [level, mark, word].filter((p) => p !== null).join(' ')
+}
+
+/** The four kinds of post-quantum work the page tracks for a protocol, in a newcomer's words. */
+const DIMENSIONS = [
+  {
+    key: 'pureKem',
+    column: 'Pure KEM',
+    label: 'Key exchange, post-quantum only (pure KEM)',
+  },
+  {
+    key: 'hybridKem',
+    column: 'Hybrid KEM',
+    label: 'Hybrid key exchange (hybrid KEM)',
+  },
+  {
+    key: 'pureSig',
+    column: 'Pure signature',
+    label: 'Signatures, post-quantum only',
+  },
+  {
+    key: 'hybridSig',
+    column: 'Hybrid signature',
+    label: 'Hybrid signatures',
+  },
+] as const
+
+/** The stage of each kind, from the protocol's own row: the words are the ones its row shows. */
+export function stageFacts(
+  row: Pick<ProtocolMatrixRow, 'dimensions'>
+): { key: string; label: string; value: string; full: true }[] {
+  const owner = specOwner(row)
+  return DIMENSIONS.map(({ key, label }) => {
+    // eslint-disable-next-line security/detect-object-injection -- one of four fixed keys
+    const { level, word } = stageLabel(row.dimensions[key], owner)
+    return {
+      key: `stage-${key}`,
+      label,
+      value: level === null ? word : `${word} (stage ${level} of 7)`,
+      full: true as const,
+    }
+  })
+}
+
+/**
+ * What was checked and what was not. A protocol with no check date on any of its four stages is not
+ * yet reviewed, and the line says so; one with dates names the stages they cover, and no others.
+ */
+export function protocolReviewNote(row: Pick<ProtocolMatrixRow, 'dimensions'>): string {
+  const byDate = new Map<string, string[]>()
+  let unchecked = 0
+  for (const { key, column } of DIMENSIONS) {
+    // eslint-disable-next-line security/detect-object-injection -- one of four fixed keys
+    const date = row.dimensions[key].lastReviewed
+    if (date) byDate.set(date, [...(byDate.get(date) ?? []), column])
+    else unchecked += 1
+  }
+  if (byDate.size === 0)
+    return 'Not yet reviewed: no check date is recorded for this protocol. Follow the linked documents before you rely on a stage.'
+  const checked = [...byDate]
+    .map(([date, names]) => `${names.join(', ')} (${formatDate(date, 'day', { relative: false })})`)
+    .join('; ')
+  return `Checked against the cited documents: ${checked}.${
+    unchecked > 0 ? ' The other stages have no check date recorded.' : ''
+  }`
 }

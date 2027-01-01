@@ -6,7 +6,9 @@ import '@testing-library/jest-dom'
 import { MemoryRouter } from 'react-router'
 import { algorithmsData, type AlgorithmTransition } from '@/data/algorithmsData'
 import { libraryData, type LibraryItem } from '@/data/libraryData'
+import { isThreatScenario } from '@/data/threatRecordTypes'
 import { threatsData } from '@/data/threatsData'
+import { matchesThreatQuery } from '@/components/Threats/threatsUrlParams'
 import { AlgorithmComparison } from './AlgorithmComparison'
 import { threatsToAlgorithm } from './algorithmThreats'
 import { transitionGroupKey } from './transitionGroups'
@@ -131,6 +133,28 @@ describe('threats to an algorithm', () => {
     }
     expect(threatsToAlgorithm('X25519')?.threats.length).toBeGreaterThan(0)
     expect(threatsToAlgorithm('(classical only)')).toBeNull()
+  })
+
+  it('never links to an empty or unrelated list, for any row', () => {
+    const scenarios = threatsData.filter(isThreatScenario)
+    let linked = 0
+    for (const classical of new Set(algorithmsData.map((t) => t.classical))) {
+      const found = threatsToAlgorithm(classical)
+      if (!found) continue
+      linked += 1
+      const ids = new Set(found.threats.map((t) => t.id))
+      const params = new URLSearchParams(found.listHref.split('?')[1])
+      const query = params.get('q')
+      if (query === null) {
+        expect(ids, classical).toContain(params.get('open'))
+        continue
+      }
+      const listed = scenarios.filter((t) => matchesThreatQuery(t, query))
+      expect(listed.length, `${classical}: ${query}`).toBeGreaterThan(0)
+      const own = listed.filter((t) => ids.has(t.threatId)).length
+      expect(own / listed.length, `${classical}: ${query}`).toBeGreaterThanOrEqual(0.5)
+    }
+    expect(linked).toBeGreaterThan(20)
   })
 
   it('links the Threats page from the row', () => {
