@@ -569,6 +569,10 @@ export interface FacetOption {
   slug: string
   label: string
   count?: number
+  /** Cannot be chosen now: it would show nothing. */
+  disabled?: boolean
+  /** A hover note (what a short label stands for). */
+  title?: string
   /** A kind's colour, shown as a dot before the label (a release's change type); the label stays the name. */
   tone?: ChipTone
 }
@@ -707,6 +711,8 @@ export function FilterRow({
               label={f.label}
               count={f.count}
               icon={f.tone ? <ToneDot tone={f.tone} /> : undefined}
+              title={f.title}
+              disabled={f.disabled && value !== f.slug}
               pressed={value === f.slug}
               onToggle={(next) => onFacetChange(next ? f.slug : null)}
             />
@@ -800,6 +806,8 @@ export interface RecordRowProps {
   progress?: { label: string; pct: number; done?: boolean }[]
   /** More than two meta fields ("NIST · 13 Aug 2024 · 2.5 MB"): how many to show (default 2). */
   metaLimit?: number
+  /** On a phone the meta line wraps instead of ending in an ellipsis (a date the row exists for). */
+  wrapMeta?: boolean
   /** One line of what the record is: it follows the meta on the row's second line, clamped to one line (decision 118). */
   summary?: string
   /** More about the record (Trust, review status, size, source process), behind the row's expand ▸ (decision 118). */
@@ -871,6 +879,7 @@ export function RecordRow({
   before,
   wrap,
   metaLimit = 2,
+  wrapMeta,
   summary,
   details,
   topics,
@@ -993,7 +1002,7 @@ export function RecordRow({
                   data-row-line2-phone
                 >
                   {before && <span className="shrink-0">{before}</span>}
-                  <span className="truncate">
+                  <span className={wrapMeta ? 'break-words' : 'truncate'}>
                     {recordMetaLine((meta ?? []).slice(0, metaLimit).slice(-2))}
                   </span>
                 </div>
