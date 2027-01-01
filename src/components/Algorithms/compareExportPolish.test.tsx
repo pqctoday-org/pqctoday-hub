@@ -104,11 +104,20 @@ function renderCompare(names: string[], selectionLimit = 3) {
 }
 
 describe('phone compare', () => {
-  it('names the picks beyond three instead of dropping them silently', () => {
+  it('gives every pick its own column, with the row names kept in view', () => {
     renderCompare(['ML-KEM-768', 'ML-KEM-1024', 'FrodoKEM-640', 'HQC-128', 'HQC-192'])
-    expect(screen.getByTestId('phone-compare-hidden')).toHaveTextContent(
-      'Showing 3 of 6 — hidden: FrodoKEM-640, HQC-128, HQC-192'
-    )
+    for (const name of [
+      'ECDH P-256',
+      'ML-KEM-768',
+      'ML-KEM-1024',
+      'FrodoKEM-640',
+      'HQC-128',
+      'HQC-192',
+    ])
+      expect(
+        screen.getByRole('columnheader', { name: new RegExp(`^${name}(?!\\d)`) })
+      ).toBeInTheDocument()
+    expect(screen.queryByText(/hidden:/)).toBeNull()
   })
 
   it('shows maturity in reader words, never the internal tier id', () => {

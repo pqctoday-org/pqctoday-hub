@@ -24,6 +24,22 @@ export const TAB_INTRO: Record<AlgorithmTabId, string> = {
     'A strong algorithm can still be built badly. This tab shows known ways implementations leak secrets, lets you run known-answer tests (fixed inputs with a known correct result) in your browser, and lists what those tests do and do not cover.',
 }
 
+/** The Industry Landscape views that start from the cryptography: each says what to pick and what it lists. */
+export const LANDSCAPE_VIEW_INTRO = {
+  mechanism: {
+    text: 'A mechanism is a type of algorithm, such as RSA signatures. Pick one to see what can replace it, and every use case and standard here that relies on it.',
+    phone: 'Pick an algorithm type to see where it is used.',
+  },
+  construction: {
+    text: 'A construction is a way of combining algorithms to do a bigger job, such as an authenticated key exchange. Pick one to see how it changes for post-quantum cryptography, and which use cases and standards rely on it.',
+    phone: 'Pick a way of combining algorithms to see where it is used.',
+  },
+  parameter: {
+    text: 'A parameter set is a named size of an algorithm, such as RSA-2048 or ML-KEM-768. Pick one to see its key sizes and the use cases whose sources name it.',
+    phone: 'Pick a named size of an algorithm to see where it is used.',
+  },
+} as const
+
 /** The one sentence a phone shows above the first record; the rest waits behind "How to read this list". */
 export const PHONE_INTRO: Record<AlgorithmTabId, string> = {
   transition: 'What you use today, and what could replace it.',
@@ -83,17 +99,30 @@ function StatusWords() {
   )
 }
 
-export function TabIntro({ tab, children }: { tab: AlgorithmTabId; children?: ReactNode }) {
+export function TabIntro({
+  tab,
+  view,
+  children,
+}: {
+  tab: AlgorithmTabId
+  /** The Industry Landscape view in use; the Industry view keeps the tab's own text. */
+  view?: 'industry' | keyof typeof LANDSCAPE_VIEW_INTRO
+  children?: ReactNode
+}) {
   const isPhone = useIsMobileShell()
+  // eslint-disable-next-line security/detect-object-injection -- typed key of a constant map
+  const own = view && view !== 'industry' ? LANDSCAPE_VIEW_INTRO[view] : undefined
+  // eslint-disable-next-line security/detect-object-injection -- typed key of a constant map
+  const text = own?.text ?? TAB_INTRO[tab]
+  // eslint-disable-next-line security/detect-object-injection -- typed key of a constant map
+  const phoneText = own?.phone ?? PHONE_INTRO[tab]
   if (isPhone)
     return (
       <div data-testid="tab-intro" className="flex flex-col">
-        {/* eslint-disable-next-line security/detect-object-injection -- typed key of a constant map */}
-        <p className="type-small text-foreground">{PHONE_INTRO[tab]}</p>
+        <p className="type-small text-foreground">{phoneText}</p>
         <Expander compact title="How to read this list">
           <div className="flex flex-col gap-2">
-            {/* eslint-disable-next-line security/detect-object-injection -- typed key of a constant map */}
-            <p>{TAB_INTRO[tab]}</p>
+            <p>{text}</p>
             <p>{PILOT_ALGORITHMS.takeaway}</p>
             {tab === 'transition' && <StatusWords />}
             {children}
@@ -103,8 +132,7 @@ export function TabIntro({ tab, children }: { tab: AlgorithmTabId; children?: Re
     )
   return (
     <div data-testid="tab-intro" className="flex max-w-prose flex-col gap-1">
-      {/* eslint-disable-next-line security/detect-object-injection -- typed key of a constant map */}
-      <p className="type-body text-foreground">{TAB_INTRO[tab]}</p>
+      <p className="type-body text-foreground">{text}</p>
       {tab === 'transition' && <StatusWords />}
       {children}
     </div>

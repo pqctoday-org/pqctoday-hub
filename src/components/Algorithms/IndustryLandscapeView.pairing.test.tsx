@@ -61,6 +61,15 @@ describe('landscape tile — per-kind pairing', () => {
     expect(within(row).queryByTestId('no-pqc-claim')).toBeNull()
   })
 
+  it('says 3DES is being retired, and says it only where 3DES is named', () => {
+    const uc = useCases.find((u) => u.useCaseId === 'retail-pin-keys')!
+    renderAt(`&industry=${encodeURIComponent(uc.industry)}`)
+    for (const row of screen.getAllByTestId('mechanism-pairing-symmetric')) {
+      const named = within(row).queryByText('3DES') !== null
+      expect(/3DES is being retired/.test(row.textContent ?? '')).toBe(named)
+    }
+  })
+
   it('every rendered row of every industry keeps KEMs out of the signature line', () => {
     for (const industry of new Set(useCases.map((u) => u.industry))) {
       const { unmount } = renderAt(`&industry=${encodeURIComponent(industry)}`)

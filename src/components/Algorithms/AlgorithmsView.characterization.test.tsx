@@ -91,15 +91,15 @@ describe('AlgorithmsView — URL-sync characterization (pre-refactor net)', () =
     expect(urlSearch()).not.toContain('quickview=fips-validated')
   })
 
-  // 2026-09-28 deep-link remediation: clearing every filter writes quickview=none so it
-  // survives reload/share (a role's own default filters would otherwise come back).
-  it('Clear filters clears all filter params and writes quickview=none', async () => {
+  // quickview=none is written only for a role whose own default filters would otherwise come back
+  // on reload (see algorithmCompare.test.tsx); a developer has none, so the address is clean.
+  it('Clear filters clears all filter params and leaves a clean address', async () => {
     renderAt('/algorithms?family=Lattice&status=Certified&level=5&quickview=nist-picks')
     fireEvent.click(await screen.findByRole('button', { name: /^Clear filters/i }))
     await waitFor(() => expect(urlSearch()).not.toContain('family='))
     expect(urlSearch()).not.toContain('status=')
     expect(urlSearch()).not.toContain('level=')
-    expect(urlSearch()).toContain('quickview=none')
+    expect(urlSearch()).not.toContain('quickview=')
   })
 
   it('honours a deep-linked tab (?tab=detailed) over the persona default', async () => {

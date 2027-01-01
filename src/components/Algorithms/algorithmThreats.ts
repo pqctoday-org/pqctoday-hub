@@ -6,6 +6,7 @@
  */
 import { threatsData, type ThreatItem } from '@/data/threatsData'
 import { isThreatScenario } from '@/data/threatRecordTypes'
+import { matchesThreatQuery } from '@/components/Threats/threatsUrlParams'
 import { classicalAlgorithmNames } from './transitionCounts'
 
 /** How a scenario writes each name. The curve family stands for its members when no member is named. */
@@ -36,13 +37,48 @@ const CURVE_ALGORITHMS: ReadonlySet<string> = new Set([
   'SM2',
 ])
 
+/** Other words the scenarios use for an algorithm, tried as search words on the Threats page. */
+const SEARCH_WORDS: Record<string, readonly string[]> = {
+  DH: ['Diffie-Hellman'],
+  Ed25519: ['EdDSA'],
+  Ed448: ['EdDSA'],
+}
+const CURVE_SEARCH_WORDS = ['elliptic', 'ECC'] as const
+
 export interface AlgorithmThreats {
   /** Scenarios that name the algorithm, most critical first, then those that name its curve family. */
   threats: { id: string; title: string; href: string }[]
-  /** The Threats page searched for the name the scenarios use. */
+  /** The Threats page searched for the word the scenarios use, or the first scenario itself. */
   listHref: string
-  /** That name: "RSA", or "ECC" when the scenarios only speak of elliptic curves. */
-  searchName: string
+  /** That word: "RSA", or "elliptic" when the scenarios only speak of elliptic curves. Null when no word finds them. */
+  searchName: string | null
+}
+
+/**
+ * The word that brings these scenarios up in the Threats page's own search. A word counts only when
+ * at least half of what it finds is about this algorithm ("DSA" also finds every ML-DSA). The
+ * algorithm's own name comes first, unless it would miss most of the scenarios.
+ */
+function searchWordFor(
+  names: readonly string[],
+  found: readonly ThreatItem[],
+  scenarios: readonly ThreatItem[]
+): string | null {
+  const best = (words: readonly string[]) => {
+    let pick: { word: string; hits: number } | null = null
+    for (const word of words) {
+      const listed = scenarios.filter((t) => matchesThreatQuery(t, word))
+      const hits = listed.filter((t) => found.includes(t)).length
+      if (hits === 0 || hits * 2 < listed.length) continue
+      if (!pick || hits > pick.hits) pick = { word, hits }
+    }
+    return pick
+  }
+  // eslint-disable-next-line security/detect-object-injection -- names come from a fixed list
+  const own = best(names.flatMap((n) => [n, ...(SEARCH_WORDS[n] ?? [])]))
+  if (own && own.hits * 4 >= found.length) return own.word
+  const family = names.some((n) => CURVE_ALGORITHMS.has(n)) ? best(CURVE_SEARCH_WORDS) : null
+  return (family && family.hits > (own?.hits ?? 0) ? family : own)?.word ?? null
 }
 
 const CRITICALITY = ['Critical', 'High', 'Medium-High', 'Medium', 'Low']
@@ -69,20 +105,17 @@ export function threatsToAlgorithm(
   const byRisk = (a: ThreatItem, b: ThreatItem) => criticalityRank(a) - criticalityRank(b)
   const found = [...[...named].sort(byRisk), ...[...family].sort(byRisk)]
   if (found.length === 0) return null
-  const searchName =
-    named.length > 0
-      ? (names.find((n) =>
-          // eslint-disable-next-line security/detect-object-injection -- names come from a fixed list
-          named.some((t) => WRITTEN_AS[n]?.test(t.cryptoAtRisk) && t.cryptoAtRisk.includes(n))
-        ) ?? names[0])
-      : 'ECC'
+  const searchName = searchWordFor(names, found, scenarios)
   return {
     threats: found.map((t) => ({
       id: t.threatId,
       title: t.title ?? `${t.industry}: ${t.mainSource}`,
       href: `/threats?open=${encodeURIComponent(t.threatId)}`,
     })),
-    listHref: `/threats?q=${encodeURIComponent(searchName)}`,
+    // No word finds them without burying them: the link opens the most critical scenario itself.
+    listHref: searchName
+      ? `/threats?q=${encodeURIComponent(searchName)}`
+      : `/threats?open=${encodeURIComponent(found[0].threatId)}`,
     searchName,
   }
 }

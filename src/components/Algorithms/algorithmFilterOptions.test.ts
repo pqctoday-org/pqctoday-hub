@@ -14,6 +14,7 @@ import {
   REGION_ITEMS,
   STATUS_ITEMS,
   REGION_ALIASES,
+  listedRegions,
   shownRegion,
 } from './algorithmFilterOptions'
 import {
@@ -118,10 +119,14 @@ describe('Algorithms filter values — status', () => {
 })
 
 describe('Algorithms filter values — region', () => {
-  it('select every row of the country, whichever of the two values the row carries', () => {
+  it('select every row listed under the region: both spellings of a country, and joint guidance', () => {
     for (const region of ids(REGION_ITEMS)) {
-      const detailed = algorithms.filter((a) => shownRegion(a.region) === region)
-      const paths = algorithmsData.filter((t) => shownRegion(t.region) === region)
+      const detailed = algorithms.filter(
+        (a) => listedRegions(a.region).includes(region) || shownRegion(a.region) === region
+      )
+      const paths = algorithmsData.filter(
+        (t) => listedRegions(t.region).includes(region) || shownRegion(t.region) === region
+      )
       expect(detailedMatches({ region }), region).toEqual(detailed)
       expect(transitionMatches({ region }), region).toEqual(paths)
       expect(detailed.length + paths.length, region).toBeGreaterThan(0)

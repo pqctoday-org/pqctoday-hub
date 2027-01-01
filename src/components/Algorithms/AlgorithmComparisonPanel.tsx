@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Compare (block 3) for algorithms: up to three columns (a fixed classical baseline first, then the
- * picks), the same rows the table and the export use, a missing value as "Not recorded". Under it
+ * Compare (block 3) for algorithms: one column for every pick, after the classical algorithms they are
+ * compared with, the same rows the table and the export use, a missing value as "Not recorded". Under it
  * the live benchmark: its controls, its log and its results as a data table (block 2) whose rows
  * open the algorithm in the one record viewer.
  */
+import { comparisonParts } from './comparisonParts'
 import { useCallback, useMemo, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import {
@@ -16,6 +17,8 @@ import {
   type DataColumn,
 } from '@/components/grammar'
 import { SpacedMissingAwareText } from './MissingValueCue'
+import { SizeText } from './sizeWords'
+import { TableScrollCue } from './TableScrollCue'
 import { TrustScoreBadge } from '../ui/TrustScoreBadge'
 import {
   type AlgorithmDetail,
@@ -44,6 +47,8 @@ interface ComparisonField {
   /** The cell text — the same words the table, drawer and export use. */
   format?: (algo: AlgorithmDetail) => string
   compare?: 'lower-better' | 'higher-better'
+  /** The size this row shows, when it is one. */
+  size?: AlgorithmSizeField
 }
 
 /** A size row: compared on its stated bytes, shown with the shared text. */
@@ -54,6 +59,7 @@ function sizeField(key: string, label: string, field: AlgorithmSizeField): Compa
     getValue: (a) => algorithmSizeBytes(a, field),
     format: (a) => formatAlgorithmSize(a, field),
     compare: 'lower-better',
+    size: field,
   }
 }
 
@@ -77,8 +83,7 @@ const DETAIL_FIELDS: ComparisonField[] = [
   { key: 'useCase', label: 'Use Case', getValue: (a) => a.useCaseNotes },
 ]
 
-/** Three columns: the grammar's limit. */
-const COLUMN_LIMIT = 3
+const listed = new Intl.ListFormat('en-GB', { type: 'conjunction' })
 
 function formatValue(val: string | number | null): string {
   if (val === null || val === undefined) return ''
@@ -106,21 +111,8 @@ export function AlgorithmComparisonPanel({
 }: AlgorithmComparisonPanelProps) {
   if (algorithms.length < 2) return null
 
-  // Fixed baseline first, then the selected algorithms, each once.
-  const seen = new Set<string>()
-  const allAlgos: AlgorithmDetail[] = []
-  if (baseline) {
-    seen.add(baseline.name)
-    allAlgos.push(baseline)
-  }
-  for (const a of algorithms) {
-    if (!seen.has(a.name)) {
-      seen.add(a.name)
-      allAlgos.push(a)
-    }
-  }
-  const shown = allAlgos.slice(0, COLUMN_LIMIT)
-  const hidden = allAlgos.slice(COLUMN_LIMIT)
+  const { compared, against } = comparisonParts(algorithms, baseline)
+  const shown = [...against, ...compared]
 
   const columns = shown.map((a) => {
     const isBase = baseline?.name === a.name
@@ -128,7 +120,7 @@ export function AlgorithmComparisonPanel({
       id: a.name,
       title: a.name,
       fixed: isBase || !onRemove,
-      note: isBase ? 'baseline' : isClassical(a) ? 'classical' : 'pqc',
+      note: isBase ? 'baseline' : isClassical(a) ? 'classical' : 'post-quantum',
       values: {
         ...Object.fromEntries(
           DETAIL_FIELDS.map((field) => {
@@ -148,12 +140,17 @@ export function AlgorithmComparisonPanel({
                 <Chip family="category" word={val} />
               ) : text.trim() === '' ? null : (
                 <>
-                  {isBest && (
-                    <span aria-hidden="true" className="mr-0.5">
-                      ✓
+                  {isBest && shown.length > 1 && (
+                    <span className="mr-0.5" title="Smallest in this row">
+                      <span aria-hidden="true">✓</span>
+                      <span className="sr-only">Smallest in this row: </span>
                     </span>
                   )}
-                  <SpacedMissingAwareText text={text} />
+                  {field.size ? (
+                    <SizeText algo={a} field={field.size} />
+                  ) : (
+                    <SpacedMissingAwareText text={text} />
+                  )}
                 </>
               )
             return [field.key, node]
@@ -168,23 +165,22 @@ export function AlgorithmComparisonPanel({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="type-small text-muted-foreground">
-          Size values can be compared for the named parameter sets. Legacy catalog performance
-          estimates are withheld because their platforms and measurement methods are not comparable.
-          Use the live benchmark below for a same-browser observation, or the measured hardware case
-          study in Browse for a controlled shared-harness dataset.
+          Sizes can be compared between these parameter sets. A ✓ marks the smallest value in its
+          row; smaller does not mean stronger. Speeds are not shown, because the published figures
+          come from different machines and test methods. To compare speed, run the live benchmark
+          below in your browser, or read the measured hardware case study on the Detailed Comparison
+          tab.
         </p>
         <RoleButton dense onClick={onClose} aria-label="Close comparison">
           Close
         </RoleButton>
       </div>
-      {hidden.length > 0 && (
-        <p className="type-small text-muted-foreground" data-testid="phone-compare-hidden">
-          Showing {shown.length} of {allAlgos.length} — hidden:{' '}
-          {hidden.map((a) => a.name).join(', ')}. Remove a pick to see them here.
-        </p>
-      )}
+      <TableScrollCue />
       <CompareBlock
-        title={`Comparing ${algorithms.length} Algorithms${baseline ? ` vs ${baseline.name} baseline` : ''}`}
+        title={`Comparing ${compared.length} algorithms${
+          against.length > 0 ? ` against ${listed.format(against.map((a) => a.name))}` : ''
+        }`}
+        maxColumns={shown.length}
         fields={[
           ...DETAIL_FIELDS.map((f) => ({ key: f.key, label: f.label })),
           { key: 'trust', label: 'Trust' },
@@ -192,11 +188,7 @@ export function AlgorithmComparisonPanel({
         columns={columns}
         onRemove={(name) => onRemove?.(name)}
       />
-      <BenchmarkSection
-        algorithms={allAlgos}
-        baseline={baseline}
-        onOpenAlgorithm={onOpenAlgorithm}
-      />
+      <BenchmarkSection algorithms={shown} baseline={baseline} onOpenAlgorithm={onOpenAlgorithm} />
     </div>
   )
 }

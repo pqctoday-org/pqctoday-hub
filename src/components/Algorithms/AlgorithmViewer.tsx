@@ -20,21 +20,19 @@ import { getAlgorithmAdvisory } from '../../data/algorithmAdvisories'
 import { getTrustedSource } from '@/data/trustedSourcesData'
 import {
   formatAesEquivalent,
-  formatAlgorithmSize,
   formatSecurityLevel,
-  formatSnapshotDate,
   formatStackRam,
-  getCatalogueFreshness,
   getFunctionGroup,
   loadedFileMetadata,
-  formatLinkQuality,
   type AlgorithmDetail,
 } from '../../data/pqcAlgorithmsData'
+import { formatDate } from '@/lib/format'
 import { AlgoCtaStrip } from './AlgoCtaStrip'
 import { AlgorithmCheckButton } from './AlgorithmCheckButton'
 import { classifyCnsa20 } from './cnsa20'
 import { tierChip } from './algorithmChips'
-import { shownRegion } from './algorithmFilterOptions'
+import { filterValueLabel } from './algorithmFilterOptions'
+import { sizeSentence } from './sizeWords'
 import { StandardSizeBudget } from './StandardSizeBudget'
 import { WorldLinkPill } from '@/components/World/WorldLinkPill'
 import { worldMechanismForAlgorithm } from '@/components/World/worldCoverage'
@@ -43,8 +41,6 @@ import { worldMechanismHref } from '@/components/World/worldHref'
 /** The knowledge-file tag of an algorithm. */
 export const algorithmTag = (algo: Pick<AlgorithmDetail, 'id'>) => `ALG:${algo.id}`
 
-const NOT_RECORDED = 'Not recorded in the source catalog'
-
 /** The size rows with the words the standards use: a KEM has keys, a ciphertext and a shared secret. */
 function sizeFacts(algo: AlgorithmDetail) {
   const kem = getFunctionGroup(algo) === 'KEM'
@@ -52,7 +48,7 @@ function sizeFacts(algo: AlgorithmDetail) {
     key: string,
     label: string,
     field: 'publicKey' | 'privateKey' | 'signatureOrCiphertext' | 'sharedSecret'
-  ) => ({ key, label, value: formatAlgorithmSize(algo, field), full: true })
+  ) => ({ key, label, value: sizeSentence(algo, field), full: true })
   return kem
     ? [
         fact('publicKey', 'Encapsulation key', 'publicKey'),
@@ -67,38 +63,46 @@ function sizeFacts(algo: AlgorithmDetail) {
       ]
 }
 
-/** What the catalogue row says about its own evidence (the file, its date, who reviewed it, when). */
-function provenanceRows(algo: AlgorithmDetail): FieldRow[] {
-  const snapshot = loadedFileMetadata
-  const freshness = getCatalogueFreshness(snapshot?.date)
-  const row = (field: string, value: string, meaning: string): FieldRow => ({
-    field,
-    value,
-    meaning,
-  })
-  return [
-    row('Source record', algo.trustedSourceId || NOT_RECORDED, 'The trusted source the row cites'),
-    row('Vetting body', algo.vettingBody || NOT_RECORDED, 'Who vetted the algorithm'),
-    row('Peer review', algo.peerReviewed || NOT_RECORDED, 'Whether the algorithm is peer reviewed'),
-    row('Link quality', formatLinkQuality(algo), 'How well the status link supports the status'),
-    row(
-      'Confidence',
-      algo.confidenceScore !== undefined ? String(algo.confidenceScore) : NOT_RECORDED,
-      'The catalog’s own confidence score for the row'
-    ),
-    row(
-      'Catalog snapshot',
-      snapshot
-        ? `${snapshot.filename}${formatSnapshotDate(snapshot.date) ? `, ${formatSnapshotDate(snapshot.date)}` : ''}`
-        : NOT_RECORDED,
-      'The imported file the row comes from'
-    ),
-    row('Snapshot freshness', freshness.label, 'The age of the imported file, not of the row'),
-    row('Row last verified', NOT_RECORDED, 'No row-level verification date is recorded'),
-    row('Row reviewer', NOT_RECORDED, 'No row reviewer is recorded'),
-    row('Verification method', NOT_RECORDED, 'No verification method is recorded'),
-    row('Next review', NOT_RECORDED, 'No next-review date is recorded'),
+const PEER_REVIEW: Record<string, string> = { yes: 'Yes', partial: 'In part', no: 'No' }
+
+/** Where the entry comes from and who stands behind the algorithm, as far as the data records it. */
+function sourceRows(algo: AlgorithmDetail): FieldRow[] {
+  const source = algo.trustedSourceId ? getTrustedSource(algo.trustedSourceId)?.sourceName : null
+  // eslint-disable-next-line security/detect-object-injection -- the lookup falls back to nothing
+  const peerReview = PEER_REVIEW[algo.peerReviewed ?? '']
+  const updated = loadedFileMetadata?.date
+  const rows: (FieldRow | null)[] = [
+    source ? { field: 'Source', value: source, meaning: 'Where the entry comes from' } : null,
+    algo.vettingBody
+      ? {
+          field: 'Examined by',
+          value: algo.vettingBody,
+          meaning: 'The body that examined the algorithm',
+        }
+      : null,
+    peerReview
+      ? {
+          field: 'Peer reviewed',
+          value: peerReview,
+          meaning: 'Whether the algorithm itself was peer reviewed',
+        }
+      : null,
+    updated
+      ? {
+          field: 'List last updated',
+          value: formatDate(updated),
+          meaning: 'The whole list, not this entry',
+        }
+      : null,
   ]
+  return rows.filter((r): r is FieldRow => r !== null)
+}
+
+/** The status as a sentence part: a published standard is named as one, never by its number alone. */
+function statusWords(algo: AlgorithmDetail): string {
+  const standard = algo.status.trim()
+  if (algo.statusTier !== 'final') return standard
+  return standard ? `Published standard (${standard})` : 'Published standard'
 }
 
 export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
@@ -110,6 +114,11 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
   const hasImplementations = xrefs.length > 0
   const worldMechanism = worldMechanismForAlgorithm(algo.name, algo.cryptoFamily)
   return {
+    hideTag: true,
+    typeLabel: 'Algorithm',
+    summary: algo.useCaseNotes || undefined,
+    trustNote:
+      'Not yet reviewed entry by entry: no check date is recorded here. Compare the values with the linked document before you rely on them.',
     status: tierChip(algo.statusTier, algo.region, algo.status),
     sourceHref: algo.statusUrl || undefined,
     chips: [
@@ -135,8 +144,27 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
       'private_key_bytes',
       'signature_ciphertext_bytes',
       'nist_security_level',
+      // The rows below say the same in a reader's words; the products are named under Implementations.
+      'algorithm_family',
+      'cryptographic_family',
+      'fips_standard',
+      'products',
+      'parameter_sets',
     ],
     facts: [
+      { key: 'status', label: 'Status', value: statusWords(algo), full: true },
+      {
+        key: 'standard',
+        label: 'Standard or specification',
+        value: algo.fipsStandard === algo.status ? '' : algo.fipsStandard,
+        full: true,
+      },
+      { key: 'type', label: 'Used for', value: algo.family },
+      {
+        key: 'family',
+        label: 'Mathematical family',
+        value: filterValueLabel('family', algo.cryptoFamily),
+      },
       {
         key: 'securityLevel',
         label: 'Security level',
@@ -149,8 +177,12 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
         value: formatAesEquivalent(algo),
         full: true,
       },
-      { key: 'region', label: 'Region', value: shownRegion(algo.region), full: true },
-      { key: 'status', label: 'Status', value: algo.status, full: true },
+      {
+        key: 'region',
+        label: 'Region',
+        value: algo.region ? filterValueLabel('region', algo.region) : '',
+        full: true,
+      },
       ...sizeFacts(algo),
     ].filter((f) => f.value),
     detail: (
@@ -180,16 +212,20 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
               meaning:
                 'A coarse family-level estimate from the catalog, not measured per parameter set',
             },
+            ...(algo.optimizationTarget
+              ? [
+                  {
+                    field: 'Optimized for',
+                    value: algo.optimizationTarget,
+                    meaning: 'What the reference implementation was tuned for',
+                  },
+                ]
+              : []),
             {
-              field: 'Optimized for',
-              value: algo.optimizationTarget || NOT_RECORDED,
-              meaning: 'What the reference implementation was tuned for',
-            },
-            {
-              field: 'Speed estimates',
-              value: 'Withheld',
+              field: 'Speed',
+              value: 'Not shown',
               meaning:
-                'Legacy catalog speed estimates are omitted because their platforms and measurement methods are not comparable.',
+                'Published speeds come from different machines and test methods, so they cannot be compared. Compare side by side to run a live benchmark in your browser.',
             },
           ]}
         />
@@ -247,9 +283,9 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
     sourceAndTrust: (
       <div className="flex flex-col gap-2">
         <p className="type-small text-muted-foreground">
-          This describes the catalog record, not a validation of the algorithm.
+          This is about the entry on this page. It does not validate the algorithm or a product.
         </p>
-        <FieldTable title="Evidence provenance" rows={provenanceRows(algo)} />
+        <FieldTable title="Where this entry comes from" rows={sourceRows(algo)} />
       </div>
     ),
     openSource: (() => {

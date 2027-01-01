@@ -89,7 +89,7 @@ export const PAGE_RELATIONS: Record<string, RelatedEntry[]> = {
   ],
   '/algorithms': [
     P('/playground/interactive', 'Interactive Playground', 'Run the algorithms compared here'),
-    P('/library', 'Library', 'The FIPS documents the parameter sets are taken from'),
+    P('/library', 'Library', 'The standards and guidance this page cites'),
     P('/patents', 'Patents', 'The filings on the schemes compared here'),
     L('pqc-candidates', 'How the candidates were selected'),
   ],

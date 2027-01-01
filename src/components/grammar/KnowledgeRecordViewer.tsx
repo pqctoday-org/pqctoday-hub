@@ -58,6 +58,8 @@ export interface ViewerExtra {
   hideTag?: boolean
   /** V4: leave out the review line; the page's own panel says what each fact rests on. */
   hideProvenance?: boolean
+  /** V4: the page's own one line on what was checked and what was not, in place of the review line. */
+  trustNote?: string
   /** V9: whether the page already keeps this record (Save then shows as pressed). */
   saved?: boolean
   /** The Endorse and Flag addresses the page prepared (they carry the record's own details); without them the viewer builds the plain ones. */
@@ -178,6 +180,7 @@ export function toViewerRecord(
     // The page's own summary wins when it gives one (a page holds the full text; the file's extract is cut short).
     summary: extra?.summary || rec.extract,
     nextAction: extra?.nextAction,
+    trustNote: extra?.trustNote,
     provenance: extra?.hideProvenance
       ? undefined
       : {
