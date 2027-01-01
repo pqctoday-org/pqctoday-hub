@@ -58,6 +58,8 @@ const PUBLISHER_IN_FULL: Readonly<Record<string, string>> = {
   'Uptane Community; Joint Development Foundation Projects, LLC, Uptane Series': 'Uptane',
   'U.S. Department of Homeland Security, Science and Technology Directorate':
     'US Department of Homeland Security',
+  'Cybersecurity and Infrastructure Security Agency CISA':
+    'Cybersecurity and Infrastructure Security Agency',
 }
 
 /** Threats records that name their document by a whole citation: the document's own title, used only
@@ -109,6 +111,8 @@ export function publisherInWords(publisher: string): string {
     .split(/\s*;\s*/)
     .map((name) => name.replace(/\s*\(.*$/, ''))
     .filter(Boolean)
+    // Groups of authors, each a list of its own.
+    .flatMap((name, _, all) => (all.length > 1 ? name.split(/\s*,\s*/) : [name]))
   if (!names.length) return publisher
   const list = names.length > 1 ? names : names[0].length > 60 ? names[0].split(/\s*,\s*/) : names
   if (list.length > 2) return `${list[0]} and others`
