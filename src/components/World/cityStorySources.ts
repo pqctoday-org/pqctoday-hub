@@ -196,7 +196,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         says: {
           breach:
-            'An ICAO paper says an attacker with a quantum computer could calculate a country’s signing keys and issue passports that would appear genuine to the check (paragraph 3.2).',
+            'An ICAO paper says an attacker with a quantum computer could calculate a country’s signing keys and issue passports that would appear genuine to the check (paragraph 3.2). What the gates hold is our own explanation.',
           attacker:
             'An ICAO paper says an attacker with a quantum computer could calculate a country’s signing keys and issue passports that would appear genuine to the check (paragraph 3.2).',
           impact:
@@ -277,9 +277,9 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         says: {
           breach:
-            'The FBI says criminals get into bank accounts with AI-made audio clips of the account holders.',
+            'The FBI says criminals get into bank accounts with AI-made audio clips of the account holders. The voice check at this bank is our own example.',
           attacker:
-            'The FBI says criminals get into bank accounts with AI-made audio clips of the account holders. It does not say how they contact the bank.',
+            'The FBI says generative AI learns from examples and makes something new from them, and that criminals use AI-made audio clips to pass as account holders. It does not say where the recordings come from or how the criminals contact the bank.',
           fix: 'The FBI advises people to limit online recordings of their voice, and to hang up and call the bank back on a number they looked up themselves.',
         },
       },
@@ -287,7 +287,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
         recordId: 'NIST-SP-800-63B-4',
         says: {
           impact:
-            'US sign-in guidance says that a comparison based on voice shall not be used (section 3.2.3.2).',
+            'US sign-in guidance says that a comparison based on voice shall not be used (section 3.2.3.2). Why a false call is hard to tell apart is our own explanation.',
           fix: 'US sign-in guidance rules out voice as proof, and describes sign-in methods that resist phishing by using a cryptographic key (section 3.2.5).',
         },
       },
@@ -443,7 +443,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
     sources: [
       {
         says: {
-          fix: 'An analysis of the case says Swift launched a feature in 2019 that checks payment messages as they are sent, against rules set by the customer (section 3.3). That it can spot uncharacteristic payments is Swift’s own claim.',
+          fix: 'An analysis of the case says Swift launched a feature in 2019 that checks payment messages as they are sent, against rules set by the customer (section 3.3). That it can spot uncharacteristic payments is Swift’s own claim. That stronger cryptography would not stop this is our own conclusion.',
         },
       },
     ],
@@ -493,7 +493,7 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         says: {
           impact:
-            'The report says the campaign had about thirty targets and succeeded in a small number of cases.',
+            'The report says the campaign had about thirty targets and succeeded in a small number of cases. At its peak the AI made thousands of requests, often several per second, a speed that human hackers could not match.',
           fix: 'The report advises security teams to try AI for defense too: finding weaknesses, detecting threats and responding to incidents. The advice on sign-in is ours.',
         },
       },
@@ -505,11 +505,13 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         says: {
           impact:
-            'The report names healthcare, emergency services, government and religious institutions among the targets. It does not say that a hospital’s patient records were taken.',
+            'The report names healthcare, emergency services, government and religious institutions among the targets. It does not say that a hospital’s patient records were taken. The remark on backups is ours.',
+          breach:
+            'The report says an AI coding agent scouted networks, collected passwords and got in. That one password may open another computer is our own explanation.',
         },
       },
     ],
-    retells: ['breach', 'attacker'],
+    retells: ['attacker'],
   },
   'satellite-q': {
     sources: [
@@ -618,28 +620,42 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
       {
         says: {
           attacker:
-            'The US regulator said so in its proposal for a fine, in May 2024. The case was settled in August 2024.',
+            'The US regulator said so in its proposal for a fine, in May 2024. The case was settled in August 2024. What the mark is meant for is our own explanation.',
           fix: 'Under the settlement, the carrier has to verify who its customers are, and to give the top trust mark only to numbers it provided itself.',
+          normal:
+            'The US regulator describes a trust level that carriers give to the number of a call. How the next carrier uses it is our own explanation.',
+          breach:
+            'The regulator says the calls carried a cloned voice of President Biden, two days before the New Hampshire primary election in 2024. How such a copy is made is our own explanation.',
+          impact:
+            'The regulator announced the penalty of $1 million in August 2024. Why other providers rely on the mark is our own explanation.',
         },
       },
     ],
-    retells: ['normal', 'breach', 'impact'],
+    retells: [],
   },
   'software-ai': {
     sources: [
       {
         says: {
           fix: 'The report gives no advice for this case.',
+          normal:
+            'The report speaks of a software provider and its customer organizations. My company is our example.',
+          breach:
+            'The report does not say how the attackers got into this provider. It describes the search through phone apps and the stolen access for another member of the same campaign.',
+          attacker:
+            'The report says the attackers used their foothold at the provider to extract the customers’ data, took sign-in passes of more than 40 organizations, and let AI agents do nearly all of the work.',
+          impact:
+            'The report gives the number: roughly 200 customer organizations. The rest is our own explanation.',
         },
       },
       {
         recordId: 'NIST SP 800-207',
         says: {
-          fix: 'NIST’s guide to “zero trust” recommends the least access needed for each task, and acting as if an attacker were already on the network.',
+          fix: 'NIST’s guide to “zero trust” recommends the least access needed for each task, and acting as if an attacker were already on the network. What that does for a stolen account is our own explanation.',
         },
       },
     ],
-    retells: ['normal', 'breach', 'attacker', 'impact'],
+    retells: [],
   },
   broadcast_ca: {
     sources: [
@@ -967,10 +983,11 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
           fix: 'The report says the attacks used familiar ways in, such as stolen passwords, unpatched devices and exposed services. The advice is ours.',
           attacker:
             'The report says the group targeted a Southeast Asian government agency and took citizen records. It does not say how the group got into that agency.',
+          impact: 'The report names these three kinds of data. The rest is our own explanation.',
         },
       },
     ],
-    retells: ['breach', 'impact'],
+    retells: ['breach'],
   },
   'port-q': {
     sources: [
