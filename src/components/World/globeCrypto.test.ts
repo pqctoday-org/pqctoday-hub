@@ -108,9 +108,12 @@ describe('the Globe link to cryptography', () => {
   })
 
   it('ties each kind of site to a fitting room and services', () => {
-    // Coal, gas and renewable plants are not nuclear stations; hydropower belongs with the dams.
+    // Coal, gas and renewable plants have no customers' meters: their scene is about remote control.
     for (const l of ['coal-generation', 'gas-generation', 'renewable-generation'])
-      expect(GLOBE_LAYER_LINKS[l].room, l).toBe('control-utility')
+      for (const scene of [crypto[l].normal, crypto[l].quantum]) {
+        expect(scene?.impact, l).toMatch(/control/)
+        expect(`${scene?.indicator} ${scene?.impact}`, l).not.toMatch(/\bmeters?\b|billing/i)
+      }
     expect(crypto['hydro-generation'].uses.map((u) => u.id)).toEqual(['water-dams'])
     expect(crypto['certificate-authorities'].uses.map((u) => u.id)).toContain('it-webpki')
     // A layer whose building has several rooms names one, or says none fits.

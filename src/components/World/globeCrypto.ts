@@ -195,12 +195,12 @@ export const GLOBE_LAYER_LINKS: Record<string, LayerLink> = {
   'coal-generation': {
     building: 'power-plant-substation',
     pick: ['energy-scada'],
-    room: 'control-utility',
+    room: null,
   },
   'gas-generation': {
     building: 'power-plant-substation',
     pick: ['energy-scada'],
-    room: 'control-utility',
+    room: null,
   },
   'hydro-generation': {
     building: 'water-treatment-plant-dam',
@@ -210,7 +210,7 @@ export const GLOBE_LAYER_LINKS: Record<string, LayerLink> = {
   'renewable-generation': {
     building: 'power-plant-substation',
     pick: ['energy-der', 'energy-scada'],
-    room: 'control-utility',
+    room: null,
   },
   'grid-operators': {
     building: 'power-plant-substation',
