@@ -292,6 +292,13 @@ describe('MobileWorldView (phone World UX)', () => {
     for (const ul of line.list.querySelectorAll('ul')) expect(ul.children.length).toBeGreaterThan(0)
   })
 
+  it('says that the sites are the same for every role, region and industry', async () => {
+    renderMobileWorld('/world?level=globe')
+    expect(
+      await screen.findByText(/same places and cards here, whatever role, region or industry/)
+    ).toBeInTheDocument()
+  })
+
   it('finds a route from the search of the Sites list', async () => {
     renderMobileWorld('/world?level=globe&country=France')
     fireEvent.change(await screen.findByRole('searchbox'), { target: { value: 'Dunant' } })

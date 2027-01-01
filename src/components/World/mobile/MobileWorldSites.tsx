@@ -667,6 +667,10 @@ export function MobileWorldSites({
         )}
       </div>
 
+      <p className="text-xs text-fg2">
+        Everyone sees the same places and cards here, whatever role, region or industry is chosen.
+      </p>
+
       {(subView === 'sites' || subView === 'routes') && (
         <label className="relative block">
           <span className="sr-only">Search real-world sites and routes</span>
