@@ -3,6 +3,7 @@
 import { useMemo } from 'react'
 import { Factory } from 'lucide-react'
 import { Link } from 'react-router'
+import { Expander } from '@/components/grammar'
 import { landscapeUseCases } from './threatLandscape'
 import { landscapeHref } from './threatsUrlParams'
 
@@ -22,11 +23,8 @@ export function LandscapeLinks({ industry }: { industry: string }) {
         </span>
       </Link>
       {count > 0 && (
-        <details className="type-small">
-          <summary className="cursor-pointer text-muted-foreground hover:text-foreground max-md:min-h-touch max-md:py-3">
-            Choose a use case
-          </summary>
-          <ul className="mt-1 flex flex-col gap-1 pl-4">
+        <Expander title="Choose a use case" compact className="max-md:[&>button]:min-h-touch">
+          <ul className="flex flex-col gap-1 pl-4">
             {useCases.map((u) => (
               <li key={u.id}>
                 <Link
@@ -38,7 +36,7 @@ export function LandscapeLinks({ industry }: { industry: string }) {
               </li>
             ))}
           </ul>
-        </details>
+        </Expander>
       )}
     </div>
   )

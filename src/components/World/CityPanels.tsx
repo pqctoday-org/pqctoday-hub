@@ -7,7 +7,6 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useId,
   useRef,
   useState,
   type ReactNode,
@@ -1491,33 +1490,23 @@ function WhatToDoNext({
   folded: boolean
   children: ReactNode
 }) {
-  const [open, setOpen] = useState(!folded)
-  const listId = useId()
   return (
     <section className="mt-3" aria-label="What to do next">
-      <Heading className={eyebrow}>
-        {folded ? (
-          <Button
-            variant="ghost"
-            type="button"
-            aria-expanded={open}
-            aria-controls={listId}
-            onClick={() => setOpen(!open)}
-            className="-ml-2 h-auto gap-1 px-2 py-1 max-md:min-h-touch"
-          >
-            What to do next
-            <ChevronRight
-              className={`h-4 w-4 transition-transform motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}
-              aria-hidden
-            />
-          </Button>
-        ) : (
-          'What to do next'
-        )}
-      </Heading>
-      <div id={listId} hidden={!open}>
-        {children}
-      </div>
+      {folded ? (
+        <Expander
+          title="What to do next"
+          compact
+          headingLevel={Heading === 'h3' ? 3 : 4}
+          className="max-md:[&_button]:min-h-touch"
+        >
+          {children}
+        </Expander>
+      ) : (
+        <>
+          <Heading className={eyebrow}>What to do next</Heading>
+          {children}
+        </>
+      )}
     </section>
   )
 }
@@ -2527,7 +2516,9 @@ export function TourRecord({ t, openStory }: { t: ThreatData; openStory: (s: Cit
   const attack = isAttack(t)
   return (
     <li className="rounded-xl border-2 border-border p-2 text-sm">
-      <h3 className="font-semibold text-foreground">{attack ? tourTitle(t) : publishedTitle(t)}</h3>
+      <h3 className="type-body font-semibold text-foreground">
+        {attack ? tourTitle(t) : publishedTitle(t)}
+      </h3>
       {attack && (
         <p className="mt-0.5 text-foreground" data-tour-sentence>
           <CityText>{tourSentence(t)}</CityText>
