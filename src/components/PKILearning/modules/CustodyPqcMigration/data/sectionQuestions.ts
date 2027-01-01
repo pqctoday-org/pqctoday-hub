@@ -127,7 +127,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Individual BTC and ETH holders on a Ledger do not need to migrate today, should avoid unvetted quantum-safe services, and should wait for official wallet upgrades.',
       'For Bitcoin, BIP-360 notes that unused hashed outputs such as P2WPKH resist long-exposure attacks, whereas reused addresses and Taproot (bc1p) outputs expose public keys on-chain.',
       'For Ethereum, the Ethereum Foundation states that most individual holders need no migration action today and warns against products sold as making accounts quantum-safe now.',
-      "Ethereum plans to upgrade existing accounts in place through Frame transactions, advising holders to follow their wallet provider's announcements for post-quantum support.",
+      "Ethereum plans an option, called Frame transactions, that lets an account use a post-quantum signature, but it will not switch accounts automatically: each owner or wallet has to adopt it, so holders should follow their wallet provider's own announcements.",
     ],
   },
   {
