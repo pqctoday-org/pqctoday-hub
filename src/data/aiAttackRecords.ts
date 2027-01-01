@@ -5,6 +5,7 @@
  * list may be empty; the page says so rather than showing examples.
  */
 
+import type { AiAttackKind } from './aiAttackKinds'
 import type { ThreatSector } from './threatRowRules'
 
 /** A reported event, or something shown in research and not reported as an attack. */
@@ -58,6 +59,8 @@ export interface AiAttackRecord {
   /** The Library (or AI library) record of the source. */
   libraryRecordId: string
   aiPart: AiAttackPart
+  /** The kind of attack, or two when the record states both. Left out when no kind fits. */
+  kinds?: readonly AiAttackKind[]
   basis: AiAttackBasis
   /** Every incident names it; a research demonstration has none. */
   sourceKind?: AiAttackSourceKind

@@ -14,6 +14,11 @@ import {
 import { CITY_BUILDINGS } from '@/components/World/cityBuildings'
 import { storyBuilding, storyById } from '@/components/World/cityStories'
 import { worldStoryHref } from '@/components/World/worldHref'
+import {
+  AI_ATTACK_ADVICE,
+  AI_ATTACK_KIND_LABEL,
+  type AiAttackAdviceByKind,
+} from '@/data/aiAttackKinds'
 import type { AiAttackRecord } from '@/data/aiAttackRecords'
 import { findStandard } from '@/data/standardsRegistry'
 import { threatsData } from '@/data/threatsData'
@@ -25,9 +30,11 @@ import {
   aiAttackSourceLabel,
   caseDate,
 } from './aiAttackLabels'
+import { AiAttackAdviceBlock } from './AiAttackAdviceBlock'
 import { AI_ADVICE_NOTE, AI_DEFENCE_LABEL, aiDefences, aiLessons } from './aiDefence'
 import { LandscapeLinks } from './LandscapeLinks'
 import { aiCaseLinks, mergeRelated, relatedHref } from './threatRelatedItems'
+import { sourceRecordLabel } from './sourceRecordLabel'
 import { aiAttacksHref, threatsIndustryHref } from './threatsUrlParams'
 
 const LINK =
@@ -143,9 +150,12 @@ function Defence({ record }: { record: AiAttackRecord }) {
 export function AiAttackViewer({
   record: r,
   onClose,
+  advice = AI_ATTACK_ADVICE,
 }: {
   record: AiAttackRecord
   onClose: () => void
+  /** The general advice for each kind of attack. */
+  advice?: AiAttackAdviceByKind
 }) {
   const navigate = useNavigate()
   const askAssistant = useAskAssistant()
@@ -174,6 +184,16 @@ export function AiAttackViewer({
         { key: 'industry', value: r.industry },
         { key: 'date', label: 'Date', value: caseDate(r) },
         { key: 'ai-part', label: 'Part of AI', value: AI_PART_LABEL[r.aiPart] },
+        ...(r.kinds?.length
+          ? [
+              {
+                key: 'kind',
+                label: 'Kind of attack',
+                // eslint-disable-next-line security/detect-object-injection -- closed union
+                value: r.kinds.map((k) => AI_ATTACK_KIND_LABEL[k]).join('; '),
+              },
+            ]
+          : []),
         { key: 'basis', label: 'Basis', value: AI_ATTACK_BASIS_LABEL[r.basis] },
         { key: 'source-kind', label: 'Reported by', value: aiAttackSourceLabel(r) },
         ...(r.developing ? [{ key: 'developing', label: 'Note', value: DEVELOPING_LABEL }] : []),
@@ -182,6 +202,7 @@ export function AiAttackViewer({
       detail: (
         <div className="flex flex-col gap-4">
           <Defence record={r} />
+          <AiAttackAdviceBlock record={r} advice={advice} />
           <div className="flex flex-col gap-1">
             <LandscapeLinks industry={r.industry} />
             <WorldLinks record={r} />
@@ -200,14 +221,17 @@ export function AiAttackViewer({
           </a>{' '}
           ·{' '}
           <Link to={libraryHref(r.libraryRecordId)} className="text-primary hover:underline">
-            Library record of this source: {findStandard(r.libraryRecordId)?.title ?? r.sourceTitle}
+            {sourceRecordLabel(
+              r.libraryRecordId,
+              findStandard(r.libraryRecordId)?.title ?? r.sourceTitle
+            )}
           </Link>
         </p>
       ),
       related,
       href: aiAttacksHref(r.id),
     }),
-    [r, related]
+    [r, related, advice]
   )
   return (
     <RecordViewer
