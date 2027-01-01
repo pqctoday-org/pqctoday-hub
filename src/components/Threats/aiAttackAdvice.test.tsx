@@ -8,6 +8,7 @@ import { AI_ATTACK_ADVICE, type AiAttackAdviceByKind } from '@/data/aiAttackKind
 import { AI_ATTACK_RECORDS, type AiAttackRecord } from '@/data/aiAttackRecords'
 import { findStandard } from '@/data/standardsRegistry'
 import { AiAttackViewer } from './AiAttackViewer'
+import { AI_NO_DEFENCE_IN_SOURCE } from './aiDefence'
 
 const base = AI_ATTACK_RECORDS[0]
 const OTHER = AI_ATTACK_RECORDS.find((r) => r.libraryRecordId !== base.libraryRecordId)!
@@ -59,6 +60,22 @@ describe('general advice for a kind of attack', () => {
     const box = show(['stolen-ai'], ADVICE)!
     expect(box).not.toHaveTextContent(/not from this case/)
     expect(box).toHaveTextContent('This advice is in the source of this case.')
+  })
+
+  it('never says that the source gives no advice above advice from that source', () => {
+    for (const r of AI_ATTACK_RECORDS) {
+      const view = render(
+        <MemoryRouter>
+          <AiAttackViewer record={r} onClose={() => undefined} />
+        </MemoryRouter>
+      )
+      const tip = screen.queryByTestId('ai-attack-advice')?.textContent ?? ''
+      if (tip.includes('This advice is in the source of this case.'))
+        expect(screen.getByTestId('ai-defence'), r.id).not.toHaveTextContent(
+          AI_NO_DEFENCE_IN_SOURCE
+        )
+      view.unmount()
+    }
   })
 
   it('shows both lines for a case of two kinds, each under its kind', () => {

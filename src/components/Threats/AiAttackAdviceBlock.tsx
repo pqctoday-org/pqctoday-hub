@@ -23,6 +23,15 @@ function fromCaseSource(record: AiAttackRecord, adviceRecordId: string): boolean
   return own !== null && own === sameDocumentKey(findStandard(adviceRecordId)?.url)
 }
 
+/** Whether the source of the case itself gives the advice for one of its kinds. */
+export function sourceGivesAdvice(record: AiAttackRecord, advice: AiAttackAdviceByKind): boolean {
+  return (record.kinds ?? []).some((kind) => {
+    // eslint-disable-next-line security/detect-object-injection -- closed union
+    const found = advice[kind]
+    return found !== undefined && fromCaseSource(record, found.libraryRecordId)
+  })
+}
+
 export function AiAttackAdviceBlock({
   record,
   advice,

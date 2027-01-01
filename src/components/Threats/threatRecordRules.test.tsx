@@ -8,14 +8,16 @@ import { describe, it, expect } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
+import { AI_ATTACK_ADVICE } from '@/data/aiAttackKinds'
 import { AI_ATTACK_RECORDS } from '@/data/aiAttackRecords'
 import { libraryData } from '@/data/libraryData'
 import { allCollectionReferences } from '@/data/referenceCollections'
 import { THREAT_CLAIM_STATUS } from '@/data/threatClaimStatus'
 import { isOwnSource } from '@/data/threatSourceRecord'
 import { threatsData } from '@/data/threatsData'
+import { sourceGivesAdvice } from './AiAttackAdviceBlock'
 import { AiAttackViewer } from './AiAttackViewer'
-import { aiDefences, aiLessons } from './aiDefence'
+import { AI_GENERAL_ADVICE_BELOW, aiDefences, aiLessons } from './aiDefence'
 import { landscapeUseCases } from './threatLandscape'
 import { ThreatSourceAndTrust } from './ThreatDetailBody'
 import { ThreatViewerHost } from './ThreatViewerHost'
@@ -151,7 +153,10 @@ describe.each(AI_ATTACK_RECORDS.map((r) => [r.id, r] as const))('AI case %s', (_
     expect([own, story, none].filter(Boolean).length).toBeGreaterThan(0)
     for (const text of [own?.text, story?.text].filter((t) => t !== undefined))
       expect(defence.getByText(text)).toBeInTheDocument()
-    if (none) expect(screen.getByTestId('ai-defence')).toHaveTextContent(none)
+    if (none)
+      expect(screen.getByTestId('ai-defence')).toHaveTextContent(
+        sourceGivesAdvice(record, AI_ATTACK_ADVICE) ? AI_GENERAL_ADVICE_BELOW : none
+      )
     expect(aiLessons(record).length).toBeGreaterThan(0)
     expect(defence.getAllByRole('link', { name: /^Lesson: / }).length).toBe(
       aiLessons(record).length

@@ -30,8 +30,14 @@ import {
   aiAttackSourceLabel,
   caseDate,
 } from './aiAttackLabels'
-import { AiAttackAdviceBlock } from './AiAttackAdviceBlock'
-import { AI_ADVICE_NOTE, AI_DEFENCE_LABEL, aiDefences, aiLessons } from './aiDefence'
+import { AiAttackAdviceBlock, sourceGivesAdvice } from './AiAttackAdviceBlock'
+import {
+  AI_ADVICE_NOTE,
+  AI_DEFENCE_LABEL,
+  AI_GENERAL_ADVICE_BELOW,
+  aiDefences,
+  aiLessons,
+} from './aiDefence'
 import { LandscapeLinks } from './LandscapeLinks'
 import { aiCaseLinks, mergeRelated, relatedHref } from './threatRelatedItems'
 import { sourceRecordLabel } from './sourceRecordLabel'
@@ -83,7 +89,14 @@ function WorldLinks({ record }: { record: AiAttackRecord }) {
 }
 
 /** What protects against the case, as far as the site says, and the lessons that teach it. */
-function Defence({ record }: { record: AiAttackRecord }) {
+function Defence({
+  record,
+  generalAdvice,
+}: {
+  record: AiAttackRecord
+  /** The source gives general advice, which stands in the block below. */
+  generalAdvice: boolean
+}) {
   const { own, story, none } = aiDefences(record)
   const lessons = aiLessons(record)
   return (
@@ -127,7 +140,8 @@ function Defence({ record }: { record: AiAttackRecord }) {
         )}
         {none && (
           <p className="type-body text-muted-foreground">
-            {none} These lessons teach how to protect against attacks like it.
+            {generalAdvice ? AI_GENERAL_ADVICE_BELOW : none} These lessons teach how to protect
+            against attacks like it.
           </p>
         )}
       </div>
@@ -201,7 +215,7 @@ export function AiAttackViewer({
       ],
       detail: (
         <div className="flex flex-col gap-4">
-          <Defence record={r} />
+          <Defence record={r} generalAdvice={sourceGivesAdvice(r, advice)} />
           <AiAttackAdviceBlock record={r} advice={advice} />
           <div className="flex flex-col gap-1">
             <LandscapeLinks industry={r.industry} />
