@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { PROTOCOL_MATRIX, type DimensionStatus } from '@/data/pqcProtocolMatrix'
 import {
   protocolReviewNote,
+  stageLookupDate,
   specOwner,
   stageFacts,
   stageLabel,
@@ -65,13 +66,38 @@ describe('protocol stage words', () => {
 
   it('says "not yet reviewed" exactly where no check date is recorded', () => {
     for (const r of PROTOCOL_MATRIX) {
-      const dates = Object.values(r.dimensions).filter((d) => d.lastReviewed)
+      const dates = Object.values(r.dimensions).filter(
+        (d) => d.lastReviewed || stageLookupDate(d.stageNote)
+      )
       const note = protocolReviewNote(r)
       if (dates.length === 0) expect(note, r.id).toMatch(/^Not yet reviewed/)
-      else expect(note, r.id).toMatch(/^Checked against the cited documents: /)
+      else
+        expect(note, r.id).toMatch(
+          /^(Checked against the cited documents|Progress of the draft last checked): /
+        )
     }
     expect(protocolReviewNote(row('pkcs11'))).toBe(
       'Checked against the cited documents: Pure KEM, Pure signature (13 Dec 2026). The other stages have no check date recorded.'
     )
+  })
+
+  it('never says "no check date" above a caption that gives one, and claims only the look-up', () => {
+    expect(protocolReviewNote(row('tls-1-3'))).toBe(
+      'Progress of the draft last checked: Pure KEM, Pure signature (17 Oct 2026). The other stages have no check date recorded.'
+    )
+    // Kerberos's captions date an adoption and a draft, never a check.
+    expect(protocolReviewNote(row('kerberos'))).toMatch(/^Not yet reviewed/)
+  })
+
+  it('takes only an explicit check date from a caption', () => {
+    expect(stageLookupDate('Verified live 2026-12-18: the draft is in the queue')).toBe(
+      '2026-12-18'
+    )
+    expect(stageLookupDate('in the queue (awaiting an editor, checked 2026-12-05)')).toBe(
+      '2026-12-05'
+    )
+    expect(stageLookupDate('adopted on 2026-11-03 and published on 2026-11-30')).toBeNull()
+    expect(stageLookupDate('wg last call (datatracker 2026-10-15)')).toBeNull()
+    expect(stageLookupDate(undefined)).toBeNull()
   })
 })

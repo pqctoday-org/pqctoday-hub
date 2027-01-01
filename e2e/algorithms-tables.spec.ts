@@ -98,9 +98,9 @@ test('the page title stays on one line on a phone', async ({ page }) => {
 test('a Landscape source link opens the document it names', async ({ page }) => {
   await page.goto('/algorithms?tab=landscape&usecase=auto-v2x')
   const link = page.locator('[data-use-case="auto-v2x"]').getByTestId('row-source-link')
-  await expect(link).toContainText('ISO/SAE 21434')
+  await expect(link).toContainText('ETSI TR 103 949')
   await link.click()
-  await expect(page).toHaveURL(/\/library\?ref=ISO-SAE-21434/)
+  await expect(page).toHaveURL(/\/library\?ref=ETSI-TR-103-949/)
   await page.goBack()
   await expect(page).toHaveURL(/usecase=auto-v2x/)
 })
