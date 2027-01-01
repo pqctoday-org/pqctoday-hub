@@ -1014,10 +1014,16 @@ test('on a small map the key is short, and opens on request', async ({ page }) =
 })
 
 test('a port card quotes its source, never the note on how ports were chosen', async ({ page }) => {
+  await page.goto('/world?level=globe&site=container-port-jebel-ali')
+  const card = page.frameLocator('iframe').locator('#record-detail')
+  await expect(card).toContainText(/What the source says\s*“/, { timeout: 60_000 })
+  await expect(card).not.toContainText('selected from')
+})
+
+test('a port with its own statement shows it, with its source', async ({ page }) => {
   await page.goto('/world?level=globe&site=container-port-tanger-med')
   const card = page.frameLocator('iframe').locator('#record-detail')
-  await expect(card).toContainText('“The four container terminals at Tanger Med', {
-    timeout: 60_000,
-  })
-  await expect(card).not.toContainText('selected from 2025')
+  await expect(card).toContainText('at Tanger Med handled 11,106,164 TEU', { timeout: 60_000 })
+  await expect(card).toContainText('Tanger Med Port public information')
+  await expect(card).not.toContainText('selected from')
 })
