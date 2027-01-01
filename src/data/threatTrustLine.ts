@@ -10,7 +10,7 @@ import { formatDate } from '@/lib/format'
 import { findLibraryItemByRef, type LibraryItem } from './libraryData'
 import { CHECKED_CLAIM_COLUMNS, getThreatLineage, type ThreatLineage } from './threatClaimStatus'
 import { threatSourceRecord } from './threatSourceRecord'
-import type { ThreatItem } from './threatsData'
+import { threatsMetadata, type ThreatItem } from './threatsData'
 
 const day = (d: string) => formatDate(d, 'day', { relative: false })
 
@@ -25,8 +25,30 @@ export const librarySummaryUnreviewed = (
   item: Pick<LibraryItem, 'shortDescription' | 'lifecycleLabel'> | undefined
 ): boolean => !!item && (!item.shortDescription?.trim() || item.lifecycleLabel === 'Unverified')
 
+/** What the check against the source is about: the texts of the record, and the source itself. */
+const CHECKED_FIELDS: ReadonlySet<string> = new Set([
+  'description',
+  'cryptoAtRisk',
+  'pqcReplacement',
+  'mainSource',
+  'sourceUrl',
+])
+
+/** The day (YYYY-MM-DD) a text or the source of the record last changed, as far as we know it. */
+export function checkedPartChangedOn(
+  threat: Pick<ThreatItem, 'status' | 'changedFields'>,
+  updated: Date | undefined = threatsMetadata?.lastUpdate
+): string | undefined {
+  if (threat.status !== 'Updated' || !updated) return undefined
+  if (!threat.changedFields?.some((f) => CHECKED_FIELDS.has(f))) return undefined
+  const two = (n: number) => String(n).padStart(2, '0')
+  return `${updated.getFullYear()}-${two(updated.getMonth() + 1)}-${two(updated.getDate())}`
+}
+
 export interface TrustFacts {
   lastVerified?: string
+  /** The day a text or the source of the record last changed. */
+  changedOn?: string
   lineage: ThreatLineage
   /** When the cited document came out, as its Library row says. */
   published?: string
@@ -42,6 +64,8 @@ export function trustLineFor(f: TrustFacts): string {
     out.push(
       `Last checked on ${day(f.lastVerified)}, before this version of the source came out: a new check is due.`
     )
+  else if (f.changedOn && f.changedOn > f.lastVerified)
+    out.push(`Checked against its source on ${day(f.lastVerified)}, before the last change.`)
   else out.push(`Checked against its source on ${day(f.lastVerified)}.`)
   if (f.lineage.unconfirmed > 0)
     out.push('The source does not state every point; the rest is our own analysis.')
@@ -63,6 +87,7 @@ export function threatTrustLine(threat: ThreatItem): string {
   const source = threatSourceRecord(threat)
   return trustLineFor({
     lastVerified: threat.lastVerified,
+    changedOn: checkedPartChangedOn(threat),
     lineage: getThreatLineage(threat.threatId),
     published: source && source.matchedBy !== 'newer' ? source.record.published : undefined,
     libraryUnreviewed: librarySummaryUnreviewed(
