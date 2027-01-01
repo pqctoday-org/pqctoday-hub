@@ -4,6 +4,7 @@ import type { FC } from 'react'
 import { Map, Clock, Container, Shield, Activity, GitBranch } from 'lucide-react'
 import { Introduction } from './components/Introduction'
 import { PlatformEngExercises } from './components/PlatformEngExercises'
+import { CicdPipelineBoundaryMap } from './components/PlatformEngVisuals'
 import { PipelineCryptoInventory } from './workshop/PipelineCryptoInventory'
 import { QuantumThreatTimeline } from './workshop/QuantumThreatTimeline'
 import { ContainerSigningMigration } from './workshop/ContainerSigningMigration'
@@ -11,6 +12,7 @@ import { PolicyAsCodeEnforcer } from './workshop/PolicyAsCodeEnforcer'
 import { CryptoPostureMonitor } from './workshop/CryptoPostureMonitor'
 import { PlatformMigrationPlanner } from './workshop/PlatformMigrationPlanner'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -110,6 +112,7 @@ export const PlatformEngPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
     questions={SECTION_QUESTIONS}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<CicdPipelineBoundaryMap />} />}
     description="Inventory, migrate, and monitor every cryptographic primitive in your software delivery pipeline — CI/CD crypto assets, container signing, IaC defaults, policy enforcement, and posture monitoring with a quantum threat lens."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

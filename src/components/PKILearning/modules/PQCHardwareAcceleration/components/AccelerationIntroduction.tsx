@@ -54,6 +54,7 @@ import {
 import { ARM_WORK, ARM_WORK_NOTE, type WorkStatus } from '../data/armWork'
 import { PRIMITIVES, ALGORITHM_USES, AGILITY_STRATEGIES, CAPACITY_LIMIT } from '../data/agility'
 import { SCENARIO39_OPERATIONS, X1_ISA_RESULTS } from '../data/scenario39'
+import { AccelDecisionGateVisual, FpgaLutCapacityByteBarVisual } from './PQCHardwareAccelVisuals'
 
 interface AccelerationIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -202,6 +203,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             2026-09-27). The same accelerator effort therefore buys very different results: see
             “ML-DSA vs SLH-DSA” below.
           </Ours>
+          <AccelDecisionGateVisual />
         </div>
         <SectionQuestions section="where-time-goes" items={SECTION_QUESTIONS} />
       </LearnSection>
@@ -850,36 +852,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
               Capacity forces choices — our example: two FPGA profiles
             </div>
             <p className="text-xs text-foreground/85 leading-relaxed">{CAPACITY_LIMIT.plain}</p>
-            <div className="space-y-2">
-              {CAPACITY_LIMIT.profiles.map((pr) => (
-                <div key={pr.name} className="space-y-1">
-                  <div className="flex justify-between text-xs gap-2">
-                    <span className="font-bold text-foreground">{pr.name}</span>
-                    <span className="font-mono shrink-0">
-                      {pr.luts.toLocaleString()} LUT (
-                      {Math.round((pr.luts / CAPACITY_LIMIT.deviceLuts) * 100)}%)
-                      {pr.bram !== null && ` · ${pr.bram}/${CAPACITY_LIMIT.deviceBram} block RAM`}
-                    </span>
-                  </div>
-                  <div className="h-3 bg-muted/40 rounded-sm overflow-hidden">
-                    <div
-                      className="h-full bg-success/60"
-                      style={{ width: `${(pr.luts / CAPACITY_LIMIT.deviceLuts) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-              <div className="space-y-1">
-                <div className="flex justify-between text-xs gap-2">
-                  <span className="font-bold text-destructive">Both at once</span>
-                  <span className="font-mono text-destructive shrink-0">
-                    ~{Math.round(CAPACITY_LIMIT.combinedLuts / 1000)}k LUT with one shared monitor —
-                    more than the whole chip
-                  </span>
-                </div>
-                <div className="h-3 bg-destructive/60 rounded-sm" />
-              </div>
-            </div>
+            <FpgaLutCapacityByteBarVisual />
             <p className="text-xs text-foreground/85 leading-relaxed">
               So the KV260 carries two profiles and loads one at a time: <strong>mldsa</strong> (two
               whole-signature ML-DSA-65 signers) or <strong>hashsig</strong> (a 4-lane Keccak engine

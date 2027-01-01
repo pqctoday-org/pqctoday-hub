@@ -18,6 +18,7 @@ import {
   KeyTakeaways,
 } from './FheContextSections'
 import { EvidenceCite } from './FheEvidenceCite'
+import { FheCustodyBoundaryVisual } from './HomomorphicEncryptionVisuals'
 import {
   COMPUTE_SERVICE_KMIP_REF,
   COMPUTE_SERVICE_LIMITS,
@@ -719,27 +720,7 @@ export const FheKeysOperationsSection: React.FC = () => (
         decryption inside FHE. TFHE-rs ships it for Kreyvium and AES-128-CTR (tfhe::transciphering);
         this workshop shows Kreyvium because it is cheaper:
       </p>
-      <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2 text-xs">
-        {[
-          'Client sends Kreyvium(data), and FHE(Kreyvium key) once',
-          'Server runs the Kreyvium keystream inside FHE',
-          'Result: FHE(data), never seen in the clear',
-          'Computation continues under FHE',
-        ].map((step, i, arr) => (
-          <React.Fragment key={step}>
-            <div className="flex-1 bg-background/50 rounded px-3 py-2 border border-border text-foreground">
-              <span className="font-bold text-primary mr-1">{i + 1}.</span>
-              {step}
-            </div>
-            {i < arr.length - 1 && (
-              <ArrowRight
-                size={14}
-                className="text-muted-foreground self-center rotate-90 md:rotate-0"
-              />
-            )}
-          </React.Fragment>
-        ))}
-      </div>
+      <FheCustodyBoundaryVisual />
       <p className="text-xs text-muted-foreground">
         This keeps uploads at plaintext size instead of FHE size. Use Kreyvium&apos;s 128-bit key:
         Trivium&apos;s 80-bit key falls below the federal minimum of 112 bits of security strength

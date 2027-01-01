@@ -6,6 +6,7 @@ import { Shield, Radio, Key, Lock, Server, ArrowRight } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { RoleButton } from '@/components/grammar'
+import { FiveGKeyBoundaryVisual, FiveGPqcReadinessLadderVisual } from './FiveGVisuals'
 
 interface FiveGIntroductionProps {
   onNavigateToSimulate: () => void
@@ -251,18 +252,9 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             </span>
           </div>
         </div>
-        <p className="text-foreground/80 leading-relaxed mt-3 text-sm">
-          CK and IK feed the 5G key hierarchy:{' '}
-          <code className="text-xs bg-muted px-1 rounded">KAUSF</code> (home network key){' '}
-          {' \u2192 '}
-          <code className="text-xs bg-muted px-1 rounded">KSEAF</code> (the anchor key for the
-          serving network) {' \u2192 '}
-          <code className="text-xs bg-muted px-1 rounded">KAMF</code> (key of the serving
-          network&apos;s AMF), and from <code className="text-xs bg-muted px-1 rounded">KAMF</code>{' '}
-          the NAS keys <code className="text-xs bg-muted px-1 rounded">KNASint / KNASenc</code> and
-          the radio-layer key <code className="text-xs bg-muted px-1 rounded">KgNB</code> are each
-          derived.
-        </p>
+        <div className="mt-4">
+          <FiveGKeyBoundaryVisual />
+        </div>
         <SectionQuestions section="aka" />
       </section>
 
@@ -449,6 +441,9 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             keys and a domain separator. SHA3-256 is applied separately inside the ANSI X9.63 KDF.
             Pure mode sets Z&nbsp;=&nbsp;Z_kem directly (no combination needed).
           </p>
+        </div>
+        <div className="mb-4">
+          <FiveGPqcReadinessLadderVisual />
         </div>
         <RoleButton
           emphasis="primary"

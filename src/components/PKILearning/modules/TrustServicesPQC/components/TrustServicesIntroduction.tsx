@@ -23,6 +23,10 @@ import {
   ARCHIVAL_WARNING,
   AGREED_MECHANISMS,
 } from '../data/trustServicesData'
+import {
+  EtsiHybridSuiteDecisionTreeVisual,
+  TrustServicesLtvTimelineVisual,
+} from './TrustServicesVisuals'
 
 interface Props {
   onNavigateToWorkshop: () => void
@@ -196,6 +200,7 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
             {ARCHIVAL_WARNING}
           </p>
         </div>
+        <TrustServicesLtvTimelineVisual />
         <Button variant="outline" onClick={onNavigateToWorkshop} className="text-sm">
           Model a signature&rsquo;s lifetime in the Workshop{' '}
           <ArrowRight size={14} className="ml-1" />
@@ -311,6 +316,7 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
             </p>
           </div>
         </div>
+        <EtsiHybridSuiteDecisionTreeVisual />
         <SectionQuestions section="suites-evolving" />
       </LearnSection>
 

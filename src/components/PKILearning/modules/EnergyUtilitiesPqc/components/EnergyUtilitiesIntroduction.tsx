@@ -15,6 +15,10 @@ import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { RoleButton } from '@/components/grammar'
+import {
+  EnergyGridTrustBoundaryVisual,
+  GridFramePayloadByteBarVisual,
+} from './EnergyUtilitiesVisuals'
 
 interface EnergyUtilitiesIntroductionProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -105,6 +109,7 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
             </ul>
           </div>
         </div>
+        <EnergyGridTrustBoundaryVisual />
         <SectionQuestions section="grid-threat-model" />
       </section>
 
@@ -167,6 +172,7 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
             </p>
           </div>
         </div>
+        <GridFramePayloadByteBarVisual />
         <SectionQuestions section="substation-and-scada" />
       </section>
 

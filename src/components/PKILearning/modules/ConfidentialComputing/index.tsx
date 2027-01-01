@@ -3,6 +3,7 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Cpu, ShieldCheck, Lock, Link2, AlertTriangle } from 'lucide-react'
 import { Introduction } from './components/Introduction'
+import { TeeTrustBoundaryVisual } from './components/ConfidentialComputingVisuals'
 import { ConfidentialComputingExercises } from './components/ConfidentialComputingExercises'
 import { TEEArchitectureExplorer } from './workshop/TEEArchitectureExplorer'
 import { AttestationWorkshop } from './workshop/AttestationWorkshop'
@@ -10,6 +11,7 @@ import { EncryptionMechanisms } from './workshop/EncryptionMechanisms'
 import { TEEHSMTrustedChannel } from './workshop/TEEHSMTrustedChannel'
 import { QuantumThreatMigration } from './workshop/QuantumThreatMigration'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -96,6 +98,13 @@ export const ConfidentialComputingModule: FC = () => (
     questions={SECTION_QUESTIONS}
     description="TEE architectures, remote attestation, memory encryption, TEE-HSM integration, and quantum threat analysis for confidential computing."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<TeeTrustBoundaryVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
+    )}
     exercises={(api) => (
       <ConfidentialComputingExercises
         onNavigateToWorkshop={api.goToWorkshop}

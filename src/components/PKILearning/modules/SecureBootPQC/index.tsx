@@ -4,6 +4,7 @@ import type { FC } from 'react'
 import { Shield, FileCode, Key, BarChart3, CheckCircle, ExternalLink, Timer } from 'lucide-react'
 import { Link } from 'react-router'
 import { SecureBootIntroduction } from './components/SecureBootIntroduction'
+import { SecureBootTrustBoundaryVisual } from './components/SecureBootVisuals'
 import { SecureBootExercises } from './components/SecureBootExercises'
 import { SecureBootChainAnalyzer } from './workshop/SecureBootChainAnalyzer'
 import { FirmwareSigningMigrator } from './workshop/FirmwareSigningMigrator'
@@ -12,6 +13,7 @@ import { FirmwareVendorMatrix } from './workshop/FirmwareVendorMatrix'
 import { AttestationFlowDesigner } from './workshop/AttestationFlowDesigner'
 import { BootVerifyLatencySimulator } from './workshop/BootVerifyLatencySimulator'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -112,6 +114,13 @@ export const SecureBootPQCModule: FC = () => (
     questions={SECTION_QUESTIONS}
     description="Migrate UEFI Secure Boot, firmware signing, and hardware root of trust to post-quantum cryptography. Covers ML-DSA-65 firmware signatures, TPM 2.0 key hierarchies, UEFI db/KEK/PK migration, and BIOS vendor roadmaps."
     learn={(api) => <SecureBootIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<SecureBootTrustBoundaryVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
+    )}
     exercises={(api) => (
       <SecureBootExercises
         onNavigateToWorkshop={api.goToWorkshop}

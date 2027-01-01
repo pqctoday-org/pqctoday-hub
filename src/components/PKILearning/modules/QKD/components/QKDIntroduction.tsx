@@ -8,6 +8,7 @@ import { Shield, Radio, Zap, AlertTriangle, Key, Server, Globe, Satellite } from
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { RoleButton } from '@/components/grammar'
+import { QkdBb84SequenceVisual, QkdHybridRelayBoundaryVisual } from './QKDVisuals'
 
 interface QKDIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -141,6 +142,9 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           and privacy amplification shortens the key to cut what an eavesdropper might know about
           it.
         </p>
+        <div className="mt-4">
+          <QkdBb84SequenceVisual />
+        </div>
         <SectionQuestions section="bb84" />
       </section>
 
@@ -495,31 +499,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           encapsulation standard), mixing them with HKDF (a hash-based key derivation function) so
           that security holds even if one source is compromised.
         </p>
-        <div className="space-y-1.5">
-          <div className="text-sm font-bold text-foreground mb-3">
-            Hybrid Key Derivation Pipeline
-          </div>
-          <div className="flex flex-col sm:flex-row items-center gap-2 text-xs text-muted-foreground">
-            <div className="bg-primary/10 border border-primary/30 rounded px-3 py-2 text-center">
-              <div className="font-bold text-primary">Quantum Channel</div>
-              <div>QKD Secret (BB84)</div>
-            </div>
-            <div className="type-block-title text-muted-foreground">+</div>
-            <div className="bg-primary/10 border border-primary/30 rounded px-3 py-2 text-center">
-              <div className="font-bold text-primary">Classical Channel</div>
-              <div>ML-KEM-768 Secret</div>
-            </div>
-            <div className="type-block-title text-muted-foreground">&rarr;</div>
-            <div className="bg-success/10 border border-success/30 rounded px-3 py-2 text-center">
-              <div className="font-bold text-success">HKDF-Extract</div>
-              <div>Hybrid Secret Key</div>
-            </div>
-          </div>
-          <p className="text-xs text-muted-foreground mt-3">
-            The combined key is secure as long as either the QKD channel OR the ML-KEM exchange
-            remains unbroken — defense in depth.
-          </p>
-        </div>
+        <QkdHybridRelayBoundaryVisual />
         <SectionQuestions section="integration" />
       </section>
 

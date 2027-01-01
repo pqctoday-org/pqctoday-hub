@@ -8,6 +8,8 @@ import { SuiteComparator } from './workshop/SuiteComparator'
 import { MandateExplorer } from './workshop/MandateExplorer'
 import { FpkiProfilePair } from './workshop/FpkiProfilePair'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
+import { GovDefenseMandateTimelineVisual } from './components/GovernmentDefenseVisuals'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -65,6 +67,13 @@ export const GovernmentDefensePQCModule: FC = () => (
     description="CNSA 2.0 and its dated mandates, National Security Systems and CSfC, Federal PKI and the draft post-quantum certificate profile, and the procurement rules that push all of it down the supply chain."
     learn={(api) => (
       <GovernmentDefenseIntroduction onNavigateToWorkshop={() => api.goToWorkshop(1)} />
+    )}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<GovDefenseMandateTimelineVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
     )}
     exercises={(api) => (
       <GovernmentDefenseExercises onNavigateToWorkshop={(step) => api.goToWorkshop(step ?? 0)} />

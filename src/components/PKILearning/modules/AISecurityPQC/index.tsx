@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { Introduction } from './components/Introduction'
 import { AISecurityExercises } from './components/AISecurityExercises'
+import { AiPipelineBoundaryMap } from './components/AISecurityVisuals'
 import { DataProtectionAnalyzer } from './workshop/DataProtectionAnalyzer'
 import { DataAuthenticityVerifier } from './workshop/DataAuthenticityVerifier'
 import { ModelWeightVault } from './workshop/ModelWeightVault'
@@ -20,6 +21,7 @@ import { AgenticCommerceSimulator } from './workshop/AgenticCommerceSimulator'
 import { Agent2AgentProtocol } from './workshop/Agent2AgentProtocol'
 import { ScaleEncryptionPlanner } from './workshop/ScaleEncryptionPlanner'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -133,6 +135,7 @@ export const AISecurityPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
     questions={SECTION_QUESTIONS}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<AiPipelineBoundaryMap />} />}
     description="Quantum threats to AI systems — data pipeline protection, model weight security, agent authentication, agentic commerce, and encryption at scale."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

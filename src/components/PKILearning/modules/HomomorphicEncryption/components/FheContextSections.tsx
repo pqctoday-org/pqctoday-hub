@@ -5,6 +5,7 @@ import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { findStandard } from '@/data/standardsRegistry'
 import { Gauge, Lightbulb, ListChecks, Scale, Sparkles } from 'lucide-react'
 import { EvidenceCite } from './FheEvidenceCite'
+import { FheStandardsLadderVisual } from './HomomorphicEncryptionVisuals'
 import {
   FHE_ACCELERATION,
   FHE_COMPILERS,
@@ -667,6 +668,8 @@ export const FheStandardsSection: React.FC = () => (
         educational mechanisms. They are outside any FIPS 140-3 approved mode and are not certified.
       </p>
     </div>
+
+    <FheStandardsLadderVisual />
   </div>
 )
 

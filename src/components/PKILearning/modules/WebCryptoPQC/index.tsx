@@ -5,10 +5,12 @@ import type { FC } from 'react'
 import { Gauge, Radar, Scale } from 'lucide-react'
 import { WebCryptoPQCIntroduction } from './components/WebCryptoPQCIntroduction'
 import { WebCryptoPQCExercises } from './components/WebCryptoPQCExercises'
+import { WebCryptoCookieSizeVisual } from './components/WebCryptoPQCVisuals'
 import { FeatureDetection } from './workshop/FeatureDetection'
 import { NativeOrFallback } from './workshop/NativeOrFallback'
 import { SizeCheck } from './workshop/SizeCheck'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -63,6 +65,7 @@ export const WebCryptoPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
     questions={SECTION_QUESTIONS}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<WebCryptoCookieSizeVisual />} />}
     description="Post-quantum algorithms in browsers and JavaScript runtimes: the Web Cryptography API, what each runtime supports, native first with a tested fallback, and planning a web PQC change."
     learn={(api) => <WebCryptoPQCIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

@@ -19,6 +19,7 @@ import { CalendarClock, ExternalLink, HelpCircle, Lightbulb, ShieldAlert } from 
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { getStandard, type StandardRef } from '@/data/standardsRegistry'
 import { ANCHOR_SCENARIO } from '@/components/PKILearning/modules/CryptoProductCertification/data/anchorScenario'
+import { PciPqcClaimLadderVisual, PciStackBoundaryVisual } from '../PciCertificationVisuals'
 import {
   PCI_AS_OF_LABEL,
   PCI_OPEN_QUESTIONS,
@@ -569,6 +570,8 @@ export const PciPqcTruth = () => (
     </Panel>
 
     <OpenQ id="crypto-guidance-pqc" />
+
+    <PciPqcClaimLadderVisual />
   </Prose>
 )
 
@@ -610,6 +613,8 @@ export const PciOperatingStack = () => (
       <PciCite refKey="p2peProgram" label="P2PE program page" />{' '}
       <PciPlainCite sourceKey="kmoProgramPage" /> <AsOf />
     </p>
+
+    <PciStackBoundaryVisual />
 
     <h3 className="type-block-title">What this module does not state</h3>
     <p>

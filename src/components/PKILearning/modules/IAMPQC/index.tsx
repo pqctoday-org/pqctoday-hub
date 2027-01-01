@@ -3,6 +3,7 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { UserCheck, Key, Database, BarChart3, Shield, ArrowRightLeft } from 'lucide-react'
 import { IAMPQCIntroduction } from './components/IAMPQCIntroduction'
+import { ZeroTrustIdentityBoundaryMap } from './components/IAMPQCVisuals'
 import { IAMPQCExercises } from './components/IAMPQCExercises'
 import { IAMCryptoInventory } from './workshop/IAMCryptoInventory'
 import { TokenMigrationLab } from './workshop/TokenMigrationLab'
@@ -11,6 +12,7 @@ import { VendorReadinessScorer } from './workshop/VendorReadinessScorer'
 import { ZeroTrustIdentityArchitect } from './workshop/ZeroTrustIdentityArchitect'
 import { IdentityProxySimulator } from './workshop/IdentityProxySimulator'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 const PARTS: WorkshopPart[] = [
@@ -107,6 +109,7 @@ export const IAMPQCModule: FC = () => (
     questions={SECTION_QUESTIONS}
     description="Migrate enterprise IAM systems to quantum-safe cryptography: JWT/SAML token signing, Active Directory, LDAP, vendor roadmaps, and zero trust identity architecture."
     learn={(api) => <IAMPQCIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<ZeroTrustIdentityBoundaryMap />} />}
     exercises={(api) => (
       <IAMPQCExercises
         onNavigateToWorkshop={api.goToWorkshop}

@@ -3,6 +3,7 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Map, Database, RefreshCw, Cloud, GitBranch } from 'lucide-react'
 import { SecretsManagementIntroduction } from './components/SecretsManagementIntroduction'
+import { VaultDynamicSecretSequence } from './components/SecretsManagementVisuals'
 import { SecretsManagementExercises } from './components/SecretsManagementExercises'
 import { SecretsArchitectureMapper } from './workshop/SecretsArchitectureMapper'
 import { VaultPQCSimulator } from './workshop/VaultPQCSimulator'
@@ -10,6 +11,7 @@ import { RotationPolicyDesigner } from './workshop/RotationPolicyDesigner'
 import { CloudSecretsComparator } from './workshop/CloudSecretsComparator'
 import { PipelineIntegrationLab } from './workshop/PipelineIntegrationLab'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import manifest from './manifest'
 
 // Exported for the render tests that pin frame wording.
@@ -94,6 +96,7 @@ export const SecretsManagementPQCModule: FC = () => (
     questions={SECTION_QUESTIONS}
     description="Master PQC migration for secrets managers: classify secrets by risk, compare Vault transit operations with an application-side ML-KEM envelope, design rotation policies, and integrate into CI/CD pipelines."
     learn={(api) => <SecretsManagementIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<VaultDynamicSecretSequence />} />}
     exercises={(api) => (
       <SecretsManagementExercises
         onNavigateToWorkshop={api.goToWorkshop}

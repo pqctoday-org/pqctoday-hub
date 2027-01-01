@@ -25,6 +25,10 @@ import {
 import { FEDERAL_MANDATES, FPKI_PROFILE_PAIR } from '../data/mandateData'
 import { SourcedLearnSection } from '@/components/PKILearning/common/SourcedSection'
 import { COMSEC_POLICY_SECTION } from '../data/comsecPolicySection'
+import {
+  GovDefenseMandateTimelineVisual,
+  GovProcurementDecisionTreeVisual,
+} from './GovernmentDefenseVisuals'
 
 interface Props {
   onNavigateToWorkshop: () => void
@@ -136,6 +140,8 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
           the October 2026 CNSA 2.0 FAQ (Ver. 2.2) — not from the 2022 advisory, which carried a
           different, per-equipment-type timetable running from 2025 to 2033.
         </p>
+
+        <GovDefenseMandateTimelineVisual />
 
         <ol className="space-y-3">
           {CNSA_MILESTONES.map((m) => (
@@ -385,6 +391,7 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
           </Link>{' '}
           — this section covers only what is specific to federal acquisition.
         </p>
+        <GovProcurementDecisionTreeVisual />
         <SectionQuestions section="procurement" />
       </LearnSection>
 

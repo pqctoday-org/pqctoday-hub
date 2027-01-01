@@ -19,6 +19,10 @@ import {
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { TagChip, RoleButton } from '@/components/grammar'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
+import {
+  TeeHsmKeyReleaseSequenceVisual,
+  TeeTrustBoundaryVisual,
+} from './ConfidentialComputingVisuals'
 import { TEE_ARCHITECTURES } from '../data/teeArchitectureData'
 import {
   MEMORY_ENCRYPTION_ENGINES,
@@ -339,32 +343,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </p>
 
             {/* Attestation flow diagram */}
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <h3 className="type-block-title mb-3">Attestation Trust Chain</h3>
-              <div className="flex flex-col sm:flex-row items-center gap-2 text-xs font-mono text-foreground justify-center">
-                <div className="bg-primary/10 border border-primary/30 rounded px-4 py-2 text-center">
-                  Enclave
-                  <div className="type-small text-muted-foreground font-sans">Generate Report</div>
-                </div>
-                <ArrowRight size={14} className="text-muted-foreground sm:rotate-0 rotate-90" />
-                <div className="bg-primary/10 border border-primary/30 rounded px-4 py-2 text-center">
-                  Platform
-                  <div className="type-small text-muted-foreground font-sans">Sign evidence</div>
-                </div>
-                <ArrowRight size={14} className="text-muted-foreground sm:rotate-0 rotate-90" />
-                <div className="bg-primary/10 border border-primary/30 rounded px-4 py-2 text-center">
-                  Attestation Service
-                  <div className="type-small text-muted-foreground font-sans">Verify Chain</div>
-                </div>
-                <ArrowRight size={14} className="text-muted-foreground sm:rotate-0 rotate-90" />
-                <div className="bg-status-success/10 border border-status-success/30 rounded px-4 py-2 text-center font-bold">
-                  Relying Party
-                  <div className="type-small text-muted-foreground font-sans font-normal">
-                    Trust Decision
-                  </div>
-                </div>
-              </div>
-            </div>
+            <TeeTrustBoundaryVisual />
 
             {/* Attestation flows table */}
             <h3 className="type-block-title">
@@ -581,31 +560,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </p>
 
             {/* Architecture diagram */}
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <h3 className="type-block-title mb-3">TEE-HSM Communication Architecture</h3>
-              <div className="flex flex-col sm:flex-row items-center gap-2 text-xs font-mono text-foreground justify-center">
-                <div className="bg-primary/10 border border-primary/30 rounded px-4 py-2 text-center">
-                  TEE / Enclave
-                  <div className="type-small text-muted-foreground font-sans">
-                    Attestation Report
-                  </div>
-                </div>
-                <div className="flex flex-col items-center gap-0.5">
-                  <ArrowRight size={14} className="text-muted-foreground sm:rotate-0 rotate-90" />
-                  <span className="type-small text-primary font-sans font-bold">TLS 1.3</span>
-                  <ArrowRight
-                    size={14}
-                    className="text-muted-foreground sm:rotate-180 -rotate-90"
-                  />
-                </div>
-                <div className="bg-status-success/10 border border-status-success/30 rounded px-4 py-2 text-center font-bold">
-                  HSM
-                  <div className="type-small text-muted-foreground font-sans font-normal">
-                    Key Provisioning
-                  </div>
-                </div>
-              </div>
-            </div>
+            <TeeHsmKeyReleaseSequenceVisual />
 
             {/* Mutual attestation */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

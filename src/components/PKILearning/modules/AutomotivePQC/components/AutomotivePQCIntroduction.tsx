@@ -27,6 +27,7 @@ import { EstimateNote } from '@/components/ui/EstimateNote'
 import { SourcedLearnSection } from '@/components/PKILearning/common/SourcedSection'
 import { SYSTEM_LIFE_CYCLES_SECTION } from '../data/systemLifeCyclesSection'
 import { RoleButton } from '@/components/grammar'
+import { AutomotiveZonalBoundaryVisual, DigitalCarKeySequenceVisual } from './AutomotiveVisuals'
 
 // -- Introduction Component --------------------------------------------------
 
@@ -154,6 +155,8 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             4.3) or by sizing messages to the path MTU. How a large signature is split depends on
             the protocol&rsquo;s framing.
           </p>
+
+          <AutomotiveZonalBoundaryVisual />
         </div>
         <ReaderSubsection subsectionId="sae-j3016-autonomy-levels">
           <div className="glass-panel p-4 border-l-4 border-primary/50">
@@ -1073,55 +1076,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             the PQC handshake.
           </p>
 
-          <h3 className="type-block-title">Owner-to-Friend Key Sharing Flow</h3>
-          <div className="glass-panel p-4">
-            <div className="space-y-3 text-xs text-muted-foreground">
-              <div className="flex items-start gap-3">
-                <span className="shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold type-small">
-                  1
-                </span>
-                <p>
-                  <strong className="text-foreground">Owner initiates share</strong> &mdash; OEM app
-                  generates a sharing invitation containing the vehicle&rsquo;s public key and
-                  access policy (time window, geofence, feature restrictions).
-                </p>
-              </div>
-              <div className="flex items-start gap-3">
-                <span className="shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold type-small">
-                  2
-                </span>
-                <p>
-                  <strong className="text-foreground">Friend&rsquo;s device enrolls</strong> &mdash;
-                  Friend’s phone generates a digital key pair, the owner’s device signs (approves)
-                  the friend’s public key, and the necessary approvals are obtained from the vehicle
-                  OEM server.
-                </p>
-              </div>
-              <div className="flex items-start gap-3">
-                <span className="shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold type-small">
-                  3
-                </span>
-                <p>
-                  <strong className="text-foreground">Vehicle verifies credential</strong> &mdash;
-                  On first NFC/BLE contact, the vehicle verifies the approvals on the friend&rsquo;s
-                  key, including the owner&rsquo;s signature, and the owner&rsquo;s access policy.
-                  All signatures must be PQC, because once a CRQC exists an attacker could forge new
-                  shared keys that the vehicle would still accept.
-                </p>
-              </div>
-              <div className="flex items-start gap-3">
-                <span className="shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold type-small">
-                  4
-                </span>
-                <p>
-                  <strong className="text-foreground">Revocation</strong> &mdash; Owner revokes
-                  access via the OEM app. Vehicle receives revocation update via OTA or at next
-                  cloud sync. PQC-signed revocation lists prevent forgery of &ldquo;keep
-                  access&rdquo; messages.
-                </p>
-              </div>
-            </div>
-          </div>
+          <DigitalCarKeySequenceVisual />
         </div>
         <SectionQuestions section="digital-car-key" />
       </LearnSection>

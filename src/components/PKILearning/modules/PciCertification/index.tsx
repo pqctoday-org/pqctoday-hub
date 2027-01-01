@@ -4,9 +4,11 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { ClipboardCheck } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { CertIntroduction } from '@/components/PKILearning/modules/CryptoProductCertification/components/CertIntroduction'
 import { CertExercises } from '@/components/PKILearning/modules/CryptoProductCertification/components/CertExercises'
 import { SECTION_COMPONENTS } from './components/sectionRegistry'
+import { PciStackBoundaryVisual } from './components/PciCertificationVisuals'
 import { STEP_COMPONENTS } from './workshop/stepRegistry'
 import { ALL_EXERCISES } from './data/allExercises'
 import rawManifest from './manifest'
@@ -46,6 +48,13 @@ export const PciCertificationModule: FC = () => (
   <ModuleShell
     manifest={manifest}
     questions={SECTION_QUESTIONS}
+    visual={(api) => (
+      <ModuleVisualTab
+        moduleId={manifest.id}
+        diagram={<PciStackBoundaryVisual />}
+        onOpenWorkshop={() => api.goToWorkshop()}
+      />
+    )}
     description={`PCI PTS HSM and the payment operating stack in depth: what a device approval proves, how to read it, and what adding post-quantum cryptography changes for a payment HSM. Start with ${fundamentalsManifest.title} for what every scheme shares; FIPS 140-3 is covered in ${fips140Manifest.title}.`}
     learn={(api) => (
       <CertIntroduction

@@ -12,6 +12,10 @@ import {
   FIVE_HW_QUESTIONS,
 } from '../data/custodyPqcData'
 import { RoleButton } from '@/components/grammar'
+import {
+  CustodyMigrationSwimlaneVisual,
+  HardwareWalletClaimLadderVisual,
+} from './CustodyPqcVisuals'
 
 interface IntroProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -350,6 +354,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             ))}
           </ul>
         </ReadingNote>
+        <HardwareWalletClaimLadderVisual />
         <SectionQuestions section="pq-hardware-wallets" />
       </section>
 
@@ -499,6 +504,8 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             regulatory frameworks.
           </li>
         </ol>
+
+        <CustodyMigrationSwimlaneVisual />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <ClaimLine id="DA-11.3a" chip="Phase 0 · Discovery" />

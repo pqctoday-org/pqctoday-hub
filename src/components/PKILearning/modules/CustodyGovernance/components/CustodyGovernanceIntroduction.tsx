@@ -28,6 +28,10 @@ import {
   US_FEDERAL_CONTEXT_BAND,
 } from '../data/custodyGovernanceData'
 import { TagChip, RoleButton } from '@/components/grammar'
+import {
+  CustodyAssuranceLadderVisual,
+  HardwarePolicyDecisionTreeVisual,
+} from './CustodyGovernanceVisuals'
 
 interface IntroductionProps {
   onNavigateToWorkshop: (stepIndex?: number) => void
@@ -226,6 +230,12 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
               </div>
             </ReaderSubsection>
           ))}
+          <ReaderSubsection
+            subsectionId="hardware-policy-decision-tree"
+            title="Decision Path: Testing Hardware Policy Claims"
+          >
+            <HardwarePolicyDecisionTreeVisual />
+          </ReaderSubsection>
         </SubsectionSteps>
         <SectionQuestions section="evaluation-questions" />
       </section>
@@ -377,6 +387,12 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
                 <ClaimLine id="DA-18.14-pq-hkma" chip="Optional · Custody PQC Migration" />
               </div>
             </div>
+          </ReaderSubsection>
+          <ReaderSubsection
+            subsectionId="custody-assurance-ladder"
+            title="Assurance & Regulatory Evidence Ladder"
+          >
+            <CustodyAssuranceLadderVisual />
           </ReaderSubsection>
 
           <div className="flex justify-end">

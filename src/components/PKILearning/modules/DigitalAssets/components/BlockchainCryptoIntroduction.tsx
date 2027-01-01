@@ -15,6 +15,7 @@ import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteB
 import { SourcedSectionPanel } from '@/components/PKILearning/common/SourcedSection'
 import { AIR_GAPPED_VAULT_SECTION } from '../data/airGappedVaultSection'
 import { RoleButton } from '@/components/grammar'
+import { ChainAddressExposureTreeVisual, HdWalletBoundaryVisual } from './DigitalAssetsVisuals'
 
 interface BlockchainCryptoIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -138,30 +139,7 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           blockchain then applies a different hashing and encoding pipeline to derive the final
           address:
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border font-mono text-sm space-y-3">
-          <div>
-            <span className="text-primary font-bold">Bitcoin</span>
-            <span className="text-muted-foreground ml-3 text-xs">
-              PubKey &rarr; <CryptoTerm term="sha256" /> &rarr; <CryptoTerm term="ripemd160" />{' '}
-              &rarr; <CryptoTerm term="base58check" /> &rarr;{' '}
-              <code className="text-primary">1...</code>
-            </span>
-          </div>
-          <div>
-            <span className="text-accent font-bold">Ethereum</span>
-            <span className="text-muted-foreground ml-3 text-xs">
-              PubKey (uncompressed, 64 B) &rarr; <CryptoTerm term="keccak256" /> &rarr; Last 20 B
-              &rarr; <CryptoTerm term="eip55" /> &rarr; <code className="text-accent">0x...</code>
-            </span>
-          </div>
-          <div>
-            <span className="text-success font-bold">Solana</span>
-            <span className="text-muted-foreground ml-3 text-xs">
-              PubKey (32 B) &rarr; <CryptoTerm term="base58" /> encoding &rarr; Address = public key
-              itself
-            </span>
-          </div>
-        </div>
+        <ChainAddressExposureTreeVisual />
         <p className="text-xs text-muted-foreground mt-3">
           Bitcoin addresses that start with 1 hash the key twice (SHA-256, then RIPEMD-160) to get a
           20 B hash before encoding, while Taproot addresses (bc1p) encode a 32 B public key
@@ -294,6 +272,9 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
               </tr>
             </tbody>
           </table>
+        </div>
+        <div className="mt-4">
+          <HdWalletBoundaryVisual />
         </div>
         <CryptoTermsNote terms={['bip39', 'bip32', 'bip44', 'slip0010']} />
         <SectionQuestions section="hd-wallets" />

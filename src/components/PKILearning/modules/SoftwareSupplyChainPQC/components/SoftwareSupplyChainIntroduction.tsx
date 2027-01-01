@@ -9,6 +9,10 @@ import { LearnSection, useActiveLearnPath } from '@/components/PKILearning/commo
 import { CHAIN_LINKS, NEIGHBOUR_TOPICS } from '../data/chainData'
 import { STATUS_GROUPS, STATUS_LABELS } from '../data/statusMapData'
 import { ClaimLine, ReadingNote } from './ClaimLine'
+import {
+  SupplyChainStatusLadderVisual,
+  VerifierTransitionDecisionTree,
+} from './SoftwareSupplyChainVisuals'
 
 interface Props {
   onNavigateToWorkshop: () => void
@@ -140,6 +144,9 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
             not describe other editions of the same document.
           </p>
         </ReadingNote>
+
+        <SupplyChainStatusLadderVisual />
+
         <SectionQuestions section="status" />
       </LearnSection>
 
@@ -294,6 +301,8 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
             </li>
           </ul>
         </ReadingNote>
+
+        <VerifierTransitionDecisionTree />
 
         <Button variant="outline" onClick={onNavigateToWorkshop} className="text-sm">
           Plan a transition in the Workshop <ArrowRight size={14} className="ml-1" />

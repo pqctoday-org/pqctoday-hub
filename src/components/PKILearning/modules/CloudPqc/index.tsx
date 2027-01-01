@@ -3,7 +3,9 @@ import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Layers, CloudCog, ShieldAlert, ClipboardCheck } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
 import { CloudPqcIntroduction } from './components/CloudPqcIntroduction'
+import { CloudSharedResponsibilityMap } from './components/CloudPqcVisuals'
 import { CloudPqcExercises } from './components/CloudPqcExercises'
 import { CloudEstateMapper } from './workshop/CloudEstateMapper'
 import { ProviderCapabilityMatrix } from './workshop/ProviderCapabilityMatrix'
@@ -80,6 +82,7 @@ export const CloudPqcModule: FC = () => (
     questions={SECTION_QUESTIONS}
     description="Plan and verify post-quantum migration across AWS, Azure, GCP, and SaaS: shared-responsibility boundaries, hybrid edge/origin TLS, cloud KMS/BYOK constraints, and vendor evidence scoping."
     learn={(api) => <CloudPqcIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    visual={<ModuleVisualTab moduleId={manifest.id} diagram={<CloudSharedResponsibilityMap />} />}
     exercises={(api) => (
       <CloudPqcExercises
         onNavigateToWorkshop={api.goToWorkshop}
