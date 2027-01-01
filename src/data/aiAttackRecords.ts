@@ -886,21 +886,19 @@ export function aiAttackById(id: string): AiAttackRecord | undefined {
   return AI_ATTACK_RECORDS.find((r) => r.id === id)
 }
 
-/** The records that retell or are retold by a City story: named by the record, or the same source. */
+/** The records a City story retells: those that name it. A shared source is not enough, because one
+ *  report can hold many cases. */
 export function aiAttacksForStory(
-  story: { id: string; kind: string; recordId?: string },
+  story: { id: string; kind: string },
   records: readonly AiAttackRecord[] = AI_ATTACK_RECORDS
 ): AiAttackRecord[] {
   if (story.kind !== 'ai') return []
-  return records.filter(
-    (r) =>
-      r.storyIds.includes(story.id) || (!!story.recordId && r.libraryRecordId === story.recordId)
-  )
+  return records.filter((r) => r.storyIds.includes(story.id))
 }
 
 /** The published incident an AI story is based on, if any; a research record is not a reported case. */
 export function reportedCaseForStory(
-  story: { id: string; kind: string; recordId?: string },
+  story: { id: string; kind: string },
   records: readonly AiAttackRecord[] = AI_ATTACK_RECORDS
 ): AiAttackRecord | undefined {
   return aiAttacksForStory(story, records).find((r) => r.basis === 'incident')

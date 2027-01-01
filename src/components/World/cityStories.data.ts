@@ -2763,7 +2763,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'No post-quantum signature protects standard accounts yet. Ethereum’s roadmap page describes a planned upgrade that would let each account switch to one without waiting for everyone to change at once. No quantum computer today can carry out this attack, and the page says owners do not need to act yet.',
+        text: 'No post-quantum signature protects standard accounts yet. Ethereum’s developers plan to let each account use a new kind of signature in a later upgrade, called Bogotá, which has no confirmed date. Each owner would still have to make the switch. No quantum computer today can carry out this attack.',
         role: 'architect',
         lesson: 'digital-assets',
         image: 'ethereum_account-fix.webp',

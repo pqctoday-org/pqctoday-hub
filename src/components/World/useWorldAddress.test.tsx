@@ -142,10 +142,10 @@ describe('the World address in the browser history', () => {
 
   it('adds a step for a phone tab and for a tour stop, so Back goes to the one before', async () => {
     const w = await open('/world?level=city')
-    await w.run(() => w.world().setPhonePlace({ tab: 'tour', stop: 1 }))
-    await w.run(() => w.world().setPhonePlace({ tab: 'tour', stop: 2 }))
+    await w.run(() => w.world().setPhonePlace({ tab: 'tour', stop: 'bank' }))
+    await w.run(() => w.world().setPhonePlace({ tab: 'tour', stop: 'hospital-pharmacy' }))
     expect(w.steps()).toBe(2)
-    expect(query().get('stop')).toBe('2')
+    expect(query().get('stop')).toBe('hospital-pharmacy')
     w.unmount()
   })
 

@@ -2,6 +2,7 @@
 // The Globe's link to cryptography. Each kind of site on the Globe (a layer) is matched to the City
 // building that stands for it; what protects it, and what a break would mean, are then read from the
 // same records the City shows: the Industry Landscape use cases of that building and its room.
+import { stageOf, type LandscapeStage } from '@/components/Algorithms/landscapeStage'
 import { CRYPTO_MECHANISMS, type MechanismKind } from '@/data/cryptoMechanisms'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import type { ThreatData } from '@/data/threatsData'
@@ -242,10 +243,11 @@ export function mechanism(m: string): string {
 
 const NOTHING_TO_REPLACE = 'no public-key cryptography a quantum computer breaks'
 
-const MIGRATION: Record<IndustryUseCase['migrationStatus'], string> = {
+const MIGRATION: Record<LandscapeStage, string> = {
   production: 'already post-quantum',
   pilot: 'post-quantum being tested',
-  draft: 'post-quantum standards being drafted',
+  published: 'post-quantum standard published, no use found yet',
+  'in-draft': 'post-quantum standards being drafted',
   none: 'no post-quantum migration yet',
 }
 
@@ -373,7 +375,7 @@ export function describeUse(u: IndustryUseCase): GlobeUse {
     source: steps.source,
     today: u.classicalMechanisms.map(mechanism),
     fix: u.pqcMechanisms.map(mechanism),
-    status: isQuantumBroken(u) ? MIGRATION[u.migrationStatus] : NOTHING_TO_REPLACE,
+    status: isQuantumBroken(u) ? MIGRATION[stageOf(u)] : NOTHING_TO_REPLACE,
     exposed: isQuantumExposed(u),
   }
 }

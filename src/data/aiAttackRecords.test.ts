@@ -142,6 +142,9 @@ describe('AI attack records', () => {
     expect(reportedCaseForStory(storyById('server-ai')!)?.id).toBe('AI-CROS-002')
     for (const id of ['drone_link_ai', 'v2x_ai', 'robot_fleet_ai', 'cab_fleet_control_ai'])
       expect(reportedCaseForStory(storyById(id)!), id).toBeUndefined()
+    // Their report holds many cases, and the records made from it tell other ones.
+    for (const id of ['government-ai', 'software-ai'])
+      expect(aiAttacksForStory(storyById(id)!), id).toEqual([])
     // A story marked as research or a forecast is never also shown as a reported case.
     for (const r of AI_ATTACK_RECORDS.filter((x) => x.basis === 'incident'))
       for (const id of r.storyIds) expect(storyById(id)?.basis, `${r.id}: ${id}`).toBeUndefined()
@@ -180,12 +183,12 @@ describe('AI attack records', () => {
     expect(loadAiAttackRecords([])).toEqual([])
   })
 
-  it('joins an AI story to its records by story id or by source, never another kind of story', () => {
+  it('joins an AI story only to the records that name it, not to others of the same report', () => {
     const records = [fixture({ id: 'x', storyIds: ['s1'] }), fixture({ id: 'y' })]
     const ids = (s: Parameters<typeof aiAttacksForStory>[0]) =>
       aiAttacksForStory(s, records).map((r) => r.id)
     expect(ids({ id: 's1', kind: 'ai' })).toEqual(['x'])
-    expect(ids({ id: 's2', kind: 'ai', recordId: 'LIB-1' })).toEqual(['x', 'y'])
+    expect(ids({ id: 's2', kind: 'ai' })).toEqual([])
     expect(ids({ id: 's1', kind: 'quantum' })).toEqual([])
     expect(ids({ id: 's3', kind: 'ai' })).toEqual([])
   })
