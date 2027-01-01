@@ -46,7 +46,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Hash-based SLH-DSA is more conservative for 30-year PDF archives because it relies only on hash functions, while lattice-based ML-DSA is smaller and much faster.',
       'NIST standardized ML-DSA (FIPS 204) as its primary signature standard and SLH-DSA (FIPS 205) on a different math approach as a backup if ML-DSA proves vulnerable.',
       'The UK National Cyber Security Centre notes that hash-based signatures like SLH-DSA are unsuitable for general use because their signatures are large and much slower than ML-DSA.',
-      'ETSI TS 119 312 recommends pure ML-DSA and pure SLH-DSA for PDF signatures, and recommends hash-based schemes such as SLH-DSA for long-term archive time-stamping.',
+      'ETSI TS 119 312 V2.2.1 lists both for PDF signatures, but says ML-DSA should be combined with a classical signature; for time-stamps kept for more than 20 years, it recommends SLH-DSA, LMS, XMSS or a hybrid scheme.',
     ],
   },
   {
@@ -58,7 +58,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'A post-quantum time-stamping authority signs a hash covering the PDF, old RSA signature, and prior validation data, proving they existed before RSA broke.',
       'ETSI EN 319 142-1 specifies that a PDF Document Time-stamp hashes the entire document bytes, including embedded certificates and revocation records, excluding only the new timestamp itself.',
       'RFC 4998 explains that archive timestamps are renewed before earlier algorithms weaken by hashing and timestamping the existing evidence under a newer timestamp.',
-      'ETSI TS 119 312 states that applying quantum-safe archive timestamps proactively allows later re-verification even after classical algorithms like RSA become insecure, stopping backdated forgeries.',
+      'ETSI TS 119 312 V2.2.1 says that applying preservation measures in time keeps a signature possible to validate, and keeps proof that the signed data existed, even when the original algorithms are no longer secure; renewed evidence can use hash-based or hybrid signatures.',
     ],
   },
   {
@@ -68,7 +68,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Do organizations need to re-sign a 20-year PDF archive, or is a post-quantum archive timestamp enough?',
     answer: [
       "Applying a post-quantum archive timestamp before existing algorithms weaken is enough when prior validation data is intact, so re-signing with the original signers' keys is unnecessary.",
-      'ETSI TS 119 312 explains that an already verified signature can be maintained over decades by archiving its validation data and adding quantum-safe archive timestamps.',
+      'ETSI TS 119 312 V2.2.1 says that applying preservation measures in time keeps an old signature possible to validate even when its original algorithms are no longer secure; for evidence meant to last more than 20 years, for example, the renewal can use hash-based or hybrid signatures.',
       'RFC 4998 states that simple timestamp renewal hashes and timestamps an existing archive timestamp with a new one when the public-key algorithm is losing security.',
       'ETSI EN 319 142-1 notes that PAdES-B-LTA signatures may incorporate additional document timestamps after embedding all required certificates and revocation data.',
     ],

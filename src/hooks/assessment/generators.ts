@@ -14,6 +14,7 @@ import type {
 import { getMaxSensitivity, getMaxRetentionYears, getIndustryRetentionDefault } from './scoring'
 import type { Cswp39StepId } from '@/data/cswp39ZoneData'
 import { INDUSTRY_TO_THREATS_MAP } from '@/data/personaConfig'
+import { canonicalThreatIndustry, isThreatSector } from '@/data/threatRowRules'
 import { formatDriver } from '@/data/driverLabels'
 
 /** Names the CRQC planning assumption used for an exposure window. Jurisdiction
@@ -58,14 +59,14 @@ export function buildAlgorithmHighlightUrl(algorithms: string[]): string {
  * ("Healthcare", "Technology", …) are not Threats-page labels, so they are
  * mapped through INDUSTRY_TO_THREATS_MAP (the same map the Threats dashboard
  * uses for the persona store) and joined comma-separated. A value that is
- * already a Threats label passes through; one that maps to nothing ("Other")
- * links to the unfiltered page rather than an empty filter.
+ * already a Threats label (or an older one) is linked by its current name; one the
+ * page does not have ("Other") links to the unfiltered page rather than an empty filter.
  */
 export function buildThreatsUrl(industry?: string): string {
   if (!industry) return '/threats'
   const labels = Object.prototype.hasOwnProperty.call(INDUSTRY_TO_THREATS_MAP, industry)
     ? (INDUSTRY_TO_THREATS_MAP[industry] ?? []) // eslint-disable-line security/detect-object-injection
-    : [industry]
+    : [canonicalThreatIndustry(industry)].filter(isThreatSector)
   if (labels.length === 0) return '/threats'
   return `/threats?industry=${encodeURIComponent(labels.join(','))}`
 }

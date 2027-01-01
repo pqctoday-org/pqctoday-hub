@@ -34,10 +34,14 @@ describe('Sourced publication day and after-year policy in transition consumers'
     expect(screen.getAllByText(selected[0].deprecationDate).length).toBeGreaterThan(0)
     expect(screen.queryByText('2024-01-01')).not.toBeInTheDocument()
     // The after-year policy names its source and keeps the scoped note on hover.
-    expect(screen.getByText(/NIST IR 8547 \(final\)/).closest('[title]')).toHaveAttribute(
-      'title',
-      expect.stringContaining('after 2030')
-    )
+    const titledDateCell = screen
+      .getAllByText(selected[0].deprecationDate)
+      .map((el) => el.closest('[title]'))
+      .find(Boolean)
+    expect(titledDateCell).toHaveAttribute('title', expect.stringContaining('after 2030'))
+    expect(
+      screen.getAllByTestId('date-source').some((el) => /NIST IR 8547/.test(el.textContent ?? ''))
+    ).toBe(true)
     expect(screen.queryByText('2030-01-01')).not.toBeInTheDocument()
   })
 })

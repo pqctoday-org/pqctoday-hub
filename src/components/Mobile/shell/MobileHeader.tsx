@@ -146,7 +146,7 @@ export function MobileHeader({ persona, onOpenPageActions, onOpenRoleSwitch }: M
                 )}
                 <p
                   data-testid="mobile-header-title"
-                  className="line-clamp-2 break-words type-stat font-extrabold leading-tight text-foreground max-[429px]:type-block-title"
+                  className="line-clamp-2 break-words type-stat font-extrabold leading-tight text-foreground max-[359px]:type-body min-[360px]:max-[429px]:type-block-title"
                 >
                   {title ?? 'PQC Today'}
                 </p>
@@ -196,10 +196,15 @@ export function MobileHeader({ persona, onOpenPageActions, onOpenRoleSwitch }: M
               variant="primary"
               onClick={() => openAssistant('chat')}
               aria-label="Ask the Assistant"
-              className="h-9 min-h-[36px] w-auto gap-1 rounded-[6px] px-2.5 text-xs font-semibold"
+              className={cn(
+                'h-9 min-h-[36px] w-auto gap-1 rounded-[6px] px-2.5 text-xs font-semibold',
+                // On a narrow phone the word took the page title's room, and a one-word title broke
+                // inside the word ("Algorithm / s"). The home page has no title and keeps the word.
+                !isHome && 'max-[429px]:w-8 max-[429px]:justify-center max-[429px]:px-0'
+              )}
             >
               <MessageCircle size={14} strokeWidth={1.75} aria-hidden="true" />
-              <span>Assistant</span>
+              <span className={isHome ? undefined : 'max-[429px]:sr-only'}>Assistant</span>
             </Button>
 
             <Button

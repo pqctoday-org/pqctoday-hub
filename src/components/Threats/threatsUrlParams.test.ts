@@ -4,6 +4,7 @@ import {
   industryAnchorFromHash,
   industryAnchorSlug,
   isShortThreatQuery,
+  aiAttacksHref,
   isThreatsDeepLink,
   matchesThreatQuery,
   protocolLensSlug,
@@ -14,6 +15,7 @@ import {
   threatIdParam,
   threatsIndustryHref,
   wantsHorizonView,
+  threatSideParam,
 } from './threatsUrlParams'
 import type { ThreatItem } from '@/data/threatsData'
 
@@ -28,13 +30,16 @@ describe('threatsUrlParams', () => {
   })
 
   it('links a sector only when the filter lands on a published threat', () => {
-    const rows = [{ industry: 'Finance & Banking' }, { industry: 'Critical Infrastructure / OT' }]
+    const rows = [
+      { industry: 'Finance & Banking' },
+      { industry: 'Critical Infrastructure / Energy & OT' },
+    ]
     expect(threatsIndustryHref('Finance & Banking', rows)).toBe(
       '/threats?industry=Finance%20%26%20Banking'
     )
-    // an old label still lands through the alias, and the link keeps the caller's label
+    // an old label still lands through the alias, and the link carries the name of today
     expect(threatsIndustryHref('Critical Infrastructure', rows)).toBe(
-      '/threats?industry=Critical%20Infrastructure'
+      '/threats?industry=Critical%20Infrastructure%20%2F%20Energy%20%26%20OT'
     )
     // every threat of the sector drafted: no link
     expect(threatsIndustryHref('Water / Wastewater', rows)).toBeNull()
@@ -43,7 +48,7 @@ describe('threatsUrlParams', () => {
   it('resolves ?industry= case-insensitively, through old labels and slugs, dropping unknowns', () => {
     const rows = [
       { industry: 'Finance & Banking' },
-      { industry: 'Critical Infrastructure / OT' },
+      { industry: 'Critical Infrastructure / Energy & OT' },
       { industry: 'Aerospace / Aviation / Space' },
       { industry: 'Cross-Industry' },
       { industry: 'Hardware Security Modules' },
@@ -57,8 +62,9 @@ describe('threatsUrlParams', () => {
       'Critical Infrastructure',
       'Energy / Critical Infrastructure',
       'Critical Infrastructure / Energy',
+      'Critical Infrastructure / OT',
     ]) {
-      expect(resolveIndustryParam(old, rows)).toEqual(['Critical Infrastructure / OT'])
+      expect(resolveIndustryParam(old, rows)).toEqual(['Critical Infrastructure / Energy & OT'])
     }
     expect(resolveIndustryParam('Aerospace / Aviation', rows)).toEqual([
       'Aerospace / Aviation / Space',
@@ -71,21 +77,21 @@ describe('threatsUrlParams', () => {
       'Hardware Security Modules',
     ])
     expect(resolveIndustryParam('Energy / Critical Infrastructure,Nope', rows)).toEqual([
-      'Critical Infrastructure / OT',
+      'Critical Infrastructure / Energy & OT',
     ])
     expect(resolveIndustryParam(null, rows)).toEqual([])
   })
 
   it('resolves new and old label slugs in ?industry=', () => {
     const rows = [
-      { industry: 'Critical Infrastructure / OT' },
+      { industry: 'Critical Infrastructure / Energy & OT' },
       { industry: 'Aerospace / Aviation / Space' },
     ]
     expect(resolveIndustryParam('critical-infrastructure-ot', rows)).toEqual([
-      'Critical Infrastructure / OT',
+      'Critical Infrastructure / Energy & OT',
     ])
     expect(resolveIndustryParam('energy-critical-infrastructure', rows)).toEqual([
-      'Critical Infrastructure / OT',
+      'Critical Infrastructure / Energy & OT',
     ])
     expect(resolveIndustryParam('aerospace-aviation-space,aerospace-aviation', rows)).toEqual([
       'Aerospace / Aviation / Space',
@@ -201,16 +207,37 @@ describe('deep-link PR 2 params', () => {
   })
 
   it('maps an #industry-<slug> hash to the anchor slug', () => {
-    const rows = [{ industry: 'Finance & Banking' }, { industry: 'Critical Infrastructure / OT' }]
+    const rows = [
+      { industry: 'Finance & Banking' },
+      { industry: 'Critical Infrastructure / Energy & OT' },
+    ]
     expect(industryAnchorSlug('Finance & Banking')).toBe('finance-banking')
     expect(industryAnchorFromHash('#industry-finance-banking', rows)).toBe('finance-banking')
     expect(industryAnchorFromHash('#industry-critical-infrastructure-ot', rows)).toBe(
-      'critical-infrastructure-ot'
+      'critical-infrastructure-energy-ot'
     )
     // An unknown slug passes through (the scroll is then a no-op).
     expect(industryAnchorFromHash('#industry-no-such', rows)).toBe('no-such')
     expect(industryAnchorFromHash('#crqc-threat-horizon', rows)).toBeNull()
     expect(industryAnchorFromHash('', rows)).toBeNull()
     expect(industryAnchorFromHash('#industry-%E0%A4%A', rows)).toBeNull()
+  })
+})
+
+describe('?side=', () => {
+  const side = (qs: string) => threatSideParam(new URLSearchParams(qs))
+  it('opens the quantum side unless the link asks for AI', () => {
+    expect(side('')).toBe('quantum')
+    expect(side('side=quantum')).toBe('quantum')
+    expect(side('side=nonsense')).toBe('quantum')
+    expect(side('side=ai')).toBe('ai')
+    expect(side('side=AI')).toBe('ai')
+  })
+  it('is a link to specific content, and its builder round-trips', () => {
+    expect(isThreatsDeepLink('/threats', '?side=ai')).toBe(true)
+    expect(aiAttacksHref()).toBe('/threats?side=ai')
+    const p = new URL(aiAttacksHref('A 1&2'), 'https://x.test').searchParams
+    expect(p.get('open')).toBe('A 1&2')
+    expect(threatSideParam(p)).toBe('ai')
   })
 })

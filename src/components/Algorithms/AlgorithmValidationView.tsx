@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useInRouterContext } from 'react-router'
 import { ShieldAlert, FlaskConical, Grid3x3 } from 'lucide-react'
 import { AccordionGroup, StatTiles, type StatTile } from '@/components/grammar'
+import { TabIntro } from './TabIntro'
 import { AlgorithmsTabFrame, LensOnlyRow, type AlgorithmsShell } from './AlgorithmsTabFrame'
 import { ATTACK_PROFILES } from '@/data/implementationAttackProfiles'
 import { ALL_KAT_TILES } from './katTileConfig'
@@ -193,15 +194,16 @@ export function AlgorithmValidationView({
     },
     {
       id: 'coverage',
-      label: 'Coverage matrix',
+      label: 'engines in the coverage matrix',
       value: '2',
-      hint: 'C++ and Rust engines',
+      hint: 'C++ and Rust',
     },
   ]
 
   return (
     <AlgorithmsTabFrame
       shell={shell}
+      intro={<TabIntro tab="validation" />}
       filters={isPhone ? undefined : <LensOnlyRow />}
       tiles={
         <StatTiles

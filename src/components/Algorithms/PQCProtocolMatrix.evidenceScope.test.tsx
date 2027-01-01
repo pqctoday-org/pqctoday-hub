@@ -87,12 +87,13 @@ describe('vendor API availability and production deployment are distinct evidenc
     ).toBeInTheDocument()
   })
 
-  it('switching the availability pill separates availability from live deployment', () => {
+  it('the live deployment pill is off where no protocol has one: availability is not deployment', () => {
     renderMatrix('matrixQ=PKCS%2311')
     fireEvent.click(screen.getByRole('button', { name: /^Has vendor availability evidence/ }))
     expect(screen.getAllByText('2 vendor availability reports').length).toBeGreaterThan(0)
-    fireEvent.click(screen.getByRole('button', { name: /^Has live deployment/ }))
-    expect(screen.queryByText('2 vendor availability reports')).not.toBeInTheDocument()
+    const live = screen.getByRole('button', { name: /^Has live deployment/ })
+    expect(live).toHaveTextContent('0')
+    expect(live).toBeDisabled()
   })
 
   it('the live filter excludes PKCS#11 rather than treating vendor availability as deployment', () => {

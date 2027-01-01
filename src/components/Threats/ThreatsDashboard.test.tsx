@@ -177,7 +177,7 @@ describe('ThreatsDashboard', () => {
         <ThreatsDashboard />
       </MemoryRouter>
     )
-    expect(screen.getByText('Quantum Threats')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Threats' })).toBeInTheDocument()
     expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
   })
 
@@ -195,7 +195,7 @@ describe('ThreatsDashboard', () => {
       expect(root.querySelector(`[data-closed-section="${id}"]`)).not.toBeNull()
   })
 
-  it('renders the table defaulted to threat scenarios, with All record types as a 1-click toggle', () => {
+  it('lists and counts threat scenarios only, with the background records one labelled step away', () => {
     render(
       <MemoryRouter>
         <ThreatsDashboard />
@@ -205,19 +205,40 @@ describe('ThreatsDashboard', () => {
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
 
-    // Threat scenarios render by default; policy/deadline signal THR-002 is hidden until All record types is toggled.
+    // THR-002 is a policy record: not in the list, the header count or At a glance.
     expect(within(table).getAllByText('Finance')[0]).toBeInTheDocument()
     expect(within(table).getByText('THR-001')).toBeInTheDocument()
     expect(within(table).queryByText('THR-002')).not.toBeInTheDocument()
 
-    const column = within(screen.getByRole('complementary', { name: 'Filter the threats' }))
-    expect(column.getByRole('button', { name: /^Threat scenario/ })).toHaveAttribute(
-      'aria-pressed',
-      'true'
+    expect(document.querySelector('[data-count]')).toHaveTextContent('3 threat scenarios')
+    expect(glanceTile(/threat scenarios/)).toHaveTextContent('3')
+
+    const control = () => within(screen.getByTestId('background-records-control'))
+    fireEvent.click(
+      control().getByRole('button', {
+        name: 'Background records (policy, guidance, milestones)',
+      })
     )
-    fireEvent.click(column.getByRole('button', { name: /^All record types/ }))
-    expect(within(table).getByText('THR-002')).toBeInTheDocument()
-    expect(screen.getByTestId('probe').textContent).toContain('type=all')
+    expect(rowTags()).toEqual(['THR-002'])
+    expect(screen.getByTestId('probe').textContent).toContain('type=background')
+    // Nothing calls these records threats: no tiles count them, and the list says what they are.
+    expect(screen.queryByRole('region', { name: 'At a glance' })).not.toBeInTheDocument()
+    expect(control().getByText(/not attack scenarios/)).toBeInTheDocument()
+
+    fireEvent.click(control().getByRole('button', { name: 'Back to the threat scenarios' }))
+    expect(rowTags()).not.toContain('THR-002')
+    expect(screen.getByTestId('probe').textContent).not.toContain('type=')
+  })
+
+  it('says what the severity levels mean, and that no score stands behind them', () => {
+    render(
+      <MemoryRouter>
+        <ThreatsDashboard />
+      </MemoryRouter>
+    )
+    const note = screen.getByTestId('severity-criteria')
+    for (const word of ['Critical', 'High', 'Medium', 'Low']) expect(note).toHaveTextContent(word)
+    expect(note).toHaveTextContent(/no score or fixed threshold/)
   })
 
   it('filters by Industry using dropdown', () => {
@@ -394,7 +415,7 @@ describe('ThreatsDashboard', () => {
       expect(rowTags()).toHaveLength(4)
     })
 
-    it('?severity= filters, and the tiles count over the other filters', () => {
+    it('?severity= filters; the tiles keep the totals of the whole list and say so', () => {
       render(
         <MemoryRouter initialEntries={['/threats?severity=critical&type=all']}>
           <ThreatsDashboard />
@@ -402,8 +423,10 @@ describe('ThreatsDashboard', () => {
       )
       expect(rowTags()).toEqual(['THR-001'])
       expect(glanceTile(/Critical/)).toHaveAttribute('aria-pressed', 'true')
-      // The other tiles still show what pressing them would leave.
       expect(glanceTile(/High/)).toHaveTextContent('1')
+      expect(
+        screen.getByText(/^All \d+ records, before your filters\. The list shows 1\.$/)
+      ).toBeInTheDocument()
     })
 
     it('?criticality=Unrated filters to the blank-criticality row', () => {
@@ -464,7 +487,7 @@ describe('ThreatsDashboard', () => {
       expect(within(viewer).getByText('THR-002')).toBeInTheDocument()
     })
 
-    it('accepts the old ?id= and ?threat= keys, rewrites them to ?open=, and widens record-type when needed', async () => {
+    it('accepts the old ?id= and ?threat= keys, rewrites them to ?open=, and shows the background records when the record is one', async () => {
       for (const key of ['id', 'threat']) {
         const { unmount } = render(
           <MemoryRouter initialEntries={[`/threats?${key}=THR-002`]}>
@@ -477,7 +500,7 @@ describe('ThreatsDashboard', () => {
         await vi.waitFor(() => {
           const qs = new URLSearchParams(screen.getByTestId('probe').textContent ?? '')
           expect(qs.get('open')).toBe('THR-002')
-          expect(qs.get('type')).toBe('all')
+          expect(qs.get('type')).toBe('background')
         })
         unmount()
       }
@@ -607,9 +630,7 @@ describe('ThreatsDashboard', () => {
       )
       // The curious branch in personaSummary fires regardless of industry selection.
       expect(
-        screen.getByText(
-          /educational records spanning quantum-era threat scenarios, policy milestones/
-        )
+        screen.getByText(/scenarios of what an attacker with a large quantum computer could do/)
       ).toBeInTheDocument()
     })
 
@@ -622,9 +643,7 @@ describe('ThreatsDashboard', () => {
       )
       // The curious-specific copy must not leak to other personas.
       expect(
-        screen.queryByText(
-          /educational records spanning quantum-era threat scenarios, policy milestones/
-        )
+        screen.queryByText(/scenarios of what an attacker with a large quantum computer could do/)
       ).not.toBeInTheDocument()
     })
   })
@@ -656,7 +675,7 @@ describe('ThreatsDashboard', () => {
           <ThreatsDashboard />
         </MemoryRouter>
       )
-      expect(screen.getByRole('heading', { level: 1, name: 'Quantum Threats' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { level: 1, name: 'Threats' })).toBeInTheDocument()
     })
 
     it('shows no page header when simEmbed is true, even if the phone shell is on', () => {
@@ -666,9 +685,7 @@ describe('ThreatsDashboard', () => {
           <ThreatsDashboard simEmbed />
         </MemoryRouter>
       )
-      expect(
-        screen.queryByRole('heading', { level: 1, name: 'Quantum Threats' })
-      ).not.toBeInTheDocument()
+      expect(screen.queryByRole('heading', { level: 1, name: 'Threats' })).not.toBeInTheDocument()
     })
   })
 })

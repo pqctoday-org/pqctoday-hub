@@ -24,6 +24,7 @@ import {
   pqcCoverageSummary,
   recordTypeLabel,
 } from '@/components/Compliance/recordSemantics'
+import { shownRegion } from '@/components/Algorithms/algorithmFilterOptions'
 import type { Leader } from '@/data/leadersData'
 
 export const MIGRATE_CSV_COLUMNS: CsvColumnConfig<SoftwareItem>[] = [
@@ -152,7 +153,7 @@ export const TRANSITION_CSV_COLUMNS: CsvColumnConfig<AlgorithmTransition>[] = [
     header: 'Candidate PQC Path',
     accessor: (t) => t.pqc || 'No reviewed replacement recorded',
   },
-  { header: 'Region', accessor: (t) => t.region || 'Not specified by the source' },
+  { header: 'Region', accessor: (t) => shownRegion(t.region) || 'Not specified by the source' },
   { header: 'Status', accessor: (t) => t.status || 'Not specified by the source' },
   { header: 'Maturity Tier', accessor: (t) => statusTierLabel(t.statusTier) },
   {

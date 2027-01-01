@@ -61,6 +61,16 @@ describe('Learn Modules (+ Quiz) Tailored Failure, Recovery & Policy Decision Or
     expect(seenArtifacts.size).toBe(allModuleIds.length)
   })
 
+  it('names the timestamp signatures ETSI lists in the trust services scenario', () => {
+    // ETSI TS 119 312 V2.2.1, clause A.9, Table A.8: SLH-DSA, XMSS or LMS. ML-DSA is not listed there.
+    const scenario = MODULE_DECISION_SCENARIOS['trust-services-pqc']
+    for (const name of ['SLH-DSA', 'XMSS', 'LMS']) {
+      expect(scenario.roleDecisionPrompt).toContain(name)
+      expect(scenario.transferQuestion.changedAssumptionOutcome).toContain(name)
+    }
+    expect(JSON.stringify(scenario)).not.toContain('ML-DSA')
+  })
+
   it('renders tailored domain scenario copy in PolicyScopeExercise without generic placeholder text', () => {
     const { unmount } = render(
       <div>

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { slugOfTab, IMPLIED_TAB_PARAMS, initialAlgorithmTab, tabIdOfParam } from './algorithmTabs'
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
-import { useSearchParams } from 'react-router'
+import { useNavigationType, useSearchParams } from 'react-router'
 import {
   loadPQCAlgorithmsData,
   loadedFileMetadata,
@@ -29,7 +29,9 @@ import {
   type AlgorithmFilterKey,
   type AlgorithmTabId,
 } from '../../data/personaConfig'
-import { filterValueLabel } from './algorithmFilterOptions'
+import { filterValueLabel, regionMatches, shownRegion } from './algorithmFilterOptions'
+import { pqcNameOf } from './transitionPaths'
+import { isExactQuery, matchesAlgorithmQuery, otherNamesOf } from './algorithmSearch'
 import {
   algoMatchesHighlight,
   findTransitionRows,
@@ -38,7 +40,8 @@ import {
   transitionRowId,
 } from './highlightMatch'
 
-export const MAX_COMPARE = 6 // allows up to 3 classical+PQC pairs from the transition tab
+/** How many algorithms one comparison holds, a classical one picked with its path included. */
+export const MAX_COMPARE = 6
 
 /**
  * Params that only mean something on one tab. Whenever one of them is in the
@@ -128,6 +131,18 @@ function resolveClassicalAlgoName(
   return algos.find((a) => a.name === classical)?.name ?? null
 }
 
+/** The algorithms a `?compare=` value names, each once (older links repeat the classical one). */
+export function compareKeysOf(raw: string | null | undefined): string[] {
+  return [
+    ...new Set(
+      (raw ?? '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    ),
+  ]
+}
+
 export type QuickViewId = 'none' | 'nist-picks' | 'final-nist-standards'
 
 const FILTER_KEY_NAMES: Record<AlgorithmFilterKey, string> = {
@@ -162,20 +177,6 @@ export const WIDE_OPEN_FILTERS: ExplorerFilterState = {
   cnsa: false,
   gap: false,
   q: '',
-}
-
-/**
- * Lower-cased search words. A multi-word query such as "lattice KEM" matches
- * a row when every word appears in at least one of its fields, so a family
- * word and a function word can be combined.
- */
-export function searchTokens(q: string): string[] {
-  return q.toLowerCase().split(/\s+/).filter(Boolean)
-}
-
-function everyTokenIn(tokens: string[], fields: string[]): boolean {
-  const lowered = fields.map((f) => f.toLowerCase())
-  return tokens.every((t) => lowered.some((f) => f.includes(t)))
 }
 
 function matchesStatus(filterStatus: string, status: string, tier: AlgorithmStatusTier): boolean {
@@ -215,14 +216,16 @@ export function passesAlgoFilterState(
     if (group !== f.fn) return false
   }
   if (applyLevel && f.level !== 'All' && algo.securityLevel !== parseInt(f.level)) return false
-  if (f.region !== 'All' && algo.region !== f.region) return false
+  if (f.region !== 'All' && !regionMatches(algo.region, f.region)) return false
   if (!matchesStatus(f.status, algo.status, algo.statusTier)) return false
   if (f.q) {
-    const lexicalMatch = everyTokenIn(searchTokens(f.q), [
+    // Every word must be in at least one field, so "lattice KEM" joins a family and a function.
+    const lexicalMatch = matchesAlgorithmQuery(f.q, [
       algo.name,
       algo.family,
       algo.cryptoFamily,
       algo.fipsStandard,
+      ...otherNamesOf(algo.name),
     ])
     if (!lexicalMatch) {
       if (semanticAlgoNameSet && semanticAlgoNameSet.has(algo.name.toLowerCase())) return true
@@ -252,12 +255,16 @@ export function passesTransitionFilterState(
     const family = getCryptoFamilyFromPQCName(t.pqc)
     if (family !== f.family) return false
   }
-  if (f.region !== 'All' && t.region !== f.region) return false
+  if (f.region !== 'All' && !regionMatches(t.region, f.region)) return false
   if (!matchesStatus(f.status, t.status, t.statusTier)) return false
   if (f.q) {
-    const lexicalMatch = everyTokenIn(searchTokens(f.q), [
+    const lexicalMatch = matchesAlgorithmQuery(f.q, [
       t.classical,
+      t.keySize ?? '',
       t.pqc,
+      t.status,
+      ...otherNamesOf(t.classical),
+      ...otherNamesOf(t.pqc),
       t.function,
       transitionFunctionLabel(t.function),
       getCryptoFamilyFromPQCName(t.pqc),
@@ -352,6 +359,7 @@ export function useAlgorithmExplorer(
           return next.toString() === prev.toString() ? prev : next
         })
   const comparisonPanelRef = useRef<HTMLDivElement>(null)
+  const navigationType = useNavigationType()
 
   // --- Active tab ---
   // The URL carries the slug of the visible tab label; the older keys still read as the same tab.
@@ -380,6 +388,10 @@ export function useAlgorithmExplorer(
         },
         { replace: true }
       )
+    } else if (navigationType === 'POP') {
+      // No tab in the address a reader lands on or comes Back to: the tab it opens with. Any other
+      // change (closing a record drops its param) keeps the reader where they are.
+      setActiveTab(initialAlgorithmTab(searchParams, personaDefaults.tab))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams])
@@ -463,8 +475,8 @@ export function useAlgorithmExplorer(
   const [filterSecurityLevel, setFilterSecurityLevel] = useState(
     () => searchParams.get('level') || roleFilterDefault('level') || 'All'
   )
-  const [filterRegion, setFilterRegion] = useState(
-    () => searchParams.get('region') || roleFilterDefault('region') || 'All'
+  const [filterRegion, setFilterRegion] = useState(() =>
+    shownRegion(searchParams.get('region') || roleFilterDefault('region') || 'All')
   )
   const [filterStatus, setFilterStatus] = useState(() => {
     const status = searchParams.get('status') || roleFilterDefault('status') || 'All'
@@ -529,13 +541,10 @@ export function useAlgorithmExplorer(
 
   // --- Comparison state (synced to URL) ---
   const [compareKeys, setCompareKeys] = useState<string[]>(() => {
-    const raw = searchParams.get('compare')
-    if (!raw) return []
-    return raw
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean)
+    return compareKeysOf(searchParams.get('compare'))
   })
+  const compareKeysRef = useRef(compareKeys)
+  compareKeysRef.current = compareKeys
   // Transition-tab comparison panel, mirrored to ?cmp (1 = open, 0 = closed)
   // so the address bar, reloads and shares reproduce it. A link landing on
   // the Transition tab with ≥2 algorithms in ?compare and no ?cmp opens it
@@ -545,7 +554,7 @@ export function useAlgorithmExplorer(
     () =>
       activeTab === 'transition' &&
       searchParams.get('cmp') !== '0' &&
-      (searchParams.get('compare') ?? '').split(',').filter((s) => s.trim()).length >= 2
+      compareKeysOf(searchParams.get('compare')).length >= 2
   )
 
   // Follow ?compare / ?cmp on same-page navigation (see the cnsa/gap sync
@@ -555,10 +564,7 @@ export function useAlgorithmExplorer(
   const compareParam = searchParams.get('compare')
   const cmpParam = searchParams.get('cmp')
   useEffect(() => {
-    const keys = (compareParam ?? '')
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean)
+    const keys = compareKeysOf(compareParam)
     setCompareKeys((prev) => (prev.join(',') === keys.join(',') ? prev : keys))
     if (cmpParam === '1' && keys.length >= 2) setShowComparisonState(true)
     else if (cmpParam === '0') setShowComparisonState(false)
@@ -682,20 +688,14 @@ export function useAlgorithmExplorer(
   )
 
   const handleToggleCnsaLens = useCallback(() => {
-    setCnsaLens((prev) => {
-      const next = !prev
-      updateSearchParams({ cnsa: next ? '1' : null })
-      return next
-    })
-  }, [updateSearchParams])
+    setCnsaLens(!cnsaLens)
+    updateSearchParams({ cnsa: cnsaLens ? null : '1' })
+  }, [cnsaLens, updateSearchParams])
 
   const handleToggleResearchGapOnly = useCallback(() => {
-    setResearchGapOnly((prev) => {
-      const next = !prev
-      updateSearchParams({ gap: next ? '1' : null })
-      return next
-    })
-  }, [updateSearchParams])
+    setResearchGapOnly(!researchGapOnly)
+    updateSearchParams({ gap: researchGapOnly ? null : '1' })
+  }, [researchGapOnly, updateSearchParams])
 
   // Clearing a filter the reader's role presets writes an explicit "All", so
   // a reload or shared link does not bring the role default back.
@@ -767,11 +767,13 @@ export function useAlgorithmExplorer(
       // the tab (a recipient's persona default may differ).
       const pinned = TAB_PINNING_PARAMS.some((k) => searchParams.has(k))
       const keyless = tab === 'transition' && personaDefaults.tab === 'transition'
-      updateSearchParams({
-        tab: !keyless && (tab !== personaDefaults.tab || pinned) ? slugOfTab(tab) : null,
-      })
+      // A tab is a view of its own: Back returns to the one before it.
+      updateSearchParams(
+        { tab: !keyless && (tab !== personaDefaults.tab || pinned) ? slugOfTab(tab) : null },
+        { push: tab !== activeTab }
+      )
     },
-    [updateSearchParams, personaDefaults.tab, searchParams]
+    [updateSearchParams, personaDefaults.tab, searchParams, activeTab]
   )
 
   const applyFilterState = useCallback((f: ExplorerFilterState) => {
@@ -786,10 +788,38 @@ export function useAlgorithmExplorer(
     setSearchQuery(f.q)
   }, [])
 
+  // Back or Forward: the filters of the entry the reader returns to, as its address has them.
+  const arrived = useRef(false)
+  useEffect(() => {
+    if (!arrived.current) {
+      arrived.current = true
+      return
+    }
+    if (!urlSync || navigationType !== 'POP') return
+    const value = (key: AlgorithmFilterKey) =>
+      searchParams.get(key) || roleFilterDefault(key) || 'All'
+    const status = value('status')
+    const qv = searchParams.get('quickview')
+    applyFilterState({
+      quickView: qv === 'nist-picks' || qv === 'final-nist-standards' ? qv : 'none',
+      family: value('family'),
+      fn: value('fn'),
+      level: value('level'),
+      region: shownRegion(value('region')),
+      status: status === 'Certified' ? 'published-standard' : status,
+      cnsa: searchParams.get('cnsa') === '1',
+      gap: searchParams.get('gap') === '1',
+      q: searchParams.get('q') ?? '',
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per address the reader returns to
+  }, [searchParams, navigationType])
+
   const handleClearAllFilters = useCallback(() => {
     applyFilterState(WIDE_OPEN_FILTERS)
+    // Only a role that presets a filter needs the address to say "no preset".
+    const rolePresets = Object.values(personaDefaults.filters).some((v) => v && v !== 'All')
     updateSearchParams({
-      quickview: 'none',
+      quickview: rolePresets ? 'none' : null,
       family: null,
       fn: null,
       level: null,
@@ -799,7 +829,7 @@ export function useAlgorithmExplorer(
       gap: null,
       q: null,
     })
-  }, [applyFilterState, updateSearchParams])
+  }, [applyFilterState, updateSearchParams, personaDefaults])
 
   // QuickView preset → multi-field filter writes (P1.2). NIST picks pins
   // status=Certified + family=Lattice (the standardized FIPS 203/204/205
@@ -838,55 +868,68 @@ export function useAlgorithmExplorer(
   }, [updateSearchParams])
 
   // --- Comparison handlers ---
-  const handleToggleCompare = useCallback(
-    (algoName: string) => {
-      setCompareKeys((prev) => {
-        let next: string[]
-        if (prev.includes(algoName)) {
-          next = prev.filter((k) => k !== algoName)
-        } else {
-          if (prev.length >= MAX_COMPARE) return prev
-          next = [...prev, algoName]
-        }
-        // Update URL
-        const raw = next.length > 0 ? next.join(',') : null
-        updateSearchParams({ compare: raw, cmp: trayCmp(activeTabRef.current, next.length) })
-        return next
+  // The address is written beside the state, never inside a state updater (React runs those while
+  // it renders).
+  const applyCompareKeys = useCallback(
+    (next: string[]) => {
+      compareKeysRef.current = next
+      setCompareKeys(next)
+      updateSearchParams({
+        compare: next.length > 0 ? next.join(',') : null,
+        cmp: trayCmp(activeTabRef.current, next.length),
       })
       setShowComparisonState(false)
     },
     [updateSearchParams]
   )
 
-  // Transition-tab variant: selects a full row, adding both the PQC name and its
-  // classical counterpart as a pair so the comparison panel shows both sides.
+  const handleToggleCompare = useCallback(
+    (algoName: string) => {
+      const prev = compareKeysRef.current
+      if (prev.includes(algoName)) applyCompareKeys(prev.filter((k) => k !== algoName))
+      else if (prev.length < MAX_COMPARE) applyCompareKeys([...prev, algoName])
+    },
+    [applyCompareKeys]
+  )
+
+  /** What ticking a Transition Guide row adds: its successor, and its classical algorithm once. */
+  const compareAdditions = useCallback(
+    (t: AlgorithmTransition): string[] => {
+      const classicalName = resolveClassicalAlgoName(t.classical, t.keySize, algorithmData)
+      return [pqcNameOf(t), ...(classicalName ? [classicalName] : [])].filter(
+        (name) => !compareKeys.includes(name)
+      )
+    },
+    [algorithmData, compareKeys]
+  )
+  /** Whether a Transition Guide row still fits in the comparison. */
+  const canCompareTransition = useCallback(
+    (t: AlgorithmTransition) => compareKeys.length + compareAdditions(t).length <= MAX_COMPARE,
+    [compareAdditions, compareKeys]
+  )
+
+  // Transition-tab variant: a tick adds the successor and its classical counterpart, so the
+  // comparison shows both sides. Paths that share a classical algorithm share its one column, which
+  // leaves with the last of them.
   const handleToggleTransitionRow = useCallback(
     (t: AlgorithmTransition) => {
-      const pqcName = t.pqc.split(/\s*\(/)[0].trim()
+      const pqcName = pqcNameOf(t)
+      const prev = compareKeysRef.current
+      if (!prev.includes(pqcName)) {
+        const additions = compareAdditions(t)
+        if (prev.length + additions.length <= MAX_COMPARE) applyCompareKeys([...prev, ...additions])
+        return
+      }
       const classicalName = resolveClassicalAlgoName(t.classical, t.keySize, algorithmData)
-      setCompareKeys((prev) => {
-        if (prev.includes(pqcName)) {
-          // Remove the whole pair
-          const next = prev.filter((k) => k !== pqcName && k !== classicalName)
-          updateSearchParams({
-            compare: next.length > 0 ? next.join(',') : null,
-            cmp: trayCmp(activeTabRef.current, next.length),
-          })
-          return next
-        }
-        // Add both — need room for the pair
-        const toAdd = [pqcName, ...(classicalName ? [classicalName] : [])]
-        if (prev.length + toAdd.length > MAX_COMPARE) return prev
-        const next = [...prev, ...toAdd]
-        updateSearchParams({
-          compare: next.join(','),
-          cmp: trayCmp(activeTabRef.current, next.length),
-        })
-        return next
-      })
-      setShowComparisonState(false)
+      const rest = prev.filter((k) => k !== pqcName)
+      const stillNeeded = transitionData.some(
+        (other) =>
+          rest.includes(pqcNameOf(other)) &&
+          resolveClassicalAlgoName(other.classical, other.keySize, algorithmData) === classicalName
+      )
+      applyCompareKeys(stillNeeded ? rest : rest.filter((k) => k !== classicalName))
     },
-    [algorithmData, updateSearchParams]
+    [algorithmData, transitionData, compareAdditions, applyCompareKeys]
   )
 
   const handleClearCompare = useCallback(() => {
@@ -913,8 +956,10 @@ export function useAlgorithmExplorer(
   const semantic = useSemanticSearch('algorithms', searchQuery, { limit: 30 })
   const semanticAlgoNameSet = useMemo(
     () =>
-      semantic.mode === 'semantic' ? new Set(semantic.hits.map((h) => h.id.toLowerCase())) : null,
-    [semantic.mode, semantic.hits]
+      semantic.mode === 'semantic' && !isExactQuery(searchQuery)
+        ? new Set(semantic.hits.map((h) => h.id.toLowerCase()))
+        : null,
+    [semantic.mode, semantic.hits, searchQuery]
   )
 
   const filterState = useMemo<ExplorerFilterState>(
@@ -1361,6 +1406,7 @@ export function useAlgorithmExplorer(
     handleDetailModeChange,
     handleToggleCompare,
     handleToggleTransitionRow,
+    canCompareTransition,
     handleClearCompare,
     handleOpenComparison,
     handleExportCsv,

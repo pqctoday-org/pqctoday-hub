@@ -47,7 +47,7 @@ export function buildRiskOverviewDefault(data: Data): string {
     parts.push(`Active situational factors: ${boostSummary}.`)
   }
   parts.push(
-    `${data.criticalThreatCount} critical or high-severity quantum threats identified in the industry threat landscape.`
+    `${data.criticalThreatCount} critical or high-severity attack scenarios identified in the industry threat landscape.`
   )
   parts.push(
     `The reference catalogue contains ${data.totalProducts} products. Catalogue coverage is not an inventory of this organization; identify the products and systems actually in scope.`

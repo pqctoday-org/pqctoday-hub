@@ -39,14 +39,17 @@ describe('Transition Guide — one row per classical algorithm', () => {
     const names = Array.from(
       new Set(rsa.map((t) => t.pqc.split(/\s*\(/)[0].trim()).filter(Boolean))
     )
-    // The closed row names every successor once and shows no path of its own.
-    expect(screen.getAllByText(names.join(' · ')).length).toBeGreaterThan(0)
-    expect(screen.queryByText(/Public key:/)).not.toBeInTheDocument()
+    // The closed row names every successor and shows no path of its own.
+    const closed = document.querySelector('table')?.textContent ?? ''
+    for (const name of names) expect(closed).toContain(name)
+    expect(screen.queryByText(/Public key size:/)).not.toBeInTheDocument()
     fireEvent.click(
       screen.getAllByRole('button', { name: /^Show the \d+ paths of RSA 2048-bit/ })[0]
     )
     // Opened, each path is a row of its own with its level and key size.
-    expect((await screen.findAllByText(/Public key:/)).length).toBeGreaterThanOrEqual(names.length)
+    expect((await screen.findAllByText(/Public key size:/)).length).toBeGreaterThanOrEqual(
+      names.length
+    )
   })
 
   it('counts rows by classical algorithm, not by path', () => {

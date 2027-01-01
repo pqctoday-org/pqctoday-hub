@@ -469,8 +469,8 @@ const EthereumPQC: React.FC = () => (
           Ethereum has a structural advantage over Bitcoin and Solana: smart accounts can deploy
           prototype PQ signature verifiers today without a hard fork using its Account Abstraction
           infrastructure (subject to gas costs and audit maturity; no mainnet PQ precompile is
-          live). A protocol-level replacement is planned, with the Ethereum Foundation now targeting
-          the first half of 2027.
+          live). A protocol-level replacement is planned, with Ethlabs targeting the first half of
+          2027, but no upgrade has a confirmed date.
         </p>
       </div>
     </div>
@@ -566,12 +566,13 @@ const EthereumPQC: React.FC = () => (
     {/* Long-term protocol — Ethereum Foundation post-quantum plan */}
     <div className="glass-panel p-4 border-l-4 border-l-accent">
       <h4 className="type-block-title mb-2">
-        The Ethereum Foundation&apos;s Post-Quantum Plan (as of 23 December 2026)
+        The Ethereum Foundation&apos;s Post-Quantum Plan (as of 30 December 2026)
       </h4>
       <p className="text-sm text-muted-foreground leading-relaxed mb-3">
-        The Ethereum Foundation&apos;s post-quantum team keeps a living plan at pq.ethereum.org. Its
-        target for Ethereum&apos;s post-quantum transition is now the first half of 2027. The plan
-        replaces each elliptic-curve component with a hash-based one:
+        The Ethereum Foundation&apos;s post-quantum team keeps a living plan at pq.ethereum.org. The
+        page names the first half of 2027 as the target of Ethlabs for the transition; none of the
+        upgrades has a confirmed date. The plan replaces each elliptic-curve component with a
+        hash-based one:
       </p>
       <div className="space-y-2 text-xs">
         <div className="flex items-start gap-2">
@@ -581,11 +582,11 @@ const EthereumPQC: React.FC = () => (
           <span className="text-muted-foreground">
             <strong className="text-foreground">Validator signatures (BLS)</strong>: on test
             networks, validators have signed with hash-based XMSS in place of BLS, and the leanVM
-            zkVM has combined their signatures into one proof. Every validator must register a
-            leanXMSS key through EIP-8483, scheduled for the Hegotá upgrade. At the next upgrade,
-            Izar, BLS keys are switched off and validators that have not registered are removed. On
-            22 December 2026 the developers chose PQ Orbit, an interim consensus design, for Izar;
-            what replaces it later is not settled.
+            zkVM has combined their signatures into one proof. Validators register a leanXMSS key
+            through EIP-8483, scheduled for the Heze upgrade and a companion upgrade beside it.
+            Under the current draft, the later Izar upgrade switches BLS keys off and removes
+            validators that have not registered. On 22 December 2026 the developers chose PQ Orbit,
+            an interim consensus design, for Izar; what replaces it later is not settled.
           </span>
         </div>
         <div className="flex items-start gap-2">
@@ -595,12 +596,13 @@ const EthereumPQC: React.FC = () => (
           <span className="text-muted-foreground">
             <strong className="text-foreground">User accounts (ECDSA)</strong>: accounts would sign
             with leanSPHINCS, a stateless hash-based signature in the SPHINCS+ family, inside
-            EIP-8141 frame transactions. leanSPHINCS has a 40 B public key and a 6,772 B signature,
-            and uses Keccak. Checking a signature takes about 80,800 gas. Sending its data costs
-            more: at least 469,912 gas after the Glamsterdam upgrade, and that minimum already
-            covers the check. It uses its own construction (WOTS+C one-time signatures and a 20+5+5
-            hypertree), so it is not a FIPS 205 SLH-DSA parameter set, and its authors say it is
-            under audit and not for production use.
+            EIP-8141 frame transactions, which are scheduled for the Bogotá upgrade. Accounts are
+            not switched automatically: each has to adopt the new signature. leanSPHINCS has a 40 B
+            public key and a 6,772 B signature, and uses Keccak. Checking a signature takes about
+            80,800 gas. Sending its data costs more: at least 469,912 gas after the Glamsterdam
+            upgrade, and that minimum already covers the check. It uses its own construction (WOTS+C
+            one-time signatures and a 20+5+5 hypertree), so it is not a FIPS 205 SLH-DSA parameter
+            set, and its authors say it is under audit and not for production use.
           </span>
         </div>
         <div className="flex items-start gap-2">
@@ -619,7 +621,7 @@ const EthereumPQC: React.FC = () => (
           </span>
           <span className="text-muted-foreground">
             <strong className="text-foreground">Retiring ECDSA</strong>: EIP-7851 (still a draft)
-            lets an account retire its ECDSA key and is scheduled for the Hegotá upgrade. The
+            lets an account retire its ECDSA key and is scheduled for the Bogotá upgrade. The
             plan&apos;s end state, &ldquo;post-quantum by default&rdquo;, retires ECDSA. Until then,
             post-quantum smart accounts through ERC-4337 are in active development.
           </span>
@@ -627,10 +629,12 @@ const EthereumPQC: React.FC = () => (
       </div>
       <p className="text-xs text-muted-foreground mt-3">
         Upgrade timing in the plan: Glamsterdam is pencilled in for mainnet on 26 January 2027 and
-        carries no post-quantum work; the Foundation favors the Hegotá upgrade on mainnet in the
-        first quarter of 2027, with EIP-8483 scheduled for it. Izar (first or second quarter of
-        2027, date still open) would bring PQ Orbit. leanSPHINCS aggregation and leanDA come in a
-        later upgrade. These are plans and targets, not adopted rules, and the page changes often.
+        carries no post-quantum work; on 29 December 2026 the developers split the upgrade that was
+        to carry both key registration and frame transactions. Heze and its companion would now
+        bring key registration, then Izar PQ Orbit, and later Bogotá the frame transactions for
+        accounts. None of these has a confirmed date. leanSPHINCS aggregation and leanDA are later
+        work without a date or an upgrade. These are plans and targets, not adopted rules, and the
+        page changes often.
       </p>
       <div className="flex flex-wrap gap-2 mt-3">
         <a
@@ -978,7 +982,8 @@ const SolanaHardProblem: React.FC = () => (
             <td className="p-3 font-medium text-foreground">Official PQC proposal?</td>
             <td className="p-3 text-status-success font-medium">
               ERC-4337 &amp; EIP-7702 live (algorithm-agnostic); EIP-8141 native AA draft; PQ
-              precompile EIPs drafts. The Ethereum Foundation plan targets the first half of 2027.
+              precompile EIPs drafts. Ethlabs targets the first half of 2027; no upgrade has a
+              confirmed date.
             </td>
             <td className="p-3 text-status-warning">
               Solana Foundation plan (December 2026): ML-DSA-44 signatures and a first layer of

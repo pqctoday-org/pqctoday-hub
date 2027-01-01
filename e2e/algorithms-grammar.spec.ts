@@ -103,7 +103,7 @@ test('a Transition Guide row opens the record viewer; Esc closes it and returns 
   await expect(row).toBeFocused()
 })
 
-test('Detailed Comparison: a row opens the viewer; three picks read from three columns with "Not recorded"', async ({
+test('Detailed Comparison: a row opens the viewer; three picks all show, beside their classical baseline', async ({
   page,
 }) => {
   await setup(page, 1440, 900)
@@ -117,7 +117,10 @@ test('Detailed Comparison: a row opens the viewer; three picks read from three c
     '/algorithms?tab=detailed-comparison&quickview=none&compare=ML-KEM-768,ML-KEM-1024,HQC-128&mode=compare'
   )
   const table = page.getByRole('table').first()
-  await expect(table.getByRole('columnheader')).toHaveCount(4, { timeout: 30_000 })
+  // The field names, the baseline, and every pick: none is hidden.
+  await expect(table.getByRole('columnheader')).toHaveCount(5, { timeout: 30_000 })
+  for (const name of ['ECDH P-256', 'ML-KEM-768', 'ML-KEM-1024', 'HQC-128'])
+    await expect(table.getByRole('columnheader', { name: new RegExp(name) })).toHaveCount(1)
   await expect(page.getByRole('button', { name: /^Remove / }).first()).toBeVisible()
 })
 

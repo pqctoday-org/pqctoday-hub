@@ -2,7 +2,15 @@
 import { useState } from 'react'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterAll, describe, expect, it, vi } from 'vitest'
+
+vi.hoisted(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-31T12:00:00Z'))
+})
+afterAll(() => {
+  vi.useRealTimers()
+})
 import { AssetInventoryBuilder } from './AssetInventoryBuilder'
 import { SensitivityScoringEngine } from './SensitivityScoringEngine'
 import {

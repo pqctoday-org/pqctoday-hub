@@ -8,6 +8,7 @@ import { parseHybridKemSupport, parseHybridSigSupport } from './hybridSupport'
 import { parseMtcSupport } from './mtcSupport'
 import { parseFipsStatus } from './fipsStatus'
 import { parseIndustries } from './dimensionColumns'
+import { canonicalThreatIndustry } from './threatRowRules'
 
 // Glob import to find all matching CSV files
 const modules = import.meta.glob('./pqc_product_catalog_*.csv', {
@@ -202,7 +203,7 @@ function toSoftwareItem(row: RawSoftwareItem): SoftwareItem {
     pqcMigrationPriority: row.pqc_migration_priority,
     primaryPlatforms: row.primary_platforms,
     targetIndustries: row.target_industries,
-    industries: parseIndustries(row.industries),
+    industries: parseIndustries(row.industries)?.map(canonicalThreatIndustry),
     authoritativeSource: row.authoritative_source,
     repositoryUrl: row.repository_url,
     productBrief: row.product_brief,

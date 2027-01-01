@@ -5,6 +5,7 @@ import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import Papa from 'papaparse'
 import { FAQ_DATA, PERSONA_FAQ_LEAD, personaLeadItems } from './faqData'
+import { shownWorldRoutes, shownWorldSites, worldLayers } from '@/data/worldSourcesData'
 import type { PersonaId } from '@/data/learningPersonas'
 import { MANIFESTS } from '../PKILearning/manifest/registry'
 import { MODULE_TRACKS } from '../PKILearning/moduleData'
@@ -456,5 +457,17 @@ describe('FAQ: educational scope and 4.240+ completeness', () => {
     expect(eo).toContain('2031')
     const sbx = answerOf('What are the local Docker Sandbox scenarios?')
     expect(sbx).toContain('23 Docker-backed')
+  })
+})
+
+describe('the World answer', () => {
+  // The answer is plain text so the FAQ does not load the World's data; this keeps its numbers true.
+  it('states the site, route and layer counts of the World data', () => {
+    const world = FAQ_DATA.flatMap((c) => c.items).find((i) => i.id === 'world-globe')
+    const illustrative = shownWorldSites.filter((s) => s.illustrative).length
+    expect(shownWorldRoutes.every((r) => r.illustrative)).toBe(true)
+    expect(world?.answer).toContain(
+      `${shownWorldSites.length} infrastructure sites (${illustrative} of them illustrative country or region points) and ${shownWorldRoutes.length} illustrative routes across ${worldLayers.length} layers`
+    )
   })
 })

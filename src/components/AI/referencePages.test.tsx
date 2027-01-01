@@ -4,6 +4,10 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
+import { CITY_STORIES } from '@/components/World/cityStories'
+import { buildingAiReferences } from '@/components/World/worldNext'
+import { AI_ATTACK_RECORDS } from '@/data/aiAttackRecords'
+import { findStandard } from '@/data/standardsRegistry'
 import { AiView } from './AiView'
 import { AiDocExtractionView } from './AiDocExtractionView'
 import { QuantumView } from '@/components/Quantum/QuantumView'
@@ -163,6 +167,39 @@ describe('AI and Quantum pages', () => {
       const { unmount } = renderAt(<LibraryViewSkeleton />, path)
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(expectedHeading)
       unmount()
+    }
+  })
+})
+
+describe('links to an AI document', () => {
+  it('opens the document of the common ?open= link, by its id', () => {
+    const doc = AI_DOCUMENTS[0]
+    renderAt(<AiView />, `/ai?open=${encodeURIComponent(doc.referenceId)}`)
+    expect(screen.getByLabelText(`Record: ${doc.title}`)).toBeInTheDocument()
+  })
+
+  it('says that an unknown document was not found', () => {
+    renderAt(<AiView />, '/ai?open=AI-9999')
+    expect(screen.getByTestId('deeplink-notice-not-found')).toHaveTextContent('AI-9999')
+  })
+
+  it('opens every AI document that a City story or an AI case links to', () => {
+    const known = new Set(AI_DOCUMENTS.map((d) => d.referenceId))
+    const ids = [
+      ...AI_ATTACK_RECORDS.map((r) => r.libraryRecordId),
+      ...CITY_STORIES.flatMap((s) => (s.kind === 'ai' && s.recordId ? [s.recordId] : [])),
+    ]
+    // Every cited source has a page; none is left without a link.
+    for (const id of ids) expect(findStandard(id)?.deepLink, id).toMatch(/^\/(ai|library)\?/)
+    const cited = [
+      ...ids.map((id) => findStandard(id)?.deepLink ?? ''),
+      ...buildingAiReferences([], AI_DOCUMENTS.length).map((r) => r.href),
+    ].filter((href) => href.startsWith('/ai?'))
+    expect(cited.length).toBeGreaterThan(0)
+    for (const href of cited) {
+      const params = new URLSearchParams(href.slice(4))
+      const id = (params.get('open') ?? params.get('id') ?? '').replace(/^AI:/, '')
+      expect(known.has(id), href).toBe(true)
     }
   })
 })

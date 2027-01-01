@@ -240,8 +240,18 @@ for (const width of [1280, 390]) {
     await expect(search).toHaveValue('')
     await expect(page).toHaveURL(/tab=detailed/)
     const params = new URL(page.url()).searchParams
-    expect(params.get('quickview')).toBe('none')
-    for (const key of ['q', 'cnsa', 'gap', 'region', 'status', 'level', 'fn', 'family']) {
+    // No filters come with this role, so the address is clean.
+    for (const key of [
+      'quickview',
+      'q',
+      'cnsa',
+      'gap',
+      'region',
+      'status',
+      'level',
+      'fn',
+      'family',
+    ]) {
       expect(params.has(key)).toBe(false)
     }
 

@@ -18,6 +18,7 @@ import Papa from 'papaparse'
 import { findLibraryItemByRef, LIBRARY_CATEGORIES } from '@/data/libraryData'
 import { complianceFrameworks } from '@/data/complianceData'
 import { threatsData } from '@/data/threatsData'
+import { THREAT_SIDES } from '@/components/Threats/threatsUrlParams'
 import { timelineData } from '@/data/timelineData'
 import {
   resolveDomainRef,
@@ -87,6 +88,7 @@ const CHECKS: Record<string, Record<string, (v: string) => boolean>> = {
   '/compliance': { framework: (v) => frameworkIds.has(v) },
   '/threats': {
     id: (v) => threatIds.has(v),
+    side: (v) => (THREAT_SIDES as readonly string[]).includes(v),
     industry: (v) => v.split(',').every((i) => threatIndustries.has(i.trim())),
   },
   '/timeline': { country: (v) => countries.has(v), event: (v) => timelineEvents.has(v) },

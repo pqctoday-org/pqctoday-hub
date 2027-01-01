@@ -5,13 +5,14 @@
  * 2026-09-23, so a shared link opened the unfiltered list — or, on a first
  * visit, the role picker — instead of the threat).
  *
- * Keep runtime imports to the tiny, data-free `threatRowRules`: MainLayout
+ * Keep runtime imports to the tiny, data-free `threatRowRules` and `threatRecordTypes`: MainLayout
  * imports `isThreatsDeepLink` into the app shell, so anything this module
  * pulled in (the threats CSV above all) would land in every visitor's boot
  * bundle.
  */
 import type { ThreatClass } from './threatClassification'
 import type { ThreatItem } from '@/data/threatsData'
+import { inThreatRecordView, type ThreatRecordType } from '@/data/threatRecordTypes'
 import {
   canonicalThreatIndustry,
   THREAT_INDUSTRY_ALIASES,
@@ -57,7 +58,8 @@ export function severityFromParam(raw: string | null, present: readonly string[]
 /**
  * The same query with the old record and severity keys rewritten to the URL contract's: `?id=` and
  * `?threat=` become `?open=`, `?criticality=` becomes `?severity=` (its slug). Anything else is kept.
- * `levels` are the criticality levels the page knows, so an unknown old value is dropped, not carried.
+ * `levels` are the criticality levels the page knows. An unknown value is carried as it is, so the
+ * page can say that it does not know it.
  */
 export function canonicalThreatParams(
   params: URLSearchParams,
@@ -69,9 +71,11 @@ export function canonicalThreatParams(
   next.delete('threat')
   if (id) next.set('open', id)
   if (next.has('criticality')) {
-    const level = severityFromParam(next.get('severity') ?? next.get('criticality'), levels)
+    const raw = next.get('severity') ?? next.get('criticality') ?? ''
+    const level = severityFromParam(raw, levels)
     next.delete('criticality')
     if (level) next.set('severity', severitySlug(level))
+    else if (raw && severitySlug(raw) !== 'all') next.set('severity', raw)
     else next.delete('severity')
   }
   return next
@@ -114,6 +118,21 @@ export function resolveIndustryParam(
 }
 
 /**
+ * True when the picked industries have published records but none of `type`: the page's default
+ * type would show an empty list, so the page shows their background records and says so.
+ * Decided from the rows themselves, never from industry names.
+ */
+export function industriesLackRecordType(
+  industries: readonly string[],
+  type: ThreatRecordType,
+  rows: readonly Pick<ThreatItem, 'industry' | 'recordType'>[]
+): boolean {
+  if (industries.length === 0) return false
+  const own = rows.filter((r) => industries.includes(r.industry))
+  return own.length > 0 && !own.some((r) => inThreatRecordView(r, type))
+}
+
+/**
  * `/threats?industry=<industry>` when that filter lands on at least one
  * published threat, else null — a sector whose threats are all drafted
  * (awaiting a source) is not linked to, rather than linked to an empty or
@@ -123,9 +142,9 @@ export function threatsIndustryHref(
   industry: string,
   rows: readonly Pick<ThreatItem, 'industry'>[]
 ): string | null {
-  return resolveIndustryParam(industry, rows).length
-    ? `/threats?industry=${encodeURIComponent(industry)}`
-    : null
+  // The page's own name for the sector is written, never an older one the caller may hold.
+  const sectors = resolveIndustryParam(industry, rows)
+  return sectors.length ? `/threats?industry=${encodeURIComponent(sectors.join(','))}` : null
 }
 
 /** The threat classes `?class=` accepts. */
@@ -187,6 +206,44 @@ export function matchesThreatQuery(item: ThreatItem, query: string): boolean {
   return fields.some((f) => f.includes(q))
 }
 
+/** The two sides of the page: attacks on the cryptography itself, and attacks that get round it. */
+export const THREAT_SIDES = ['quantum', 'ai'] as const
+export type ThreatSide = (typeof THREAT_SIDES)[number]
+
+/** `?side=` → the side of the page. Quantum is the default and has no key; unknown values open it. */
+export function threatSideParam(params: URLSearchParams): ThreatSide {
+  return params.get('side')?.trim().toLowerCase() === 'ai' ? 'ai' : 'quantum'
+}
+
+/** The AI side, or one AI attack record on it. */
+export function aiAttacksHref(id?: string): string {
+  return id ? `/threats?side=ai&open=${encodeURIComponent(id)}` : '/threats?side=ai'
+}
+
+/** The Industry Landscape: all of it, one sector, or one use case of the sector. */
+export function landscapeHref(industry?: string, useCaseId?: string): string {
+  const params = new URLSearchParams({ tab: 'landscape' })
+  if (industry) params.set('industry', industry)
+  if (useCaseId) params.set('usecase', useCaseId)
+  return `/algorithms?${params}`
+}
+
+/** What a reader can ask to see of the latest data update: new records, or changed ones. */
+export const THREAT_CHANGES = ['new', 'updated'] as const
+export type ThreatChange = (typeof THREAT_CHANGES)[number]
+
+/** `?change=` → new or updated records only; null for absent or unknown values. */
+export function threatChangeParam(params: URLSearchParams): ThreatChange | null {
+  const v = params.get('change')?.trim().toLowerCase()
+  return THREAT_CHANGES.find((c) => c === v) ?? null
+}
+
+/** Whether the record came in, or changed, with the latest update of the data. */
+export const matchesThreatChange = (
+  item: Pick<ThreatItem, 'status'>,
+  change: ThreatChange | null
+): boolean => !change || item.status?.toLowerCase() === change
+
 /** `?view=horizon` — open scrolled to the CRQC Threat Horizon section. */
 export function wantsHorizonView(params: URLSearchParams): boolean {
   return params.get('view') === 'horizon'
@@ -203,6 +260,8 @@ export function protocolLensSlug(label: string): string {
  * by slug or by label (case-insensitive). Null for absent or unknown values —
  * a stale or mistyped protocol leaves the lens off rather than filtering the
  * list to nothing. `protocols` is passed in so this module stays data-free.
+ *
+ * One word of a label is enough when no other label has it: "TLS" means "TLS / HTTPS".
  */
 export function resolveProtocolParam(
   param: string | null,
@@ -211,10 +270,14 @@ export function resolveProtocolParam(
   const raw = param?.trim()
   if (!raw) return null
   const slug = threatIndustrySlug(raw)
-  return (
-    protocols.find((p) => p.toLowerCase() === raw.toLowerCase() || protocolLensSlug(p) === slug) ??
-    null
+  const exact = protocols.find(
+    (p) => p.toLowerCase() === raw.toLowerCase() || protocolLensSlug(p) === slug
   )
+  if (exact) return exact
+  const byWord = protocols.filter(
+    (p) => slug.length >= 3 && protocolLensSlug(p).split('-').includes(slug)
+  )
+  return byWord.length === 1 ? byWord[0] : null
 }
 
 /** The slug in an industry anchor (`#industry-<slug>`). */
@@ -276,6 +339,8 @@ const DEEP_LINK_PARAMS = [
   'threattab',
   'cross',
   'country',
+  'side',
+  'change',
 ] as const
 
 /** Is this a link into specific Threats content (a threat, a filtered set)?

@@ -322,6 +322,33 @@ describe('CheckYourself', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Not quite.')
     expect(screen.queryByRole('button', { name: 'Check answer' })).not.toBeInTheDocument()
   })
+  it('offers another try where the caller allows one, saying what was wrong and not what is right', () => {
+    const onRetry = vi.fn()
+    const controller = {
+      index: 0,
+      onIndexChange: vi.fn(),
+      onPick: vi.fn(),
+      onCheck: vi.fn(),
+      onRetry,
+      picked: { q1: ['b'] },
+      checked: { q1: true },
+    }
+    const q = {
+      ...single,
+      options: [single.options[0], { id: 'b', label: 'B', why: 'B is late.' }],
+    }
+    const { rerender } = render(<CheckYourself questions={[q]} controller={controller} />)
+    expect(screen.getByRole('status')).toHaveTextContent('Not quite. B is late.')
+    expect(screen.getByRole('status')).not.toHaveTextContent('Because.')
+    expect(document.querySelector('[data-answer-mark="correct"]')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(onRetry).toHaveBeenCalledWith(q)
+    rerender(
+      <CheckYourself questions={[q]} controller={{ ...controller, picked: { q1: ['a'] } }} />
+    )
+    expect(screen.getByRole('status')).toHaveTextContent('Correct. Because.')
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
+  })
   it('asks for every right answer when there are several, and says so', () => {
     const onPick = vi.fn()
     render(

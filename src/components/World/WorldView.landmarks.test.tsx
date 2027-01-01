@@ -2,6 +2,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
+import { useWorldIntroStore } from '@/store/useWorldIntroStore'
 import { WorldView } from './WorldView'
 
 vi.mock('./worldScreen', () => ({
@@ -62,5 +63,22 @@ describe('WorldView desktop landmarks and non-overlapping layout', () => {
     const banner = await screen.findByTestId('city-context-banner')
     expect(banner).toHaveAttribute('data-building-open', 'true')
     expect(banner.className).toContain('right-[calc(min(390px,92vw)+1.5rem)]')
+  })
+
+  it('puts the two view switches before everything in the City for the Tab key', async () => {
+    // On a first visit the introduction card stands in place of the banner.
+    useWorldIntroStore.setState({ hasSeenWorldIntro: true })
+    renderDesktopWorld('/world?level=city')
+    await screen.findByTestId('city-context-banner')
+    const [first, second] = [
+      screen.getByRole('button', { name: 'Globe' }),
+      screen.getByRole('radio', { name: 'Protected' }),
+    ]
+    const stops = [...document.querySelectorAll<HTMLElement>('a[href], button, input')].filter(
+      (el) => el.tabIndex >= 0
+    )
+    expect(stops[0]).toBe(first)
+    // Globe, City, then the one tab stop of the mode switch.
+    expect(stops[2]).toBe(second)
   })
 })

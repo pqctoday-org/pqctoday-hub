@@ -4,6 +4,7 @@
 // industry_landscape_*.csv must be keys of USE_CASE_ICONS (driftguard-tested)
 // so a typo'd icon name fails CI instead of silently rendering nothing.
 
+import { CRITICAL_INFRASTRUCTURE_SECTOR } from '@/data/threatRowRules'
 import {
   Activity,
   Antenna,
@@ -145,10 +146,10 @@ export const USE_CASE_ICONS: Record<string, LucideIcon> = {
 
 /** One icon per canonical industry label (threats vocabulary). */
 export const INDUSTRY_ICONS: Record<string, LucideIcon> = {
-  'Aerospace / Aviation': Plane,
+  'Aerospace / Aviation / Space': Plane,
   'Automotive / Connected Vehicles': Car,
   'Cloud Computing / Data Centers': Cloud,
-  'Critical Infrastructure / Energy': Zap,
+  [CRITICAL_INFRASTRUCTURE_SECTOR]: Zap,
   'Cross-Industry': Layers,
   // Sub-labels of 'Cross-Industry' (isCrossIndustry() still matches them by
   // prefix) — same icon as the parent, since they're the same "applies to

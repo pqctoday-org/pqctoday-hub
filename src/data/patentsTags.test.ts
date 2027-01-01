@@ -12,6 +12,7 @@ import { describe, it, expect } from 'vitest'
 import fs from 'fs'
 import path from 'path'
 import Papa from 'papaparse'
+import { canonicalThreatIndustry } from './threatRowRules'
 import { getLandscapeIndustries } from './industryLandscapeData'
 import { patentsData } from './patentsData'
 
@@ -48,7 +49,7 @@ function industryProblem(cell: string, names: Set<string>): string | null {
   const items = cell.split('; ')
   if (items.some((t) => !t.trim() || t !== t.trim())) return 'bad separator'
   if (new Set(items).size !== items.length) return 'repeated industry'
-  const off = items.filter((t) => !names.has(t))
+  const off = items.filter((t) => !names.has(canonicalThreatIndustry(t)))
   if (off.length) return `not an industry name: ${off.join(', ')}`
   if (items.includes(CROSS) && items.length > 1) return `${CROSS} stands alone`
   if (items.length > MAX_INDUSTRIES) return `more than ${MAX_INDUSTRIES} industries`
@@ -69,7 +70,7 @@ describe('patent organising columns stay on their lists', () => {
     const fromCsv = new Set(
       readCsv(newestDated('industry_landscape'))
         .filter((r) => ['', 'active'].includes((r.status ?? '').trim().toLowerCase()))
-        .map((r) => (r.industry ?? '').trim())
+        .map((r) => canonicalThreatIndustry((r.industry ?? '').trim()))
         .filter(Boolean)
     )
     expect(industryNames.size).toBeGreaterThan(1)

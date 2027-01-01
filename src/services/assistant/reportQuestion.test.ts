@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { canonicalThreatIndustry } from '@/data/threatRowRules'
 import { AVAILABLE_INDUSTRIES } from '@/hooks/assessmentData'
 import { ALL_JURISDICTIONS } from '@/data/jurisdictionsData'
 import { FRAMEWORK_PHASES, type PhaseId } from '@/data/frameworkPhases'
@@ -32,7 +33,9 @@ const INDUSTRIES = (
 /** The Assistant's industry record for an assessment industry: the same name, or the longer name that starts with it. */
 function industryTag(industry: string): string {
   const name = assistantIndustry(industry)
-  const found = INDUSTRIES.find((r) => r.label === name || r.label.startsWith(`${name} /`))
+  const found = INDUSTRIES.find(
+    (r) => canonicalThreatIndustry(r.label) === name || r.label.startsWith(`${name} /`)
+  )
   expect(found, industry).toBeDefined()
   return String(found?.id)
 }

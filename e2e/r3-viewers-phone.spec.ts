@@ -113,14 +113,14 @@ for (const theme of ['light', 'dark'] as const) {
     test('Threats: a record opens as a bottom sheet with Related, and Back to record returns to it', async ({
       page,
     }) => {
-      await page.goto('/threats?open=FIN-001')
+      await page.goto('/threats?open=AUS-FIN-002')
       const sheet = await expectBottomSheet(page)
       await expect(sheet.locator('[data-slot="V8"]')).toBeVisible()
       await injectAxe(page)
       await checkA11y(page, undefined, A11Y)
       await sheet.getByRole('button', { name: 'Ask Assistant' }).click()
       await expect(page.getByRole('complementary', { name: /^Record:/ })).toHaveCount(0)
-      expect(new URL(page.url()).searchParams.get('open')).toBe('FIN-001')
+      expect(new URL(page.url()).searchParams.get('open')).toBe('AUS-FIN-002')
       await page.getByRole('button', { name: 'Back to record' }).click()
       await expectBottomSheet(page)
     })

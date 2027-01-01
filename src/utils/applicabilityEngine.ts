@@ -23,6 +23,7 @@ import { complianceFrameworks } from '../data/complianceData'
 import { sourceOrganizationFor, type SourceOrganizationKind } from '../data/sourceOrganizations'
 import type { ThreatData } from '../data/threatsData'
 import { threatsData } from '../data/threatsData'
+import { isThreatScenario } from '../data/threatRecordTypes'
 import type { TimelineEvent, CountryData } from '../types/timeline'
 import { timelineData } from '../data/timelineData'
 import { canonicalTimelineLane, parseTimelineRef } from './timelineResolver'
@@ -645,6 +646,7 @@ function countriesForThreat(threatId: string): string[] {
   return country ? [country] : []
 }
 
+/** The attack scenarios that apply: background records (policy, guidance, milestones) are not threats. */
 export function applicableThreats(
   profile: UserProfile,
   threats: ThreatData[] = threatsData
@@ -665,6 +667,7 @@ export function applicableThreats(
 
   const out: ApplicabilityResult<ThreatData>[] = []
   for (const t of threats) {
+    if (!isThreatScenario(t)) continue
     const rowIndustries = t.industry ? [t.industry] : []
     const countries = countriesForThreat(t.threatId)
     // For threats, "industry match" means the threat's row industry is in

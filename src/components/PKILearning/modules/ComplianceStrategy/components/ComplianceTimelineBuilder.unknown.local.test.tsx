@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { fireEvent, render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Papa from 'papaparse'
 import { Button } from '@/components/ui/button'
 import {
@@ -61,7 +61,14 @@ vi.mock('@/components/PKILearning/common/executive/ExportableArtifact', () => ({
     </>
   ),
 }))
-beforeEach(() => sample.add.mockClear())
+beforeEach(() => {
+  vi.useFakeTimers()
+  vi.setSystemTime(new Date('2026-12-31T12:00:00Z'))
+  sample.add.mockClear()
+})
+afterEach(() => {
+  vi.useRealTimers()
+})
 describe('unassociated milestone history remains planning data', () => {
   it('keeps unrelated completed certificates unknown in screen, real CSV and saved/reloaded drafts', () => {
     const before = structuredClone(sample.saved)

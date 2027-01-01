@@ -7,6 +7,7 @@ import { useComplianceSelectionStore } from '@/store/useComplianceSelectionStore
 import { useSelectedProductIds } from '@/store/useMigrateSelectionStore'
 import { useAchievementStore, sanitizeQuestionCount } from '@/store/useAchievementStore'
 import { useEndorsementStore } from '@/store/useEndorsementStore'
+import { useCityProgressStore } from '@/store/useCityProgressStore'
 import { useSimulationStore } from '@/store/useSimulationStore'
 import { ACHIEVEMENT_CATALOG } from '@/data/achievementCatalog'
 import { MODULE_TRACKS, LEARN_SECTIONS } from '@/components/PKILearning/moduleData'
@@ -35,6 +36,7 @@ export function useAchievementChecker() {
   const playgroundToolsUsed = useAchievementStore((s) => s.playgroundToolsUsed)
   const businessToolsUsed = useAchievementStore((s) => s.businessToolsUsed)
   const sectionsVisited = useAchievementStore((s) => s.sectionsVisited)
+  const cityQuestionsAnswered = useCityProgressStore((s) => s.answeredStoryIds.length)
   const endorsementRecords = useEndorsementStore((s) => s.records)
   const unlocked = useAchievementStore((s) => s.unlocked)
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
@@ -143,6 +145,7 @@ export function useAchievementChecker() {
       migrateProductCount: myProducts?.length ?? 0,
       sectionsVisited: sectionsVisited ?? [],
       quizQuestionsCorrect: quizMastery?.correctQuestionIds?.length ?? 0,
+      cityQuestionsAnswered,
       endorsementCount,
       businessToolsUsed: businessToolsUsed ?? [],
       simRunsCompleted,
@@ -164,6 +167,7 @@ export function useAchievementChecker() {
     playgroundToolsUsed,
     businessToolsUsed,
     sectionsVisited,
+    cityQuestionsAnswered,
     endorsementRecords,
     simRunsCompleted,
     simZeroTrapPhases,

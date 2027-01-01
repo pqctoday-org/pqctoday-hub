@@ -87,7 +87,8 @@ export function buildCss(spec) {
       return `--spacing-${name}: ${s.px}px;`
     })
     .join('\n  ')
-  const pxToRem = (px) => `${Number((px / rootPx).toFixed(4))}rem`
+  // Six decimals: with four, 20 px on the 14 px root came out as 20.0004 px in the browser.
+  const pxToRem = (px) => `${Number((px / rootPx).toFixed(6))}rem`
   const tailwindTextScale = [
     `--text-xs: ${pxToRem(spec.typeStyles.small.md)};`,
     `--text-xs--line-height: ${spec.typeStyles.small.lineHeight};`,

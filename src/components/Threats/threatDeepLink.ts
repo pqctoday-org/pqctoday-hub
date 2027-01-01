@@ -12,8 +12,13 @@
  */
 import type { ThreatItem } from '@/data/threatsData'
 import { threatMatchesClass, type ThreatClass } from './threatClassification'
-import { criticalityMatches, matchesThreatQuery } from './threatsUrlParams'
-import { getThreatRecordType, type ThreatRecordType } from '@/data/threatRecordTypes'
+import {
+  criticalityMatches,
+  matchesThreatChange,
+  matchesThreatQuery,
+  type ThreatChange,
+} from './threatsUrlParams'
+import { inThreatRecordView, type ThreatRecordView } from '@/data/threatRecordTypes'
 
 export type ThreatExclusion =
   | 'industry'
@@ -25,9 +30,11 @@ export type ThreatExclusion =
   | 'mine'
   | 'tier'
   | 'lens'
+  | 'lens-inferred'
   | 'nice'
   | 'prof'
   | 'country'
+  | 'change'
 
 export interface ThreatScope {
   /** Explicit industries in effect (URL or picked); empty = none picked. */
@@ -36,13 +43,16 @@ export interface ThreatScope {
   personaScope: readonly string[]
   criticality: string | null
   threatClass: string | null
-  recordType?: ThreatRecordType | null
+  recordType?: ThreatRecordView | null
   query: string
+  change?: ThreatChange | null
   /** "Show only my threats" is on and this is the bookmark list. */
   onlyMine?: readonly string[] | null
   /** Caller-evaluated filters that need page state (trust tier, protocol lens). */
   tierExcludes?: boolean
   lensExcludes?: boolean
+  /** The protocol lens hides it only because the record does not name the protocol itself. */
+  lensNeedsInferred?: boolean
   /** The NICE area / proficiency / geography lens pills, evaluated by the caller. */
   niceExcludes?: boolean
   profExcludes?: boolean
@@ -58,6 +68,7 @@ export function threatExclusions(threat: ThreatItem, scope: ThreatScope): Threat
     out.push('persona-scope')
   }
   if (scope.lensExcludes) out.push('lens')
+  else if (scope.lensNeedsInferred) out.push('lens-inferred')
   if (scope.criticality && !criticalityMatches(scope.criticality, threat.criticality))
     out.push('criticality')
   if (
@@ -66,13 +77,14 @@ export function threatExclusions(threat: ThreatItem, scope: ThreatScope): Threat
     !threatMatchesClass(threat, scope.threatClass as ThreatClass)
   )
     out.push('class')
-  if (scope.recordType && getThreatRecordType(threat) !== scope.recordType) out.push('record-type')
+  if (scope.recordType && !inThreatRecordView(threat, scope.recordType)) out.push('record-type')
   if (scope.query.trim() && !matchesThreatQuery(threat, scope.query)) out.push('q')
   if (scope.onlyMine && !scope.onlyMine.includes(threat.threatId)) out.push('mine')
   if (scope.tierExcludes) out.push('tier')
   if (scope.niceExcludes) out.push('nice')
   if (scope.profExcludes) out.push('prof')
   if (scope.countryExcludes) out.push('country')
+  if (!matchesThreatChange(threat, scope.change ?? null)) out.push('change')
   return out
 }
 
@@ -81,14 +93,17 @@ const EXCLUSION_LABELS: Record<ThreatExclusion, string> = {
   'persona-scope': 'added its industry to your role’s default scope',
   criticality: 'cleared the criticality filter',
   class: 'cleared the threat-class filter',
-  'record-type': 'cleared the record-type filter',
+  'record-type': 'switched to the list it belongs to',
   q: 'cleared the search',
   mine: 'turned off “My threats only” for this visit',
-  tier: 'cleared the trust-tier filter',
-  lens: 'cleared the protocol lens',
+  tier: 'cleared the source trust filter',
+  lens: 'cleared the protocol filter',
+  'lens-inferred':
+    'added the records that do not name the protocol but use an algorithm it also uses',
   nice: 'cleared the NICE area lens',
   prof: 'cleared the proficiency lens',
   country: 'cleared the geography lens',
+  change: 'cleared the new or updated filter',
 }
 
 /** "Filters widened to show FIN-001: added its industry, cleared the search." */

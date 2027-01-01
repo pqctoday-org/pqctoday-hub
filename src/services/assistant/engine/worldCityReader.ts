@@ -165,7 +165,8 @@ function formatStoryHit(d: Derived, story: CityStory, coreIds: ReadonlySet<strin
   if (bldgId) params.set('building', bldgId)
   if (story.useCaseId) params.set('usecase', story.useCaseId)
   if (story.kind === 'quantum' || story.kind === 'ai') params.set('mode', story.kind)
-  const deepLink = `/world?${params.toString()}#${encodeURIComponent(story.id)}`
+  params.set('story', story.id)
+  const deepLink = `/world?${params.toString()}`
 
   const parts = [
     `PQC City illustrative story "${story.title}"${bldg ? ` (${bldg.name})` : ''} — ${kindLabel}.`,

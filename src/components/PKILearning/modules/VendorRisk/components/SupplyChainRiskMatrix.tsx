@@ -28,6 +28,7 @@ import { holdsOwnFips1403Certificate } from './VendorScorecardBuilder'
 import { hybridSupportLevel } from '@/data/hybridSupport'
 import { cpeByProduct } from '@/data/cpeXrefData'
 import { loadCveSnapshot } from '@/data/cveSnapshotData'
+import { isThreatScenario } from '@/data/threatRecordTypes'
 import { threatsData, type ThreatData } from '@/data/threatsData'
 import { matchesIndustry, isCrossIndustry } from '@/data/industryMatch'
 import { ProductRow } from '@/components/Migrate/Workbench/ProductRow'
@@ -991,8 +992,9 @@ const DependencyRelationCard: React.FC<{ rel: DependencyRelation }> = ({ rel }) 
 
 export const SUPPLY_CHAIN_SAMPLE_PRODUCTS = ['aws-lc', 'entrust-nshield', 'microsoft-entra-id']
 export const SUPPLY_CHAIN_SAMPLE_INDUSTRY = 'Financial Services / Banking'
-const sampleThreats = threatsData.filter((threat) =>
-  matchesIndustry(threat.industry, SUPPLY_CHAIN_SAMPLE_INDUSTRY)
+const sampleThreats = threatsData.filter(
+  (threat) =>
+    isThreatScenario(threat) && matchesIndustry(threat.industry, SUPPLY_CHAIN_SAMPLE_INDUSTRY)
 )
 
 interface SupplyChainProps {

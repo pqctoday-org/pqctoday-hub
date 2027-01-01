@@ -25,6 +25,7 @@ const baseSnapshot: ActivitySnapshot = {
   modulesWithAllLearnSections: [],
   deepDiveModuleIds: [],
   quizQuestionsCorrect: 0,
+  cityQuestionsAnswered: 0,
   playgroundOperationCount: 0,
   playgroundToolsUsed: [],
   chatMessageCount: 0,

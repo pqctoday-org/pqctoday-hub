@@ -76,7 +76,9 @@ test.describe('Algorithms — persona-aware defaults (plan §P0.2 / P1.2)', () =
     // Persona hint specific to executive is present: the page header's "For you" line names the
     // role and opens its note.
     await openForYou(page, 'Executive / Business Leader')
-    await expect(page.locator('[data-for-you]').getByText(/published NIST standards/)).toBeVisible()
+    await expect(
+      page.locator('[data-for-you]').getByText(/Ask which of your systems still rely on RSA/)
+    ).toBeVisible()
   })
 
   test('ops lands on Transition with the published-standard preset', async ({ page }) => {
@@ -95,7 +97,7 @@ test.describe('Algorithms — persona-aware defaults (plan §P0.2 / P1.2)', () =
     await expect(
       page
         .getByRole('group', { name: 'Active filters' })
-        .getByRole('button', { name: 'Role default: Published standard' })
+        .getByRole('button', { name: 'Role default: Final' })
     ).toBeVisible({ timeout: 10000 })
 
     // Persona hint specific to ops is present, behind the header's "For you" line.
@@ -163,15 +165,15 @@ test.describe('Algorithms — persona-aware defaults (plan §P0.2 / P1.2)', () =
     // The executive's published-standard default is in force, and one click shows everything.
     const roleDefault = page
       .getByRole('group', { name: 'Active filters' })
-      .getByRole('button', { name: 'Role default: Published standard' })
+      .getByRole('button', { name: 'Role default: Final' })
     await expect(roleDefault).toBeVisible()
-    await expect(facets.getByRole('button', { name: /^Published standard \d+$/ })).toHaveAttribute(
+    await expect(facets.getByRole('button', { name: /^Final \d+$/ })).toHaveAttribute(
       'aria-pressed',
       'true'
     )
     await roleDefault.click()
     await expect(page.getByRole('group', { name: 'Active filters' })).toHaveCount(0)
-    await expect(facets.getByRole('button', { name: /^Published standard \d+$/ })).toHaveAttribute(
+    await expect(facets.getByRole('button', { name: /^Final \d+$/ })).toHaveAttribute(
       'aria-pressed',
       'false'
     )

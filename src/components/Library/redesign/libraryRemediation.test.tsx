@@ -208,6 +208,8 @@ describe('organisation filter', () => {
 
   it('falls back to the trusted source, then to the document type', () => {
     expect(org({ authorsOrOrganization: 'J. Doe', trustedSourceId: 'nist-csrc' })).toEqual(['NIST'])
+    expect(org({ authorsOrOrganization: 'J. Doe', trustedSourceId: 'imo' })).toEqual(['IMO'])
+    expect(org({ authorsOrOrganization: 'J. Doe', trustedSourceId: 'unisig' })).toEqual(['UNISIG'])
     expect(org({ authorsOrOrganization: 'J. Doe', documentType: 'Internet-Draft' })).toEqual([
       'IETF',
     ])
@@ -292,12 +294,16 @@ describe('Applied Quantum crosswalk panel', () => {
     })
     expect(isAppliedQuantumFramework(v21)).toBe(true)
     expect(isAppliedQuantumFramework(v30)).toBe(false)
+    // The row may name the framework's own site instead of the publisher.
+    expect(isAppliedQuantumFramework({ ...v21, trustedSourceId: 'pqc-framework' })).toBe(true)
+    expect(isAppliedQuantumFramework({ ...v30, trustedSourceId: 'pqc-framework' })).toBe(false)
+    expect(isAppliedQuantumFramework({ ...v21, trustedSourceId: 'nist' })).toBe(false)
   })
 
   it('the catalogue row it describes exists and matches', () => {
     const row = libraryData.find((i) => i.referenceId === 'AQ-PQC-Migration-Framework-v2.1-2026')
-    if (!row) return
-    expect(isAppliedQuantumFramework(row)).toBe(true)
+    expect(row).toBeDefined()
+    expect(isAppliedQuantumFramework(row!)).toBe(true)
   })
 })
 

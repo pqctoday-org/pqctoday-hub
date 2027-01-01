@@ -5,16 +5,19 @@
  * filter row, the At a glance tiles, the left facet column, the main block, named closed sections and
  * the one record viewer. Nothing sits between two slots.
  */
-import { useState, useMemo, useEffect, type ReactNode } from 'react'
+import { Fragment, useRef, useState, useMemo, useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { AlgorithmComparison } from './AlgorithmComparison'
-import { transitionGroupKey } from './transitionGroups'
+import { NIST_ASD_SYMMETRIC_NOTE, NIST_ASD_SYMMETRIC_SOURCES } from './transitionGuidance'
 import { AlgorithmDetailedComparison } from './AlgorithmDetailedComparison'
 import { PQCProtocolMatrix } from './PQCProtocolMatrix'
 import { IndustryLandscapeView } from './IndustryLandscapeView'
 import { AlgorithmValidationView } from './AlgorithmValidationView'
 import { AlgorithmCompareBar } from './AlgorithmCompareBar'
 import { AlgorithmComparisonPanel } from './AlgorithmComparisonPanel'
+import { comparisonParts } from './comparisonParts'
+import { TabIntro } from './TabIntro'
+import { transitionCounts } from './transitionCounts'
 import { AlgorithmsTabFrame, type AlgorithmsShell } from './AlgorithmsTabFrame'
 import { useCatalogueSlots } from './catalogueSlots'
 import { TransitionCharts } from './TransitionCharts'
@@ -37,6 +40,10 @@ import {
   tabIdOfParam,
   useAlgorithmExplorer,
 } from './useAlgorithmExplorer'
+import { useScrollReturn } from './useScrollReturn'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { loadIndustryLandscape } from '@/data/industryLandscapeData'
+import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
 import { logAlgorithmView } from '@/utils/analytics'
@@ -44,7 +51,11 @@ import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { useScrollToDeepLinkTarget, deepLinkSelector } from '@/hooks/useScrollToDeepLinkTarget'
 import type { AlgorithmTransition } from '@/data/algorithmsData'
-import { getCatalogueFreshness, getWithheldCatalogueRows } from '@/data/pqcAlgorithmsData'
+import {
+  getCatalogueFreshness,
+  getWithheldCatalogueRows,
+  isClassical,
+} from '@/data/pqcAlgorithmsData'
 import {
   algoMatchesHighlight,
   highlightRowSelector,
@@ -69,22 +80,27 @@ import {
 } from '@/components/grammar'
 import { PILOT_ALGORITHMS } from '@/data/pilotGrammarCopy'
 
+/** What each role can do with the list, in a sentence or two. */
 const ALGO_PERSONA_HINTS: Record<PersonaId, string> = {
   executive:
-    'Start with published NIST standards. ML-KEM-768 and ML-DSA-65 are common general-purpose examples; CNSA 2.0 separately specifies stronger parameter sets for US National Security Systems.',
+    'Ask which of your systems still rely on RSA or elliptic curves, and whether their suppliers have a date for ML-KEM and ML-DSA. Under NIST guidance those classical algorithms are deprecated after 2030 and disallowed after 2035.',
   developer:
-    'Use the explicit maturity filters to separate published standards, pending selections, drafts, and candidates. Compare sizes, then measure the same operation on your target.',
+    'Before you swap an algorithm, check that the new keys, ciphertexts and signatures fit your buffers, packets and certificates: most are larger. Build on a published standard, and measure on your own target.',
   architect:
-    'Use the Transition tab to explore candidate paths from classical algorithms, then check protocol, API, key-lifecycle, and validation constraints.',
-  grc: 'Use the Transition tab to learn which standards and candidate migration paths may be relevant. This educational view does not determine applicability or product compliance.',
+    'Treat each path as a starting point, not a drop-in replacement. Check that your protocol already has a specification for the new algorithm, and that your keys can be rotated to it.',
+  grc: 'Use the transition dates to rank findings: a system on a listed classical algorithm needs a plan before the date its authority sets. This list does not decide which rules apply to you, and a standard here does not show that a product complies.',
   researcher:
-    'Detailed Comparison has the full parameter sets and cross-family security comparisons; Validation › Implementation Attacks has the side-channel and fault-injection notes per family.',
+    'Check the status and its source before you build on a scheme: some were withdrawn or not selected. Where a size or level is missing, take it from the specification, not from a neighbouring row.',
   'cert-engineer':
-    'Validation has known-answer tests you can run and implementation-attack notes per family. A CAVP algorithm validation is the prerequisite for a module certificate, not the certificate itself.',
-  ops: "Start with Published standard, then inspect reviewed deployment evidence. Check your exact product's documentation and validation status before deployment.",
+    'Plan the algorithm tests first. A CAVP validation of each algorithm comes before the module certificate; it is not the certificate itself.',
+  ops: "Find which of your services still negotiate these classical algorithms. Before you turn on a replacement, check your exact product's documentation and validation status.",
   curious:
-    'You unlocked the full comparison. Three common starting points from the published NIST standards (ML-KEM-768, ML-DSA-65, SLH-DSA-SHA2-128s) are pre-highlighted; the other rows are there to compare against.',
+    'These algorithms protect web pages, messages and software updates. A large quantum computer could break the classical ones; the replacements are designed to resist it. Three common starting points are marked: ML-KEM-768, ML-DSA-65 and SLH-DSA-SHA2-128s.',
 }
+
+/** The two lists behind this page, as a reader would call them. */
+const TRANSITION_DATA_NAME = 'PQC Today list of algorithm transitions'
+const CATALOGUE_DATA_NAME = 'PQC Today list of algorithms and parameter sets'
 
 const num = (n: number) => n.toLocaleString('en-GB')
 
@@ -99,6 +115,7 @@ export function AlgorithmsView({
   simEmbedParams?: string
 } = {}) {
   const phoneGutter = usePhoneGutter(simEmbed)
+  const isPhone = useIsMobileShell()
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const selectedRegion = usePersonaStore((s) => s.selectedRegion)
   const viewAccess = usePersonaStore((s) => s.viewAccess)
@@ -131,6 +148,7 @@ export function AlgorithmsView({
     handleDetailModeChange,
     handleToggleCompare,
     handleToggleTransitionRow,
+    canCompareTransition,
     handleClearCompare,
     handleOpenComparison,
     handleExportCsv,
@@ -157,6 +175,10 @@ export function AlgorithmsView({
     transitionNotFound,
     closeTransition,
   } = explorer
+
+  // Back from a Library record, a lesson or another tab: the same place in the list.
+  const pageRef = useRef<HTMLDivElement>(null)
+  useScrollReturn(pageRef, !simEmbed)
 
   const catalogueFreshness = getCatalogueFreshness(metadata?.date)
   const catalogueQuality = useMemo(
@@ -233,6 +255,7 @@ export function AlgorithmsView({
       'matrixAvailability',
       'matrixSort',
       'matrixHighlight',
+      'landscapeQ',
       'algo',
       'usecase',
       'standard',
@@ -355,9 +378,7 @@ export function AlgorithmsView({
       title: 'Post-Quantum Algorithms & Protocols',
       // Each tab draws its own Data source line under its list; Info goes to it.
       dataSource: {
-        name: `${transitionMetadata?.filename ?? 'algorithms_transitions.csv'}, ${
-          metadata?.filename ?? 'pqc_complete_algorithm_reference.csv'
-        }`,
+        name: `${TRANSITION_DATA_NAME}, ${CATALOGUE_DATA_NAME}`,
         updated: metadata?.date ?? transitionMetadata?.date,
         inPage: true,
       },
@@ -411,16 +432,48 @@ export function AlgorithmsView({
       }
     : undefined
 
+  // The count beside the title is the open tab's own list, whole: the filters change the strip below it.
+  const headerCount = (() => {
+    // The simplified view shows no list, so it gives only the one number its card explains.
+    if (isCuriousPreview) return undefined
+    switch (activeTab) {
+      case 'transition':
+        return {
+          value: transitionCounts(explorer.transitionData).rows,
+          unit: 'transition rows',
+          title:
+            'One row for each classical algorithm, key size, purpose and region, before filters.',
+        }
+      case 'detailed':
+        return {
+          value: algorithmData.length,
+          unit: 'parameter sets',
+          title: `Each named size of an algorithm is one parameter set. ${catalogueFreshness.label}. This is the imported file date, not proof that every row was reviewed on that date.`,
+        }
+      case 'support':
+        return {
+          value: PROTOCOL_MATRIX.filter((p) => !p.historical).length,
+          unit: 'protocols',
+          title: 'Protocols in use, before filters. Deprecated ones are listed on request.',
+        }
+      case 'landscape':
+        return {
+          value: loadIndustryLandscape().useCases.length,
+          unit: 'use cases',
+          title: 'Use cases in every industry, before filters.',
+        }
+      default:
+        return undefined
+    }
+  })()
+
   const header = simEmbed ? null : (
     <PageHeader
       title="Post-Quantum Algorithms & Protocols"
       decision={PILOT_ALGORITHMS.decision}
-      takeaway={PILOT_ALGORITHMS.takeaway}
-      count={{
-        value: algorithmData.length,
-        unit: 'algorithms',
-        title: `${catalogueFreshness.label}. This is the imported file date, not proof that every row was reviewed on that date.`,
-      }}
+      // On a phone the advice waits in "How to read this list", so the first record is on the first screen.
+      takeaway={isPhone ? undefined : PILOT_ALGORITHMS.takeaway}
+      count={headerCount?.value ? headerCount : undefined}
       forYou={forYou}
       titleClassName="page-title"
     />
@@ -472,37 +525,43 @@ export function AlgorithmsView({
     ) : null
   const notice = (
     <>
-      <NoticeLine
-        compact
-        notA="algorithm certification, product validation, compliance, or a performance prediction"
-        more={
-          <div className="flex flex-col gap-2">
-            <section aria-label="Educational boundary">
-              <strong className="text-foreground">Educational boundary.</strong> This explorer
-              compares algorithm standards, catalog records, protocol maturity, and tests included
-              in PQC Today. It does not certify an algorithm, validate a product, establish
-              compliance, or predict performance on your system. Follow each source and measure your
-              own implementation before making a deployment decision.
-            </section>
-            <section aria-label="Catalog evidence health" className="text-muted-foreground">
-              <p>
-                <strong className="text-foreground">Catalog evidence health:</strong>{' '}
-                {catalogueFreshness.label}. This is the imported file date, not proof that every row
-                was reviewed on that date. The source file does not yet record a row reviewer,
-                verification method, source locator, or next-review date.
-              </p>
-              <p className="mt-1" data-testid="catalogue-row-counts">
-                {algorithmData.length} catalog rows shown
-                {withheldTotal > 0 &&
-                  `; ${withheldTotal} withheld (${withheldParts.join(', ')}) because they cannot support a defensible comparison yet`}
-                . Of the rows shown, {catalogueQuality.missingSource} lack either a source
-                identifier or status link and {catalogueQuality.researchGaps} have at least one
-                missing or unresearched field. Open a row to inspect its available provenance.
-              </p>
-            </section>
-          </div>
-        }
-      />
+      <div ref={pageRef}>
+        <NoticeLine
+          compact
+          notA={
+            isPhone
+              ? 'product or compliance advice'
+              : 'algorithm certification, product validation, compliance, or a performance prediction'
+          }
+          more={
+            <div className="flex flex-col gap-2">
+              <section aria-label="Educational boundary">
+                <strong className="text-foreground">Educational boundary.</strong> This explorer
+                compares algorithm standards, catalog records, protocol maturity, and tests included
+                in PQC Today. It does not certify an algorithm, validate a product, establish
+                compliance, or predict performance on your system. Follow each source and measure
+                your own implementation before making a deployment decision.
+              </section>
+              <section aria-label="Catalog evidence health" className="text-muted-foreground">
+                <p>
+                  <strong className="text-foreground">Catalog evidence health:</strong>{' '}
+                  {catalogueFreshness.label}. This is the imported file date, not proof that every
+                  row was reviewed on that date. The source file does not yet record a row reviewer,
+                  verification method, source locator, or next-review date.
+                </p>
+                <p className="mt-1" data-testid="catalogue-row-counts">
+                  {algorithmData.length} catalog rows shown
+                  {withheldTotal > 0 &&
+                    `; ${withheldTotal} withheld (${withheldParts.join(', ')}) because they cannot support a defensible comparison yet`}
+                  . Of the rows shown, {catalogueQuality.missingSource} lack either a source
+                  identifier or status link and {catalogueQuality.researchGaps} have at least one
+                  missing or unresearched field. Open a row to inspect its available provenance.
+                </p>
+              </section>
+            </div>
+          }
+        />
+      </div>
       {algoNotFoundNotice}
       {transitionNotFoundNotice}
       {highlightNoticeEls}
@@ -519,21 +578,26 @@ export function AlgorithmsView({
     />
   )
 
+  const learningFrame = (
+    <LearningFrame
+      variant="light"
+      establishes={PILOT_ALGORITHMS.learningFrame.establishes}
+      doesNot={PILOT_ALGORITHMS.learningFrame.doesNot}
+    />
+  )
   const shell: AlgorithmsShell = {
     header,
     notice,
-    learningFrame: simEmbed ? undefined : (
-      <LearningFrame
-        variant="light"
-        establishes={PILOT_ALGORITHMS.learningFrame.establishes}
-        doesNot={PILOT_ALGORITHMS.learningFrame.doesNot}
-      />
-    ),
+    // On a phone it follows the list, which a reader came for.
+    learningFrame: simEmbed || isPhone ? undefined : learningFrame,
     nextAction: simEmbed ? undefined : (
-      <NextAction
-        hubStep={PILOT_ALGORITHMS.nextAction.hubStep}
-        ownToolsStep={PILOT_ALGORITHMS.nextAction.ownToolsStep}
-      />
+      <div className="flex flex-col gap-3">
+        <NextAction
+          hubStep={PILOT_ALGORITHMS.nextAction.hubStep}
+          ownToolsStep={PILOT_ALGORITHMS.nextAction.ownToolsStep}
+        />
+        {isPhone && learningFrame}
+      </div>
     ),
     tabs,
     className: cn('pb-24', phoneGutter),
@@ -741,8 +805,8 @@ export function AlgorithmsView({
   }
 
   // The snapshot the rows come from, under the list so its date stays next to the rows.
-  const dataLine = (file: { filename: string; date: Date | null } | null | undefined) =>
-    file ? <DataSourceLine name={file.filename} updated={file.date ?? undefined} /> : null
+  const dataLine = (name: string, file: { date: Date | null } | null | undefined) =>
+    file ? <DataSourceLine name={name} updated={file.date ?? undefined} /> : null
 
   const infoModal = (
     <AlgorithmInfoSection
@@ -768,53 +832,58 @@ export function AlgorithmsView({
 
   // ── Transition Guide ──
   if (activeTab === 'transition') {
-    const total = slots.countWith({
-      quickView: 'none',
-      family: 'All',
-      fn: 'All',
-      level: 'All',
-      region: 'All',
-      status: 'All',
-      cnsa: false,
-      gap: false,
-      q: '',
-    })
+    // Every number is counted from the rows in view, so the strip and the list always agree.
+    const shown = transitionCounts(filteredTransitions)
+    const all = transitionCounts(explorer.transitionData)
+    const outOf = (n: number, total: number) => (n !== total ? `of ${num(total)}` : undefined)
+    const plural = (n: number, one: string, many: string) => (n === 1 ? one : many)
     const tiles: StatTile[] = [
       {
-        id: 'paths',
-        label: 'classical algorithms tracked',
-        value: num(new Set(filteredTransitions.map(transitionGroupKey)).size),
-        hint:
-          new Set(filteredTransitions.map(transitionGroupKey)).size !== total
-            ? `of ${num(total)}`
-            : undefined,
+        id: 'rows',
+        label: plural(shown.rows, 'row in the list', 'rows in the list'),
+        shortLabel: isPhone ? plural(shown.rows, 'row', 'rows') : undefined,
+        value: num(shown.rows),
+        valueTestId: 'transition-rows',
+        hint: outOf(shown.rows, all.rows),
+        title: 'One row for each classical algorithm, key size, purpose and region',
         action: 'See the list ›',
         pressed: noFilters,
         onSelect: handleClearAllFilters,
       },
       {
-        id: 'nist',
-        label: 'NIST transitions',
-        value: num(slots.countWith({ region: 'NIST' })),
-        action: 'Filter the list ›',
-        pressed: slots.filterState.region === 'NIST',
-        onSelect: () => explorer.handleRegionChange('NIST'),
+        id: 'paths',
+        label: plural(shown.paths, 'transition path', 'transition paths'),
+        shortLabel: isPhone ? plural(shown.paths, 'path', 'paths') : undefined,
+        value: num(shown.paths),
+        valueTestId: 'transition-paths',
+        hint: outOf(shown.paths, all.paths),
+        title: 'One path for each possible successor on a row, whatever its status',
       },
       {
-        id: 'ietf',
-        label: 'IETF transitions',
-        value: num(slots.countWith({ region: 'IETF' })),
-        action: 'Filter the list ›',
-        pressed: slots.filterState.region === 'IETF',
-        onSelect: () => explorer.handleRegionChange('IETF'),
+        id: 'classical',
+        label: plural(
+          shown.classicalAlgorithms.length,
+          'distinct classical algorithm',
+          'distinct classical algorithms'
+        ),
+        shortLabel: isPhone ? 'classical' : undefined,
+        value: num(shown.classicalAlgorithms.length),
+        valueTestId: 'transition-classical',
+        hint: outOf(shown.classicalAlgorithms.length, all.classicalAlgorithms.length),
+        title: `Key sizes, curves and padding schemes are not counted separately: ${shown.classicalAlgorithms.join(', ')}`,
       },
       {
         id: 'final',
-        label: 'Final NIST standards',
-        value: num(slots.countWith({ quickView: 'final-nist-standards' })),
-        action: 'Filter the list ›',
-        pressed: quickView === 'final-nist-standards',
-        onSelect: () => explorer.handleQuickView('final-nist-standards'),
+        label: plural(
+          shown.finalNistStandards.length,
+          'final NIST standard cited',
+          'final NIST standards cited'
+        ),
+        shortLabel: isPhone ? 'final NIST' : undefined,
+        value: num(shown.finalNistStandards.length),
+        valueTestId: 'transition-final-standards',
+        hint: outOf(shown.finalNistStandards.length, all.finalNistStandards.length),
+        title: `Each standard is counted once: ${shown.finalNistStandards.join(', ') || 'none in these rows'}`,
       },
     ]
     const sections = catalogueSections()
@@ -823,7 +892,7 @@ export function AlgorithmsView({
         id: 'comparison',
         title: 'Comparison',
         summary: 'The picked rows side by side, with their classical baseline',
-        count: comparisonAlgos.length,
+        count: comparisonParts(comparisonAlgos, baselineAlgo).compared.length,
         defaultOpen: true,
         content: (
           <div ref={comparisonPanelRef}>
@@ -859,9 +928,10 @@ export function AlgorithmsView({
     return withModal(
       <AlgorithmsTabFrame
         shell={shell}
+        intro={<TabIntro tab="transition" />}
         filters={slots.filters}
         activeFilters={slots.activeFilters}
-        tiles={tilesFor(tiles, `from ${num(explorer.transitionData.length)} transition records`)}
+        tiles={tilesFor(tiles, 'Counts follow your filters')}
         facets={slots.facets}
         facetsLabel="Filter the algorithms"
         main={
@@ -872,17 +942,36 @@ export function AlgorithmsView({
               filteredData={filteredTransitions}
               compareSet={compareSet}
               compareType={compareType}
-              maxCompareReached={compareKeys.length >= MAX_COMPARE - 1}
+              maxCompareReached={compareKeys.length >= MAX_COMPARE}
+              canPick={canCompareTransition}
               onToggleTransitionRow={handleToggleTransitionRow}
               onOpenRow={openTransition}
               onCloseRow={closeTransition}
               onClearFilters={slots.clearFilters}
             />
-            {dataLine(transitionMetadata)}
+            <p className="type-small text-muted-foreground">
+              {NIST_ASD_SYMMETRIC_NOTE} Sources:{' '}
+              {NIST_ASD_SYMMETRIC_SOURCES.map((s, i) => (
+                <Fragment key={s.href}>
+                  {i > 0 && ', '}
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-2 text-primary-legible font-semibold"
+                  >
+                    {s.label}
+                  </a>
+                </Fragment>
+              ))}
+              .
+            </p>
+            {dataLine(TRANSITION_DATA_NAME, transitionMetadata)}
             <AlgorithmCompareBar
               compareKeys={compareKeys}
               baselineName={baselineName}
               compareType={compareType}
+              classicalNames={comparisonAlgos.filter(isClassical).map((a) => a.name)}
               onRemove={(key) => handleToggleCompare(key)}
               onClearAll={handleClearCompare}
               onCompare={handleOpenComparison}
@@ -910,7 +999,8 @@ export function AlgorithmsView({
     const tiles: StatTile[] = [
       {
         id: 'algorithms',
-        label: 'algorithms',
+        label: 'parameter sets',
+        shortLabel: isPhone ? 'sets' : undefined,
         value: num(filteredAlgorithms.length),
         hint: filteredAlgorithms.length !== total ? `of ${num(total)}` : undefined,
         action: 'See the list ›',
@@ -919,7 +1009,8 @@ export function AlgorithmsView({
       },
       {
         id: 'signatures',
-        label: 'signature schemes',
+        label: 'signature parameter sets',
+        shortLabel: isPhone ? 'signature' : undefined,
         value: num(slots.countWith({ fn: 'Signature' })),
         action: 'Filter the list ›',
         pressed: filterFunction === 'Signature',
@@ -927,7 +1018,8 @@ export function AlgorithmsView({
       },
       {
         id: 'kems',
-        label: 'KEMs',
+        label: 'KEM parameter sets',
+        shortLabel: isPhone ? 'KEM' : undefined,
         value: num(slots.countWith({ fn: 'KEM' })),
         action: 'Filter the list ›',
         pressed: filterFunction === 'KEM',
@@ -935,7 +1027,8 @@ export function AlgorithmsView({
       },
       {
         id: 'final',
-        label: 'Final NIST standards',
+        label: 'in Final NIST standards',
+        shortLabel: isPhone ? 'final NIST' : undefined,
         value: num(slots.countWith({ quickView: 'final-nist-standards' })),
         action: 'Filter the list ›',
         pressed: quickView === 'final-nist-standards',
@@ -952,9 +1045,10 @@ export function AlgorithmsView({
     return withModal(
       <AlgorithmsTabFrame
         shell={shell}
+        intro={<TabIntro tab="detailed" />}
         filters={slots.filters}
         activeFilters={slots.activeFilters}
-        tiles={tilesFor(tiles, `from ${num(total)} algorithm records`)}
+        tiles={tilesFor(tiles, `from ${num(total)} parameter sets`)}
         facets={slots.facets}
         facetsLabel="Filter the algorithms"
         main={
@@ -975,7 +1069,7 @@ export function AlgorithmsView({
               onOpenAlgorithm={openAlgorithm}
               onClearFilters={slots.clearFilters}
             />
-            {dataLine(metadata)}
+            {dataLine(CATALOGUE_DATA_NAME, metadata)}
           </>
         }
         sections={sections}

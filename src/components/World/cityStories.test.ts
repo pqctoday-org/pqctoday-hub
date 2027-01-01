@@ -23,49 +23,13 @@ import { learnLink } from './worldNext'
 const useCases = new Set(loadIndustryLandscape().useCases.map((u) => u.useCaseId))
 const buildings = new Set(CITY_BUILDINGS.map((b) => b.id))
 
-/** Their source gets no record: the story cites it itself (owner, 10 Dec). Only these may. */
-const CITES_ITS_SOURCE = new Map([
-  ['diploma', 'https://w3c.github.io/vc-forgery-defense/'],
-  [
-    'satellite-q',
-    'https://indico.esa.int/event/528/attachments/5988/10187/A_Preliminary_Study_of_PQC_Implementations_for_Satellite_Communication_Networks.pdf',
-  ],
-  ['port-q', 'https://ieeexplore.ieee.org/document/9965491/'],
-  [
-    'airport-q',
-    'https://sam.gov/api/prod/opps/v3/opportunities/resources/files/036a3ef22f4f43589f8edad59e3a8943/download',
-  ],
-  ['software-ai', 'https://www.anthropic.com/threat-intelligence-report-september-2026'],
-  ['hospital-ai', 'https://www.anthropic.com/news/detecting-countering-misuse-aug-2025'],
-  ['government-ai', 'https://www.anthropic.com/threat-intelligence-report-september-2026'],
-  [
-    'notary-ai',
-    'https://www.interior.gob.es/opencms/es/detalle/articulo/La-Policia-Nacional-detiene-a-un-ciberdelincuente-que-utilizaba-una-tecnica-pionera-mediante-IA-para-obtener-certificados-de-firma-electronica/',
-  ],
-  ['telecom-ai', 'https://docs.fcc.gov/public/attachments/DOC-404951A1.pdf'],
-  [
-    'passport-ai',
-    'https://www.dhs.gov/sites/default/files/2023-12/23_1222_st_risks_mitigation_strategies.pdf',
-  ],
-  [
-    'private_messaging',
-    'https://www.cisa.gov/news-events/alerts/2025/11/24/spyware-allows-cyber-threat-actors-target-users-messaging-applications',
-  ],
-  [
-    'retail_checkout',
-    'https://niccs.cisa.gov/sites/default/files/documents/pdf/ncsam_eskimming_508.pdf?trackDocs=ncsam_eskimming_508.pdf',
-  ],
-  [
-    'pharma_trace',
-    'https://www.fda.gov/drugs/drug-alerts-and-statements/fda-warns-consumers-not-use-counterfeit-ozempic-semaglutide-found-us-drug-supply-chain',
-  ],
-  [
-    'instant_payment',
-    'https://repository.gatech.edu/server/api/core/bitstreams/df3d1c19-47be-4738-a855-9c049b709d52/content',
-  ],
-])
+/** Stories that link a publisher themselves because the source has no record. None does today. */
+const CITES_ITS_SOURCE = new Map<string, string>([])
 
-/** Pictures not drawn or not yet seen by the owner. Empty before the release. */
+/** Its source describes an ordinary sign-in flaw, so the story claims no AI and is not an AI story. */
+const RESEARCH_WITHOUT_AI = 'cab_fleet_control_ai'
+
+/** Pictures not drawn or not yet seen by the owner: held back until then. Empty before the release. */
 const AWAITING_PICTURES = new Set<string>([])
 
 /** Waiting for a saved copy of their source. Shrinks only. */
@@ -75,17 +39,16 @@ const AWAITING_A_RECORD = new Set(['charging'])
 const ROW_LANDING_SEPARATELY = new Map<string, string>([])
 
 describe('city stories', () => {
-  it('belong to a real use case or building, each with at most one AI story and one other', () => {
+  it('belong to a real use case or building, each with at most one story of a kind', () => {
     expect(CITY_STORIES.length).toBeGreaterThan(30)
     const owners: string[] = []
     for (const s of CITY_STORIES) {
       expect(!!s.useCaseId !== !!s.buildingId, s.id).toBe(true)
       if (s.useCaseId) expect(useCases.has(s.useCaseId), s.id).toBe(true)
       if (s.buildingId) expect(buildings.has(s.buildingId), s.id).toBe(true)
-      // A building tells one story; a use case may tell an AI attack beside its other break.
-      owners.push(
-        s.useCaseId ? `${s.useCaseId}${s.kind === 'ai' ? ':ai' : ''}` : `building:${s.buildingId}`
-      )
+      // A building tells one story. A use case may tell more than one, told apart by their kind, which
+      // is what the button that opens each of them says.
+      owners.push(s.useCaseId ? `${s.useCaseId}:${s.kind}` : `building:${s.buildingId}`)
     }
     expect(new Set(owners).size).toBe(owners.length)
     expect(new Set(CITY_STORIES.map((s) => s.id)).size).toBe(CITY_STORIES.length)
@@ -125,6 +88,13 @@ describe('city stories', () => {
         expect(s.recordId, s.id).toBeUndefined()
         expect(s.citedSource.url, s.id).toBe(CITES_ITS_SOURCE.get(s.id))
         expect(s.citedSource.savedOn, s.id).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+        // The document and who published it, by name: not "primary publication".
+        const { title, publisher, alsoUrl, alsoTitle, alsoPublisher } = s.citedSource
+        const names = alsoUrl ? [title, publisher, alsoTitle, alsoPublisher] : [title, publisher]
+        for (const name of names) {
+          expect(name?.length, s.id).toBeGreaterThan(4)
+          expect(name, s.id).not.toMatch(/primary publication|second source|https?:/i)
+        }
       } else if (AWAITING_A_RECORD.has(s.id))
         expect(s.recordId, `${s.id}: now has a record`).toBeFalsy()
       else if (ROW_LANDING_SEPARATELY.has(s.id))
@@ -134,18 +104,26 @@ describe('city stories', () => {
       if (s.kind !== 'ai' && s.useCaseId)
         expect(mechanisms.get(s.useCaseId)?.length, s.id).toBeGreaterThan(0)
     }
-    // A story waiting for its record is held: still in the data, but no building, use case or
-    // story list reaches it.
-    expect([...HELD_STORIES].sort()).toEqual([...AWAITING_A_RECORD].sort())
-    for (const id of AWAITING_A_RECORD) {
+    // A story waiting for its record or its pictures is held: still in the data, but no building, use
+    // case or story list reaches it.
+    expect([...HELD_STORIES].sort()).toEqual([...AWAITING_A_RECORD, ...AWAITING_PICTURES].sort())
+    for (const id of HELD_STORIES) {
       const raw = RAW_STORIES.find((s) => s.id === id)
       expect(raw, id).toBeDefined()
-      expect(raw?.recordId, `${id}: now has a record`).toBeFalsy()
+      if (AWAITING_A_RECORD.has(id)) expect(raw?.recordId, `${id}: now has a record`).toBeFalsy()
+      else {
+        const record = raw?.recordId ?? ''
+        expect(threats.has(record) || library.has(record) || !!raw?.citedSource, id).toBe(true)
+      }
       expect(
         CITY_STORIES.some((s) => s.id === id),
         id
       ).toBe(false)
-      if (raw?.useCaseId) expect(storiesForUseCase(raw.useCaseId), id).toEqual([])
+      if (raw?.useCaseId)
+        expect(
+          storiesForUseCase(raw.useCaseId).some((s) => s.id === id),
+          id
+        ).toBe(false)
       for (const b of CITY_BUILDINGS)
         expect(
           storiesForBuilding(b.id).some((s) => s.id === id),
@@ -209,9 +187,9 @@ describe('city stories', () => {
       const text = [cause, ...s.steps.map((x) => x.text)].join(' ')
       expect(text, s.id).not.toMatch(/RSA-sig|RSA-kex/)
       if (s.kind === 'quantum') expect(cause, s.id).toMatch(/quantum computer/)
+      if (s.kind === 'ai') expect(text, s.id).not.toMatch(breaksMaths)
       if (s.kind === 'ai') {
         expect(cause, s.id).toMatch(/\bAI\b/)
-        expect(text, s.id).not.toMatch(breaksMaths)
         // An AI-assisted attack is named in the story itself, not only in its label.
         expect(
           s.steps
@@ -220,8 +198,33 @@ describe('city stories', () => {
           s.id
         ).toBe(true)
       }
-      if (s.kind === 'other') expect(cause, s.id).toMatch(/cryptography holds/)
+      if (s.kind === 'other') expect(cause, s.id).toMatch(/cryptography holds|No cryptography is /)
     }
+  })
+
+  it('say when a story comes from research or a forecast, not from a reported attack', () => {
+    const withBasis = (basis: string) =>
+      CITY_STORIES.filter((s) => s.basis === basis)
+        .map((s) => s.id)
+        .sort()
+    expect(withBasis('research')).toEqual([
+      'cab_fleet_control_ai',
+      'drone_link_ai',
+      'robot_fleet_ai',
+      'v2x_ai',
+    ])
+    expect(withBasis('forecast')).toEqual(['vehicle_update_ai'])
+    const says = /\bnot (on )?a reported attack\b/
+    for (const s of CITY_STORIES)
+      expect(
+        s.steps.some((x) => says.test(x.text)),
+        s.id
+      ).toBe(s.basis !== undefined)
+    const plain = CITY_STORIES.find((x) => x.id === RESEARCH_WITHOUT_AI)!
+    expect(plain.kind).toBe('other')
+    expect([plain.title, plain.cause, ...plain.steps.map((x) => x.text)].join(' ')).not.toMatch(
+      /\bAI\b/
+    )
   })
 
   it('show each PQC Today role by its duties, with no break and no attacker', () => {
@@ -278,13 +281,43 @@ describe('city stories', () => {
     }
   })
 
-  it('open on the break in the matching mode', () => {
-    for (const s of CITY_STORIES) {
-      expect(openingStep(s, 'normal')).toBe(0)
-      const q = openingStep(s, 'quantum')
-      if (s.kind === 'quantum') expect(s.steps[q].phase).toBe('breach')
-      else expect(q).toBe(0)
+  it('open at their first step in every mode, so a link never skips how things work', () => {
+    for (const s of CITY_STORIES)
+      for (const mode of ['normal', 'quantum', 'ai'] as const) {
+        expect(openingStep(s, mode), `${s.id} ${mode}`).toBe(0)
+        expect(s.steps[0].phase, s.id).toBe('normal')
+      }
+  })
+
+  it('tell six threats from the Threats page, each rated Critical or High, in five pictures', () => {
+    const told: Record<string, string> = {
+      roaming_link: 'TELCO-005',
+      online_banking: 'FIN-003',
+      interbank_payment: 'AUS-FIN-002',
+      ethereum_account: 'CRYPTO-002',
+      online_checkout: 'RETAIL-001',
+      backdated_timestamp: 'LEG-003',
     }
+    const phases = ['normal', 'breach', 'attacker', 'impact', 'fix']
+    for (const [id, threatId] of Object.entries(told)) {
+      const s = CITY_STORIES.find((x) => x.id === id)
+      expect(s?.recordId, id).toBe(threatId)
+      const threat = threatsData.find((t) => t.threatId === threatId)
+      expect(['Critical', 'High'], threatId).toContain(threat?.criticality)
+      expect(
+        s?.steps.map((x) => x.phase),
+        id
+      ).toEqual(phases)
+    }
+    // Their pictures, and the redrawn airport ones, keep to the size every new picture has.
+    for (const id of [...Object.keys(told), 'airport-q'])
+      for (const phase of phases) {
+        const name = `${id}-${phase}.webp`
+        const b = readFileSync(join(process.cwd(), 'public/images/world/stories', name))
+        expect(b.length, name).toBeLessThanOrEqual(150_000)
+        expect(b.readUInt16LE(26) & 0x3fff, name).toBe(960)
+        expect(b.readUInt16LE(28) & 0x3fff, name).toBe(640)
+      }
   })
 
   it('tell the broadcast story from the CI Plus record, with five pictures of the right size', () => {

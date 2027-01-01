@@ -1143,6 +1143,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
     'United States:Google — Google PQC Migration 2029 Timeline',
   ],
   'united-states-gsa-gsa-pqc-buyer-guide-v1-0': ['United States:GSA — GSA PQC Buyer Guide v1.0'],
+  'united-states-hscc-hscc-lists-a-post-quantum-cryptography-ta': [
+    'United States:HSCC — HSCC lists a post-quantum cryptography task group (joint with Health-ISAC)',
+  ],
   'united-states-microsoft-nist-pqc-algorithms-in-windows-platform': [
     'United States:Microsoft — NIST PQC Algorithms in Windows Platform',
   ],

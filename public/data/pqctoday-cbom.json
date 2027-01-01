@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:e90b024f-7869-4423-9fda-5f70aef60044",
+  "serialNumber": "urn:uuid:d32cd435-e1eb-44cb-8bc7-2c81662a5499",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-30T00:00:00.000Z",
+    "timestamp": "2027-01-01T00:00:00.000Z",
     "tools": [
       {
         "name": "pqctoday-hub",
@@ -11323,7 +11323,7 @@
       "cryptoProperties": {
         "assetType": "related-crypto-material"
       },
-      "description": "Ethereum has a published quantum-resistance roadmap (ethereum.org/roadmap/future-proofing). It targets: replacing consensus-layer BLS signatures with leanXMSS, a hash-based signature scheme, with SNARK-based aggregation via the leanVM zkVM; replacing KZG data-availability commitments with a quantum-safe commitment scheme (STARK-based or lattice-based candidates, still being researched); giving user accounts post-quantum signature agility via account abstraction (EIP-8141, being considered for Hegotá in H2 2026); and STARK-based application-layer ZK proofs. The Ethereum Foundation formed a dedicated Post-Quantum Security team in January 2026 (work tracked at pq.ethereum.org); as of April 2026 more than 10 client teams participate in weekly post-quantum interop devnets. Fork milestones target core post-quantum infrastructure by approximately 2029; these are planning milestones, not yet on mainnet.",
+      "description": "Ethereum has a published quantum-resistance roadmap (ethereum.org/roadmap/future-proofing). It targets: replacing consensus-layer BLS signatures with leanXMSS, a hash-based signature scheme, with SNARK-based aggregation via the leanVM zkVM; replacing KZG data-availability commitments with a quantum-safe commitment scheme (STARK-based or lattice-based candidates, still being researched); giving user accounts post-quantum signature agility via account abstraction (EIP-8141); and STARK-based application-layer ZK proofs. The Ethereum Foundation formed a dedicated Post-Quantum Security team in January 2026 (work tracked at pq.ethereum.org); as of April 2026 more than 10 client teams participate in weekly post-quantum interop devnets. Fork milestones target core post-quantum infrastructure by approximately 2029; these are planning milestones, not yet on mainnet.",
       "externalReferences": [
         {
           "type": "vcs",

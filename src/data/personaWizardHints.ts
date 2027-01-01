@@ -117,7 +117,7 @@ export interface StepContextInfo {
   industryEffect?: string
   /** How the user's country selection affects this step */
   countryEffect?: string
-  /** How proficiency level affects this step */
+  /** How proficiency level affects this step. A level counts only while no role is chosen. */
   proficiencyEffect?: string
 }
 
@@ -174,53 +174,54 @@ export const STEP_CONTEXT_INFO: Record<string, StepContextInfo> = {
   },
   crypto: {
     proficiencyEffect:
-      'Beginners and intermediate users see "I don\'t know" pre-selected. Experts see the full algorithm picker with no defaults.',
+      'When no role is chosen, beginners and intermediate users see "I don\'t know" pre-selected. Experts see the full algorithm picker with no defaults.',
   },
   sensitivity: {
     industryEffect:
       'Industry-specific data types (e.g., PHI for Healthcare, PII for Finance) are promoted when relevant.',
     proficiencyEffect:
-      'Beginners see "I don\'t know" pre-selected; the assessment uses worst-case sensitivity assumptions.',
+      'When no role is chosen, beginners see "I don\'t know" pre-selected; the assessment uses worst-case sensitivity assumptions.',
   },
   compliance: {
     industryEffect:
       'Frameworks are filtered to show only those relevant to your selected industry.',
     countryEffect:
       'Frameworks are filtered to your jurisdiction. EU member states see EU-wide frameworks automatically.',
-    proficiencyEffect: 'Beginners see "None apply / I don\'t know" pre-selected.',
+    proficiencyEffect:
+      'When no role is chosen, beginners see "None apply / I don\'t know" pre-selected.',
   },
   migration: {
     proficiencyEffect:
-      'Beginners see "I don\'t know" pre-selected; the assessment assumes no migration has started.',
+      'When no role is chosen, beginners see "I don\'t know" pre-selected; the assessment assumes no migration has started.',
   },
   'use-cases': {
     industryEffect: 'Industry-relevant use cases are promoted in the list.',
-    proficiencyEffect: 'Beginners see "I don\'t know" pre-selected.',
+    proficiencyEffect: 'When no role is chosen, beginners see "I don\'t know" pre-selected.',
   },
   retention: {
     industryEffect: 'Industry-specific retention periods are promoted.',
-    proficiencyEffect: 'Beginners see "I don\'t know" pre-selected.',
+    proficiencyEffect: 'When no role is chosen, beginners see "I don\'t know" pre-selected.',
   },
   credential: {
     proficiencyEffect:
-      'Beginners see "I don\'t know" pre-selected; the assessment assumes long-lived credentials.',
+      'When no role is chosen, beginners see "I don\'t know" pre-selected; the assessment assumes long-lived credentials.',
   },
   scale: {
     proficiencyEffect:
-      'No impact — system count and team size are required for all proficiency levels.',
+      'When no role is chosen, beginners and intermediate users see "I don\'t know" pre-selected.',
   },
   agility: {
     proficiencyEffect:
-      'Beginners and intermediate users see "I don\'t know" pre-selected. Hints adapt to technical depth.',
+      'When no role is chosen, beginners and intermediate users see "I don\'t know" pre-selected.',
   },
   infra: {
     proficiencyEffect:
-      'Beginners and intermediate users see "I don\'t know" pre-selected. Hints adapt to technical depth.',
+      'When no role is chosen, beginners and intermediate users see "I don\'t know" pre-selected.',
   },
   timeline: {
     countryEffect:
       'Country-specific regulatory deadlines from the PQC timeline are shown as options.',
-    proficiencyEffect: 'Beginners see "I don\'t know" pre-selected.',
+    proficiencyEffect: 'When no role is chosen, beginners see "I don\'t know" pre-selected.',
   },
 }
 

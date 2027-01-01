@@ -3,7 +3,7 @@ import { Radar, Clock, ShieldAlert } from 'lucide-react'
 import { Link } from 'react-router'
 import { Chip } from '@/components/grammar'
 import type { ThreatData } from '@/data/threatsData'
-import { getThreatClass } from './threatClassification'
+import { threatMatchesClass } from './threatClassification'
 import { getCrqcForecast } from '@/components/PKILearning/modules/QuantumThreats/data/quantumConstants'
 
 /**
@@ -78,9 +78,8 @@ export const SectorExposureHero = ({
   let hndl = 0
   let hnfl = 0
   for (const t of applicable) {
-    const c = getThreatClass(t)
-    if (c === 'hndl' || c === 'both') hndl++
-    if (c === 'hnfl' || c === 'both') hnfl++
+    if (threatMatchesClass(t, 'hndl')) hndl++
+    if (threatMatchesClass(t, 'hnfl')) hnfl++
   }
 
   // The one CRQC window (ruling R5) — getCrqcForecast(), the same value the
@@ -135,7 +134,8 @@ export const SectorExposureHero = ({
             <div className="flex items-baseline gap-2">
               <span className="type-hero-stat text-foreground tabular-nums">{total}</span>
               <span className="type-small text-muted-foreground">
-                threat{total === 1 ? '' : 's'} in the catalog match{' '}
+                threat scenario{total === 1 ? '' : 's'} on this page{' '}
+                {total === 1 ? 'matches' : 'match'}{' '}
                 <span className="font-semibold text-foreground">{sectorLabel}</span>
               </span>
             </div>
@@ -145,8 +145,8 @@ export const SectorExposureHero = ({
                 Choose a sector to scope this view
               </p>
               <p className="mt-1 type-small leading-relaxed text-muted-foreground">
-                The full catalog spans {total} records across many sectors. It does not mean every
-                record applies to your organization.
+                The page holds {total} threat scenarios across many sectors. It does not mean every
+                one applies to your organization.
               </p>
             </div>
           )}

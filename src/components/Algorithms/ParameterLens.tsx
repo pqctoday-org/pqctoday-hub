@@ -11,6 +11,7 @@ import { ArrowRight } from 'lucide-react'
 import { formatBytes } from '@/lib/format'
 import { FacetPill } from '@/components/grammar'
 import { ALGORITHM_REGISTRY } from '../../data/algorithmProperties'
+import { CLASSICAL_MECHANISM_FAMILIES } from '../../data/cryptoMechanisms'
 import type { IndustryUseCase } from '../../data/industryLandscapeData'
 
 /** The first suggestion in any picker list. */
@@ -152,7 +153,10 @@ export function ParameterHeader({
   )
 }
 
-/** The lens with nothing (or an unknown key) picked. */
+/** The parameter sets of the classical mechanisms; every other key is post-quantum. */
+const CLASSICAL_KEYS = new Set(CLASSICAL_MECHANISM_FAMILIES.flatMap((m) => m.registryMembers))
+
+/** The lens with nothing (or an unknown key) picked: two groups, each in name order. */
 export function ParameterPicker({
   useCases,
   onPick,
@@ -160,15 +164,28 @@ export function ParameterPicker({
   useCases: IndustryUseCase[]
   onPick: (id: string) => void
 }) {
-  const suggestions = parameterSuggestions(useCases)
+  const suggestions = parameterSuggestions(useCases).sort((a, b) =>
+    a.key.localeCompare(b.key, 'en', { numeric: true })
+  )
+  const groups = [
+    { title: 'Classical', items: suggestions.filter((s) => CLASSICAL_KEYS.has(s.key)) },
+    { title: 'Post-quantum', items: suggestions.filter((s) => !CLASSICAL_KEYS.has(s.key)) },
+  ].filter((g) => g.items.length > 0)
   return (
     <div data-testid="parameter-picker">
       <p className="mb-2 text-xs text-muted-foreground">
         Pick a parameter set to see the use cases whose sources name it.
       </p>
-      <div className="flex flex-wrap items-center gap-1.5">
-        {suggestions.map((s) => (
-          <ParameterChip key={s.key} id={s.key} count={s.count} onSelect={onPick} />
+      <div className="flex flex-col gap-3">
+        {groups.map((g) => (
+          <div key={g.title} role="group" aria-label={g.title}>
+            <p className="type-eyebrow mb-1 text-muted-foreground">{g.title}</p>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {g.items.map((s) => (
+                <ParameterChip key={s.key} id={s.key} count={s.count} onSelect={onPick} />
+              ))}
+            </div>
+          </div>
         ))}
       </div>
     </div>

@@ -18,6 +18,7 @@
  */
 import { ALGORITHM_SECURITY_DATA } from '@/components/PKILearning/modules/QuantumThreats/data/quantumConstants'
 import type { ThreatItem } from '@/data/threatsData'
+import { isImplementationAttack } from '@/data/threatRecordTypes'
 import type { ReviewedThreatClass } from '@/data/threatRowRules'
 import {
   SOC_IR_PLAYBOOKS,
@@ -185,9 +186,10 @@ export function getThreatClass(threat: ThreatItem): ThreatClass {
  * Does a threat match a class filter? Selecting HNDL shows hndl + both;
  * selecting HNFL shows hnfl + both — the same on desktop and mobile (UX-15).
  * `both` itself (only reachable from an old `?class=both` link) shows just the
- * rows classed both.
+ * rows classed both. An implementation attack needs no quantum computer, so it is in neither class.
  */
 export function threatMatchesClass(threat: ThreatItem, filter: ThreatClass): boolean {
+  if (isImplementationAttack(threat)) return false
   const cls = getThreatClass(threat)
   if (filter === 'both') return cls === 'both'
   return cls === filter || cls === 'both'
@@ -215,26 +217,26 @@ export interface ShorTierDef {
 export const SHOR_TIER_DEFS: Record<ShorTier, ShorTierDef> = {
   imminent: {
     id: 'imminent',
-    label: 'Tier 1 — Lower-resource Shor target',
-    short: 'Lower resource',
+    label: 'Needs a smaller quantum computer',
+    short: 'Smaller machine',
     color: 'text-destructive',
     bg: 'bg-destructive/10 border-destructive/20',
     blurb:
-      'Shor-breakable within the lower resource band used by this teaching model (up to about 6,200 logical qubits). This is a resource grouping, not an arrival forecast.',
+      'In this teaching model, a quantum computer with up to about 6,200 logical (error-corrected) qubits could break this cryptography. That says how big a machine is needed, not when one will exist.',
   },
   near: {
     id: 'near',
-    label: 'Tier 2 — Higher-resource Shor target',
-    short: 'Higher resource',
+    label: 'Needs a larger quantum computer',
+    short: 'Larger machine',
     color: 'text-warning',
     bg: 'bg-warning/10 border-warning/20',
     blurb:
-      'Shor-breakable, but above this teaching model’s lower resource band. It still requires migration; the tier does not predict when a capable machine will exist.',
+      'A quantum computer could break this cryptography, but it needs more than about 6,200 logical (error-corrected) qubits in this teaching model. It must still be replaced; this does not say when such a machine will exist.',
   },
   grover: {
     id: 'grover',
-    label: 'Tier 3 — Grover-weakened',
-    short: 'Grover-weakened',
+    label: 'Weakened by a quantum computer, not broken',
+    short: 'Weakened only',
     color: 'text-primary',
     bg: 'bg-primary/10 border-primary/20',
     blurb:
@@ -251,11 +253,12 @@ export const SHOR_TIER_DEFS: Record<ShorTier, ShorTierDef> = {
   },
   unknown: {
     id: 'unknown',
-    label: 'Unscored',
-    short: 'Unscored',
+    label: 'Algorithm not named',
+    short: 'Algorithm not named',
     color: 'text-muted-foreground',
     bg: 'bg-muted/30 border-border',
-    blurb: 'No recognized algorithm token to grade; review manually.',
+    blurb:
+      'The record does not name an algorithm, so we do not say how big a quantum computer the attack needs.',
   },
 }
 

@@ -7,7 +7,13 @@
 import { firstSentence, type ChipProps, type ViewerRecord } from '@/components/grammar'
 import type { ThreatItem } from '@/data/threatsData'
 import { threatCountryFacts } from '@/data/dimensionFacts'
-import { THREAT_RECORD_TYPE_LABELS, getThreatRecordType } from '@/data/threatRecordTypes'
+import {
+  THREAT_RECORD_TYPE_LABELS,
+  getThreatRecordType,
+  isImplementationAttack,
+  isThreatScenario,
+} from '@/data/threatRecordTypes'
+import { threatTrustLine } from '@/data/threatTrustLine'
 import { UNRATED_CRITICALITY } from '@/data/threatRowRules'
 import { THREAT_CLASS_DEFS, getThreatClass } from './threatClassification'
 import { severityFromParam, severitySlug } from './threatsUrlParams'
@@ -28,9 +34,31 @@ export function severityChipProps(criticality: string): ChipProps {
     : { family: 'category', word: criticality || UNRATED_CRITICALITY }
 }
 
-/** The exposure class chip (HNDL, HNFL, or both): a neutral category pill. */
+/** The New or Updated mark of a record that came in, or changed, with the latest data update. */
+export function changeChipProps(threat: Pick<ThreatItem, 'status'>): ChipProps | null {
+  return threat.status ? { family: 'freshness', word: threat.status } : null
+}
+
+/** The label of an attack that needs no quantum computer; null for every other record. */
+export function implementationAttackChip(threat: Pick<ThreatItem, 'recordType'>): ChipProps | null {
+  return isImplementationAttack(threat)
+    ? {
+        family: 'category',
+        word: THREAT_RECORD_TYPE_LABELS['implementation vulnerability'],
+        title:
+          'An attack on how the algorithm is implemented. It does not need a quantum computer.',
+      }
+    : null
+}
+
+/** The exposure class chip (HNDL, HNFL, or both): a neutral category pill. An implementation attack has no quantum class. */
 export function classChipProps(threat: ThreatItem): ChipProps {
-  return { family: 'category', word: THREAT_CLASS_DEFS[getThreatClass(threat)].label }
+  return (
+    implementationAttackChip(threat) ?? {
+      family: 'category',
+      word: THREAT_CLASS_DEFS[getThreatClass(threat)].label,
+    }
+  )
 }
 
 /**
@@ -53,18 +81,16 @@ export function buildThreatViewerRecord(
   sourceAndTrust?: ViewerRecord['sourceAndTrust']
 ): ViewerRecord {
   const { title, fromSummary } = threatTitle(threat)
+  const change = changeChipProps(threat)
   return {
     tag: threat.threatId,
-    typeLabel: 'Threat',
+    typeLabel: isThreatScenario(threat) ? 'Threat' : 'Background record',
     status: severityChipProps(threat.criticality),
+    chips: change ? [change] : undefined,
     title,
     titleFromSummary: fromSummary,
     summary: threat.description || undefined,
-    provenance: {
-      reviewed: Boolean(threat.lastVerified),
-      verified: threat.lastVerified ?? null,
-      sourceHref: threat.sourceUrl || undefined,
-    },
+    trustNote: threatTrustLine(threat),
     nextAction: {
       hubStep: { label: 'Run the PQC Risk Assessment', href: '/assess' },
       ownToolsStep:
@@ -74,7 +100,9 @@ export function buildThreatViewerRecord(
       { key: 'industry', value: threat.industry },
       ...threatCountryFacts(threat),
       { key: 'record_type', value: THREAT_RECORD_TYPE_LABELS[getThreatRecordType(threat)] },
-      { key: 'threat_class', value: THREAT_CLASS_DEFS[getThreatClass(threat)].full },
+      ...(isImplementationAttack(threat)
+        ? []
+        : [{ key: 'threat_class', value: THREAT_CLASS_DEFS[getThreatClass(threat)].full }]),
     ],
     detail,
     sourceAndTrust,

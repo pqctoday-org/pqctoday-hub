@@ -35,6 +35,8 @@ interface ShareButtonProps {
    * Escape and outside clicks then close only the menu, never the overlay.
    */
   portal?: boolean
+  /** A plain button with these words that copies the link at once: no menu, no share sheet. */
+  copyLabel?: string
 }
 
 /** Share targets may be app paths ('/library?ref=X'); social / clipboard
@@ -56,6 +58,7 @@ export const ShareButton = ({
   buttonClassName,
   variant = 'icon',
   portal = false,
+  copyLabel,
 }: ShareButtonProps) => {
   const {
     copied,
@@ -141,6 +144,23 @@ export const ShareButton = ({
   // outside-click handlers (they listen on document) and close it.
   const stopOverlayDismiss = (e: React.SyntheticEvent) => e.stopPropagation()
 
+  const fallback = fallbackText && (
+    <div className="mt-1 border-t border-border px-2 pt-2 pb-1">
+      <p role="alert" className="type-small mb-1 text-destructive">
+        {errorMessage}
+      </p>
+      <input
+        type="text"
+        readOnly
+        value={fallbackText}
+        aria-label="Share link to copy manually"
+        onFocus={(e) => e.currentTarget.select()}
+        onClick={(e) => e.currentTarget.select()}
+        className="w-full rounded border border-border bg-muted/40 px-2 py-1 type-code text-foreground"
+      />
+    </div>
+  )
+
   const menuItems = (
     <>
       <Button
@@ -171,24 +191,30 @@ export const ShareButton = ({
         </svg>
         Share on LinkedIn
       </Button>
-      {fallbackText && (
-        <div className="mt-1 border-t border-border px-2 pt-2 pb-1">
-          <p role="alert" className="type-small mb-1 text-destructive">
-            {errorMessage}
-          </p>
-          <input
-            type="text"
-            readOnly
-            value={fallbackText}
-            aria-label="Share link to copy manually"
-            onFocus={(e) => e.currentTarget.select()}
-            onClick={(e) => e.currentTarget.select()}
-            className="w-full rounded border border-border bg-muted/40 px-2 py-1 type-code text-foreground"
-          />
-        </div>
-      )}
+      {fallback}
     </>
   )
+
+  if (copyLabel)
+    return (
+      <div className={className}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={handleCopyLink}
+          className={cn('h-auto gap-1.5 px-2 py-1 text-xs', buttonClassName)}
+        >
+          {copied ? (
+            <Check size={14} className="text-accent" aria-hidden="true" />
+          ) : (
+            <Link2 size={14} aria-hidden="true" />
+          )}
+          {copied ? 'Link copied' : copyLabel}
+        </Button>
+        {fallback}
+      </div>
+    )
 
   return (
     <div ref={wrapperRef} className={`relative ${className}`}>

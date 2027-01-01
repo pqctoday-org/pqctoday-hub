@@ -36,11 +36,11 @@ const records = [
   },
   {
     domain: 'threats',
-    id: 'FIN-001',
+    id: 'AUS-FIN-002',
     scope: 'Threat notes: internal review labels replaced',
     date: '2026-11-09',
-    name: /FIN-001/,
-    path: '/threats?id=FIN-001',
+    name: /AUS-FIN-002/,
+    path: '/threats?id=AUS-FIN-002',
   },
   {
     domain: 'migrate',

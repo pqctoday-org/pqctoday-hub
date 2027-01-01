@@ -1,0 +1,269 @@
+{
+  "about": "Our English translations of source quotes that are in another language. Each entry has the quote exactly as the sources file holds it, its language code (lang), the language's English name (language) and our translation (english). A quote that changes loses its translation until it is translated again. The Globe page and the phone list both read this file.",
+  "translations": [
+    {
+      "quote": "Administrador y operador : Banco de México\nTipo : Sistema de liquidación en tiempo real Inicio de operación : 13 de agosto de 2004",
+      "lang": "es",
+      "language": "Spanish",
+      "english": "Administrator and operator: Bank of Mexico · Type: real-time settlement system. Start of operation: 13 August 2004"
+    },
+    {
+      "quote": "〒162-0067 東京都新宿区富久町10-5 NMF新宿EASTビル",
+      "lang": "ja",
+      "language": "Japanese",
+      "english": "NMF Shinjuku East Building, 10-5 Tomihisa-cho, Shinjuku-ku, Tokyo 162-0067"
+    },
+    {
+      "quote": "公司地址：100011台北市延平南路85號10樓",
+      "lang": "zh",
+      "language": "Chinese",
+      "english": "Company address: 10th floor, No. 85, Yanping South Road, Taipei City 100011"
+    },
+    {
+      "quote": "Menteri Energi dan Sumber Daya Mineral (ESDM) Arifin Tasrif pada hari ini Rabu (30/12) melakukan kunjungan ke Pembangkit Listrik Tenaga Uap (PLTU) Suralaya berkapasitas 3.400 Mega Watt (MW) di Desa Suralaya, Kecamatan Pulomerak, Cilegon, Banten yang dikelola oleh PT Indonesia Power.",
+      "lang": "id",
+      "language": "Indonesian",
+      "english": "The Minister of Energy and Mineral Resources (ESDM), Arifin Tasrif, today, Wednesday (30/12), visited the Suralaya steam power plant (PLTU), with a capacity of 3,400 megawatts (MW), in Suralaya village, Pulomerak district, Cilegon, Banten, which is run by PT Indonesia Power."
+    },
+    {
+      "quote": "Elektrownia Bełchatów – największa polska elektrownia, druga co do wielkości na świecie spośród opalanych węglem i piąta pod względem mocy w Europie.",
+      "lang": "pl",
+      "language": "Polish",
+      "english": "Bełchatów power plant: the largest Polish power plant, the second largest in the world among those fired by coal, and the fifth in Europe by capacity."
+    },
+    {
+      "quote": "O Porto superou a barreira dos 5,9 milhões de TEU (unidade equivalente a um contêiner de 20 pés), uma alta de 7,7% em relação a 2024.",
+      "lang": "pt",
+      "language": "Portuguese",
+      "english": "The port passed the mark of 5.9 million TEU (a unit equal to one 20-foot container), up 7.7% on 2024."
+    },
+    {
+      "quote": "dont le siège social est situé au 15 RUE DES HALLES, 75001 PARIS, FRANCE.",
+      "lang": "fr",
+      "language": "French",
+      "english": "whose registered office is at 15 Rue des Halles, 75001 Paris, France."
+    },
+    {
+      "quote": "Globálna centrála ESET, spol. s r.o. Einsteinova 24 851 01 Bratislava, Slovenská republika",
+      "lang": "sk",
+      "language": "Slovak",
+      "english": "ESET global headquarters, ESET, spol. s r.o., Einsteinova 24, 851 01 Bratislava, Slovak Republic"
+    },
+    {
+      "quote": "el Estado Mayor General de la Fuerza Aérea Argentina (EMGFA)",
+      "lang": "es",
+      "language": "Spanish",
+      "english": "the General Staff of the Argentine Air Force (EMGFA)"
+    },
+    {
+      "quote": "O instrumento militar responsável pela defesa do Brasil é constituído pelas Forças Armadas, compostas pela Marinha do Brasil , pelo Exército Brasileiro e pela Força Aérea Brasileira .",
+      "lang": "pt",
+      "language": "Portuguese",
+      "english": "The military instrument responsible for the defence of Brazil is formed by the Armed Forces, made up of the Brazilian Navy, the Brazilian Army and the Brazilian Air Force."
+    },
+    {
+      "quote": "Las Fuerzas Armadas son el elemento esencial de la defensa y constituyen una entidad única que se concibe como un conjunto integrador de las formas de acción específicas de cada uno de sus componentes: el Ejército de Tierra, la Armada y el Ejército del Aire.",
+      "lang": "es",
+      "language": "Spanish",
+      "english": "The Armed Forces are the essential element of defence and form a single body, conceived as a whole that brings together the specific forms of action of each of its parts: the Army, the Navy and the Air Force."
+    },
+    {
+      "quote": "TNI terdiri atas TNI Angkatan Darat, TNI Angkatan Laut, dan TNI Angkatan Udara yang melaksanakan tugasnya secara matra atau gabungan di bawah pimpinan Panglima.",
+      "lang": "id",
+      "language": "Indonesian",
+      "english": "The TNI (Indonesian National Armed Forces) consists of the Army, the Navy and the Air Force, which carry out their duties by service or jointly under the leadership of the Commander."
+    },
+    {
+      "quote": "Stato Maggiore dell’Aeronautica (SMA)",
+      "lang": "it",
+      "language": "Italian",
+      "english": "Air Force Staff (SMA)"
+    },
+    {
+      "quote": "Hava Kuvvetleri Komutanlığı",
+      "lang": "tr",
+      "language": "Turkish",
+      "english": "Air Force Command"
+    },
+    {
+      "quote": "el Estado Mayor General del Ejército Argentino (EMGE)",
+      "lang": "es",
+      "language": "Spanish",
+      "english": "the General Staff of the Argentine Army (EMGE)"
+    },
+    {
+      "quote": "Stato Maggiore dell’Esercito (SME)",
+      "lang": "it",
+      "language": "Italian",
+      "english": "Army Staff (SME)"
+    },
+    {
+      "quote": "Kara Kuvvetleri Komutanlığı",
+      "lang": "tr",
+      "language": "Turkish",
+      "english": "Land Forces Command"
+    },
+    {
+      "quote": "el Estado Mayor General de la Armada Argentina (EMGA)",
+      "lang": "es",
+      "language": "Spanish",
+      "english": "the General Staff of the Argentine Navy (EMGA)"
+    },
+    {
+      "quote": "Stato Maggiore della Marina (SMM)",
+      "lang": "it",
+      "language": "Italian",
+      "english": "Navy Staff (SMM)"
+    },
+    {
+      "quote": "Deniz Kuvvetleri Komutanlığı",
+      "lang": "tr",
+      "language": "Turkish",
+      "english": "Naval Forces Command"
+    },
+    {
+      "quote": "O órgão atua 24 horas por dia na emissão de alertas de desastres naturais, gestão de crises, monitoramento e operações.",
+      "lang": "pt",
+      "language": "Portuguese",
+      "english": "The body works 24 hours a day on issuing natural disaster alerts, crisis management, monitoring and operations."
+    },
+    {
+      "quote": "Somos el corazón del abasto y la alimentación de la Ciudad de México y gran parte del país.",
+      "lang": "es",
+      "language": "Spanish",
+      "english": "We are the heart of the food supply of Mexico City and much of the country."
+    },
+    {
+      "quote": "Conoce el mayor espacio comercial de la alimentación de ámbito europeo",
+      "lang": "es",
+      "language": "Spanish",
+      "english": "Discover the largest commercial space for food on a European scale"
+    },
+    {
+      "quote": "1er port de France pour les céréales, les engrais et l’agro-industrie : en moyenne 8 Mt de céréales par campagne d’exportation et 4 à 5 Mt de produits agro-industriels",
+      "lang": "fr",
+      "language": "French",
+      "english": "Leading port in France for cereals, fertilisers and the agro-industry: on average 8 Mt of cereals per export season and 4 to 5 Mt of agro-industrial products"
+    },
+    {
+      "quote": "Die Verantwortung für das Höchstspannungsnetz in Deutschland liegt bei vier Übertragungsnetzbetreibern. Amprion ist einer von ihnen.",
+      "lang": "de",
+      "language": "German",
+      "english": "Responsibility for the extra-high-voltage grid in Germany lies with four transmission system operators. Amprion is one of them."
+    },
+    {
+      "quote": "CNPJ: 60.765.823/0001-30 - Endereço: Av. Albert Einstein, 627 - Morumbi - São Paulo - SP - 05652-000",
+      "lang": "pt",
+      "language": "Portuguese",
+      "english": "Company registration number (CNPJ): 60.765.823/0001-30 - Address: Av. Albert Einstein, 627 - Morumbi - São Paulo - SP - 05652-000"
+    },
+    {
+      "quote": "Huvudentré: Eugeniavägen 3, Solna.",
+      "lang": "sv",
+      "language": "Swedish",
+      "english": "Main entrance: Eugeniavägen 3, Solna."
+    },
+    {
+      "quote": "La centrale nucléaire de Gravelines possède 6 réacteurs à eau pressurisée de 900 MWe. En 2025, elle a produit 32,27 TWh d'électricité faible en CO 2 , ce qui couvre l'équivalent des besoins de 60 % de la consommation électrique annuelle des Hauts-de-France.",
+      "lang": "fr",
+      "language": "French",
+      "english": "The Gravelines nuclear power plant has 6 pressurised water reactors of 900 MWe. In 2025 it produced 32.27 TWh of low-CO2 electricity, which covers the equivalent of 60% of the yearly electricity consumption of Hauts-de-France."
+    },
+    {
+      "quote": "Instaladas em torno da Mata Atlântica – o terceiro maior bioma brasileiro em extensão territorial –, as usinas nucleares de Angra dos Reis estão rodeadas por uma natureza rica em biodiversidade.",
+      "lang": "pt",
+      "language": "Portuguese",
+      "english": "Set around the Atlantic Forest, the third largest Brazilian biome by area, the Angra dos Reis nuclear power plants are surrounded by nature rich in biodiversity."
+    },
+    {
+      "quote": "O CTV concentra os grandes centros de produção e processamento final de vacinas, biofármacos e kits para diagnóstico, assim como áreas de apoio a essa cadeia produtiva, como controle e garantia da qualidade.",
+      "lang": "pt",
+      "language": "Portuguese",
+      "english": "The CTV brings together the large centres for the production and final processing of vaccines, biopharmaceuticals and diagnostic kits, as well as support areas for this production chain, such as quality control and assurance."
+    },
+    {
+      "quote": "Plus de 400 millions d'unités de vaccins et médicaments injectables y sont produites chaque année dans des normes de qualité et de sécurité extrêmement strictes.",
+      "lang": "fr",
+      "language": "French",
+      "english": "More than 400 million units of vaccines and injectable medicines are produced there each year to extremely strict quality and safety standards."
+    },
+    {
+      "quote": "le site de Marcy-L’Étoile produit chaque année 900 millions de doses de vaccins, pour 150 pays.",
+      "lang": "fr",
+      "language": "French",
+      "english": "the Marcy-L’Étoile site produces 900 million doses of vaccines each year, for 150 countries."
+    },
+    {
+      "quote": "Le complexe Noor Ouarzazate, premier projet d’énergie solaire piloté par Masen, est le plus grand complexe solaire multi-technologique au monde.",
+      "lang": "fr",
+      "language": "French",
+      "english": "The Noor Ouarzazate complex, the first solar energy project led by Masen, is the largest multi-technology solar complex in the world."
+    },
+    {
+      "quote": "O famoso edifício dos anos 1920 abriga o centro de operações da bolsa, que chamamos carinhosamente de \"coração da B3\".",
+      "lang": "pt",
+      "language": "Portuguese",
+      "english": "The famous 1920s building houses the exchange’s operations centre, which we fondly call the “heart of B3”."
+    },
+    {
+      "quote": "通信地址 上海市浦东新区杨高南路388号上海证券交易所投资者服务部",
+      "lang": "zh",
+      "language": "Chinese",
+      "english": "Mailing address: Investor Services Department, Shanghai Stock Exchange, No. 388 Yanggao South Road, Pudong New Area, Shanghai"
+    },
+    {
+      "quote": "また、白河工場は、単結晶シリコンからポリッシュドウエハー、 エピタキシャルウエハーまでの一貫生産を行う信越半導体の主力工場です。",
+      "lang": "ja",
+      "language": "Japanese",
+      "english": "The Shirakawa plant is also the main plant of Shin-Etsu Handotai, with integrated production from single-crystal silicon to polished wafers and epitaxial wafers."
+    },
+    {
+      "quote": "O processo, que visa a contratação de transporte de gás no Gasoduto Brasil-Bolívia (Gasbol), está sendo conduzido de maneira indireta pela transportadora, sob supervisão da Agência.",
+      "lang": "pt",
+      "language": "Portuguese",
+      "english": "The process, which aims to contract gas transport on the Brazil-Bolivia Gas Pipeline (Gasbol), is being conducted indirectly by the transport company, under the supervision of the Agency."
+    },
+    {
+      "quote": "Trenes todos los días Duración estimada: 6 hs y 29 min (común) / 6 hs (semi directo) Sale desde: estación Plaza Constitución : acceso a preembarque por Hornos 25, CABA. / Estación Mar del Plata : Avenida Pedro Luro 4600, Mar del Plata.",
+      "lang": "es",
+      "language": "Spanish",
+      "english": "Trains every day. Estimated duration: 6 h 29 min (ordinary) / 6 h (semi-direct). Departs from: Plaza Constitución station: pre-boarding access at Hornos 25, City of Buenos Aires. / Mar del Plata station: Avenida Pedro Luro 4600, Mar del Plata."
+    },
+    {
+      "quote": "Mit täglich 120 ICE-Zügen ist die 180 Kilometer lange Strecke eine der wichtigsten Achsen im ICE-Netz.",
+      "lang": "de",
+      "language": "German",
+      "english": "With 120 ICE trains a day, the 180-kilometre line is one of the most important routes in the ICE network."
+    },
+    {
+      "quote": "Equiano, o cabo submarino que liga a África à Europa, está a chegar a Portugal.",
+      "lang": "pt",
+      "language": "Portuguese",
+      "english": "Equiano, the submarine cable that links Africa to Europe, is arriving in Portugal."
+    },
+    {
+      "quote": "Das ZDF bietet sichere Arbeitsplätze und gute Beschäftigungsbedingungen in der Zentrale in Mainz und in seinen Außenstudios im In- und Ausland",
+      "lang": "de",
+      "language": "German",
+      "english": "ZDF offers secure jobs and good working conditions at its headquarters in Mainz and in its studios elsewhere in Germany and abroad"
+    },
+    {
+      "quote": "Porta la tua firma digitale sempre con te su pc, tablet e smartphone, senza bisogno di chiavette o lettori",
+      "lang": "it",
+      "language": "Italian",
+      "english": "Carry your digital signature with you at all times on PC, tablet and smartphone, without the need for USB keys or readers"
+    },
+    {
+      "quote": "Certificados Para pessoas, empresas e sites.",
+      "lang": "pt",
+      "language": "Portuguese",
+      "english": "Certificates for people, companies and websites."
+    },
+    {
+      "quote": "Certicámara — Firma digital, certificados SSL y seguridad de la información en Colombia",
+      "lang": "es",
+      "language": "Spanish",
+      "english": "Certicámara — Digital signature, SSL certificates and information security in Colombia"
+    }
+  ]
+}

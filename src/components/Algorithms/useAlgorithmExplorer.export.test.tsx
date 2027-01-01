@@ -38,7 +38,7 @@ describe('role default filters', () => {
     const { result } = await explorer('/algorithms?tab=detailed', 'executive')
     expect(result.current.filterStatus).toBe('published-standard')
     expect(result.current.roleDefaultFilters).toEqual([
-      { key: 'status', value: 'published-standard', label: 'Published standard' },
+      { key: 'status', value: 'published-standard', label: 'Final' },
     ])
   })
 
@@ -60,7 +60,7 @@ describe('role default filters', () => {
     const { result } = await explorer('/algorithms?tab=detailed', 'executive')
     act(() => result.current.handleExportCsv())
     expect(downloads[0].csv).toContain(
-      'Role default filter applied (not chosen on the page): maturity=Published standard'
+      'Role default filter applied (not chosen on the page): maturity=Final'
     )
   })
 })
@@ -108,7 +108,7 @@ describe('CSV export', () => {
     const row = downloads[0].csv.split('\n').find((l) => l.startsWith('ML-KEM-768,'))
     expect(row).toBeDefined()
     expect(row).toContain('~6000')
-    expect(row).toContain('Published standard')
+    expect(row).toContain('Final')
     expect(row).not.toContain(',final,')
     expect(row).not.toMatch(/,,/)
   })

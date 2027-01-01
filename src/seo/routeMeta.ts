@@ -303,9 +303,9 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   },
 
   '/threats': {
-    title: 'Quantum Threat Dashboard — Cryptographic Risk Timeline | PQC Today',
+    title: 'Threats: Quantum and AI Attacks on Cryptography | PQC Today',
     description:
-      'Monitor quantum computing threats to cryptography. CRQC timeline estimates, harvest-now-decrypt-later risks, and algorithm vulnerability tracking.',
+      'Quantum threat scenarios by industry: harvest-now-decrypt-later, forged signatures, the algorithms at risk and CRQC estimates. AI-assisted attacks have their own side.',
     canonical: `${BASE_URL}/threats`,
     structuredData: {
       '@context': 'https://schema.org',

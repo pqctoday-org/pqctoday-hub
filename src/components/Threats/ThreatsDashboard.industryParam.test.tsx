@@ -6,11 +6,11 @@
  */
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { useEffect } from 'react'
-import { render, screen, act } from '@testing-library/react'
+import { render, screen, act, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter, useNavigate } from 'react-router'
 import '@testing-library/jest-dom'
 import { knownThreatIndustries, threatsData } from '@/data/threatsData'
-import { DEFAULT_THREAT_RECORD_TYPE, getThreatRecordType } from '@/data/threatRecordTypes'
+import { isThreatScenario } from '@/data/threatRecordTypes'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { INDUSTRY_TO_THREATS_MAP } from '@/data/personaConfig'
 import { ThreatsDashboard } from './ThreatsDashboard'
@@ -30,15 +30,15 @@ function Probe() {
   return null
 }
 
-// The list footer (part G) states the true total: "Showing 1–N of N".
-const shownCount = () => {
-  const el = screen.getByText(/^Showing/)
-  return Number(/of ([\d,]+)$/.exec(el.textContent ?? '')?.[1]?.replace(/,/g, '') ?? NaN)
-}
+// The first line of the list states what is shown and of how many: "Showing 5 of 51 threat scenarios".
+const statusLine = () => screen.getByTestId('threat-list-status')
+const shownCount = () =>
+  Number(
+    /^Showing ([\d,]+) of /.exec(statusLine().textContent ?? '')?.[1]?.replace(/,/g, '') ?? NaN
+  )
+const rowCount = () => within(screen.getByRole('table')).getAllByRole('row').length - 1
 
-const scenarioThreats = threatsData.filter(
-  (t) => getThreatRecordType(t) === DEFAULT_THREAT_RECORD_TYPE
-)
+const scenarioThreats = threatsData.filter(isThreatScenario)
 
 describe('ThreatsDashboard ?industry= sync (NAV-1)', () => {
   afterEach(() => {
@@ -70,6 +70,17 @@ describe('ThreatsDashboard sectors awaiting a source (NAV-2)', () => {
     (ind) => !threatsData.some((t) => t.industry === ind)
   )
 
+  it('shows all sectors, and says so, for a mistyped sector from outside the site', async () => {
+    render(
+      <MemoryRouter initialEntries={['/threats?industry=Nonsense']}>
+        <ThreatsDashboard />
+      </MemoryRouter>
+    )
+    expect(
+      await screen.findByText('We could not find that sector, so all sectors are shown.')
+    ).toBeInTheDocument()
+  })
+
   it.runIf(awaiting.length > 0)(
     'a link to a sector with no published threat says so instead of silently showing all',
     () => {
@@ -100,10 +111,9 @@ describe('ThreatsDashboard sectors awaiting a source (NAV-2)', () => {
 describe('ThreatsDashboard Cross-Industry toggle (UX-4)', () => {
   const sector = scenarioThreats.find((t) => t.industry !== 'Cross-Industry')!.industry
   const inSector = scenarioThreats.filter((t) => t.industry === sector).length
-  const cross = threatsData.filter((t) => t.industry === 'Cross-Industry').length
   const crossScenarios = scenarioThreats.filter((t) => t.industry === 'Cross-Industry').length
 
-  it.runIf(cross > 0)(
+  it.runIf(crossScenarios > 0)(
     'adds the Cross-Industry records to a sector view, and ?cross=1 keeps it',
     () => {
       render(
@@ -113,13 +123,15 @@ describe('ThreatsDashboard Cross-Industry toggle (UX-4)', () => {
       )
       expect(shownCount()).toBe(inSector)
       act(() => {
-        screen.getByRole('button', { name: new RegExp(`Include ${cross} Cross-Industry`) }).click()
+        screen
+          .getByRole('button', { name: new RegExp(`Include ${crossScenarios} Cross-Industry`) })
+          .click()
       })
       expect(shownCount()).toBe(inSector + crossScenarios)
     }
   )
 
-  it.runIf(cross > 0)('?cross=1 on arrival includes them', () => {
+  it.runIf(crossScenarios > 0)('?cross=1 on arrival includes them', () => {
     render(
       <MemoryRouter initialEntries={[`/threats?industry=${encodeURIComponent(sector)}&cross=1`]}>
         <ThreatsDashboard />
@@ -197,5 +209,86 @@ describe('ThreatsDashboard review fixes', () => {
     const undo = await screen.findByRole('button', { name: 'Undo' })
     act(() => undo.click())
     expect(shownCount()).toBe(seeded)
+  })
+})
+
+describe('ThreatsDashboard sectors with records but no threat scenario', () => {
+  const published = [...new Set(threatsData.map((t) => t.industry))]
+  const without = published.filter((ind) => !scenarioThreats.some((t) => t.industry === ind))
+  const open = (qs: string) =>
+    render(
+      <MemoryRouter initialEntries={[`/threats?${qs}`]}>
+        <ThreatsDashboard />
+      </MemoryRouter>
+    )
+
+  it('no published industry opens an empty list, and the ones without a scenario say why', () => {
+    for (const ind of published) {
+      const { unmount } = open(`industry=${encodeURIComponent(ind)}`)
+      const lacks = without.includes(ind)
+      const rows = (lacks ? threatsData : scenarioThreats).filter((t) => t.industry === ind)
+      expect(shownCount(), ind).toBe(rows.length)
+      expect(rows.length, ind).toBeGreaterThan(0)
+      const notice = screen.queryByTestId('all-record-types-notice')
+      if (lacks) expect(notice, ind).toHaveTextContent(ind)
+      else expect(notice, ind).toBeNull()
+      unmount()
+    }
+  }, 60_000)
+
+  it('shows no notice without an industry, or when the link itself asks for every type', () => {
+    const { unmount } = open('')
+    expect(screen.queryByTestId('all-record-types-notice')).toBeNull()
+    unmount()
+    open(`industry=${encodeURIComponent(published[0])}&type=all`)
+    expect(screen.queryByTestId('all-record-types-notice')).toBeNull()
+  })
+})
+
+describe('the first line of the list', () => {
+  afterEach(() => act(() => usePersonaStore.getState().setIndustries([])))
+  const open = (path: string) =>
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <ThreatsDashboard />
+      </MemoryRouter>
+    )
+
+  it('shows every record at once when nothing is filtered, and says how many', () => {
+    open('/threats')
+    const n = scenarioThreats.length
+    expect(statusLine()).toHaveTextContent(`Showing ${n} of ${n} threat scenarios`)
+    expect(rowCount()).toBe(n)
+    expect(within(statusLine()).queryByRole('button', { name: 'Clear filters' })).toBeNull()
+  })
+
+  it('names an industry saved with the role on a fresh visit, and Clear filters shows all', () => {
+    const [sector, mapped] = Object.entries(INDUSTRY_TO_THREATS_MAP).find(([, inds]) =>
+      inds.some((ind) => scenarioThreats.some((t) => t.industry === ind))
+    )!
+    const own = scenarioThreats.filter((t) => mapped.includes(t.industry))
+    act(() => {
+      usePersonaStore.getState().setPersona('executive')
+      usePersonaStore.getState().setIndustries([sector])
+    })
+    open('/threats')
+    expect(statusLine()).toHaveTextContent(
+      `Showing ${own.length} of ${scenarioThreats.length} threat scenarios, filtered by:`
+    )
+    expect(statusLine()).toHaveTextContent(`From your saved industry: ${sector}`)
+    expect(rowCount()).toBe(own.length)
+    // The one list of active filters on the page.
+    expect(screen.getAllByRole('group', { name: 'Active filters' })).toHaveLength(1)
+    fireEvent.click(within(statusLine()).getByRole('button', { name: 'Clear filters' }))
+    expect(rowCount()).toBe(scenarioThreats.length)
+    act(() => usePersonaStore.getState().setPersona(null))
+  })
+
+  it('names a filter that came with the link, and a trust tier, in words', () => {
+    open('/threats?severity=critical&tier=Low')
+    expect(statusLine()).toHaveTextContent('Severity: Critical')
+    expect(statusLine()).toHaveTextContent('Trust tier: Low')
+    fireEvent.click(within(statusLine()).getByRole('button', { name: 'Clear filters' }))
+    expect(shownCount()).toBe(scenarioThreats.length)
   })
 })

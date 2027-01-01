@@ -11,6 +11,7 @@ import {
   LensBar,
   ListPage,
   type FacetOption,
+  type FilterRowProps,
   type ListPageProps,
 } from '@/components/grammar'
 
@@ -33,17 +34,23 @@ export type AlgorithmsTabFrameProps = {
    * and Detailed Comparison carry theirs on their own tables; the other tabs name theirs here.
    */
   mainTarget?: string
+  /** The plain sentences that open the tab's main block: what its table shows and how to read it. */
+  intro?: ReactNode
 } & Omit<ListPageProps, 'header' | 'notice' | 'tabs' | 'className'>
 
 export function AlgorithmsTabFrame({
   shell,
   tabNotice,
   mainTarget,
+  intro,
   main,
   ...slots
 }: AlgorithmsTabFrameProps) {
   return (
     <ListPage
+      stickyFacets
+      inlinePreviewToggle
+      skipToMain="Skip to the list"
       header={shell?.header ?? null}
       notice={
         shell?.notice || tabNotice ? (
@@ -58,14 +65,17 @@ export function AlgorithmsTabFrame({
       nextAction={shell?.nextAction}
       className={shell?.className}
       main={
-        mainTarget ? (
-          // The same column the shape gives the main block, so the anchor changes no spacing.
-          <div data-workshop-target={mainTarget} className="flex min-w-0 flex-col gap-2">
-            {main}
-          </div>
-        ) : (
-          main
-        )
+        <>
+          {shell && intro}
+          {mainTarget ? (
+            // The same column the shape gives the main block, so the anchor changes no spacing.
+            <div data-workshop-target={mainTarget} className="flex min-w-0 flex-col gap-2">
+              {main}
+            </div>
+          ) : (
+            main
+          )}
+        </>
       }
       {...slots}
     />
@@ -73,8 +83,9 @@ export function AlgorithmsTabFrame({
 }
 
 /**
- * The ONE filter row of a tab that has no search of its own: the lens (it names what the records do
- * not map to, so the row looks the same on every tab) and, when the tab has them, its pills.
+ * The ONE filter row of a tab with no filters of its own: the lens (it names what the records do
+ * not map to, so the row looks the same on every tab) and, when the tab has them, its pills and
+ * its search.
  */
 export function LensOnlyRow({
   facetKey = 'lens',
@@ -83,6 +94,7 @@ export function LensOnlyRow({
   value = null,
   onFacetChange = () => undefined,
   maxVisible,
+  search,
 }: {
   facetKey?: string
   label?: string
@@ -90,6 +102,7 @@ export function LensOnlyRow({
   value?: string | null
   onFacetChange?: (slug: string | null) => void
   maxVisible?: number
+  search?: FilterRowProps['search']
 }) {
   return (
     <FilterRow
@@ -99,6 +112,7 @@ export function LensOnlyRow({
       value={value}
       onFacetChange={onFacetChange}
       maxVisible={maxVisible}
+      search={search}
       lens={
         <LensBar
           groupNotMapped

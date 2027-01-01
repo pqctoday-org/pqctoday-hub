@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { afterAll, describe, it, expect, vi } from 'vitest'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -19,6 +19,15 @@ import { parseAllSectorsReviewed } from './complianceData'
 import { COMPLIANCE_CURIOUS_PREFACES } from './complianceCuriousPrefaces'
 import { maturityByRefId, maturityRequirements } from './maturityGovernanceData'
 import { libraryData } from './libraryData'
+
+// The rules under test compare with the current year, read once when the module loads. A fixed
+// date keeps the expectations true in any year.
+vi.hoisted(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-31T12:00:00Z') })
+})
+afterAll(() => {
+  vi.useRealTimers()
+})
 
 describe('complianceData', () => {
   it('loads without error', () => {

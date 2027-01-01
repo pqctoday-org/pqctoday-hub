@@ -14,6 +14,7 @@ import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { CRYPTO_CONSTRUCTIONS } from '@/data/cryptoConstructions'
 import { constructionUsage, constructionsInIndustry } from '@/data/constructionUsage'
 import { looksLikeSlug, proofRefLabel } from '@/data/constructionRefLabels'
+import { constructionWord } from './readerWords'
 import { ConstructionCard, NO_ALGORITHM_TEXT } from './ConstructionLens'
 
 const { useCases, standards } = loadIndustryLandscape()
@@ -149,7 +150,7 @@ describe('construction lens — rendered counts and links (K11, K12)', () => {
       expect(item, c.id).not.toBeNull()
       const r = recount(c.id)
       const total = r.direct + r.standards + r.inside
-      expect(item, c.id).toHaveTextContent(new RegExp(`${c.id}\\s*${total}$`))
+      expect(item, c.id).toHaveTextContent(`${constructionWord(c.id)}${total}`)
     }
   })
 

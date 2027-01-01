@@ -7,6 +7,7 @@
 //                                        mechanisms, standards, market size
 //   ?tab=landscape&mechanism=<family>  — pick a crypto mechanism, see every
 //                                        industry/use case that relies on it
+// ?landscapeQ=<words> searches the use cases (all of them, or the open industry's).
 // Item links: ?usecase=<use_case_id> and ?standard=<standard_id> open the
 // item's industry (unless the mechanism lens already lists it) and ring it.
 // Standard chips deep-link to the in-app Library entry via libraryRef.ts —
@@ -20,7 +21,8 @@
 // renderer. There is deliberately NO deadlines row — see that file's header for
 // the measurement that killed it.
 
-import { useEffect, useMemo, useRef } from 'react'
+import { canonicalThreatIndustry, CRITICAL_INFRASTRUCTURE_SECTOR } from '@/data/threatRowRules'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useEmbedSearchParams } from '@/hooks/useEmbedSearchParams'
 import {
@@ -31,6 +33,7 @@ import {
   FacetColumn,
   StatTiles,
   ViewSwitch,
+  type ActiveFilter,
   type FacetColumnGroup,
   type FacetOption,
   type ShapeSection,
@@ -39,8 +42,11 @@ import {
 } from '@/components/grammar'
 import { FilterDrawer } from '@/components/common/FilterDrawer'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { TabIntro } from './TabIntro'
+import { activeLibraryRecord, evidenceDocuments, landscapeSource } from './landscapeSource'
+import { LandscapeSourceLine } from './LandscapeSourceLine'
 import { AlgorithmsTabFrame, LensOnlyRow, type AlgorithmsShell } from './AlgorithmsTabFrame'
-import { formatDataSourceLine } from '@/lib/format'
+import { formatDataSourceLine, formatDate } from '@/lib/format'
 import {
   BookMarked,
   Landmark as LandmarkIcon,
@@ -63,6 +69,18 @@ import {
   type IndustryMarketSize,
   type PqcClaimBasis,
 } from '../../data/industryLandscapeData'
+import { generalPathFor } from './generalPath'
+import { threatsForIndustry, threatsForUseCase } from './landscapeThreats'
+import {
+  atStage,
+  LANDSCAPE_STAGES,
+  STAGE_LABEL,
+  STAGE_SHORT,
+  STAGE_STYLE,
+  stageFilterFrom,
+  stageOf,
+  type StageFilter,
+} from './landscapeStage'
 import { evidenceLabelFor } from './evidenceLabels'
 import {
   CLASSICAL_MECHANISM_FAMILIES,
@@ -101,19 +119,28 @@ import {
   ParameterPairing,
   ParameterPicker,
   landscapeUseCasesForParameter,
+  parameterSuggestions,
 } from './ParameterLens'
 import { ALGORITHM_REGISTRY } from '../../data/algorithmProperties'
 import { PROTOCOL_MATRIX } from '../../data/pqcProtocolMatrix'
 import { INDUSTRY_ICONS, USE_CASE_ICONS } from './landscapeIcons'
 import { Button } from '../ui/button'
 import { libraryHref } from './libraryRef'
-import { threatsData } from '../../data/threatsData'
-import { threatsIndustryHref } from '../Threats/threatsUrlParams'
+import type { LibraryItem } from '../../data/libraryData'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { ItemShareButton, itemShareTitle } from '@/components/common/ItemShareButton'
 import { ShareButton } from '@/components/ui/ShareButton'
 import { useScrollToDeepLinkTarget, deepLinkSelector } from '@/hooks/useScrollToDeepLinkTarget'
 import { learnHref } from './learnHref'
+import { searchUseCases } from './landscapeSearch'
+import {
+  commonCriteriaWords,
+  constructionWord,
+  fipsWords,
+  mechanismWord,
+  noProtocolWords,
+} from './readerWords'
+import { QuantumRiskChips, QuantumRiskLegend } from './QuantumRiskChips'
 import { MANIFEST_BY_ID } from '../PKILearning/manifest/registry'
 import { softwareData } from '../../data/migrateData'
 import { worldUseCaseHref } from '../World/worldHref'
@@ -153,19 +180,8 @@ const METRIC_LABEL: Record<string, string> = {
   market_cap: 'market cap',
 }
 
-const STATUS_STYLE: Record<IndustryUseCase['migrationStatus'], string> = {
-  production: 'bg-status-success/15 text-status-success',
-  pilot: 'bg-status-info/15 text-status-info',
-  draft: 'bg-status-warning/15 text-status-warning',
-  none: 'bg-muted text-muted-foreground',
-}
-
-const STATUS_LABEL: Record<IndustryUseCase['migrationStatus'], string> = {
-  production: 'PQC in production',
-  pilot: 'PQC pilots',
-  draft: 'PQC drafts',
-  none: 'No reviewed PQC migration evidence',
-}
+/** The list behind this tab, as a reader would call it. */
+const LANDSCAPE_DATA_NAME = 'PQC Today list of industry use cases'
 
 const protocolNames = new Map(PROTOCOL_MATRIX.map((p) => [p.id, p.name]))
 
@@ -213,9 +229,9 @@ function MechanismChip({
             ? 'border-border bg-muted/60 text-foreground hover:border-primary/50'
             : 'border-status-success/40 bg-status-success/10 text-status-success hover:border-status-success'
       }`}
-      title={def ? `${def.family} — ${def.kinds.join(', ')}` : family}
+      title={def ? `${mechanismWord(def.family)} — ${def.kinds.join(', ')}` : family}
     >
-      {family}
+      {mechanismWord(family)}
     </Button>
   )
 }
@@ -260,7 +276,12 @@ function MechanismPairing({
     classical: classical.filter((m) => mechanismGroup(m) === group),
     pqc: pqc.filter((m) => mechanismGroup(m) === group),
   })).filter((r) => r.classical.length + r.pqc.length > 0)
-  if (rows.length === 0) return null
+  if (rows.length === 0)
+    return (
+      <p className="mt-3 text-xs text-muted-foreground" data-testid="no-mechanism-named">
+        This record names no algorithm, so there is no replacement to show.
+      </p>
+    )
   return (
     <div className="mt-3 space-y-1" data-testid="mechanism-pairing">
       {rows.map((r) => {
@@ -283,6 +304,7 @@ function MechanismPairing({
             {r.group === 'symmetric' ? (
               <span className="text-xs text-muted-foreground" title={symmetricNote}>
                 · not replaced — re-sized
+                {r.classical.includes('3DES') && '; 3DES is being retired in favour of AES'}
               </span>
             ) : (
               <>
@@ -293,15 +315,69 @@ function MechanismPairing({
                   r.pqc.map((m) => <MechanismChip key={m} family={m} onSelect={onPickMechanism} />)
                 ) : (
                   <span className="text-xs text-muted-foreground" data-testid="no-pqc-claim">
-                    no PQC claim on this row
+                    no replacement recorded for this use case yet
                   </span>
                 )}
               </>
+            )}
+            {r.group !== 'symmetric' && r.pqc.length === 0 && (
+              <GeneralPathNote classical={r.classical} onPickMechanism={onPickMechanism} />
             )}
           </div>
         )
       })}
     </div>
+  )
+}
+
+/** "RSA signatures, ECDSA and EdDSA" */
+const inWords = (items: string[], last: 'and' | 'or') =>
+  items.length > 1 ? `${items.slice(0, -1).join(', ')} ${last} ${items.at(-1)}` : (items[0] ?? '')
+
+/**
+ * What usually replaces these mechanisms, for a use case with no recorded replacement. Plain text, not
+ * chips: a chip on this card means "recorded for this use case".
+ */
+function GeneralPathNote({
+  classical,
+  onPickMechanism,
+}: {
+  classical: string[]
+  onPickMechanism?: (f: string) => void
+}) {
+  const path = generalPathFor(classical)
+  if (!path) return null
+  const first = path.from[0] ?? path.none[0]
+  return (
+    <p
+      className="basis-full border-l-2 border-dashed border-border pl-2 text-xs text-muted-foreground"
+      data-testid="general-path"
+    >
+      <span className="font-semibold text-foreground">In general:</span>{' '}
+      {path.to.length > 0 && (
+        <>
+          {inWords(path.from.map(mechanismWord), 'and')} can move to{' '}
+          {inWords(path.to.map(mechanismWord), 'or')}.{' '}
+        </>
+      )}
+      {path.none.length > 0 && (
+        <>No standardized replacement exists for {inWords(path.none.map(mechanismWord), 'or')}. </>
+      )}
+      This is the general path, not this sector&apos;s plan.
+      {onPickMechanism && first && (
+        <>
+          {' '}
+          <Button
+            type="button"
+            variant="link"
+            className="h-auto whitespace-normal p-0 align-baseline text-xs"
+            onClick={() => onPickMechanism(first)}
+          >
+            {path.more ? 'See every option for' : 'See more on'} {mechanismWord(first)}
+          </Button>
+        </>
+      )}
+    </p>
   )
 }
 
@@ -347,12 +423,12 @@ const CLAIM_BASIS_LABEL: Record<PqcClaimBasis, { label: string; tone: string; he
   'in-progress': {
     label: 'In progress',
     tone: 'border-status-warning/40 bg-status-warning/10 text-status-warning',
-    help: 'An active draft is on the standards track — not yet final.',
+    help: 'Work on a standard for this use is under way, and none is final yet. The algorithms themselves may already be standardized.',
   },
   proposed: {
     label: 'Proposed',
     tone: 'border-status-error/40 bg-status-error/10 text-status-error',
-    help: 'A research paper or vendor proposal. No standards-track work — not a specification.',
+    help: 'Proposed for this use: there are early drafts, plans, studies or trials, but we found no published standard that says how to do it here. The algorithms themselves may already be standardized.',
   },
   none: { label: '', tone: '', help: '' },
 }
@@ -406,7 +482,7 @@ function CertBadge({
       }`}
     >
       {scheme}
-      {!mandated && ' (de facto)'}
+      {!mandated && ' (common practice)'}
     </span>
   )
 }
@@ -415,18 +491,16 @@ function CertificationRow({ uc }: { uc: IndustryUseCase }) {
   const badges = [
     {
       key: 'fips',
-      scheme: uc.fipsCertificationLevel
-        ? `FIPS ${uc.fipsCertificationLevel}`
-        : 'FIPS 140-3 validated',
+      scheme: fipsWords(uc.fipsCertificationLevel),
       verdict: uc.fipsCertification,
       detail:
         uc.fipsCertificationLevel === 'not-specified'
-          ? 'the mandate requires FIPS validation but names no security level'
+          ? 'the source asks for FIPS 140 validation and names no security level'
           : undefined,
     },
     {
       key: 'cc',
-      scheme: uc.ccScheme ? `Common Criteria (${uc.ccScheme})` : 'Common Criteria',
+      scheme: commonCriteriaWords(uc.ccScheme),
       verdict: uc.ccCertification,
       detail: uc.ccProtectionProfile || undefined,
     },
@@ -446,6 +520,7 @@ function CertificationRow({ uc }: { uc: IndustryUseCase }) {
 
   if (badges.length === 0) return null
   const anyOf = uc.certificationLogic === 'any-of' && badges.length > 1
+  const certificationDocs = evidenceDocuments(uc.hsmCertificationRefs, new Set())
 
   return (
     <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -454,6 +529,14 @@ function CertificationRow({ uc }: { uc: IndustryUseCase }) {
         <Expander compact title="What this means">
           Certification the cited standard names for the hardware protecting these keys — context
           from that source, not a compliance determination.
+          {certificationDocs.length > 0 && (
+            <span className="mt-1 flex flex-wrap items-center gap-1.5">
+              Named in:{' '}
+              {certificationDocs.map((doc) => (
+                <DocumentLink key={doc.referenceId} doc={doc} />
+              ))}
+            </span>
+          )}
         </Expander>
       </>
       {badges.map((b, i) => (
@@ -491,6 +574,13 @@ function CertificationRow({ uc }: { uc: IndustryUseCase }) {
  * rendered with the same solid amber badge as a binding-now requirement
  * would create exactly that false impression.
  */
+/** Whether a certification change is still ahead, in words, with its date. */
+function futureChangeWords(date: string): string {
+  if (!date) return 'Not in force yet'
+  const day = formatDate(date, 'day', { relative: false })
+  return new Date(date).getTime() > Date.now() ? `Not in force yet, ${day}` : `Change dated ${day}`
+}
+
 function FutureCertificationNote({ uc }: { uc: IndustryUseCase }) {
   if (!uc.certificationFuture) return null
   return (
@@ -498,7 +588,7 @@ function FutureCertificationNote({ uc }: { uc: IndustryUseCase }) {
       <Clock size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
       <span>
         <span className="type-eyebrow font-semibold text-muted-foreground">
-          Future{uc.certificationFutureDate ? ` (${uc.certificationFutureDate})` : ''}:
+          {futureChangeWords(uc.certificationFutureDate)}:
         </span>{' '}
         {uc.certificationFuture}
       </span>
@@ -509,14 +599,11 @@ function FutureCertificationNote({ uc }: { uc: IndustryUseCase }) {
 /** Standard chip: mechanisms it references + direct link to the Library page. */
 function StandardChip({ std }: { std: IndustryStandard }) {
   const evidence = evidenceLabelFor(std.evidenceType)
-  return (
-    <Link
-      to={libraryHref(std.libraryRef)}
-      aria-label={`${std.standardLabel} (${std.standardsBody})${
-        evidence ? ` — ${evidence.toLowerCase()}, not a standard` : ''
-      } — references: ${std.mechanismsReferenced.join(', ') || 'no specific mechanisms'}`}
-      className="inline-flex items-center gap-1 rounded border border-border bg-card px-2 py-0.5 text-xs text-foreground hover:border-primary/60 hover:text-primary"
-    >
+  const label = `${std.standardLabel} (${std.standardsBody})${
+    evidence ? ` — ${evidence.toLowerCase()}, not a standard` : ''
+  } — references: ${std.mechanismsReferenced.join(', ') || 'no specific mechanisms'}`
+  const inner = (
+    <>
       <BookMarked size={11} className="opacity-60" />
       {std.standardLabel}
       {evidence && (
@@ -529,6 +616,23 @@ function StandardChip({ std }: { std: IndustryStandard }) {
           PQC
         </span>
       )}
+    </>
+  )
+  // A document that left the Library has no record to open, and a search for it finds nothing.
+  if (!activeLibraryRecord(std.libraryRef))
+    return (
+      <span className="inline-flex items-center gap-1 rounded border border-border bg-card px-2 py-0.5 text-xs text-foreground">
+        {inner}
+        <span className="whitespace-nowrap text-muted-foreground">(not in the Library)</span>
+      </span>
+    )
+  return (
+    <Link
+      to={libraryHref(std.libraryRef)}
+      aria-label={label}
+      className="inline-flex items-center gap-1 rounded border border-border bg-card px-2 py-0.5 text-xs text-foreground hover:border-primary/60 hover:text-primary"
+    >
+      {inner}
     </Link>
   )
 }
@@ -616,6 +720,21 @@ function AddressableStandardChip({ std }: { std: IndustryStandard }) {
   )
 }
 
+const libraryRecordHref = (referenceId: string) => `/library?ref=${encodeURIComponent(referenceId)}`
+
+/** A Library document behind a claim, under its own title. */
+function DocumentLink({ doc }: { doc: LibraryItem }) {
+  return (
+    <Link
+      to={libraryRecordHref(doc.referenceId)}
+      className="inline-flex items-center gap-1 rounded border border-border bg-card px-2 py-0.5 text-xs text-foreground hover:border-primary/60 hover:text-primary"
+    >
+      <BookMarked size={11} className="shrink-0 opacity-60" />
+      {doc.documentTitle}
+    </Link>
+  )
+}
+
 function UseCaseCard({
   uc,
   standards,
@@ -624,6 +743,7 @@ function UseCaseCard({
   onPickParameter,
   showIndustry,
   industryDefaultModuleId,
+  linked = false,
 }: {
   uc: IndustryUseCase
   standards: IndustryStandard[]
@@ -636,18 +756,18 @@ function UseCaseCard({
   /** The industry's most common module; a row naming a different one gets
    *  its own Learn chip (per-row mapping, 2026-09-17). */
   industryDefaultModuleId?: string
+  /** The card the address names (?usecase=): it stays marked while the address names it. */
+  linked?: boolean
 }) {
   const Icon = USE_CASE_ICONS[uc.useCaseIcon] ?? Lock
-  const rowModule =
-    uc.learnModuleId && uc.learnModuleId !== industryDefaultModuleId
-      ? MANIFEST_BY_ID[uc.learnModuleId]
-      : undefined
+  const learnModule = uc.learnModuleId ? MANIFEST_BY_ID[uc.learnModuleId] : undefined
+  // A row's own lesson, as against the one most rows of its industry share.
+  const ownModule = learnModule && uc.learnModuleId !== industryDefaultModuleId
   const tools = toolsForUseCase(uc)
-  // the cited document in the Library, else this sector's threats — or no
-  // link when every threat of the sector is drafted (awaiting a source)
-  const sourceHref = uc.sourceLibraryRef
-    ? libraryHref(uc.sourceLibraryRef)
-    : threatsIndustryHref(uc.industry, threatsData)
+  // The source line names a document: its link opens that document's Library record, or the document's own page when the Library does not hold it.
+  const source = landscapeSource(uc)
+  const sourceRecord = source.kind === 'document' ? source.record : source.related
+  const threats = threatsForUseCase(uc)
   const workshopTools = tools.filter((t) => !t.sandbox)
   const sandboxTools = tools.filter((t) => t.sandbox)
   // Show the arrow only when the migration actually moves protocols —
@@ -659,22 +779,34 @@ function UseCaseCard({
       s.industry === uc.industry &&
       (uc.relatedStandards.includes(s.standardId) || s.useCaseIds.includes(uc.useCaseId))
   )
+  const shownDocuments = new Set(relevantStandards.map((s) => s.libraryRef))
+  if (sourceRecord) shownDocuments.add(sourceRecord.referenceId)
+  const evidence = evidenceDocuments(uc.mechanismRefs, shownDocuments)
+  const products = uc.migrateProductRefs.map(
+    (id) => softwareData.find((p) => p.productId === id)?.softwareName ?? id
+  )
   return (
     <div
-      className="glass-panel p-4"
+      className={`glass-panel min-w-0 scroll-mt-4 p-4 ${linked ? 'outline outline-2 outline-primary' : ''}`}
       data-use-case={uc.useCaseId}
       data-deeplink-id={`usecase-${uc.useCaseId}`}
+      data-linked={linked || undefined}
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2">
+      {linked && (
+        <p className="mb-1 text-xs font-semibold text-primary" data-testid="linked-use-case">
+          The use case you opened
+        </p>
+      )}
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <Icon size={18} className="shrink-0 text-primary" />
           <h4 className="type-block-title">{uc.useCaseLabel}</h4>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex min-w-0 items-center gap-1">
           <span
-            className={`type-small shrink-0 rounded-[4px] px-2 py-0.5 font-medium ${STATUS_STYLE[uc.migrationStatus]}`}
+            className={`type-small min-w-0 rounded-[4px] px-2 py-0.5 font-medium ${STAGE_STYLE[stageOf(uc)]}`}
           >
-            {STATUS_LABEL[uc.migrationStatus]}
+            {STAGE_LABEL[stageOf(uc)]}
           </span>
           {/* the card's clean link — ?usecase= reopens its industry and
               scrolls to it; the reader's lens/filters are not carried */}
@@ -686,6 +818,7 @@ function UseCaseCard({
         </div>
       </div>
       {showIndustry && <p className="mt-1 text-xs text-muted-foreground">{uc.industry}</p>}
+      <QuantumRiskChips uc={uc} />
       <p className="mt-2 text-sm text-muted-foreground">{uc.summary}</p>
 
       <MechanismPairing
@@ -700,6 +833,9 @@ function UseCaseCard({
           {/* WS10: says whether the PQC claim above is deployed, merely
               standardised, still a draft, or only a proposal. */}
           <ClaimBasisBadge basis={uc.pqcClaimBasis} />
+          <span className="type-small text-muted-foreground">
+            {CLAIM_BASIS_LABEL[uc.pqcClaimBasis].help}
+          </span>
         </div>
       )}
 
@@ -726,7 +862,8 @@ function UseCaseCard({
 
       {uc.protocolsCurrent.length === 0 && uc.noProtocolReason && (
         <div className="mt-2 type-small leading-snug text-muted-foreground">
-          <span className="type-eyebrow">No standardized protocol</span> — {uc.noProtocolReason}
+          <span className="type-eyebrow">No protocol to list</span> —{' '}
+          {noProtocolWords(uc.noProtocolReason)}
         </div>
       )}
 
@@ -735,6 +872,15 @@ function UseCaseCard({
           <span className="type-eyebrow text-muted-foreground">Standards</span>
           {relevantStandards.map((s) => (
             <StandardChip key={s.standardId} std={s} />
+          ))}
+        </div>
+      )}
+
+      {evidence.length > 0 && (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5" data-testid="row-evidence">
+          <span className="type-eyebrow text-muted-foreground">Evidence</span>
+          {evidence.map((doc) => (
+            <DocumentLink key={doc.referenceId} doc={doc} />
           ))}
         </div>
       )}
@@ -765,16 +911,32 @@ function UseCaseCard({
         </div>
       )}
 
-      {rowModule && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5" data-testid="row-learn-module">
+      {learnModule && (
+        <div
+          className="mt-2 flex flex-wrap items-center gap-1.5"
+          data-testid={ownModule ? 'row-learn-module' : 'row-industry-lesson'}
+        >
           <span className="type-eyebrow text-muted-foreground">Learn</span>
           <Link
-            to={learnHref(rowModule.id, uc.industry)}
+            to={learnHref(learnModule.id, uc.industry)}
             className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2 py-0.5 text-xs font-medium text-foreground hover:border-primary/50"
-            title={`${rowModule.title} — ${rowModule.track} track`}
+            title={`${learnModule.title} — ${learnModule.track} track`}
           >
             <GraduationCapIcon className="h-3 w-3" aria-hidden />
-            {rowModule.title}
+            {learnModule.title}
+          </Link>
+        </div>
+      )}
+
+      {threats && (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5" data-testid="row-threats-link">
+          <span className="type-eyebrow text-muted-foreground">Threats</span>
+          <Link
+            to={threats.href}
+            className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2 py-0.5 text-xs font-medium text-foreground hover:border-primary/50"
+          >
+            <LandmarkIcon className="h-3 w-3" aria-hidden />
+            {threats.label}
           </Link>
         </div>
       )}
@@ -792,51 +954,29 @@ function UseCaseCard({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-xs text-muted-foreground max-md:min-w-0">
-        {/* WS8a: hub-only routing. The cited document when the Library holds
-            it, otherwise the sector's threats evidence — these citations ARE
-            threats-corpus rows. Never an outbound link. */}
-        <div className="inline-flex max-w-[75%] min-w-0 items-center gap-1">
-          {sourceHref ? (
-            <Link
-              to={sourceHref}
-              className="inline-flex min-w-0 items-center gap-1 truncate hover:text-primary"
-              title={
-                uc.sourceLibraryRef
-                  ? `${uc.mainSource} — open the Library entry`
-                  : `${uc.mainSource} — not yet a Library entry; opens this sector's threat evidence`
-              }
-            >
-              <BookMarked size={10} className="shrink-0 opacity-60" />
-              <span className="truncate">{uc.mainSource}</span>
-            </Link>
-          ) : (
-            // no Library entry, and every threat of this sector is awaiting a
-            // source: name the document, link nowhere
-            <span
-              className="inline-flex min-w-0 items-center gap-1 truncate"
-              title={`${uc.mainSource} — not yet a Library entry`}
-            >
-              <BookMarked size={10} className="shrink-0 opacity-60" />
-              <span className="truncate">{uc.mainSource}</span>
-            </span>
-          )}
+        {/* WS8a: hub-only routing. The named document when the Library holds
+            it; otherwise the source's own page, marked external. Never a list page. */}
+        <div className="flex min-w-0 basis-full flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="type-eyebrow">Source</span>
+          <LandscapeSourceLine source={source} />
           {/* 2026-08-15: "if there is no specific crypto requirements, mention
               it" — this document does not itself name the row's mechanisms;
               the proof is a different document in mechanismRefs. Same role as
               the standards table's evidence badge: never let a governance
               citation read as if it were the technical spec. */}
-          {uc.sourceCitationType === 'driver' && (
-            <>
-              <span className="shrink-0 rounded bg-muted px-1 type-small font-semibold text-muted-foreground">
-                driver, not spec
-              </span>
-              <Expander compact title="What this means">
-                This document does not itself specify a cryptographic mechanism — it is cited as the
-                regulatory/institutional driver. The mechanism claim above is proven by a different
-                document.
-              </Expander>
-            </>
-          )}
+          {uc.sourceCitationType === 'driver' &&
+            sourceRecord?.referenceId === uc.sourceLibraryRef && (
+              <>
+                <span className="shrink-0 rounded bg-muted px-1 type-small font-semibold text-muted-foreground">
+                  sets the rule, not the algorithms
+                </span>
+                <Expander compact title="What this means">
+                  This document does not itself specify a cryptographic mechanism — it is cited as
+                  the regulatory/institutional driver. The mechanism claim above rests on the
+                  documents listed under Standards and Evidence.
+                </Expander>
+              </>
+            )}
         </div>
         {uc.migrateProductRefs.length > 0 && (
           <Link
@@ -845,16 +985,14 @@ function UseCaseCard({
                 ? `/migrate?product=${encodeURIComponent(uc.migrateProductRefs[0])}`
                 : `/migrate?productIds=${uc.migrateProductRefs.map(encodeURIComponent).join(',')}`
             }
-            className="inline-flex shrink-0 items-center gap-1 hover:text-primary"
-            aria-label={`Open in the migrate catalog: ${uc.migrateProductRefs
-              .map((id) => softwareData.find((p) => p.productId === id)?.softwareName ?? id)
-              .join(', ')}`}
+            className="inline-flex min-w-0 items-center gap-1 font-semibold text-primary-legible underline underline-offset-2"
+            aria-label={`Open in the migrate catalog: ${products.join(', ')}`}
           >
             <Code size={10} className="shrink-0 opacity-60" />
-            Implementation
+            Implementation: {products.join(', ')}
           </Link>
         )}
-        <span title="Last verified">{uc.lastVerified}</span>
+        <span>Last verified {uc.lastVerified}</span>
       </div>
     </div>
   )
@@ -1045,7 +1183,7 @@ const CYBER_OPPORTUNITY: Record<
     confidence: 'Moderate',
     basis: 'ENISA ICT service management (B2B) — MSP/MSSP proxy',
   },
-  'Critical Infrastructure / Energy': {
+  [CRITICAL_INFRASTRUCTURE_SECTOR]: {
     lo: 5.3e9,
     hi: 6.9e9,
     confidence: 'High',
@@ -1087,7 +1225,7 @@ const CYBER_OPPORTUNITY: Record<
     confidence: 'Low',
     basis: 'ENISA Transport > Road transport — proxy only',
   },
-  'Aerospace / Aviation': {
+  'Aerospace / Aviation / Space': {
     lo: 0.47e9,
     hi: 0.53e9,
     confidence: 'High',
@@ -1100,6 +1238,13 @@ const CYBER_OPPORTUNITY: Record<
     basis: 'ENISA Transport > Railway',
   },
 }
+
+/** How the industry tiles are ordered, and what the second figure on a tile is. */
+const CYBER_ESTIMATE_NOTE =
+  '“Est. cyber opportunity” is this site’s own estimate of what the industry spends on cybersecurity in a year: its market size multiplied by the share a published survey says such organizations spend. It is not an official figure.'
+const INDUSTRY_ORDER_NOTE =
+  'Largest market first. “Est. cyber opportunity” is this site’s own estimate of yearly cybersecurity spending, not an official figure.'
+const INDUSTRY_ORDER_INFO = `Industries with no official market size come last, in alphabetical order. ${CYBER_ESTIMATE_NOTE}`
 
 function CyberOpportunityBadge({ industry }: { industry: string }) {
   const est = CYBER_OPPORTUNITY[industry]
@@ -1124,7 +1269,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
   const { useCases, standards, marketSizes } = loadIndustryLandscape()
   const meta = getLandscapeMetadata()
 
-  const selectedIndustry = searchParams.get('industry')
+  const selectedIndustry = canonicalThreatIndustry(searchParams.get('industry') ?? '') || null
   // The single RSA family became RSA-sig / RSA-kex on 2026-09-17; an old
   // deep link lands on the signature half rather than an empty lens.
   const rawMechanism = searchParams.get('mechanism')
@@ -1183,7 +1328,36 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     return map
   }, [useCases])
 
-  const update = (updates: Record<string, string | null>) => {
+  // ?landscapeQ=<words>: the search box. The box keeps its own text while typing and the address
+  // follows a moment later; any other change of the address (Back, a link) changes the box. It
+  // belongs to the Industry lens: the other lenses already list every use case of one algorithm.
+  const searchParam = searchParams.get('landscapeQ') ?? ''
+  const [searchText, setSearchText] = useState(searchParam)
+  const [searchSeen, setSearchSeen] = useState(searchParam)
+  const [searchTyped, setSearchTyped] = useState<string | null>(null)
+  if (searchSeen !== searchParam) {
+    setSearchSeen(searchParam)
+    if (searchTyped === null) setSearchText(searchParam)
+    else if (searchTyped === searchParam) setSearchTyped(null)
+  }
+  const searching = mode === 'industry' && searchText.trim() !== ''
+  const textHits = useMemo(
+    () => (searching ? searchUseCases(useCases, searchText) : useCases),
+    [searching, useCases, searchText]
+  )
+  // ?migration=<status>: the use cases at one stage, set by the status tiles. A link to one use case
+  // wins over it, so a shared card is never filtered away.
+  const migrationParam = searchParams.get('migration')
+  const migration =
+    mode === 'industry' && !searchParams.get('usecase') ? stageFilterFrom(migrationParam) : null
+  const searchHits = useMemo(
+    () => (migration ? textHits.filter((u) => atStage(u, migration)) : textHits),
+    [textHits, migration]
+  )
+  const listing = searching || migration !== null
+
+  // A pick is a step that Back undoes; typing in the search box and dismissing a notice are not.
+  const update = (updates: Record<string, string | null>, step = false) => {
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev)
@@ -1193,9 +1367,10 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
         }
         return next
       },
-      { replace: true }
+      { replace: !step }
     )
   }
+  const pick = (updates: Record<string, string | null>) => update(updates, true)
 
   // Picking another industry or mechanism moves off the linked use case/standard.
   // Keyboard/screen-reader users lose their place when the tile they pressed
@@ -1208,7 +1383,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     pendingFocus.current = industry
       ? { kind: 'industry' }
       : { kind: 'grid', from: selectedIndustry }
-    update({
+    pick({
       industry,
       mechanism: null,
       construction: null,
@@ -1234,8 +1409,29 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     const from = Array.from(tiles).find((t) => t.dataset.industry === target.from)
     ;(from ?? tiles[0]).focus()
   }, [selectedIndustry])
-  const pickMechanism = (mechanism: string | null) =>
+  const changeSearch = (value: string) => {
+    setSearchText(value)
+    setSearchTyped(value === searchParam ? null : value)
+    // A search is a new list, not the linked card: drop the link so it cannot filter against it.
+    // The tab goes in too, so a copied address opens here even for a role that starts elsewhere.
     update({
+      landscapeQ: value || null,
+      usecase: null,
+      standard: null,
+      ...(value && !searchParams.has('tab') ? { tab: 'landscape' } : {}),
+    })
+  }
+  const pickMigration = (next: StageFilter | null) =>
+    pick({
+      migration: next,
+      usecase: null,
+      standard: null,
+      ...(next && !searchParams.has('tab') ? { tab: 'landscape' } : {}),
+    })
+  const pickMechanism = (mechanism: string | null) =>
+    pick({
+      migration: null,
+      landscapeQ: null,
       mechanism,
       construction: null,
       param: null,
@@ -1244,7 +1440,9 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
       standard: null,
     })
   const pickConstruction = (construction: string | null) =>
-    update({
+    pick({
+      migration: null,
+      landscapeQ: null,
       construction: construction ?? '',
       mechanism: null,
       param: null,
@@ -1253,7 +1451,9 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
       standard: null,
     })
   const pickParameter = (param: string | null) =>
-    update({
+    pick({
+      migration: null,
+      landscapeQ: null,
       param: param ?? '',
       construction: null,
       mechanism: null,
@@ -1297,7 +1497,9 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     )
   }, [linkedUseCase, linkedUseCaseShown, setSearchParams])
   const usecaseTarget = linkedUseCaseShown ? `usecase-${linkedUseCase.useCaseId}` : null
-  useScrollToDeepLinkTarget(usecaseTarget, usecaseTarget ? deepLinkSelector(usecaseTarget) : null)
+  useScrollToDeepLinkTarget(usecaseTarget, usecaseTarget ? deepLinkSelector(usecaseTarget) : null, {
+    block: 'start',
+  })
 
   // ?standard=<standard_id>: same contract as ?usecase. standard_id is the
   // standards CSV's key (unique, and the FK use cases cite in
@@ -1364,7 +1566,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
       value={mode}
       onChange={(m) => {
         if (m === 'industry')
-          update({
+          pick({
             mechanism: null,
             construction: null,
             param: null,
@@ -1380,7 +1582,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     />
   )
   const dataLine = meta.landscape ? (
-    <DataSourceLine name={meta.landscape.filename} updated={meta.landscape.lastUpdate} />
+    <DataSourceLine name={LANDSCAPE_DATA_NAME} updated={meta.landscape.lastUpdate} />
   ) : null
   const scopeNote =
     'Market estimates, candidate migration paths and certification notes here are context from the cited sources, not recommendations or compliance conclusions.'
@@ -1396,14 +1598,14 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     active: families.some((m) => m.family === selectedMechanism),
     items: families.map((m) => ({
       id: m.family,
-      label: m.family,
+      label: mechanismWord(m.family),
       count: mechanismUses(m.family),
       pressed: m.family === selectedMechanism,
       title: (() => {
         const def = getMechanismFamily(m.family)
-        return def ? `${def.family} — ${def.kinds.join(', ')}` : m.family
+        return def ? `${mechanismWord(def.family)} — ${def.kinds.join(', ')}` : m.family
       })(),
-      onToggle: (on: boolean) => (on ? pickMechanism(m.family) : update({ mechanism: null })),
+      onToggle: (on: boolean) => (on ? pickMechanism(m.family) : pick({ mechanism: null })),
     })),
   })
   const facetGroups: FacetColumnGroup[] =
@@ -1423,7 +1625,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                 active: list.some((c) => c.id === constructionDef?.id),
                 items: list.map((c) => ({
                   id: c.id,
-                  label: c.id,
+                  label: constructionWord(c.id),
                   count: usageTotal(usage.get(c.id)),
                   pressed: c.id === constructionDef?.id,
                   title: `${c.label} — ${PQC_OUTLOOK_LABEL[c.outlook]}. The number counts the rows that use the construction (use cases, standards, and use cases that use it inside another construction).`,
@@ -1450,11 +1652,22 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
   const industryRow = (
     <LensOnlyRow
       facetKey="industry"
-      label="Industry"
-      maxVisible={6}
+      label={mode === 'industry' ? 'Industry' : undefined}
+      // Three names and the search box share one line at 1440; the tiles below name every industry.
+      maxVisible={3}
       facets={mode === 'industry' ? industryFacets : []}
       value={mode === 'industry' ? selectedIndustry : null}
       onFacetChange={(slug) => pickIndustry(slug)}
+      search={
+        mode === 'industry'
+          ? {
+              value: searchText,
+              onChange: changeSearch,
+              label: 'Search use cases',
+              placeholder: 'Search use cases…',
+            }
+          : undefined
+      }
     />
   )
   // Phone: one row, the Filters sheet (the lens, the industry pills and the facet groups).
@@ -1468,10 +1681,19 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
           </>
         }
         activeFilterCount={
-          selectedIndustry || mechanismDef || constructionDef || paramKnown ? 1 : 0
+          (selectedIndustry || mechanismDef || constructionDef || paramKnown ? 1 : 0) +
+          (searching ? 1 : 0) +
+          (migration ? 1 : 0)
         }
         onClearAll={() =>
-          update({ industry: null, mechanism: null, construction: null, param: null })
+          update({
+            industry: null,
+            mechanism: null,
+            construction: null,
+            param: null,
+            landscapeQ: null,
+            migration: null,
+          })
         }
       />
     </div>
@@ -1521,6 +1743,22 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     </>
   )
 
+  const clearListing = () => {
+    setSearchText('')
+    setSearchTyped(null)
+    update({ landscapeQ: null, migration: null })
+  }
+  const activeFilters: ActiveFilter[] = migration
+    ? [
+        {
+          id: 'migration',
+          // eslint-disable-next-line security/detect-object-injection -- a typed stage key
+          label: `Stage: ${STAGE_LABEL[migration]}`,
+          onClear: () => pickMigration(null),
+        },
+      ]
+    : []
+
   const tilesBlock = (title: string, aside: string, tiles: StatTile[]) => (
     <StatTiles
       title={title}
@@ -1536,6 +1774,37 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     value: value.toLocaleString('en-GB'),
   })
 
+  const noMatchTitle = searching
+    ? `No use case matches “${searchText.trim()}”${migration ? ' at this stage' : ''}.`
+    : 'No use case here is at this stage.'
+  // The stages, each a filter of the list: press one to see its use cases, again to see all.
+  const stageTiles = (rows: readonly IndustryUseCase[]): StatTile[] => [
+    // A phone's strip has room for the stages; there the heading line gives the total.
+    ...(isPhone
+      ? []
+      : [
+          {
+            ...plainTile('all', 'use cases', rows.length),
+            action: 'Show all use cases ›',
+            pressed: migration === null,
+            onSelect: () => pickMigration(null),
+          },
+        ]),
+    ...LANDSCAPE_STAGES.map((k) => ({
+      ...plainTile(
+        k,
+        // eslint-disable-next-line security/detect-object-injection -- a typed stage key
+        STAGE_LABEL[k],
+        rows.filter((u) => stageOf(u) === k).length
+      ),
+      // eslint-disable-next-line security/detect-object-injection -- a typed stage key
+      shortLabel: isPhone ? STAGE_SHORT[k] : undefined,
+      action: migration === k ? 'Show all use cases ›' : 'Filter the list ›',
+      pressed: migration === k,
+      onSelect: () => pickMigration(migration === k ? null : k),
+    })),
+  ]
+
   let tiles: React.ReactNode
   let main: React.ReactNode
   const sections: ShapeSection[] = []
@@ -1543,7 +1812,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
   if (mode === 'mechanism') {
     tiles = tilesBlock(
       'At a glance',
-      mechanismDef ? `where ${mechanismDef.family} is used` : 'mechanisms',
+      mechanismDef ? `where ${mechanismWord(mechanismDef.family)} is used` : 'mechanisms',
       mechanismDef
         ? [
             plainTile(
@@ -1577,7 +1846,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     main = (
       <>
         <BlockFrame
-          title={mechanismDef?.family ?? selectedMechanism ?? 'Mechanism'}
+          title={mechanismWord(mechanismDef?.family ?? selectedMechanism ?? 'Mechanism')}
           aside={modeSwitch}
           dataAttrs={{ 'data-landscape-main': '' }}
         >
@@ -1585,7 +1854,9 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
             {mechanismDef && (
               <div className="mb-4 rounded-2xl border border-border bg-muted/30 p-3 text-sm">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium text-foreground">{mechanismDef.family}</span>
+                  <span className="font-medium text-foreground">
+                    {mechanismWord(mechanismDef.family)}
+                  </span>
                   <span className="text-xs text-muted-foreground">
                     {mechanismDef.classical ? 'classical' : 'post-quantum'} ·{' '}
                     {mechanismDef.kinds.join(', ')} · {mechanismDef.registryMembers.length}{' '}
@@ -1677,6 +1948,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
               </div>
             )}
 
+            <QuantumRiskLegend />
             <div className="space-y-6">
               {industries
                 .filter((ind) => mechanismHits.some((u) => u.industry === ind))
@@ -1705,6 +1977,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                             key={uc.useCaseId}
                             uc={uc}
                             standards={standards}
+                            linked={uc.useCaseId === linkedUseCase?.useCaseId}
                             onPickMechanism={pickMechanism}
                             onPickConstruction={pickConstruction}
                             onPickParameter={pickParameter}
@@ -1738,8 +2011,8 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
         : [
             plainTile(
               'parameter-sets',
-              'parameter sets in the registry',
-              Object.keys(ALGORITHM_REGISTRY).length
+              'parameter sets named by a use case',
+              parameterSuggestions(useCases).filter((s) => s.count > 0).length
             ),
           ]
     )
@@ -1769,6 +2042,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                     No use case names {selectedParam} yet.
                   </p>
                 )}
+                {paramHits.length > 0 && <QuantumRiskLegend />}
                 <div className="space-y-6">
                   {industries
                     .filter((ind) => paramHits.some((u) => u.industry === ind))
@@ -1796,6 +2070,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                                   key={uc.useCaseId}
                                   uc={uc}
                                   standards={standards}
+                                  linked={uc.useCaseId === linkedUseCase?.useCaseId}
                                   onPickMechanism={pickMechanism}
                                   onPickConstruction={pickConstruction}
                                   onPickParameter={pickParameter}
@@ -1839,7 +2114,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     main = (
       <>
         <BlockFrame
-          title={constructionDef ? constructionDef.id : 'Constructions'}
+          title={constructionDef ? constructionWord(constructionDef.id) : 'Constructions'}
           aside={modeSwitch}
           info="Numbers count the rows that use each construction (use cases, standards, and use cases that use it inside another construction). Pick a construction to see them; pick it again to return to this overview."
           dataAttrs={{ 'data-landscape-main': '' }}
@@ -1880,9 +2155,10 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                         Use cases linked from the citing standards
                       </p>
                       <p className="mt-1 text-muted-foreground">
-                        No use case names {constructionDef.id} itself. The use cases below are
-                        linked to the standards that cite it, so they show where those standards
-                        apply. They are not use cases that run or plan this construction.
+                        No use case names {constructionWord(constructionDef.id)} itself. The use
+                        cases below are linked to the standards that cite it, so they show where
+                        those standards apply. They are not use cases that run or plan this
+                        construction.
                       </p>
                       {linkedUseCasesFromStandards(usage.get(constructionDef.id), useCases)
                         .length === 0 ? (
@@ -1916,6 +2192,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                       )}
                     </div>
                   )}
+                {(usage.get(constructionDef.id)?.direct.length ?? 0) > 0 && <QuantumRiskLegend />}
                 <div className="space-y-6">
                   {industries
                     .filter((ind) =>
@@ -1953,6 +2230,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                                 <UseCaseCard
                                   uc={uc}
                                   standards={standards}
+                                  linked={uc.useCaseId === linkedUseCase?.useCaseId}
                                   onPickMechanism={pickMechanism}
                                   onPickConstruction={pickConstruction}
                                   onPickParameter={pickParameter}
@@ -1998,21 +2276,79 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
         {dataLine}
       </>
     )
+  } else if (!selectedIndustry && listing) {
+    const hitIndustries = industries.filter((ind) => searchHits.some((u) => u.industry === ind))
+    tiles = migration
+      ? tilesBlock(
+          'Where industries stand',
+          searching
+            ? `“${searchText.trim()}”`
+            : isPhone
+              ? `${useCases.length} use cases`
+              : 'Press a stage to list its use cases',
+          stageTiles(textHits)
+        )
+      : tilesBlock('Search results', `“${searchText.trim()}”`, [
+          plainTile(
+            'use-cases',
+            searchHits.length === 1 ? 'use case' : 'use cases',
+            searchHits.length
+          ),
+          plainTile(
+            'industries',
+            hitIndustries.length === 1 ? 'industry' : 'industries',
+            hitIndustries.length
+          ),
+        ])
+    main = (
+      <>
+        <BlockFrame
+          // eslint-disable-next-line security/detect-object-injection -- a typed stage key
+          title={migration ? STAGE_LABEL[migration] : 'Search results'}
+          aside={modeSwitch}
+          description={
+            migration
+              ? `${searchHits.length} use case${searchHits.length === 1 ? '' : 's'} in ${hitIndustries.length} ${hitIndustries.length === 1 ? 'industry' : 'industries'}`
+              : undefined
+          }
+          dataAttrs={{ 'data-landscape-main': '' }}
+          status={searchHits.length === 0 ? 'empty' : 'ready'}
+          emptyThing="use cases"
+          emptyTitle={noMatchTitle}
+          onClearFilters={clearListing}
+        >
+          <QuantumRiskLegend />
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {searchHits.map((uc) => (
+              <UseCaseCard
+                key={uc.useCaseId}
+                uc={uc}
+                standards={standards}
+                linked={uc.useCaseId === linkedUseCase?.useCaseId}
+                onPickMechanism={pickMechanism}
+                onPickConstruction={pickConstruction}
+                onPickParameter={pickParameter}
+                showIndustry
+              />
+            ))}
+          </div>
+        </BlockFrame>
+        {dataLine}
+      </>
+    )
   } else if (!selectedIndustry) {
-    const statusCount = (k: IndustryUseCase['migrationStatus']) =>
-      useCases.filter((u) => u.migrationStatus === k).length
     tiles = tilesBlock(
       'Where industries stand',
-      `${useCases.length} use cases`,
-      (['production', 'pilot', 'draft', 'none'] as const).map((k) =>
-        plainTile(k, STATUS_LABEL[k], statusCount(k))
-      )
+      isPhone ? `${useCases.length} use cases` : 'Press a stage to list its use cases',
+      stageTiles(useCases)
     )
     main = (
       <>
         <CardGrid
           title="Industries"
           aside={modeSwitch}
+          description={isPhone ? 'Largest market first.' : INDUSTRY_ORDER_NOTE}
+          info={INDUSTRY_ORDER_INFO}
           cards={industries.map((ind) => {
             const market = marketByIndustry.get(ind)
             const count = useCasesByIndustry.get(ind)?.length ?? 0
@@ -2065,7 +2401,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
           }}
           source={
             meta.landscape
-              ? `Data source: ${formatDataSourceLine(meta.landscape.filename, meta.landscape.lastUpdate)}`
+              ? `Data source: ${formatDataSourceLine(LANDSCAPE_DATA_NAME, meta.landscape.lastUpdate)}`
               : 'Data source: industry landscape'
           }
         />
@@ -2073,8 +2409,9 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     })
   } else {
     const cases = useCasesByIndustry.get(selectedIndustry) ?? []
+    const shownCases = listing ? searchHits.filter((u) => u.industry === selectedIndustry) : cases
     const market = marketByIndustry.get(selectedIndustry)
-    const selectedThreatsHref = threatsIndustryHref(selectedIndustry, threatsData)
+    const selectedThreatsHref = threatsForIndustry(selectedIndustry)
     const stdGroups = standardsForIndustry(selectedIndustry, standards)
     const crossModules = learnModulesForIndustry(selectedIndustry, cases)
     const crossTools = toolsForIndustry(selectedIndustry, cases)
@@ -2167,6 +2504,11 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                 </>
               )}
               <CyberOpportunityBadge industry={selectedIndustry} />
+              {Object.hasOwn(CYBER_OPPORTUNITY, selectedIndustry) && (
+                <Expander compact title="What is this estimate?">
+                  {CYBER_ESTIMATE_NOTE}
+                </Expander>
+              )}
               {selectedThreatsHref && (
                 <Link
                   to={selectedThreatsHref}
@@ -2178,15 +2520,34 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
             </span>
           }
           dataAttrs={{ 'data-landscape-main': '' }}
-          status={cases.length === 0 ? 'empty' : 'ready'}
+          status={shownCases.length === 0 ? 'empty' : 'ready'}
           emptyThing="use cases"
+          emptyTitle={listing ? noMatchTitle : undefined}
+          onClearFilters={listing ? clearListing : undefined}
+          emptyActions={
+            listing && searchHits.length > 0 ? (
+              <Button type="button" variant="link" onClick={() => pickIndustry(null)}>
+                {searchHits.length} in other industries
+              </Button>
+            ) : undefined
+          }
         >
+          <QuantumRiskLegend />
+          {listing && (
+            <p className="mb-3 text-xs text-muted-foreground" role="status">
+              {shownCases.length} of {cases.length} use cases match
+              {searching && ` “${searchText.trim()}”`}
+              {/* eslint-disable-next-line security/detect-object-injection -- a typed stage key */}
+              {migration && ` the stage “${STAGE_LABEL[migration]}”`}
+            </p>
+          )}
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {cases.map((uc) => (
+            {shownCases.map((uc) => (
               <UseCaseCard
                 key={uc.useCaseId}
                 uc={uc}
                 standards={standards}
+                linked={uc.useCaseId === linkedUseCase?.useCaseId}
                 onPickMechanism={pickMechanism}
                 onPickConstruction={pickConstruction}
                 onPickParameter={pickParameter}
@@ -2203,8 +2564,10 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
   return (
     <AlgorithmsTabFrame
       shell={shell}
+      intro={<TabIntro tab="landscape" view={mode} />}
       tabNotice={notices}
       filters={filters}
+      activeFilters={{ filters: activeFilters, onClearAll: () => pickMigration(null) }}
       tiles={tiles}
       facets={isPhone ? undefined : facetColumn}
       facetsLabel={mode === 'mechanism' ? 'Filter by mechanism' : 'Filter by construction'}

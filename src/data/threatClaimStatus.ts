@@ -15,6 +15,7 @@
  * "no caveat", never a crash.
  */
 
+import { formatDate } from '@/lib/format'
 import type { SecondarySource, ThreatData } from './threatsData'
 
 export type ClaimVerdict = 'supported' | 'undeterminable' | 'contradicted'
@@ -93,6 +94,8 @@ export interface ThreatLineage {
   /** When the source identity was checked (YYYY-MM-DD), if recorded. */
   sourceCheckedAt?: string
   supported: number
+  /** Of `supported`, how many were found in another document than the one the row cites. */
+  supportedElsewhere: number
   /** Of `supported`, how many an AI second reader (the Codex claim check)
    *  confirmed, rather than the pipeline's own claim check. */
   supportedBySecondReader: number
@@ -103,10 +106,19 @@ export interface ThreatLineage {
   notChecked: number
 }
 
-export function lineageFor(threatId: string, status: ThreatClaimStatusFile | null): ThreatLineage {
+/**
+ * `statedByOwnSource`: claims the row lists its own cited document for, so a check made on another
+ * document does not say that the claim is only there.
+ */
+export function lineageFor(
+  threatId: string,
+  status: ThreatClaimStatusFile | null,
+  statedByOwnSource: readonly string[] = []
+): ThreatLineage {
   const claims = status?.rows?.[threatId]?.claims
   const main = claims?.main_source
   let supported = 0
+  let supportedElsewhere = 0
   let supportedBySecondReader = 0
   let unconfirmed = 0
   for (const col of CHECKED_CLAIM_COLUMNS) {
@@ -116,12 +128,15 @@ export function lineageFor(threatId: string, status: ThreatClaimStatusFile | nul
     if (verdict === 'supported') {
       supported += 1
       if (entry?.basis === 'codex-review') supportedBySecondReader += 1
+      if (entry?.basis === 'second-source' && !statedByOwnSource.includes(col))
+        supportedElsewhere += 1
     } else if (verdict === 'undeterminable' || verdict === 'contradicted') unconfirmed += 1
   }
   return {
     sourceConfirmed: main?.verdict?.trim().toUpperCase() === 'MATCH',
     sourceCheckedAt: main?.decidedAt?.trim() || undefined,
     supported,
+    supportedElsewhere,
     supportedBySecondReader,
     unconfirmed,
     notChecked: CHECKED_CLAIM_COLUMNS.length - supported - unconfirmed,
@@ -129,56 +144,94 @@ export function lineageFor(threatId: string, status: ThreatClaimStatusFile | nul
 }
 
 /** `lineageFor` against the bundled file. */
-export function getThreatLineage(threatId: string): ThreatLineage {
-  return lineageFor(threatId, THREAT_CLAIM_STATUS)
+export function getThreatLineage(
+  threatId: string,
+  statedByOwnSource?: readonly string[]
+): ThreatLineage {
+  return lineageFor(threatId, THREAT_CLAIM_STATUS, statedByOwnSource)
 }
 
-/** "Source document: confirmed to be the cited document" / "…: not yet confirmed". */
-export function sourceIdentityText(lineage: ThreatLineage): string {
-  return lineage.sourceConfirmed
-    ? 'Source document: confirmed to be the cited document'
-    : 'Source document: not yet confirmed'
+/**
+ * What is known about the cited document. Confirmed when the claim check matched it; else the saved
+ * copy the record was checked against, with the date. "Not yet confirmed" is only for a record that
+ * nobody has checked, so it never stands beside "Reviewed" with a date.
+ */
+export function sourceIdentityText(
+  lineage: ThreatLineage,
+  checked: Pick<ThreatData, 'sourceSaved' | 'lastVerified'> = {}
+): string {
+  if (lineage.sourceConfirmed) return 'We confirmed that the link opens the document named here.'
+  if (!checked.lastVerified) return 'The source document is not yet confirmed.'
+  const read = checked.sourceSaved
+    ? 'We keep a copy of the source and read the record against it.'
+    : 'We read the source online; we keep no copy of it.'
+  return `${read} We have not separately confirmed that the link opens the document named here.`
 }
 
-/** "Claims checked against the cited document: 2 supported (1 by an AI
- *  second reader) · 1 could not be confirmed", or null when no claim has been
- *  checked yet. The second-reader note appears only when it applies: a reader
- *  is told who confirmed a claim, never left to assume a person did. */
-export function claimsCheckedText(lineage: ThreatLineage): string | null {
-  if (lineage.supported + lineage.unconfirmed === 0) return null
-  const bySecond = lineage.supportedBySecondReader
-    ? ` (${lineage.supportedBySecondReader} by an AI second reader)`
-    : ''
-  const notChecked = lineage.notChecked > 0 ? ` · ${lineage.notChecked} not yet checked` : ''
-  return `Maintenance-pipeline claims check: ${lineage.supported} supported${bySecond} · ${lineage.unconfirmed} could not be confirmed${notChecked}`
+/**
+ * How many of the three main claims were checked one by one, and with what result. It always says
+ * so when some, or all, are not checked yet. The claims are the description, the cryptography at risk and the candidate response. A reader is told
+ * when AI did the second reading, never left to assume that a person did.
+ *
+ * A claim found in another document than the cited one is never counted as found in the source.
+ * `othersNamed`: the page names those other documents under this line.
+ */
+export function claimsCheckedText(lineage: ThreatLineage, othersNamed = true): string {
+  const checked = lineage.supported + lineage.unconfirmed
+  if (checked === 0)
+    return 'Its three main claims are not yet checked one by one against the source.'
+  const claims = (n: number) => `${n} claim${n === 1 ? '' : 's'}`
+  const elsewhere = lineage.supportedElsewhere
+  const inSource = lineage.supported - elsewhere
+  const where = othersNamed
+    ? 'in the other documents named below'
+    : 'in a document other than the source cited here'
+  const parts: string[] = []
+  if (elsewhere > 0) {
+    parts.push(
+      inSource === 0
+        ? `${claims(elsewhere)} checked and found ${where}`
+        : `${claims(lineage.supported)} checked: ${inSource} found in the source, ${elsewhere} ${where}`
+    )
+    if (lineage.unconfirmed)
+      parts.push(
+        `${claims(lineage.unconfirmed)} checked and ${lineage.unconfirmed} not found there (our own analysis)`
+      )
+  } else {
+    parts.push(
+      `${claims(checked)} checked against the source${lineage.unconfirmed ? '' : ' and found there'}`
+    )
+    if (lineage.unconfirmed)
+      parts.push(
+        `${lineage.supported} found there, ${lineage.unconfirmed} not found there (our own analysis)`
+      )
+  }
+  if (lineage.notChecked) parts.push(`${lineage.notChecked} not checked yet`)
+  const reader = lineage.supportedBySecondReader ? ' AI helped with the reading.' : ''
+  return `${parts.join('; ')}.${reader}`
 }
 
 /**
  * Plain facts about the cited source for the Evidence panel (ruling R2 as
  * adjusted on the user's review): "Peer reviewed: yes" and "Vetting body:
  * IETF; NIST", each only when the row has a value. Facts, not scores — no
- * number is derived from them.
+ * number is derived from them. `sourceUrlQuality` grades the ADDRESS, not the
+ * document, so it never says what class of source this is (threatSourceRecord
+ * does); that we look for a stronger source is part of the trust line (threatTrustLine).
  */
-export function sourceFactLines(
-  threat: Pick<ThreatData, 'peerReviewed' | 'vettingBody' | 'sourceUrlQuality'>
-): { key: 'peer' | 'vetting' | 'quality'; text: string }[] {
-  const lines: { key: 'peer' | 'vetting' | 'quality'; text: string }[] = []
-  if (threat.sourceUrlQuality === 'url_authoritative')
-    lines.push({ key: 'quality', text: 'Source class: official authority or original standard' })
-  else if (threat.sourceUrlQuality === 'partial')
-    lines.push({
-      key: 'quality',
-      text: 'Source class: supporting or publisher source; scope is limited',
-    })
-  else if (threat.sourceUrlQuality === 'url_needs_review')
-    lines.push({
-      key: 'quality',
-      text: 'Source class: under editorial source review',
-    })
+export function sourceFactLines(threat: Pick<ThreatData, 'peerReviewed' | 'vettingBody'>): {
+  key: 'peer' | 'vetting'
+  text: string
+}[] {
+  const lines: { key: 'peer' | 'vetting'; text: string }[] = []
   if (threat.peerReviewed)
-    lines.push({ key: 'peer', text: `Peer reviewed: ${threat.peerReviewed}` })
+    lines.push({
+      key: 'peer',
+      text: `Peer reviewed: ${threat.peerReviewed === 'partial' ? 'in part' : threat.peerReviewed}`,
+    })
   const bodies = (threat.vettingBody ?? []).map((b) => b.trim()).filter(Boolean)
-  if (bodies.length > 0) lines.push({ key: 'vetting', text: `Vetting body: ${bodies.join('; ')}` })
+  if (bodies.length > 0)
+    lines.push({ key: 'vetting', text: `Reviewed or issued by: ${bodies.join('; ')}` })
   return lines
 }
 
@@ -197,23 +250,38 @@ const CLAIM_WORDS: Record<string, string> = {
 }
 
 /**
- * "Also stated in RFC 7935: the threat description." — one line per approved
- * second source, naming only the claims it was checked to state. A source
- * with no recognised claim gets no line.
+ * What each approved second source states: "the threat description and the replacement". Only the
+ * claims it was checked to state. A source with no recognised claim gets no line. The page writes
+ * the line with the document's title, never its id.
+ *
+ * `only`: the cited document does not state these, so the record owes them to this source. Claims
+ * for which that is not known get a line of their own, which does not say that both state them.
  */
 export function secondSourceLines(
   sources: SecondarySource[] | undefined
-): { ref: string; text: string }[] {
+): { ref: string; claims: string; only: boolean }[] {
   return (sources ?? []).flatMap((s) => {
-    const words = s.claims.map((c) => CLAIM_WORDS[c]).filter(Boolean)
-    if (words.length === 0) return []
-    const list =
-      words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0]
-    return [{ ref: s.ref, text: `Also stated in ${s.ref}: ${list}.` }]
+    const line = (claims: string[], only: boolean) => {
+      const words = claims.map((c) => CLAIM_WORDS[c]).filter(Boolean)
+      if (words.length === 0) return []
+      const list =
+        words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0]
+      return [{ ref: s.ref, claims: list, only }]
+    }
+    const only = s.only ?? []
+    return [
+      ...line(only, true),
+      ...line(
+        s.claims.filter((c) => !only.includes(c)),
+        false
+      ),
+    ]
   })
 }
 
 /** The caveat as one line: the text plus "(checked <date>)" when dated. */
 export function formatSourceCaveat(caveat: SourceCaveat): string {
-  return caveat.checkedAt ? `${caveat.text} (checked ${caveat.checkedAt})` : caveat.text
+  return caveat.checkedAt
+    ? `${caveat.text} (checked ${formatDate(caveat.checkedAt, 'day', { relative: false })})`
+    : caveat.text
 }

@@ -11,7 +11,12 @@ import { render, screen, act, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router'
 import '@testing-library/jest-dom'
 import { threatsData } from '@/data/threatsData'
-import { lensProtocolsFor, threatTouchesProtocol } from '@/data/threatProtocolLens'
+import {
+  lensProtocolsFor,
+  protocolBasisFor,
+  protocolCounts,
+  threatMatchesProtocol,
+} from '@/data/threatProtocolLens'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { ThreatsDashboard } from './ThreatsDashboard'
 import { industryAnchorSlug, protocolLensSlug } from './threatsUrlParams'
@@ -42,6 +47,11 @@ vi.mock('@/hooks/useIsMobileShell', () => ({ useIsMobileShell: () => false }))
 vi.mock('@/services/search/useSemanticSearch', () => ({
   useSemanticSearch: vi.fn(() => ({ hits: [], mode: 'idle' as const, loading: false })),
 }))
+
+/** A protocol chip: its name, then the number of records that it gives. */
+const chip = (protocol: string) =>
+  // eslint-disable-next-line security/detect-non-literal-regexp -- escaped
+  new RegExp(`^${protocol.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}\\s*\\d*$`)
 
 const probe = {
   search: '',
@@ -86,29 +96,57 @@ describe('ThreatsDashboard deep-link params (PR 2)', () => {
   describe('?protocol=', () => {
     it('reads the lens on load — shown and pressed even for a non-developer', () => {
       renderAt(`?protocol=${protocolLensSlug(firstLens)}`)
-      expect(screen.getByRole('button', { name: firstLens })).toHaveAttribute(
+      expect(screen.getByRole('button', { name: chip(firstLens) })).toHaveAttribute(
         'aria-pressed',
         'true'
       )
-      // The basis line ("TLS / HTTPS: n records name it directly…") is the lens's own.
-      expect(screen.getByText(`${firstLens}:`)).toBeInTheDocument()
+      expect(screen.getByTestId('protocol-match-line')).toBeInTheDocument()
+    })
+
+    it('a shared SSH link lists the records that name SSH; a switch adds the inferred ones', async () => {
+      renderAt('?protocol=ssh&type=all')
+      const { stated, inferred } = protocolCounts(threatsData, 'SSH')
+      expect(inferred).toBeGreaterThan(stated)
+      const shown = (n: number) =>
+        new RegExp(`Showing ${n} of ${threatsData.length}\\b`).test(document.body.textContent ?? '')
+      await waitFor(() => expect(shown(stated)).toBe(true))
+      const toggle = screen.getByRole('switch', {
+        name: new RegExp(`Also show the ${inferred} inferred record`),
+      })
+      expect(toggle).not.toBeChecked()
+      fireEvent.click(toggle)
+      await waitFor(() => expect(param('inferred')).toBe('1'))
+      await waitFor(() => expect(shown(stated + inferred)).toBe(true))
+      fireEvent.click(screen.getByRole('button', { name: chip('SSH') }))
+      await waitFor(() => expect(param('protocol')).toBeNull())
+      expect(param('inferred')).toBeNull()
+    })
+
+    it('a link to a record that only the inferred matches hold adds them and says so', async () => {
+      const only = threatsData.find((t) => protocolBasisFor(t, 'SSH') === 'inferred')!
+      renderAt(`?id=${only.threatId}&protocol=ssh`)
+      expect(await screen.findByTestId('deeplink-notice-widened')).toHaveTextContent(
+        /do not name the protocol/
+      )
+      await waitFor(() => expect(param('inferred')).toBe('1'))
+      expect(param('protocol')).toBe('ssh')
     })
 
     it('writes the lens on click, switches it, and clears it on toggle-off and "clear"', async () => {
       usePersonaStore.getState().setPersona('developer')
       renderAt('')
-      fireEvent.click(screen.getByRole('button', { name: firstLens }))
+      fireEvent.click(screen.getByRole('button', { name: chip(firstLens) }))
       await waitFor(() => expect(param('protocol')).toBe(protocolLensSlug(firstLens)))
-      fireEvent.click(screen.getByRole('button', { name: secondLens }))
+      fireEvent.click(screen.getByRole('button', { name: chip(secondLens) }))
       await waitFor(() => expect(param('protocol')).toBe(protocolLensSlug(secondLens)))
-      fireEvent.click(screen.getByRole('button', { name: secondLens }))
+      fireEvent.click(screen.getByRole('button', { name: chip(secondLens) }))
       await waitFor(() => expect(param('protocol')).toBeNull())
-      fireEvent.click(screen.getByRole('button', { name: firstLens }))
+      fireEvent.click(screen.getByRole('button', { name: chip(firstLens) }))
       await waitFor(() => expect(param('protocol')).not.toBeNull())
       // The lens is one of the filters in force; Clear filters drops it.
       fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
       await waitFor(() => expect(param('protocol')).toBeNull())
-      expect(screen.getByRole('button', { name: firstLens })).toHaveAttribute(
+      expect(screen.getByRole('button', { name: chip(firstLens) })).toHaveAttribute(
         'aria-pressed',
         'false'
       )
@@ -120,14 +158,14 @@ describe('ThreatsDashboard deep-link params (PR 2)', () => {
       await act(async () => {
         probe.navigate?.(`/threats?protocol=${protocolLensSlug(secondLens)}`)
       })
-      expect(screen.getByRole('button', { name: secondLens })).toHaveAttribute(
+      expect(screen.getByRole('button', { name: chip(secondLens) })).toHaveAttribute(
         'aria-pressed',
         'true'
       )
       await act(async () => {
         probe.navigate?.('/threats')
       })
-      expect(screen.getByRole('button', { name: secondLens })).toHaveAttribute(
+      expect(screen.getByRole('button', { name: chip(secondLens) })).toHaveAttribute(
         'aria-pressed',
         'false'
       )
@@ -139,10 +177,10 @@ describe('ThreatsDashboard deep-link params (PR 2)', () => {
     })
 
     it('a linked threat outside the lens clears ?protocol=', async () => {
-      const outside = threatsData.find((t) => !threatTouchesProtocol(t, firstLens))!
+      const outside = threatsData.find((t) => !threatMatchesProtocol(t, firstLens, true))!
       renderAt(`?id=${outside.threatId}&protocol=${protocolLensSlug(firstLens)}`)
       expect(await screen.findByTestId('deeplink-notice-widened')).toHaveTextContent(
-        /protocol lens/
+        /protocol filter/
       )
       await waitFor(() => expect(param('protocol')).toBeNull())
     })

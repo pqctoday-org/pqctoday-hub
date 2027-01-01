@@ -29,7 +29,7 @@ function ExactAlgorithmCheck({ algorithm }: AlgorithmCheckButtonProps) {
         className="type-small text-muted-foreground"
         title={getBenchmarkUnavailableReason(algorithm.name) ?? undefined}
       >
-        Exact live check unavailable
+        No live check in the browser for this one
       </span>
     )
 

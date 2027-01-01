@@ -1,16 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The critical-threats tour: one stop per building, visiting every attack record the Threats page
+// The critical-threats tour: one stop per building, visiting the attack records the Threats page
 // rates Critical, along one smooth route through the city that never doubles back. Each record is told
-// once, at the building whose picture story shows it (cityTour.test.ts checks every record is
-// visited exactly once and that the route never crosses itself).
+// once, at the building whose picture story shows it. An attack whose source carries no story
+// (WHY_NO_STORY) is no stop: the tour's last card names it instead (cityTour.test.ts checks that every
+// record is visited or named exactly once, and that the route never crosses itself).
+import { threatMatchesClass } from '@/components/Threats/threatClassification'
 import type { ThreatData } from '@/data/threatsData'
 import type { CityBuilding } from './cityBuildings'
-import { CITY_STORIES, type CityStory } from './cityStories'
+import { CITY_STORIES, storyBuilding, storyById, type CityStory } from './cityStories'
 import { isAttack } from './cityThreats'
+
+export { storyBuilding, storyById }
 
 /** The picture story that shows a Critical or High attack record, only where the story is about the
  *  same system; records without one are listed only. */
-export const THREAT_STORY: Record<string, string> = {
+const STORY_OF_RECORD: Record<string, string> = {
+  'CI-006': 'scada',
   'AUTO-001': 'v2x',
   'AUTO-003': 'vehicle_update',
   'CLOUD-001': 'cloud_backup',
@@ -24,7 +29,29 @@ export const THREAT_STORY: Record<string, string> = {
   'CROSS-009': 'dnssec',
   'CROSS-010': 'routing_origin',
   'GOVID-001': 'passport_gate',
-  'CRIT-002': 'scada',
+  'TELCO-005': 'roaming_link',
+  'FIN-003': 'online_banking',
+  'AUS-FIN-002': 'interbank_payment',
+  'CRYPTO-002': 'ethereum_account',
+  'RETAIL-001': 'online_checkout',
+  'LEG-003': 'backdated_timestamp',
+  'FIN-002': 'ledger_contract',
+  'CRYPTO-003': 'ledger_copy',
+  'CRIT-002': 'ot_remote_link',
+  'CI-007': 'secure_boot_ot',
+  'IT-011': 'os_update',
+}
+
+/** The same, for the stories that are shown. A record whose story still waits for pictures has none. */
+export const THREAT_STORY: Record<string, string> = Object.fromEntries(
+  Object.entries(STORY_OF_RECORD).filter(([, storyId]) => storyById(storyId))
+)
+
+/** Attacks we tell no story about, because their source does not carry one, and why in plain words.
+ *  The tour leaves them out and names them on its last card. */
+export const WHY_NO_STORY: Readonly<Record<string, string>> = {
+  'MEDIA-002':
+    'We tell no story about this attack. The study behind it finds that these systems lack post-quantum protection, but does not describe how an attack on them would go.',
 }
 
 export interface TourStop {
@@ -33,6 +60,94 @@ export interface TourStop {
   threats: ThreatData[]
   /** The building's other Critical records (deadlines, milestones, guidance, evidence). */
   underway: ThreatData[]
+}
+
+/** The stop's attacks that no story shows. */
+export const untoldThreats = (stop: TourStop): ThreatData[] =>
+  stop.threats.filter((t) => !Object.hasOwn(THREAT_STORY, t.threatId))
+
+/** Another story of the stop's building, for its attacks that have none of their own: a quantum
+ *  story of the same kind of attack (read later, fake later) when there is one, then any quantum
+ *  story, then any story at all. A story already offered beside another attack of the stop comes
+ *  last. An implementation attack is of neither kind, so it asks for no kind of story. */
+export function relatedStory(
+  stop: TourStop,
+  buildings: readonly CityBuilding[]
+): CityStory | undefined {
+  const untold = untoldThreats(stop)
+  const wanted = untold.some((t) => threatMatchesClass(t, 'hndl'))
+    ? 'decryptLater'
+    : untold.some((t) => threatMatchesClass(t, 'hnfl'))
+      ? 'forgeLater'
+      : null
+  const offered = new Set(
+    stop.threats.filter((t) => !untold.includes(t)).map((t) => THREAT_STORY[t.threatId])
+  )
+  const rank = (s: CityStory) =>
+    (offered.has(s.id) ? 8 : 0) +
+    (s.kind === 'quantum'
+      ? wanted && s.quantumAttack !== wanted
+        ? 1
+        : 0
+      : s.kind === 'ai'
+        ? 3
+        : 2)
+  return CITY_STORIES.filter((s) => storyBuilding(s, buildings) === stop.buildingId).sort(
+    (a, b) => rank(a) - rank(b)
+  )[0]
+}
+
+export interface UntouredAttack {
+  threat: ThreatData
+  /** The first building that lists it. */
+  buildingId: string
+}
+
+/** The Critical attacks the tour does not stop at, because their source carries no story. */
+export function untouredAttacks(
+  buildings: readonly CityBuilding[],
+  recordsByBuilding: Map<string, ThreatData[]>
+): UntouredAttack[] {
+  const found = new Map<string, UntouredAttack>()
+  for (const b of buildings)
+    for (const t of recordsByBuilding.get(b.id) ?? [])
+      if (
+        t.criticality === 'Critical' &&
+        isAttack(t) &&
+        Object.hasOwn(WHY_NO_STORY, t.threatId) &&
+        !found.has(t.threatId)
+      )
+        found.set(t.threatId, { threat: t, buildingId: b.id })
+  return [...found.values()]
+}
+
+/** The stops as they were numbered while phone addresses still counted them (`stop=3`). */
+const NUMBERED_STOPS = [
+  'notary-law-office',
+  'bank',
+  'government-defence-building',
+  'hospital-pharmacy',
+  'power-plant-substation',
+  'telecom-mast-exchange',
+  'digital-asset-exchange-custody-vault',
+  'software-company',
+  'office-tower-every-organisation',
+  'passport-office-border-gate',
+  'shop-till-card',
+  'cinema-broadcaster',
+  'street-car',
+] as const
+
+/** The address of the tour's last card. */
+export const TOUR_END = 'end'
+
+/** The place a `stop` in the address names: a building, or the tour's end. Links saved when stops
+ *  were numbered still open the place they were saved for, also when the tour has changed since. */
+export function stopInAddress(raw: string | null): string | null {
+  if (!raw || !/^\d+$/.test(raw)) return raw || null
+  const n = Number.parseInt(raw, 10)
+  if (n < 1) return null
+  return NUMBERED_STOPS[n - 1] ?? TOUR_END
 }
 
 /** Critical records that are not attacks and are listed by no building the tour stops at: left out
@@ -45,18 +160,9 @@ export function notToured(
   const left = new Map<string, ThreatData>()
   for (const list of recordsByBuilding.values())
     for (const t of list)
-      if (t.criticality === 'Critical' && !told.has(t.threatId)) left.set(t.threatId, t)
+      if (t.criticality === 'Critical' && !isAttack(t) && !told.has(t.threatId))
+        left.set(t.threatId, t)
   return [...left.values()]
-}
-
-export function storyById(id: string): CityStory | undefined {
-  return CITY_STORIES.find((s) => s.id === id)
-}
-
-/** The building a story happens in: its own, or the one holding its use case. */
-export function storyBuilding(s: CityStory, buildings: CityBuilding[]): string | undefined {
-  if (s.buildingId) return s.buildingId
-  return buildings.find((b) => s.useCaseId && b.useCaseIds.includes(s.useCaseId))?.id
 }
 
 type Point = { id: string; x: number; z: number }
@@ -203,7 +309,9 @@ export function criticalTour(
       }
   // Attacks first: each is told where its story happens, otherwise where the most Critical attacks
   // are, so the tour has as few stops as it needs. Those buildings are the stops.
-  const attacks = [...critical.entries()].filter(([, c]) => isAttack(c.t))
+  const attacks = [...critical.entries()].filter(
+    ([id, c]) => isAttack(c.t) && !Object.hasOwn(WHY_NO_STORY, id)
+  )
   const load = (id: string) => attacks.filter(([, c]) => c.homes.includes(id)).length
   const at = new Map<string, ThreatData[]>()
   const put = (home: string, t: ThreatData) => at.set(home, [...(at.get(home) ?? []), t])

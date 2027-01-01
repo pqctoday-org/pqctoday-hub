@@ -34,7 +34,7 @@ Three paths so no audience is asked for the full 120 minutes: **Cards & Acceptan
 
 ## Cross-References
 
-- Threats: PCI-001, PCI-002, PCI-003, RETAIL-001, FIN-001
+- Threats: PCI-001, PCI-002, PCI-003, RETAIL-001, AUS-FIN-002
 - Library: EPC-342-08-v16-0-1 (payments crypto guideline, June 2026), Swift CSCF v2026, BIS-OTHP107 (Project Leap Phase 2), BIS-Paper-158 (Quantum-readiness for the financial system: a roadmap, July 2025), UK-CMORG-PQC-Guidance-2025, Europol-QSFF-Call-to-Action-2025, FS-ISAC-PQC-Timeline-2026, DORA-REG-2022-2554, G7-Financial-PQC-Roadmap-2026 (G7 Cyber Expert Group statement, January 2026), SG-MAS-Quantum-Advisory-2024, ASC-X9-IR-F01-2022 (Quantum Computing Risks to the Financial Services Industry), CA-CFDIR-Quantum-Readiness-2023 (Canadian quantum-readiness guidance), Europol-FS-ISAC-PQC-Financial-2026 (Prioritizing PQC Migration Activities in Financial Services), RFC-10024 (hybrid ECDHE-MLKEM key agreement for TLS 1.3), EMVCo-Quantum-Position-Statement, Post-Quantum-Protocols-for-Banking-Applications (IDEMIA, 2022), Mastercard-Migration-to-Post-Quantum-Cryptography-White-Pape, PKCS11-V32-OS-OASIS, PCI-SSC-Blog-Publishes-PTS-HSM-v5-0, PCI-PTS-Listing-Field-Definitions, PCI-SSC-P2PE-Program-Page, NIST IR 8547, FRB-FEDS-2025093-Blockchain-PQC (Federal Reserve HNDL paper), Nacha-Quantum-Safe-Payments-Readiness-Road-Map (recommended roadmap)
 - Related modules: hsm-pqc, kms-pqc, hybrid-crypto, tls-basics, iot-ot-pqc, compliance-strategy
 - Industries: Payment Card Industry (cards path), Financial Services / Banking (banking path), Retail / E-Commerce (retail path)

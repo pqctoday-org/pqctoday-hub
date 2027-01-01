@@ -38,8 +38,9 @@ describe('threat row status rules', () => {
       'Critical Infrastructure',
       'Energy / Critical Infrastructure',
       'Critical Infrastructure / Energy',
+      'Critical Infrastructure / OT',
     ]) {
-      expect(canonicalThreatIndustry(old)).toBe('Critical Infrastructure / OT')
+      expect(canonicalThreatIndustry(old)).toBe('Critical Infrastructure / Energy & OT')
     }
     // HSM stays its own sector (R3's HSM move reverted on user review).
     expect(canonicalThreatIndustry('Hardware Security Modules')).toBe('Hardware Security Modules')
@@ -48,7 +49,9 @@ describe('threat row status rules', () => {
   })
 
   it('slugs a label the way the page’s section anchors do', () => {
-    expect(threatIndustrySlug('Critical Infrastructure / OT')).toBe('critical-infrastructure-ot')
+    expect(threatIndustrySlug('Critical Infrastructure / Energy & OT')).toBe(
+      'critical-infrastructure-energy-ot'
+    )
     expect(threatIndustrySlug('Aerospace / Aviation / Space')).toBe('aerospace-aviation-space')
     expect(threatIndustrySlug('Internet of Things (IoT)')).toBe('internet-of-things-iot')
   })

@@ -418,7 +418,7 @@ export function ResponseCard({
   return (
     <>
       <article ref={cardRef} id={cardId} aria-label={turn.question} style={style}>
-        <div className={cn('space-y-2 border-b border-border', sheet ? 'py-2' : 'py-3')}>
+        <div className="space-y-1.5 border-b border-border py-2">
           {topRow}
           {archiveFailed && (
             <p role="alert" className="text-xs text-status-error">

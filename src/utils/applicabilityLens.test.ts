@@ -56,7 +56,7 @@ describe('role framing describes the caps it applies', () => {
   it('states flat caps and category limits where a role has them', () => {
     const executive = getLens('executive')
     expect(executive.framing).toContain(`Library documents are cut to ${3}`)
-    expect(executive.framing).toContain(`Threats are cut to ${5}`)
+    expect(executive.framing).toContain(`Attack scenarios are cut to ${5}`)
     expect(executive.framing).toContain('Government & Policy')
     // The flat caps replace the tier caps for those two sections, so the tier limits are not
     // claimed for them.
@@ -197,7 +197,7 @@ describe('each section links to the page that holds its full list', () => {
   it('routes threats to the Threats page, carrying the Threats-page labels for the sector', () => {
     expect(seeAllLink('threats', profile)).toEqual({
       href: `/threats?industry=${encodeURIComponent('Finance & Banking,Insurance,Payment Card Industry,Cryptocurrency / Blockchain,Legal / Notary / eSignature')}`,
-      label: 'See all threats',
+      label: 'See all attack scenarios',
     })
   })
 

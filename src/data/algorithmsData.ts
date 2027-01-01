@@ -184,6 +184,8 @@ export function getCryptoFamilyFromPQCName(pqcName: string): string {
   if (
     n.startsWith('hqc') ||
     n.startsWith('classic-mceliece') ||
+    n.startsWith('classic mceliece') ||
+    n.startsWith('bike') ||
     n.startsWith('cross') ||
     n.startsWith('less')
   )

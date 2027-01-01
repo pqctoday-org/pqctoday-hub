@@ -1,10 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What "broken by a quantum computer" means across the World, in one place for the City and the Globe.
-// It is read from the site's own algorithm vocabulary: every classical public-key family (signatures,
-// key exchange, key transport, commitments) is broken by Shor's algorithm; symmetric ciphers and
-// hashes are weakened, not broken, and are re-sized rather than replaced.
-import { CRYPTO_MECHANISMS, mechanismGroup, type MechanismKind } from '@/data/cryptoMechanisms'
+// The rules for one use case are shared with the Industry Landscape (src/data/quantumExposure.ts).
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
+import {
+  classifyUseCaseCrypto,
+  isQuantumExposed,
+  useCaseHasDecryptLaterRisk,
+  useCaseHasForgeLaterRisk,
+} from '@/data/quantumExposure'
+
+export {
+  QUANTUM_BROKEN,
+  classifyUseCaseCrypto,
+  isQuantumBroken,
+  isQuantumExposed,
+  useCaseHasDecryptLaterRisk,
+  useCaseHasForgeLaterRisk,
+  type UseCaseCryptoVerdict,
+} from '@/data/quantumExposure'
 
 export type BreakMode = 'normal' | 'quantum' | 'ai'
 
@@ -15,56 +28,71 @@ export const QUANTUM_FOCUS_OPTIONS: readonly {
   label: string
   shortLabel: string
 }[] = [
-  { id: 'all', label: 'All exposed', shortLabel: 'All' },
-  { id: 'hndl', label: 'Act now (Decrypt later)', shortLabel: 'Decrypt later' },
-  { id: 'hnfl', label: 'Plan migration (Forge later)', shortLabel: 'Forge later' },
-  { id: 'pqc', label: 'Already PQC', shortLabel: 'Already PQC' },
+  { id: 'all', label: 'All exposed', shortLabel: 'All exposed' },
+  { id: 'hndl', label: 'Decrypt later', shortLabel: 'Decrypt later' },
+  { id: 'hnfl', label: 'Forge later', shortLabel: 'Forge later' },
+  { id: 'pqc', label: 'Places with post-quantum services', shortLabel: 'Post-quantum' },
 ]
 
-const MECHANISM_BY_FAMILY = new Map(CRYPTO_MECHANISMS.map((m) => [m.family, m]))
-
-const CONFIDENTIALITY_KINDS: ReadonlySet<MechanismKind> = new Set([
-  'kem',
-  'key-exchange',
-  'encryption',
-])
-const AUTHENTICITY_KINDS: ReadonlySet<MechanismKind> = new Set(['signature', 'commitment'])
-
-/** Public-key mechanisms a large quantum computer breaks, from the site's mechanism vocabulary. */
-export const QUANTUM_BROKEN: ReadonlySet<string> = new Set(
-  CRYPTO_MECHANISMS.filter((m) => m.classical && mechanismGroup(m.family) !== 'symmetric').map(
-    (m) => m.family
-  )
-)
-
-export function isQuantumBroken(u: IndustryUseCase): boolean {
-  return u.classicalMechanisms.some((m) => QUANTUM_BROKEN.has(m))
+/** How exposed a place is, said rather than coloured: "Up to 3 of 7 services exposed". */
+export function exposureInWords(cases: readonly IndustryUseCase[]): string {
+  if (cases.length === 0) return 'The PQC team: eight roles'
+  const exposed = cases.filter(isQuantumExposed).length
+  return `${exposed > 0 ? 'Up to ' : ''}${exposed} of ${cases.length} ${cases.length === 1 ? 'service' : 'services'} exposed to a quantum computer`
 }
 
-/** Still exposed: it relies on public-key cryptography a quantum computer breaks and has not moved
- *  to post-quantum cryptography in production. */
-export function isQuantumExposed(u: IndustryUseCase): boolean {
-  return isQuantumBroken(u) && u.migrationStatus !== 'production'
+export interface ServiceCounts {
+  total: number
+  /** Rely on public keys a quantum computer could break; the two parts below add up to it. */
+  exposed: number
+  exposedInPilot: number
+  /** Post-quantum cryptography is in production, at least for agreeing on keys. */
+  moved: number
+  /** Of those, the ones whose signatures have not changed yet. */
+  movedInPart: number
+  /** Neither: the record lists no such key. */
+  other: number
 }
 
-/** True when an unmigrated use case relies on quantum-broken key exchange or encryption (Decrypt later risk). */
-export function useCaseHasDecryptLaterRisk(u: IndustryUseCase): boolean {
-  if (!isQuantumExposed(u)) return false
-  return u.classicalMechanisms.some((fam) => {
-    if (!QUANTUM_BROKEN.has(fam)) return false
-    const entry = MECHANISM_BY_FAMILY.get(fam)
-    return entry?.kinds.some((k) => CONFIDENTIALITY_KINDS.has(k)) ?? false
-  })
+/** A building's services in parts that add up: exposed + moved + other = total. */
+export function serviceCounts(cases: readonly IndustryUseCase[]): ServiceCounts {
+  const exposedCases = cases.filter(isQuantumExposed)
+  const moved = cases.filter((u) => u.migrationStatus === 'production').length
+  return {
+    total: cases.length,
+    exposed: exposedCases.length,
+    exposedInPilot: exposedCases.filter((u) => u.migrationStatus === 'pilot').length,
+    moved,
+    movedInPart: cases.filter((u) => classifyUseCaseCrypto(u) === 'production-hybrid-kem').length,
+    other: cases.length - exposedCases.length - moved,
+  }
 }
 
-/** True when an unmigrated use case relies on quantum-broken signatures or commitments (Forge later risk). */
-export function useCaseHasForgeLaterRisk(u: IndustryUseCase): boolean {
-  if (!isQuantumExposed(u)) return false
-  return u.classicalMechanisms.some((fam) => {
-    if (!QUANTUM_BROKEN.has(fam)) return false
-    const entry = MECHANISM_BY_FAMILY.get(fam)
-    return entry?.kinds.some((k) => AUTHENTICITY_KINDS.has(k)) ?? false
-  })
+/** Why a count of exposed services is the most it can be. */
+export const COUNT_IS_UPPER_LIMIT =
+  'An upper limit: a service is counted when its published record lists such a key, even where some products have already changed.'
+
+/** The counts as sentences: "9 services: all 9 rely on ...; 1 of those 9 is testing ...". */
+export function serviceCountsInWords(cases: readonly IndustryUseCase[]): string {
+  const { total, exposed, exposedInPilot, moved, movedInPart, other } = serviceCounts(cases)
+  const rely = (n: number) => (n === 1 ? 'relies' : 'rely')
+  const parts: string[] = []
+  if (exposed > 0) {
+    const all = exposed === total
+    parts.push(
+      `${all ? (total === 1 ? 'it' : `all ${total}`) : `up to ${exposed}`} ${rely(exposed)} on public keys a quantum computer could break`
+    )
+    if (exposedInPilot > 0)
+      parts.push(
+        `${exposedInPilot} of those ${exposed} ${exposedInPilot === 1 ? 'is' : 'are'} already testing a post-quantum replacement`
+      )
+  }
+  if (moved > 0)
+    parts.push(
+      `${moved} already ${moved === 1 ? 'uses' : 'use'} post-quantum cryptography${movedInPart > 0 ? `${moved === 1 ? '' : `, ${movedInPart} of them`} for agreeing on keys but not yet for signatures` : ''}`
+    )
+  if (other > 0) parts.push(`${other} ${other === 1 ? 'lists' : 'list'} no such keys`)
+  return `${total} ${total === 1 ? 'service' : 'services'}: ${parts.join('; ')}.`
 }
 
 export function hasConfidentialityExposure(cases: readonly IndustryUseCase[]): boolean {
@@ -91,48 +119,6 @@ export function matchesQuantumFocus(
   if (focus === 'hnfl') return Boolean(threats?.forgeLater) || hasAuthenticityExposure(cases)
   if (focus === 'pqc') return cases.some((u) => u.migrationStatus === 'production')
   return true
-}
-
-/**
- * Fine-grained cryptographic status for UseCaseCard & LearningFrame:
- * - 'exposed': relies on quantum-broken public-key crypto and is not yet PQC in production
- * - 'production-hybrid-kem': key exchange moved to PQC (e.g. Hybrid-KEM ML-KEM) in production,
- *   while classical signatures (RSA-sig/ECDSA/EdDSA) listed on the record still await PQC auth
- * - 'production-full': moved to PQC in production across all listed public-key kinds
- * - 'legacy-symmetric': no quantum-broken public-key crypto listed, but uses classically deprecated
- *   3DES or 128-bit cellular stream ciphers (SNOW3G/ZUC) needing key-size/cipher uplift
- * - 'symmetric-safe': relies on strong symmetric/hash primitives (AES, SHA, ChaCha20, Ascon)
- * - 'policy-or-unmapped': governance, inventory, readiness, or component record with no classical
- *   mechanism enumerated (must not render a green "symmetric AES/SHA protects this" verdict)
- */
-export type UseCaseCryptoVerdict =
-  | 'exposed'
-  | 'production-hybrid-kem'
-  | 'production-full'
-  | 'legacy-symmetric'
-  | 'symmetric-safe'
-  | 'policy-or-unmapped'
-
-export function classifyUseCaseCrypto(u: IndustryUseCase): UseCaseCryptoVerdict {
-  if (isQuantumExposed(u)) return 'exposed'
-  if (u.migrationStatus === 'production' && isQuantumBroken(u)) {
-    const hasClassicalSig = u.classicalMechanisms.some((fam) =>
-      MECHANISM_BY_FAMILY.get(fam)?.kinds.some((k) => AUTHENTICITY_KINDS.has(k))
-    )
-    const hasPqcSig = u.pqcMechanisms.some((fam) =>
-      MECHANISM_BY_FAMILY.get(fam)?.kinds.some((k) => AUTHENTICITY_KINDS.has(k))
-    )
-    return hasClassicalSig && !hasPqcSig ? 'production-hybrid-kem' : 'production-full'
-  }
-  if (u.classicalMechanisms.length === 0) return 'policy-or-unmapped'
-  if (
-    u.classicalMechanisms.includes('3DES') ||
-    u.classicalMechanisms.includes('SNOW3G') ||
-    u.classicalMechanisms.includes('ZUC')
-  ) {
-    return 'legacy-symmetric'
-  }
-  return 'symmetric-safe'
 }
 
 /**
@@ -195,9 +181,13 @@ export function classifyUseCaseSubjectKind(u: IndustryUseCase): UseCaseSubjectKi
   return 'Service'
 }
 
-/** What still holds: symmetric encryption and hashing, in the site's own words. */
+/** Why public-key cryptography breaks and the rest does not: the two quantum algorithms by name. */
+export const WHY_IT_BREAKS =
+  'Public-key cryptography lets strangers agree on a secret key and sign things. Today’s kinds, such as RSA and elliptic curves, rest on mathematics that Shor’s algorithm solves on a large enough quantum computer. Grover’s algorithm only weakens the other kind of encryption, where both sides already share one key, and large enough keys keep that safe.'
+
+/** What still holds: symmetric encryption and hashing, in plain words. */
 export const WHAT_STILL_HOLDS =
-  'Symmetric encryption such as AES and hashing such as SHA-2 and SHA-3 are not broken by a quantum computer; some guidance, such as NSA’s CNSA 2.0, requires 256-bit keys for long-term protection.'
+  'Encryption with one shared key, such as AES, and digital fingerprints, such as SHA-2 and SHA-3, are not broken by a quantum computer. Some rules, such as those for US national security systems, ask for their larger sizes.'
 
 /** How the replacement stops each kind of quantum attack, said once at the end of a story. */
 export const HOW_THE_FIX_STOPS_IT: Record<'decryptLater' | 'forgeLater', string> = {

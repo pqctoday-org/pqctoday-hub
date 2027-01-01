@@ -3,7 +3,7 @@ import { saveAs } from 'file-saver'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useAssessmentStore } from '@/store/useAssessmentStore'
 import { sanitizeTimelineMilestone } from '@/utils/timelineMilestone'
-import { usePersonaStore, defaultTierForPersona } from '@/store/usePersonaStore'
+import { usePersonaStore, defaultTierForPersona, levelBesideRole } from '@/store/usePersonaStore'
 import { isPersonaId } from '@/data/personaIds'
 import { useThemeStore } from '@/store/useThemeStore'
 import { useVersionStore } from '@/store/useVersionStore'
@@ -375,7 +375,7 @@ export class UnifiedStorageService {
           ? stores.persona.selectedIndustries
           : [],
         suppressSuggestion: stores.persona.suppressSuggestion ?? false,
-        experienceLevel: stores.persona.experienceLevel ?? null,
+        experienceLevel: levelBesideRole(restoredPersona, stores.persona.experienceLevel ?? null),
         viewAccess: stores.persona.viewAccess ?? 'unlocked',
         niceTier: restoredTier,
         niceTierOverridden: overridden,

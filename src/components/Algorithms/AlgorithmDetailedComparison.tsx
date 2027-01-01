@@ -2,7 +2,7 @@
 /**
  * Detailed Comparison's main block: the benchmark table (block 2: sizes, security level, maturity
  * and standard of every algorithm, sortable, a row opens the algorithm in the one record viewer) and
- * the side-by-side compare (block 3: up to three columns, a missing value as "Not recorded"), with a
+ * the side-by-side compare (block 3: a column for every pick, a missing value as "Not recorded"), with a
  * switch between the two beside the heading. The page's other parts (header, filters, tiles, the
  * hardware case study) are slots of the list shape (AlgorithmsView).
  */
@@ -20,7 +20,6 @@ import {
 } from '@/components/grammar'
 import {
   type AlgorithmDetail,
-  algorithmSizeState,
   algorithmSizeBytes,
   formatAlgorithmSize,
   formatSecurityLevel,
@@ -38,6 +37,8 @@ import { tierChip } from './algorithmChips'
 import { compareMissingLast } from '@/components/ui/missingData'
 import type { AlgorithmStatusTier } from '../../data/algorithmStatusTier'
 import { SpacedMissingAwareText } from './MissingValueCue'
+import { SizeText } from './sizeWords'
+import { TableScrollCue } from './TableScrollCue'
 
 /**
  * What the RAM column can and cannot tell a reader.
@@ -344,9 +345,7 @@ function ByteSize({
   algo: AlgorithmDetail
   field: 'publicKey' | 'privateKey' | 'signatureOrCiphertext'
 }) {
-  const text = formatAlgorithmSize(algo, field)
-  if (algorithmSizeState(algo, field) === 'stated') return <>{text}</>
-  return <SpacedMissingAwareText text={text} />
+  return <SizeText algo={algo} field={field} />
 }
 
 /** Stack RAM's shared text ("~6,000 B" for an estimate), or its missing-data words. */
@@ -503,7 +502,7 @@ function BrowseTable({
       key: 'status',
       header: 'Maturity',
       phone: 'status',
-      render: (a) => <Chip {...tierChip(a.statusTier, a.region)} />,
+      render: (a) => <Chip {...tierChip(a.statusTier, a.region, a.status)} />,
     },
   ]
 
@@ -542,6 +541,7 @@ function BrowseTable({
   return (
     <DataTable
       title="All algorithms"
+      description={<TableScrollCue />}
       aside={tools}
       info={
         <>

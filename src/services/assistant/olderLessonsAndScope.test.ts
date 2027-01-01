@@ -111,6 +111,20 @@ describe('2-rule suggestion fusion, entity floor, and industry-scope guard', () 
       expect('direct' in cnsa && cnsa.direct).toBeTruthy()
     }, 60_000)
 
+    it("lists a definition's own records first when a lesson question also matched", async () => {
+      for (const [q, own] of [
+        ['What is the IETF?', ['GL:ietf', 'SRC:ietf-2']],
+        ['What is ACVP?', ['GL:acvp']],
+        ['What is CAVP?', ['GL:cavp']],
+      ] as const) {
+        const answer = await answerOnThisThread(q, { page: '/learn' })
+        // the answer shown is the glossary definition, so the sources of the lesson question follow it
+        expect('direct' in answer && answer.direct?.field, q).toBe('definition')
+        const references = 'groups' in answer && answer.groups.find((g) => g.name === 'References')
+        expect(references && references.rows.slice(0, own.length).map((r) => r.tag), q).toEqual(own)
+      }
+    }, 60_000)
+
     it('does not backfill priorityModulePills on off-topic / not-a-fact queries', async () => {
       const res = await answerOnThisThread(
         'Who will win the Nobel Prize for post-quantum lattices?',

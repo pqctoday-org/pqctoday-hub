@@ -50,7 +50,10 @@ export const WorkshopPrereqList: React.FC<WorkshopPrereqListProps> = ({
 
   const rows: AxisRow[] = [
     buildRow('role', 'Role', role, flowMatch?.roles),
-    buildRow('proficiency', 'Proficiency', proficiency, flowMatch?.proficiencies),
+    // A chosen role has no level beside it, so there is nothing to compare or to change.
+    ...(role && !proficiency
+      ? []
+      : [buildRow('proficiency', 'Proficiency', proficiency, flowMatch?.proficiencies)]),
     buildRow('industry', 'Industry', industry, flowMatch?.industries),
     buildRegionRow(pickedRegion, flowMatch?.regions),
   ]

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The Algorithms header counts the algorithms the page lists: the same loaded catalogue the
- * "catalogue rows shown" line counts, never a typed number. The loader is the real one.
+ * The count beside the Algorithms title is the size of the open tab's own list, taken from the
+ * loaded data, never a typed number. The loaders are the real ones.
  */
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, act } from '@testing-library/react'
@@ -9,6 +9,10 @@ import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { AlgorithmsView } from './AlgorithmsView'
 import { loadPQCAlgorithmsData } from '@/data/pqcAlgorithmsData'
+import { algorithmsData } from '@/data/algorithmsData'
+import { loadIndustryLandscape } from '@/data/industryLandscapeData'
+import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
+import { transitionCounts } from './transitionCounts'
 
 vi.mock('@/services/search/useSemanticSearch', () => ({
   useSemanticSearch: () => ({ hits: [], mode: 'idle' as const, loading: false }),
@@ -30,21 +34,51 @@ vi.mock('./AlgorithmValidationView', async () => {
 })
 
 describe('Algorithms header count', () => {
-  it('equals the catalogue the page loads and lists', async () => {
-    const catalogue = await loadPQCAlgorithmsData()
-    expect(catalogue.length).toBeGreaterThan(0)
-    render(
-      <MemoryRouter initialEntries={['/algorithms?prefs=off']}>
+  const open = async (tab: string) => {
+    const view = render(
+      <MemoryRouter initialEntries={[`/algorithms?prefs=off&tab=${tab}`]}>
         <AlgorithmsView />
       </MemoryRouter>
     )
     await act(async () => {
       await new Promise<void>((resolve) => setTimeout(resolve, 0))
     })
+    return view
+  }
+
+  it('each tab shows the size of its own list', async () => {
+    const lists = [
+      ['transition-guide', transitionCounts(algorithmsData).rows, 'transition rows'],
+      ['detailed-comparison', (await loadPQCAlgorithmsData()).length, 'parameter sets'],
+      ['protocol-support', PROTOCOL_MATRIX.filter((p) => !p.historical).length, 'protocols'],
+      ['industry-landscape', loadIndustryLandscape().useCases.length, 'use cases'],
+    ] as const
+    for (const [tab, size, unit] of lists) {
+      expect(size).toBeGreaterThan(0)
+      const { unmount } = await open(tab)
+      // The heading line of a list may repeat the figure; the header is the first to say it.
+      expect(
+        (await screen.findAllByText(`${size.toLocaleString('en-GB')} ${unit}`)).length,
+        tab
+      ).toBeGreaterThan(0)
+      unmount()
+    }
+  })
+
+  it('the validation tab lists nothing countable, so it shows no count', async () => {
+    await open('validation')
     expect(
-      await screen.findByText(`${catalogue.length.toLocaleString('en-GB')} algorithms`)
+      await screen.findByRole('heading', { level: 1, name: /Post-Quantum Algorithms/ })
     ).toBeInTheDocument()
-    expect(screen.getByTestId('catalogue-row-counts')).toHaveTextContent(
+    expect(
+      screen.queryByText(/^\d+ (parameter sets|transition rows|protocols|use cases)$/)
+    ).toBeNull()
+  })
+
+  it('the catalogue line counts the same loaded catalogue', async () => {
+    const catalogue = await loadPQCAlgorithmsData()
+    await open('detailed-comparison')
+    expect(await screen.findByTestId('catalogue-row-counts')).toHaveTextContent(
       `${catalogue.length} catalog rows shown`
     )
   })

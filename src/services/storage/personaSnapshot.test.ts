@@ -97,3 +97,16 @@ describe('AppSnapshot ↔ persona store — Executive/GRC split', () => {
     expect(state.selectedIndustries).toEqual(['Finance & Banking'])
   })
 })
+
+describe('AppSnapshot ↔ persona store: a level beside a role', () => {
+  it.each([
+    ['developer', null],
+    [null, 'curious'],
+    ['executive-grc-legacy', 'curious'],
+  ] as const)('restoring role %s with the curious level gives level %s', (role, level) => {
+    const snap = UnifiedStorageService.exportSnapshot()
+    Object.assign(snap.stores.persona, { selectedPersona: role, experienceLevel: 'curious' })
+    UnifiedStorageService.restoreSnapshot(snap)
+    expect(usePersonaStore.getState().experienceLevel).toBe(level)
+  })
+})

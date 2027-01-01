@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { CRYPTO_MECHANISMS } from '@/data/cryptoMechanisms'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
@@ -39,6 +41,29 @@ describe('the Globe link to cryptography', () => {
     }
   })
 
+  it('says what each kind of site is, and why it matters for the move to post-quantum', () => {
+    for (const [layer, info] of Object.entries(crypto)) {
+      expect(info.note, layer).toMatch(/^Kind of site: [A-Z]/)
+      expect(info.note, layer).not.toContain(`Kind of site: ${layer}.`)
+      if (info.exposed && !GLOBE_LAYER_LINKS[layer].noRing)
+        expect(info.note, layer).toMatch(/Why it matters: .* need(s)? a post-quantum replacement\./)
+    }
+    for (const info of Object.values(crypto)) expect(info.note).not.toMatch(/all 2 |the 1 /i)
+    const { exposed, total, note } = crypto.ai
+    expect(note).toContain(
+      exposed === total ? `all ${total} services` : `${exposed} of the ${total} `
+    )
+  })
+
+  it('ships a Globe page whose card names the break in the quantum view, not the protection', () => {
+    const page = readFileSync(resolve(process.cwd(), 'public/world/globe.html'), 'utf-8')
+    // The card takes its heading from the place's scene for the chosen mode (globePlaces.test.ts).
+    expect(page).toMatch(/\w+\.scenes\[\w+\]/)
+    expect(page).toMatch(/\("h4",\w+\.heading\)/)
+    expect(page).not.toContain('"Protected by cryptography"')
+    expect(page).not.toMatch(/\} more services in the City/)
+  })
+
   it('counts exposure from the use cases, never more than there are', () => {
     for (const [layer, info] of Object.entries(crypto)) {
       expect(info.exposed, layer).toBeLessThanOrEqual(info.total)
@@ -64,7 +89,10 @@ describe('the Globe link to cryptography', () => {
         for (const m of [...u.today, ...u.fix]) expect(m, layer).toMatch(/ /)
       }
       if (GLOBE_LAYER_LINKS[layer].room === null) continue
-      expect(info.quantum?.impact, layer).toBeTruthy()
+      // Shipping's City scene is about a customs declaration, which the voyage does not make.
+      if (GLOBE_LAYER_LINKS[layer].noScene?.includes('quantum'))
+        expect(info.quantum, layer).toBeUndefined()
+      else expect(info.quantum?.impact, layer).toBeTruthy()
       expect(info.ai?.impact, layer).toMatch(/\bAI (finds|helps|imitates)\b/)
     }
   })
@@ -80,9 +108,12 @@ describe('the Globe link to cryptography', () => {
   })
 
   it('ties each kind of site to a fitting room and services', () => {
-    // Coal, gas and renewable plants are not nuclear stations; hydropower belongs with the dams.
+    // Coal, gas and renewable plants have no customers' meters: their scene is about remote control.
     for (const l of ['coal-generation', 'gas-generation', 'renewable-generation'])
-      expect(GLOBE_LAYER_LINKS[l].room, l).toBe('control-utility')
+      for (const scene of [crypto[l].normal, crypto[l].quantum]) {
+        expect(scene?.impact, l).toMatch(/control/)
+        expect(`${scene?.indicator} ${scene?.impact}`, l).not.toMatch(/\bmeters?\b|billing/i)
+      }
     expect(crypto['hydro-generation'].uses.map((u) => u.id)).toEqual(['water-dams'])
     expect(crypto['certificate-authorities'].uses.map((u) => u.id)).toContain('it-webpki')
     // A layer whose building has several rooms names one, or says none fits.

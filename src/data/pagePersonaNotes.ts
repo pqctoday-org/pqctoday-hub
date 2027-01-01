@@ -290,7 +290,7 @@ export const PAGE_PERSONA_NOTES: Record<string, PagePersonaNotes> = {
   },
   '/algorithms': {
     executive:
-      'The “What one high-assurance profile specifies” box explains that CNSA 2.0 names ML-KEM-1024 and ML-DSA-87 for US National Security Systems without presenting that profile as a universal federal mandate.',
+      'On the Transition Guide and Detailed Comparison tabs, the folded box “What one high-assurance profile specifies”, below the list, explains that CNSA 2.0 names ML-KEM-1024 and ML-DSA-87 for US National Security Systems without presenting that profile as a universal federal mandate.',
     grc: 'The Transition Guide lists candidate PQC migration paths, region, publication status, and transition timing. It is educational evidence—not a compliance determination—so confirm applicability in the primary policy and product documentation.',
     developer:
       'Detailed Comparison sorts objective size and RAM fields, labels heterogeneous catalog performance text as illustrative, and includes a same-harness hardware case study. Validation › “Known-answer checks” runs pinned vectors in your browser.',
@@ -418,19 +418,19 @@ export const PAGE_PERSONA_NOTES: Record<string, PagePersonaNotes> = {
   },
   '/threats': {
     executive:
-      'Pick your sector in "Your Exposure" to narrow the teaching catalog. The Mosca result is the latest safe-start year produced by example assumptions—not a compliance deadline; replace X, Y and Z with your organisation’s figures.',
-    grc: 'Open a threat dossier to inspect its Evidence section: source identity, claims checked, caveats, second sources and last-verified date. Evidence sorting is available only in the Researcher table view.',
+      'Pick your sector in "Your Exposure" to see how many threat scenarios concern it. The Mosca result is the latest safe-start year produced by example assumptions—not a compliance deadline; replace X, Y and Z with your organisation’s figures.',
+    grc: 'Open a threat dossier to inspect its Evidence section: source identity, claims checked, caveats, second sources and the date of our last check. Policy, guidance and milestone records are under "Background records", apart from the threats.',
     developer:
-      'The "By protocol" chips — TLS / HTTPS, SSH, VPN / IPsec and more — filter threats by what you build on, and say whether each match is stated in the record or inferred; each dossier separates At-Risk Cryptography from its site-derived Candidate response.',
+      'The "By protocol" group in the filters (TLS / HTTPS, SSH, VPN / IPsec and more) narrows the list to what you build on, and each match says whether the record states it or we inferred it. Each record separates At-Risk Cryptography from its Candidate response.',
     architect:
       'Each dossier names its At-Risk Cryptography, its site-derived Candidate response and any recorded implementation pitfalls (side-channel, fault, RNG); the Class chips split HNDL from HNFL so you know whether the exposure is data or signatures.',
     researcher:
-      '"CRQC Threat Horizon" separates arrival surveys, migration deadlines and machine demonstrations. In the Table view, Evidence sorting ranks claim-lineage coverage and trusted-source presence; it is not a peer-review or confidence score.',
+      '"CRQC Threat Horizon" separates arrival surveys, migration deadlines and machine demonstrations. In the sort menu, "Evidence, strongest first" puts the records whose claims we have checked against the source at the top; it is not a peer-review or confidence score.',
     'cert-engineer':
-      'Each threat opens with an Evidence section showing source identity, checked claims, caveats, second sources and last verification; where a replacement has attack notes, the dossier links to Implementation Attacks on /algorithms.',
-    ops: 'Each threat\'s Educational detection and response section has a "Detection / SOC" tab and an "Incident Response" tab; use the Industry filter for your sector and the Site priority chips as teaching order, not as an assessment of your estate.',
+      'Each threat opens with an Evidence section showing source identity, checked claims, caveats, second sources and last verification; where a replacement has attack notes, the record links to the implementation attack profiles on the Algorithms page.',
+    ops: 'Each threat\'s Educational detection and response section has a "Detection / SOC" tab and an "Incident Response" tab; use the Industry filter for your sector and the severity filter as teaching order, not as an assessment of your estate.',
     curious:
-      'A line above the catalog explains what the records represent. Pick a sector in the "Your Exposure" section to narrow the list, then open any card for a plain-language scenario, candidate response and evidence.',
+      'Each entry is a story of what an attacker could do; switch between Quantum and AI at the top. Pick a sector in the "Your Exposure" section to narrow the list, then open any card for a plain-language scenario, candidate response and evidence.',
   },
   '/playground': {
     executive:

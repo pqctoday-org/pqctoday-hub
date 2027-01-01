@@ -14,11 +14,23 @@ const rows = [
   { threatId: 'T-HC', industry: 'Healthcare / Pharmaceutical', description: 'Clinical threat' },
   { threatId: 'T-IT', industry: 'IT Industry / Software', description: 'Software threat' },
   { threatId: 'T-CLOUD', industry: 'Cloud Computing / Data Centers', description: 'Cloud threat' },
-  { threatId: 'T-OT', industry: 'Critical Infrastructure / OT', description: 'OT threat' },
+  { threatId: 'T-OT', industry: 'Critical Infrastructure / Energy & OT', description: 'OT threat' },
   { threatId: 'T-IOT', industry: 'Internet of Things (IoT)', description: 'IoT threat' },
   { threatId: 'T-SUPPLY', industry: 'Supply Chain / Logistics', description: 'Supply threat' },
   { threatId: 'T-CROSS', industry: 'Cross-Industry', description: 'Cross threat' },
   { threatId: 'T-CROSS-HSM', industry: 'Cross-Industry / HSM', description: 'HSM cross threat' },
+  {
+    threatId: 'T-FIN-DOC',
+    industry: 'Finance & Banking',
+    description: 'Bank guidance document',
+    recordType: 'educational guidance',
+  },
+  {
+    threatId: 'T-RETAIL-DOC',
+    industry: 'Retail / E-Commerce',
+    description: 'Retail policy document',
+    recordType: 'policy/deadline signal',
+  },
 ].map((r) => ({
   ...r,
   criticality: 'High',
@@ -73,16 +85,22 @@ describe('GovernanceWire industry threats', () => {
     expect(screen.queryByText('Clinical threat')).not.toBeInTheDocument()
   })
 
+  it('leaves out background records and counts attack scenarios only', () => {
+    renderFor('Finance & Banking')
+    expect(screen.queryByText('Bank guidance document')).not.toBeInTheDocument()
+    expect(screen.getByText(/Attack scenarios · Finance & Banking · top 1/)).toBeInTheDocument()
+  })
+
   it('shows only the cross-industry heading for an industry with no rows of its own', () => {
     renderFor('Automotive')
-    expect(screen.queryByText(/Threats ·/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Attack scenarios ·/)).not.toBeInTheDocument()
     expect(screen.getByText('Applies to every sector')).toBeInTheDocument()
     expect(screen.getByText('Cross threat')).toBeInTheDocument()
   })
 
   it('Retail & E-Commerce shows only the cross-industry heading', () => {
     renderFor('Retail & E-Commerce')
-    expect(screen.queryByText(/Threats ·/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Attack scenarios ·/)).not.toBeInTheDocument()
     expect(screen.getAllByText('Applies to every sector')).toHaveLength(1)
     expect(screen.getByText('Cross threat')).toBeInTheDocument()
   })
@@ -112,6 +130,6 @@ describe('GovernanceWire industry threats', () => {
   it('shows no threats block without an industry', () => {
     renderFor('')
     expect(screen.queryByText('Applies to every sector')).not.toBeInTheDocument()
-    expect(screen.queryByText(/Threats ·/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Attack scenarios ·/)).not.toBeInTheDocument()
   })
 })

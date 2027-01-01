@@ -2,20 +2,20 @@
 // Phone Sites & Routes directory (Globe equivalent): lists real-world infrastructure layers from
 // globeCrypto, standalone Hub record cards from globeRecordCards, all shown sites & routes from
 // worldSourcesData with quote provenance, and a Country Presence switcher — honoring ?sites=,
-// ?country=, ?vendor=, ?site=, and ?layer= without loading the 3.5 MB 3D Globe iframe on phones.
-import { useMemo, useState } from 'react'
+// ?country=, ?vendor=, ?site=, ?near= and ?layer= without loading the 3.5 MB 3D Globe iframe on phones.
+import { Fragment, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, ArrowUpRight, Globe, MapPin, Route, Search, ShieldCheck } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Chip, Expander, RoleButton, SegmentedControl, TagChip } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
+import { timelineData } from '@/data/timelineData'
 import { vendorMap } from '@/data/vendorData'
 import {
   evidenceState,
   shownWorldRoutes,
   shownWorldSites,
-  worldLayers,
   worldSources,
   type WorldRoute,
   type WorldSite,
@@ -27,9 +27,28 @@ import {
   globeCrypto,
   globeLayersOf,
   type GlobeLayerCrypto,
+  type GlobeUse,
 } from '../globeCrypto'
+import {
+  layerLabel,
+  matchesCountry,
+  normalizeCountryToken,
+  placeHubLinks,
+  routeDetail,
+  routeReaches,
+  samePlaceRecords,
+  siteDisplayName,
+} from '../globePlaceNames'
+import {
+  sourceStatement,
+  translationOf,
+  withoutMapNotes,
+  type QuoteTranslation,
+} from '../globeMapNotes'
+import { countryLine, globePlace, NO_AI_SCENE, type PlaceScene } from '../globePlaces'
+import { CountryFlag } from '@/components/common/CountryFlag'
 import { globeRecordCards } from '../globeRecordCards'
-import { GLOBE_COUNTRIES, globeCountryName } from '../worldCoverage'
+import { GLOBE_COUNTRIES } from '../worldCoverage'
 import type { BreakMode } from '../worldCrypto'
 
 interface MobileWorldSitesProps {
@@ -37,143 +56,27 @@ interface MobileWorldSitesProps {
   sitesOf: string | null
   country: string | null
   vendor: string | null
+  /** A place's id or a route's. */
   site: string | null
+  /** The places of one numbered marker of the Globe: "0127.0128". */
+  near?: string | null
   layer: string | null
   onSelectCountry?: (country: string | null) => void
   onClearSitesFilter: () => void
   onOpenBuilding: (buildingId: string) => void
-}
-
-const LAYER_LABEL = new Map(worldLayers.map((l) => [l.layerId, l.label]))
-
-/** Canonical label from world_layers, with an acronym-aware fallback for any unmapped slug. */
-function layerLabel(key: string): string {
-  const fromCsv = LAYER_LABEL.get(key)
-  if (fromCsv) return fromCsv
-  return key
-    .split('-')
-    .map((word) => {
-      if (
-        word === 'ai' ||
-        word === 'hsm' ||
-        word === 'tpm' ||
-        word === 'emv' ||
-        word === 'dns' ||
-        word === 'hq'
-      )
-        return word.toUpperCase()
-      if (word === 'llms') return 'LLMs'
-      return word.charAt(0).toUpperCase() + word.slice(1)
-    })
-    .join(' ')
+  onOpenSite: (siteId: string) => void
 }
 
 function outcomeText(layer: GlobeLayerCrypto, mode: BreakMode): string | undefined {
   const o = layer[mode]
-  if (!o) return undefined
+  if (!o) return mode === 'ai' ? NO_AI_SCENE : undefined
   return `${o.indicator}. ${o.impact}`
 }
-
-/** ISO-3 → canonical country name for sites whose country column carries an ISO-3 code. */
-const ISO3_TO_COUNTRY: Record<string, string> = {
-  ARE: 'United Arab Emirates',
-  ARG: 'Argentina',
-  AUS: 'Australia',
-  AUT: 'Austria',
-  BEL: 'Belgium',
-  BGR: 'Bulgaria',
-  BHR: 'Bahrain',
-  BRA: 'Brazil',
-  CAN: 'Canada',
-  CHE: 'Switzerland',
-  CHL: 'Chile',
-  CHN: 'China',
-  COL: 'Colombia',
-  CRI: 'Costa Rica',
-  CYP: 'Cyprus',
-  CZE: 'Czech Republic',
-  DEU: 'Germany',
-  DNK: 'Denmark',
-  DOM: 'Dominican Republic',
-  EGY: 'Egypt',
-  ESP: 'Spain',
-  EST: 'Estonia',
-  ETH: 'Ethiopia',
-  FIN: 'Finland',
-  FRA: 'France',
-  GBR: 'United Kingdom',
-  GHA: 'Ghana',
-  GRC: 'Greece',
-  HKG: 'Hong Kong',
-  HRV: 'Croatia',
-  HUN: 'Hungary',
-  IDN: 'Indonesia',
-  IND: 'India',
-  IRL: 'Ireland',
-  ISL: 'Iceland',
-  ISR: 'Israel',
-  ITA: 'Italy',
-  JOR: 'Jordan',
-  JPN: 'Japan',
-  KAZ: 'Kazakhstan',
-  KEN: 'Kenya',
-  KOR: 'South Korea',
-  LTU: 'Lithuania',
-  LUX: 'Luxembourg',
-  LVA: 'Latvia',
-  MEX: 'Mexico',
-  MLT: 'Malta',
-  MYS: 'Malaysia',
-  NGA: 'Nigeria',
-  NLD: 'Netherlands',
-  NOR: 'Norway',
-  NZL: 'New Zealand',
-  OMN: 'Oman',
-  PAK: 'Pakistan',
-  PER: 'Peru',
-  PHL: 'Philippines',
-  POL: 'Poland',
-  PRT: 'Portugal',
-  QAT: 'Qatar',
-  ROU: 'Romania',
-  RUS: 'Russia',
-  SAU: 'Saudi Arabia',
-  SGP: 'Singapore',
-  SVK: 'Slovakia',
-  SVN: 'Slovenia',
-  SWE: 'Sweden',
-  THA: 'Thailand',
-  TUN: 'Tunisia',
-  TUR: 'Turkey',
-  TWN: 'Taiwan',
-  UKR: 'Ukraine',
-  URY: 'Uruguay',
-  USA: 'United States',
-  VNM: 'Vietnam',
-  ZAF: 'South Africa',
-}
-
-const KNOWN_COUNTRY_LOWER = new Map<string, string>([
-  ...Object.values(ISO3_TO_COUNTRY).map((c): [string, string] => [c.toLowerCase(), c]),
-  ...[...GLOBE_COUNTRIES].map((c): [string, string] => [c.toLowerCase(), c]),
-  ['usa', 'United States'],
-  ['u.s.', 'United States'],
-  ['u.s.a.', 'United States'],
-  ['united states of america', 'United States'],
-  ['uk', 'United Kingdom'],
-  ['great britain', 'United Kingdom'],
-  ['england', 'United Kingdom'],
-  ['scotland', 'United Kingdom'],
-  ['uae', 'United Arab Emirates'],
-  ['türkiye', 'Turkey'],
-  ['czechia', 'Czech Republic'],
-  ['republic of korea', 'South Korea'],
-])
 
 const SOURCES_BY_RECORD = (() => {
   const m = new Map<string, WorldSource[]>()
   for (const src of worldSources) {
-    if (!src.quoteFound || !src.quote.trim()) continue
+    if (!src.url) continue
     const list = m.get(src.recordId) ?? []
     list.push(src)
     m.set(src.recordId, list)
@@ -181,63 +84,16 @@ const SOURCES_BY_RECORD = (() => {
   return m
 })()
 
-function normalizeCountryToken(raw: string | null | undefined): string | undefined {
-  if (!raw) return undefined
-  const clean = raw.trim()
-  if (!clean) return undefined
-  const upper = clean.toUpperCase()
-  if (ISO3_TO_COUNTRY[upper]) return ISO3_TO_COUNTRY[upper]
-  return globeCountryName(clean) ?? KNOWN_COUNTRY_LOWER.get(clean.toLowerCase())
-}
-
-function siteDisplayName(s: WorldSite): string {
-  if (s.vendorId) {
-    const v = vendorMap.get(s.vendorId)
-    if (v) return v.vendorDisplayName || v.vendorName
-  }
-  return s.operator || s.vendorId || s.siteId
-}
-
-/**
- * Derive a site's physical country FIRST (from ISO-3 `s.country` or trailing `s.place` country),
- * falling back to `vendor.hqCountry` ONLY for headquarters pins (`migrate-hq`) or when no physical
- * country is present — preventing a French vendor's Austin HSM site from matching "France".
- */
-export function sitePhysicalCountry(s: WorldSite): string | undefined {
-  if (s.country) {
-    const fromIso = normalizeCountryToken(s.country)
-    if (fromIso) return fromIso
-  }
-  if (s.place) {
-    const parts = s.place
-      .split(',')
-      .map((p) => p.trim())
-      .filter(Boolean)
-    for (let i = parts.length - 1; i >= Math.max(0, parts.length - 2); i--) {
-      const hit = normalizeCountryToken(parts[i])
-      if (hit) return hit
-    }
-  }
-  if (s.vendorId && (s.layer === 'migrate-hq' || (!s.country && !s.place))) {
-    const hq = vendorMap.get(s.vendorId)?.hqCountry
-    if (hq) return normalizeCountryToken(hq) ?? hq.trim()
-  }
-  return undefined
-}
-
-/** Whole-country match (never raw substring `.includes`, so "Niger" never matches "Nigeria"). */
-export function matchesCountry(s: WorldSite, query: string): boolean {
-  const trimmed = query.trim()
-  if (!trimmed) return true
-  const target = (normalizeCountryToken(trimmed) ?? trimmed).toLowerCase()
-  if (s.country && s.country.trim().toLowerCase() === trimmed.toLowerCase()) return true
-  const physical = sitePhysicalCountry(s)
-  if (physical && physical.toLowerCase() === target) return true
-  const segments = s.place
-    .split(/[,;/]/)
-    .map((seg) => (normalizeCountryToken(seg) ?? seg.trim()).toLowerCase())
-    .filter(Boolean)
-  return segments.includes(target)
+/** A quote in another language, said to be so, with our English translation under it. */
+function InEnglish({ translation }: { translation: QuoteTranslation }) {
+  return (
+    <span className="mt-0.5 block not-italic text-fg2">
+      <span className="font-semibold">
+        In English (our translation from {translation.language}):
+      </span>{' '}
+      {translation.english}
+    </span>
+  )
 }
 
 function RecordProvenance({ recordId, illustrative }: { recordId: string; illustrative: boolean }) {
@@ -254,30 +110,33 @@ function RecordProvenance({ recordId, illustrative }: { recordId: string; illust
         {illustrative && <TagChip>Illustrative geometry</TagChip>}
       </div>
       {sources.length > 0 && (
-        <Expander
-          title={`Verified source ${sources.length === 1 ? 'quote' : `quotes (${sources.length})`}`}
-          compact
-        >
+        <Expander title={sources.length === 1 ? 'Source' : `Sources (${sources.length})`} compact>
           <ul className="mt-1 grid gap-1.5 text-xs">
-            {sources.map((src) => (
-              <li
-                key={src.sourceRowId}
-                className="rounded-lg border border-border bg-background p-2 text-fg2"
-              >
-                <p className="italic text-foreground">&ldquo;{src.quote}&rdquo;</p>
-                {src.url && (
+            {sources.map((src) => {
+              const translation = translationOf(src.quote)
+              return (
+                <li
+                  key={src.sourceRowId}
+                  className="rounded-lg border border-border bg-background p-2 text-fg2"
+                >
+                  {src.quoteFound && src.quote.trim() && (
+                    <p className="italic text-foreground">
+                      <span lang={translation?.lang}>&ldquo;{src.quote}&rdquo;</span>
+                      {translation && <InEnglish translation={translation} />}
+                    </p>
+                  )}
                   <a
                     href={src.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-1 inline-flex items-center gap-0.5 font-medium text-primary hover:underline"
                   >
-                    Primary source ({src.supports || src.role})
-                    <ArrowUpRight className="h-3 w-3" aria-hidden />
+                    {src.title || 'Source document'}
+                    <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden />
                   </a>
-                )}
-              </li>
-            ))}
+                </li>
+              )
+            })}
           </ul>
         </Expander>
       )}
@@ -285,7 +144,298 @@ function RecordProvenance({ recordId, illustrative }: { recordId: string; illust
   )
 }
 
+/** One service recorded for a kind of place, with its record and lesson. */
+function PlaceUses({ uses }: { uses: GlobeUse[] }) {
+  return (
+    <ul className="grid gap-1.5">
+      {uses.map((u) => (
+        <li key={u.id} className="rounded-lg border border-border bg-background p-2 text-fg2">
+          <Link to={u.href} className="font-semibold text-primary hover:underline">
+            {u.label}
+          </Link>
+          <span className="block">
+            {[
+              u.today.length && `Today: ${u.today.join(', ')}`,
+              u.fix.length && `Post-quantum replacement: ${u.fix.join(', ')}`,
+              u.status,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
+          {u.learn && (
+            <Link to={u.learn.href} className="font-medium text-primary hover:underline">
+              Lesson: {u.learn.label}
+            </Link>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** What the chosen mode shows at a place: the scene, who gains, how exposed it is, the sources. */
+function SceneBlock({ scene }: { scene: PlaceScene }) {
+  if (!scene.text && !scene.exposure) return null
+  return (
+    <div className="space-y-1 rounded-lg border border-border bg-background p-2" data-place-scene>
+      <p className="font-semibold text-foreground">{scene.title}</p>
+      {scene.illustrative && (
+        <p className="text-fg2">Illustrative scenario, not a report about this place:</p>
+      )}
+      {scene.text && <p className="text-foreground">{scene.text}</p>}
+      {scene.gain && <p className="text-foreground">Who gains: {scene.gain}</p>}
+      {scene.exposure && <p className="text-foreground">{scene.exposure}</p>}
+      {scene.sources && scene.sources.length > 0 && (
+        <p className="text-fg2">
+          {scene.sources.length === 1 ? 'Source: ' : 'Sources: '}
+          {scene.sources.map((src, i) => (
+            <Fragment key={src.href}>
+              {i > 0 && '; '}
+              <a
+                href={src.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-primary hover:underline"
+              >
+                {src.label}
+              </a>
+            </Fragment>
+          ))}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** What the Hub's records say about one place or route: the same facts, in the same order, as the
+ *  Globe's card. In the quantum and AI views the scene comes first. */
+function PlaceRecord({ recordId, mode }: { recordId: string; mode: BreakMode }) {
+  const place = globePlace(recordId)
+  if (!place) return null
+  // eslint-disable-next-line security/detect-object-injection -- mode is one of three fixed words
+  const scene = place.scenes[mode]
+  const normal = mode === 'normal'
+  return (
+    <div className="space-y-1.5 text-xs">
+      <h3 className="type-eyebrow">{scene.heading}</h3>
+      {!normal && (
+        <>
+          <p className="text-foreground">{place.what}</p>
+          <SceneBlock scene={scene} />
+        </>
+      )}
+      <p className="text-foreground">
+        {normal ? place.why : place.why.replace(`${place.what} `, '')}
+      </p>
+      {normal && <SceneBlock scene={scene} />}
+      <Expander
+        title={
+          place.uses.length || place.elsewhere
+            ? 'Services, threats and deadlines'
+            : 'Threats and deadlines'
+        }
+        compact
+      >
+        <div className="mt-1 space-y-2 text-xs">
+          <p className="text-fg2">{place.general}</p>
+          {place.uses.length > 0 && <PlaceUses uses={place.uses} />}
+          {place.total > place.uses.length && (
+            <p className="text-fg2">
+              {place.total - place.uses.length} more{' '}
+              {place.total - place.uses.length === 1 ? 'service' : 'services'} in the City.
+            </p>
+          )}
+          {place.elsewhere && (
+            <>
+              <p className="font-semibold text-foreground">{place.elsewhere.label}</p>
+              <PlaceUses uses={place.elsewhere.uses} />
+            </>
+          )}
+          {place.deadline && (
+            <div className="space-y-1 text-fg2">
+              <p>
+                <span className="font-semibold text-foreground">
+                  Next post-quantum deadline on record here:
+                </span>{' '}
+                <Link to={place.deadline.href} className="text-primary hover:underline">
+                  {place.deadline.text}
+                </Link>
+              </p>
+              {place.deadline.note && <p>{place.deadline.note}</p>}
+            </div>
+          )}
+          {place.threats.length > 0 ? (
+            <>
+              <p className="font-semibold text-foreground">
+                Recorded threats that fit this kind of place ({place.threatsTotal})
+              </p>
+              <ul className="grid gap-1">
+                {place.threats.map((t) => (
+                  <li key={t.id}>
+                    <Link to={t.href} className="text-primary hover:underline">
+                      {t.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="text-fg2">
+              The Hub&apos;s Threats page has no record that fits this kind of place here.
+            </p>
+          )}
+          {place.threatsHref && (
+            <Link to={place.threatsHref} className="font-medium text-primary hover:underline">
+              All threats recorded for this industry
+            </Link>
+          )}
+        </div>
+      </Expander>
+    </div>
+  )
+}
+
+interface ItemProps {
+  mode: BreakMode
+  onOpenBuilding: (buildingId: string) => void
+}
+
+/** What the record says about the place, or what its source says: never a note of our own. */
+function RecordLine({
+  recordId,
+  detail,
+  claim,
+}: {
+  recordId: string
+  detail: string
+  claim: string
+}) {
+  const { says, quote, translation } = sourceStatement(recordId, claim)
+  if (withoutMapNotes(detail) || says)
+    return <p className="text-xs text-foreground">{withoutMapNotes(detail) || says}</p>
+  return quote ? (
+    <p className="text-xs text-foreground">
+      <span className="font-semibold">What the source says:</span>{' '}
+      <span lang={translation?.lang}>&ldquo;{quote}&rdquo;</span>
+      {translation && <InEnglish translation={translation} />}
+    </p>
+  ) : null
+}
+
+/** One place in the list. */
+function SiteItem({
+  site: s,
+  mode,
+  onOpenBuilding,
+  onOpenSite,
+}: ItemProps & { site: WorldSite; onOpenSite: (siteId: string) => void }) {
+  const others = samePlaceRecords(s).filter((o) => o !== s)
+  // In the quantum and AI views the scene comes before the record's own line.
+  const claim = <RecordLine recordId={s.siteId} detail={s.detail} claim={s.claim} />
+  const link = GLOBE_LAYER_LINKS[s.layer]
+  const building = link ? ALL_BUILDINGS.find((b) => b.id === link.building) : undefined
+  return (
+    <li className="min-w-0 space-y-1.5 rounded-2xl border border-border bg-card p-3">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="type-block-title text-foreground">{siteDisplayName(s)}</h2>
+          <p className="flex items-center gap-1 text-xs text-fg2">
+            <MapPin className="h-3 w-3 shrink-0" aria-hidden />
+            {s.place}
+          </p>
+        </div>
+        <TagChip>{layerLabel(s.layer)}</TagChip>
+      </div>
+
+      {mode === 'normal' && claim}
+
+      <PlaceRecord recordId={s.siteId} mode={mode} />
+      {mode !== 'normal' && claim}
+
+      {others.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs" data-also-listed>
+          <span className="font-semibold text-foreground">Also on the Globe as</span>
+          {others.map((o) => (
+            <Button
+              key={o.siteId}
+              type="button"
+              variant="link"
+              className="h-auto p-0 text-xs font-bold"
+              onClick={() => onOpenSite(o.siteId)}
+            >
+              {layerLabel(o.layer)}
+            </Button>
+          ))}
+        </div>
+      )}
+
+      <RecordProvenance recordId={s.siteId} illustrative={s.illustrative} />
+
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        {building && (
+          <Button
+            type="button"
+            variant="link"
+            className="h-auto gap-1 p-0 text-xs font-bold"
+            onClick={() => onOpenBuilding(building.id)}
+          >
+            Open {building.name} in City
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Button>
+        )}
+        {placeHubLinks(s).map((l) => (
+          <Link
+            key={l.href}
+            to={l.href}
+            className="text-xs font-semibold text-primary hover:underline"
+          >
+            {l.label}
+          </Link>
+        ))}
+      </div>
+    </li>
+  )
+}
+
+/** One route in the list. */
+function RouteItem({ route: r, mode, onOpenBuilding }: ItemProps & { route: WorldRoute }) {
+  const link = GLOBE_LAYER_LINKS[r.layer]
+  const building = link ? ALL_BUILDINGS.find((b) => b.id === link.building) : undefined
+  return (
+    <li className="min-w-0 space-y-1.5 rounded-2xl border border-border bg-card p-3">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="type-block-title text-foreground">{r.name}</h2>
+          <p className="flex items-center gap-1 text-xs text-fg2">
+            <Route className="h-3 w-3 shrink-0" aria-hidden />
+            {layerLabel(r.layer)}
+          </p>
+        </div>
+        <TagChip>Corridor</TagChip>
+      </div>
+      <RecordLine recordId={r.routeId} detail={routeDetail(r)} claim={r.claim} />
+      <PlaceRecord recordId={r.routeId} mode={mode} />
+      <RecordProvenance recordId={r.routeId} illustrative={r.illustrative} />
+      {building && (
+        <div className="pt-1">
+          <Button
+            type="button"
+            variant="link"
+            className="h-auto gap-1 p-0 text-xs font-bold"
+            onClick={() => onOpenBuilding(building.id)}
+          >
+            Open {building.name} in City
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Button>
+        </div>
+      )}
+    </li>
+  )
+}
+
 const PAGE_SIZE = 40
+/** Matching routes shown under a search's sites; the rest are one tap away. */
+const ROUTES_WITH_SITES = 5
 
 type SitesSubView = 'layers' | 'sites' | 'routes'
 
@@ -295,22 +445,33 @@ export function MobileWorldSites({
   country,
   vendor,
   site,
+  near = null,
   layer,
   onSelectCountry,
   onClearSitesFilter,
   onOpenBuilding,
+  onOpenSite,
 }: MobileWorldSitesProps) {
   const layers = useMemo(() => globeCrypto(loadIndustryLandscape().useCases), [])
   const records = useMemo(() => globeRecordCards(), [])
 
-  const hasSiteLevelFilter = Boolean(country || vendor || site)
-  const filterKey = `${country ?? ''}|${vendor ?? ''}|${site ?? ''}`
+  const linkedRoute = site
+    ? shownWorldRoutes.find((r) => r.routeId === site || r.legacyId === site)
+    : undefined
+  const nearIds = useMemo(
+    () => (near ? new Set(near.split('.').map((n) => `WS-${n}`)) : null),
+    [near]
+  )
+  const hasSiteLevelFilter = Boolean(country || vendor || site || near)
+  const filterKey = `${country ?? ''}|${vendor ?? ''}|${site ?? ''}|${near ?? ''}`
   const [viewChoice, setViewChoice] = useState<{ key: string; view: SitesSubView } | null>(null)
   const subView: SitesSubView =
     viewChoice && viewChoice.key === filterKey
       ? viewChoice.view
       : hasSiteLevelFilter
-        ? 'sites'
+        ? linkedRoute
+          ? 'routes'
+          : 'sites'
         : 'layers'
   const [query, setQuery] = useState('')
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
@@ -333,54 +494,83 @@ export function MobileWorldSites({
 
   const filteredSites = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return shownWorldSites.filter((s) => {
+    const matching = shownWorldSites.filter((s) => {
       if (allowedLayerKeys && !allowedLayerKeys.has(s.layer)) return false
       if (site && s.siteId !== site && s.legacyId !== site) return false
+      if (nearIds && !nearIds.has(s.siteId)) return false
       if (vendor && s.vendorId !== vendor) return false
       if (country && !matchesCountry(s, country)) return false
       if (q) {
         const hay =
-          `${siteDisplayName(s)} ${s.place} ${layerLabel(s.layer)} ${s.claim}`.toLowerCase()
+          `${siteDisplayName(s)} ${s.place} ${layerLabel(s.layer)} ${withoutMapNotes(s.claim)}`.toLowerCase()
         if (!hay.includes(q)) return false
       }
       return true
     })
-  }, [allowedLayerKeys, site, vendor, country, query])
+    // One organization at one place is one entry, whatever kinds of site it is.
+    const seen = new Set<WorldSite[]>()
+    return matching.filter((s) => {
+      const group = samePlaceRecords(s)
+      if (seen.has(group)) return false
+      seen.add(group)
+      return true
+    })
+  }, [allowedLayerKeys, site, nearIds, vendor, country, query])
 
   const filteredRoutes = useMemo(() => {
     const q = query.trim().toLowerCase()
     return shownWorldRoutes.filter((r: WorldRoute) => {
       if (allowedLayerKeys && !allowedLayerKeys.has(r.layer)) return false
-      if (country) {
-        const target = (normalizeCountryToken(country) ?? country).toLowerCase()
-        const hay = `${r.name} ${r.claim}`.toLowerCase()
-        if (!hay.includes(target)) return false
-      }
+      if (site && r.routeId !== site && r.legacyId !== site) return false
+      // A link to a company or to a numbered marker names places, never a route.
+      if (vendor || nearIds) return false
+      if (country && !routeReaches(r.routeId, country)) return false
       if (q) {
-        const hay = `${r.name} ${layerLabel(r.layer)} ${r.claim}`.toLowerCase()
+        const hay =
+          `${r.name} ${routeDetail(r)} ${layerLabel(r.layer)} ${withoutMapNotes(r.claim)}`.toLowerCase()
         if (!hay.includes(q)) return false
       }
       return true
     })
-  }, [allowedLayerKeys, country, query])
+  }, [allowedLayerKeys, site, nearIds, vendor, country, query])
 
   const canonicalCountry = country ? (normalizeCountryToken(country) ?? country) : null
   const filterBuildingName = sitesOf ? ALL_BUILDINGS.find((b) => b.id === sitesOf)?.name : undefined
   const vendorRecord = vendor ? vendorMap.get(vendor) : undefined
+  const knownCountry = !canonicalCountry || GLOBE_COUNTRIES.has(canonicalCountry)
+  const siteRecord = site
+    ? shownWorldSites.find((s) => s.siteId === site || s.legacyId === site)
+    : undefined
+  const bannerFlag =
+    canonicalCountry && !siteRecord
+      ? timelineData.find((c) => c.countryName === canonicalCountry)?.flagCode
+      : undefined
   const activeBanner =
-    filterBuildingName || canonicalCountry || vendor || site || layer
+    filterBuildingName || canonicalCountry || vendor || site || near || layer
       ? {
           text: filterBuildingName
             ? `Showing sites like ${filterBuildingName}.`
             : site
-              ? `Showing site ${site}.`
-              : vendor
-                ? `Showing sites for ${vendorRecord?.vendorDisplayName || vendorRecord?.vendorName || vendor}.`
-                : canonicalCountry
-                  ? `Showing sites in ${canonicalCountry} (${filteredSites.length}).`
-                  : `Showing layer: ${layerLabel(layer!)}.`,
+              ? siteRecord
+                ? `Showing ${siteDisplayName(siteRecord)}, ${siteRecord.place}.`
+                : linkedRoute
+                  ? `Showing ${linkedRoute.name}.`
+                  : 'This link names a place that is not on the Globe.'
+              : near
+                ? filteredSites.length
+                  ? `Showing ${filteredSites.length} places that share one marker on the Globe.`
+                  : 'This link names a place that is not on the Globe.'
+                : vendor
+                  ? `Showing sites for ${vendorRecord?.vendorDisplayName || vendorRecord?.vendorName || vendor}.`
+                  : !knownCountry
+                    ? 'This link names a country that is not on the Globe.'
+                    : canonicalCountry
+                      ? `Showing sites in ${canonicalCountry} (${filteredSites.length}).`
+                      : `Showing layer: ${layerLabel(layer!)}.`,
         }
       : null
+
+  const alsoRoutes = query.trim() !== '' && filteredRoutes.length > 0
 
   const countryItems = useMemo(
     () => [...GLOBE_COUNTRIES].sort((a, b) => a.localeCompare(b)).map((c) => ({ id: c, label: c })),
@@ -395,7 +585,12 @@ export function MobileWorldSites({
           data-testid="mobile-world-sites-filter-banner"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold">{activeBanner.text}</span>
+            <span className="inline-flex items-center gap-1.5 font-semibold">
+              {bannerFlag && (
+                <CountryFlag code={bannerFlag} alt="" width={24} className="mr-2 align-middle" />
+              )}
+              {activeBanner.text}
+            </span>
             <Button
               type="button"
               variant="link"
@@ -405,7 +600,10 @@ export function MobileWorldSites({
               Show everything
             </Button>
           </div>
-          {canonicalCountry && (
+          {canonicalCountry && knownCountry && !siteRecord && (
+            <p>{countryLine(canonicalCountry)}</p>
+          )}
+          {canonicalCountry && knownCountry && (
             <div className="flex flex-wrap gap-3 text-xs">
               <Link
                 to={`/timeline?country=${encodeURIComponent(canonicalCountry)}`}
@@ -423,7 +621,7 @@ export function MobileWorldSites({
                 to={`/leaders?country=${encodeURIComponent(canonicalCountry)}`}
                 className="font-semibold text-primary hover:underline"
               >
-                Leaders
+                Community
               </Link>
             </div>
           )}
@@ -469,6 +667,10 @@ export function MobileWorldSites({
         )}
       </div>
 
+      <p className="text-xs text-fg2">
+        Everyone sees the same places and cards here, whatever role, region or industry is chosen.
+      </p>
+
       {(subView === 'sites' || subView === 'routes') && (
         <label className="relative block">
           <span className="sr-only">Search real-world sites and routes</span>
@@ -485,8 +687,8 @@ export function MobileWorldSites({
             }}
             placeholder={
               subView === 'routes'
-                ? 'Search submarine cables, QKD & shipping routes…'
-                : 'Search sites, places, layers…'
+                ? 'Search routes: cables, pipelines, railways…'
+                : 'Search sites and routes…'
             }
             className="type-field min-h-touch w-full rounded-xl border border-border bg-card pl-9 pr-3 text-foreground placeholder:text-fg2 focus-visible:outline-2 focus-visible:outline-ring"
           />
@@ -496,61 +698,26 @@ export function MobileWorldSites({
       {subView === 'sites' && (
         <div className="space-y-2.5">
           {filteredSites.length === 0 ? (
-            <p className="rounded-xl border border-border bg-card p-3 text-xs text-fg2">
-              No verified sites match this filter.
+            <p
+              className="rounded-xl border border-border bg-card p-3 text-xs text-fg2"
+              role="status"
+            >
+              {alsoRoutes
+                ? 'No site matches, but the routes do:'
+                : 'No site or route on the Globe matches.'}
             </p>
           ) : (
             <>
-              <ul className="grid gap-2.5" data-testid="mobile-world-individual-sites">
-                {filteredSites.slice(0, visibleCount).map((s) => {
-                  const link = GLOBE_LAYER_LINKS[s.layer]
-                  const building = link
-                    ? ALL_BUILDINGS.find((b) => b.id === link.building)
-                    : undefined
-                  return (
-                    <li
-                      key={s.siteId}
-                      className="space-y-1.5 rounded-2xl border border-border bg-card p-3"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <h2 className="type-block-title text-foreground">{siteDisplayName(s)}</h2>
-                          <p className="flex items-center gap-1 text-xs text-fg2">
-                            <MapPin className="h-3 w-3 shrink-0" aria-hidden />
-                            {s.place}
-                          </p>
-                        </div>
-                        <TagChip>{layerLabel(s.layer)}</TagChip>
-                      </div>
-
-                      {s.claim && <p className="text-xs text-foreground">{s.claim}</p>}
-
-                      <RecordProvenance recordId={s.siteId} illustrative={s.illustrative} />
-
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                        {building && (
-                          <Button
-                            type="button"
-                            variant="link"
-                            className="h-auto gap-1 p-0 text-xs font-bold"
-                            onClick={() => onOpenBuilding(building.id)}
-                          >
-                            Open {building.name} in City
-                            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                          </Button>
-                        )}
-                        {s.vendorId && (
-                          <Link
-                            to={`/migrate?vendor=${encodeURIComponent(s.vendorId)}`}
-                            className="text-xs font-semibold text-primary hover:underline"
-                          >
-                            Migrate vendor
-                          </Link>
-                        )}
-                      </div>
-                    </li>
-                  )
-                })}
+              <ul className="grid grid-cols-1 gap-2.5" data-testid="mobile-world-individual-sites">
+                {filteredSites.slice(0, visibleCount).map((s) => (
+                  <SiteItem
+                    key={s.siteId}
+                    site={s}
+                    mode={mode}
+                    onOpenBuilding={onOpenBuilding}
+                    onOpenSite={onOpenSite}
+                  />
+                ))}
               </ul>
 
               {visibleCount < filteredSites.length && (
@@ -567,6 +734,31 @@ export function MobileWorldSites({
               )}
             </>
           )}
+          {alsoRoutes && (
+            <section className="space-y-2.5" aria-label="Matching routes">
+              <h2 className="type-eyebrow pt-2">Routes that match ({filteredRoutes.length})</h2>
+              <ul className="grid grid-cols-1 gap-2.5">
+                {filteredRoutes.slice(0, ROUTES_WITH_SITES).map((r) => (
+                  <RouteItem
+                    key={r.routeId}
+                    route={r}
+                    mode={mode}
+                    onOpenBuilding={onOpenBuilding}
+                  />
+                ))}
+              </ul>
+              {filteredRoutes.length > ROUTES_WITH_SITES && (
+                <RoleButton
+                  type="button"
+                  emphasis="quiet"
+                  dense
+                  onClick={() => setViewChoice({ key: filterKey, view: 'routes' })}
+                >
+                  Show all {filteredRoutes.length} matching routes
+                </RoleButton>
+              )}
+            </section>
+          )}
         </div>
       )}
 
@@ -574,48 +766,13 @@ export function MobileWorldSites({
         <div className="space-y-2.5">
           {filteredRoutes.length === 0 ? (
             <p className="rounded-xl border border-border bg-card p-3 text-xs text-fg2">
-              No verified routes match this filter.
+              No route on the Globe matches.
             </p>
           ) : (
-            <ul className="grid gap-2.5" data-testid="mobile-world-individual-routes">
-              {filteredRoutes.map((r) => {
-                const link = GLOBE_LAYER_LINKS[r.layer]
-                const building = link
-                  ? ALL_BUILDINGS.find((b) => b.id === link.building)
-                  : undefined
-                return (
-                  <li
-                    key={r.routeId}
-                    className="space-y-1.5 rounded-2xl border border-border bg-card p-3"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <h2 className="type-block-title text-foreground">{r.name}</h2>
-                        <p className="flex items-center gap-1 text-xs text-fg2">
-                          <Route className="h-3 w-3 shrink-0" aria-hidden />
-                          {layerLabel(r.layer)}
-                        </p>
-                      </div>
-                      <TagChip>Corridor</TagChip>
-                    </div>
-                    {r.claim && <p className="text-xs text-foreground">{r.claim}</p>}
-                    <RecordProvenance recordId={r.routeId} illustrative={r.illustrative} />
-                    {building && (
-                      <div className="pt-1">
-                        <Button
-                          type="button"
-                          variant="link"
-                          className="h-auto gap-1 p-0 text-xs font-bold"
-                          onClick={() => onOpenBuilding(building.id)}
-                        >
-                          Open {building.name} in City
-                          <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                        </Button>
-                      </div>
-                    )}
-                  </li>
-                )
-              })}
+            <ul className="grid grid-cols-1 gap-2.5" data-testid="mobile-world-individual-routes">
+              {filteredRoutes.map((r) => (
+                <RouteItem key={r.routeId} route={r} mode={mode} onOpenBuilding={onOpenBuilding} />
+              ))}
             </ul>
           )}
         </div>
@@ -628,11 +785,14 @@ export function MobileWorldSites({
             records. Open any site&apos;s City building to inspect its rooms and use cases.
           </p>
 
-          <ul className="grid gap-2.5">
+          <ul className="grid grid-cols-1 gap-2.5">
             {layerEntries.map(([key, layerData]) => {
               const outcome = outcomeText(layerData, mode)
               return (
-                <li key={key} className="space-y-2 rounded-2xl border border-border bg-card p-3">
+                <li
+                  key={key}
+                  className="min-w-0 space-y-2 rounded-2xl border border-border bg-card p-3"
+                >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <h2 className="type-block-title text-foreground">{layerLabel(key)}</h2>
@@ -640,12 +800,21 @@ export function MobileWorldSites({
                     </div>
                     {mode === 'quantum' && layerData.exposed > 0 ? (
                       <span className="type-small inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-chip-critical-border bg-chip-critical-bg px-2 py-0.5 font-bold text-chip-critical-fg">
-                        {layerData.exposed}/{layerData.total} exposed
+                        {layerData.exposed} of {layerData.total} exposed
                       </span>
                     ) : (
-                      <span className="type-small inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-chip-ok-border bg-chip-ok-bg px-2 py-0.5 font-bold text-chip-ok-fg">
-                        <ShieldCheck className="h-3 w-3" aria-hidden />
-                        {layerData.migrated}/{layerData.total} PQC
+                      // Green with a tick only where every service has changed.
+                      <span
+                        className={`type-small inline-flex max-w-[45%] shrink-0 items-center gap-1 rounded-[4px] border px-2 py-0.5 font-bold ${
+                          layerData.migrated === layerData.total
+                            ? 'border-chip-ok-border bg-chip-ok-bg text-chip-ok-fg'
+                            : 'border-border bg-muted text-fg2'
+                        }`}
+                      >
+                        {layerData.migrated === layerData.total && (
+                          <ShieldCheck className="h-3 w-3" aria-hidden />
+                        )}
+                        {layerData.migrated} of {layerData.total} post-quantum
                       </span>
                     )}
                   </div>
@@ -696,11 +865,15 @@ export function MobileWorldSites({
                 ? card.title
                 : `${label}: ${card.title}`
               return (
-                <li key={key} className="space-y-2 rounded-2xl border border-border bg-card p-3">
+                <li
+                  key={key}
+                  className="min-w-0 space-y-2 rounded-2xl border border-border bg-card p-3"
+                >
                   <div className="flex items-start justify-between gap-2">
                     <h2 className="type-block-title text-foreground">{fullTitle}</h2>
                     <TagChip>Hub record</TagChip>
                   </div>
+                  {mode === 'ai' && <p className="text-xs text-foreground">{card.noAi}</p>}
                   {card.lead.map((line) => (
                     <p key={line} className="text-xs text-fg2">
                       {line}

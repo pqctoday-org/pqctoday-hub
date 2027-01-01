@@ -11,6 +11,7 @@ import { render, screen, within, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { IndustryLandscapeView } from './IndustryLandscapeView'
+import { mechanismWord } from './readerWords'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 
 const { useCases } = loadIndustryLandscape()
@@ -46,7 +47,7 @@ describe('landscape tile — per-kind pairing', () => {
     expect(within(kex).getByText('ECDH')).toBeInTheDocument()
     const sig = within(tile).getByTestId('mechanism-pairing-signature')
     expect(within(sig).getByText('ECDSA')).toBeInTheDocument()
-    expect(within(sig).getByText('RSA-sig')).toBeInTheDocument()
+    expect(within(sig).getByText('RSA signatures')).toBeInTheDocument()
     expect(within(sig).queryByText('ML-KEM')).toBeNull()
     expect(within(sig).getByTestId('no-pqc-claim')).toBeInTheDocument()
   })
@@ -58,6 +59,15 @@ describe('landscape tile — per-kind pairing', () => {
     expect(within(row).getByText('AES')).toBeInTheDocument()
     expect(within(row).getByText(/not replaced — re-sized/)).toBeInTheDocument()
     expect(within(row).queryByTestId('no-pqc-claim')).toBeNull()
+  })
+
+  it('says 3DES is being retired, and says it only where 3DES is named', () => {
+    const uc = useCases.find((u) => u.useCaseId === 'retail-pin-keys')!
+    renderAt(`&industry=${encodeURIComponent(uc.industry)}`)
+    for (const row of screen.getAllByTestId('mechanism-pairing-symmetric')) {
+      const named = within(row).queryByText('3DES') !== null
+      expect(/3DES is being retired/.test(row.textContent ?? '')).toBe(named)
+    }
   })
 
   it('every rendered row of every industry keeps KEMs out of the signature line', () => {
@@ -73,7 +83,10 @@ describe('landscape tile — per-kind pairing', () => {
           'X25519',
           'RSA-kex',
         ]) {
-          expect(within(sig).queryByText(kem), `${industry}: ${kem} on a signature line`).toBeNull()
+          expect(
+            within(sig).queryByText(mechanismWord(kem)),
+            `${industry}: ${kem} on a signature line`
+          ).toBeNull()
         }
       }
       for (const kex of screen.queryAllByTestId('mechanism-pairing-key-exchange')) {
@@ -87,7 +100,10 @@ describe('landscape tile — per-kind pairing', () => {
           'RSA-sig',
           'EdDSA',
         ]) {
-          expect(within(kex).queryByText(s), `${industry}: ${s} on a key-exchange line`).toBeNull()
+          expect(
+            within(kex).queryByText(mechanismWord(s)),
+            `${industry}: ${s} on a key-exchange line`
+          ).toBeNull()
         }
       }
       unmount()
@@ -110,7 +126,7 @@ describe('mechanism lens — replacement chips', () => {
     renderAt('&mechanism=ML-KEM')
     const box = screen.getByTestId('lens-replacement')
     expect(within(box).getByText('May replace')).toBeInTheDocument()
-    for (const f of ['ECDH', 'X25519', 'RSA-kex'])
+    for (const f of ['ECDH', 'X25519', 'RSA key exchange'])
       expect(within(box).getByText(f)).toBeInTheDocument()
     expect(within(box).queryByText('ECDSA')).toBeNull()
   })
@@ -125,10 +141,10 @@ describe('mechanism lens — replacement chips', () => {
     )
   })
 
-  it('the pre-split ?mechanism=RSA deep link lands on RSA-sig', () => {
+  it('the pre-split ?mechanism=RSA deep link lands on RSA signatures', () => {
     renderAt('&mechanism=RSA')
     expect(screen.getByTestId('lens-replacement')).toBeInTheDocument()
-    expect(screen.getAllByText('RSA-sig').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('RSA signatures').length).toBeGreaterThan(0)
   })
 })
 

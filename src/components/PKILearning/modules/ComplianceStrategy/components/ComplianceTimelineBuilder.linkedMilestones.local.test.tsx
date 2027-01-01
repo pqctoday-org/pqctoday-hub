@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Papa from 'papaparse'
 import { Button } from '@/components/ui/button'
 import {
@@ -62,8 +62,13 @@ vi.mock('@/components/PKILearning/common/executive/ExportableArtifact', () => ({
 }))
 const legacy: ComplianceTimelineSavedInputs = structuredClone(sample.saved)
 beforeEach(() => {
+  vi.useFakeTimers()
+  vi.setSystemTime(new Date('2026-12-31T12:00:00Z'))
   sample.add.mockClear()
   sample.saved = structuredClone(legacy)
+})
+afterEach(() => {
+  vi.useRealTimers()
 })
 /** The milestone card's association checkbox. The Add Milestone form now has its
  *  own link-at-creation checkboxes for the same obligations, so scope to the card. */

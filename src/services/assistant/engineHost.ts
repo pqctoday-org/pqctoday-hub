@@ -889,7 +889,9 @@ ${meant.hit.answer}`,
     (q) => q ?? []
   )
   // people, lessons and pages are answered by the rows found for them: a question that is only offered does not lead there
-  const rowsLead = plainDefinition || (!storedHit && !meant.hit && effectiveRowsAnswer)
+  // `found` is the answer shown: when it is a definition, the sources of a lesson question that only matched do not lead either
+  const definitionShown = !storedHit && found?.field === 'definition'
+  const rowsLead = definitionShown || (!storedHit && !meant.hit && effectiveRowsAnswer)
   for (const id of new Set(meantQuestions.slice(0, WITH_SOURCES).flatMap((q) => q.sources ?? []))) {
     const rec = loaded.core.records.find((r) => r.id === id)
     const rawRow = rec ? loaded.rowOf(id, clip(rec.extract ?? rec.label)) : null

@@ -97,7 +97,7 @@ describe('grammar type styles', () => {
     for (const [name, s] of Object.entries(spec.typeStyles)) {
       const baseRule = css.match(new RegExp(`\\.type-${name}\\s*\\{([^}]*)\\}`))?.[1] ?? ''
       const phoneRem = Number(baseRule.match(/font-size:\s*([\d.]+)rem;/)?.[1] ?? '0')
-      expect(phoneRem * rootPxAt16, `.type-${name} phone`).toBeCloseTo(s.phone, 1)
+      expect(phoneRem * rootPxAt16, `.type-${name} phone`).toBeCloseTo(s.phone, 4)
 
       if (s.md !== s.phone) {
         const mdMatch = css.match(
@@ -106,15 +106,15 @@ describe('grammar type styles', () => {
           )
         )
         const mdRem = Number(mdMatch?.[1] ?? '0')
-        expect(mdRem * rootPxAt16, `.type-${name} md`).toBeCloseTo(s.md, 1)
+        expect(mdRem * rootPxAt16, `.type-${name} md`).toBeCloseTo(s.md, 4)
       }
     }
   })
   it('aligns Tailwind text-xs (12 px) and text-sm (14 px) with the 87.5% root', () => {
     const xsRem = Number(css.match(/--text-xs:\s*([\d.]+)rem;/)?.[1] ?? '0')
     const smRem = Number(css.match(/--text-sm:\s*([\d.]+)rem;/)?.[1] ?? '0')
-    expect(xsRem * rootPxAt16).toBeCloseTo(spec.typeStyles.small.md, 1)
-    expect(smRem * rootPxAt16).toBeCloseTo(spec.typeStyles.body.md, 1)
+    expect(xsRem * rootPxAt16).toBeCloseTo(spec.typeStyles.small.md, 4)
+    expect(smRem * rootPxAt16).toBeCloseTo(spec.typeStyles.body.md, 4)
   })
   it('puts self-hosted Inter and Newsreader first in the grammar font stacks', () => {
     expect(css).toMatch(/--font-sans:\s*'Inter',/)

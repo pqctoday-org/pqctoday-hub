@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS, type CityBuilding } from './cityBuildings'
+import { CITY_STORIES } from './cityStories'
 import { buildWorldSearchIndex, filterWorldSearch } from './worldSearch'
 
 const useCases = new Map(loadIndustryLandscape().useCases.map((u) => [u.useCaseId, u]))
@@ -32,5 +33,42 @@ describe('worldSearch', () => {
   it('supports multi-word non-contiguous queries via matchesAllWords', () => {
     const hits = filterWorldSearch(index, 'bank services')
     expect(hits.some((e) => e.kind === 'building' && e.targetBuildingId === 'bank')).toBe(true)
+  })
+
+  it.each([
+    ['timestamp', 'backdated_timestamp'],
+    ['time stamp', 'backdated_timestamp'],
+    ['bitcoin', 'bitcoin'],
+    ['ethereum', 'ethereum_account'],
+    ['secure boot', 'secure_boot_ot'],
+    ['DNS', 'dnssec'],
+    ['deepfake', 'passport-ai'],
+  ])('finds the story about “%s”, among the first ten results', (query, storyId) => {
+    const hits = filterWorldSearch(index, query, 30).map((e) => e.targetStoryId)
+    expect(hits.slice(0, 10)).toContain(storyId)
+    // The phone lists the first five stories.
+    const stories = index.filter((e) => e.kind === 'story')
+    expect(filterWorldSearch(stories, query, 5).map((e) => e.targetStoryId)).toContain(storyId)
+  })
+
+  it('puts the stories about a word before those that only mention it', () => {
+    const stories = filterWorldSearch(index, 'ransom').flatMap((e) => e.targetStoryId ?? [])
+    expect(stories.indexOf('hospital-ai')).toBe(0)
+    expect(stories).toContain('cab_fleet_control_ai')
+  })
+
+  it('finds every shown story by its title, with the building and service it opens in', () => {
+    expect(index.filter((e) => e.kind === 'story')).toHaveLength(CITY_STORIES.length)
+    const [hit] = filterWorldSearch(index, 'Cloned voices open')
+    expect(hit).toMatchObject({
+      kind: 'story',
+      targetStoryId: 'bank-ai',
+      targetBuildingId: 'bank',
+      detail: 'Bank',
+    })
+    const cabs = index.find((e) => e.targetStoryId === 'cab_fleet_control')!
+    expect(ALL_BUILDINGS.find((b) => b.id === cabs.targetBuildingId)!.useCaseIds).toContain(
+      cabs.targetUseCaseId
+    )
   })
 })

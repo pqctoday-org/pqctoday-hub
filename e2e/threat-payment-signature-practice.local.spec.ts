@@ -21,14 +21,17 @@ for (const width of [1280, 390]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 })
-    await page.goto('/threats?industry=finance-banking&mode=cards&type=all&q=FIN-001')
-    // The record is a standards and adoption milestone, so the list has to show every record type.
+    await page.goto('/threats?industry=finance-banking&mode=cards&type=all&q=AUS-FIN-002')
     // The threat is a record row at every width: the whole-row button opens its record.
-    const record = page.getByRole('listitem').filter({ hasText: 'FIN-001 · Finance & Banking' })
+    // It names the record and its industry (on a phone the industry comes first).
+    const record = page
+      .getByRole('listitem')
+      .filter({ hasText: 'AUS-FIN-002' })
+      .filter({ hasText: 'Finance & Banking' })
     await expect(record).toHaveCount(1)
     await record
       .getByRole('button', {
-        name: 'Open Payment system migration to post-quantum cryptography',
+        name: 'Open Payment-system HNDL risk to encrypted financial data',
         exact: true,
       })
       .press('Enter')
@@ -37,11 +40,11 @@ for (const width of [1280, 390]) {
     })
     await expect(exercise.getByText(/acceptance test environment/)).toBeVisible()
     const source = page
-      .getByRole('link', { name: /Bank for International Settlements Project Leap Phase 2/ })
+      .getByRole('link', { name: /Project Leap Phase 2: Quantum-proofing payment systems/ })
       .first()
     await expect(source).toHaveAttribute(
       'href',
-      'https://www.bis.org/publications/project-leap-phase-2-quantum-proofing-payment-systems'
+      'https://www.bis.org/publications/project-leap-phase-2-quantum-proofing-payment-systems.pdf'
     )
     await exercise
       .getByRole('link', { name: 'Practice verifying both signature components' })
@@ -65,6 +68,6 @@ for (const width of [1280, 390]) {
     await expect(result.getByText('ML-DSA component check did not pass')).toBeVisible()
     await page.goBack()
     await expect(exercise).toBeVisible()
-    await expect(page).toHaveURL(/q=FIN-001/)
+    await expect(page).toHaveURL(/q=AUS-FIN-002/)
   })
 }

@@ -167,6 +167,8 @@ const ORG_BY_TRUSTED_SOURCE: Record<string, string> = {
   'pci-ssc': 'PCI SSC',
   nerc: 'NERC',
   'aeec-sae': 'SAE ITC (ARINC)',
+  imo: 'IMO',
+  unisig: 'UNISIG',
   'ethereum-foundation': 'Ethereum Foundation',
   'common-criteria-portal': 'CCRA',
 }
@@ -212,8 +214,11 @@ export function libraryCanonicalOrgs(
  * most recent addition to the catalog. Items with neither date sort last
  * (`0`), same as before this fix for any row that was already missing both. */
 export function newestFirstMs(
-  item: Pick<LibraryItem, 'lastUpdateDate' | 'initialPublicationDate'>
+  item: Pick<LibraryItem, 'lastUpdateDate' | 'initialPublicationDate' | 'addedAtMs'>
 ): number {
+  // A document that has just joined the Library is recent here, whenever it was published: ordered
+  // by its publication year, a 2017 paper added today fell below everything else.
+  if (item.addedAtMs) return item.addedAtMs
   return parseDateMs(item.lastUpdateDate) ?? parseDateMs(item.initialPublicationDate) ?? 0
 }
 

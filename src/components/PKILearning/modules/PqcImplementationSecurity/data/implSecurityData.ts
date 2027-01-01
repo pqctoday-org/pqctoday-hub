@@ -478,7 +478,7 @@ export const TVLA_EVIDENCE_ITEMS: TvlaChecklistItem[] = [
     question:
       'Does the cryptographic module hold an active FIPS 140-3 CMVP validation covering PQC algorithms, and is there evidence of side-channel mitigation (a section 7.12 claim or separate lab results)?',
     whyItMatters:
-      'FIPS 140-2 moved to Historical status in September 2026. ACVP functional certificates alone do not prove module-level physical or non-invasive side-channel security, and a FIPS 140-3 certificate does not test non-invasive (side-channel) requirements until SP 800-140F defines them.',
+      'FIPS 140-2 moved to Historical status in September 2026. CAVP algorithm certificates alone do not prove module-level physical or non-invasive side-channel security, and a FIPS 140-3 certificate does not test non-invasive (side-channel) requirements until SP 800-140F defines them.',
     drivers: ['FIPS 140-3', 'ISO/IEC 19790:2012', 'FIPS 140-3 IG'],
     evidenceRequest:
       'Active CMVP FIPS 140-3 certificate number, Security Policy confirming ML-KEM/ML-DSA/SLH-DSA in Approved mode, any mitigation claimed under section 7.12 (Mitigation of other attacks), and separate lab evidence for side-channel resistance (e.g. ISO/IEC 17825 testing).',

@@ -209,6 +209,25 @@ describe('GuidedTour', () => {
     expect(screen.queryAllByText('Migration Timeline').length).toBeGreaterThan(0)
   })
 
+  it.each([
+    ['developer', null],
+    [null, 'curious'],
+  ] as const)(
+    'role %s: "just learning" moves the tour on and stores level %s',
+    async (role, level) => {
+      usePersonaStore.setState({ selectedPersona: role, experienceLevel: null })
+      renderTour()
+
+      await openTour()
+
+      advancePastIntro('learning')
+
+      expect(screen.queryAllByText('Learning Modules').length).toBeGreaterThan(0)
+      expect(usePersonaStore.getState().experienceLevel).toBe(level)
+      usePersonaStore.setState({ selectedPersona: null, experienceLevel: null })
+    }
+  )
+
   it('dismisses tour when "I\'m an expert" is chosen', async () => {
     renderTour()
 

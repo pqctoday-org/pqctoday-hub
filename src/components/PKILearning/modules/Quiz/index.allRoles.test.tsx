@@ -150,8 +150,9 @@ describe('Quiz "Show questions for all roles" (desktop)', () => {
   })
 
   it('is absent when widening the role would not give the topic a question', () => {
-    usePersonaStore.getState().setPersona(pair.personaId)
-    usePersonaStore.getState().setExperienceLevel('curious')
+    // Beginner questions only, as when the reader narrows the difficulty by hand. The store's own
+    // actions never put a level beside a role, so the state is set directly.
+    usePersonaStore.setState({ selectedPersona: pair.personaId, experienceLevel: 'curious' })
     renderQuiz(`/learn/quiz?category=${topicWithoutBeginner.id}`)
     expect(screen.getByTestId('quiz-no-match')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: SHOW_ALL })).not.toBeInTheDocument()

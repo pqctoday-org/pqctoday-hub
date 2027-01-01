@@ -31,9 +31,13 @@ export interface WorldSite {
   lat: number
   lon: number
   coordinatePrecision: string
+  /** What stands at the map point: a head office, a registered office, a plant… */
+  siteStatus: string
   illustrative: boolean
   /** The fact the site stands for; a quote must back it for the site to count as verified. */
   claim: string
+  /** What the record says about the place itself. */
+  detail: string
 }
 
 export interface WorldRoute {
@@ -43,12 +47,15 @@ export interface WorldRoute {
   name: string
   illustrative: boolean
   claim: string
+  detail: string
 }
 
 export interface WorldSource {
   sourceRowId: string
   recordId: string
   role: 'evidence' | 'evaluation' | 'geometry'
+  /** The document's name. */
+  title: string
   url: string
   quote: string
   quoteFound: boolean
@@ -83,8 +90,10 @@ export const worldSites: WorldSite[] = loadLatestCSV<Raw, WorldSite>(
           lat: Number(r.lat),
           lon: Number(r.lon),
           coordinatePrecision: r.coordinate_precision,
+          siteStatus: r.site_status ?? '',
           illustrative: r.illustrative === 'yes',
           claim: r.claim,
+          detail: r.detail || r.scope || '',
         }
       : null
 ).data
@@ -101,6 +110,7 @@ export const worldRoutes: WorldRoute[] = loadLatestCSV<Raw, WorldRoute>(
           name: r.name,
           illustrative: r.illustrative === 'yes',
           claim: r.claim,
+          detail: r.detail || r.scope || '',
         }
       : null
 ).data
@@ -114,6 +124,7 @@ export const worldSources: WorldSource[] = loadLatestCSV<Raw, WorldSource>(
           sourceRowId: r.source_row_id,
           recordId: r.record_id,
           role: r.role as WorldSource['role'],
+          title: r.title,
           url: r.url,
           quote: r.quote,
           quoteFound: r.quote_found === 'yes',

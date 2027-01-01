@@ -49,7 +49,7 @@ for (const scheme of ['light', 'dark'] as const) {
       page,
     }) => {
       await page.goto('/threats')
-      await expect(page.getByRole('heading', { level: 1, name: 'Quantum Threats' })).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1, name: 'Threats' })).toBeVisible()
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
 
       // The severity tiles are the At a glance doors (the page's practice block further down has
@@ -76,12 +76,33 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(viewer).toHaveCount(0)
     })
 
+    test('Threats: the switch moves to the AI side by keyboard, and Back returns', async ({
+      page,
+    }) => {
+      await page.goto('/threats')
+      const quantum = page.getByRole('radio', { name: 'Quantum' })
+      await expect(quantum).toHaveAttribute('aria-checked', 'true')
+      await quantum.focus()
+      await page.keyboard.press('ArrowRight')
+      const ai = page.getByRole('radio', { name: 'AI' })
+      await expect(ai).toHaveAttribute('aria-checked', 'true')
+      await expect(ai).toBeFocused()
+      await expect.poll(() => new URL(page.url()).searchParams.get('side')).toBe('ai')
+      await expect(
+        page.getByText('AI helps attackers succeed without breaking the mathematics')
+      ).toBeVisible()
+      expect(await serious(page)).toEqual([])
+      await page.goBack()
+      await expect(quantum).toHaveAttribute('aria-checked', 'true')
+      await expect(page.getByRole('table')).toBeVisible()
+    })
+
     test('Threats: an old ?id= link opens the viewer and is rewritten to ?open=', async ({
       page,
     }) => {
-      await page.goto('/threats?id=FIN-001&criticality=High')
+      await page.goto('/threats?id=AUS-FIN-002&criticality=High')
       await expect(page.locator('aside[data-record-viewer]')).toBeVisible({ timeout: 30_000 })
-      await expect.poll(() => new URL(page.url()).search).toMatch(/open=FIN-001/)
+      await expect.poll(() => new URL(page.url()).search).toMatch(/open=AUS-FIN-002/)
       expect(new URL(page.url()).searchParams.has('id')).toBe(false)
     })
 

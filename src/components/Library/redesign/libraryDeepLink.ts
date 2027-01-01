@@ -44,6 +44,8 @@ type WideningInput = Pick<
   LibraryFilterState & {
     /** `qv=new` is applied outside the pipeline (status New/Updated). */
     newOnly: boolean
+    /** New documents only, not the updated ones. */
+    addedOnly?: boolean
   }
 
 /**
@@ -92,7 +94,12 @@ export function libraryWideningFor(
   const drop = checks
     .filter(([, only]) => !matchesLibraryFilters(item, { ...neutral, ...only }))
     .map(([key]) => key)
-  if (input.newOnly && item.status !== 'New' && item.status !== 'Updated' && !drop.includes('qv'))
+  if (
+    input.newOnly &&
+    item.status !== 'New' &&
+    (input.addedOnly || item.status !== 'Updated') &&
+    !drop.includes('qv')
+  )
     drop.push('qv')
   if (input.activePurpose !== 'all' && item.purpose !== input.activePurpose) drop.push('purpose')
   if (input.activeCategory !== 'All' && !item.categories.includes(input.activeCategory))

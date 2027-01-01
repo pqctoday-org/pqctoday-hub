@@ -363,6 +363,8 @@ export interface ExpanderProps {
    * text opens under it. Still 44 px to touch on a phone.
    */
   compact?: boolean
+  /** With `compact`: the link is also a heading of this level, for a section that opens under it. */
+  headingLevel?: 3 | 4
   /** Printed open: the closed text is in the page already (hidden on screen) and shows on paper. */
   printOpen?: boolean
   /**
@@ -389,6 +391,7 @@ export function Expander({
   open,
   onOpenChange,
   compact,
+  headingLevel,
   printOpen,
   panelProps,
   className,
@@ -403,29 +406,37 @@ export function Expander({
     if (open === undefined) setInner(next)
     onOpenChange?.(next)
   }
-  if (compact)
+  if (compact) {
+    const toggleLink = (
+      // eslint-disable-next-line no-restricted-syntax -- an inline text control
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={id}
+        aria-label={typeof title === 'string' && title.trim() ? title : 'Toggle details'}
+        onClick={toggle}
+        className="inline-flex min-h-[28px] items-center gap-1 self-start type-small font-semibold text-primary-legible underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-[36px]"
+      >
+        {title}
+        <span
+          aria-hidden="true"
+          className={cn(
+            'inline-block transition-transform motion-reduce:transition-none',
+            isOpen && 'rotate-90'
+          )}
+        >
+          ▸
+        </span>
+      </button>
+    )
+    const HeadingTag = headingLevel && (`h${headingLevel}` as 'h3' | 'h4')
     return (
       <div data-fixed-line="expander" data-compact className={cn('flex flex-col gap-1', className)}>
-        {/* eslint-disable-next-line no-restricted-syntax -- an inline text control */}
-        <button
-          type="button"
-          aria-expanded={isOpen}
-          aria-controls={id}
-          aria-label={typeof title === 'string' && title.trim() ? title : 'Toggle details'}
-          onClick={toggle}
-          className="inline-flex min-h-[28px] items-center gap-1 self-start type-small font-semibold text-primary-legible underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-[36px]"
-        >
-          {title}
-          <span
-            aria-hidden="true"
-            className={cn(
-              'inline-block transition-transform motion-reduce:transition-none',
-              isOpen && 'rotate-90'
-            )}
-          >
-            ▸
-          </span>
-        </button>
+        {HeadingTag ? (
+          <HeadingTag className="flex type-small">{toggleLink}</HeadingTag>
+        ) : (
+          toggleLink
+        )}
         <div
           {...panelAttrs}
           id={id}
@@ -437,6 +448,7 @@ export function Expander({
         </div>
       </div>
     )
+  }
   return (
     <div data-fixed-line="expander" className={cn('border-b border-border', className)}>
       {/* eslint-disable-next-line no-restricted-syntax -- the whole row is the control, which Button's pill shape cannot be */}

@@ -36,7 +36,7 @@ describe('threat source caveat', () => {
   it('caveat, with its date, when the verdict is undeterminable', () => {
     const c = sourceCaveatFor('T-UND', FILE)
     expect(c).toEqual({ text: SOURCE_CAVEAT_TEXT, checkedAt: '2026-09-16' })
-    expect(formatSourceCaveat(c!)).toBe(`${SOURCE_CAVEAT_TEXT} (checked 2026-09-16)`)
+    expect(formatSourceCaveat(c!)).toBe(`${SOURCE_CAVEAT_TEXT} (checked 16 Sep 2026)`)
   })
 
   it('"contradicted" gets exactly the same caveat — the page never says the source disagrees', () => {
@@ -76,11 +76,21 @@ describe('approved second sources', () => {
         { ref: 'RFC 1', claims: ['not_a_claim'] },
       ])
     ).toEqual([
-      { ref: 'RFC 6605', text: 'Also stated in RFC 6605: the cryptography at risk.' },
+      { ref: 'RFC 6605', claims: 'the cryptography at risk', only: false },
       {
         ref: 'draft-x-00',
-        text: 'Also stated in draft-x-00: the cryptography at risk, the replacement and the threat description.',
+        claims: 'the cryptography at risk, the replacement and the threat description',
+        only: false,
       },
+    ])
+    // What the cited document does not state has a line of its own.
+    expect(
+      secondSourceLines([
+        { ref: 'X', claims: ['crypto_at_risk', 'pqc_replacement'], only: ['pqc_replacement'] },
+      ])
+    ).toEqual([
+      { ref: 'X', claims: 'the replacement', only: true },
+      { ref: 'X', claims: 'the cryptography at risk', only: false },
     ])
     expect(secondSourceLines(undefined)).toEqual([])
   })
@@ -108,14 +118,39 @@ describe('threat lineage — the Evidence panel (ruling R2)', () => {
       sourceConfirmed: true,
       sourceCheckedAt: '2026-09-24',
       supported: 1,
+      supportedElsewhere: 0,
       supportedBySecondReader: 0,
       unconfirmed: 2,
       notChecked: 0,
     })
-    expect(sourceIdentityText(l)).toBe('Source document: confirmed to be the cited document')
+    expect(sourceIdentityText(l)).toBe('We confirmed that the link opens the document named here.')
     expect(claimsCheckedText(l)).toBe(
-      'Maintenance-pipeline claims check: 1 supported · 2 could not be confirmed'
+      '3 claims checked against the source; 1 found there, 2 not found there (our own analysis).'
     )
+  })
+
+  it('never counts a claim found in another document as found in the cited one', () => {
+    const ledger = (description: string): ThreatClaimStatusFile => ({
+      rows: {
+        E: {
+          claims: {
+            threat_description: { verdict: 'supported', basis: description },
+            crypto_at_risk: { verdict: 'supported', basis: 'second-source' },
+            pqc_replacement: { verdict: 'supported', basis: 'second-source' },
+          },
+        },
+      },
+    })
+    expect(claimsCheckedText(lineageFor('E', ledger('second-source')))).toBe(
+      '3 claims checked and found in the other documents named below.'
+    )
+    expect(claimsCheckedText(lineageFor('E', ledger('')))).toBe(
+      '3 claims checked: 1 found in the source, 2 in the other documents named below.'
+    )
+    // The second document is the cited one: found in the source.
+    expect(
+      claimsCheckedText(lineageFor('E', ledger(''), ['crypto_at_risk', 'pqc_replacement']))
+    ).toBe('3 claims checked against the source and found there.')
   })
 
   it('says when an AI second reader (the Codex claim check) confirmed a claim', () => {
@@ -132,7 +167,7 @@ describe('threat lineage — the Evidence panel (ruling R2)', () => {
     })
     expect(l.supportedBySecondReader).toBe(1)
     expect(claimsCheckedText(l)).toBe(
-      'Maintenance-pipeline claims check: 2 supported (1 by an AI second reader) · 1 could not be confirmed'
+      '3 claims checked against the source; 2 found there, 1 not found there (our own analysis). AI helped with the reading.'
     )
   })
 
@@ -142,7 +177,7 @@ describe('threat lineage — the Evidence panel (ruling R2)', () => {
     })
     expect(l.notChecked).toBe(2)
     expect(claimsCheckedText(l)).toBe(
-      'Maintenance-pipeline claims check: 1 supported · 0 could not be confirmed · 2 not yet checked'
+      '1 claim checked against the source and found there; 2 not checked yet.'
     )
   })
 
@@ -150,20 +185,22 @@ describe('threat lineage — the Evidence panel (ruling R2)', () => {
     expect(claimsCheckedText(lineageFor('L-1', LEDGER))).not.toMatch(/contradict|disagree/i)
   })
 
-  it('WEAK, an absent row, or an absent file → not yet confirmed, no claims line', () => {
+  it('WEAK, an absent row, or an absent file → not yet confirmed, claims not yet checked', () => {
     for (const l of [
       lineageFor('L-2', LEDGER),
       lineageFor('NOPE', LEDGER),
       lineageFor('L-1', null),
     ]) {
-      expect(sourceIdentityText(l)).toBe('Source document: not yet confirmed')
-      expect(claimsCheckedText(l)).toBeNull()
+      expect(sourceIdentityText(l)).toBe('The source document is not yet confirmed.')
+      expect(claimsCheckedText(l)).toBe(
+        'Its three main claims are not yet checked one by one against the source.'
+      )
     }
   })
 
   it('no text it produces carries a percentage or a confidence number', () => {
     const l = lineageFor('L-1', LEDGER)
-    for (const t of [sourceIdentityText(l), claimsCheckedText(l) ?? '']) {
+    for (const t of [sourceIdentityText(l), claimsCheckedText(l)]) {
       expect(t).not.toMatch(/%|confidence|accuracy/i)
     }
   })
@@ -175,7 +212,7 @@ describe('source facts — peer review and vetting body (ruling R2, adjusted)', 
       sourceFactLines({ peerReviewed: 'partial', vettingBody: ['IETF', ' NIST '] }).map(
         (l) => l.text
       )
-    ).toEqual(['Peer reviewed: partial', 'Vetting body: IETF; NIST'])
+    ).toEqual(['Peer reviewed: in part', 'Reviewed or issued by: IETF; NIST'])
     expect(sourceFactLines({ peerReviewed: 'no' }).map((l) => l.text)).toEqual([
       'Peer reviewed: no',
     ])
