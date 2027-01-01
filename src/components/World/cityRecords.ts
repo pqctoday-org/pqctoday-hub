@@ -55,7 +55,9 @@ const PUBLISHER_FROM_DOCUMENT: Readonly<Record<string, string>> = {
 const PUBLISHER_IN_FULL: Readonly<Record<string, string>> = {
   cloudsa: 'Cloud Security Alliance',
   'NIST SP 800-63B-4': 'NIST',
-  'Uptane Community and Joint Development Foundation Projects, LLC, Uptane Series': 'Uptane',
+  'Uptane Community; Joint Development Foundation Projects, LLC, Uptane Series': 'Uptane',
+  'U.S. Department of Homeland Security, Science and Technology Directorate':
+    'US Department of Homeland Security',
 }
 
 /** Threats records that name their document by a whole citation: the document's own title, used only
