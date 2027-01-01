@@ -199,11 +199,11 @@ describe('shared parts, mockup look', () => {
     expect(screen.getByText('12')).toHaveClass('type-stat')
     const css = fs.readFileSync('src/styles/grammar-tokens.css', 'utf8')
     const rule = css.match(/\.type-stat \{([^}]*)\}/)?.[1] ?? ''
-    expect(rule).toMatch(/font-size:\s*1\.3571rem/)
+    expect(rule).toMatch(/font-size:\s*1\.357143rem/)
     expect(rule).toMatch(/line-height:\s*1\.15/)
     expect(rule).toMatch(/font-weight:\s*700/)
     expect(rule).toMatch(/color:\s*hsl\(var\(--foreground\)\)/)
-    expect(css).toMatch(/min-width:\s*48em\)\s*\{\s*\.type-stat\s*\{\s*font-size:\s*1\.8571rem/)
+    expect(css).toMatch(/min-width:\s*48em\)\s*\{\s*\.type-stat\s*\{\s*font-size:\s*1\.857143rem/)
   })
 
   it('type-stat and type-hero-stat draw equal-width digits', () => {
@@ -213,7 +213,7 @@ describe('shared parts, mockup look', () => {
       expect(rule, name).toMatch(/font-variant-numeric:\s*tabular-nums/)
     }
     expect(css).toMatch(
-      /min-width:\s*48em\)\s*\{\s*\.type-hero-stat\s*\{\s*font-size:\s*3\.4286rem/
+      /min-width:\s*48em\)\s*\{\s*\.type-hero-stat\s*\{\s*font-size:\s*3\.428571rem/
     )
   })
 })
