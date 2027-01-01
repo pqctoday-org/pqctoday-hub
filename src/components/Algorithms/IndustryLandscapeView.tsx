@@ -69,6 +69,18 @@ import {
   type IndustryMarketSize,
   type PqcClaimBasis,
 } from '../../data/industryLandscapeData'
+import { generalPathFor } from './generalPath'
+import { threatsForIndustry, threatsForUseCase } from './landscapeThreats'
+import {
+  atStage,
+  LANDSCAPE_STAGES,
+  STAGE_LABEL,
+  STAGE_SHORT,
+  STAGE_STYLE,
+  stageFilterFrom,
+  stageOf,
+  type StageFilter,
+} from './landscapeStage'
 import { evidenceLabelFor } from './evidenceLabels'
 import {
   CLASSICAL_MECHANISM_FAMILIES,
@@ -107,6 +119,7 @@ import {
   ParameterPairing,
   ParameterPicker,
   landscapeUseCasesForParameter,
+  parameterSuggestions,
 } from './ParameterLens'
 import { ALGORITHM_REGISTRY } from '../../data/algorithmProperties'
 import { PROTOCOL_MATRIX } from '../../data/pqcProtocolMatrix'
@@ -114,8 +127,6 @@ import { INDUSTRY_ICONS, USE_CASE_ICONS } from './landscapeIcons'
 import { Button } from '../ui/button'
 import { libraryHref } from './libraryRef'
 import type { LibraryItem } from '../../data/libraryData'
-import { threatsData } from '../../data/threatsData'
-import { threatsIndustryHref } from '../Threats/threatsUrlParams'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { ItemShareButton, itemShareTitle } from '@/components/common/ItemShareButton'
 import { ShareButton } from '@/components/ui/ShareButton'
@@ -169,29 +180,8 @@ const METRIC_LABEL: Record<string, string> = {
   market_cap: 'market cap',
 }
 
-const STATUS_STYLE: Record<IndustryUseCase['migrationStatus'], string> = {
-  production: 'bg-status-success/15 text-status-success',
-  pilot: 'bg-status-info/15 text-status-info',
-  draft: 'bg-status-warning/15 text-status-warning',
-  none: 'bg-muted text-muted-foreground',
-}
-
-const STATUS_LABEL: Record<IndustryUseCase['migrationStatus'], string> = {
-  production: 'PQC in production',
-  pilot: 'PQC pilots',
-  draft: 'PQC drafts',
-  none: 'No reviewed PQC migration evidence',
-}
-
-/** The same four stages in a phone's one-line strip. */
-const STATUS_SHORT: Record<IndustryUseCase['migrationStatus'], string> = {
-  production: 'live',
-  pilot: 'pilots',
-  draft: 'drafts',
-  none: 'no evidence',
-}
-
-const STATUS_ORDER = ['production', 'pilot', 'draft', 'none'] as const
+/** The list behind this tab, as a reader would call it. */
+const LANDSCAPE_DATA_NAME = 'PQC Today list of industry use cases'
 
 const protocolNames = new Map(PROTOCOL_MATRIX.map((p) => [p.id, p.name]))
 
@@ -286,7 +276,12 @@ function MechanismPairing({
     classical: classical.filter((m) => mechanismGroup(m) === group),
     pqc: pqc.filter((m) => mechanismGroup(m) === group),
   })).filter((r) => r.classical.length + r.pqc.length > 0)
-  if (rows.length === 0) return null
+  if (rows.length === 0)
+    return (
+      <p className="mt-3 text-xs text-muted-foreground" data-testid="no-mechanism-named">
+        This record names no algorithm, so there is no replacement to show.
+      </p>
+    )
   return (
     <div className="mt-3 space-y-1" data-testid="mechanism-pairing">
       {rows.map((r) => {
@@ -309,6 +304,7 @@ function MechanismPairing({
             {r.group === 'symmetric' ? (
               <span className="text-xs text-muted-foreground" title={symmetricNote}>
                 · not replaced — re-sized
+                {r.classical.includes('3DES') && '; 3DES is being retired in favour of AES'}
               </span>
             ) : (
               <>
@@ -319,15 +315,69 @@ function MechanismPairing({
                   r.pqc.map((m) => <MechanismChip key={m} family={m} onSelect={onPickMechanism} />)
                 ) : (
                   <span className="text-xs text-muted-foreground" data-testid="no-pqc-claim">
-                    no post-quantum replacement recorded here yet
+                    no replacement recorded for this use case yet
                   </span>
                 )}
               </>
+            )}
+            {r.group !== 'symmetric' && r.pqc.length === 0 && (
+              <GeneralPathNote classical={r.classical} onPickMechanism={onPickMechanism} />
             )}
           </div>
         )
       })}
     </div>
+  )
+}
+
+/** "RSA signatures, ECDSA and EdDSA" */
+const inWords = (items: string[], last: 'and' | 'or') =>
+  items.length > 1 ? `${items.slice(0, -1).join(', ')} ${last} ${items.at(-1)}` : (items[0] ?? '')
+
+/**
+ * What usually replaces these mechanisms, for a use case with no recorded replacement. Plain text, not
+ * chips: a chip on this card means "recorded for this use case".
+ */
+function GeneralPathNote({
+  classical,
+  onPickMechanism,
+}: {
+  classical: string[]
+  onPickMechanism?: (f: string) => void
+}) {
+  const path = generalPathFor(classical)
+  if (!path) return null
+  const first = path.from[0] ?? path.none[0]
+  return (
+    <p
+      className="basis-full border-l-2 border-dashed border-border pl-2 text-xs text-muted-foreground"
+      data-testid="general-path"
+    >
+      <span className="font-semibold text-foreground">In general:</span>{' '}
+      {path.to.length > 0 && (
+        <>
+          {inWords(path.from.map(mechanismWord), 'and')} can move to{' '}
+          {inWords(path.to.map(mechanismWord), 'or')}.{' '}
+        </>
+      )}
+      {path.none.length > 0 && (
+        <>No standardized replacement exists for {inWords(path.none.map(mechanismWord), 'or')}. </>
+      )}
+      This is the general path, not this sector&apos;s plan.
+      {onPickMechanism && first && (
+        <>
+          {' '}
+          <Button
+            type="button"
+            variant="link"
+            className="h-auto whitespace-normal p-0 align-baseline text-xs"
+            onClick={() => onPickMechanism(first)}
+          >
+            {path.more ? 'See every option for' : 'See more on'} {mechanismWord(first)}
+          </Button>
+        </>
+      )}
+    </p>
   )
 }
 
@@ -373,7 +423,7 @@ const CLAIM_BASIS_LABEL: Record<PqcClaimBasis, { label: string; tone: string; he
   'in-progress': {
     label: 'In progress',
     tone: 'border-status-warning/40 bg-status-warning/10 text-status-warning',
-    help: 'An active draft is on the standards track — not yet final.',
+    help: 'An active draft, not yet final.',
   },
   proposed: {
     label: 'Proposed',
@@ -573,7 +623,7 @@ function StandardChip({ std }: { std: IndustryStandard }) {
     return (
       <span className="inline-flex items-center gap-1 rounded border border-border bg-card px-2 py-0.5 text-xs text-foreground">
         {inner}
-        <span className="text-muted-foreground">(not in the Library)</span>
+        <span className="whitespace-nowrap text-muted-foreground">(not in the Library)</span>
       </span>
     )
   return (
@@ -693,6 +743,7 @@ function UseCaseCard({
   onPickParameter,
   showIndustry,
   industryDefaultModuleId,
+  linked = false,
 }: {
   uc: IndustryUseCase
   standards: IndustryStandard[]
@@ -705,6 +756,8 @@ function UseCaseCard({
   /** The industry's most common module; a row naming a different one gets
    *  its own Learn chip (per-row mapping, 2026-09-17). */
   industryDefaultModuleId?: string
+  /** The card the address names (?usecase=): it stays marked while the address names it. */
+  linked?: boolean
 }) {
   const Icon = USE_CASE_ICONS[uc.useCaseIcon] ?? Lock
   const learnModule = uc.learnModuleId ? MANIFEST_BY_ID[uc.learnModuleId] : undefined
@@ -714,7 +767,7 @@ function UseCaseCard({
   // The source line names a document: its link opens that document's Library record, or the document's own page when the Library does not hold it.
   const source = landscapeSource(uc)
   const sourceRecord = source.kind === 'document' ? source.record : source.related
-  const threatsHref = threatsIndustryHref(uc.industry, threatsData)
+  const threats = threatsForUseCase(uc)
   const workshopTools = tools.filter((t) => !t.sandbox)
   const sandboxTools = tools.filter((t) => t.sandbox)
   // Show the arrow only when the migration actually moves protocols —
@@ -734,10 +787,16 @@ function UseCaseCard({
   )
   return (
     <div
-      className="glass-panel min-w-0 p-4"
+      className={`glass-panel min-w-0 scroll-mt-4 p-4 ${linked ? 'outline outline-2 outline-primary' : ''}`}
       data-use-case={uc.useCaseId}
       data-deeplink-id={`usecase-${uc.useCaseId}`}
+      data-linked={linked || undefined}
     >
+      {linked && (
+        <p className="mb-1 text-xs font-semibold text-primary" data-testid="linked-use-case">
+          The use case you opened
+        </p>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <Icon size={18} className="shrink-0 text-primary" />
@@ -745,9 +804,9 @@ function UseCaseCard({
         </div>
         <div className="flex min-w-0 items-center gap-1">
           <span
-            className={`type-small min-w-0 rounded-[4px] px-2 py-0.5 font-medium ${STATUS_STYLE[uc.migrationStatus]}`}
+            className={`type-small min-w-0 rounded-[4px] px-2 py-0.5 font-medium ${STAGE_STYLE[stageOf(uc)]}`}
           >
-            {STATUS_LABEL[uc.migrationStatus]}
+            {STAGE_LABEL[stageOf(uc)]}
           </span>
           {/* the card's clean link — ?usecase= reopens its industry and
               scrolls to it; the reader's lens/filters are not carried */}
@@ -869,15 +928,15 @@ function UseCaseCard({
         </div>
       )}
 
-      {threatsHref && (
+      {threats && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5" data-testid="row-threats-link">
           <span className="type-eyebrow text-muted-foreground">Threats</span>
           <Link
-            to={threatsHref}
+            to={threats.href}
             className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2 py-0.5 text-xs font-medium text-foreground hover:border-primary/50"
           >
             <LandmarkIcon className="h-3 w-3" aria-hidden />
-            Threat scenarios for {uc.industry}
+            {threats.label}
           </Link>
         </div>
       )}
@@ -1290,16 +1349,15 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
   // wins over it, so a shared card is never filtered away.
   const migrationParam = searchParams.get('migration')
   const migration =
-    mode === 'industry' && !searchParams.get('usecase')
-      ? (STATUS_ORDER.find((k) => k === migrationParam) ?? null)
-      : null
+    mode === 'industry' && !searchParams.get('usecase') ? stageFilterFrom(migrationParam) : null
   const searchHits = useMemo(
-    () => (migration ? textHits.filter((u) => u.migrationStatus === migration) : textHits),
+    () => (migration ? textHits.filter((u) => atStage(u, migration)) : textHits),
     [textHits, migration]
   )
   const listing = searching || migration !== null
 
-  const update = (updates: Record<string, string | null>) => {
+  // A pick is a step that Back undoes; typing in the search box and dismissing a notice are not.
+  const update = (updates: Record<string, string | null>, step = false) => {
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev)
@@ -1309,9 +1367,10 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
         }
         return next
       },
-      { replace: true }
+      { replace: !step }
     )
   }
+  const pick = (updates: Record<string, string | null>) => update(updates, true)
 
   // Picking another industry or mechanism moves off the linked use case/standard.
   // Keyboard/screen-reader users lose their place when the tile they pressed
@@ -1324,7 +1383,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     pendingFocus.current = industry
       ? { kind: 'industry' }
       : { kind: 'grid', from: selectedIndustry }
-    update({
+    pick({
       industry,
       mechanism: null,
       construction: null,
@@ -1362,15 +1421,15 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
       ...(value && !searchParams.has('tab') ? { tab: 'landscape' } : {}),
     })
   }
-  const pickMigration = (next: IndustryUseCase['migrationStatus'] | null) =>
-    update({
+  const pickMigration = (next: StageFilter | null) =>
+    pick({
       migration: next,
       usecase: null,
       standard: null,
       ...(next && !searchParams.has('tab') ? { tab: 'landscape' } : {}),
     })
   const pickMechanism = (mechanism: string | null) =>
-    update({
+    pick({
       migration: null,
       landscapeQ: null,
       mechanism,
@@ -1381,7 +1440,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
       standard: null,
     })
   const pickConstruction = (construction: string | null) =>
-    update({
+    pick({
       migration: null,
       landscapeQ: null,
       construction: construction ?? '',
@@ -1392,7 +1451,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
       standard: null,
     })
   const pickParameter = (param: string | null) =>
-    update({
+    pick({
       migration: null,
       landscapeQ: null,
       param: param ?? '',
@@ -1438,7 +1497,9 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     )
   }, [linkedUseCase, linkedUseCaseShown, setSearchParams])
   const usecaseTarget = linkedUseCaseShown ? `usecase-${linkedUseCase.useCaseId}` : null
-  useScrollToDeepLinkTarget(usecaseTarget, usecaseTarget ? deepLinkSelector(usecaseTarget) : null)
+  useScrollToDeepLinkTarget(usecaseTarget, usecaseTarget ? deepLinkSelector(usecaseTarget) : null, {
+    block: 'start',
+  })
 
   // ?standard=<standard_id>: same contract as ?usecase. standard_id is the
   // standards CSV's key (unique, and the FK use cases cite in
@@ -1505,7 +1566,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
       value={mode}
       onChange={(m) => {
         if (m === 'industry')
-          update({
+          pick({
             mechanism: null,
             construction: null,
             param: null,
@@ -1521,7 +1582,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     />
   )
   const dataLine = meta.landscape ? (
-    <DataSourceLine name={meta.landscape.filename} updated={meta.landscape.lastUpdate} />
+    <DataSourceLine name={LANDSCAPE_DATA_NAME} updated={meta.landscape.lastUpdate} />
   ) : null
   const scopeNote =
     'Market estimates, candidate migration paths and certification notes here are context from the cited sources, not recommendations or compliance conclusions.'
@@ -1544,7 +1605,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
         const def = getMechanismFamily(m.family)
         return def ? `${mechanismWord(def.family)} — ${def.kinds.join(', ')}` : m.family
       })(),
-      onToggle: (on: boolean) => (on ? pickMechanism(m.family) : update({ mechanism: null })),
+      onToggle: (on: boolean) => (on ? pickMechanism(m.family) : pick({ mechanism: null })),
     })),
   })
   const facetGroups: FacetColumnGroup[] =
@@ -1591,7 +1652,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
   const industryRow = (
     <LensOnlyRow
       facetKey="industry"
-      label="Industry"
+      label={mode === 'industry' ? 'Industry' : undefined}
       // Three names and the search box share one line at 1440; the tiles below name every industry.
       maxVisible={3}
       facets={mode === 'industry' ? industryFacets : []}
@@ -1691,8 +1752,8 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     ? [
         {
           id: 'migration',
-          // eslint-disable-next-line security/detect-object-injection -- one of four fixed keys
-          label: `Stage: ${STATUS_LABEL[migration]}`,
+          // eslint-disable-next-line security/detect-object-injection -- a typed stage key
+          label: `Stage: ${STAGE_LABEL[migration]}`,
           onClear: () => pickMigration(null),
         },
       ]
@@ -1716,9 +1777,9 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
   const noMatchTitle = searching
     ? `No use case matches “${searchText.trim()}”${migration ? ' at this stage' : ''}.`
     : 'No use case here is at this stage.'
-  // The four stages, each a filter of the list: press one to see its use cases, again to see all.
+  // The stages, each a filter of the list: press one to see its use cases, again to see all.
   const stageTiles = (rows: readonly IndustryUseCase[]): StatTile[] => [
-    // A phone's strip has room for the four stages; there the heading line gives the total.
+    // A phone's strip has room for the stages; there the heading line gives the total.
     ...(isPhone
       ? []
       : [
@@ -1729,15 +1790,15 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
             onSelect: () => pickMigration(null),
           },
         ]),
-    ...STATUS_ORDER.map((k) => ({
+    ...LANDSCAPE_STAGES.map((k) => ({
       ...plainTile(
         k,
-        // eslint-disable-next-line security/detect-object-injection -- one of four fixed keys
-        STATUS_LABEL[k],
-        rows.filter((u) => u.migrationStatus === k).length
+        // eslint-disable-next-line security/detect-object-injection -- a typed stage key
+        STAGE_LABEL[k],
+        rows.filter((u) => stageOf(u) === k).length
       ),
-      // eslint-disable-next-line security/detect-object-injection -- one of four fixed keys
-      shortLabel: isPhone ? STATUS_SHORT[k] : undefined,
+      // eslint-disable-next-line security/detect-object-injection -- a typed stage key
+      shortLabel: isPhone ? STAGE_SHORT[k] : undefined,
       action: migration === k ? 'Show all use cases ›' : 'Filter the list ›',
       pressed: migration === k,
       onSelect: () => pickMigration(migration === k ? null : k),
@@ -1916,6 +1977,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                             key={uc.useCaseId}
                             uc={uc}
                             standards={standards}
+                            linked={uc.useCaseId === linkedUseCase?.useCaseId}
                             onPickMechanism={pickMechanism}
                             onPickConstruction={pickConstruction}
                             onPickParameter={pickParameter}
@@ -1949,8 +2011,8 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
         : [
             plainTile(
               'parameter-sets',
-              'parameter sets in the registry',
-              Object.keys(ALGORITHM_REGISTRY).length
+              'parameter sets named by a use case',
+              parameterSuggestions(useCases).filter((s) => s.count > 0).length
             ),
           ]
     )
@@ -2008,6 +2070,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                                   key={uc.useCaseId}
                                   uc={uc}
                                   standards={standards}
+                                  linked={uc.useCaseId === linkedUseCase?.useCaseId}
                                   onPickMechanism={pickMechanism}
                                   onPickConstruction={pickConstruction}
                                   onPickParameter={pickParameter}
@@ -2167,6 +2230,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                                 <UseCaseCard
                                   uc={uc}
                                   standards={standards}
+                                  linked={uc.useCaseId === linkedUseCase?.useCaseId}
                                   onPickMechanism={pickMechanism}
                                   onPickConstruction={pickConstruction}
                                   onPickParameter={pickParameter}
@@ -2239,8 +2303,8 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     main = (
       <>
         <BlockFrame
-          // eslint-disable-next-line security/detect-object-injection -- one of four fixed keys
-          title={migration ? STATUS_LABEL[migration] : 'Search results'}
+          // eslint-disable-next-line security/detect-object-injection -- a typed stage key
+          title={migration ? STAGE_LABEL[migration] : 'Search results'}
           aside={modeSwitch}
           description={
             migration
@@ -2260,6 +2324,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                 key={uc.useCaseId}
                 uc={uc}
                 standards={standards}
+                linked={uc.useCaseId === linkedUseCase?.useCaseId}
                 onPickMechanism={pickMechanism}
                 onPickConstruction={pickConstruction}
                 onPickParameter={pickParameter}
@@ -2336,7 +2401,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
           }}
           source={
             meta.landscape
-              ? `Data source: ${formatDataSourceLine(meta.landscape.filename, meta.landscape.lastUpdate)}`
+              ? `Data source: ${formatDataSourceLine(LANDSCAPE_DATA_NAME, meta.landscape.lastUpdate)}`
               : 'Data source: industry landscape'
           }
         />
@@ -2346,7 +2411,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     const cases = useCasesByIndustry.get(selectedIndustry) ?? []
     const shownCases = listing ? searchHits.filter((u) => u.industry === selectedIndustry) : cases
     const market = marketByIndustry.get(selectedIndustry)
-    const selectedThreatsHref = threatsIndustryHref(selectedIndustry, threatsData)
+    const selectedThreatsHref = threatsForIndustry(selectedIndustry)
     const stdGroups = standardsForIndustry(selectedIndustry, standards)
     const crossModules = learnModulesForIndustry(selectedIndustry, cases)
     const crossTools = toolsForIndustry(selectedIndustry, cases)
@@ -2472,8 +2537,8 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
             <p className="mb-3 text-xs text-muted-foreground" role="status">
               {shownCases.length} of {cases.length} use cases match
               {searching && ` “${searchText.trim()}”`}
-              {/* eslint-disable-next-line security/detect-object-injection -- one of four fixed keys */}
-              {migration && ` the stage “${STATUS_LABEL[migration]}”`}
+              {/* eslint-disable-next-line security/detect-object-injection -- a typed stage key */}
+              {migration && ` the stage “${STAGE_LABEL[migration]}”`}
             </p>
           )}
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -2482,6 +2547,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                 key={uc.useCaseId}
                 uc={uc}
                 standards={standards}
+                linked={uc.useCaseId === linkedUseCase?.useCaseId}
                 onPickMechanism={pickMechanism}
                 onPickConstruction={pickConstruction}
                 onPickParameter={pickParameter}
@@ -2498,7 +2564,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
   return (
     <AlgorithmsTabFrame
       shell={shell}
-      intro={<TabIntro tab="landscape" />}
+      intro={<TabIntro tab="landscape" view={mode} />}
       tabNotice={notices}
       filters={filters}
       activeFilters={{ filters: activeFilters, onClearAll: () => pickMigration(null) }}
