@@ -39,7 +39,9 @@ describe('Sourced publication day and after-year policy in transition consumers'
       .map((el) => el.closest('[title]'))
       .find(Boolean)
     expect(titledDateCell).toHaveAttribute('title', expect.stringContaining('after 2030'))
-    expect(screen.getAllByTestId('date-source').some((el) => /NIST IR 8547/.test(el.textContent ?? ''))).toBe(true)
+    expect(
+      screen.getAllByTestId('date-source').some((el) => /NIST IR 8547/.test(el.textContent ?? ''))
+    ).toBe(true)
     expect(screen.queryByText('2030-01-01')).not.toBeInTheDocument()
   })
 })
