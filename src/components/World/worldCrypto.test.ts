@@ -39,8 +39,13 @@ describe('what a quantum computer breaks', () => {
     expect(classifyUseCaseCrypto(certifiedHsm)).toBe('exposed')
 
     // Still being tested: public keys at risk until the replacement is in production.
+    const pilots = useCases.filter((u) => u.migrationStatus === 'pilot' && isQuantumBroken(u))
+    expect(pilots.length).toBeGreaterThan(0)
+    for (const u of pilots) expect(isQuantumExposed(u), u.useCaseId).toBe(true)
+
+    // Only a draft for its replacement: exposed as well.
     const cloudKeys = byId.get('cloud-hsm-roots')!
-    expect(cloudKeys.migrationStatus).toBe('pilot')
+    expect(cloudKeys.migrationStatus).toBe('draft')
     expect(classifyUseCaseCrypto(cloudKeys)).toBe('exposed')
 
     const pinKeys = byId.get('retail-pin-keys')!

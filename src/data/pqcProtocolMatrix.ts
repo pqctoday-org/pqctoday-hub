@@ -1897,7 +1897,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'rfc',
         stage: 'rfc-published',
         stageNote:
-          'RFC 9964 published May 2026 — ML-DSA-44/65/87 for JWS. SLH-DSA (SHA2-128s, SHAKE-128s) was approved by the IESG on 2026-12-17 and is not yet an RFC (draft-ietf-cose-sphincs-plus-13, checked 2027-01-01).',
+          'RFC 9964 published May 2026 — ML-DSA-44/65/87 for JWS. SLH-DSA (SHA2-128s, SHAKE-128s) was approved by the IESG on 2026-12-17 and is not yet an RFC (draft-ietf-cose-sphincs-plus, checked 2027-01-01).',
         refs: [
           {
             kind: 'rfc',

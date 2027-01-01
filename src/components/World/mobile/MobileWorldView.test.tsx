@@ -345,12 +345,18 @@ describe('MobileWorldView (phone World UX)', () => {
   })
 
   it('shows a port’s source in its own words, never our note on how ports were chosen', async () => {
+    renderMobileWorld('/world?level=globe&site=container-port-jebel-ali')
+    const list = await screen.findByTestId('mobile-world-individual-sites')
+    expect(list).not.toHaveTextContent('selected from')
+    expect(list).toHaveTextContent(/What the source says: “/)
+  })
+
+  it('shows a port’s own statement, with the quote that backs it in the sources', async () => {
     renderMobileWorld('/world?level=globe&site=container-port-tanger-med')
     const list = await screen.findByTestId('mobile-world-individual-sites')
     expect(list).not.toHaveTextContent('selected from')
-    expect(list).toHaveTextContent(
-      /What the source says: “The four container terminals at Tanger Med/
-    )
+    expect(list).toHaveTextContent('at Tanger Med handled 11,106,164 TEU')
+    expect(list).toHaveTextContent('“The four container terminals at Tanger Med Port Complex')
   })
 
   it('says plainly where a kind of place has no AI-assisted attack scene', async () => {

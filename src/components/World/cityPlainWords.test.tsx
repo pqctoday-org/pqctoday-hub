@@ -232,7 +232,7 @@ describe('a building’s counts', () => {
       '9 services: all 9 rely on public keys a quantum computer could break; 1 of those 9 is already testing a post-quantum replacement.'
     )
     expect(words('data-centre')).toBe(
-      '11 services: up to 10 rely on public keys a quantum computer could break; 2 of those 10 are already testing a post-quantum replacement; 1 lists no such keys.'
+      '11 services: up to 10 rely on public keys a quantum computer could break; 1 of those 10 is already testing a post-quantum replacement; 1 lists no such keys.'
     )
   })
 })

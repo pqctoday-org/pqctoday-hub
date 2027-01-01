@@ -76,7 +76,7 @@ export const TOUR_SENTENCES: Readonly<Record<string, TourSentence>> = {
   'LEG-001': {
     title: 'Old signed documents could become hard to trust',
     text: 'Signed documents may need checking again years later, when a quantum computer could have made today’s RSA and ECDSA signatures insecure.',
-    recordHash: '47ebbdad',
+    recordHash: 'ce73aebe',
   },
   'GOV-001': {
     title: 'Keys on US national security systems could be broken',
