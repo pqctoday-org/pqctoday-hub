@@ -157,10 +157,10 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       "What is the Ethereum Foundation's realistic timeline for finishing post-quantum consensus and execution upgrades?",
     answer: [
-      'The Ethereum Foundation has no confirmed mainnet completion date, targeting the first half of 2027 for a post-quantum base layer while noting full ecosystem migration takes longer.',
-      'The Ethereum Foundation favors shipping the Hegotá execution upgrade in the first quarter of 2027, followed by the Izar consensus upgrade, though neither has a confirmed activation date.',
-      'Full validator attestation, post-quantum blob commitments, and signature aggregation depend on leanVM finishing formal verification and external audits after July 2027 in a later fork.',
-      'Ethereum.org stresses that the first half of 2027 is a network target rather than a deadline for wallets, applications, and users, whose migration has no fixed date.',
+      'No part of the change has a confirmed mainnet date: Ethlabs targets the first half of 2027, and the questions page at pq.ethereum.org calls that a target, not a confirmed date.',
+      "Since a developers' decision of 29 December 2026 the work is spread over several upgrades: key registration for validators in Heze and a companion upgrade, post-quantum validator signatures in Izar, and post-quantum signatures for accounts in Bogotá.",
+      'Full validator participation, post-quantum blob commitments, and signature aggregation wait for the leanVM software, whose audits the team expects to finish at the end of July 2027, and they have no date yet.',
+      'None of this is a deadline for wallets, applications, or users, and accounts are not switched automatically: each owner has to adopt the new signatures.',
     ],
   },
   {

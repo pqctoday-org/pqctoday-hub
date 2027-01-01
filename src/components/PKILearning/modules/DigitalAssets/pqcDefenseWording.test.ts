@@ -62,6 +62,34 @@ describe('LM-045 DigitalAssets PQC Defense Part 3 wording accuracy', () => {
     expect(pqcMigrationFlowSrc).not.toMatch(/EIP-8141[^;.]*active/i)
   })
 
+  it('gives Ethereum’s plan as it stands since 29 December 2026: Bogotá, without a confirmed date', () => {
+    const read = (file: string) =>
+      // eslint-disable-next-line security/detect-non-literal-fs-filename
+      normalize(readFileSync(resolve(MODULE_DIR, file), 'utf8'))
+    const texts = [
+      pqcMigrationFlowSrc,
+      pqcThreatSummarySrc,
+      read('flows/HDWalletFlow.tsx'),
+      read('content.ts'),
+      read('data/sectionQuestions.ts'),
+      read('rag-summary.md'),
+    ]
+    for (const text of texts) {
+      expect(text).not.toMatch(/Hegot[aá]/i)
+      // The target belongs to Ethlabs and is never given without saying that no date is confirmed.
+      expect(text).toMatch(
+        /Ethlabs target[^.]*first half of 2027.{0,100}\b(no|not|without)\b.{0,30}confirmed/
+      )
+      expect(text).not.toMatch(/Ethereum Foundation[^.;?]*target[^.;?]*first half of 2027/)
+    }
+    expect(pqcMigrationFlowSrc).toMatch(
+      /EIP-8141 frame transactions, which are scheduled for the Bogotá/
+    )
+    expect(pqcThreatSummarySrc).toMatch(
+      /scheduled for the Bogotá upgrade, which has no confirmed date/
+    )
+  })
+
   it('does not list EIP-7702 as chain-level PQC signature support in custodyConstants', () => {
     expect(custodyConstantsSrc).not.toContain('Chain-level PQC signature support (EIP-7702)')
   })

@@ -976,7 +976,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The maker signs firmware updates with a post-quantum signature. Hash-based ones such as LMS and XMSS are good candidates, and ML-DSA may also work.',
+        text: 'The maker signs firmware updates with a post-quantum signature, such as ML-DSA. Signatures based on hash functions are candidates too.',
         role: 'cert-engineer',
         lesson: 'secure-boot-pqc',
         image: 'tpm_attest-fix.webp',
@@ -1802,7 +1802,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'breach',
         title: 'An AI model hunts for weak points',
-        text: 'A group of attackers directs AI agents to look for flaws around the clock. The agents search the internet for systems they can reach and compare them with known flaws. Others write code that uses a flaw and test it until it works.',
+        text: 'A group of attackers directs AI agents to look for flaws around the clock. The agents search the internet for systems they can reach and compare them with known flaws. Other agents write code that uses a flaw and test it until it works.',
         image: 'government-ai-breach.webp',
       },
       {

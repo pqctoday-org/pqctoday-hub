@@ -73,8 +73,8 @@ export const PQCThreatSummary: React.FC = () => {
                   </span>
                   <p className="text-xs text-muted-foreground">
                     Custom validation possible via smart accounts (prototype PQ verifiers; no
-                    mainnet PQ precompile yet); the Ethereum Foundation plan targets the first half
-                    of 2027
+                    mainnet PQ precompile yet); Ethlabs targets the first half of 2027, and no
+                    upgrade has a confirmed date
                   </p>
                 </td>
               </tr>
@@ -170,12 +170,13 @@ export const PQCThreatSummary: React.FC = () => {
               smart-contract wallets deploy custom validation logic (including prototype PQ
               verifiers, though no PQ signature precompile is live on mainnet). EIP-7702 (Pectra)
               lets EOAs set persistent delegation code (active until replaced or cleared), though
-              the underlying secp256k1 key retains authority. The Ethereum Foundation&apos;s
-              post-quantum plan (as of 23 December 2026) targets the first half of 2027: validators
-              sign with hash-based XMSS in place of BLS on test networks, accounts would sign with
-              the hash-based leanSPHINCS inside EIP-8141 frame transactions, and EIP-7851, a draft
-              scheduled for the Hegotá upgrade, would let accounts retire their ECDSA keys.
-              Hash-based leanDA commitments would replace KZG in a later fork.
+              the underlying secp256k1 key retains authority. In the post-quantum plan at
+              pq.ethereum.org (as of 30 December 2026), validators sign with hash-based XMSS in
+              place of BLS on test networks, accounts would sign with the hash-based leanSPHINCS
+              inside EIP-8141 frame transactions, and EIP-7851, a draft, would let accounts retire
+              their ECDSA keys. Both account changes are scheduled for the Bogotá upgrade, which has
+              no confirmed date. Hash-based leanDA commitments would replace KZG in later work that
+              has no date yet.
             </p>
             <div className="flex flex-wrap gap-2">
               <a

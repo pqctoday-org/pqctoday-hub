@@ -626,7 +626,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       'Keys and other protections held by those chips can no longer be trusted, on every machine that took the update.',
     ],
-    storyTextHash: 'ae55bff9',
+    storyTextHash: 'cd5673f5',
   },
   diploma: {
     prompt: 'How does a list of issued degrees expose a forged one?',
@@ -1097,7 +1097,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     explanation:
       'The attackers use AI to look for weak points around the clock, so exposed systems have to be patched fast.',
     answerFrom: ['It patches those systems quickly, before attackers with AI agents find the gap.'],
-    storyTextHash: 'e537c474',
+    storyTextHash: 'b3724ecd',
   },
   'hospital-ai': {
     prompt: 'How does the attacker put pressure on the hospital to pay?',
