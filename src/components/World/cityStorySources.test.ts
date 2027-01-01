@@ -83,7 +83,7 @@ describe('what a story says its source says', () => {
   })
 
   it('says plainly that Ethereum accounts have no post-quantum protection yet', () => {
-    // ethereum.org, quantum resistance page: EIP-8141 is planned; "there is nothing you need to do".
+    // pq.ethereum.org/faq: Frame transactions are "scheduled for Bogotá", which has no confirmed date.
     expect(step('ethereum_account', 'fix')).toMatch(/^No post-quantum signature protects .* yet\./)
   })
 })

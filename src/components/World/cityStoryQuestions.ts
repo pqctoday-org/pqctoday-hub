@@ -1662,7 +1662,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
       'Before my first payment, others see only my address.',
       'Sending that payment puts my public key on the blockchain for anyone to see.',
     ],
-    storyTextHash: '0fe80370',
+    storyTextHash: '7abf0e7a',
   },
   online_checkout: {
     prompt: 'How does the attacker manage to read card numbers that were sent encrypted?',

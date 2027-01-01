@@ -703,7 +703,13 @@ export const STORY_SOURCES: Readonly<Record<string, StorySourceNotes>> = {
     sources: [
       {
         says: {
-          fix: 'The page names the planned change EIP-8141 and says users need to do nothing right now. As of December 2026 the upgrade has no date.',
+          fix: 'The page of 13 December 2026 says most holders do not need to do anything yet. The upgrade plan it describes has changed since.',
+        },
+      },
+      {
+        recordId: 'Ethereum-quantum-computing-and-AI-FAQ',
+        says: {
+          fix: 'Ethereum’s own questions page, updated after a developers’ decision of 29 December 2026, says the change is scheduled for Bogotá, that this upgrade has no confirmed date, and that accounts will not be switched automatically.',
         },
       },
     ],
