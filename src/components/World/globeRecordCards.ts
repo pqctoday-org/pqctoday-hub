@@ -4,10 +4,13 @@
 // hold nothing: no scene is written where no threat is documented.
 import { CURRENT_QUANTUM_COMPUTERS } from '@/components/PKILearning/modules/QuantumThreats/data/quantumConstants'
 import { ALL_BUILDINGS } from './cityBuildings'
+import { NO_AI_SCENE } from './globePlaces'
 
 export interface GlobeRecordCard {
   title: string
   lead: string[]
+  /** Said in the AI-assisted attack view, where these kinds of place have no scene. */
+  noAi: string
   itemsTitle?: string
   items?: { label: string; detail?: string }[]
   /** Links to pages of the site. */
@@ -25,6 +28,7 @@ export function quantumMakersCard(): GlobeRecordCard {
   )
   return {
     title: 'Quantum computers on record',
+    noAi: NO_AI_SCENE,
     lead: [
       'The site keeps a record of quantum computers, with the qubits each has. It lists the machines below. A maker on the map that is not listed has no machine in that record.',
     ],
@@ -50,7 +54,8 @@ export function quantumMakersCard(): GlobeRecordCard {
 function supplierCard(supplies: string): GlobeRecordCard {
   const factory = ALL_BUILDINGS.find((b) => b.id === 'chip-factory')
   return {
-    title: 'Protected by cryptography',
+    title: 'No cryptography on record',
+    noAi: NO_AI_SCENE,
     lead: [
       `Sites of this kind supply ${supplies} for chipmaking. The site records no cryptography and no documented threat for them.`,
       'The City’s Chip factory shows the security chips that chip factories make and the cryptography they carry.',

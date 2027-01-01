@@ -23,6 +23,7 @@ import type { MachineLink } from '../cityLayout'
 import { storiesForBuilding, storiesForUseCase, storyById, type CityStory } from '../cityStories'
 import { StoryStepContext } from '../storyStep'
 import { GLOBE_EXAMPLE_SITE, globeLayersOf } from '../globeCrypto'
+import { TOUR_END, stopInAddress } from '../cityTour'
 import { useCityFacts } from '../useCityFacts'
 import { WORLD_INTRO_TITLE, useWorldIntro } from '../useWorldIntro'
 import { useWorldParams, WORLD_BREAK_MODES } from '../useWorldParams'
@@ -75,6 +76,7 @@ export function MobileWorldView() {
     sitesOf,
     rawCountry,
     rawSite,
+    rawNear,
     rawVendor,
     rawLayer,
     go,
@@ -82,6 +84,7 @@ export function MobileWorldView() {
     selectUseCase,
     selectStory,
     setPhonePlace,
+    leaveTourFor,
   } = useWorldParams()
 
   const { useCases, casesOf, facts, nameOf } = useCityFacts()
@@ -97,13 +100,26 @@ export function MobileWorldView() {
   const setStory = (s: CityStory) => selectStory(s.id)
   const [explainerOpen, setExplainerOpen] = useState(false)
   const [roleFilter, setRoleFilter] = useState(false)
-  // Stops count from 1 in the address; one past the last is the tour's end.
-  const tourIndex = Math.min(
-    Math.max((Number.parseInt(rawStop ?? '', 10) || 1) - 1, 0),
-    facts.tourStops.length
-  )
+  // The address names a stop by its building, so a saved link keeps its place when the tour changes.
+  const tourPlace = stopInAddress(rawStop)
+  const tourAt = facts.tourStops.findIndex((s) => s.buildingId === tourPlace)
+  const tourIndex = tourPlace === TOUR_END ? facts.tourStops.length : Math.max(tourAt, 0)
+  const setTourIndex = (i: number) =>
+    setPhonePlace({ stop: i > 0 ? (facts.tourStops[i]?.buildingId ?? TOUR_END) : null })
+  // A place that is no longer a stop opens by itself, not as another stop.
+  const formerStop =
+    tab === 'tour' &&
+    tourPlace !== null &&
+    tourPlace !== TOUR_END &&
+    tourAt < 0 &&
+    ALL_BUILDINGS.some((b) => b.id === tourPlace)
+      ? tourPlace
+      : null
+  useEffect(() => {
+    if (formerStop) leaveTourFor(formerStop)
+  }, [formerStop, leaveTourFor])
   // As on the desktop, the tour shows its attacks in the quantum view, then gives back the view before it.
-  const touring = tab === 'tour' && tourIndex < facts.tourStops.length
+  const touring = tab === 'tour' && formerStop === null && tourIndex < facts.tourStops.length
   const modeBeforeTour = useRef<typeof mode | null>(null)
   const wasTouring = useRef(false)
   useEffect(() => {
@@ -116,7 +132,6 @@ export function MobileWorldView() {
     // Only the start and the end of the tour change the view.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [touring])
-  const setTourIndex = (i: number) => setPhonePlace({ stop: i > 0 ? i + 1 : null })
   const intro = useWorldIntro(params, `${level}|${mode}|${activeBuildingId ?? ''}`)
   const startFromIntro = () => {
     intro.close()
@@ -388,6 +403,7 @@ export function MobileWorldView() {
             buildings={ALL_BUILDINGS}
             nameOf={nameOf}
             leftOut={facts.tourLeftOut}
+            untold={facts.tourUntold}
             exposure={facts.exposure}
             mode={mode}
             index={tourIndex}
@@ -406,12 +422,14 @@ export function MobileWorldView() {
             country={rawCountry}
             vendor={rawVendor}
             site={rawSite}
+            near={rawNear}
             layer={rawLayer}
             onSelectCountry={(nextCountry) =>
               nextCountry ? go({ level: 'globe', country: nextCountry }) : go({ level: 'globe' })
             }
             onClearSitesFilter={() => go({ level: 'globe' })}
             onOpenBuilding={(id) => go({ level: 'city', building: id, tab: null })}
+            onOpenSite={(id) => go({ level: 'globe', site: id })}
           />
         )}
       </div>

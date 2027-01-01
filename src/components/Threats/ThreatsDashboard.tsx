@@ -140,10 +140,11 @@ import { useSemanticSearch } from '@/services/search/useSemanticSearch'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
 import {
+  LENS_PROTOCOLS,
   lensProtocolsFor,
   protocolBasisFor,
-  protocolsForThreat,
-  threatTouchesProtocol,
+  protocolCounts,
+  threatMatchesProtocol,
 } from '../../data/threatProtocolLens'
 import {
   BACKGROUND_RECORDS,
@@ -162,7 +163,7 @@ import {
 } from '@/data/threatRecordTypes'
 import { aiAttackById } from '@/data/aiAttackRecords'
 import { ThreatSeverityNote } from './ThreatSeverityNote'
-import { ListLandscapeLink, ThreatListStatus } from './ThreatListStatus'
+import { ListLandscapeLink, ProtocolMatchLine, ThreatListStatus } from './ThreatListStatus'
 import { ThreatSideSwitch } from './ThreatSideSwitch'
 
 const AiAttacksView = lazy(() =>
@@ -179,8 +180,8 @@ const criticalityParam = (params: URLSearchParams): string =>
   severityFromParam(params.get('severity') ?? params.get('criticality'), CRITICALITY_LEVELS) ??
   'All'
 
-/** The protocol chips worth offering: only those that match a published threat. */
-const lensProtocols = lensProtocolsFor(threatsData)
+/** Every protocol a link may name: those some published record names, or uses an algorithm of. */
+const lensProtocols = lensProtocolsFor(threatsData, true)
 
 /** The Threats industry for records that apply to every sector. */
 const CROSS_INDUSTRY = 'Cross-Industry'
@@ -380,6 +381,9 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
     resolveProtocolParam(searchParams.get('protocol'), lensProtocols)
   )
   const [personaModalOpen, setPersonaModalOpen] = useState(false)
+  // `?inferred=1`: the protocol filter also shows the records that do not name the protocol but use
+  // an algorithm it also uses. Read from the address on every render; off without a protocol.
+  const showInferred = protocolLens !== null && searchParams.get('inferred') === '1'
   const tierFilter = useTrustTierFilter()
   // `?change=new|updated`: read from the address on every render, as the trust tier is.
   const change = threatChangeParam(searchParams)
@@ -394,6 +398,18 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
       { replace: true }
     )
     logEvent('Threats', 'Filter Change', next ?? 'all')
+  }
+  const chooseInferred = (on: boolean) => {
+    setSearchParams(
+      (prev) => {
+        const params = new URLSearchParams(prev)
+        if (on) params.set('inferred', '1')
+        else params.delete('inferred')
+        return params
+      },
+      { replace: true }
+    )
+    logEvent('Threats', 'Filter Change', on ? 'protocol inferred on' : 'protocol inferred off')
   }
   // A bookmarked/shared `?mode=stack` link (the removed Industry Stack view)
   // falls back to Table rather than rendering nothing.
@@ -596,7 +612,10 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
           // opening another threat or closing the dialog drops it.
           if (overrides.id !== undefined || !id) next.delete('threattab')
           if (protocol) next.set('protocol', protocolLensSlug(protocol))
-          else next.delete('protocol')
+          else {
+            next.delete('protocol')
+            next.delete('inferred')
+          }
           if (mode !== defaultViewMode || (next.has('mode') && overrides.mode === undefined))
             next.set('mode', mode)
           else next.delete('mode')
@@ -709,7 +728,10 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
   // One test for every filter. A count that belongs to a filter (the severity tiles, a facet's rows)
   // leaves that filter out, so its number is the number of rows its press leaves.
   const passes = useCallback(
-    (item: ThreatItem, skip?: 'industry' | 'severity' | 'class' | 'type' | 'change'): boolean => {
+    (
+      item: ThreatItem,
+      skip?: 'industry' | 'severity' | 'class' | 'type' | 'change' | 'protocol'
+    ): boolean => {
       if (skip !== 'change' && !matchesThreatChange(item, change)) return false
       if (skip !== 'industry') {
         // Industry (multi-select: empty = all); under a sector, Cross-Industry records join when asked.
@@ -727,8 +749,13 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
           return false
         }
       }
-      // Protocol lens (developer): applied like any other filter so the count the page reports stays true.
-      if (protocolLens && !threatTouchesProtocol(item, protocolLens)) return false
+      // Protocol: the records that name it, and with the switch on also the inferred ones.
+      if (
+        skip !== 'protocol' &&
+        protocolLens &&
+        !threatMatchesProtocol(item, protocolLens, showInferred)
+      )
+        return false
       if (
         skip !== 'class' &&
         selectedClass !== 'All' &&
@@ -775,6 +802,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
       personaDefaultActive,
       personaDefaultThreatIndustries,
       protocolLens,
+      showInferred,
       includeCrossIndustry,
       change,
     ]
@@ -819,22 +847,14 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
   }, [passes])
 
   /**
-   * How the active lens's matches were arrived at — counted over the rows on
-   * screen (every other filter applied), so it adds up to the "Showing N"
-   * count. Each row also carries its own stated/inferred mark.
+   * The rows of every protocol, counted over the other filters: those that name it, and those that
+   * only use an algorithm it also uses. The first is what the filter shows until the switch is on.
    */
-  const lensBasisSplit = useMemo(() => {
-    if (!protocolLens) return null
-    let stated = 0
-    let inferred = 0
-    for (const t of filteredAndSortedData) {
-      const hit = protocolsForThreat(t).find((m) => m.protocol === protocolLens)
-      if (!hit) continue
-      if (hit.basis === 'stated') stated += 1
-      else inferred += 1
-    }
-    return { stated, inferred }
-  }, [protocolLens, filteredAndSortedData])
+  const protocolFacets = useMemo(() => {
+    const rows = threatsData.filter((t) => passes(t, 'protocol'))
+    return LENS_PROTOCOLS.map((protocol) => ({ protocol, ...protocolCounts(rows, protocol) }))
+  }, [passes])
+  const lensCounts = protocolFacets.find((p) => p.protocol === protocolLens) ?? null
 
   // Curious gets a plain-language intro card regardless of industry selection —
   // the only persona with no PersonaDefaultsBanner (its default industry set is
@@ -1014,7 +1034,9 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
       onlyMine: showOnlyThreats ? myThreats : null,
       tierExcludes:
         tierFilter.length > 0 && !matchesTrustTierFilter(tierFilter, 'threats', threat.threatId),
-      lensExcludes: !!urlLens && !threatTouchesProtocol(threat, urlLens),
+      lensExcludes: !!urlLens && !threatMatchesProtocol(threat, urlLens, true),
+      lensNeedsInferred:
+        !!urlLens && !threatMatchesProtocol(threat, urlLens, searchParams.get('inferred') === '1'),
       niceExcludes: !threatInLens(threat, 'nice', searchParams.get('nice')),
       profExcludes: !threatInLens(threat, 'prof', searchParams.get('prof')),
       countryExcludes: !threatInLens(threat, 'country', searchParams.get('country')),
@@ -1064,7 +1086,9 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
       else if (ex === 'lens') {
         setProtocolLens(null)
         next.delete('protocol')
-      } else if (ex === 'nice') {
+        next.delete('inferred')
+      } else if (ex === 'lens-inferred') next.set('inferred', '1')
+      else if (ex === 'nice') {
         setSelectedNice(null)
         next.delete('nice')
       } else if (ex === 'prof') {
@@ -1226,10 +1250,15 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
   // ── At a glance (block 4): the doors into the list, each counting the rows its press leaves ──
   const severityCount = (level: string) =>
     filteredBase.filter((t) => criticalityMatches(level, t.criticality)).length
+  // The tiles always count the whole list, as their caption says; the severity pills and the line on
+  // the list count what the filters leave.
+  const wholeList = threatsData.filter((t) => inThreatRecordView(t, shownRecordType))
   const severityTile = (id: string, level: string, label: string): StatTile => ({
     id,
     label,
-    value: severityCount(level).toLocaleString('en-GB'),
+    value: wholeList
+      .filter((t) => criticalityMatches(level, t.criticality))
+      .length.toLocaleString('en-GB'),
     action: level === 'All' ? 'See the list ›' : 'Filter the list ›',
     // The All tile is the door that shows when no severity is chosen; the others are quick views.
     pressed: selectedCriticality === level,
@@ -1258,7 +1287,9 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
             id: 'new',
             label: 'New in the latest update',
             shortLabel: 'New',
-            value: facetCounts.byChange.new.toLocaleString('en-GB'),
+            value: wholeList
+              .filter((t) => matchesThreatChange(t, 'new'))
+              .length.toLocaleString('en-GB'),
             action: 'Filter the list ›',
             pressed: change === 'new',
             onSelect: () => chooseChange(change === 'new' ? null : 'new'),
@@ -1377,7 +1408,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
       ? [
           {
             id: 'protocol',
-            label: `Protocol: ${protocolLens}`,
+            label: `Protocol: ${protocolLens}${showInferred ? ', with inferred records' : ''}`,
             onClear: () => {
               setProtocolLens(null)
               syncFiltersToUrl({ protocol: null })
@@ -1478,7 +1509,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
       ),
       phone: 'title',
       phoneText: (t) => rowTitle(t),
-      className: 'min-w-[190px]',
+      className: 'min-w-[170px]',
     },
     {
       key: 'industry',
@@ -1708,7 +1739,7 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
       </Button>
     </div>
   )
-  const listTotal = threatsData.filter((t) => inThreatRecordView(t, shownRecordType)).length
+  const listTotal = wholeList.length
   const listBlock = (
     <div className="flex flex-col gap-2">
       <ThreatListStatus
@@ -1724,6 +1755,15 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
         filters={activeFilters}
         onClearAll={clearAllFilters}
       />
+      {protocolLens && lensCounts && (
+        <ProtocolMatchLine
+          protocol={protocolLens}
+          stated={lensCounts.stated}
+          inferred={lensCounts.inferred}
+          showInferred={showInferred}
+          onShowInferred={chooseInferred}
+        />
+      )}
       {!simEmbed && <ThreatSeverityNote />}
       {tierLegend}
       {!simEmbed && <ListLandscapeLink industries={industryIsSaved ? [] : selectedIndustries} />}
@@ -1960,6 +2000,9 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
   )
 
   // ── The left column: the groups with counts; the same groups sit in the Filters sheet on a phone ──
+  const offeredProtocols = protocolFacets.filter(
+    (p) => p.protocol === protocolLens || p.stated > 0 || (showInferred && p.inferred > 0)
+  )
   const facetGroups: FacetColumnGroup[] = [
     {
       id: 'class',
@@ -2050,42 +2093,32 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
           },
         ]
       : []),
-    // The protocol lens: offered to everyone, open at once for a developer. The corpus has no
-    // protocol column: a match is stated by the record or inferred from its algorithms.
-    ...(lensProtocols.length > 0
+    // By protocol: the records that name it. Only protocols with a record to show are offered; the
+    // one chosen always is, so that it can be turned off.
+    ...(offeredProtocols.length > 0
       ? [
           {
             id: 'protocol',
             title: 'By protocol',
             active: protocolLens !== null,
             defaultOpen: selectedPersona === 'developer',
-            items: lensProtocols.map((p) => ({
-              id: p,
-              label: p,
-              pressed: protocolLens === p,
+            items: offeredProtocols.map((p) => ({
+              id: p.protocol,
+              label: p.protocol,
+              count: showInferred ? p.stated + p.inferred : p.stated,
+              pressed: protocolLens === p.protocol,
               onToggle: (on: boolean) => {
-                const next = on ? p : null
+                const next = on ? p.protocol : null
                 setProtocolLens(next)
                 syncFiltersToUrl({ protocol: next })
               },
             })),
             children: (
-              <>
-                <p className="type-small text-muted-foreground">
-                  Each record names the cryptography at risk, not always the protocol. A match is
-                  marked <span className="font-semibold text-foreground">stated</span> when the
-                  record names the protocol itself, and{' '}
-                  <span className="font-semibold text-foreground">inferred</span> when we worked it
-                  out from the algorithm. Treat an inferred match as a lead, not a finding.
-                </p>
-                {lensBasisSplit && (
-                  <p className="type-small">
-                    <span className="font-semibold">{protocolLens}:</span> {lensBasisSplit.stated}{' '}
-                    record{lensBasisSplit.stated === 1 ? '' : 's'} name it directly,{' '}
-                    {lensBasisSplit.inferred} inferred from the algorithms they list.
-                  </p>
-                )}
-              </>
+              <p className="type-small text-muted-foreground">
+                {showInferred
+                  ? 'Counts include records that do not name the protocol but use an algorithm it also uses.'
+                  : 'Counts are the records that name the protocol in their own text.'}
+              </p>
             ),
           },
         ]
@@ -2291,7 +2324,11 @@ const QuantumThreats: React.FC<ThreatsDashboardProps> = ({
       <StatTiles
         title="At a glance"
         hideTitle={false}
-        aside={`${plural(SCENARIOS.length, 'threat scenario')} in ${plural(SCENARIO_INDUSTRIES, 'industry', 'industries')}`}
+        aside={
+          activeFilters.length > 0 || personaDefaultActive
+            ? `All ${plural(listTotal, shownRecordType === null ? 'record' : 'threat scenario')}, before your filters. The list shows ${filteredAndSortedData.length.toLocaleString('en-GB')}.`
+            : `${plural(SCENARIOS.length, 'threat scenario')} in ${plural(SCENARIO_INDUSTRIES, 'industry', 'industries')}`
+        }
         phoneLayout="two-column-actions"
         tiles={glanceTiles}
       />

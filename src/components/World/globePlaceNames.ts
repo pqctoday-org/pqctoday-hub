@@ -4,7 +4,13 @@
 import { leadersData } from '@/data/leadersData'
 import { vendorMap } from '@/data/vendorData'
 import type { Vendor } from '@/types/MigrateTypes'
-import { worldLayers, type WorldRoute, type WorldSite } from '@/data/worldSourcesData'
+import {
+  shownWorldSites,
+  worldLayers,
+  type WorldRoute,
+  type WorldSite,
+} from '@/data/worldSourcesData'
+import routesOfCountry from './globeRouteCountries.json'
 import { GLOBE_COUNTRIES, globeCountryName } from './worldCoverage'
 
 const LAYER_LABEL = new Map(worldLayers.map((l) => [l.layerId, l.label]))
@@ -293,4 +299,75 @@ export function recordCountries(record: WorldSite | WorldRoute): string[] {
   const countries = [...new Set(named)]
   // One country found in a name such as "Bolivia–Brazil" is only half of the route.
   return countries.length > 1 ? countries : []
+}
+
+/** Where a route runs, from its record. Some records go on to say how the line is drawn on the map:
+ *  that part is not for readers. The Globe leaves out the same parts. */
+export const routeDetail = (route: WorldRoute): string =>
+  route.detail
+    .split(/;\s*|\.\s+(?=[A-Z])/)
+    .map((part) => part.trim().replace(/\.$/, ''))
+    .filter(
+      (part) => part && !/^(render|show|draw|track|generali[sz]ed|one illustrative)\b/i.test(part)
+    )
+    .map((part) => part.replace(/^Select documented terrestrial legs of the/, 'Parts of the'))
+    .join('; ')
+
+/** Whether a route's line on the Globe passes through a country or lands beside its coast: the same
+ *  answer as the Globe's country card, kept beside this file because the phone has no map lines. */
+export function routeReaches(routeId: string, country: string): boolean {
+  const name = normalizeCountryToken(country) ?? country
+  return (routesOfCountry as Record<string, string[]>)[name]?.includes(routeId) ?? false
+}
+
+/** Kinds of place named by the place itself, not by an organization. */
+const PLACE_FIRST = new Set([
+  'cloud',
+  'validator-hosting',
+  'public-client-footprint',
+  'defense-naval',
+  'defense-air',
+  'defense-ground',
+])
+const nameKey = (s: WorldSite): string =>
+  siteDisplayName(s)
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .split(' · ')[0]
+    .replace(/[,.]/g, '')
+    .replace(/\s+(gmbh|inc|ltd|plc|ag|se|spa|sa|co|corp|corporation)$/, '')
+    .trim()
+const sameName = (a: string, b: string): boolean =>
+  a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(`${b} `) || b.startsWith(`${a} `)))
+/** Within about 50 km of each other. */
+function nearby(a: WorldSite, b: WorldSite): boolean {
+  const rad = Math.PI / 180
+  const h =
+    Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lon - a.lon) * rad) / 2) ** 2
+  return 2 * Math.asin(Math.sqrt(h)) < 0.008
+}
+
+let groupOf: Map<string, WorldSite[]> | undefined
+
+/** The records of one organization at one place, as several kinds of site: one entry in a list, as
+ *  on the Globe. Two records of one kind are two places. */
+export function samePlaceRecords(site: WorldSite): WorldSite[] {
+  if (!groupOf) {
+    groupOf = new Map()
+    const groups: { key: string; sites: WorldSite[] }[] = []
+    for (const s of shownWorldSites) {
+      const key = PLACE_FIRST.has(s.layer) ? '' : nameKey(s)
+      const found = key
+        ? groups.find((g) => g.key && nearby(g.sites[0], s) && sameName(g.key, key))
+        : undefined
+      const joins = found && !found.sites.some((o) => o.layer === s.layer)
+      const group = joins ? found : { key, sites: [] as WorldSite[] }
+      if (!joins) groups.push(group)
+      group.sites.push(s)
+      groupOf.set(s.siteId, group.sites)
+    }
+  }
+  return groupOf.get(site.siteId) ?? [site]
 }

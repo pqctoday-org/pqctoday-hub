@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Phone Critical Threats Tour: reuses the 2D CityPictureMap with a route overlay above a
-// step-by-step card deck covering every Critical attack record along smoothRoute (cityTour.ts).
+// step-by-step card deck covering the Critical attack records along smoothRoute (cityTour.ts).
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
@@ -8,8 +8,8 @@ import { Button } from '@/components/ui/button'
 import type { CityBuilding } from '../cityBuildings'
 import { CityPictureMap } from '../CityPictureMap'
 import type { CityStory } from '../cityStories'
-import { TourRecord, TourStopStory } from '../CityPanels'
-import type { TourStop } from '../cityTour'
+import { TourRecord, TourStopStory, UntouredAttacks } from '../CityPanels'
+import type { TourStop, UntouredAttack } from '../cityTour'
 import type { BreakMode } from '../worldCrypto'
 
 const EMPTY_EXPOSURE = new Map<string, number>()
@@ -19,6 +19,7 @@ interface MobileWorldTourProps {
   buildings: CityBuilding[]
   nameOf: (id: string) => string
   leftOut: number
+  untold: UntouredAttack[]
   exposure?: Map<string, number>
   mode?: BreakMode
   index?: number
@@ -34,6 +35,7 @@ export function MobileWorldTour({
   buildings,
   nameOf,
   leftOut,
+  untold,
   exposure = EMPTY_EXPOSURE,
   mode = 'quantum',
   index: controlledIndex,
@@ -206,6 +208,7 @@ export function MobileWorldTour({
             </Link>
             .
           </p>
+          <UntouredAttacks untold={untold} nameOf={nameOf} />
           <p className="text-xs text-fg2">
             Next steps:{' '}
             <Link to="/assess" className="font-semibold text-primary hover:underline">

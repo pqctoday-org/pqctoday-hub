@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import Papa from 'papaparse'
-import { compareDatasets, type ItemStatus } from '../utils/dataComparison'
+import { changedFields, compareDatasets, type ItemStatus } from '../utils/dataComparison'
 import { loadLatestCSV, splitPipe, parseIntSafe } from './csvUtils'
 import { getThreatLineage } from './threatClaimStatus'
 import { parseCountry } from './dimensionColumns'
@@ -51,6 +51,8 @@ export interface ThreatData {
   /** A copy of the cited document is saved, so the record was checked against the document itself. */
   sourceSaved?: boolean
   status?: 'New' | 'Updated'
+  /** For an Updated record: which of its fields the latest update changed. */
+  changedFields?: string[]
   /** Approved second sources (library referenceIds) and the claim columns
    *  each one states — from `secondary_source_ref` + `secondary_claims`,
    *  written only by an approved second-source review item (2026-09-24). */
@@ -71,6 +73,8 @@ export interface SecondarySource {
   ref: string
   /** Claim columns it states: threat_description | crypto_at_risk | pqc_replacement. */
   claims: string[]
+  /** Of these, the ones that the row's own cited document does not state. Absent: not known. */
+  only?: string[]
 }
 
 /**
@@ -78,9 +82,14 @@ export interface SecondarySource {
  * row has one second source, or `column@ref` pairs when claims rest on
  * different documents ("crypto_at_risk@RFC 6605;pqc_replacement@draft-x-00").
  * Both are ';'-separated. A pair naming a ref the row does not list is kept
- * out rather than guessed onto another source.
+ * out rather than guessed onto another source. `onlyCell` (';'-separated columns) names the claims
+ * that the row's own cited document does not state; blank says nothing about it.
  */
-export function parseSecondarySources(refCell?: string, claimsCell?: string): SecondarySource[] {
+export function parseSecondarySources(
+  refCell?: string,
+  claimsCell?: string,
+  onlyCell?: string
+): SecondarySource[] {
   const refs = (refCell ?? '')
     .split(';')
     .map((s) => s.trim())
@@ -99,7 +108,12 @@ export function parseSecondarySources(refCell?: string, claimsCell?: string): Se
     }
     byRef.get(part.slice(at + 1).trim())?.push(part.slice(0, at).trim())
   }
-  return refs.map((ref) => ({ ref, claims: byRef.get(ref) ?? [] }))
+  const notInOwn = new Set((onlyCell ?? '').split(';').map((s) => s.trim()))
+  return refs.map((ref) => {
+    const claims = byRef.get(ref) ?? []
+    const only = claims.filter((c) => notInOwn.has(c))
+    return only.length ? { ref, claims, only } : { ref, claims }
+  })
 }
 
 export type ThreatItem = ThreatData
@@ -135,6 +149,8 @@ interface RawThreatRow {
   secondary_source_ref?: string
   related_standards?: string
   secondary_claims?: string
+  /** Claims that only a second source states; absent from older files and blank until filled. */
+  secondary_only_claims?: string
   threat_class?: string
   source_mirror_of?: string
   record_type?: string
@@ -189,7 +205,11 @@ function transformThreat(row: RawThreatRow): ThreatData | null {
     sourceMirrorOf: row.source_mirror_of?.trim() || undefined,
     recordType: parseThreatRecordType(row.record_type?.trim() ?? null) ?? undefined,
     secondarySources: (() => {
-      const found = parseSecondarySources(row.secondary_source_ref, row.secondary_claims)
+      const found = parseSecondarySources(
+        row.secondary_source_ref,
+        row.secondary_claims,
+        row.secondary_only_claims
+      )
       return found.length ? found : undefined
     })(),
     applicableIndustriesNormalized: row.applicable_industries_normalized
@@ -217,14 +237,23 @@ const {
 // and adding the column must not mark every row Updated.)
 const withoutRecordType = (items: ThreatData[]) =>
   items.map((item) => ({ ...item, recordType: undefined, title: undefined }))
+const comparedItems = withoutRecordType(currentItems)
+const comparedBefore = withoutRecordType(previousItems ?? [])
 const statusMap = previousItems
-  ? compareDatasets(withoutRecordType(currentItems), withoutRecordType(previousItems), 'threatId')
+  ? compareDatasets(comparedItems, comparedBefore, 'threatId')
   : new Map<string, ItemStatus>()
+const beforeById = new Map(comparedBefore.map((t) => [t.threatId, t]))
+const changedById = new Map(
+  comparedItems
+    .filter((t) => statusMap.get(t.threatId) === 'Updated')
+    .map((t) => [t.threatId, changedFields(t, beforeById.get(t.threatId)!, 'threatId')])
+)
 
 // Inject status
 export const threatsData: ThreatData[] = currentItems.map((item) => ({
   ...item,
   status: statusMap.get(item.threatId),
+  changedFields: changedById.get(item.threatId),
 }))
 
 export const threatsMetadata = metadata

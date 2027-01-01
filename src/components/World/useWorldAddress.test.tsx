@@ -142,10 +142,10 @@ describe('the World address in the browser history', () => {
 
   it('adds a step for a phone tab and for a tour stop, so Back goes to the one before', async () => {
     const w = await open('/world?level=city')
-    await w.run(() => w.world().setPhonePlace({ tab: 'tour', stop: 1 }))
-    await w.run(() => w.world().setPhonePlace({ tab: 'tour', stop: 2 }))
+    await w.run(() => w.world().setPhonePlace({ tab: 'tour', stop: 'bank' }))
+    await w.run(() => w.world().setPhonePlace({ tab: 'tour', stop: 'hospital-pharmacy' }))
     expect(w.steps()).toBe(2)
-    expect(query().get('stop')).toBe('2')
+    expect(query().get('stop')).toBe('hospital-pharmacy')
     w.unmount()
   })
 
@@ -254,6 +254,40 @@ describe('a link to a story', () => {
     await w.run(() => w.world().selectStory('power'))
     expect(w.world().activeStoryId).toBe('power')
     expect(w.world().activeBuildingId).toBeNull()
+    w.unmount()
+  })
+
+  it('makes one step of each thing opened on the Globe, and closes past all of them', async () => {
+    const none = { site: null, near: null, country: null }
+    const w = await open('/world?level=globe')
+    await w.run(() => w.world().showOnGlobe({ ...none, site: 'place-a' }, 'open'))
+    await w.run(() => w.world().showOnGlobe({ ...none, near: '0127.0128' }, 'open'))
+    await w.run(() => w.world().showOnGlobe({ ...none, country: 'Germany' }, 'open'))
+    expect(w.steps()).toBe(3)
+    expect([query().get('site'), query().get('near'), query().get('country')]).toEqual([
+      null,
+      null,
+      'Germany',
+    ])
+    await w.back()
+    expect(w.world().rawNear).toBe('0127.0128')
+    await w.back()
+    expect(w.world().rawSite).toBe('place-a')
+    await w.forward()
+    await w.forward()
+    await w.run(() => w.world().showOnGlobe(none, 'close'))
+    expect(window.location.search).toBe('?level=globe')
+    await w.forward()
+    expect(w.world().rawSite).toBe('place-a')
+    w.unmount()
+  })
+
+  it('takes a name the Globe does not know out of the address without a step', async () => {
+    const w = await open('/world?level=globe&site=no-such-place')
+    const none = { site: null, near: null, country: null }
+    await w.run(() => w.world().showOnGlobe(none, 'keep'))
+    expect(w.steps()).toBe(0)
+    expect(window.location.search).toBe('?level=globe')
     w.unmount()
   })
 

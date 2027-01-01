@@ -7,7 +7,13 @@ import { loadIndustryLandscape, type IndustryUseCase } from '@/data/industryLand
 import { ALL_BUILDINGS, CITY_BUILDINGS, type CityBuilding } from './cityBuildings'
 import { certificateBuildings, cityLinks, type CityLink } from './cityLinks'
 import { buildingThreats, type BuildingThreats } from './cityThreats'
-import { criticalTour, notToured, type TourStop } from './cityTour'
+import {
+  criticalTour,
+  notToured,
+  untouredAttacks,
+  type TourStop,
+  type UntouredAttack,
+} from './cityTour'
 import {
   QUANTUM_ATTACK_FOCUSES,
   quantumFocusLevel,
@@ -39,6 +45,8 @@ export interface CityFacts {
   certificates: number
   tourStops: TourStop[]
   tourLeftOut: number
+  /** Critical attacks without a stop, named on the tour's last card. */
+  tourUntold: UntouredAttack[]
   summary: CitySummaryCounts
   /** The buildings each quantum attack filter highlights, on two separate levels. */
   focusLevels: Record<QuantumAttackFocus, QuantumFocusSets>
@@ -92,6 +100,7 @@ export function useCityFacts() {
     )
     const tourStops = criticalTour(ALL_BUILDINGS, records)
     const tourLeftOut = notToured(tourStops, records).length
+    const tourUntold = untouredAttacks(ALL_BUILDINGS, records)
     const summary: CitySummaryCounts = {
       totalServices,
       exposedServices,
@@ -100,7 +109,17 @@ export function useCityFacts() {
       hnflBuildings: focusLevels.hnfl.scenario.size + focusLevels.hnfl.exposed.size,
       pqcBuildings,
     }
-    return { threats, exposure, links, certificates, tourStops, tourLeftOut, summary, focusLevels }
+    return {
+      threats,
+      exposure,
+      links,
+      certificates,
+      tourStops,
+      tourLeftOut,
+      tourUntold,
+      summary,
+      focusLevels,
+    }
   }, [casesOf])
 
   return { useCases, casesOf, facts, nameOf: buildingNameOf }

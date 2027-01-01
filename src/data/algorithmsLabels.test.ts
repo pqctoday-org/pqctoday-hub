@@ -132,7 +132,7 @@ describe('transition guide labels', () => {
     }
     const kems = algorithmsData.filter((r) => r.pqc.endsWith('(IETF Composite KEM)'))
     expect(kems.length).toBe(2)
-    for (const row of kems) expect(row.standardizationDate).toContain('composite-kem-23')
+    for (const row of kems) expect(row.standardizationDate).toContain('composite-kem-24')
   })
 
   it('labels the KpqC winners as the January 2025 final selection', () => {

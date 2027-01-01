@@ -6,12 +6,15 @@ import { ALL_BUILDINGS } from './cityBuildings'
 import { buildingThreats, isAttack } from './cityThreats'
 import {
   THREAT_STORY,
+  TOUR_END,
   WHY_NO_STORY,
   criticalTour,
   notToured,
   smoothRoute,
+  stopInAddress,
   storyBuilding,
   storyById,
+  untouredAttacks,
 } from './cityTour'
 
 const cases = loadIndustryLandscape().useCases
@@ -41,8 +44,15 @@ function crosses(
 }
 
 describe('critical threats tour', () => {
-  it('visits every attack the Threats page rates Critical, exactly once', () => {
-    const visited = tour.flatMap((s) => s.threats.map((t) => t.threatId))
+  it('visits or names at its end every attack the Threats page rates Critical, exactly once', () => {
+    const named = untouredAttacks(ALL_BUILDINGS, records)
+    const visited = [...tour.flatMap((s) => s.threats), ...named.map((u) => u.threat)].map(
+      (t) => t.threatId
+    )
+    // Only an attack with a written reason is left out, and no stop is without a story of its own.
+    for (const u of named) expect(WHY_NO_STORY[u.threat.threatId]).toBeDefined()
+    for (const s of tour)
+      for (const t of s.threats) expect(THREAT_STORY[t.threatId], t.threatId).toBeDefined()
     const critical = threatsData
       .filter((t) => t.criticality === 'Critical' && isAttack(t))
       .map((t) => t.threatId)
@@ -114,6 +124,25 @@ describe('critical threats tour', () => {
       expect(THREAT_STORY[id], id).toBeUndefined()
       expect(why, id).toMatch(/^We tell no story about this attack\. The study .{20,}\.$/)
     }
+  })
+
+  it('leaves the cinema out of the stops and names its attack at the end', () => {
+    expect(tour.some((s) => s.buildingId === 'cinema-broadcaster')).toBe(false)
+    expect(untouredAttacks(ALL_BUILDINGS, records).map((u) => u.buildingId)).toEqual([
+      'cinema-broadcaster',
+    ])
+  })
+
+  it('reads a stop from the address, and an older number as the place it was saved for', () => {
+    expect(stopInAddress(null)).toBeNull()
+    expect(stopInAddress('bank')).toBe('bank')
+    expect(stopInAddress('end')).toBe(TOUR_END)
+    expect(stopInAddress('0')).toBeNull()
+    expect(stopInAddress('3')).toBe('government-defence-building')
+    expect(stopInAddress('12')).toBe('cinema-broadcaster')
+    expect(stopInAddress('13')).toBe('street-car')
+    expect(stopInAddress('14')).toBe(TOUR_END)
+    for (let n = 1; n <= 13; n++) expect(at(stopInAddress(String(n))!), String(n)).toBeDefined()
   })
 
   it('does not tell recorded traffic decrypted later as forged controller software', () => {

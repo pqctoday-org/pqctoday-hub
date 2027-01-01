@@ -183,6 +183,8 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'prefs',
       'view',
       'protocol',
+      // With `protocol`: also the records that only use an algorithm the protocol uses.
+      'inferred',
       'threattab',
       'type',
       'cross',
@@ -195,6 +197,8 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'side',
       'basis',
       'part',
+      // The kind of attack of an AI case.
+      'kind',
       // Records that came in, or changed, with the latest update.
       'change',
     ],
@@ -365,6 +369,7 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'sites',
       'country',
       'site',
+      'near',
       'vendor',
       'layer',
       'role',

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Shared World URL & deep-link parameter management (?level=, ?building=, ?room=, ?mode=, ?focus=,
-// ?story=, ?sites=, ?country=, ?site=, ?vendor=, ?layer=, ?usecase=, ?threat=, ?module=, ?tool=,
+// ?story=, ?sites=, ?country=, ?site=, ?near=, ?vendor=, ?layer=, ?usecase=, ?threat=, ?module=, ?tool=,
 // ?product=, ?ref=, ?protocol=, ?mechanism=, ?industry=, ?step= for the step of an open story,
 // ?light= for the City by day or in the evening,
 // and on phones ?tab= and ?stop=).
@@ -19,6 +19,13 @@ import { stepInAddress, type StoryStepAddress } from './storyStep'
 import { useWorldAddress, type AddressStep } from './useWorldAddress'
 
 export type WorldLevel = 'globe' | 'city'
+
+/** What the Globe has open, as the address names it. At most one of them. */
+export interface GlobeTarget {
+  site: string | null
+  near: string | null
+  country: string | null
+}
 
 const LEVEL_IDS: readonly string[] = ['globe', 'city']
 const isLevel = (v: string | null): v is WorldLevel => !!v && LEVEL_IDS.includes(v)
@@ -172,17 +179,50 @@ export function useWorldParams() {
     [rewrite]
   )
 
+  /** What is open on the Globe: one place, the places of a numbered marker, a country, or nothing. */
+  const showOnGlobe = useCallback(
+    (target: GlobeTarget, step: AddressStep) => {
+      rewrite((prev) => {
+        const p = new URLSearchParams(prev)
+        for (const key of ['site', 'near', 'country'] as const) {
+          // eslint-disable-next-line security/detect-object-injection -- keys are the list above
+          const value = target[key]
+          if (value) p.set(key, value)
+          else p.delete(key)
+        }
+        // The link to a company has done its work once its place is named, or the card is closed.
+        p.delete('vendor')
+        return p
+      }, step)
+    },
+    [rewrite]
+  )
+
   /** Another phone tab or tour stop: a step of its own, so Back returns to the one before. */
   const setPhonePlace = useCallback(
-    (next: { tab?: string | null; stop?: number | null }) => {
+    (next: { tab?: string | null; stop?: string | null }) => {
       rewrite((prev) => {
         const p = new URLSearchParams(prev)
         if (next.tab) p.set('tab', next.tab)
         else if (next.tab === null) p.delete('tab')
-        if (next.stop) p.set('stop', String(next.stop))
+        if (next.stop) p.set('stop', next.stop)
         else if (next.stop === null) p.delete('stop')
         return p
       }, 'open')
+    },
+    [rewrite]
+  )
+
+  /** A link to a tour stop that is one no more shows the place itself, and adds no step. */
+  const leaveTourFor = useCallback(
+    (buildingId: string) => {
+      rewrite((prev) => {
+        const p = new URLSearchParams(prev)
+        p.delete('tab')
+        p.delete('stop')
+        if (!p.get('building')) p.set('building', buildingId)
+        return p
+      })
     },
     [rewrite]
   )
@@ -414,6 +454,8 @@ export function useWorldParams() {
   const sitesOf = rawSites && globeLayersOf(rawSites).length ? rawSites : null
   const rawCountry = params.get('country')
   const rawSite = params.get('site')
+  // The places of an opened numbered marker, by their site numbers: "0127.0128".
+  const rawNear = params.get('near')
   const rawVendor = params.get('vendor')
   const rawLayer = params.get('layer')
   const activeBuildingId = rawRoom ? (roomHome?.id ?? null) : buildingId
@@ -457,12 +499,15 @@ export function useWorldParams() {
     sitesOf,
     rawCountry,
     rawSite,
+    rawNear,
     rawVendor,
     rawLayer,
     go,
     selectBuilding,
     selectUseCase,
     selectStory,
+    showOnGlobe,
     setPhonePlace,
+    leaveTourFor,
   }
 }

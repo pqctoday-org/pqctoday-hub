@@ -30,7 +30,12 @@ import {
 import { countryLine, globePlace, type CountryCounts, type GlobePlace } from './globePlaces'
 import { globeRecordCards, type GlobeRecordCard } from './globeRecordCards'
 import { StoryStepContext } from './storyStep'
-import { useWorldParams, WORLD_BREAK_MODES, type WorldLevel } from './useWorldParams'
+import {
+  useWorldParams,
+  WORLD_BREAK_MODES,
+  type GlobeTarget,
+  type WorldLevel,
+} from './useWorldParams'
 import { useWorldIntro } from './useWorldIntro'
 import type { BreakMode } from './worldCrypto'
 import { WorldIntroCard } from './WorldIntro'
@@ -88,12 +93,42 @@ interface GlobeBridge {
   showLayers: (keys: string[]) => void
   /** Back to the kinds of site shown at start. */
   showAll: () => void
-  /** Open a country's presence drawer by ISO3 code or country name. */
-  openCountry?: (country: string) => void
-  /** Open a specific site record by id. */
-  openSite?: (siteId: string) => void
-  /** Open a site associated with a Migrate vendor id. */
-  openVendor?: (vendorId: string) => void
+  /** Show what the address names; false when the Globe has no such place, marker or country. */
+  show?: (target: GlobeTarget) => boolean
+  /** Open a site associated with a Migrate vendor id; false when it has none. */
+  openVendor?: (vendorId: string) => boolean
+}
+
+const NOTHING_OPEN: GlobeTarget = { site: null, near: null, country: null }
+const targetKey = (t: GlobeTarget) => JSON.stringify([t.site, t.near, t.country])
+
+/** What the current Globe page was last given, and what it has open. */
+interface AppliedGlobe {
+  win: Window | null
+  mode: BreakMode | null
+  sites: string | null
+  vendor: string | null
+  layer: string | null
+  /** The address target already handled. Comparing with it, and not with what is open, keeps an
+   *  address that is a moment behind from undoing what the visitor has just opened. */
+  seen: string
+  /** What the page has open, by its own report. */
+  open: string
+}
+const notApplied = (win: Window | null = null): AppliedGlobe => ({
+  win,
+  mode: null,
+  sites: null,
+  vendor: null,
+  layer: null,
+  seen: targetKey(NOTHING_OPEN),
+  open: targetKey(NOTHING_OPEN),
+})
+
+const MISSING = {
+  place: 'This link names a place that is not on the Globe.',
+  country: 'This link names a country that is not on the Globe.',
+  company: 'This company has no place on the Globe.',
 }
 
 function globeWindow(
@@ -144,11 +179,12 @@ function WorldScene() {
     sitesOf,
     rawCountry,
     rawSite,
+    rawNear,
     rawVendor,
     rawLayer,
     activeStoryId,
     storyStep,
-    rewrite,
+    showOnGlobe,
     go,
     selectBuilding,
     selectUseCase,
@@ -256,62 +292,31 @@ function WorldScene() {
   )
   // What the current Globe page was last given: the view, and any target building/country/site/vendor/layer.
   // Kept across renders so a mode switch never resets layers the visitor chose.
-  const applied = useRef<{
-    win: Window | null
-    mode: BreakMode | null
-    sites: string | null
-    country: string | null
-    site: string | null
-    vendor: string | null
-    layer: string | null
-  }>({
-    win: null,
-    mode: null,
-    sites: null,
-    country: null,
-    site: null,
-    vendor: null,
-    layer: null,
-  })
+  const applied = useRef<AppliedGlobe>(notApplied())
+  /** Said when a link names something the Globe does not have. */
+  const [missing, setMissing] = useState<keyof typeof MISSING | null>(null)
   useEffect(() => {
     if (!onGlobe) {
       // Let go of a Globe page that is no longer shown.
-      applied.current = {
-        win: null,
-        mode: null,
-        sites: null,
-        country: null,
-        site: null,
-        vendor: null,
-        layer: null,
-      }
+      applied.current = notApplied()
       return
     }
+    const target: GlobeTarget = { site: rawSite, near: rawNear, country: rawCountry }
     const sync = () => {
       const win = globeWindow(frameRef.current)
       const bridge = win?.pqcCrypto
       if (!win || !bridge) return
-      const last = applied.current
-      if (last.win !== win) {
-        applied.current = {
-          win,
-          mode: null,
-          sites: null,
-          country: null,
-          site: null,
-          vendor: null,
-          layer: null,
-        }
-      }
+      const samePage = applied.current.win === win
+      if (!samePage) applied.current = notApplied(win)
       const now = applied.current
       if (now.sites !== sitesOf) {
         if (sitesOf) bridge.showLayers(globeLayersOf(sitesOf))
-        else if (now.win === last.win && last.sites) bridge.showAll()
+        else if (samePage) bridge.showAll()
         now.sites = sitesOf
       }
       if (now.layer !== rawLayer) {
         if (rawLayer) bridge.showLayers([rawLayer])
-        else if (now.win === last.win && last.layer && !sitesOf) bridge.showAll()
+        else if (samePage && !sitesOf) bridge.showAll()
         now.layer = rawLayer
       }
       if (now.mode !== mode) {
@@ -324,23 +329,40 @@ function WorldScene() {
         })
         now.mode = mode
       }
-      if (now.country !== rawCountry) {
-        if (rawCountry) bridge.openCountry?.(rawCountry)
-        now.country = rawCountry
-      }
-      if (now.site !== rawSite) {
-        if (rawSite) bridge.openSite?.(rawSite)
-        now.site = rawSite
-      }
       if (now.vendor !== rawVendor) {
-        if (rawVendor) bridge.openVendor?.(rawVendor)
         now.vendor = rawVendor
+        if (rawVendor && bridge.openVendor?.(rawVendor) === false) {
+          setMissing('company')
+          showOnGlobe(target, 'keep')
+        }
       }
+      const key = targetKey(target)
+      if (now.seen === key) return
+      now.seen = key
+      if (now.open === key) return
+      if (bridge.show?.(target) === false) {
+        setMissing(rawSite || rawNear ? 'place' : 'country')
+        // The address does not keep a name that opens nothing.
+        showOnGlobe(NOTHING_OPEN, 'keep')
+      } else now.open = key
     }
     sync()
     const timer = window.setInterval(sync, 300)
     return () => window.clearInterval(timer)
-  }, [onGlobe, frameKey, mode, crypto, records, sitesOf, rawCountry, rawSite, rawVendor, rawLayer])
+  }, [
+    onGlobe,
+    frameKey,
+    mode,
+    crypto,
+    records,
+    sitesOf,
+    rawCountry,
+    rawSite,
+    rawNear,
+    rawVendor,
+    rawLayer,
+    showOnGlobe,
+  ])
   // A site's card on the Globe opens its building in the City or navigates within the Hub SPA.
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -351,40 +373,33 @@ function WorldScene() {
         type?: string
         building?: string
         site?: string
+        near?: string | null
         country?: string | null
         layer?: string
+        step?: string
         href?: string
         open?: boolean
       } | null
       if (data?.type === 'pqc-world-panel-state' && typeof data.open === 'boolean') {
         setPanelOpen(data.open)
-        // Until the linked country or site has been handed to this Globe page, its empty first
-        // reports must not clear the link. After that, what it opened itself needs no second open.
+        // Until what the link names has been handed to this Globe page, its empty first reports
+        // must not clear the link.
         const now = applied.current
-        if (now.win === event.source && ('country' in data || 'site' in data)) {
-          if (data.country !== undefined) now.country = data.country || null
-          if (data.site !== undefined) now.site = data.site || null
-          rewrite((prev) => {
-            const p = new URLSearchParams(prev)
-            if (typeof data.country === 'string' && data.country) p.set('country', data.country)
-            else if (data.country === null) p.delete('country')
-            if (typeof data.site === 'string' && data.site) p.set('site', data.site)
-            else if (data.site === null) p.delete('site')
-            return p
-          })
+        if (now.win !== event.source || !('site' in data)) return
+        const open: GlobeTarget = {
+          site: isId(data.site) ? data.site : null,
+          near: data.near && /^[0-9.]{1,2000}$/.test(data.near) ? data.near : null,
+          country: data.country || null,
         }
+        const key = targetKey(open)
+        if (now.open === key) return
+        now.open = key
+        if (key !== targetKey(NOTHING_OPEN)) setMissing(null)
+        showOnGlobe(open, data.step === 'open' || data.step === 'close' ? data.step : 'keep')
         return
       }
       if (data?.type === 'pqc-world-site-opened') {
         if (isId(data.site) && isId(data.layer)) logWorldGlobeSiteOpened(data.site, data.layer)
-        if (isId(data.site)) {
-          rewrite((prev) => {
-            const p = new URLSearchParams(prev)
-            p.set('site', data.site!)
-            p.delete('country')
-            return p
-          })
-        }
         return
       }
       if (data?.type === 'pqc-world-navigate') {
@@ -414,7 +429,7 @@ function WorldScene() {
       window.removeEventListener('message', onMessage)
       window.removeEventListener('keydown', forwardEscape)
     }
-  }, [go, navigate, onGlobe, rewrite])
+  }, [go, navigate, onGlobe, showOnGlobe])
 
   const goLevel = (l: WorldLevel) => {
     // Globe again restarts it at its starting view; City again closes the open building.
@@ -522,7 +537,25 @@ function WorldScene() {
         />
       )}
 
-      {onGlobe && !globePanel && !introShown && (
+      {onGlobe && missing && !introShown && (
+        <p
+          role="status"
+          className="glass-panel absolute left-1/2 top-[3.6rem] z-30 max-w-[min(620px,80vw)] -translate-x-1/2 px-3 py-1.5 text-center text-sm text-foreground"
+          data-world-missing
+        >
+          {MISSING[missing]} Select a marker or a flag, or search in Map records.{' '}
+          <Button
+            variant="link"
+            type="button"
+            className="h-auto p-0 text-sm font-bold"
+            onClick={() => setMissing(null)}
+          >
+            Close
+          </Button>
+        </p>
+      )}
+
+      {onGlobe && !missing && !globePanel && !introShown && (
         <p className="glass-panel pointer-events-none absolute left-1/2 top-[3.6rem] z-30 max-w-[min(620px,80vw)] -translate-x-1/2 px-3 py-1 text-center text-xs text-fg2">
           <span className="font-semibold text-heading">
             The Globe shows real places that digital life depends on.

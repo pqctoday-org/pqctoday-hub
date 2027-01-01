@@ -12,14 +12,20 @@ import { threatStandardLinks } from '@/data/threatRelatedStandards'
 import { threatSourceRecord } from '@/data/threatSourceRecord'
 import type { ThreatItem } from '@/data/threatsData'
 import { AI_PART_LABEL } from './aiAttackLabels'
+import { documentPageName } from './sourceRecordLabel'
 import { aiAttacksHref } from './threatsUrlParams'
 
-const documentItem = (d: StandardRef): RelatedItem => ({
-  tag: `LIB:${d.id}`,
-  title: d.title || d.id,
-  type: 'document',
-  href: d.deepLink,
-})
+/** A document of the AI, Quantum or Migrate page is a source, not a Library document: it says where it opens. */
+const documentItem = (d: StandardRef): RelatedItem => {
+  const page = documentPageName(d.id)
+  return {
+    tag: `LIB:${d.id}`,
+    title: d.title || d.id,
+    type: page ? 'source' : 'document',
+    href: d.deepLink,
+    note: page ? `On our ${page} page` : undefined,
+  }
+}
 
 const moduleItems = (slugs: readonly string[]): RelatedItem[] =>
   slugs.flatMap((slug) => {
@@ -68,7 +74,8 @@ export function aiCasesOfDocument(
 
 /** The record's own links first, then the others, each record once (the same title is the same record). */
 export function mergeRelated(own: RelatedItem[], others: readonly RelatedItem[]): RelatedItem[] {
-  const key = (i: RelatedItem) => `${i.type}|${i.title.trim().toLowerCase()}`
+  const key = (i: RelatedItem) =>
+    `${i.type === 'source' ? 'document' : i.type}|${i.title.trim().toLowerCase()}`
   const titles = new Set(own.map(key))
   const tags = new Set(own.map((i) => i.tag))
   return [...own, ...others.filter((i) => !tags.has(i.tag) && !titles.has(key(i)))]

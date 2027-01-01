@@ -7,7 +7,7 @@ import { storiesForUseCase } from '../cityStories'
 import { WorldView } from '../WorldView'
 import { MAP_MACHINES } from '../mapMachines'
 import { matchesCountry } from '../globePlaceNames'
-import { shownWorldSites } from '@/data/worldSourcesData'
+import { shownWorldRoutes, shownWorldSites } from '@/data/worldSourcesData'
 
 vi.mock('../worldScreen', () => ({
   WORLD_MIN_SCREEN_SIDE: 600,
@@ -250,6 +250,96 @@ describe('MobileWorldView (phone World UX)', () => {
     expect(screen.queryByText('Migrate Hq')).not.toBeInTheDocument()
   })
 
+  it('starts a place with the scene of the chosen mode', async () => {
+    const t2 = 'site=banking-payments-t2-eurosystem-frankfurt-germany'
+    for (const [mode, heading, title] of [
+      ['normal', 'Protected by cryptography', 'While the cryptography holds'],
+      ['quantum', 'What a quantum computer could break', 'If a quantum computer breaks it'],
+      ['ai', 'How attackers could use AI', 'In an AI-assisted attack'],
+    ]) {
+      const { unmount } = renderMobileWorld(`/world?level=globe&${t2}&mode=${mode}`)
+      expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument()
+      const scene = document.querySelector('[data-place-scene]')!
+      expect(scene).toHaveTextContent(title)
+      expect(scene.textContent!.includes('Illustrative scenario')).toBe(mode !== 'normal')
+      unmount()
+    }
+  })
+
+  it('lists the places of a numbered marker, and a route by its own link', async () => {
+    const [a, b] = shownWorldSites
+    const number = (id: string) => id.replace('WS-', '')
+    const { unmount } = renderMobileWorld(
+      `/world?level=globe&near=${number(a.siteId)}.${number(b.siteId)}`
+    )
+    const list = await screen.findByTestId('mobile-world-individual-sites')
+    expect(list.children).toHaveLength(2)
+    unmount()
+    const route = shownWorldRoutes[0]
+    renderMobileWorld(`/world?level=globe&site=${route.legacyId}`)
+    const routes = await screen.findByTestId('mobile-world-individual-routes')
+    expect(routes.children).toHaveLength(1)
+    expect(routes).toHaveTextContent(route.name)
+  })
+
+  it('finds a route from the search of the Sites list', async () => {
+    renderMobileWorld('/world?level=globe&country=France')
+    fireEvent.change(await screen.findByRole('searchbox'), { target: { value: 'Dunant' } })
+    expect(screen.getByText('No site matches, but the routes do:')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Matching routes' })).toHaveTextContent('Dunant')
+  })
+
+  it('names the Community page as the site does, and says when a country is unknown', async () => {
+    const { unmount } = renderMobileWorld('/world?level=globe&country=France')
+    expect(await screen.findByRole('link', { name: 'Community' })).toHaveAttribute(
+      'href',
+      '/leaders?country=France'
+    )
+    unmount()
+    renderMobileWorld('/world?level=globe&country=Atlantis')
+    expect(await screen.findByTestId('mobile-world-sites-filter-banner')).toHaveTextContent(
+      'This link names a country that is not on the Globe.'
+    )
+    expect(screen.queryByRole('link', { name: 'Timeline' })).not.toBeInTheDocument()
+  })
+
+  it('lists an organization with several kinds of site once, and opens the other records', async () => {
+    renderMobileWorld('/world?level=globe&mode=quantum&country=Brazil')
+    fireEvent.change(await screen.findByRole('searchbox'), { target: { value: 'IX.br' } })
+    const list = screen.getByTestId('mobile-world-individual-sites')
+    expect(list.children).toHaveLength(1)
+    expect(list).toHaveTextContent('Also on the Globe as')
+    const heading = list.querySelector('h2')!.textContent
+    const other = list.querySelector<HTMLButtonElement>('[data-also-listed] button')!
+    const kind = other.textContent!
+    fireEvent.click(other)
+    await waitFor(() =>
+      expect(screen.getByTestId('mobile-world-individual-sites')).toHaveTextContent(kind)
+    )
+    expect(
+      screen.getByTestId('mobile-world-individual-sites').querySelector('h2')
+    ).not.toHaveTextContent(heading!)
+    expect(screen.getByRole('radio', { name: 'Quantum' })).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it('shows a port’s source in its own words, never our note on how ports were chosen', async () => {
+    renderMobileWorld('/world?level=globe&site=container-port-tanger-med')
+    const list = await screen.findByTestId('mobile-world-individual-sites')
+    expect(list).not.toHaveTextContent('selected from')
+    expect(list).toHaveTextContent(
+      /What the source says: “The four container terminals at Tanger Med/
+    )
+  })
+
+  it('says plainly where a kind of place has no AI-assisted attack scene', async () => {
+    renderMobileWorld('/world?level=globe&mode=ai')
+    await screen.findByRole('tablist', { name: 'World views' })
+    expect(
+      screen.getAllByText(/^The Hub has no AI-assisted attack scene for this kind of place\./)
+        .length
+    ).toBeGreaterThan(2)
+  })
+
   it('matches physical site country rather than vendor HQ or partial substring', () => {
     const usSite = shownWorldSites.find(
       (s) => s.layer !== 'migrate-hq' && /\bUSA\b|United States/i.test(s.place)
@@ -263,6 +353,37 @@ describe('MobileWorldView (phone World UX)', () => {
       expect(matchesCountry(nigeriaSite, 'Nigeria')).toBe(true)
       expect(matchesCountry(nigeriaSite, 'Niger')).toBe(false)
     }
+  })
+
+  it.each([
+    ['stop=13', /Stop 11 of 11/, 'Car'],
+    ['stop=street-car', /Stop 11 of 11/, 'Car'],
+    ['stop=3', /Stop 1 of 11/, 'Government'],
+    ['stop=14', /Tour complete/, 'critical stops visited'],
+  ])('opens the tour at the place a saved link names (%s)', async (stop, where, heading) => {
+    renderMobileWorld(`/world?tab=tour&${stop}`)
+    await screen.findByRole('tablist', { name: 'World views' })
+    expect(screen.getByText(where)).toBeInTheDocument()
+    expect(
+      document.querySelector('[data-mobile-world-tour] h2')?.textContent?.toLowerCase()
+    ).toContain(heading.toLowerCase())
+    const untold = document.querySelector('[data-tour-untold="MEDIA-002"]')
+    if (stop === 'stop=14') expect(untold).toHaveTextContent(/One Critical attack is not on the/)
+    else expect(untold).toBeNull()
+  })
+
+  it.each([
+    ['12', /Cinema/],
+    ['4', /Hospital/],
+    ['hospital-pharmacy', /Hospital/],
+  ])('opens the place itself for a link to a stop it once was (%s)', async (stop, name) => {
+    renderMobileWorld(`/world?tab=tour&stop=${stop}`)
+    const sheet = await screen.findByTestId('mobile-world-building-sheet')
+    expect(sheet).toHaveTextContent(name)
+    expect(screen.getByRole('tab', { name: 'Places', hidden: true })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
   })
 
   it('preserves Critical Threats Tour progress when switching tabs', async () => {

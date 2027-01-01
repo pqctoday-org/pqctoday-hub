@@ -2,8 +2,8 @@
 // Phone Sites & Routes directory (Globe equivalent): lists real-world infrastructure layers from
 // globeCrypto, standalone Hub record cards from globeRecordCards, all shown sites & routes from
 // worldSourcesData with quote provenance, and a Country Presence switcher — honoring ?sites=,
-// ?country=, ?vendor=, ?site=, and ?layer= without loading the 3.5 MB 3D Globe iframe on phones.
-import { useMemo, useState } from 'react'
+// ?country=, ?vendor=, ?site=, ?near= and ?layer= without loading the 3.5 MB 3D Globe iframe on phones.
+import { Fragment, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, ArrowUpRight, Globe, MapPin, Route, Search, ShieldCheck } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -18,6 +18,7 @@ import {
   shownWorldSites,
   worldSources,
   type WorldRoute,
+  type WorldSite,
   type WorldSource,
 } from '@/data/worldSourcesData'
 import { ALL_BUILDINGS } from '../cityBuildings'
@@ -33,9 +34,13 @@ import {
   matchesCountry,
   normalizeCountryToken,
   placeHubLinks,
+  routeDetail,
+  routeReaches,
+  samePlaceRecords,
   siteDisplayName,
 } from '../globePlaceNames'
-import { countryLine, globePlace } from '../globePlaces'
+import { sourceStatement, withoutMapNotes } from '../globeMapNotes'
+import { countryLine, globePlace, NO_AI_SCENE, type PlaceScene } from '../globePlaces'
 import { CountryFlag } from '@/components/common/CountryFlag'
 import { globeRecordCards } from '../globeRecordCards'
 import { GLOBE_COUNTRIES } from '../worldCoverage'
@@ -46,16 +51,20 @@ interface MobileWorldSitesProps {
   sitesOf: string | null
   country: string | null
   vendor: string | null
+  /** A place's id or a route's. */
   site: string | null
+  /** The places of one numbered marker of the Globe: "0127.0128". */
+  near?: string | null
   layer: string | null
   onSelectCountry?: (country: string | null) => void
   onClearSitesFilter: () => void
   onOpenBuilding: (buildingId: string) => void
+  onOpenSite: (siteId: string) => void
 }
 
 function outcomeText(layer: GlobeLayerCrypto, mode: BreakMode): string | undefined {
   const o = layer[mode]
-  if (!o) return undefined
+  if (!o) return mode === 'ai' ? NO_AI_SCENE : undefined
   return `${o.indicator}. ${o.impact}`
 }
 
@@ -141,17 +150,71 @@ function PlaceUses({ uses }: { uses: GlobeUse[] }) {
   )
 }
 
-/** What the Hub's records say about one place or route: the same facts the Globe's card shows. */
-function PlaceRecord({ recordId }: { recordId: string }) {
+/** What the chosen mode shows at a place: the scene, who gains, how exposed it is, the sources. */
+function SceneBlock({ scene }: { scene: PlaceScene }) {
+  if (!scene.text && !scene.exposure) return null
+  return (
+    <div className="space-y-1 rounded-lg border border-border bg-background p-2" data-place-scene>
+      <p className="font-semibold text-foreground">{scene.title}</p>
+      {scene.illustrative && (
+        <p className="text-fg2">Illustrative scenario, not a report about this place:</p>
+      )}
+      {scene.text && <p className="text-foreground">{scene.text}</p>}
+      {scene.gain && <p className="text-foreground">Who gains: {scene.gain}</p>}
+      {scene.exposure && <p className="text-foreground">{scene.exposure}</p>}
+      {scene.sources && scene.sources.length > 0 && (
+        <p className="text-fg2">
+          {scene.sources.length === 1 ? 'Source: ' : 'Sources: '}
+          {scene.sources.map((src, i) => (
+            <Fragment key={src.href}>
+              {i > 0 && '; '}
+              <a
+                href={src.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-primary hover:underline"
+              >
+                {src.label}
+              </a>
+            </Fragment>
+          ))}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** What the Hub's records say about one place or route: the same facts, in the same order, as the
+ *  Globe's card. In the quantum and AI views the scene comes first. */
+function PlaceRecord({ recordId, mode }: { recordId: string; mode: BreakMode }) {
   const place = globePlace(recordId)
   if (!place) return null
+  // eslint-disable-next-line security/detect-object-injection -- mode is one of three fixed words
+  const scene = place.scenes[mode]
+  const normal = mode === 'normal'
   return (
     <div className="space-y-1.5 text-xs">
-      <p className="text-foreground">{place.why}</p>
+      <h3 className="type-eyebrow">{scene.heading}</h3>
+      {!normal && (
+        <>
+          <p className="text-foreground">{place.what}</p>
+          <SceneBlock scene={scene} />
+        </>
+      )}
+      <p className="text-foreground">
+        {normal ? place.why : place.why.replace(`${place.what} `, '')}
+      </p>
+      {normal && <SceneBlock scene={scene} />}
       <Expander title="Services, threats and deadlines" compact>
         <div className="mt-1 space-y-2 text-xs">
           <p className="text-fg2">{place.general}</p>
           {place.uses.length > 0 && <PlaceUses uses={place.uses} />}
+          {place.total > place.uses.length && (
+            <p className="text-fg2">
+              {place.total - place.uses.length} more{' '}
+              {place.total - place.uses.length === 1 ? 'service' : 'services'} in the City.
+            </p>
+          )}
           {place.elsewhere && (
             <>
               <p className="font-semibold text-foreground">{place.elsewhere.label}</p>
@@ -159,14 +222,17 @@ function PlaceRecord({ recordId }: { recordId: string }) {
             </>
           )}
           {place.deadline && (
-            <p className="text-fg2">
-              <span className="font-semibold text-foreground">
-                Next post-quantum deadline on record here:
-              </span>{' '}
-              <Link to={place.deadline.href} className="text-primary hover:underline">
-                {place.deadline.text}
-              </Link>
-            </p>
+            <div className="space-y-1 text-fg2">
+              <p>
+                <span className="font-semibold text-foreground">
+                  Next post-quantum deadline on record here:
+                </span>{' '}
+                <Link to={place.deadline.href} className="text-primary hover:underline">
+                  {place.deadline.text}
+                </Link>
+              </p>
+              {place.deadline.note && <p>{place.deadline.note}</p>}
+            </div>
           )}
           {place.threats.length > 0 ? (
             <>
@@ -199,7 +265,145 @@ function PlaceRecord({ recordId }: { recordId: string }) {
   )
 }
 
+interface ItemProps {
+  mode: BreakMode
+  onOpenBuilding: (buildingId: string) => void
+}
+
+/** What the record says about the place, or what its source says: never a note of our own. */
+function RecordLine({
+  recordId,
+  detail,
+  claim,
+}: {
+  recordId: string
+  detail: string
+  claim: string
+}) {
+  const { says, quote } = sourceStatement(recordId, claim)
+  if (withoutMapNotes(detail) || says)
+    return <p className="text-xs text-foreground">{withoutMapNotes(detail) || says}</p>
+  return quote ? (
+    <p className="text-xs text-foreground">
+      <span className="font-semibold">What the source says:</span> &ldquo;{quote}&rdquo;
+    </p>
+  ) : null
+}
+
+/** One place in the list. */
+function SiteItem({
+  site: s,
+  mode,
+  onOpenBuilding,
+  onOpenSite,
+}: ItemProps & { site: WorldSite; onOpenSite: (siteId: string) => void }) {
+  const others = samePlaceRecords(s).filter((o) => o !== s)
+  // In the quantum and AI views the scene comes before the record's own line.
+  const claim = <RecordLine recordId={s.siteId} detail={s.detail} claim={s.claim} />
+  const link = GLOBE_LAYER_LINKS[s.layer]
+  const building = link ? ALL_BUILDINGS.find((b) => b.id === link.building) : undefined
+  return (
+    <li className="min-w-0 space-y-1.5 rounded-2xl border border-border bg-card p-3">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="type-block-title text-foreground">{siteDisplayName(s)}</h2>
+          <p className="flex items-center gap-1 text-xs text-fg2">
+            <MapPin className="h-3 w-3 shrink-0" aria-hidden />
+            {s.place}
+          </p>
+        </div>
+        <TagChip>{layerLabel(s.layer)}</TagChip>
+      </div>
+
+      {mode === 'normal' && claim}
+
+      <PlaceRecord recordId={s.siteId} mode={mode} />
+      {mode !== 'normal' && claim}
+
+      {others.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs" data-also-listed>
+          <span className="font-semibold text-foreground">Also on the Globe as</span>
+          {others.map((o) => (
+            <Button
+              key={o.siteId}
+              type="button"
+              variant="link"
+              className="h-auto p-0 text-xs font-bold"
+              onClick={() => onOpenSite(o.siteId)}
+            >
+              {layerLabel(o.layer)}
+            </Button>
+          ))}
+        </div>
+      )}
+
+      <RecordProvenance recordId={s.siteId} illustrative={s.illustrative} />
+
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        {building && (
+          <Button
+            type="button"
+            variant="link"
+            className="h-auto gap-1 p-0 text-xs font-bold"
+            onClick={() => onOpenBuilding(building.id)}
+          >
+            Open {building.name} in City
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Button>
+        )}
+        {placeHubLinks(s).map((l) => (
+          <Link
+            key={l.href}
+            to={l.href}
+            className="text-xs font-semibold text-primary hover:underline"
+          >
+            {l.label}
+          </Link>
+        ))}
+      </div>
+    </li>
+  )
+}
+
+/** One route in the list. */
+function RouteItem({ route: r, mode, onOpenBuilding }: ItemProps & { route: WorldRoute }) {
+  const link = GLOBE_LAYER_LINKS[r.layer]
+  const building = link ? ALL_BUILDINGS.find((b) => b.id === link.building) : undefined
+  return (
+    <li className="min-w-0 space-y-1.5 rounded-2xl border border-border bg-card p-3">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="type-block-title text-foreground">{r.name}</h2>
+          <p className="flex items-center gap-1 text-xs text-fg2">
+            <Route className="h-3 w-3 shrink-0" aria-hidden />
+            {layerLabel(r.layer)}
+          </p>
+        </div>
+        <TagChip>Corridor</TagChip>
+      </div>
+      <RecordLine recordId={r.routeId} detail={routeDetail(r)} claim={r.claim} />
+      <PlaceRecord recordId={r.routeId} mode={mode} />
+      <RecordProvenance recordId={r.routeId} illustrative={r.illustrative} />
+      {building && (
+        <div className="pt-1">
+          <Button
+            type="button"
+            variant="link"
+            className="h-auto gap-1 p-0 text-xs font-bold"
+            onClick={() => onOpenBuilding(building.id)}
+          >
+            Open {building.name} in City
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Button>
+        </div>
+      )}
+    </li>
+  )
+}
+
 const PAGE_SIZE = 40
+/** Matching routes shown under a search's sites; the rest are one tap away. */
+const ROUTES_WITH_SITES = 5
 
 type SitesSubView = 'layers' | 'sites' | 'routes'
 
@@ -209,22 +413,33 @@ export function MobileWorldSites({
   country,
   vendor,
   site,
+  near = null,
   layer,
   onSelectCountry,
   onClearSitesFilter,
   onOpenBuilding,
+  onOpenSite,
 }: MobileWorldSitesProps) {
   const layers = useMemo(() => globeCrypto(loadIndustryLandscape().useCases), [])
   const records = useMemo(() => globeRecordCards(), [])
 
-  const hasSiteLevelFilter = Boolean(country || vendor || site)
-  const filterKey = `${country ?? ''}|${vendor ?? ''}|${site ?? ''}`
+  const linkedRoute = site
+    ? shownWorldRoutes.find((r) => r.routeId === site || r.legacyId === site)
+    : undefined
+  const nearIds = useMemo(
+    () => (near ? new Set(near.split('.').map((n) => `WS-${n}`)) : null),
+    [near]
+  )
+  const hasSiteLevelFilter = Boolean(country || vendor || site || near)
+  const filterKey = `${country ?? ''}|${vendor ?? ''}|${site ?? ''}|${near ?? ''}`
   const [viewChoice, setViewChoice] = useState<{ key: string; view: SitesSubView } | null>(null)
   const subView: SitesSubView =
     viewChoice && viewChoice.key === filterKey
       ? viewChoice.view
       : hasSiteLevelFilter
-        ? 'sites'
+        ? linkedRoute
+          ? 'routes'
+          : 'sites'
         : 'layers'
   const [query, setQuery] = useState('')
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
@@ -247,40 +462,50 @@ export function MobileWorldSites({
 
   const filteredSites = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return shownWorldSites.filter((s) => {
+    const matching = shownWorldSites.filter((s) => {
       if (allowedLayerKeys && !allowedLayerKeys.has(s.layer)) return false
       if (site && s.siteId !== site && s.legacyId !== site) return false
+      if (nearIds && !nearIds.has(s.siteId)) return false
       if (vendor && s.vendorId !== vendor) return false
       if (country && !matchesCountry(s, country)) return false
       if (q) {
         const hay =
-          `${siteDisplayName(s)} ${s.place} ${layerLabel(s.layer)} ${s.claim}`.toLowerCase()
+          `${siteDisplayName(s)} ${s.place} ${layerLabel(s.layer)} ${withoutMapNotes(s.claim)}`.toLowerCase()
         if (!hay.includes(q)) return false
       }
       return true
     })
-  }, [allowedLayerKeys, site, vendor, country, query])
+    // One organization at one place is one entry, whatever kinds of site it is.
+    const seen = new Set<WorldSite[]>()
+    return matching.filter((s) => {
+      const group = samePlaceRecords(s)
+      if (seen.has(group)) return false
+      seen.add(group)
+      return true
+    })
+  }, [allowedLayerKeys, site, nearIds, vendor, country, query])
 
   const filteredRoutes = useMemo(() => {
     const q = query.trim().toLowerCase()
     return shownWorldRoutes.filter((r: WorldRoute) => {
       if (allowedLayerKeys && !allowedLayerKeys.has(r.layer)) return false
-      if (country) {
-        const target = (normalizeCountryToken(country) ?? country).toLowerCase()
-        const hay = `${r.name} ${r.claim}`.toLowerCase()
-        if (!hay.includes(target)) return false
-      }
+      if (site && r.routeId !== site && r.legacyId !== site) return false
+      // A link to a company or to a numbered marker names places, never a route.
+      if (vendor || nearIds) return false
+      if (country && !routeReaches(r.routeId, country)) return false
       if (q) {
-        const hay = `${r.name} ${layerLabel(r.layer)} ${r.claim}`.toLowerCase()
+        const hay =
+          `${r.name} ${routeDetail(r)} ${layerLabel(r.layer)} ${withoutMapNotes(r.claim)}`.toLowerCase()
         if (!hay.includes(q)) return false
       }
       return true
     })
-  }, [allowedLayerKeys, country, query])
+  }, [allowedLayerKeys, site, nearIds, vendor, country, query])
 
   const canonicalCountry = country ? (normalizeCountryToken(country) ?? country) : null
   const filterBuildingName = sitesOf ? ALL_BUILDINGS.find((b) => b.id === sitesOf)?.name : undefined
   const vendorRecord = vendor ? vendorMap.get(vendor) : undefined
+  const knownCountry = !canonicalCountry || GLOBE_COUNTRIES.has(canonicalCountry)
   const siteRecord = site
     ? shownWorldSites.find((s) => s.siteId === site || s.legacyId === site)
     : undefined
@@ -289,21 +514,31 @@ export function MobileWorldSites({
       ? timelineData.find((c) => c.countryName === canonicalCountry)?.flagCode
       : undefined
   const activeBanner =
-    filterBuildingName || canonicalCountry || vendor || site || layer
+    filterBuildingName || canonicalCountry || vendor || site || near || layer
       ? {
           text: filterBuildingName
             ? `Showing sites like ${filterBuildingName}.`
             : site
               ? siteRecord
                 ? `Showing ${siteDisplayName(siteRecord)}, ${siteRecord.place}.`
-                : 'This place is not on the Globe.'
-              : vendor
-                ? `Showing sites for ${vendorRecord?.vendorDisplayName || vendorRecord?.vendorName || vendor}.`
-                : canonicalCountry
-                  ? `Showing sites in ${canonicalCountry} (${filteredSites.length}).`
-                  : `Showing layer: ${layerLabel(layer!)}.`,
+                : linkedRoute
+                  ? `Showing ${linkedRoute.name}.`
+                  : 'This link names a place that is not on the Globe.'
+              : near
+                ? filteredSites.length
+                  ? `Showing ${filteredSites.length} places that share one marker on the Globe.`
+                  : 'This link names a place that is not on the Globe.'
+                : vendor
+                  ? `Showing sites for ${vendorRecord?.vendorDisplayName || vendorRecord?.vendorName || vendor}.`
+                  : !knownCountry
+                    ? 'This link names a country that is not on the Globe.'
+                    : canonicalCountry
+                      ? `Showing sites in ${canonicalCountry} (${filteredSites.length}).`
+                      : `Showing layer: ${layerLabel(layer!)}.`,
         }
       : null
+
+  const alsoRoutes = query.trim() !== '' && filteredRoutes.length > 0
 
   const countryItems = useMemo(
     () => [...GLOBE_COUNTRIES].sort((a, b) => a.localeCompare(b)).map((c) => ({ id: c, label: c })),
@@ -333,8 +568,10 @@ export function MobileWorldSites({
               Show everything
             </Button>
           </div>
-          {canonicalCountry && !siteRecord && <p>{countryLine(canonicalCountry)}</p>}
-          {canonicalCountry && (
+          {canonicalCountry && knownCountry && !siteRecord && (
+            <p>{countryLine(canonicalCountry)}</p>
+          )}
+          {canonicalCountry && knownCountry && (
             <div className="flex flex-wrap gap-3 text-xs">
               <Link
                 to={`/timeline?country=${encodeURIComponent(canonicalCountry)}`}
@@ -352,7 +589,7 @@ export function MobileWorldSites({
                 to={`/leaders?country=${encodeURIComponent(canonicalCountry)}`}
                 className="font-semibold text-primary hover:underline"
               >
-                Leaders
+                Community
               </Link>
             </div>
           )}
@@ -414,8 +651,8 @@ export function MobileWorldSites({
             }}
             placeholder={
               subView === 'routes'
-                ? 'Search submarine cables & shipping routes…'
-                : 'Search sites, places, layers…'
+                ? 'Search routes: cables, pipelines, railways…'
+                : 'Search sites and routes…'
             }
             className="type-field min-h-touch w-full rounded-xl border border-border bg-card pl-9 pr-3 text-foreground placeholder:text-fg2 focus-visible:outline-2 focus-visible:outline-ring"
           />
@@ -425,66 +662,26 @@ export function MobileWorldSites({
       {subView === 'sites' && (
         <div className="space-y-2.5">
           {filteredSites.length === 0 ? (
-            <p className="rounded-xl border border-border bg-card p-3 text-xs text-fg2">
-              No verified sites match this filter.
+            <p
+              className="rounded-xl border border-border bg-card p-3 text-xs text-fg2"
+              role="status"
+            >
+              {alsoRoutes
+                ? 'No site matches, but the routes do:'
+                : 'No site or route on the Globe matches.'}
             </p>
           ) : (
             <>
               <ul className="grid grid-cols-1 gap-2.5" data-testid="mobile-world-individual-sites">
-                {filteredSites.slice(0, visibleCount).map((s) => {
-                  const link = GLOBE_LAYER_LINKS[s.layer]
-                  const building = link
-                    ? ALL_BUILDINGS.find((b) => b.id === link.building)
-                    : undefined
-                  return (
-                    <li
-                      key={s.siteId}
-                      className="min-w-0 space-y-1.5 rounded-2xl border border-border bg-card p-3"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <h2 className="type-block-title text-foreground">{siteDisplayName(s)}</h2>
-                          <p className="flex items-center gap-1 text-xs text-fg2">
-                            <MapPin className="h-3 w-3 shrink-0" aria-hidden />
-                            {s.place}
-                          </p>
-                        </div>
-                        <TagChip>{layerLabel(s.layer)}</TagChip>
-                      </div>
-
-                      {(s.detail || s.claim) && (
-                        <p className="text-xs text-foreground">{s.detail || s.claim}</p>
-                      )}
-
-                      <PlaceRecord recordId={s.siteId} />
-
-                      <RecordProvenance recordId={s.siteId} illustrative={s.illustrative} />
-
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                        {building && (
-                          <Button
-                            type="button"
-                            variant="link"
-                            className="h-auto gap-1 p-0 text-xs font-bold"
-                            onClick={() => onOpenBuilding(building.id)}
-                          >
-                            Open {building.name} in City
-                            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                          </Button>
-                        )}
-                        {placeHubLinks(s).map((l) => (
-                          <Link
-                            key={l.href}
-                            to={l.href}
-                            className="text-xs font-semibold text-primary hover:underline"
-                          >
-                            {l.label}
-                          </Link>
-                        ))}
-                      </div>
-                    </li>
-                  )
-                })}
+                {filteredSites.slice(0, visibleCount).map((s) => (
+                  <SiteItem
+                    key={s.siteId}
+                    site={s}
+                    mode={mode}
+                    onOpenBuilding={onOpenBuilding}
+                    onOpenSite={onOpenSite}
+                  />
+                ))}
               </ul>
 
               {visibleCount < filteredSites.length && (
@@ -501,6 +698,31 @@ export function MobileWorldSites({
               )}
             </>
           )}
+          {alsoRoutes && (
+            <section className="space-y-2.5" aria-label="Matching routes">
+              <h2 className="type-eyebrow pt-2">Routes that match ({filteredRoutes.length})</h2>
+              <ul className="grid grid-cols-1 gap-2.5">
+                {filteredRoutes.slice(0, ROUTES_WITH_SITES).map((r) => (
+                  <RouteItem
+                    key={r.routeId}
+                    route={r}
+                    mode={mode}
+                    onOpenBuilding={onOpenBuilding}
+                  />
+                ))}
+              </ul>
+              {filteredRoutes.length > ROUTES_WITH_SITES && (
+                <RoleButton
+                  type="button"
+                  emphasis="quiet"
+                  dense
+                  onClick={() => setViewChoice({ key: filterKey, view: 'routes' })}
+                >
+                  Show all {filteredRoutes.length} matching routes
+                </RoleButton>
+              )}
+            </section>
+          )}
         </div>
       )}
 
@@ -508,51 +730,13 @@ export function MobileWorldSites({
         <div className="space-y-2.5">
           {filteredRoutes.length === 0 ? (
             <p className="rounded-xl border border-border bg-card p-3 text-xs text-fg2">
-              No verified routes match this filter.
+              No route on the Globe matches.
             </p>
           ) : (
             <ul className="grid grid-cols-1 gap-2.5" data-testid="mobile-world-individual-routes">
-              {filteredRoutes.map((r) => {
-                const link = GLOBE_LAYER_LINKS[r.layer]
-                const building = link
-                  ? ALL_BUILDINGS.find((b) => b.id === link.building)
-                  : undefined
-                return (
-                  <li
-                    key={r.routeId}
-                    className="min-w-0 space-y-1.5 rounded-2xl border border-border bg-card p-3"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <h2 className="type-block-title text-foreground">{r.name}</h2>
-                        <p className="flex items-center gap-1 text-xs text-fg2">
-                          <Route className="h-3 w-3 shrink-0" aria-hidden />
-                          {layerLabel(r.layer)}
-                        </p>
-                      </div>
-                      <TagChip>Corridor</TagChip>
-                    </div>
-                    {(r.detail || r.claim) && (
-                      <p className="text-xs text-foreground">{r.detail || r.claim}</p>
-                    )}
-                    <PlaceRecord recordId={r.routeId} />
-                    <RecordProvenance recordId={r.routeId} illustrative={r.illustrative} />
-                    {building && (
-                      <div className="pt-1">
-                        <Button
-                          type="button"
-                          variant="link"
-                          className="h-auto gap-1 p-0 text-xs font-bold"
-                          onClick={() => onOpenBuilding(building.id)}
-                        >
-                          Open {building.name} in City
-                          <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                        </Button>
-                      </div>
-                    )}
-                  </li>
-                )
-              })}
+              {filteredRoutes.map((r) => (
+                <RouteItem key={r.routeId} route={r} mode={mode} onOpenBuilding={onOpenBuilding} />
+              ))}
             </ul>
           )}
         </div>
@@ -653,6 +837,7 @@ export function MobileWorldSites({
                     <h2 className="type-block-title text-foreground">{fullTitle}</h2>
                     <TagChip>Hub record</TagChip>
                   </div>
+                  {mode === 'ai' && <p className="text-xs text-foreground">{card.noAi}</p>}
                   {card.lead.map((line) => (
                     <p key={line} className="text-xs text-fg2">
                       {line}

@@ -5,7 +5,7 @@ import { timelineData } from '@/data/timelineData'
 import { shownWorldRoutes, shownWorldSites } from '@/data/worldSourcesData'
 import { GLOBE_LAYER_LINKS } from './globeCrypto'
 import { recordCountries, siteDisplayName } from './globePlaceNames'
-import { countryLine, globePlace } from './globePlaces'
+import { countryLine, globePlace, WIDER_SYSTEMS } from './globePlaces'
 
 const YEAR = 2026
 const sites = shownWorldSites.filter((s) => GLOBE_LAYER_LINKS[s.layer])
@@ -67,6 +67,82 @@ describe('what the Globe says about one place', () => {
       const said = text.filter((line) => /\bHNDL\b/.test(line))
       if (said.length) expect(said[0], s.siteId).toContain('HNDL (record now, decrypt later)')
     }
+  })
+})
+
+describe('what a place is', () => {
+  const textOf = (id: string) => globePlace(id, YEAR)!
+
+  it('never says that a system for several countries is in one', () => {
+    for (const [id, system] of Object.entries(WIDER_SYSTEMS)) {
+      const place = textOf(id)
+      expect(place.what, id).toContain(system.is)
+      if (!place.what.includes('based in'))
+        expect(place.what, id).not.toMatch(/ in (the )?[A-Z][a-z]+\.$/)
+    }
+    const t2 = textOf('banking-payments-t2-eurosystem-frankfurt-germany')
+    expect(t2.what).toContain('serves the euro area, not one country')
+    expect(t2.deadline?.text).toMatch(/^The European Union, /)
+  })
+
+  it('finds every such system: a payment or emergency record that speaks of several countries', () => {
+    const wide =
+      /cross-border|euro area|eurosystem|worldwide|countries|member states|participating states/i
+    const known = new Set(Object.keys(WIDER_SYSTEMS))
+    const missed = sites
+      .filter((s) => ['banking-payments', 'emergency-services'].includes(s.layer))
+      .filter((s) => wide.test(`${s.operator} ${s.claim} ${s.detail}`) && !known.has(s.legacyId))
+      .map((s) => `${s.legacyId}: ${s.claim}`)
+    expect(missed).toEqual([])
+  })
+
+  it('names services with the words of the list beneath', () => {
+    for (const s of sites) {
+      const place = textOf(s.siteId)
+      const quoted = [...place.why.matchAll(/“([^”]+)”/g)].map((m) => m[1])
+      const plain = (text: string) => text.replace(' (record now, decrypt later)', '')
+      const listed = [...place.uses, ...(place.elsewhere?.uses ?? [])].map((u) => plain(u.label))
+      for (const name of quoted) expect(listed, s.siteId).toContain(plain(name))
+    }
+  })
+
+  it('gives each mode its own heading and scene', () => {
+    for (const s of sites) {
+      const { scenes } = textOf(s.siteId)
+      expect(scenes.normal.heading).toBe('Protected by cryptography')
+      expect(scenes.ai.heading).toBe('How attackers could use AI')
+      expect(scenes.quantum.heading).toBe('What a quantum computer could break')
+      for (const mode of ['quantum', 'ai'] as const) {
+        // eslint-disable-next-line security/detect-object-injection
+        const scene = scenes[mode]
+        expect(scene.text ?? scene.exposure, `${s.siteId} ${mode}`).toBeTruthy()
+      }
+    }
+  })
+
+  it('says plainly where there is no AI-assisted attack scene', () => {
+    for (const s of sites) {
+      const { ai } = textOf(s.siteId).scenes
+      if (ai.illustrative) continue
+      expect(ai.title, s.siteId).toBe('No AI-assisted attack scene here')
+      expect(ai.text, s.siteId).toMatch(/no AI-assisted attack scene|so it is not shown here/)
+    }
+  })
+
+  it('explains a deadline that is not the first one on the country’s card', () => {
+    let explained = 0
+    for (const s of sites) {
+      const { deadline } = textOf(s.siteId)
+      const [country] = recordCountries(s)
+      if (!deadline || !country || WIDER_SYSTEMS[s.legacyId]) continue
+      const first = /is (\d{4}): “/.exec(countryLine(country, {}, YEAR))?.[1]
+      const own = /, (\d{4}): /.exec(deadline.text)![1]
+      if (first !== own) {
+        explained++
+        expect(deadline.note, s.siteId).toBeTruthy()
+      }
+    }
+    expect(explained).toBeGreaterThan(0)
   })
 })
 

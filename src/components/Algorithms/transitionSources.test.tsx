@@ -98,7 +98,7 @@ describe('sources of a transition row', () => {
     const labels = (d: ReturnType<typeof dateSource>) =>
       d.kind === 'document' ? (d.parts ?? []).map((p) => p.source.label) : []
     const present = {
-      'SHA-1': ['NIST IR 8547'],
+      'SHA-1': ['NIST IR 8547', 'NIST SP 800-131A (January 2011)'],
       'SHA-1 (HMAC)': ['NIST IR 8547'],
       'SHA-256': ['NIST SP 800-131A Rev. 2', 'NIST IR 8547'],
       'AES-128': ['NIST IR 8547', 'NSA CNSA 2.0 FAQ'],
@@ -114,9 +114,10 @@ describe('sources of a transition row', () => {
         )
       }
     }
-    // No Library document carries the two signature years.
+    // The 2011 document carries the two signature years, so nothing is left unsourced.
     const sha1 = date('SHA-1')
-    expect(sha1.kind === 'document' && sha1.gap).toMatch(/2011 and 2013 is not recorded/)
+    expect(sha1.kind).toBe('document')
+    expect(sha1.kind === 'document' && sha1.gap).toBeFalsy()
 
     // Words that say more than the document: no source, until the words themselves change.
     const proposed = {

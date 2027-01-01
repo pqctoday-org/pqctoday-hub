@@ -42,6 +42,8 @@ describe('the stops of the Critical threats tour', () => {
             threatCount={1}
             underwayCount={0}
             leftOut={0}
+            untold={[]}
+            nameOf={(id) => id}
             panelOpen={false}
             onBack={() => {}}
             onNext={() => {}}

@@ -139,6 +139,8 @@ describe('the tour card', () => {
           threatCount={1}
           underwayCount={0}
           leftOut={0}
+          untold={[]}
+          nameOf={(id) => id}
           panelOpen={false}
           onBack={() => {}}
           onNext={() => {}}
@@ -150,6 +152,40 @@ describe('the tour card', () => {
     expect(screen.getByRole('region', { name: 'Critical threats tour' })).toHaveFocus()
     escape()
     expect(leave).toHaveBeenCalledOnce()
+  })
+
+  it('leaves Back and Next to an open story, and keeps its own text and way out', () => {
+    const card = (storyOpen: boolean) => (
+      <MemoryRouter>
+        <TourCard
+          index={1}
+          total={3}
+          threatCount={3}
+          underwayCount={0}
+          leftOut={0}
+          untold={[]}
+          nameOf={(id) => id}
+          stop={{ buildingId: 'bank', threats: [], underway: [] }}
+          buildingName="Bank"
+          panelOpen="story"
+          storyOpen={storyOpen}
+          onBack={() => {}}
+          onNext={() => {}}
+          onSelectStop={() => {}}
+          onLeave={() => {}}
+          openStory={() => {}}
+        />
+      </MemoryRouter>
+    )
+    const { rerender } = render(card(false))
+    expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next stop' })).toBeInTheDocument()
+    rerender(card(true))
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Next stop' })).toBeNull()
+    expect(screen.queryByRole('group', { name: 'Tour stops' })).toBeNull()
+    expect(screen.getByText(/stop 2 of 3/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Leave tour' })).toBeInTheDocument()
   })
 })
 
@@ -172,6 +208,33 @@ describe('the building panel', () => {
     expect(total).toBeGreaterThan(1)
     fireEvent.click(toggle)
     expect(screen.getAllByRole('button', { name: /^See what happens/ })).toHaveLength(total + 1)
+  })
+
+  it('says plainly that a place has no AI story, and links the reported cases for it', () => {
+    for (const mode of ['normal', 'quantum', 'ai'] as const) {
+      const { unmount } = show({ id: 'cinema-broadcaster', mode })
+      const note = screen.getByRole('region', { name: 'AI attacks at a place like this' })
+      expect(note).toHaveTextContent('We have no story about an AI-assisted attack at this place.')
+      const links = within(note).getAllByRole('link')
+      expect(links).toHaveLength(2)
+      for (const l of links)
+        expect(l).toHaveAttribute('href', expect.stringMatching(/side=ai&open=AI-MEDI-/))
+      unmount()
+    }
+    show({ id: 'launch-site' })
+    expect(
+      screen.getByRole('region', { name: 'AI attacks at a place like this' })
+    ).toHaveTextContent('lists no reported AI case')
+  })
+
+  it('says nothing of the kind where there is an AI story', () => {
+    show({ mode: 'ai' })
+    expect(screen.queryByRole('region', { name: 'AI attacks at a place like this' })).toBeNull()
+  })
+
+  it('says on the cinema’s own attack why no story tells it', () => {
+    show({ id: 'cinema-broadcaster', mode: 'quantum' })
+    expect(screen.getByText(/^We tell no story about this attack\./)).toBeInTheDocument()
   })
 
   it('offers a story at the top of every building that has one, in every view', () => {
@@ -310,9 +373,9 @@ describe('the phone tabs', () => {
     expect(tour).toHaveFocus()
     expect(tour).toHaveAttribute('tabindex', '0')
     fireEvent.click(screen.getByRole('button', { name: /^Jump to stop 3/ }))
-    await waitFor(() => expect(address()).toBe('?level=city&tab=tour&mode=quantum&stop=3'))
+    await waitFor(() => expect(address()).toBe('?level=city&tab=tour&mode=quantum&stop=bank'))
     fireEvent.keyDown(tour, { key: 'Home' })
-    await waitFor(() => expect(address()).toBe('?level=city&stop=3'))
+    await waitFor(() => expect(address()).toBe('?level=city&stop=bank'))
     expect(screen.getByRole('tab', { name: 'Places', selected: true })).toHaveFocus()
   })
 })

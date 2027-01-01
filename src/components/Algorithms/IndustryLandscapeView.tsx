@@ -423,12 +423,12 @@ const CLAIM_BASIS_LABEL: Record<PqcClaimBasis, { label: string; tone: string; he
   'in-progress': {
     label: 'In progress',
     tone: 'border-status-warning/40 bg-status-warning/10 text-status-warning',
-    help: 'An active draft, not yet final.',
+    help: 'Work on a standard for this use is under way, and none is final yet. The algorithms themselves may already be standardized.',
   },
   proposed: {
     label: 'Proposed',
     tone: 'border-status-error/40 bg-status-error/10 text-status-error',
-    help: 'A research paper or vendor proposal. No standards-track work — not a specification.',
+    help: 'Proposed for this use, but we found no standard, finished or in progress, that says how to do it here. The algorithms themselves may already be standardized.',
   },
   none: { label: '', tone: '', help: '' },
 }

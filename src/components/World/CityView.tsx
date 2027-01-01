@@ -2883,6 +2883,7 @@ export function CityView({
       {tour !== null && !cardOpen && (
         <TourCard
           panelOpen={sidePanel}
+          storyOpen={!!story}
           stop={stop}
           index={tour}
           total={tourStops.length}
@@ -2891,6 +2892,8 @@ export function CityView({
           threatCount={tourStops.reduce((n, s) => n + s.threats.length, 0)}
           underwayCount={tourStops.reduce((n, s) => n + s.underway.length, 0)}
           leftOut={facts.tourLeftOut}
+          untold={facts.tourUntold}
+          nameOf={nameOf}
           onBack={() => goTour(Math.max(0, tour - 1))}
           onNext={() => goTour(tour + 1)}
           onSelectStop={(idx) => goTour(idx)}

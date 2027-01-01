@@ -160,7 +160,7 @@ test('on a phone, a story link opens the story, and the tabs work with the arrow
   await page.keyboard.press('ArrowRight')
   await expect(page.getByRole('tab', { name: 'Tour' })).toBeFocused()
   await page.getByRole('button', { name: /^Jump to stop 3/ }).tap()
-  await expect(page).toHaveURL(/tab=tour&stop=3|stop=3&tab=tour/)
+  await expect(page).toHaveURL(/stop=bank/)
   await page.reload()
   await expect(page.getByText(/^Stop 3 of/i).first()).toBeVisible()
 })
