@@ -96,6 +96,9 @@ import {
   STREET_Y,
   LOT,
   RAIL_Z,
+  RING_GAP,
+  RING_REACH,
+  bufferStops,
   ROAD_MODELS,
   RIVER_MAX_Z,
   RIVER_MIN_Z,
@@ -788,6 +791,8 @@ export function CityView({
     scene.add(sleepers)
     for (const dz of [-0.5, 0.5])
       flat(railLen, 0.18, (railFrom + railTo) / 2, RAIL_Z + dz, 0.2, PALETTE.steel, 0.12)
+    for (const { w, d, h, x, y, z, part } of bufferStops(railFrom, railTo))
+      flat(w, d, x, z, y, PALETTE[BUFFER_COLOUR[part]], h)
     // The airport road leaves the town's south street and crosses the railway.
     const airport = ALL_BUILDINGS.find((b) => b.id === 'airport')
     const airportLot = lots.find((l) => l.buildingId === 'airport')
@@ -815,6 +820,12 @@ export function CityView({
     const groups = new Map<string, THREE.Group>()
     const rings = new Map<string, THREE.Mesh>()
     const ringMats = new Map<string, THREE.MeshStandardMaterial>()
+    /** The parts of a ring, and how much larger it is drawn round a place that a filter picks out. */
+    const ringFrames = new Map<
+      string,
+      { band: THREE.Mesh; gap: THREE.Mesh; w: number; d: number }
+    >()
+    const gapMat = paint(PALETTE.wall)
     const badges = new Map<string, THREE.Object3D[]>()
     const names = createNames({ camera, solids, view: mount, reducedMotion })
     let rocketRig: {
@@ -911,6 +922,21 @@ export function CityView({
       // The street beside a place does not open it.
       band.raycast = () => {}
       ringMesh.add(band)
+      // Between the coloured paving of a place picked out and its ring: without it the two are one patch.
+      const gap = new THREE.Mesh(
+        new THREE.BoxGeometry(lw + 2 * RING_GAP, 0.04, ld + 2 * RING_GAP),
+        gapMat
+      )
+      gap.position.y = band.position.y + 0.04
+      gap.raycast = () => {}
+      gap.visible = false
+      ringMesh.add(gap)
+      ringFrames.set(b.id, {
+        band,
+        gap,
+        w: (lw + 2 * RING_REACH) / (lw + 3.2),
+        d: (ld + 2 * RING_REACH) / (ld + 3.2),
+      })
       ringMesh.position.y = (KERB - 0.04) / 2
       ringMesh.visible = false
       rings.set(b.id, ringMesh)
@@ -1079,7 +1105,11 @@ export function CityView({
             showExposure ||
             (!faded &&
               ((f !== 'all' && (b.group === f || b.group === 'shared')) || (hi !== null && !soft)))
-          if (highlighted && activeFocusColor !== null) {
+          const picked = highlighted && activeFocusColor !== null
+          const frame = ringFrames.get(b.id)!
+          frame.gap.visible = picked
+          frame.band.scale.set(picked ? frame.w : 1, 1, picked ? frame.d : 1)
+          if (picked) {
             ringMat.color.set(activeFocusColor)
           } else if (showExposure) {
             const share = facts.exposure.get(b.id) ?? 0
@@ -2901,6 +2931,9 @@ export function CityView({
     </div>
   )
 }
+
+/** Each part of a buffer stop in its own colour. */
+const BUFFER_COLOUR = { bank: 'rail', post: 'steel', beam: 'quantum', stripe: 'wall' } as const
 
 /** Stylized electric passenger train (locomotive + 3 carriages) that runs along RAIL_Z. */
 function buildTrain(): THREE.Group {
