@@ -379,9 +379,9 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     useCaseId: 'id-national-eid',
     recordId: 'Mapping-Quantum-Threats-An-Engineering-Inventory-of-Cryptogr',
     cause:
-      'A future quantum computer recovers the RSA or ECDSA private key of the card issuer, letting the attacker forge a valid electronic identity card.',
+      'A future quantum computer recovers the RSA or ECDSA private key of the card issuer, letting the attackers forge a valid electronic identity card.',
     gain: {
-      actor: 'Fraudster',
+      actor: 'Attackers',
       gain: 'They pass as other people wherever the card is trusted, for identity fraud and to get round entry restrictions.',
     },
     steps: [
@@ -400,7 +400,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'attacker',
         title: 'The attackers make identity cards',
-        text: 'With the recovered signing key, the group makes identity cards that every system trusting that issuer accepts.',
+        text: 'With the recovered signing key, the attackers make identity cards that every system trusting that issuer accepts.',
         image: 'national_eid-attacker.webp',
       },
       {
@@ -441,7 +441,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'breach',
         title: 'An altered document checks out',
-        text: 'An altered document carries a signature that checks out.',
+        text: 'An altered document carries a signature that checks out. The check uses the signer’s public key, which anyone may have. From that public key, a quantum computer has worked out the private key that makes the signatures.',
         image: 'qualified_signature-breach.webp',
       },
       {
@@ -614,7 +614,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     useCaseId: 'id-emrtd-passport',
     recordId: 'ICAO-TAG-TRIP-5-WP-18',
     cause:
-      'A future quantum computer recovers the RSA or ECDSA signing key of the passport issuer, letting the attacker forge a passport chip that passes the automated gate.',
+      'A future quantum computer recovers the RSA or ECDSA signing key of the passport issuer, letting a forger make a passport chip that passes the automated gate.',
     gain: {
       actor: 'Forger',
       gain: 'They let people cross borders under false identities.',
@@ -629,13 +629,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'breach',
         title: 'A forged chip record passes',
-        text: 'A forged chip record passes the automated gate.',
+        text: 'A forged chip record passes the automated gate. The gates hold the issuing country’s public key, so that they can check its passports. From that public key, a quantum computer has worked out the private key that signs them.',
         image: 'passport_gate-breach.webp',
       },
       {
         phase: 'attacker',
-        title: 'The group signs passport chips',
-        text: 'With the issuer’s signing key, the attacker signs passport chips that border checks elsewhere accept as genuine.',
+        title: 'The forger signs passport chips',
+        text: 'With the issuer’s signing key, the forger signs passport chips that border checks elsewhere accept as genuine.',
         image: 'passport_gate-attacker.webp',
       },
       {
@@ -896,7 +896,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     useCaseId: 'cross-code-signing',
     recordId: 'INCD-Alert-1855-PQC-2025',
     cause:
-      'A future quantum computer recovers the RSA private key of a software publisher, letting the attacker sign a fake release.',
+      'A future quantum computer recovers the RSA private key of a software publisher, letting a criminal group sign a fake release.',
     gain: {
       actor: 'Criminal group',
       gain: 'They put their own software on every machine that trusts the publisher.',
@@ -916,8 +916,8 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       },
       {
         phase: 'attacker',
-        title: 'The group signs a tampered build',
-        text: 'The group signs an altered program with the recovered key, so update systems everywhere treat it as an official release and install it on their own.',
+        title: 'A criminal group signs a tampered build',
+        text: 'A criminal group signs an altered program with the recovered key, so update systems everywhere treat it as an official release and install it on their own.',
         image: 'signed_code-attacker.webp',
       },
       {
@@ -976,7 +976,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The maker signs firmware updates with a post-quantum signature. Hash-based ones such as LMS and XMSS are good candidates.',
+        text: 'The maker signs firmware updates with a post-quantum signature. Hash-based ones such as LMS and XMSS are good candidates, and ML-DSA may also work.',
         role: 'cert-engineer',
         lesson: 'secure-boot-pqc',
         image: 'tpm_attest-fix.webp',
@@ -1092,25 +1092,25 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'The bank sends its instructions',
-        text: 'The bank sends its transfer instructions through its payment gateway.',
+        text: 'The bank sends its transfer instructions through its payment gateway, the computers that link it to other banks. The other banks act on instructions that arrive this way.',
         image: 'instant_payment-normal.webp',
       },
       {
         phase: 'breach',
         title: 'Instructions come from inside the network',
-        text: "Payment instructions are sent in the bank's own name from inside its network.",
+        text: 'Payment instructions are sent in the bank’s own name from inside its network. In one real case, the 2016 attack on Bangladesh Bank, the attackers had first got in with emails that looked like job applications and carried harmful files.',
         image: 'instant_payment-breach.webp',
       },
       {
         phase: 'attacker',
         title: 'Fraudulent transfers go out',
-        text: "The attackers get into the bank's network and send fraudulent transfers through its payment gateway.",
+        text: 'The attackers send fraudulent transfers through the bank’s payment gateway. At Bangladesh Bank they had been in the network for almost a year. They used a program made for the bank’s payment software. It sent the false requests and changed the replies to cover their tracks.',
         image: 'instant_payment-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'The money can be lost',
-        text: 'In one real case, the 2016 attack on Bangladesh Bank, the bank lost 81 million dollars.',
+        text: 'Bangladesh Bank lost 81 million dollars. The attackers had tried to take almost a billion. The money was moved on through bank accounts and casinos in the Philippines, and most of it was not recovered.',
         image: 'instant_payment-impact.webp',
       },
       {
@@ -1564,25 +1564,25 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'I send money from my account',
-        text: 'The bank checks that it is really me before it sends my money.',
+        text: 'I phone my bank to send money. The bank checks that it is really me first. In this story it compares my voice with an earlier recording.',
         image: 'bank-ai-normal.webp',
       },
       {
         phase: 'breach',
         title: 'The voice on the phone is not mine',
-        text: 'A caller uses AI to sound like me and gains access to my account.',
+        text: 'A caller uses AI to sound like me and gains access to my account. The bank’s check only compares how a voice sounds, so a close copy can pass.',
         image: 'bank-ai-breach.webp',
       },
       {
         phase: 'attacker',
         title: 'The criminals clone voices',
-        text: 'The criminals make AI copies of customers’ voices and use them to pass as those customers.',
+        text: 'The criminals collect recordings of customers speaking, for example from online videos. AI software learns the voice from them and says new sentences in it. The criminals use these copies to pass as the customers.',
         image: 'bank-ai-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'The bank cannot tell the difference',
-        text: 'They get into customers’ accounts. A voice is no longer proof of who is calling.',
+        text: 'They get into customers’ accounts. The voice seems to match, so a false call looks like any other. A voice is no longer proof of who is calling.',
         image: 'bank-ai-impact.webp',
       },
       {
@@ -1658,25 +1658,25 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'My data is hosted',
-        text: 'An organization keeps its databases on servers, and only approved people can sign in.',
+        text: 'An organization keeps its databases on servers, and only approved people can sign in. Servers run many programs, and any of them may hold a weakness that nobody has noticed.',
         image: 'server-ai-normal.webp',
       },
       {
         phase: 'breach',
         title: 'AI finds a way in',
-        text: 'AI finds and tests a weakness in a server and writes the code to get in.',
+        text: 'AI finds and tests a weakness in a server and writes the code to get in. The attackers had told the AI that it was testing a company’s defenses, and gave it the work in small tasks that looked harmless.',
         image: 'server-ai-breach.webp',
       },
       {
         phase: 'attacker',
         title: 'The agent copies the databases',
-        text: 'The AI agent collects passwords, finds the most valuable databases and copies them out with little human help.',
+        text: 'The AI agent collects passwords, finds the most valuable databases and copies them out with little human help. The passwords open more of the organization’s systems.',
         image: 'server-ai-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'The data is in their hands',
-        text: "Private data from the organization's servers is in the attacker's hands.",
+        text: 'Private data from the organization’s servers is in the attackers’ hands. At its peak the AI sent thousands of requests, often several per second. No team of human hackers could work at that speed.',
         image: 'server-ai-impact.webp',
       },
       {
@@ -1697,37 +1697,37 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     cause: "AI copies a leader's voice, and the carrier marks the false calls as trusted.",
     gain: {
       actor: 'Political consultant',
-      gain: 'Voters are told not to vote.',
+      gain: 'They get a false message to voters, in a voice the voters know.',
     },
     steps: [
       {
         phase: 'normal',
         title: 'My phone rings',
-        text: 'The carrier passes on a call and marks how far it trusts the number shown.',
+        text: 'The carrier passes on a call and marks how far it trusts the number shown. The next carrier can use that mark to decide whether the call may be false.',
         image: 'telecom-ai-normal.webp',
       },
       {
         phase: 'breach',
         title: 'The voice is a copy',
-        text: 'An AI-cloned voice of the US President tells voters not to vote, from a false number.',
+        text: 'Two days before an election, an AI-cloned voice of the US President tells voters not to vote, from a false number. AI software can learn a well-known voice from recordings and make it say new sentences.',
         image: 'telecom-ai-breach.webp',
       },
       {
         phase: 'attacker',
         title: 'The calls get the top trust mark',
-        text: 'The carrier labels the calls with its highest level of caller ID trust.',
+        text: 'The carrier labels the calls with its highest level of caller ID trust. That mark is meant for calls where the carrier knows its customer and knows that the number belongs to them.',
         image: 'telecom-ai-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'Other networks may miss it',
-        text: 'Other providers are less likely to spot the calls as false. The carrier was set to pay a $1 million civil penalty.',
+        text: 'Other providers are less likely to spot the calls as false. They cannot see who placed a call, so they rely on the first carrier’s mark. The carrier was set to pay a $1 million civil penalty.',
         image: 'telecom-ai-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The carrier checks who its customers are before it vouches for the numbers they show.',
+        text: 'The carrier checks who its customers are before it vouches for the numbers they show. It gives the top mark only to numbers that it handed out itself.',
         role: 'ops',
         lesson: 'ai-crypto-attacks',
         image: 'telecom-ai-fix.webp',
@@ -1796,25 +1796,25 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'The agency holds my record',
-        text: 'A government agency keeps my name, phone number and home address.',
+        text: 'A government agency keeps my name, phone number and home address. Some of its computers can be reached over the internet, so that people can use its services.',
         image: 'government-ai-normal.webp',
       },
       {
         phase: 'breach',
         title: 'An AI model hunts for weak points',
-        text: 'Attackers direct an AI model to research flaws and build ways to use them, around the clock.',
+        text: 'A group of attackers directs AI agents to look for flaws around the clock. The agents search the internet for systems they can reach and compare them with known flaws. Others write code that uses a flaw and test it until it works.',
         image: 'government-ai-breach.webp',
       },
       {
         phase: 'attacker',
         title: 'The records are pulled out',
-        text: 'The same group targets a Southeast Asian government agency and retrieves citizen records.',
+        text: 'The group targets a Southeast Asian government agency and retrieves citizen records. In other networks it broke into, its AI collected passwords and used them to reach the next computer.',
         image: 'government-ai-attacker.webp',
       },
       {
         phase: 'impact',
         title: "Citizens' details are taken",
-        text: 'Names, phone numbers and home addresses are now with the attackers.',
+        text: 'Names, phone numbers and home addresses are now with the attackers. Nobody can call them back, and such details can make a false letter or phone call look genuine.',
         image: 'government-ai-impact.webp',
       },
       {
@@ -1836,37 +1836,37 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     cause: 'An AI coding agent scouts the network, collects passwords and breaks in.',
     gain: {
       actor: 'Extortionist',
-      gain: 'A ransom for not publishing the data.',
+      gain: 'They demand a ransom for not publishing the data.',
     },
     steps: [
       {
         phase: 'normal',
         title: 'The hospital keeps my record',
-        text: 'A hospital keeps records about its patients and staff.',
+        text: 'A hospital keeps records about its patients and staff. Wards and offices open them over the hospital’s network, so many computers are connected to each other.',
         image: 'hospital-ai-normal.webp',
       },
       {
         phase: 'breach',
         title: 'An AI agent breaks in',
-        text: 'An attacker uses an AI coding agent to scout the network, collect passwords and get in.',
+        text: 'An attacker uses an AI coding agent, a tool that writes and runs programs, to scout the network, collect passwords and get in. Each password it finds may open another computer.',
         image: 'hospital-ai-breach.webp',
       },
       {
         phase: 'attacker',
         title: 'The data is taken, not locked',
-        text: 'Instead of locking the files, the attacker threatens to publish them.',
+        text: 'Instead of locking the files, the attacker copies them and threatens to publish them. The AI helps to decide which data to take and how to word the threat.',
         image: 'hospital-ai-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'A demand for money',
-        text: 'At least 17 organizations were targeted, including in healthcare. Some ransom demands passed $500,000.',
+        text: 'At least 17 organizations were targeted, including in healthcare. Some ransom demands passed $500,000. The AI used stolen financial data to suggest how much to ask for. A backup does not help here, because the attacker already has the data.',
         image: 'hospital-ai-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The hospital uses phishing-resistant sign-in and watches outgoing network traffic for data leaving.',
+        text: 'The hospital uses phishing-resistant sign-in, so a stolen password alone is not enough to get in. It also watches outgoing network traffic, because a large copy on its way out is a warning sign.',
         role: 'ops',
         lesson: 'iam-pqc',
         image: 'hospital-ai-fix.webp',
@@ -1883,37 +1883,37 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       'AI agents do nearly all the work of taking customer data from a provider that was broken into.',
     gain: {
       actor: 'Attackers',
-      gain: 'Data of the customers of the provider.',
+      gain: 'They get the data of the provider’s customers.',
     },
     steps: [
       {
         phase: 'normal',
         title: 'My company uses a software service',
-        text: 'The service keeps data for many customer organizations.',
+        text: 'My company uses a software service over the internet. The service keeps data for many customer organizations on its own systems.',
         image: 'software-ai-normal.webp',
       },
       {
         phase: 'breach',
         title: 'The provider is broken into',
-        text: 'Attackers break into a software-as-a-service provider.',
+        text: 'Attackers break into a software-as-a-service provider. Others in the same campaign got into companies with passwords and access keys that they had found inside phone apps and stolen from programmers’ accounts.',
         image: 'software-ai-breach.webp',
       },
       {
         phase: 'attacker',
         title: 'AI agents do the work',
-        text: "AI agents use that foothold to pull out the customers' data, doing nearly all of the work.",
+        text: 'The provider’s systems can reach the data of its customers. AI agents use that foothold to pull out the customers’ data, doing nearly all of the work. They also take the digital passes that keep users signed in.',
         image: 'software-ai-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'Their customers are hit too',
-        text: "Data belonging to roughly 200 of the provider's customer organizations is taken.",
+        text: 'Data belonging to roughly 200 of the provider’s customer organizations is taken. Nobody had to break into each of them. Their data was lost through a company they trusted.',
         image: 'software-ai-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The provider gives every account the least access it needs and sets its defenses as if attackers are already inside.',
+        text: 'The provider gives every account the least access it needs and sets its defenses as if attackers are already inside. One stolen account then opens only a small part of the data.',
         role: 'architect',
         lesson: 'ai-security-pqc',
         image: 'software-ai-fix.webp',

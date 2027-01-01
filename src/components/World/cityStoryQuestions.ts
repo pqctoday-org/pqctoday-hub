@@ -91,10 +91,10 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     explanation:
       'The payments were sent in the bank’s own name through its own gateway, so encryption would only have hidden them on the way and a signature would have passed them as genuine. Payment controls look at the payment itself and can spot one that is out of character.',
     answerFrom: [
-      "Payment instructions are sent in the bank's own name from inside its network.",
+      'Payment instructions are sent in the bank’s own name from inside its network.',
       'each outgoing payment is checked, as it is sent, against rules the bank has set, so one that is out of character can be spotted.',
     ],
-    storyTextHash: '39767467',
+    storyTextHash: '752f10c8',
   },
   power: {
     prompt: 'How does the attacker get the substation equipment to obey?',
@@ -321,7 +321,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       'Issuers sign identity cards with ML-DSA and protect the exchange with the card reader with ML-KEM.',
     ],
-    storyTextHash: 'dfb4a656',
+    storyTextHash: '2f4a28fd',
   },
   qualified_signature: {
     prompt: 'Which documents lose their value as proof?',
@@ -347,7 +347,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     explanation:
       'The check cannot tell the real signer from someone who has the key. So the doubt falls on everything that rests on that key.',
     answerFrom: ['Any document that rests on that key can be changed and still look authentic.'],
-    storyTextHash: 'd1233f5c',
+    storyTextHash: 'c6ddf7bb',
   },
   ehr_exchange: {
     prompt: 'Why can patient records sent years ago be read?',
@@ -432,9 +432,9 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     explanation:
       "The forged chips are signed with the issuer's own key, so the gates cannot tell them from genuine ones.",
     answerFrom: [
-      'With the issuer’s signing key, the attacker signs passport chips that border checks elsewhere accept as genuine.',
+      'With the issuer’s signing key, the forger signs passport chips that border checks elsewhere accept as genuine.',
     ],
-    storyTextHash: '973b312e',
+    storyTextHash: 'e60fe088',
   },
   emv_card: {
     prompt: 'Where do the counterfeit cards pass as genuine?',
@@ -582,7 +582,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
       },
       {
         id: 'b',
-        label: 'The attackers install it by hand on each machine',
+        label: 'The group installs it by hand on each machine',
         why: 'Nobody installs it by hand. Update systems do so on their own.',
       },
       {
@@ -596,9 +596,9 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     explanation:
       'The altered program is signed with the recovered key, so update systems treat it as an official release and install it on their own.',
     answerFrom: [
-      'The group signs an altered program with the recovered key, so update systems everywhere treat it as an official release and install it on their own.',
+      'A criminal group signs an altered program with the recovered key, so update systems everywhere treat it as an official release and install it on their own.',
     ],
-    storyTextHash: 'c2e2d7c7',
+    storyTextHash: '1de3cd6a',
   },
   tpm_attest: {
     prompt: 'What is lost on a laptop that takes the false firmware?',
@@ -626,7 +626,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       'Keys and other protections held by those chips can no longer be trusted, on every machine that took the update.',
     ],
-    storyTextHash: '49bf0047',
+    storyTextHash: 'ae55bff9',
   },
   diploma: {
     prompt: 'How does a list of issued degrees expose a forged one?',
@@ -961,7 +961,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     answerFrom: [
       'with something a caller cannot copy, such as a passkey on the customer’s own phone',
     ],
-    storyTextHash: 'c8fc090c',
+    storyTextHash: '316820df',
   },
   'passport-ai': {
     prompt: 'What helps stop a blended photo from getting into a passport?',
@@ -1014,7 +1014,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     correctId: 'd',
     explanation: 'AI finds and tests a weakness in the server and writes the code to get in.',
     answerFrom: ['AI finds and tests a weakness in a server and writes the code to get in.'],
-    storyTextHash: 'fc8117ee',
+    storyTextHash: 'abf519b9',
   },
   'telecom-ai': {
     prompt: 'Why were other providers less likely to spot the false calls?',
@@ -1043,7 +1043,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
       'The carrier labels the calls with its highest level of caller ID trust.',
       'Other providers are less likely to spot the calls as false.',
     ],
-    storyTextHash: 'de8ed688',
+    storyTextHash: 'd3456a0d',
   },
   'notary-ai': {
     prompt: 'What does AI do in this attack?',
@@ -1097,7 +1097,7 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     explanation:
       'The attackers use AI to look for weak points around the clock, so exposed systems have to be patched fast.',
     answerFrom: ['It patches those systems quickly, before attackers with AI agents find the gap.'],
-    storyTextHash: '3f7be4f7',
+    storyTextHash: 'e537c474',
   },
   'hospital-ai': {
     prompt: 'How does the attacker put pressure on the hospital to pay?',
@@ -1121,8 +1121,10 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     ],
     correctId: 'c',
     explanation: 'The attacker does not lock the files, but threatens to publish them.',
-    answerFrom: ['Instead of locking the files, the attacker threatens to publish them.'],
-    storyTextHash: '7304bed9',
+    answerFrom: [
+      'Instead of locking the files, the attacker copies them and threatens to publish them.',
+    ],
+    storyTextHash: 'd689f826',
   },
   'software-ai': {
     prompt: 'How does one break-in affect roughly 200 organizations?',
@@ -1148,11 +1150,11 @@ export const STORY_QUESTIONS: Readonly<Record<string, StoryQuestion>> = {
     explanation:
       'The service keeps data for many customer organizations, so a foothold at the provider reaches their data.',
     answerFrom: [
-      'The service keeps data for many customer organizations.',
-      "AI agents use that foothold to pull out the customers' data, doing nearly all of the work.",
-      "Data belonging to roughly 200 of the provider's customer organizations is taken.",
+      'The service keeps data for many customer organizations on its own systems.',
+      'AI agents use that foothold to pull out the customers’ data, doing nearly all of the work.',
+      'Data belonging to roughly 200 of the provider’s customer organizations is taken.',
     ],
-    storyTextHash: 'c45c40fe',
+    storyTextHash: '0b11ffc2',
   },
   'airport-q': {
     prompt: 'Today these broadcasts carry no signature. What does the story say comes first?',
