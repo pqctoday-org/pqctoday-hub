@@ -565,7 +565,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
                           <CitedText>{opt.label}</CitedText>
                         </span>
                       </label>
-                      {checked && <EvidenceChip word="Planned" />}
+                      <EvidenceChip word={checked ? 'Planned' : 'Unknown'} />
                     </div>
                   )
                 })}

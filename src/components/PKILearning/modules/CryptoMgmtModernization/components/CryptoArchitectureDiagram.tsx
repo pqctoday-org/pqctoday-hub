@@ -528,7 +528,7 @@ export const CryptoArchitectureDiagram: React.FC<{ hideHeader?: boolean }> = ({
   }, [markdown, mermaidSource])
 
   return (
-    <div className="min-w-0 w-full max-w-full space-y-6">
+    <div className="min-w-0 w-full max-w-full overflow-x-clip space-y-6">
       <ScenarioComparison reportId="architecture" report={markdown} />
       {!hideHeader && (
         <div className="flex items-start gap-3">
@@ -643,7 +643,7 @@ export const CryptoArchitectureDiagram: React.FC<{ hideHeader?: boolean }> = ({
         ]}
       />
 
-      <div className="space-y-2">
+      <div className="min-w-0 space-y-2">
         <div className="flex items-center justify-between">
           <h3 className="type-block-title">Components</h3>
           <div className="flex flex-wrap gap-1.5">
@@ -663,7 +663,7 @@ export const CryptoArchitectureDiagram: React.FC<{ hideHeader?: boolean }> = ({
         </div>
 
         <div
-          className="min-w-0 max-w-full overflow-x-auto rounded-md border border-border"
+          className="w-0 min-w-full overflow-x-auto rounded-md border border-border"
           role="region"
           aria-label="Crypto architecture components; scroll horizontally to view all columns"
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- WCAG scrollable-region-focusable: keyboard users need to focus and horizontally scroll this wide table region
@@ -787,7 +787,7 @@ export const CryptoArchitectureDiagram: React.FC<{ hideHeader?: boolean }> = ({
         </div>
       </div>
 
-      <div className="space-y-2">
+      <div className="min-w-0 space-y-2">
         <h3 className="type-block-title">Diagram preview</h3>
         <div className="rounded-md border border-border bg-muted/20 p-4">
           <MermaidDiagram source={mermaidSource} id="crypto-architecture-live" />
