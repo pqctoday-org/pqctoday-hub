@@ -31,6 +31,7 @@ import {
   type ShapeSection,
 } from '@/components/grammar'
 import { BUSINESS_TOOLS } from './businessToolsRegistry'
+import { getEffectiveToolAudience } from '@/data/businessToolFilters'
 import { BUSINESS_TOOL_COMPONENTS } from './businessToolComponents'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { EndorseButton } from '../ui/EndorseButton'
@@ -193,7 +194,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
       meta={
         <div className="flex flex-col gap-2" data-tool-header>
           <div className="flex flex-wrap items-center gap-2">
-            <Chip family="category" word={AUDIENCE_WORD[tool.audience ?? 'business']} />
+            <Chip family="category" word={AUDIENCE_WORD[getEffectiveToolAudience(tool)]} />
             <Chip
               family="category"
               word={phase.number === null ? phase.name : `Phase ${phase.number} · ${phase.name}`}
@@ -495,7 +496,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
               ) : undefined
             }
             checkYourself={
-              checks.length > 0 && selectedPersona !== 'executive' ? (
+              checks.length > 0 ? (
                 <CheckYourself questions={checks} caption="Predict before you run it." />
               ) : undefined
             }

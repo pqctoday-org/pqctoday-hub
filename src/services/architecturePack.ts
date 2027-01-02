@@ -59,6 +59,16 @@ export const ARCHITECTURE_PACK_RECIPE: RolePackRecipe = {
       purpose: 'Who holds and operates which keys across cloud and on-premises services.',
     },
     {
+      type: 'data-at-rest-strategy',
+      purpose:
+        'Whether each long-lived store re-wraps DEKs under PQC KEKs, re-encrypts bulk data, or crypto-shreds.',
+    },
+    {
+      type: 'accelerated-execution-profile',
+      purpose:
+        'Pre-approved compressed wave order and emergency gateway design if threat timelines move.',
+    },
+    {
       type: 'kmip-quick-run',
       purpose: 'A recorded policy-driven rekey, run on the in-browser KMIP engine.',
       toolPath: '/playground/cacp?tab=migration',

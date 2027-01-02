@@ -10,7 +10,8 @@
  */
 import { useState, useRef } from 'react'
 import { Chip } from '@/components/grammar'
-import { CSWP39_SECTIONS, type CSWP39Section } from '@/components/Compliance/cswp39Data'
+import { CSWP39_SECTIONS } from '@/components/Compliance/cswp39Data'
+import { CSWP39_REAL_HEADINGS } from '@/data/cswp39Headings'
 
 export interface Cswp39SectionBadgeProps {
   /** §-reference from the tool registry, e.g. "§5.4". */
@@ -19,16 +20,35 @@ export interface Cswp39SectionBadgeProps {
   subSection?: string
 }
 
+interface ResolvedSectionSummary {
+  ref: string
+  title: string
+  summary: string
+}
+
+const INTRO_SECTION_SUMMARIES: Record<string, string> = {
+  '§1': 'Why organizations need cryptographic agility across protocols, applications, hardware, and operational processes before algorithms must be replaced under time pressure.',
+  '§2': 'Lessons from prior cryptographic transitions (DES to AES, SHA-1 to SHA-2/3, RSA-1024 to 2048+): multi-year timelines, interoperability friction, recurring transition drivers (§2.3), and resource constraints.',
+  '§7': 'Closing summary of cryptographic agility strategies across protocols, implementations, and organizational risk-management plans.',
+}
+
 /**
- * Find the parent CSWP39_SECTIONS entry for a sub-reference like "§5.4".
- * Match by extracting the leading digit (3, 4, 5, 6) and looking up the
- * `section-N` entry.
+ * Find the parent CSWP.39-upd1 section summary for a sub-reference like "§5.4"
+ * or "§2.3". Checks `CSWP39_SECTIONS` (§3–§6) first, then falls back to the
+ * verbatim heading table (`CSWP39_REAL_HEADINGS`) for §1, §2 and §7 so badges
+ * such as `§2.3` ("Constant Needs of Transition") still render a rich popover.
  */
-function findParentSection(sectionRef: string): CSWP39Section | undefined {
+function findParentSection(sectionRef: string): ResolvedSectionSummary | undefined {
   const m = sectionRef.match(/§(\d)/)
   if (!m) return undefined
-  const top = `section-${m[1]}` as CSWP39Section['id']
-  return CSWP39_SECTIONS.find((s) => s.id === top)
+  const topNum = m[1]
+  const found = CSWP39_SECTIONS.find((s) => s.id === `section-${topNum}`)
+  if (found) return { ref: found.ref, title: found.title, summary: found.summary }
+  const topRef = `§${topNum}`
+  const title = CSWP39_REAL_HEADINGS[topRef]
+  const summary = INTRO_SECTION_SUMMARIES[topRef]
+  if (!title || !summary) return undefined
+  return { ref: topRef, title, summary }
 }
 
 export function Cswp39SectionBadge({ sectionRef, subSection }: Cswp39SectionBadgeProps) {

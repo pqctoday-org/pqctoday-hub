@@ -29,7 +29,7 @@ describe('architecture pack', () => {
     expect(pack.present).toEqual([])
     expect(pack.missing).toHaveLength(ARCHITECTURE_PACK_SECTIONS.length)
     for (const m of pack.missing) expect(m.toolPath).toMatch(/^\/(business|playground)/)
-    expect(pack.markdown).toContain('Sections: 0 of 11 present')
+    expect(pack.markdown).toContain('Sections: 0 of 13 present')
     expect(pack.markdown).toContain('## What is missing')
     expect(pack.markdown).toContain('https://example.test/business/tools/mti-negotiator')
     expect(pack.markdown).toContain('Scope: not stated')
@@ -76,7 +76,7 @@ describe('architecture pack', () => {
     expect(md).toContain(
       '| 5 | Hybrid Transition Plan | approved | example reviewer role | 2026-10-05 |'
     )
-    expect(md).toContain('Sections: 2 of 11 present')
+    expect(md).toContain('Sections: 2 of 13 present')
   })
 
   it('prints an example reviewer role from the list, and never a saved person name', () => {

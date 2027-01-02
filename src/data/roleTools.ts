@@ -19,6 +19,7 @@ import {
   type BusinessToolAudience,
 } from '@/components/BusinessCenter/businessToolsRegistry'
 import { getBusinessRoleSequence } from '@/data/businessRoleConfig'
+import { getEffectiveToolAudience } from '@/data/businessToolFilters'
 import type { PersonaId } from '@/data/personaIds'
 import { playgroundJourneyFor } from '@/data/playgroundRoleJourneys'
 
@@ -39,10 +40,15 @@ const AUDIENCE_FOR_ROLE: Record<PersonaId, BusinessToolAudience | null> = {
   grc: 'business',
   architect: 'architect',
   developer: 'developer',
-  ops: null,
+  ops: 'ops',
   researcher: null,
   'cert-engineer': null,
   curious: null,
+}
+
+function matchesRoleAudience(tool: BusinessTool, audience: BusinessToolAudience): boolean {
+  if (audience === 'business') return (tool.audience ?? 'business') === 'business'
+  return getEffectiveToolAudience(tool) === audience
 }
 
 /**
@@ -68,15 +74,13 @@ export function toolsForRole(persona: PersonaId): RoleTools {
     .filter((t): t is BusinessTool => Boolean(t))
   // eslint-disable-next-line security/detect-object-injection -- persona is the typed PersonaId union
   const audience = AUDIENCE_FOR_ROLE[persona]
-  const byAudience = audience
-    ? BUSINESS_TOOLS.filter((t) => (t.audience ?? 'business') === audience)
-    : []
+  const byAudience = audience ? BUSINESS_TOOLS.filter((t) => matchesRoleAudience(t, audience)) : []
   const seen = new Set<string>()
   const business = [...seq, ...byAudience].filter((t) =>
     seen.has(t.id) ? false : (seen.add(t.id), true)
   )
   const businessNamingRole = audience
-    ? business.filter((t) => (t.audience ?? 'business') === audience)
+    ? business.filter((t) => matchesRoleAudience(t, audience))
     : []
   return { playground, business, businessNamingRole }
 }

@@ -29,7 +29,7 @@
  * fallback for the modules that never declared one.
  */
 import type { ResolvedModuleManifest } from '@/components/PKILearning/manifest/types'
-import { PLAYGROUND_TOOL_RECORDS } from '@/data/generated/tools.generated'
+import { BUSINESS_TOOL_RECORDS, PLAYGROUND_TOOL_RECORDS } from '@/data/generated/tools.generated'
 
 /** `/learn/iam-pqc?tab=workshop&step=2` → `iam-pqc`; anything else → null. */
 export function moduleIdFromToolLink(moduleLink: string): string | null {
@@ -74,6 +74,29 @@ export const TOOL_BY_MODULE_ID: ReadonlyMap<string, string> = new Map(
 export const TOOL_TITLE_BY_ID: ReadonlyMap<string, string> = new Map(
   PLAYGROUND_TOOL_RECORDS.map((record) => [record.toolId, record.name])
 )
+
+/**
+ * module id → every Business Center planning tool whose row in `tools_*.csv`
+ * names it as its home lesson, in the order of the tools data file.
+ */
+export const BUSINESS_TOOLS_BY_MODULE_ID: ReadonlyMap<string, readonly string[]> = (() => {
+  const byModule = new Map<string, string[]>()
+  for (const record of BUSINESS_TOOL_RECORDS) {
+    if (!record.module) continue
+    const tools = byModule.get(record.module) ?? []
+    tools.push(record.toolId)
+    byModule.set(record.module, tools)
+  }
+  return byModule
+})()
+
+export const BUSINESS_TOOL_TITLE_BY_ID: ReadonlyMap<string, string> = new Map(
+  BUSINESS_TOOL_RECORDS.map((record) => [record.toolId, record.name])
+)
+
+export function resolveModuleBusinessTools(moduleId: string): string[] {
+  return [...(BUSINESS_TOOLS_BY_MODULE_ID.get(moduleId) ?? [])]
+}
 
 /**
  * The playground tool to offer from a module: its own declaration first, then
