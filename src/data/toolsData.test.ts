@@ -646,11 +646,20 @@ describe('the move changed nothing a page shows', () => {
         id: string
         cswp39SectionRef: string
         cswp39SubSection: string
-      }[])
+        goodAnswer?: string
+        workedExample?: string
+      }[]) {
         if (tool.id === 'crqc-scenario') {
           tool.cswp39SectionRef = '§2.3'
           tool.cswp39SubSection = 'Constant Needs of Transition'
         }
+        if (tool.id === 'mti-negotiator') {
+          tool.goodAnswer =
+            'A per-role MTI floor (Signature, KEM/KEX, Hash) that honors your regulatory regime (CNSA 2.0 pure Cat-5 vs ANSSI/BSI mandatory hybrid) and matches the groups both peers actually enable. Confirm the result with a real handshake before deploying.'
+          tool.workedExample =
+            'Select TLS 1.3 with EU regulated (ANSSI / BSI) or US NSS (CNSA 2.0), compare the recommended Signature, KEM and Hash MTI rows against your standards posture, then test shared client/server TLS 1.3 groups (including X25519MLKEM768 or pure MLKEM1024) under your peer fallback rule.'
+        }
+      }
     if (key === 'toolsByModuleId')
       for (const entry of snapshot as [string, string[]][])
         if (entry[0] === 'pki-workshop') entry[1] = entry[1].filter((id) => id !== 'hsm-capacity')

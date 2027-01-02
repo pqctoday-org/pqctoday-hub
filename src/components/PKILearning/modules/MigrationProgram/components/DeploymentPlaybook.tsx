@@ -74,7 +74,8 @@ export const DEPLOYMENT_PLAYBOOK_SECTIONS: ChecklistSection[] = [
       },
       {
         id: 'hybrid-cert-chain',
-        label: 'Validate certificate chain with hybrid or dual certificates',
+        label:
+          'Validate certificate chain (classical leaf under hybrid KEX, dual-cert, or RFC 9881/10073 PQC/composite chain) and TCP IW10 / QUIC amplification packet budgets',
       },
       {
         id: 'hybrid-perf-test',
@@ -215,7 +216,8 @@ export const DEPLOYMENT_PLAYBOOK_SECTIONS: ChecklistSection[] = [
       },
       {
         id: 'rollback-verify-classical',
-        label: 'Verify classical-only handshakes resume',
+        label:
+          'Verify classical-only handshakes resume without reusing stateful hash-based signature counters or re-trusting revoked keys',
       },
       {
         id: 'rollback-preserve-logs',

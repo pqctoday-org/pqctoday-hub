@@ -35,7 +35,7 @@ const INVENTORY_ITEMS: ChecklistItem[] = [
     label: 'Algorithm usage documented',
     description:
       'Every cryptographic algorithm in use is identified with key sizes, protocol context, and quantum vulnerability status.',
-    reference: 'NIST SP 800-131A Rev 3 (draft)',
+    reference: 'NIST IR 8547 (Oct 2026); NIST SP 800-131A Rev 3 (draft)',
   },
   {
     value: 'key-lengths',
@@ -55,8 +55,8 @@ const INVENTORY_ITEMS: ChecklistItem[] = [
     value: 'cbom-generated',
     label: 'CBOM generated',
     description:
-      'Cryptographic Bill of Materials (CBOM) generated in CycloneDX or SPDX format to track all crypto dependencies.',
-    reference: 'CISA CBOM Guidance; OMB M-23-02',
+      'Cryptographic Bill of Materials (CBOM) generated in CycloneDX 1.7 (ECMA-424) or SPDX format to track all crypto dependencies.',
+    reference: 'EO 14412; CISA CBOM Guidance; OMB M-23-02',
   },
 ]
 
@@ -471,6 +471,7 @@ export function renderExceptionsAndEvidenceMd(
   exceptions: ExceptionRow[],
   evidence: EvidenceRow[]
 ): string {
+  const esc = (raw: string) => (raw || '—').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')
   // 07192026 accuracy fix (caught by demoDocs.provenance.test.ts when this
   // renderer entered REAL_DOC_GENERATORS): the heading previously cited
   // "CSWP.39 §5.1" — verified against the upd1 PDF, §5.1 is "Cryptographic
@@ -483,7 +484,7 @@ export function renderExceptionsAndEvidenceMd(
   } else {
     md += '| Scope | Compensating control | Owner | Sunset |\n|---|---|---|---|\n'
     for (const e of exceptions) {
-      md += `| ${e.scope || '—'} | ${e.compensatingControl || '—'} | ${e.owner || '—'} | ${e.sunset || '—'} |\n`
+      md += `| ${esc(e.scope)} | ${esc(e.compensatingControl)} | ${esc(e.owner)} | ${esc(e.sunset)} |\n`
     }
     md += '\n'
   }
@@ -496,7 +497,7 @@ export function renderExceptionsAndEvidenceMd(
     md +=
       '| Product / Asset | CMVP cert # | ACVP run ID | ESV (SP 800-90B) | CVE-scan date |\n|---|---|---|---|---|\n'
     for (const e of evidence) {
-      md += `| ${e.productOrAsset || '—'} | ${e.cmvpCertNumber || '—'} | ${e.acvpRunId || '—'} | ${e.esvStatus || '—'} | ${e.cveScanDate || '—'} |\n`
+      md += `| ${esc(e.productOrAsset)} | ${esc(e.cmvpCertNumber)} | ${esc(e.acvpRunId)} | ${esc(e.esvStatus)} | ${esc(e.cveScanDate)} |\n`
     }
     md += '\n'
   }
