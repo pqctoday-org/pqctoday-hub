@@ -311,7 +311,9 @@ export const RACIBuilder: React.FC<RACIBuilderProps> = ({ initialMatrix, onOutpu
         <strong>Consulted</strong> gives two-way input before the work happens, and{' '}
         <strong>Informed</strong> gets a one-way status update after. Exactly one role must be
         Accountable per activity — accountability split across two people is accountability held by
-        no one. Click a cell to cycle through R, A, C, I, or empty.
+        no one. Keep execution (<strong>R</strong> on Deployment / Testing) separate from
+        independent audit sign-off (<strong>Compliance Officer</strong>) to preserve segregation of
+        duties. Click a cell to cycle through R, A, C, I, or empty.
       </p>
 
       <StatTiles

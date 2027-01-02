@@ -3,6 +3,7 @@ import {
   markSampleReport,
   STAKEHOLDER_COMMS_SAMPLE,
 } from '@/components/PKILearning/common/executive/toolSamples'
+import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 import React, { useCallback, useMemo, useState } from 'react'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
@@ -519,9 +520,15 @@ export const StakeholderCommsPlanner: React.FC<StakeholderCommsPlannerProps> = (
         sections={sections}
         onExport={handleExport}
         exportFilename="pqc-stakeholder-comms"
-        exportFormats={['markdown', 'pdf']}
+        exportFormats={['markdown', 'csv', 'docx', 'pdf']}
         initialData={savedFormData}
         renderPreview={renderCommsPreview}
+        renderCsv={(data) =>
+          decisionModelToCsv({
+            inputs: data,
+            decisionBrief: renderCommsPreview(data),
+          })
+        }
       />
     </div>
   )

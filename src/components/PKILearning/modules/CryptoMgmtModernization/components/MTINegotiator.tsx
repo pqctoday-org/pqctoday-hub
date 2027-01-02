@@ -26,7 +26,15 @@ import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 const CNSA_FAQ_SOURCE =
   'https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF'
 
-const TLS_GROUPS = ['X25519MLKEM768', 'SecP256r1MLKEM768', 'SecP384r1MLKEM1024', 'X25519'] as const
+const TLS_GROUPS = [
+  'X25519MLKEM768',
+  'SecP256r1MLKEM768',
+  'SecP384r1MLKEM1024',
+  'MLKEM768',
+  'MLKEM1024',
+  'X25519',
+] as const
+const PURE_PQC_TLS_GROUPS = new Set<string>(['MLKEM768', 'MLKEM1024'])
 const TLS_GROUP_OPTIONS = TLS_GROUPS.map((group) => ({ value: group, label: group }))
 const TLS_GROUP_SOURCE = 'https://www.rfc-editor.org/rfc/rfc10024.html#section-7'
 
@@ -70,10 +78,18 @@ function isEmbeddedAudience(audience: string, hardware: string[]): boolean {
 }
 
 function recommendSig(inputs: MTIInputs): { mti: string; alternates: string[]; rationale: string } {
-  const { audience, signatureSizePreference, interopProfile } = inputs
+  const { audience, signatureSizePreference, interopProfile, protocol } = inputs
 
   // Applicable NSS profile, independent of the learner's planning year.
   if (audience === 'us-nss') {
+    if (protocol === 'Firmware signing') {
+      return {
+        mti: 'LMS / HSS or XMSS / XMSS^MT (NIST SP 800-208) / ML-DSA-87 (FIPS 204, Cat 5)',
+        alternates: [],
+        rationale:
+          'CNSA 2.0 mandates LMS/XMSS (SP 800-208) or ML-DSA-87 for US National Security Systems firmware and software signing.',
+      }
+    }
     return {
       mti: 'ML-DSA-87 (FIPS 204, NIST Cat 5)',
       alternates: [],
@@ -81,23 +97,48 @@ function recommendSig(inputs: MTIInputs): { mti: string; alternates: string[]; r
     }
   }
 
-  // EU regulated + minimize-sig-size -> ML-DSA-65 + SLH-DSA
-  if (audience === 'eu-regulated' && signatureSizePreference === 'minimise-sig-size') {
+  // EU regulated (ANSSI PG-083 v3 & BSI TR-02102-1): ML-DSA must be hybridized with a
+  // classical signature; only hash-based schemes (SLH-DSA, LMS, XMSS) are permitted standalone.
+  if (audience === 'eu-regulated') {
+    if (signatureSizePreference === 'minimise-verifier-state') {
+      return {
+        mti: 'SLH-DSA-SHA2-128s (FIPS 205, stateless — BSI/ANSSI standalone hash-based exception)',
+        alternates: ['ECDSA-P256 + ML-DSA-65 (RFC 10073 / RFC 10082 composite)'],
+        rationale:
+          'BSI TR-02102-1 and ANSSI PG-083 v3 permit hash-based signatures such as SLH-DSA standalone when implementation security is verified, avoiding signer state management while satisfying EU post-quantum rules.',
+      }
+    }
     return {
-      mti: 'ML-DSA-65 (FIPS 204, NIST Cat 3)',
-      alternates: ['SLH-DSA-SHA2-128s'],
+      mti: 'ECDSA-P256 + ML-DSA-65 (hybrid/composite — ANSSI PG-083 v3 / BSI TR-02102-1, NIST Cat 3)',
+      alternates: [
+        'SLH-DSA-SHA2-128s (FIPS 205 standalone hash-based exception)',
+        'RSA-PSS-3072 + ML-DSA-65 (RFC 10073 / RFC 10082 composite)',
+      ],
       rationale:
-        'BSI TR-02102-1 recommends ML-DSA-65 and ML-DSA-87 in the "hedged" variant and "a quantum-safe signature scheme only in combination with a classic signature scheme", with one exception: hash-based signatures such as SLH-DSA can in principle also be used alone if implementation security is carefully considered. ANSSI PG-083 v3 states that ML-DSA used without hybridisation does not satisfy RègleSécuAsym at any parameter set, so in France pair it with a classical signature. SLH-DSA is the size-tolerant defense-in-depth alternate.',
+        'BSI TR-02102-1 recommends ML-DSA-65 and ML-DSA-87 in the "hedged" variant only in combination with a classical signature scheme (with an exception for hash-based signatures such as SLH-DSA). ANSSI PG-083 v3 states that ML-DSA used without hybridisation does not satisfy RegleSecuAsym at any parameter set, requiring a classical + ML-DSA composite/dual signature in regulated French/EU deployments.',
     }
   }
 
-  // Embedded/IoT + low-RAM -> stateless hash-based first
-  if (isEmbeddedAudience(audience, inputs.hardwareConstraints)) {
+  // Embedded/IoT + low-RAM or firmware signing -> hash-based first
+  if (isEmbeddedAudience(audience, inputs.hardwareConstraints) || protocol === 'Firmware signing') {
     return {
       mti: 'SLH-DSA-SHA2-128s (FIPS 205, stateless)',
-      alternates: ['ML-DSA-44'],
+      alternates:
+        protocol === 'Firmware signing'
+          ? ['LMS / HSS (NIST SP 800-208, HSM-enforced monotonic counter)', 'ML-DSA-44']
+          : ['ML-DSA-44'],
       rationale:
-        'Stateless hash-based signatures need no state tracking, so key reuse from mishandled state is not a risk; ML-DSA-44 is a lattice-based alternative.',
+        'Stateless hash-based signatures need no monotonic signer state tracking, avoiding catastrophic key-state reuse; LMS/HSS (SP 800-208) is viable for firmware signing when the signing HSM enforces monotonic state.',
+    }
+  }
+
+  // Explicit preference to avoid stateful signer counters via conservative hash-based crypto
+  if (signatureSizePreference === 'minimise-verifier-state') {
+    return {
+      mti: 'SLH-DSA-SHA2-128s (FIPS 205, stateless hash-based)',
+      alternates: ['ML-DSA-65 (FIPS 204, NIST Cat 3)'],
+      rationale:
+        'SLH-DSA-SHA2-128s eliminates stateful signer counter management while relying solely on hash-function security assumptions; ML-DSA-65 is the compact lattice alternate.',
     }
   }
 
@@ -137,12 +178,32 @@ function recommendKem(inputs: MTIInputs): { mti: string; alternates: string[]; r
     }
   }
 
+  if (protocol === 'X.509 / PKI' || protocol === 'Firmware signing') {
+    return {
+      mti: 'Not applicable (signature-only object profile; evaluate KEM on the transport/CMS layer)',
+      alternates: [],
+      rationale: `${protocol} authenticates certificates or artifacts via digital signatures rather than interactive key exchange.`,
+    }
+  }
+
   if (audience === 'us-nss') {
     return {
       mti: 'ML-KEM-1024 (FIPS 203, NIST Cat 5)',
       alternates: [],
       rationale:
         'The applicable CNSA 2.0 NSS profile specifies ML-KEM-1024. A non-NSS profile must be evaluated separately; changing a planning year does not change this parameter set.',
+    }
+  }
+
+  if (audience === 'eu-regulated') {
+    return {
+      mti:
+        protocol === 'TLS 1.3'
+          ? 'X25519MLKEM768 or SecP256r1MLKEM768 (RFC 10024 hybrid — ANSSI PG-083 v3 / BSI TR-02102-1)'
+          : 'ECDH-P256 + ML-KEM-768 (SP 800-227 / ANSSI PG-083 v3 / BSI TR-02102-1 hybrid KEM)',
+      alternates: ['SecP384r1MLKEM1024 (RFC 10024 Cat 5 hybrid)', 'FrodoKEM-976 (BSI alternate)'],
+      rationale:
+        'ANSSI PG-083 v3 and BSI TR-02102-1 mandate hybrid classical + post-quantum key establishment so confidentiality never regresses below classical ECDH security.',
     }
   }
 
@@ -242,7 +303,11 @@ const PROTOCOL_MTI_NOTES: Record<string, string> = {
   SSH: 'SSH: prefer the ML-KEM hybrid key exchange mlkem768x25519-sha256 (or sntrup761x25519-sha512 only where older peers lack ML-KEM support).',
   'S/MIME':
     'S/MIME: signing uses the signature MTI (or RFC 10082 composite ML-DSA during hybrid transition); for encrypted mail carry the KEM via KEMRecipientInfo (RFC 9629).',
-  CMS: 'CMS: use KEMRecipientInfo (RFC 9629) for KEM-based content encryption; signatures via the signature MTI (or RFC 10082 composite ML-DSA during hybrid transition).',
+  CMS: 'CMS: use KEMRecipientInfo (RFC 9629) for KEM-based content encryption; signatures via RFC 9882 ML-DSA, RFC 9936 SLH-DSA, or RFC 10082 composite ML-DSA during hybrid transition.',
+  'X.509 / PKI':
+    'X.509 / PKI: pure PQC certificates use RFC 9881 (ML-DSA) or RFC 9909 (SLH-DSA); hybrid certificate hierarchies use RFC 10073 Composite ML-DSA or dual-certificate issuance.',
+  'Firmware signing':
+    'Firmware signing: prefer stateless SLH-DSA (FIPS 205) or HSM-counter-enforced LMS/HSS / XMSS (NIST SP 800-208); pin immutable root public keys in boot ROM.',
   'JOSE/COSE':
     'JOSE/COSE: ML-DSA is standardized in RFC 9964 (May 2026); SLH-DSA algorithm registrations remain an Internet-Draft, so pin SLH-DSA in your application profile until registered.',
   'custom-binary':
@@ -345,6 +410,21 @@ function computeWatchOuts(
     }
   }
 
+  // Planning horizon / compliance deadline context
+  if (inputs.complianceDeadline === '2027') {
+    out.push(
+      '2027 deadline horizon: immediate transition window (CNSA 2.0 new NSS acquisitions Jan 2027; EO 14412 / CISA March 2027 PQC product categories). Pin ratified standards (FIPS 203/204/205, RFC 10024, RFC 9629) rather than unratified drafts.'
+    )
+  } else if (inputs.complianceDeadline === '2030') {
+    out.push(
+      '2030 deadline horizon: aligns with NIST IR 8547 (final, 27 Oct 2026) post-2030 deprecation of quantum-vulnerable public-key sets, EO 14412 / OMB M-26-15 HVA key-establishment cutover (31 Dec 2030), and the EU NIS Cooperation Group 2030 high-risk milestone.'
+    )
+  } else if (inputs.complianceDeadline === '2035') {
+    out.push(
+      '2035 deadline horizon: NIST IR 8547 (final, 27 Oct 2026) disallows quantum-vulnerable public-key cryptography after 2035 — ensure your MTI roadmap includes retiring classical fallback and traditional hybrid halves where permitted by national guidance.'
+    )
+  }
+
   // Low-bandwidth + ML-DSA-65
   if (inputs.hardwareConstraints.includes('low-bandwidth') && /ML-DSA-65/.test(sig.mti)) {
     out.push(
@@ -367,8 +447,13 @@ export function compareSampleTlsGroups(inputs: MTIInputs) {
   const sharedGroups = TLS_GROUPS.filter(
     (group) => clientGroups.has(group) && serverGroups.has(group)
   )
-  const permitsClassical = inputs.peerPolicy === 'hybrid-or-classical'
-  const allowedGroups = sharedGroups.filter((group) => group !== 'X25519' || permitsClassical)
+  const policy = inputs.peerPolicy || 'hybrid-only'
+  const allowedGroups = sharedGroups.filter((group) => {
+    if (group === 'X25519') return policy === 'hybrid-or-classical'
+    if (PURE_PQC_TLS_GROUPS.has(group))
+      return policy === 'pure-pqc-only' || policy === 'hybrid-or-pure-pqc'
+    return policy !== 'pure-pqc-only'
+  })
   const decision =
     clientGroups.size === 0 || serverGroups.size === 0
       ? 'Record at least one supported group for each sample peer.'
@@ -469,6 +554,8 @@ const SECTIONS: ArtifactSection[] = [
           { value: 'SSH', label: 'SSH' },
           { value: 'S/MIME', label: 'S/MIME' },
           { value: 'CMS', label: 'CMS' },
+          { value: 'X.509 / PKI', label: 'X.509 / PKI Certificates' },
+          { value: 'Firmware signing', label: 'Firmware / Software Signing' },
           { value: 'JOSE/COSE', label: 'JOSE / COSE' },
           { value: 'custom-binary', label: 'Custom binary protocol' },
           { value: 'custom-text', label: 'Custom text protocol' },
@@ -526,8 +613,10 @@ const SECTIONS: ArtifactSection[] = [
         label: 'Sample TLS 1.3 policy',
         type: 'select',
         options: [
-          { value: 'hybrid-only', label: 'Require a hybrid group' },
-          { value: 'hybrid-or-classical', label: 'Allow classical key exchange' },
+          { value: 'hybrid-only', label: 'Require a hybrid group (RFC 10024)' },
+          { value: 'hybrid-or-pure-pqc', label: 'Allow hybrid or pure PQC (ML-KEM-768 / 1024)' },
+          { value: 'pure-pqc-only', label: 'Require pure PQC group (CNSA 2.0 / greenfield)' },
+          { value: 'hybrid-or-classical', label: 'Allow classical key exchange fallback' },
         ],
         defaultValue: 'hybrid-only',
       },
@@ -589,7 +678,7 @@ const SECTIONS: ArtifactSection[] = [
           { value: 'minimise-sig-size', label: 'Minimize signature size (favors ML-DSA)' },
           {
             value: 'minimise-verifier-state',
-            label: 'Minimize verifier state (favors stateless hash-based)',
+            label: 'Avoid signer state management (favors stateless hash-based SLH-DSA)',
           },
           { value: 'no-preference', label: 'No preference' },
         ],
@@ -677,7 +766,7 @@ function sigPrefLabel(v: string): string {
     case 'minimise-sig-size':
       return 'Minimize signature size'
     case 'minimise-verifier-state':
-      return 'Minimize verifier state (stateless)'
+      return 'Avoid signer state management (stateless hash-based)'
     case 'no-preference':
       return 'No preference'
     default:
@@ -779,7 +868,15 @@ export function renderMTIMarkdown(data: Record<string, Record<string, string | s
     md += '### Sample TLS 1.3 peer compatibility\n\n'
     md += `- Client groups: ${inputs.clientGroups?.join(', ') || 'None recorded'}\n`
     md += `- Server groups: ${inputs.serverGroups?.join(', ') || 'None recorded'}\n`
-    md += `- Policy allows: ${inputs.peerPolicy === 'hybrid-or-classical' ? 'hybrid or classical' : 'hybrid groups only'}\n`
+    md += `- Policy allows: ${
+      inputs.peerPolicy === 'hybrid-or-classical'
+        ? 'hybrid or classical'
+        : inputs.peerPolicy === 'pure-pqc-only'
+          ? 'pure PQC groups only'
+          : inputs.peerPolicy === 'hybrid-or-pure-pqc'
+            ? 'hybrid or pure PQC groups'
+            : 'hybrid groups only'
+    }\n`
     md += `- Common groups: ${peers.sharedGroups.join(', ') || 'None'}\n`
     md += `- Common groups allowed by policy: ${peers.allowedGroups.join(', ') || 'None'}\n`
     md += `- ${peers.decision} ${peers.scope}\n`
@@ -925,10 +1022,10 @@ export const MTINegotiator: React.FC<{ hideHeader?: boolean }> = ({ hideHeader =
           protocolAudience: {
             ...MTI_DEMO_FILL.protocolAudience,
             protocol: 'TLS 1.3',
-            interopProfile: ['hybrid-peers'],
-            clientGroups: ['SecP384r1MLKEM1024'],
-            serverGroups: ['SecP384r1MLKEM1024'],
-            peerPolicy: 'hybrid-only',
+            interopProfile: ['pure-pqc-peers'],
+            clientGroups: ['MLKEM1024', 'SecP384r1MLKEM1024'],
+            serverGroups: ['MLKEM1024', 'SecP384r1MLKEM1024'],
+            peerPolicy: 'pure-pqc-only',
           },
           standardsConstraints: {
             ...MTI_DEMO_FILL.standardsConstraints,

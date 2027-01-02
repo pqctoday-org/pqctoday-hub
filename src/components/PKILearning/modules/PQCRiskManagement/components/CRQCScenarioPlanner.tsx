@@ -59,8 +59,9 @@ const ALGORITHMS: AlgorithmImpact[] = [
     type: 'asymmetric',
     breakYear: 0,
     replacement:
-      'Choose a post-quantum signature scheme and parameters for the applicable profile.',
-    notes: 'Shor-vulnerable in the modeled CRQC scenario; ECDSA is a digital signature algorithm.',
+      'Choose a post-quantum signature scheme and parameters for the applicable profile (applies equally to Ed25519 / Ed448).',
+    notes:
+      'Shor-vulnerable in the modeled CRQC scenario; ECDSA and EdDSA (Ed25519/Ed448) are elliptic-curve digital signature algorithms.',
   },
   {
     name: 'ECDSA P-384',
@@ -834,7 +835,14 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
         filename="crqc-scenario-analysis"
         formats={['markdown', 'pdf', 'csv']}
         csvData={decisionModelToCsv({
-          inputs: { crqcYear, currentYear, industry, country, migrationDeadlineYear },
+          inputs: {
+            crqcYear,
+            currentYear,
+            industry,
+            country,
+            migrationDeadlineYear,
+            excludedDeadlines,
+          },
           result: {
             scenarioIntervalBand: urgencyLevel,
             referenceDatesBeforeScenario: datesBeforeScenario,

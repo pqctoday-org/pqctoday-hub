@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import { markSampleReport } from '@/components/PKILearning/common/executive/toolSamples'
+import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 import React, { useCallback } from 'react'
 import { ArtifactBuilder } from '../../../common/executive'
 import type { ArtifactSection } from '../../../common/executive'
@@ -64,6 +65,11 @@ export const CONTRACT_SECTIONS: ArtifactSection[] = [
           { value: 'ml-dsa', label: 'ML-DSA (FIPS 204) — Digital Signatures' },
           { value: 'slh-dsa', label: 'SLH-DSA (FIPS 205) — Stateless Hash Signatures' },
           { value: 'lms-hss', label: 'LMS/HSS (SP 800-208) — Stateful Hash Signatures' },
+          {
+            value: 'hybrid-composite',
+            label:
+              'Hybrid / Composite Profiles (RFC 10024 TLS 1.3, RFC 10073 X.509, RFC 10082 CMS)',
+          },
         ],
       },
       {
@@ -201,7 +207,7 @@ export const CONTRACT_SECTIONS: ArtifactSection[] = [
     id: 'audit-rights',
     title: 'Audit Rights',
     description:
-      'Reserve the right to audit vendor cryptographic practices. Audit rights convert vendor PQC commitments from a one-time questionnaire response into an ongoing, verifiable obligation.',
+      'Reserve the right to audit vendor cryptographic practices, sub-processor flow-down, and crypto exit/substitution readiness (e.g., DORA Art. 28/30 for financial ICT third parties). Audit rights convert vendor PQC commitments from a one-time questionnaire response into an ongoing, verifiable obligation.',
     fields: [
       {
         id: 'audit-frequency',
@@ -260,6 +266,8 @@ export function renderContractPreview(
       'ml-dsa': 'ML-DSA (FIPS 204)',
       'slh-dsa': 'SLH-DSA (FIPS 205)',
       'lms-hss': 'LMS/HSS (SP 800-208)',
+      'hybrid-composite':
+        'Hybrid / Composite Profiles (RFC 10024 TLS 1.3, RFC 10073 X.509, RFC 10082 CMS)',
     }
     for (const a of algos) {
       md += `  - ${algoLabels[a] || a}\n`
@@ -569,8 +577,14 @@ export const ContractClauseGenerator: React.FC<ContractClauseGeneratorProps> = (
         initialData={initialData}
         onExport={handleExport}
         exportFilename="pqc-vendor-contract"
-        exportFormats={['markdown', 'pdf']}
+        exportFormats={['markdown', 'csv', 'docx', 'pdf']}
         renderPreview={renderContractPreview}
+        renderCsv={(data) =>
+          decisionModelToCsv({
+            inputs: data,
+            decisionBrief: renderContractPreview(data),
+          })
+        }
         wideTable
       />
     </div>
