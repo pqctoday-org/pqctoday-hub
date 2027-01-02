@@ -1137,9 +1137,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
               algorithms={recognisedAssessAlgorithms}
               algosByCategory={algosByCategory}
               disabled={
-                !isUserScopedAssessMode ||
-                (mode === 'sbom' && !parsedSbom.valid) ||
-                recognisedAssessAlgorithms.length === 0
+                (mode === 'sbom' && !parsedSbom.valid) || recognisedAssessAlgorithms.length === 0
               }
             />
           ) : (
@@ -1147,9 +1145,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
               emphasis="primary"
               dense
               disabled={
-                !isUserScopedAssessMode ||
-                (mode === 'sbom' && !parsedSbom.valid) ||
-                recognisedAssessAlgorithms.length === 0
+                (mode === 'sbom' && !parsedSbom.valid) || recognisedAssessAlgorithms.length === 0
               }
               onClick={() =>
                 seedCbomAlgorithmsIntoAssessment(recognisedAssessAlgorithms, algosByCategory)

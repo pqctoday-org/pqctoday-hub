@@ -51,7 +51,8 @@ export const CONTRACT_SECTIONS: ArtifactSection[] = [
           },
           {
             value: '2033',
-            label: '2033 — CNSA 2.0 full enforcement across remaining NSS categories',
+            label:
+              '2033 — Legacy 2022 CNSA 2.0 schedule (superseded by 31 Dec 2030 NSM-10 / EO 14412 phase-out)',
           },
           {
             value: '2035',

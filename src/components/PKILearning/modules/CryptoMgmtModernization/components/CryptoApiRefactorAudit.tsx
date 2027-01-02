@@ -339,7 +339,7 @@ function computeWatchOuts(inputs: CryptoApiInputs): string[] {
   }
   if (inputs.targetAlgorithms.some((a) => /\bHQC\b/.test(a))) {
     out.push(
-      'HQC: selected by NIST (March 2025) as the code-based backup KEM, with final FIPS publication still in progress - gate behind an experimental feature flag and budget ~4.4 KB ciphertexts at Category 1.'
+      'HQC: selected by NIST (March 2025) as the code-based backup KEM, with final FIPS publication still in progress - gate behind an experimental feature flag and budget ~4.4 KiB ciphertexts at Category 1.'
     )
   }
   if (inputs.targetAlgorithms.some((a) => /hybrid/i.test(a))) {
@@ -352,7 +352,7 @@ function computeWatchOuts(inputs: CryptoApiInputs): string[] {
     inputs.applicationType === 'embedded firmware'
   ) {
     out.push(
-      'SLH-DSA on embedded: signature size 7-50 KB; verify your over-the-air update budget and any signed-record-in-flash store.'
+      'SLH-DSA on embedded: signature size 7-50 KiB; verify your over-the-air update budget and any signed-record-in-flash store.'
     )
   }
   if (inputs.targetAlgorithms.some((a) => /Falcon|FN-DSA/.test(a))) {

@@ -802,9 +802,10 @@ export function renderHybridTransitionMarkdown(
       md += `Coarse quarter labels do not establish delivery feasibility or enough time for rollout and validation; equal milestone and sunset labels leave those durations unassessed.\n\n`
       md += `- Phase 1 (now -> ${rec.hybridTargetDate}): deploy hybrid pairing in pilot, then production\n`
       md += `- Phase 2 (${rec.hybridTargetDate} -> ${rec.sunsetDate}): monitor PQC confidence; prepare and test any later standalone-PQC config\n`
+      const keepOngoingEuHybrid = inputs.regulatoryHybridPosture === 'eu-hybrid-mandatory'
       md +=
         rec.targetState === 'hybrid-traditional+PQC'
-          ? inputs.regulatoryHybridPosture === 'eu-hybrid-mandatory'
+          ? keepOngoingEuHybrid
             ? `- Phase 3 (${rec.sunsetDate} and after): retain classical + PQC hybrid required under current ANSSI/BSI guidance; reassess standalone PQC only if national guidance changes\n\n`
             : `- Phase 3 (${rec.sunsetDate} and after): sunset classical half only after standalone-PQC validation\n\n`
           : `- Phase 3 (${rec.sunsetDate} and after): review the two-PQC configuration and any tested consolidation; no classical half is present\n\n`
