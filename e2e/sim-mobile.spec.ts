@@ -651,6 +651,30 @@ test.describe('Simulation — phone start screen, overview and play menu', () =>
     await expect(page.getByRole('button', { name: /Stop/ }).first()).toBeVisible()
   })
 
+  test('a phone player can see and change their seat', async ({ page }) => {
+    await openSimulation(page)
+    await page.evaluate(() => {
+      const key = 'pqc-learning-persona'
+      const saved = JSON.parse(localStorage.getItem(key) ?? '{"state":{}}')
+      saved.state.selectedPersona = 'architect'
+      localStorage.setItem(key, JSON.stringify(saved))
+    })
+    await page.reload()
+    await page.getByRole('button', { name: /Play with a sample company/i }).click()
+    const strip = page.getByTestId('sim-run-strip')
+    await expect(strip).toContainText('Architect seat')
+    for (const seat of ['Operations', 'Executive']) {
+      await page.getByRole('button', { name: 'More run actions' }).click()
+      await page.getByRole('menuitem', { name: /^Seat: / }).click()
+      const seats = page.getByRole('group', { name: 'Simulation seat' })
+      await expect(seats.getByRole('button')).toHaveCount(5)
+      await seats.getByRole('button', { name: new RegExp(`^${seat}`) }).click()
+      await expect(seats).toHaveCount(0)
+      // Executive is the default seat: choosing it must not be undone by the site role.
+      await expect(strip).toContainText(`${seat} seat`)
+    }
+  })
+
   test('the mode picker shows three modes, and Leave sample returns to the start', async ({
     page,
   }) => {

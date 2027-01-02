@@ -107,7 +107,8 @@ test.describe('Simulation navigation (desktop) — 09-28 remediation', () => {
       await page.locator(`button[aria-label^="Option ${letter}:"]`).first().click()
       wrongShown = await page
         .getByTestId('wrong-pick-continue')
-        .isVisible({ timeout: 2_000 })
+        .waitFor({ state: 'visible', timeout: 4_000 })
+        .then(() => true)
         .catch(() => false)
     }
     expect(wrongShown).toBe(true)

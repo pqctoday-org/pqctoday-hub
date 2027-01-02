@@ -96,6 +96,7 @@ import { SimAssistantButton, SimAssistantPanel, useSimAssistantPadding } from '.
 import { SimStartScreen } from './SimStartScreen'
 import { SAMPLE_ORG_INPUT } from './sampleOrganisation'
 import { SimPhoneChooser } from './SimPhoneChooser'
+import { SimPhoneDialog } from './SimPhoneDialog'
 import { SimModeDialog } from './SimModeDialog'
 import { SimNotice, type SimNoticeMessage } from './SimNotice'
 import { decisionForStep } from './decisionForStep'
@@ -304,6 +305,16 @@ const SEATS: { id: PersonaId; label: string; fullLabel: string }[] = (
     // W6.6: the full role, for the accessible name.
     fullLabel: PERSONAS[id].label,
   }))
+
+/** The phases a seat owns, as the seat pickers show them. */
+const ownedPhaseNames = (seat: PersonaId, full = false): string =>
+  LIFECYCLE.filter((p) =>
+    Object.values(ROLE_CROSSWALK).some((r) => r.phases.includes(p) && r.persona === seat)
+  )
+    .map((p) =>
+      full ? FRAMEWORK_PHASES[p].name : p === 'verify-close' ? 'Closure' : p.toUpperCase()
+    )
+    .join(', ') || 'P0'
 
 // difficulty cycle order for the MODE dial (WS-14)
 
@@ -580,6 +591,7 @@ export function SimulationView() {
   const runStarted = useSimulationStore((s) => hasRunStarted(s, RUN_START))
   const [pendingDifficulty, setPendingDifficulty] = useState<DifficultyId | null>(null)
   const [modeDialogOpen, setModeDialogOpen] = useState(false)
+  const [seatDialogOpen, setSeatDialogOpen] = useState(false)
   const pickDifficulty = (next: DifficultyId) => {
     if (next === difficulty) return
     if (runStarted) setPendingDifficulty(next)
@@ -1395,17 +1407,27 @@ export function SimulationView() {
     if (assessProfile.country && assessProfile.country !== country)
       setCountry(assessProfile.country)
   }, [assessProfile, sector, size, country, setSector, setSize, setCountry])
+  const seatChosenRef = useRef(false)
   useEffect(() => {
     // Seed SEAT from the persona only if it's a valid seat AND the player hasn't
     // changed SEAT yet (still the seed default). Don't fight a later user switch.
+    // "Hasn't changed" covers a player who chose the default seat on purpose, and a run
+    // already under way: neither is moved to another seat.
     if (
+      !seatChosenRef.current &&
+      evidence.length === 0 &&
+      Object.keys(attempts).length === 0 &&
       selectedPersona &&
       seat === SEAT_SEED_DEFAULT &&
       selectedPersona !== SEAT_SEED_DEFAULT &&
       SEATS.some((s) => s.id === selectedPersona)
     )
       setSeat(selectedPersona)
-  }, [selectedPersona, seat, setSeat])
+  }, [selectedPersona, seat, setSeat, evidence, attempts])
+  const chooseSeat = (id: PersonaId) => {
+    seatChosenRef.current = true
+    setSeat(id)
+  }
   const importAssessReport = () => {
     if (!assessSnap) return
     addExecutiveDocument(buildAssessReportDoc(assessSnap.result, nowMs()))
@@ -2685,6 +2707,12 @@ export function SimulationView() {
   // Terms — the desktop "More" menu lives in the desktop-only header.
   const phoneMenuItems: RunActionItem[] = [
     {
+      key: 'seat',
+      label: `Seat: ${seatOpt.label}`,
+      description: 'The role you play. Your AI team runs the rest.',
+      onSelect: () => setSeatDialogOpen(true),
+    },
+    {
       key: 'mode',
       label: `Mode: ${difficulty[0]!.toUpperCase()}${difficulty.slice(1)}`,
       description: 'See all three and what each one changes.',
@@ -3364,6 +3392,8 @@ export function SimulationView() {
               </div>
               <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1">
                 <TagChip>{ownAssessment ? 'Your assessment' : 'Sample data'}</TagChip>
+                <span>{seatOpt.label} seat</span>
+                <span aria-hidden="true">·</span>
                 <span className="capitalize">{difficulty}</span>
                 <span aria-hidden="true">·</span>
                 <span>
@@ -3954,6 +3984,39 @@ export function SimulationView() {
           }}
         />
       )}
+      {isPhone && seatDialogOpen && (
+        <SimPhoneDialog title="Choose your seat" onClose={() => setSeatDialogOpen(false)}>
+          <p className="type-small text-muted-foreground">
+            You can still play every phase. The seat decides which phases are yours and which your
+            AI team helps with. Your progress is kept.
+          </p>
+          <div role="group" aria-label="Simulation seat" className="mt-3 space-y-2">
+            {SEATS.map((s) => (
+              <Button
+                key={s.id}
+                type="button"
+                variant="outline"
+                size="tile"
+                aria-pressed={s.id === seat}
+                onClick={() => {
+                  chooseSeat(s.id)
+                  setSeatDialogOpen(false)
+                }}
+                className={`w-full flex-col items-start gap-0.5 whitespace-normal rounded-xl p-3 text-left ${
+                  s.id === seat ? 'border-primary bg-primary/10' : 'bg-card'
+                }`}
+              >
+                <span className="type-body font-bold text-foreground">
+                  {s.label} {s.id === seat ? '✓' : ''}
+                </span>
+                <span className="type-small font-normal text-muted-foreground">
+                  {s.fullLabel}. Owns {ownedPhaseNames(s.id, true)}.
+                </span>
+              </Button>
+            ))}
+          </div>
+        </SimPhoneDialog>
+      )}
       {/* The phone's version of SimPlayChoiceModal (below, inside the board). It covers the
           screen: drawn in the page flow, it used to open below the fold. */}
       {isPhone && playModalOpen && !autoRunPlayer.running && !autoRunPlayer.done && (
@@ -4118,13 +4181,6 @@ export function SimulationView() {
                   className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-[6px] border border-border bg-card p-1.5 text-left text-foreground shadow-md"
                 >
                   {SEATS.map((s) => {
-                    const ownedNames = LIFECYCLE.filter((p) =>
-                      Object.values(ROLE_CROSSWALK).some(
-                        (r) => r.phases.includes(p) && r.persona === s.id
-                      )
-                    )
-                      .map((p) => (p === 'verify-close' ? 'Closure' : p.toUpperCase()))
-                      .join(', ')
                     const active = s.id === seat
                     return (
                       <Button
@@ -4134,7 +4190,7 @@ export function SimulationView() {
                         role="menuitemradio"
                         aria-checked={active}
                         onClick={() => {
-                          setSeat(s.id)
+                          chooseSeat(s.id)
                           setOpenPicker(null)
                         }}
                         className={`flex h-auto w-full flex-col items-start rounded-lg px-2.5 py-1.5 text-left transition-colors ${
@@ -4147,7 +4203,7 @@ export function SimulationView() {
                           {s.label} {active ? '✓' : ''}
                         </span>
                         <span className="font-mono text-sim-micro text-muted-foreground">
-                          Owns: {ownedNames || 'P0'}
+                          Owns: {ownedPhaseNames(s.id)}
                         </span>
                       </Button>
                     )

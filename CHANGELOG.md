@@ -44,6 +44,7 @@ The Simulation now tells you what to do next at every step, can be played to the
 
 - **Dead ends removed from the Simulation** [view:/simulation] [persona:developer] [persona:architect] [persona:grc] [persona:ops] [persona:cert-engineer]: the funding task in Executive Mandate can now be met from every seat, not only the Executive one, and the architecture decisions in Pilots & Migration can always be made when a task asks for them.
 - **Saving in a Business tool now shows that it worked** [view:/business] [view:/simulation] [persona:executive] [persona:grc] [persona:architect] [persona:ops]: the Save button changes to "Saved ✓" and the page says where the document went. If the browser's storage is full, the tool says the document was not saved, and a disabled Save says what is missing. Saving an unchanged document again now counts for the repeated reviews in the Simulation.
+- **You can choose your seat on a phone** [view:/simulation] [persona:curious] [persona:executive] [persona:architect] [persona:ops] [persona:grc] [persona:developer]: the phone now shows which role you play and lets you change it from the run menu. Choosing the Executive seat also stays chosen when your role on the site is a different one.
 - **The guided tour menu fits a phone** [view:/simulation] [persona:curious] [persona:executive]: it used to open part-way down a long page with its title out of sight.
 - **The certificate details panel no longer covers Back to board in the Simulation** [view:/simulation] [view:/compliance] [persona:ops] [persona:cert-engineer].
 
