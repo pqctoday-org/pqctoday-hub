@@ -663,7 +663,7 @@ export const CryptoArchitectureDiagram: React.FC<{ hideHeader?: boolean }> = ({
         </div>
 
         <div
-          className="w-0 min-w-full overflow-x-auto rounded-md border border-border"
+          className="relative w-full max-w-full overflow-x-auto rounded-md border border-border"
           role="region"
           aria-label="Crypto architecture components; scroll horizontally to view all columns"
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- WCAG scrollable-region-focusable: keyboard users need to focus and horizontally scroll this wide table region
