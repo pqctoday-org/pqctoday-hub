@@ -176,6 +176,14 @@ function cryptoAlgorithmSections(args: BuildArgs): ArtifactSection[] {
     { value: 'ML-KEM-1024', label: 'ML-KEM-1024 (FIPS 203 — Category 5)' },
     { value: 'X25519MLKEM768', label: 'X25519MLKEM768 (hybrid, RFC 10024)' },
     {
+      value: 'SecP256r1MLKEM768',
+      label: 'SecP256r1MLKEM768 (FIPS-curve hybrid, RFC 10024 — Category 3)',
+    },
+    {
+      value: 'SecP384r1MLKEM1024',
+      label: 'SecP384r1MLKEM1024 (FIPS-curve hybrid, RFC 10024 — Category 5)',
+    },
+    {
       value: 'FrodoKEM-1344',
       label:
         'FrodoKEM-1344-SHAKE (alternate recommended by BSI; not on a NIST standardization track)',
@@ -201,6 +209,11 @@ function cryptoAlgorithmSections(args: BuildArgs): ArtifactSection[] {
     { value: 'ML-DSA-44', label: 'ML-DSA-44 (FIPS 204 — Category 2)' },
     { value: 'ML-DSA-65', label: 'ML-DSA-65 (FIPS 204 — Category 3)' },
     { value: 'ML-DSA-87', label: 'ML-DSA-87 (FIPS 204 — Category 5)' },
+    {
+      value: 'Composite-ML-DSA',
+      label:
+        'Composite ML-DSA + ECDSA / RSA-PSS (RFC 10073 X.509 / RFC 10082 CMS — required under ANSSI PG-083 v3 / BSI TR-02102-1)',
+    },
     {
       value: 'FN-DSA-512',
       label:
@@ -322,6 +335,17 @@ function cryptoAlgorithmSections(args: BuildArgs): ArtifactSection[] {
       id: 'exceptions',
       title: 'Exception Process',
       fields: [
+        {
+          id: 'exception-max-duration',
+          label: 'Maximum Exception Window',
+          type: 'select',
+          options: [
+            { value: '6-months', label: '6 months (high-risk / internet-facing)' },
+            { value: '12-months', label: '12 months (annual renewal & compensating controls)' },
+            { value: '24-months', label: '24 months (hardware/OT refresh bound)' },
+          ],
+          defaultValue: '12-months',
+        },
         {
           id: 'exception-process',
           label: 'Exception Request Process',

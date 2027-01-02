@@ -77,6 +77,63 @@ const EVIDENCE_FIELDS: { key: EvidenceField; label: string; hint: string }[] = [
   },
 ]
 
+export type WorkloadProfile = 'portal-tls' | 'records-archiving' | 'software-signing'
+
+const WORKLOAD_PROFILES: Record<
+  WorkloadProfile,
+  {
+    label: string
+    defaultSystem: string
+    hints: Partial<Record<EvidenceField, string>>
+  }
+> = {
+  'portal-tls': {
+    label: 'Portal / Network TLS Service',
+    defaultSystem: 'Public web TLS (edge)',
+    hints: {
+      observedNegotiation:
+        'Captured TLS 1.3 key share group (e.g. X25519MLKEM768 / 0x11EC) from pcap or telemetry.',
+      certChainUnderPqc:
+        'Leaf/intermediate chain validation and CertificateVerify signature algorithm recorded separately from KEX.',
+    },
+  },
+  'records-archiving': {
+    label: 'Records Archiving & Retrieval Service',
+    defaultSystem: 'Records archiving & retrieval service (protects long-lived records)',
+    hints: {
+      observedNegotiation:
+        'Verified KEK/DEK envelope (ML-KEM -> KDF -> AES-256-KW -> fresh AES-256 DEK) on archive write/retrieve.',
+      negativeTest:
+        'Attempted retrieval with retired classical KEK wrap rejected per key-retirement policy.',
+      certChainUnderPqc:
+        'Archive timestamp renewal (RFC 3161 / RFC 4998 Evidence Record) verified under PQC or composite TSA key.',
+      downgradeDocumented:
+        'Cold-backup and replica stores scoped separately; legacy classical-wrapped blobs tracked for re-encryption.',
+    },
+  },
+  'software-signing': {
+    label: 'Software / Firmware Signing Service',
+    defaultSystem: 'Software & firmware release signing service',
+    hints: {
+      observedNegotiation:
+        'Verified artifact signature scheme (e.g. ML-DSA-65, SLH-DSA, or SP 800-208 LMS/HSS with HSM monotonic counter).',
+      negativeTest:
+        'Tampered binary and signature from retired classical signing key rejected by target verifier / bootloader.',
+      certChainUnderPqc:
+        'Code-signing certificate chain and pinned root public key in verifier trust store validated.',
+      downgradeDocumented:
+        'Legacy verifier compatibility window and classical trust-anchor withdrawal schedule documented.',
+    },
+  },
+}
+
+const WORKLOAD_PROFILE_ITEMS = (
+  Object.entries(WORKLOAD_PROFILES) as [
+    WorkloadProfile,
+    (typeof WORKLOAD_PROFILES)[WorkloadProfile],
+  ][]
+).map(([id, def]) => ({ id, label: def.label }))
+
 const CERTIFICATE_AUTH_OPTIONS = [
   'Classical certificate',
   'Post-quantum certificate',
@@ -108,6 +165,7 @@ type BauCapability = (typeof BAU_CAPABILITIES)[number]
 export interface VerificationRecord {
   id: string
   system: string
+  profile?: WorkloadProfile
   evidence: Record<EvidenceField, string>
   requiredCertificateAuth?: CertificateAuth
   observedCertificateAuth?: CertificateAuth
@@ -205,6 +263,15 @@ function evidenceStatus(record: VerificationRecord): string {
 export const isTnflLiability = (d: DecommissionRow): boolean =>
   d.kind === 'signing-key' && !d.trustWithdrawn
 
+/**
+ * Both signing keys and certificates require trust-store / verifier withdrawal
+ * (revocation, trust-anchor removal, or expiry) before relying parties stop accepting them.
+ */
+export const isTrustWithdrawalPending = (d: DecommissionRow): boolean =>
+  (d.kind === 'signing-key' || d.kind === 'certificate') && !d.trustWithdrawn
+
+const escapeMdCell = (raw: string): string => raw.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')
+
 export function buildMarkdown(state: VerifyState): string {
   const lines: string[] = []
   lines.push('# Migration Verification & Program Closure')
@@ -224,11 +291,12 @@ export function buildMarkdown(state: VerifyState): string {
   for (const r of state.records) {
     const cell = (k: EvidenceField) => (r.evidence[k].trim() ? '✓' : '—')
     const status = evidenceStatus(r)
+    const sysName = escapeMdCell(r.system || '_(unnamed)_')
     lines.push(
-      `| ${r.system || '_(unnamed)_'} | ${cell('observedNegotiation')} | ${cell('negativeTest')} | ${cell('certChainUnderPqc')} | ${cell('downgradeDocumented')} | ${cell('dossierLink')} | ${r.requiredCertificateAuth ?? '—'} | ${r.observedCertificateAuth ?? '—'} | ${isVerified(r) && !authenticationIssue(r) ? `**${status}**` : status} |`
+      `| ${sysName} | ${cell('observedNegotiation')} | ${cell('negativeTest')} | ${cell('certChainUnderPqc')} | ${cell('downgradeDocumented')} | ${cell('dossierLink')} | ${r.requiredCertificateAuth ?? '—'} | ${r.observedCertificateAuth ?? '—'} | ${isVerified(r) && !authenticationIssue(r) ? `**${status}**` : status} |`
     )
   }
-  const verified = state.records.filter(isVerified).length
+  const verified = state.records.filter((r) => isVerified(r) && !authenticationIssue(r)).length
   lines.push('')
   lines.push(
     `> ${verified}/${state.records.length} records have all five evidence fields populated. These educational references require review; entering them does not evaluate evidence or verify a deployment.`
@@ -265,9 +333,18 @@ export function buildMarkdown(state: VerifyState): string {
     lines.push('|---|---|---|---|---|---|---|')
     for (const d of state.decommissions) {
       const destroyed = d.confirmed ? '✓' : 'pending'
-      const trust = d.kind !== 'signing-key' ? 'n/a' : isTnflLiability(d) ? '⚠ TNFL liability' : '✓'
+      const trustApplicable = d.kind === 'signing-key' || d.kind === 'certificate'
+      const trust = !trustApplicable
+        ? d.kind === 'kek'
+          ? 'n/a (check HNDL ciphertext)'
+          : 'n/a'
+        : isTnflLiability(d)
+          ? '⚠ TNFL liability'
+          : isTrustWithdrawalPending(d)
+            ? '⚠ Trust withdrawal pending'
+            : '✓'
       lines.push(
-        `| ${d.material || '—'} | ${d.kind} | ${d.retiredDate || '—'} | ${d.owner || '—'} | ${d.method || '—'} | ${destroyed} | ${trust} |`
+        `| ${escapeMdCell(d.material || '—')} | ${d.kind} | ${escapeMdCell(d.retiredDate || '—')} | ${escapeMdCell(d.owner || '—')} | ${escapeMdCell(d.method || '—')} | ${destroyed} | ${trust} |`
       )
     }
     lines.push('')
@@ -379,10 +456,18 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
       ...prev,
       records: prev.records.map((r) => (r.id === id ? { ...r, ...patch } : r)),
     }))
-  const addRecord = () =>
+  const addRecord = (profile?: WorkloadProfile) =>
     setState((prev) => ({
       ...prev,
-      records: [...prev.records, { id: newId(), system: '', evidence: emptyEvidence() }],
+      records: [
+        ...prev.records,
+        {
+          id: newId(),
+          system: profile ? WORKLOAD_PROFILES[profile].defaultSystem : '',
+          ...(profile ? { profile } : {}),
+          evidence: emptyEvidence(),
+        },
+      ],
     }))
   const removeRecord = (id: string) =>
     setState((prev) => ({ ...prev, records: prev.records.filter((r) => r.id !== id) }))
@@ -454,13 +539,19 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
       d.owner || '—',
       d.method || '—',
       d.confirmed ? 'confirmed' : 'pending',
-      d.kind !== 'signing-key' ? 'n/a' : isTnflLiability(d) ? 'TNFL liability' : 'trust withdrawn',
+      d.kind !== 'signing-key' && d.kind !== 'certificate'
+        ? 'n/a'
+        : isTnflLiability(d)
+          ? 'TNFL liability'
+          : isTrustWithdrawalPending(d)
+            ? 'trust withdrawal pending'
+            : 'trust withdrawn',
       '',
       '',
     ])
     return rowsToSpreadsheetCsv([header, ...recordRows, ...decommRows])
   }, [state])
-  const verifiedTotal = state.records.filter(isVerified).length
+  const verifiedTotal = state.records.filter((r) => isVerified(r) && !authenticationIssue(r)).length
 
   return (
     <div className="space-y-4">
@@ -581,7 +672,19 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
                     ×
                   </Button>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <FilterDropdown
+                    items={WORKLOAD_PROFILE_ITEMS}
+                    selectedId={r.profile ?? ''}
+                    onSelect={(id) =>
+                      updateRecord(r.id, {
+                        profile: (id || undefined) as WorkloadProfile | undefined,
+                      })
+                    }
+                    ariaLabel="Service verification profile"
+                    defaultLabel="General service check"
+                    label="Service verification profile"
+                  />
                   <FilterDropdown
                     items={[...CERTIFICATE_AUTH_OPTIONS]}
                     selectedId={r.requiredCertificateAuth ?? ''}
@@ -612,44 +715,76 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
                   />
                 </div>
                 <div className="grid grid-cols-1 @[520px]:grid-cols-2 @[880px]:grid-cols-5 gap-2">
-                  {EVIDENCE_FIELDS.map((f) => (
-                    <div key={f.key}>
-                      <label
-                        htmlFor={`${r.id}-${f.key}`}
-                        className="type-small font-medium text-muted-foreground"
-                      >
-                        {f.label}
-                      </label>
-                      <Input
-                        id={`${r.id}-${f.key}`}
-                        value={r.evidence[f.key]}
-                        aria-describedby={`${r.id}-${f.key}-hint`}
-                        onChange={(e) => setEvidence(r.id, f.key, e.target.value)}
-                        placeholder="evidence ref…"
-                        className="mt-1 text-xs"
-                      />
-                      <p
-                        id={`${r.id}-${f.key}-hint`}
-                        className="mt-1 type-small text-muted-foreground"
-                      >
-                        {f.hint}
-                      </p>
-                    </div>
-                  ))}
+                  {EVIDENCE_FIELDS.map((f) => {
+                    const customHint = r.profile ? WORKLOAD_PROFILES[r.profile]?.hints[f.key] : null
+                    return (
+                      <div key={f.key}>
+                        <label
+                          htmlFor={`${r.id}-${f.key}`}
+                          className="type-small font-medium text-muted-foreground"
+                        >
+                          {f.label}
+                        </label>
+                        <Input
+                          id={`${r.id}-${f.key}`}
+                          value={r.evidence[f.key]}
+                          aria-describedby={`${r.id}-${f.key}-hint`}
+                          onChange={(e) => setEvidence(r.id, f.key, e.target.value)}
+                          placeholder="evidence ref…"
+                          className="mt-1 text-xs"
+                        />
+                        <p
+                          id={`${r.id}-${f.key}-hint`}
+                          className="mt-1 type-small text-muted-foreground"
+                        >
+                          {customHint ?? f.hint}
+                        </p>
+                      </div>
+                    )
+                  })}
                 </div>
               </div>
             )
           })}
         </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={addRecord}
-          className="h-7 max-md:min-h-touch px-3 rounded-full border border-border type-small font-semibold text-muted-foreground hover:bg-muted/50"
-        >
-          + Add system
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => addRecord()}
+            className="h-7 max-md:min-h-touch px-3 rounded-full border border-border type-small font-semibold text-muted-foreground hover:bg-muted/50"
+          >
+            + Add system
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => addRecord('portal-tls')}
+            className="h-7 max-md:min-h-touch px-3 rounded-full border border-border type-small font-semibold text-muted-foreground hover:bg-muted/50"
+          >
+            + Portal TLS profile
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => addRecord('records-archiving')}
+            className="h-7 max-md:min-h-touch px-3 rounded-full border border-border type-small font-semibold text-muted-foreground hover:bg-muted/50"
+          >
+            + Records Archiving Service
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => addRecord('software-signing')}
+            className="h-7 max-md:min-h-touch px-3 rounded-full border border-border type-small font-semibold text-muted-foreground hover:bg-muted/50"
+          >
+            + Software Signing Service
+          </Button>
+        </div>
       </section>
 
       {/* 2 — Decommissioning log */}
@@ -736,7 +871,7 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
                   />
                   {d.confirmed ? 'destruction confirmed' : 'destruction pending'}
                 </label>
-                {d.kind === 'signing-key' && (
+                {(d.kind === 'signing-key' || d.kind === 'certificate') && (
                   <label className="flex items-center gap-1.5">
                     <input
                       type="checkbox"
@@ -744,8 +879,17 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
                       onChange={(e) => setDecommission(d.id, { trustWithdrawn: e.target.checked })}
                       aria-label="Verifier trust withdrawn"
                     />
-                    {isTnflLiability(d) ? '⚠ TNFL: verifiers still trust it' : 'trust withdrawn'}
+                    {isTnflLiability(d)
+                      ? '⚠ TNFL: verifiers still trust it'
+                      : isTrustWithdrawalPending(d)
+                        ? '⚠ Trust store withdrawal pending'
+                        : 'trust withdrawn'}
                   </label>
+                )}
+                {d.kind === 'kek' && (
+                  <span className="type-small text-status-warning">
+                    Assess prior HNDL ciphertext copies separately
+                  </span>
                 )}
               </div>
             </div>
@@ -805,9 +949,9 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
             </label>
             <Input
               id="mv-sign-off-date"
+              type="date"
               value={state.closure.signOffDate}
               onChange={(e) => setClosure({ signOffDate: e.target.value })}
-              placeholder="Date (YYYY-MM-DD)"
               className="mt-1 text-xs"
             />
           </div>

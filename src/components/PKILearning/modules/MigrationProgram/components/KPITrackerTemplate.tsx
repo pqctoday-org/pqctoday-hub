@@ -103,6 +103,8 @@ export interface KpiTrackerMarkdownInput {
   observations?: Record<string, ScorecardObservation>
   valueOrigins?: Record<string, KpiValueOrigin>
   originalSavedInputs?: unknown
+  startYear?: number | null
+  deadlineYear?: number | null
 }
 
 export function buildKpiTrackerMarkdown({
@@ -114,6 +116,8 @@ export function buildKpiTrackerMarkdown({
   touchedIds,
   observations = {},
   valueOrigins,
+  startYear,
+  deadlineYear,
 }: KpiTrackerMarkdownInput): string {
   const scores = userScores
   let md = `# PQC Migration KPI Tracker — ${activePersona}\n\n`
@@ -144,6 +148,9 @@ export function buildKpiTrackerMarkdown({
   const overall = totalWeight > 0 ? Math.round(weightedSum / totalWeight) : 0
 
   md += `**Persona Lens:** ${activePersona}\n`
+  if (startYear != null) {
+    md += `**Program Start Year:** ${startYear}${deadlineYear != null ? ` (reference target year: ${deadlineYear})` : ''}\n`
+  }
   const coverage = scoredWeightShare(dimensions, ew, (d) => !isPending(d))
   md +=
     coverage >= OVERALL_SCORE_MIN_COVERAGE
@@ -365,6 +372,8 @@ export const KPITrackerTemplate: React.FC<KPITrackerTemplateProps> = ({ roadmapO
         touchedIds,
         observations,
         valueOrigins,
+        startYear: effectiveStartYear,
+        deadlineYear: execData.migrationDeadlineYear,
       }),
     [
       dimensions,
@@ -375,6 +384,8 @@ export const KPITrackerTemplate: React.FC<KPITrackerTemplateProps> = ({ roadmapO
       touchedIds,
       observations,
       valueOrigins,
+      effectiveStartYear,
+      execData.migrationDeadlineYear,
     ]
   )
 
@@ -404,6 +415,7 @@ export const KPITrackerTemplate: React.FC<KPITrackerTemplateProps> = ({ roadmapO
       'Current-use status',
       'Included in overall calculation',
       'Scope',
+      'Program start year',
     ]
     const rows = dimensions.map((d) => {
       const pending = !isKpiValueAssessed(valueOrigins[d.id] ?? currentKpiValueOrigin(d, false))
@@ -439,6 +451,7 @@ export const KPITrackerTemplate: React.FC<KPITrackerTemplateProps> = ({ roadmapO
               : 'Assessed sample value',
         !isReadinessDimension(d) || pending ? 'false' : 'true',
         spreadsheetSafeText(observations[d.id]?.scope ?? ''),
+        effectiveStartYear != null ? String(effectiveStartYear) : '',
       ]
     })
     return rowsToCsv([header, ...rows])
@@ -450,6 +463,7 @@ export const KPITrackerTemplate: React.FC<KPITrackerTemplateProps> = ({ roadmapO
     observations,
     valueOrigins,
     loadedSavedScores,
+    effectiveStartYear,
   ])
 
   // Everything that round-trips through `inputs`. Watched by the autosave
@@ -620,17 +634,27 @@ export const KPITrackerTemplate: React.FC<KPITrackerTemplateProps> = ({ roadmapO
           own reviewed measures; the deadline year shown is an example target, not a compliance
           result.
         </p>
-        <input
-          id="kpi-start-year"
-          type="number"
-          inputMode="numeric"
-          min={2015}
-          max={2050}
-          value={startYear ?? ''}
-          onChange={(e) => setStartYear(e.target.value ? parseInt(e.target.value, 10) : null)}
-          placeholder="e.g. 2024"
-          className="w-32 rounded-md border border-input bg-background px-3 py-2 text-sm max-md:min-h-touch"
-        />
+        <div className="flex flex-wrap items-center gap-3">
+          <input
+            id="kpi-start-year"
+            type="number"
+            inputMode="numeric"
+            min={2015}
+            max={2050}
+            value={effectiveStartYear ?? ''}
+            onChange={(e) => setStartYear(e.target.value ? parseInt(e.target.value, 10) : null)}
+            placeholder="e.g. 2027"
+            className="w-32 rounded-md border border-input bg-background px-3 py-2 text-sm max-md:min-h-touch"
+          />
+          {effectiveStartYear != null && execData.migrationDeadlineYear != null && (
+            <span className="text-xs text-muted-foreground">
+              Reference span: <strong className="text-foreground">{effectiveStartYear}</strong> →{' '}
+              <strong className="text-foreground">{execData.migrationDeadlineYear}</strong> (
+              {Math.max(0, execData.migrationDeadlineYear - effectiveStartYear)} yr planning window;
+              enter Pace-to-Deadline manually from reviewed milestone evidence)
+            </span>
+          )}
+        </div>
       </div>
 
       <KpiSampleBaselineControl

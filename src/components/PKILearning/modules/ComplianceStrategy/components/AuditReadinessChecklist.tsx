@@ -35,7 +35,7 @@ const INVENTORY_ITEMS: ChecklistItem[] = [
     label: 'Algorithm usage documented',
     description:
       'Every cryptographic algorithm in use is identified with key sizes, protocol context, and quantum vulnerability status.',
-    reference: 'NIST SP 800-131A Rev 3 (draft)',
+    reference: 'NIST IR 8547 (Oct 2026); NIST SP 800-131A Rev 3 (draft)',
   },
   {
     value: 'key-lengths',
@@ -55,8 +55,8 @@ const INVENTORY_ITEMS: ChecklistItem[] = [
     value: 'cbom-generated',
     label: 'CBOM generated',
     description:
-      'Cryptographic Bill of Materials (CBOM) generated in CycloneDX or SPDX format to track all crypto dependencies.',
-    reference: 'CISA CBOM Guidance; OMB M-23-02',
+      'Cryptographic Bill of Materials (CBOM) generated in CycloneDX 1.7 (ECMA-424) or SPDX format to track all crypto dependencies.',
+    reference: 'EO 14412; CISA CBOM Guidance; OMB M-23-02',
   },
 ]
 
