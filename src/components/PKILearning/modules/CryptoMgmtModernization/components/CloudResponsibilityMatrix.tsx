@@ -121,7 +121,7 @@ const CELL_TEMPLATES: Record<string, CellTemplate | typeof NOT_APPLICABLE> = {
       'Provider exposes PQC cipher policies once GA — you opt in',
     ],
     notes:
-      'Shared: provider runs the listener, customer picks the policy. Hybrid X25519MLKEM768 lands when the provider ships it.',
+      'First mover: Provider (ships listener policy), then Customer opts in. Hybrid X25519MLKEM768 lands when the provider ships it.',
   },
   'TLS termination__SaaS': {
     owner: 'provider',
@@ -153,7 +153,7 @@ const CELL_TEMPLATES: Record<string, CellTemplate | typeof NOT_APPLICABLE> = {
       'Document the supported policy and negotiated-group evidence at managed listeners.',
     ],
     notes:
-      'Workload TLS follows the deployed container configuration. A managed ingress listener has a separate provider boundary.',
+      'First mover: Customer (audits ingress vs pod listener boundary). Workload TLS follows the deployed container configuration. A managed ingress listener has a separate provider boundary.',
   },
   'KMS-backed keys__CaaS': {
     owner: 'shared',
@@ -163,7 +163,8 @@ const CELL_TEMPLATES: Record<string, CellTemplate | typeof NOT_APPLICABLE> = {
     providerActions: [
       'Provide the supported key profile and operation for the selected region and service.',
     ],
-    notes: 'Managed container hosting and managed key operations are separate services.',
+    notes:
+      'First mover: Provider (publishes regional PQC key types), then Customer binds workload IAM. Managed container hosting and managed key operations are separate services.',
   },
   'Customer-managed keys__CaaS': {
     owner: 'shared',
@@ -173,19 +174,20 @@ const CELL_TEMPLATES: Record<string, CellTemplate | typeof NOT_APPLICABLE> = {
     providerActions: [
       'Provide evidence for the exact import or external custody path if the service offers one.',
     ],
-    notes: 'A container service label provides no evidence of an import operation or key boundary.',
+    notes:
+      'First mover: Provider (exposes BYOK/HYOK wrapping mechanism), then Customer imports key. A container service label provides no evidence of an import operation or key boundary.',
   },
 
   // Managed database encryption
   'Managed database__IaaS': {
     owner: 'shared',
     customerActions: [
-      'Pick the disk-encryption KMS key (CMK) and TDE policy',
-      'Plan for column-level encryption refactor if KEK becomes PQC-wrapped',
+      'Pick the disk-encryption KMS key (CMK) and TDE policy (AES-256 symmetric CMKs/DEKs are already quantum-resistant at NIST Cat 5)',
+      'Audit asymmetric key-transport, TLS control-plane, and BYOK RSA-OAEP wrapping paths around the DB',
     ],
     providerActions: ['Provider supplies KMS + storage-level encryption primitives'],
     notes:
-      'You run the DB engine yourself on IaaS but lean on cloud KMS for KEK. PQC adoption tied to KMS roadmap.',
+      'First mover: Customer (configures AES-256 TDE + PQC TLS to DB). Symmetric AES-256 CMK/DEK storage encryption is already quantum-safe; PQC applies to TLS connections and asymmetric BYOK key-import wrapping.',
   },
   'Managed database__PaaS': {
     owner: 'provider',
@@ -211,12 +213,14 @@ const CELL_TEMPLATES: Record<string, CellTemplate | typeof NOT_APPLICABLE> = {
   'Object storage encryption__IaaS': {
     owner: 'shared',
     customerActions: [
-      'Pick SSE-S3 (provider-managed) vs SSE-KMS (CMK) vs SSE-C (BYOK)',
-      'Plan to switch to a PQC-wrapped CMK once the KMS adds wrapping support',
+      'Pick SSE-S3 (provider-managed) vs SSE-KMS (AES-256 CMK) vs SSE-C',
+      'Enable hybrid PQC TLS on storage API endpoints and migrate any RSA-OAEP BYOK/client-side envelope wrapping to ML-KEM',
     ],
-    providerActions: ['Provider runs the storage service and offers KMS-backed encryption'],
+    providerActions: [
+      'Provider runs the storage service, AES-256 at-rest encryption, and KMS-backed envelope hierarchy',
+    ],
     notes:
-      'Customer picks the encryption mode. PQC adoption is a CMK upgrade, not a data re-encrypt event.',
+      'First mover: Customer (picks SSE mode and client-side envelope policy). Symmetric AES-256 CMKs/DEKs need no PQC replacement; PQC enters at the API TLS transport and asymmetric BYOK/client-side key-establishment layers.',
   },
   'Object storage encryption__PaaS': {
     owner: 'provider',
@@ -249,7 +253,8 @@ const CELL_TEMPLATES: Record<string, CellTemplate | typeof NOT_APPLICABLE> = {
       'Track provider PQC TLS for inter-broker links',
     ],
     providerActions: ['Provider runs the broker and inter-broker transport'],
-    notes: 'PaaS queues hide the broker; encryption choice is config-only.',
+    notes:
+      'First mover: Provider (enables PQC TLS on managed broker endpoints), then Customer enforces policy.',
   },
   'Message queue encryption__SaaS': {
     owner: 'provider',
@@ -273,10 +278,11 @@ const CELL_TEMPLATES: Record<string, CellTemplate | typeof NOT_APPLICABLE> = {
     owner: 'shared',
     customerActions: [
       'Set CMK / BYOK policy at the managed-service level',
-      'Watch for region availability lag on PQC key types',
+      'Watch for region availability lag on PQC signing / KEM key types',
     ],
     providerActions: ['Provider runs the KMS and exposes CMK selection to managed services'],
-    notes: 'Customer picks key control; provider picks the algorithm catalogue.',
+    notes:
+      'First mover: Provider (ships regional PQC asymmetric key types), then Customer selects key policy.',
   },
   'KMS-backed keys__SaaS': {
     owner: 'provider',
@@ -287,11 +293,12 @@ const CELL_TEMPLATES: Record<string, CellTemplate | typeof NOT_APPLICABLE> = {
   'KMS-backed keys__FaaS': {
     owner: 'shared',
     customerActions: [
-      'Wire the function to the cloud KMS for envelope encryption',
-      'Plan ML-KEM-wrapped data keys once the KMS supports it',
+      'Wire the function to the cloud KMS for envelope encryption or PQC signing',
+      'Adopt ML-KEM / ML-DSA KMS APIs where asymmetric key exchange or signing is performed',
     ],
     providerActions: ['Provider runs the KMS and the FaaS runtime'],
-    notes: 'FaaS workloads typically use the cloud KMS for envelope encryption.',
+    notes:
+      'First mover: Provider (exposes PQC KMS APIs in region), then Customer updates function SDK calls.',
   },
 
   // Code-signing in CI
@@ -333,10 +340,11 @@ const CELL_TEMPLATES: Record<string, CellTemplate | typeof NOT_APPLICABLE> = {
     owner: 'shared',
     customerActions: [
       'Sign the function payload (cosign / SLH-DSA) before deploy',
-      'Encrypt env vars + secret stores with PQC-wrapped CMK once available',
+      'Protect env vars + secret stores with AES-256 CMK and PQC TLS in transit',
     ],
     providerActions: ['Provider verifies the deploy signature and provisions the runtime'],
-    notes: 'Payload integrity is a shared concern: customer signs, provider verifies + runs.',
+    notes:
+      'First mover: Provider (supports PQC code-signing verification in runtime), then Customer signs artifacts.',
   },
 
   // Customer-managed keys (BYOK / HYOK)
@@ -353,29 +361,30 @@ const CELL_TEMPLATES: Record<string, CellTemplate | typeof NOT_APPLICABLE> = {
     owner: 'shared',
     customerActions: [
       'Use BYOK / HYOK where the managed service supports it',
-      'Confirm the provider can import customer-supplied ML-KEM-768 keys',
+      'Confirm the provider can import customer-supplied keys without legacy RSA-OAEP-only wrapping',
     ],
     providerActions: ['Provider exposes the BYOK / HYOK import interface and wrapping algorithm'],
     notes:
-      'For BYOK import, verify the exact operation, key type, wrapping profile, region and version against provider documentation. Algorithm availability alone does not establish import support.',
+      'First mover: Provider (ships PQC-safe BYOK key-import transport). For BYOK import, verify the exact operation, key type, wrapping profile, region and version against provider documentation. Algorithm availability alone does not establish import support.',
   },
   'Customer-managed keys__SaaS': {
     owner: 'shared',
     customerActions: [
       'Negotiate BYOK / HYOK in the SaaS master agreement',
-      'Confirm the SaaS will honor an ML-KEM-wrapped customer key',
+      'Confirm the SaaS external key manager / BYOK wrap uses PQC-protected TLS and key transport',
     ],
     providerActions: ['SaaS exposes a BYOK / HYOK escrow once contractually agreed'],
-    notes: 'SaaS BYOK is contract-driven; technical surface is usually escrow / HSM-as-a-service.',
+    notes:
+      'First mover: Customer (negotiates BYOK/EKM clause in contract), then Provider enables tenant hook.',
   },
   'Customer-managed keys__FaaS': {
     owner: 'shared',
     customerActions: [
       'Bind the function execution role to a cloud-KMS CMK',
-      'Plan ML-KEM CMK rotation once the cloud KMS ships it',
+      'Migrate asymmetric signing/KEM calls to PQC KMS key types once available in region',
     ],
     providerActions: ['Provider runs the KMS and the FaaS runtime'],
-    notes: 'BYOK on FaaS is the same surface as PaaS — function calls into the KMS.',
+    notes: 'First mover: Provider (exposes PQC KMS key types), then Customer binds function role.',
   },
 }
 
@@ -585,9 +594,15 @@ function computeWatchOuts(inputs: CloudMatrixInputs): string[] {
   }
 
   const isFedrampHigh = inputs.regulatoryOverlay.some((r) => /FedRAMP High|IL5|IL6/i.test(r))
+  const isDodIl56 = inputs.regulatoryOverlay.some((r) => /IL5|IL6/i.test(r))
   if (isFedrampHigh) {
     out.push(
       "FedRAMP High / IL5+ (this module's planning guidance, not a FedRAMP rule): ML-KEM-768 and ML-DSA-65 count in a FIPS 140-3 module only once its CMVP certificate is issued and lists the algorithm as approved. Plan procurement around the issued certificate, not the algorithm GA date."
+    )
+  }
+  if (isDodIl56) {
+    out.push(
+      'DoD IL5 / IL6 overlay: where the hosted system is classified or designated a National Security System under CNSSP 15, NSA CNSA 2.0 requires Category-5 parameter sets (ML-KEM-1024, ML-DSA-87, AES-256, SHA-384/512) rather than Category-3 ML-KEM-768 / ML-DSA-65.'
     )
   }
 

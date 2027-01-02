@@ -30,14 +30,14 @@ describe('edge decisions can be undone (WP6.5)', () => {
       'user-cdn-TLS 1.3': 'hybrid',
     })
     expect(
-      screen.getByText('1/6 links planned · 1 eligible choices · 1/3 unlocked via P5')
+      screen.getByText('1 of 3 links decided · 1/6 earning credit · 1 unlocked via P5')
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Migrate eligible \(0\)/i })).toBeDisabled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Undo migration of User to Caddy Web/LB' }))
     expect(Object.keys(useSimulationStore.getState().edgeDecisions)).toHaveLength(0)
     expect(
-      screen.getByText('0/6 links planned · 0 eligible choices · 1/3 unlocked via P5')
+      screen.getByText('0 of 3 links decided · 0/6 earning credit · 1 unlocked via P5')
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Migrate eligible \(1\)/i })).toBeEnabled()
   })

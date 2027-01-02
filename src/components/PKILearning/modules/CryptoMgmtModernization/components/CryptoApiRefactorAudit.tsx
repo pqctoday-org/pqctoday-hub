@@ -123,20 +123,20 @@ const LANGUAGE_CHECKLISTS: Record<string, string[]> = {
   Go: [
     'Grep for `crypto/rsa`, `crypto/ecdsa`, `crypto/ed25519` direct imports outside the facade package',
     'Replace `rsa.SignPKCS1v15` / `ecdsa.Sign` call sites with a `crypto.Signer` interface dispatched via the facade',
-    'For PQC: use Go 1.24+ native `crypto/mlkem` (ML-KEM-768 / ML-KEM-1024; `crypto/tls` supports `X25519MLKEM768`) for KEM, and wire an ML-DSA provider (e.g. CIRCL; liboqs-go is prototyping-only) behind the same `crypto.Signer` / KEM interfaces',
+    'For PQC: use Go 1.24+ stdlib `crypto/mlkem` (`mlkem.DecapsulationKey768` / `DecapsulationKey1024`; `crypto/tls` enables `X25519MLKEM768` by default) for KEM, and wire an ML-DSA provider such as Cloudflare `circl/sign/mldsa` behind `crypto.Signer` (`liboqs-go` is prototyping-only, not production)',
     'Add a `golangci-lint` forbidigo rule banning direct `crypto/rsa` and `crypto/ecdsa` imports outside `internal/cryptofacade/`',
   ],
   Java: [
     'Grep for `Signature.getInstance("SHA256withRSA")`, `Cipher.getInstance("RSA/...")`, `KeyPairGenerator.getInstance("RSA")` literals',
-    'Replace literal algorithm strings with a parameter sourced from config: `Signature.getInstance(algorithmFromConfig, providerFromConfig)`',
-    'Register the BouncyCastle PQC provider (`bouncycastle.pqc.crypto`) or use the built-in ML-DSA (JDK 24+, JDK 25 LTS, Oracle JDK 21.0.13 / 17.0.21)',
-    'Use `Security.addProvider(new BouncyCastlePQCProvider())` once at app start; the facade is provider-agnostic from that point',
+    'Replace literal algorithm strings with config-driven dispatch: `Signature.getInstance(algorithmFromConfig)` and JEP 452 `javax.crypto.KEM.getInstance(kemFromConfig)` (do not force KEMs through legacy `Cipher.wrap`)',
+    'Use built-in JDK 24+ / JDK 25 LTS `ML-KEM` (JEP 496) and `ML-DSA` (JEP 497), or register BouncyCastle (`BouncyCastleProvider` `"BC"` 1.79+ / `"BCFIPS"`, which consolidated FIPS 203/204/205 into the primary provider)',
+    'Register `Security.addProvider(new BouncyCastleProvider())` (or `BouncyCastleFipsProvider` for FIPS 140-3 boundaries) once at startup so call sites stay provider-agnostic',
   ],
   '.NET': [
-    'Grep for `RSACryptoServiceProvider`, `RSACng`, `ECDsaCng`, `ECDsaOpenSsl` instantiations',
-    'Replace with `AsymmetricAlgorithm` base + a factory that returns the concrete subclass per algorithm + provider',
-    '.NET 10 ships native `MLDsa` and `MLKem` types - target that runtime where possible; for .NET 8/9 use BouncyCastle.NET PQC',
-    'Pin algorithm names to constants in `CryptoAlgorithmNames` to avoid stringly-typed regressions',
+    'Grep for `RSA.Create`, `ECDsa.Create`, `RSACryptoServiceProvider`, `RSACng`, `ECDsaCng`, `ECDsaOpenSsl` direct call sites',
+    'Wrap signing and KEM operations behind an `ICryptoFacade` factory — note that `.NET 10` `MLKem` and `MLDsa` are standalone `abstract IDisposable` classes (they do NOT inherit from `AsymmetricAlgorithm`)',
+    'Target `.NET 10` native `MLKem` and `MLDsa` (plus `[Experimental]` `SlhDsa` and `CompositeMLDsa`), gating dispatch on `MLKem.IsSupported` / `MLDsa.IsSupported` (requires OpenSSL 3.5+ on Linux or PQC-capable Windows CNG); use `BouncyCastle.Cryptography` on `.NET 8/9`',
+    'Pin algorithm identifiers (`MLKemAlgorithm.MLKem768`, `MLDsaAlgorithm.MLDsa65`) in a single constant table to prevent stringly-typed regressions',
   ],
   'Node.js': [
     'Grep for `crypto.sign("RSA-SHA256", ...)`, `crypto.createSign("RSA-SHA256")`, `crypto.publicEncrypt({...padding...})`',
@@ -147,26 +147,26 @@ const LANGUAGE_CHECKLISTS: Record<string, string[]> = {
   Python: [
     'Grep for `cryptography.hazmat.primitives.asymmetric.rsa`, `...asymmetric.ec`, `...asymmetric.ed25519` direct imports',
     'Replace `rsa.generate_private_key(...)` with `cryptofacade.generate_key(algorithm=cfg.algorithm)`',
-    'For PQC use `pqcrypto` (PyPI) or the `liboqs-python` binding (liboqs is for prototyping, not production); both expose ML-KEM and ML-DSA',
-    'Add a `flake8-tidy-imports` rule banning direct `cryptography.hazmat.primitives.asymmetric.*` imports outside the facade package',
+    'For production PQC, verify `pyca/cryptography` wheels linked against OpenSSL 3.5+ or AWS-LC; treat `liboqs-python` and unmaintained `pqcrypto` wheels as prototyping-only, not production dependencies',
+    'Add a `flake8-tidy-imports` or `ruff` banned-api rule forbidding direct `cryptography.hazmat.primitives.asymmetric.*` imports outside the facade package',
   ],
   Rust: [
     'Grep for direct `rsa`, `ed25519-dalek`, `p256`, `k256` crate references outside the facade module',
-    'Define a `Signer` / `Verifier` / `Encapsulator` trait set and dispatch via `Box<dyn Signer>` trait objects',
-    'For PQC use the `pqcrypto-mldsa`, `pqcrypto-mlkem`, or `liboqs-rust` (prototyping only) crates behind the trait set',
-    'Add a clippy lint or a custom build-time check banning the underlying crates outside the facade crate',
+    'Define a `Signer` / `Verifier` / `Encapsulator` trait set and dispatch via `Box<dyn Signer>` or enum-backed trait adapters',
+    'For production PQC, evaluate `aws-lc-rs` (FIPS-validated AWS-LC backing for `ML-KEM` and `rustls` hybrid TLS) or RustCrypto `ml-kem` / `ml-dsa` / `slh-dsa` crates (pin pre-1.0 versions carefully); keep `oqs` / `liboqs-rust` strictly for prototyping',
+    'Add a `clippy::disallowed_types` / `cargo-deny` rule banning direct underlying crypto crate imports outside the facade crate',
   ],
   C: [
-    'Replace deprecated `RSA_sign` / `EC_KEY_*` direct calls with `EVP_DigestSign` + `EVP_PKEY_CTX_set_signature_md`',
-    'Use `EVP_PKEY_id()` at run-time to branch on algorithm rather than baking the algorithm into the call site',
-    'OpenSSL 3.5 (April 2025) natively supports ML-KEM, ML-DSA and SLH-DSA (FIPS 203 / 204 / 205); check FIPS validation status separately; for older OpenSSL versions, load the external Open Quantum Safe provider (oqs-provider) at run-time: `OSSL_PROVIDER_load(NULL, "oqsprovider")`',
-    'Audit every `EVP_sha256()` literal - the hash should be a parameter, not a baked-in constant',
+    'Replace deprecated `RSA_sign` / `EC_KEY_*` direct calls with `EVP_DigestSign` and `EVP_PKEY_encapsulate` / `EVP_PKEY_decapsulate`',
+    'Use `EVP_PKEY_is_a(pkey, "ML-DSA-65")` rather than legacy `EVP_PKEY_id()` (which returns `EVP_PKEY_KEYMGMT` / `-1` for provider-managed PQC keys)',
+    'OpenSSL 3.5 (April 2025) natively supports ML-KEM, ML-DSA and SLH-DSA (FIPS 203 / 204 / 205); pass `md = NULL` in `EVP_DigestSignInit_ex` for pure ML-DSA / SLH-DSA, check FIPS validation status separately, and use `oqs-provider` only on legacy pre-3.5 builds',
+    'Audit every `EVP_sha256()` literal - pure ML-DSA hashes internally via SHAKE256 and rejects external digest pre-hashing unless HashML-DSA is explicitly selected',
   ],
   'C++': [
-    'Replace deprecated `RSA_sign` / `EC_KEY_*` direct calls with `EVP_DigestSign` + `EVP_PKEY_CTX_set_signature_md`',
-    'Wrap the EVP handles in a RAII `CryptoFacade` class; the rest of the codebase never touches `EVP_PKEY*` directly',
-    'OpenSSL 3.5 (April 2025) natively supports ML-KEM, ML-DSA and SLH-DSA (FIPS 203 / 204 / 205); check FIPS validation status separately; for older OpenSSL versions, load the external Open Quantum Safe provider (oqs-provider) at run-time: `OSSL_PROVIDER_load(NULL, "oqsprovider")`',
-    'Audit every `EVP_sha256()` literal - the hash should be a parameter, not a baked-in constant',
+    'Replace deprecated `RSA_sign` / `EC_KEY_*` direct calls with `EVP_DigestSign` and `EVP_PKEY_encapsulate` / `EVP_PKEY_decapsulate`',
+    'Wrap `EVP_PKEY*` handles in an RAII `CryptoFacade` class and dispatch with `EVP_PKEY_is_a()` rather than `EVP_PKEY_id()` (which returns `-1` for provider-managed PQC keys)',
+    'OpenSSL 3.5 (April 2025) natively supports ML-KEM, ML-DSA and SLH-DSA (FIPS 203 / 204 / 205); pass `md = NULL` in `EVP_DigestSignInit_ex` for pure ML-DSA / SLH-DSA, check FIPS validation status separately, and use `oqs-provider` only on legacy pre-3.5 builds',
+    'Audit every `EVP_sha256()` literal - pure ML-DSA hashes internally via SHAKE256 and rejects external digest pre-hashing unless HashML-DSA is explicitly selected',
   ],
   'JavaScript (browser)': [
     'Grep for `window.crypto.subtle.sign({ name: "RSASSA-PKCS1-v1_5" }, ...)` and other literal-algorithm subtle calls',
@@ -267,18 +267,24 @@ function getProviderNotes(providers: string[]): string[] {
 // Per-API migration notes — the `currentCryptoApi` input (which used to be
 // collected but never affect the output) now adds the relevant note per API.
 const CURRENT_API_NOTES: Record<string, string> = {
+  'openssl-evp':
+    'OpenSSL EVP (3.x): use EVP_PKEY_is_a() instead of legacy EVP_PKEY_id() (provider-managed PQC keys return EVP_PKEY_KEYMGMT / -1), EVP_PKEY_encapsulate / EVP_PKEY_decapsulate for ML-KEM, and md=NULL in EVP_DigestSignInit_ex for pure ML-DSA / SLH-DSA.',
   'openssl-legacy':
     'OpenSSL legacy RSA_* / EC_* direct calls have no PQC path - migrate to the EVP_PKEY high-level API first, then add ML-KEM / ML-DSA.',
   boringssl:
     'BoringSSL has no stable external API contract (it tracks Chrome/Android) - pin a snapshot and re-test PQC support on every update.',
+  libsodium:
+    'libsodium: exposes opinionated classical primitives (X25519, Ed25519) with no general FIPS 203/204/205 API - wrap behind your facade and pair with an ML-KEM / ML-DSA provider for hybrid or PQC transitions.',
   'web-crypto':
     'Web Crypto API has no standardized PQC algorithms yet - use a vetted WASM crypto library until the WebCrypto PQC additions land.',
+  'jce-provider':
+    'JCA / JCE provider: adopt javax.crypto.KEM (JEP 452) for encapsulation rather than Cipher.wrap; JDK 24+ / 25 LTS adds native ML-KEM (JEP 496) and ML-DSA (JEP 497), or register BouncyCastle ("BC" 1.79+ / "BCFIPS").',
   pkcs11:
     'PKCS#11: target v3.2 for ML-KEM / ML-DSA mechanisms - older tokens will not expose PQC mechanisms.',
   bouncycastle:
-    "BouncyCastle: use the BC-FIPS build for validated PQC; the general provider's PQC is outside a FIPS module boundary.",
+    'BouncyCastle: BC 1.79+ consolidated FIPS 203/204/205 into the primary "BC" provider; use the BC-FIPS build when an Active FIPS 140-3 module boundary is required.',
   'dotnet-syscrypto':
-    '.NET: ML-KEM / ML-DSA are native types from .NET 10 - prefer those over third-party providers; on .NET 8/9 use BouncyCastle.NET PQC.',
+    '.NET: MLKem and MLDsa are native standalone IDisposable types in .NET 10 (not AsymmetricAlgorithm subclasses) - check IsSupported at runtime; on .NET 8/9 use BouncyCastle.Cryptography.',
   'kms-backed':
     'KMS-backed: AWS KMS (ML-DSA GA June 2025, ML-KEM Oct 2026) and Google Cloud KMS (ML-DSA / SLH-DSA GA July 2026) already ship PQC key types — verify region availability, protection level (software vs HSM), and Azure Key Vault status rather than assuming parity across clouds.',
   'proprietary-hsm':
@@ -316,12 +322,37 @@ function computeWatchOuts(inputs: CryptoApiInputs): string[] {
       'Kernel space: provider APIs differ (Linux Kernel Crypto API, BSD opencrypto). Refactor inside the kernel facade equivalent; userspace facade patterns do not transfer.'
     )
   }
+  if (inputs.targetAlgorithms.some((a) => /ML-KEM/.test(a))) {
+    out.push(
+      'ML-KEM (FIPS 203): audit fixed 32/64-byte ECDH buffer assumptions (ML-KEM-768 encapsulation key is 1184 B, ciphertext 1088 B) and never branch on decapsulation failure (preserve implicit rejection).'
+    )
+  }
+  if (inputs.targetAlgorithms.some((a) => /ML-DSA/.test(a))) {
+    out.push(
+      'ML-DSA (FIPS 204): signatures grow to 2420-4627 B and pure ML-DSA hashes messages internally - remove external SHA-256 pre-hashing at call sites unless HashML-DSA is explicitly required.'
+    )
+  }
+  if (inputs.targetAlgorithms.some((a) => /LMS|HSS/.test(a))) {
+    out.push(
+      'LMS / HSS (NIST SP 800-208): stateful hash-based signing requires hardware/HSM-enforced monotonic counter persistence; cloning VM or container state causes catastrophic one-time signature reuse.'
+    )
+  }
+  if (inputs.targetAlgorithms.some((a) => /\bHQC\b/.test(a))) {
+    out.push(
+      'HQC: selected by NIST (March 2025) as the code-based backup KEM, with final FIPS publication still in progress - gate behind an experimental feature flag and budget ~4.4 KiB ciphertexts at Category 1.'
+    )
+  }
+  if (inputs.targetAlgorithms.some((a) => /hybrid/i.test(a))) {
+    out.push(
+      'Hybrid pairings: use standardized combiners and domain-separated key schedules (NIST SP 800-227, RFC 10024 for TLS 1.3, RFC 10073/10082 for X.509/CMS) rather than ad-hoc dual-call concatenation.'
+    )
+  }
   if (
     inputs.targetAlgorithms.some((a) => /SLH-DSA/.test(a)) &&
     inputs.applicationType === 'embedded firmware'
   ) {
     out.push(
-      'SLH-DSA on embedded: signature size 7-50 KB; verify your over-the-air update budget and any signed-record-in-flash store.'
+      'SLH-DSA on embedded: signature size 7-50 KiB; verify your over-the-air update budget and any signed-record-in-flash store.'
     )
   }
   if (inputs.targetAlgorithms.some((a) => /Falcon|FN-DSA/.test(a))) {
@@ -576,7 +607,7 @@ const SECTIONS: ArtifactSection[] = [
         label: 'Refactor plan narrative',
         type: 'textarea',
         placeholder:
-          'e.g., We will introduce a `crypto` package facade over the next two quarters, migrate the top-20 RSA call sites first, and gate further direct `crypto/rsa` imports with a forbidigo lint rule. ML-KEM-768 + ML-DSA-65 wired via liboqs-go behind the facade.',
+          'e.g., We will introduce an `internal/cryptofacade` package over the next two quarters, migrate the top-20 RSA/ECDSA call sites first, and gate direct `crypto/rsa` imports with a forbidigo lint rule. ML-KEM-768 via Go stdlib `crypto/mlkem` + ML-DSA-65 via Cloudflare `circl/sign/mldsa` behind the facade.',
       },
     ],
   },

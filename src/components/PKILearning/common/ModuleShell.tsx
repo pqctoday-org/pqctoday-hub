@@ -83,7 +83,13 @@ import {
 } from '@/components/shared/UnderstandingCheckCard'
 import { StepExercise } from '@/components/shared/StepExercise'
 import { IndustryLandscapePanel, industryLandscapeCards } from './IndustryLandscapePanel'
-import { resolveModuleTools, mobilePracticeTool, TOOL_TITLE_BY_ID } from '@/data/moduleToolLinks'
+import {
+  resolveModuleTools,
+  resolveModuleBusinessTools,
+  mobilePracticeTool,
+  TOOL_TITLE_BY_ID,
+  BUSINESS_TOOL_TITLE_BY_ID,
+} from '@/data/moduleToolLinks'
 import { useModuleStore } from '@/store/useModuleStore'
 import { FRAMEWORK_PHASES, type PhaseId } from '@/data/frameworkPhases'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
@@ -498,6 +504,7 @@ export const ModuleShell = ({
   const iframeEmbedded = useIsEmbedded()
   const showAside = !embedded && !iframeEmbedded
   const playgroundTools = useMemo(() => resolveModuleTools(manifest), [manifest])
+  const businessTools = useMemo(() => resolveModuleBusinessTools(manifest.id), [manifest.id])
   const migrateToolCount = useMemo(
     () => moduleToolItems(manifest.id, toolFilter, activePathId).length,
     [manifest.id, toolFilter, activePathId]
@@ -898,6 +905,30 @@ export const ModuleShell = ({
   const quizCategory = resolveModuleQuizCategory(manifest.id)
   const sections: ShapeSection[] = [
     headerParts.about,
+    ...(showAside && businessTools.length > 0
+      ? [
+          {
+            id: 'business-tools',
+            level: 'related' as const,
+            title: 'Business Center tools',
+            summary: 'Standalone planning, governance and evidence tools linked to this lesson',
+            count: businessTools.length,
+            content: (
+              <RecordList
+                title="Business Center tools"
+                hideTitle
+                rows={businessTools}
+                toRow={(tool) => ({
+                  tag: tool,
+                  title: BUSINESS_TOOL_TITLE_BY_ID.get(tool) ?? tool,
+                  before: <Chip family="category" word="Business Center" />,
+                })}
+                onOpen={(tool) => navigate(`/business/tools/${tool}`)}
+              />
+            ),
+          },
+        ]
+      : []),
     ...(showAside && relatedModules.cards.length > 0
       ? [
           {
@@ -1102,6 +1133,19 @@ export const ModuleShell = ({
                             ) : undefined,
                         })}
                         onOpen={(tool) => navigate(`/playground/${tool}`)}
+                      />
+                    )}
+                    {showAside && businessTools.length > 0 && (
+                      <RecordList
+                        title="Plan in Business Center"
+                        aside="standalone planning tools for this lesson"
+                        rows={businessTools}
+                        toRow={(tool) => ({
+                          tag: tool,
+                          title: BUSINESS_TOOL_TITLE_BY_ID.get(tool) ?? tool,
+                          before: <Chip family="category" word="Business Center" />,
+                        })}
+                        onOpen={(tool) => navigate(`/business/tools/${tool}`)}
                       />
                     )}
                     {toolsIntro ? (

@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import { markSampleReport } from '@/components/PKILearning/common/executive/toolSamples'
+import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 import React, { useCallback } from 'react'
 import { ArtifactBuilder } from '../../../common/executive'
 import type { ArtifactSection } from '../../../common/executive'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useAssessmentStore } from '@/store/useAssessmentStore'
-import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
+import { useSavedArtifactInputs, useSavedArtifactOutput } from '@/hooks/useSavedArtifactInputs'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import type { ScorecardOutput } from './VendorScorecardBuilder'
 import {
@@ -33,13 +34,12 @@ export const CONTRACT_SECTIONS: ArtifactSection[] = [
         placeholder: 'Select deadline year',
         options: [
           {
-            value: '2025',
-            label:
-              '2025 — NSA 2022 category guidance (older schedule): prefer CNSA 2.0 for new software and firmware signing',
-          },
-          {
             value: '2027',
             label: `2027 — ${CNSA_ACQUISITION_LABEL}`,
+          },
+          {
+            value: '2028',
+            label: '2028 — UK NCSC Phase 1 discovery & migration plan / early sector milestones',
           },
           {
             value: '2030',
@@ -50,8 +50,18 @@ export const CONTRACT_SECTIONS: ArtifactSection[] = [
             label: `2031 — ${CNSA_MANDATE_LABEL}`,
           },
           {
+            value: '2033',
+            label:
+              '2033 — Legacy 2022 CNSA 2.0 schedule (superseded by 31 Dec 2030 NSM-10 / EO 14412 phase-out)',
+          },
+          {
             value: '2035',
-            label: '2035 — NSM-10 quantum-risk objective',
+            label: '2035 — NSM-10 quantum-risk objective / NIST IR 8547 classical disallowance',
+          },
+          {
+            value: '2025',
+            label:
+              '2025 — NSA 2022 category guidance (older schedule): prefer CNSA 2.0 for new software and firmware signing',
           },
         ],
       },
@@ -64,6 +74,11 @@ export const CONTRACT_SECTIONS: ArtifactSection[] = [
           { value: 'ml-dsa', label: 'ML-DSA (FIPS 204) — Digital Signatures' },
           { value: 'slh-dsa', label: 'SLH-DSA (FIPS 205) — Stateless Hash Signatures' },
           { value: 'lms-hss', label: 'LMS/HSS (SP 800-208) — Stateful Hash Signatures' },
+          {
+            value: 'hybrid-composite',
+            label:
+              'Hybrid / Composite Profiles (RFC 10024 TLS 1.3, RFC 10073 X.509, RFC 10082 CMS)',
+          },
         ],
       },
       {
@@ -201,7 +216,7 @@ export const CONTRACT_SECTIONS: ArtifactSection[] = [
     id: 'audit-rights',
     title: 'Audit Rights',
     description:
-      'Reserve the right to audit vendor cryptographic practices. Audit rights convert vendor PQC commitments from a one-time questionnaire response into an ongoing, verifiable obligation.',
+      'Reserve the right to audit vendor cryptographic practices, sub-processor flow-down, and crypto exit/substitution readiness (e.g., DORA Art. 28/30 for financial ICT third parties). Audit rights convert vendor PQC commitments from a one-time questionnaire response into an ongoing, verifiable obligation.',
     fields: [
       {
         id: 'audit-frequency',
@@ -260,6 +275,8 @@ export function renderContractPreview(
       'ml-dsa': 'ML-DSA (FIPS 204)',
       'slh-dsa': 'SLH-DSA (FIPS 205)',
       'lms-hss': 'LMS/HSS (SP 800-208)',
+      'hybrid-composite':
+        'Hybrid / Composite Profiles (RFC 10024 TLS 1.3, RFC 10073 X.509, RFC 10082 CMS)',
     }
     for (const a of algos) {
       md += `  - ${algoLabels[a] || a}\n`
@@ -481,18 +498,21 @@ export const ContractClauseGenerator: React.FC<ContractClauseGeneratorProps> = (
   // could never be read back, so the read half lands with it. (WS6.)
   const savedFormData =
     useSavedArtifactInputs<Record<string, Record<string, string | string[]>>>('contract-clause')
+  const savedScorecardOutput = useSavedArtifactOutput<ScorecardOutput>('vendor-scorecard')
+  const effectiveScorecardOutput = scorecardOutput ?? savedScorecardOutput ?? null
 
   const handleExport = useCallback(
     (data: Record<string, Record<string, string | string[]>>) => {
+      const isSample = data.__worksheet?.source === 'sample'
       const md = markSampleReport(data, renderContractPreview(data))
       addExecutiveDocument({
-        id: `contract-clause-${Date.now()}`,
+        id: isSample ? 'contract-clause-sample' : `contract-clause-${MODULE_ID}`,
         moduleId: MODULE_ID,
         type: 'contract-clause',
-        title: `PQC Vendor Contract Requirements — ${formatDateStamp(new Date())}`,
+        title: `${isSample ? 'Sample · ' : ''}PQC Vendor Contract Requirements — ${formatDateStamp(new Date())}`,
         data: md,
-        // Persist the raw form so the draft is restorable on remount.
-        inputs: data,
+        // Persist the raw form so the draft is restorable on remount; scope sample loads off user artifacts.
+        inputs: isSample ? { ...data, __artifactScope: 'sample' } : data,
         createdAt: Date.now(),
       })
     },
@@ -518,8 +538,8 @@ export const ContractClauseGenerator: React.FC<ContractClauseGeneratorProps> = (
   // clauses. (The clause sections themselves remain editable.)
   const showHighSeverityHint = vendorDependency === 'heavy-vendor' || vendorDependency === 'mixed'
 
-  const lowReadinessVendors = scorecardOutput?.lowReadinessVendors ?? []
-  const SUPPORTED_DEADLINE_YEARS = new Set(['2027', '2030', '2031', '2035'])
+  const lowReadinessVendors = effectiveScorecardOutput?.lowReadinessVendors ?? []
+  const SUPPORTED_DEADLINE_YEARS = new Set(['2027', '2028', '2030', '2031', '2033', '2035'])
   const seededDeadline =
     migrationDeadlineYear && SUPPORTED_DEADLINE_YEARS.has(String(migrationDeadlineYear))
       ? String(migrationDeadlineYear)
@@ -569,8 +589,14 @@ export const ContractClauseGenerator: React.FC<ContractClauseGeneratorProps> = (
         initialData={initialData}
         onExport={handleExport}
         exportFilename="pqc-vendor-contract"
-        exportFormats={['markdown', 'pdf']}
+        exportFormats={['markdown', 'csv', 'docx', 'pdf']}
         renderPreview={renderContractPreview}
+        renderCsv={(data) =>
+          decisionModelToCsv({
+            inputs: data,
+            decisionBrief: renderContractPreview(data),
+          })
+        }
         wideTable
       />
     </div>

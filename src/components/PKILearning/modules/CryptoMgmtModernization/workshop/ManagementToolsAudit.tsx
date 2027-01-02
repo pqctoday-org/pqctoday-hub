@@ -4,6 +4,7 @@ import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { Chip, EvidenceChip, PairedSlider, RoleButton, StatTiles } from '@/components/grammar'
 import React, { useMemo, useState } from 'react'
+import { Link, useInRouterContext } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { AlertCircle, CheckCircle2, Info } from 'lucide-react'
@@ -12,6 +13,7 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { formatDateStamp } from '@/lib/format'
+import { generateCsv } from '@/utils/csvExport'
 
 export type CoverageLevel = 0 | 1 | 2 | 3
 
@@ -232,6 +234,7 @@ function gapRecommendation(tool: ToolDef, level: CoverageLevel): string {
 }
 
 export const ManagementToolsAudit: React.FC = () => {
+  const inRouter = useInRouterContext()
   const { myProducts } = useExecutiveModuleData()
   // A catalogue selection identifies a product to investigate, not an installed
   // capability, operating mode or measured coverage. Start each fresh rating at
@@ -273,7 +276,17 @@ export const ManagementToolsAudit: React.FC = () => {
   }, [estimatedPct, inventoryCounts])
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
 
-  const setLevel = (id: string, lvl: CoverageLevel) => setLevels((prev) => ({ ...prev, [id]: lvl }))
+  const [ratedTools, setRatedTools] = useState<Set<string>>(() =>
+    savedInputs?.levels ? new Set(Object.keys(savedInputs.levels)) : new Set()
+  )
+  const setLevel = (id: string, lvl: CoverageLevel) => {
+    setRatedTools((prev) => {
+      const next = new Set(prev)
+      next.add(id)
+      return next
+    })
+    setLevels((prev) => ({ ...prev, [id]: lvl }))
+  }
   const setPct = (id: string, val: number) => setEstimatedPct((prev) => ({ ...prev, [id]: val }))
   const updateCounts = (id: string, patch: Partial<InventoryCounts>) =>
     setInventoryCounts((previous) => ({
@@ -379,13 +392,71 @@ export const ManagementToolsAudit: React.FC = () => {
     sample,
   ])
 
+  const exportCsv = useMemo(
+    () =>
+      generateCsv(TOOLS, [
+        { header: 'Tool Category', accessor: (t) => t.name },
+        {
+          header: 'Category Rating',
+          accessor: (t) => `${LEVEL_LABELS[levels[t.id]]} (${levels[t.id]}/3)`,
+        },
+        {
+          header: 'Systems Covered',
+          accessor: (t) =>
+            missingCoverage.has(t.id) ? 'Unavailable' : formatCoverage(sysPct[t.id]),
+        },
+        {
+          header: 'Input Basis',
+          accessor: (t) => {
+            const counts = inventoryCounts[t.id]
+            if (!counts?.active) return 'Entered estimate'
+            return missingCoverage.has(t.id)
+              ? 'Invalid inventory counts'
+              : `${counts.covered} of ${counts.inScope} systems`
+          },
+        },
+        { header: 'Importance Weight', accessor: (t) => t.importance },
+        { header: 'CPM Pillar', accessor: (t) => t.cpmPillar },
+        { header: 'CSWP 39 Reference', accessor: (t) => t.cswpRef },
+        {
+          header: 'Gap Status',
+          accessor: (t) => {
+            if (missingCoverage.has(t.id)) return 'Incomplete coverage inputs'
+            return gapReason(levels[t.id], sysPct[t.id]) === null
+              ? 'Meets sample threshold'
+              : describeGap(levels[t.id], sysPct[t.id])
+          },
+        },
+      ]),
+    [levels, sysPct, inventoryCounts, missingCoverage]
+  )
+
   return (
     <div className="space-y-6">
       <ToolStartBar
         loadSample={() => {
-          setLevels({ ...initLevels(), 'crypto-scanner': 3 })
-          setEstimatedPct({ ...initPct(), 'crypto-scanner': 25 })
+          setLevels({
+            ...initLevels(),
+            'crypto-scanner': 3,
+            'vuln-management': 2,
+            'asset-management': 2,
+            'config-management': 1,
+            'log-siem': 2,
+            'zero-trust': 1,
+            'data-classification': 1,
+          })
+          setEstimatedPct({
+            ...initPct(),
+            'crypto-scanner': 65,
+            'vuln-management': 70,
+            'asset-management': 40,
+            'config-management': 30,
+            'log-siem': 55,
+            'zero-trust': 25,
+            'data-classification': 20,
+          })
           setInventoryCounts({})
+          setRatedTools(new Set(['crypto-scanner']))
           setSample(true)
         }}
       />
@@ -396,6 +467,7 @@ export const ManagementToolsAudit: React.FC = () => {
             setLevels(initLevels())
             setEstimatedPct(initPct())
             setInventoryCounts({})
+            setRatedTools(new Set())
             setSample(false)
           }}
         />
@@ -431,15 +503,15 @@ export const ManagementToolsAudit: React.FC = () => {
               key={tool.id}
               role="group"
               aria-label={tool.name}
-              className="py-3 first:pt-0 last:pb-0"
+              className="@container py-3 first:pt-0 last:pb-0"
             >
-              <div className="flex flex-col sm:flex-row sm:items-start gap-3">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
+              <div className="flex flex-col @[560px]:flex-row @[560px]:items-start gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
                     <span className="font-bold text-foreground text-sm">{tool.name}</span>
                     <Chip family="category" word={LEVEL_LABELS[lvl]} />
-                    {/* The reader's own rating is a claim; until they record one it is Unknown. */}
-                    <EvidenceChip word={lvl === 0 ? 'Unknown' : 'Recorded'} />
+                    {/* Show Unknown only until the reader (or sample) has explicitly rated this row. */}
+                    <EvidenceChip word={ratedTools.has(tool.id) ? 'Recorded' : 'Unknown'} />
                   </div>
                   <p className="text-xs text-muted-foreground mb-1">{tool.description}</p>
                   <div className="type-small text-muted-foreground">
@@ -448,14 +520,14 @@ export const ManagementToolsAudit: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="shrink-0 space-y-3 sm:w-56">
+                <div className="shrink-0 space-y-3 @[560px]:w-56">
                   {/* Level selector */}
                   <div>
                     <div className="type-small text-muted-foreground mb-1 font-medium">
                       Selected category rating
                     </div>
                     <div
-                      className="flex gap-1"
+                      className="grid grid-cols-2 gap-1.5"
                       role="group"
                       aria-label={`Category rating for ${tool.name}`}
                     >
@@ -466,7 +538,7 @@ export const ManagementToolsAudit: React.FC = () => {
                           dense
                           aria-pressed={lvl === l}
                           onClick={() => setLevel(tool.id, l)}
-                          className="max-md:min-h-touch flex-1 min-w-0 justify-center"
+                          className="max-md:min-h-touch min-w-0 justify-center px-2"
                         >
                           {LEVEL_LABELS[l]}
                         </RoleButton>
@@ -671,10 +743,32 @@ export const ManagementToolsAudit: React.FC = () => {
           </div>
         )}
 
-        <div className="text-xs text-muted-foreground border-t border-border pt-3 mt-1">
-          <strong className="text-foreground">Teaching-model limit:</strong> the 75% display cutoff
-          and category weights are Hub assumptions, not NIST requirements or a data-completeness
-          test. Investigate coverage, quality and uncertainty separately.
+        <div className="text-xs text-muted-foreground border-t border-border pt-3 mt-1 space-y-1">
+          <div>
+            <strong className="text-foreground">Teaching-model limit:</strong> the 75% display
+            cutoff and category weights are Hub assumptions, not NIST requirements or a
+            data-completeness test. Investigate coverage, quality and uncertainty separately.
+          </div>
+          <div>
+            Pair your Vulnerability Management category review with{' '}
+            {inRouter ? (
+              <Link
+                to="/business/tools/crypto-vulnerability-watch"
+                className="text-primary hover:underline"
+              >
+                Crypto Vulnerability Watch
+              </Link>
+            ) : (
+              <a
+                href="/business/tools/crypto-vulnerability-watch"
+                className="text-primary hover:underline"
+              >
+                Crypto Vulnerability Watch
+              </a>
+            )}{' '}
+            to inspect CPE-mapped NVD advisories and implementation-attack profiles for your watched
+            products.
+          </div>
         </div>
       </div>
 
@@ -682,8 +776,9 @@ export const ManagementToolsAudit: React.FC = () => {
       <ExportableArtifact
         title="Management Tools Audit — Export"
         exportData={exportMarkdown}
+        csvData={exportCsv}
         filename="management-tools-audit"
-        formats={['markdown', 'pdf', 'docx']}
+        formats={['markdown', 'csv', 'pdf', 'docx']}
         wideTable
         onExport={() => {
           addExecutiveDocument({

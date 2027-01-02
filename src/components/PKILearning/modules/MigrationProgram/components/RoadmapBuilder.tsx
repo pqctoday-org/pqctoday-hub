@@ -14,6 +14,7 @@ import { softwareData } from '@/data/migrateData'
 import { Button } from '@/components/ui/button'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { ExportableArtifact } from '../../../common/executive'
+import { rowsToSpreadsheetCsv } from '@/services/export/csvExport'
 import type { ExternalDeadline } from '../../../common/executive'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
@@ -171,8 +172,9 @@ export function buildRoadmapMarkdown(
     md += '\n'
   }
 
+  const critDepth = criticalPathLength(currentMilestones)
   const critSpan = criticalPathSpanYears(currentMilestones)
-  md += `**Critical path:** ${criticalPathLength(currentMilestones)} milestones deep, spanning ${critSpan === 0 ? 'within one year' : `${critSpan} year${critSpan !== 1 ? 's' : ''}`} (longest dependency chain).\n\n`
+  md += `**Critical path:** longest dependency chain is ${critDepth} milestone${critDepth !== 1 ? 's' : ''} deep; widest dependent time span is ${critSpan === 0 ? 'within one year' : `${critSpan} year${critSpan !== 1 ? 's' : ''}`}.\n\n`
 
   // CSWP.39 §4.6 — Mitigation Gateway specs. The sunset date is a Hub suggestion, not a NIST rule.
   md += '## Mitigation Gateway (CSWP.39 §4.6)\n\n'
@@ -204,25 +206,27 @@ const MODULE_ID = 'migration-program'
  * Exported (07192026, Batch 2) for the simulation's real-tool doc generator —
  * the sim's sample roadmap IS the tool's own teaching default.
  */
+const ROADMAP_BASE_YEAR = Math.max(2027, new Date().getFullYear())
+
 export const DEFAULT_MILESTONES: RoadmapMilestone[] = [
   {
     id: 'def-mandate',
     label: 'Executive mandate & budget approved',
-    year: 2026,
+    year: ROADMAP_BASE_YEAR,
     phaseId: 'p0',
     track: 'program',
   },
   {
     id: 'def-inventory',
     label: 'Cryptographic inventory complete',
-    year: 2026,
+    year: ROADMAP_BASE_YEAR,
     phaseId: 'p1',
     track: 'program',
   },
   {
     id: 'def-cbom',
     label: 'CBOM published (machine-verifiable)',
-    year: 2027,
+    year: ROADMAP_BASE_YEAR + 1,
     phaseId: 'p2',
     track: 'program',
     dependsOn: ['def-inventory'],
@@ -230,7 +234,7 @@ export const DEFAULT_MILESTONES: RoadmapMilestone[] = [
   {
     id: 'def-qra',
     label: 'Risk scoring & QRA delivered',
-    year: 2027,
+    year: ROADMAP_BASE_YEAR + 1,
     phaseId: 'p3',
     track: 'program',
     dependsOn: ['def-cbom'],
@@ -238,7 +242,7 @@ export const DEFAULT_MILESTONES: RoadmapMilestone[] = [
   {
     id: 'def-kem-pilot',
     label: 'Pilot ML-KEM hybrid in TLS',
-    year: 2027,
+    year: ROADMAP_BASE_YEAR + 1,
     phaseId: 'p5',
     track: 'A',
     dependsOn: ['def-qra'],
@@ -246,7 +250,7 @@ export const DEFAULT_MILESTONES: RoadmapMilestone[] = [
   {
     id: 'def-kem-vpn',
     label: 'Migrate VPN / IPsec key exchange',
-    year: 2028,
+    year: ROADMAP_BASE_YEAR + 2,
     phaseId: 'p5',
     track: 'A',
     dependsOn: ['def-kem-pilot'],
@@ -254,7 +258,7 @@ export const DEFAULT_MILESTONES: RoadmapMilestone[] = [
   {
     id: 'def-sig-codesign',
     label: 'Migrate code/firmware signing to ML-DSA',
-    year: 2028,
+    year: ROADMAP_BASE_YEAR + 2,
     phaseId: 'p5',
     track: 'B',
     dependsOn: ['def-qra'],
@@ -262,7 +266,7 @@ export const DEFAULT_MILESTONES: RoadmapMilestone[] = [
   {
     id: 'def-sig-pki',
     label: 'Re-issue root / intermediate CAs (PQC)',
-    year: 2030,
+    year: ROADMAP_BASE_YEAR + 4,
     phaseId: 'p6',
     track: 'B',
     dependsOn: ['def-sig-codesign'],
@@ -361,13 +365,19 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
       .sort((a, b) => a.year - b.year)
   }, [countryDeadlines])
 
-  // Assessment-derived milestones: one per reported algorithm transition,
-  // routed to Track A (KEM/confidentiality) or Track B (signature/integrity) by
-  // the transition's `function`, anchored on the NIST deprecation year.
+  // Assessment-derived milestones: prepend the P0->P3 governance spine so gated
+  // technical milestones depend on `def-qra`, upgrade RSA-2048 KEM replacements to
+  // Category-3 ML-KEM-768, and emit both Track A (KEM) and Track B (Signature)
+  // milestones for RSA families.
   const assessmentMilestones = useMemo<RoadmapMilestone[]>(() => {
     if (transitions.length === 0) return []
     const currentYear = new Date().getFullYear()
-    return transitions.map((t, i) => {
+    const spine = DEFAULT_MILESTONES.filter((m) => m.track === 'program').map((m) => ({
+      ...m,
+      year: Math.max(m.year, currentYear),
+    }))
+    const tech: RoadmapMilestone[] = []
+    transitions.forEach((t, i) => {
       const depYear = extractYear(t.deprecationDate)
       const stdYear = extractYear(t.standardizationDate)
       const year =
@@ -376,14 +386,33 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
         (algorithmMigrations.find((m) => m.classical === t.classical)?.urgency === 'immediate'
           ? currentYear + 1
           : currentYear + 3)
-      return {
+      const isRsa = /^RSA\b/i.test(t.classical)
+      const pqcTarget =
+        isRsa && /ML-KEM-512/i.test(t.pqc) ? 'ML-KEM-768 (NIST Category 3; FIPS 203)' : t.pqc
+      const track = trackForFunction(t.function)
+      tech.push({
         id: `assess-ms-${i + 1}`,
-        label: `Migrate ${t.classical}${t.keySize ? ` (${t.keySize})` : ''} → ${t.pqc}`,
+        label: `Migrate ${t.classical}${t.keySize ? ` (${t.keySize})` : ''}${isRsa ? ' key establishment' : ''} → ${pqcTarget}`,
         year,
         phaseId: 'p5' as PhaseId,
-        track: trackForFunction(t.function),
+        track,
+        dependsOn: ['def-qra'],
+      })
+      if (isRsa && track === 'A') {
+        const sigTarget = /4096/.test(t.keySize ?? '')
+          ? 'ML-DSA-87 (FIPS 204)'
+          : 'ML-DSA-65 (FIPS 204)'
+        tech.push({
+          id: `assess-ms-${i + 1}-sig`,
+          label: `Migrate ${t.classical}${t.keySize ? ` (${t.keySize})` : ''} signatures & certificates → ${sigTarget}`,
+          year,
+          phaseId: 'p5' as PhaseId,
+          track: 'B',
+          dependsOn: ['def-qra'],
+        })
       }
     })
+    return [...spine, ...tech]
   }, [transitions, algorithmMigrations])
 
   // Seed from the latest committed Simulation roadmap (its UNCLEARED phases) →
@@ -533,7 +562,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
         .map((m) => ({ id: m.id, label: m.label, date: String(m.year) }))
       const phase = FRAMEWORK_PHASES[phaseId]
       const name = phase.number === null ? phase.name : `P${phase.number} · ${phase.name}`
-      return { id: phaseId, label: `${name} (${items.length})`, items }
+      return { id: phaseId, label: name, items }
     }).filter((lane) => lane.items.length > 0)
     const chosen = selectedDeadlines.filter(
       (d) => !deadlineCountryFilter || d.source === deadlineCountryFilter
@@ -541,7 +570,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
     if (chosen.length > 0) {
       lanes.push({
         id: 'deadlines',
-        label: `Deadlines you selected (${chosen.length})`,
+        label: 'Deadlines you selected',
         items: chosen.map((d) => ({
           id: deadlineKey(d),
           label: `${d.source}: ${d.label}`,
@@ -584,17 +613,61 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
       const years = bankRoadmapMilestones().map((item) => item.year)
       return [Math.min(...years), Math.max(...years)]
     }
-    return [2025, Math.max(2036, new Date().getFullYear() + 10)]
-  }, [sampleBank])
+    const nowYear = Math.max(2027, new Date().getFullYear())
+    const milestoneYears = currentMilestones.map((m) => m.year)
+    const minMilestone = milestoneYears.length > 0 ? Math.min(...milestoneYears) : nowYear
+    const maxMilestone = milestoneYears.length > 0 ? Math.max(...milestoneYears) : nowYear + 10
+    return [Math.min(nowYear, minMilestone), Math.max(2036, nowYear + 10, maxMilestone)]
+  }, [sampleBank, currentMilestones])
 
   const exportMarkdown = useMemo(
     () => buildRoadmapMarkdown(selectedDeadlines, currentMilestones, mitigations),
     [selectedDeadlines, currentMilestones, mitigations]
   )
 
+  const exportCsv = useMemo(() => {
+    const labelById = new Map(currentMilestones.map((m) => [m.id, m.label]))
+    const rows: (string | number)[][] = [
+      ['PQC Migration Roadmap (Two-Track)'],
+      ['Track', 'Year', 'Phase / Gate', 'Milestone', 'Depends On'],
+    ]
+    for (const m of [...currentMilestones].sort((a, b) => a.year - b.year)) {
+      const deps = (m.dependsOn ?? []).map((d) => labelById.get(d) ?? d).join('; ')
+      rows.push([TRACK_META[m.track].label, m.year, phaseGateTag(m.phaseId), m.label, deps])
+    }
+    if (selectedDeadlines.length > 0) {
+      rows.push([])
+      rows.push(['Selected External Milestones'])
+      rows.push(['Year', 'Milestone', 'Jurisdiction', 'Issuer', 'Type', 'Status'])
+      for (const d of selectedDeadlines) {
+        rows.push([
+          d.year,
+          d.label,
+          d.source,
+          d.issuer ?? '',
+          d.kind ?? '',
+          MILESTONE_STATUS_LABEL[d.status ?? 'unclassified'],
+        ])
+      }
+    }
+    if (mitigations.length > 0) {
+      rows.push([])
+      rows.push(['Mitigation Gateways'])
+      rows.push(['Asset', 'Gateway Product', 'Reason', 'Suggested Sunset'])
+      for (const m of mitigations) {
+        const gateway =
+          softwareData.find((p) => p.productId === m.gatewayProductId)?.softwareName ||
+          m.gatewayProductId ||
+          ''
+        rows.push([m.asset, gateway, m.reason, m.sunset])
+      }
+    }
+    return rowsToSpreadsheetCsv(rows)
+  }, [currentMilestones, selectedDeadlines, mitigations])
+
   const handleExport = useCallback(() => {
     addExecutiveDocument({
-      id: `migration-roadmap-${Date.now()}`,
+      id: `migration-roadmap-${MODULE_ID}`,
       moduleId: MODULE_ID,
       type: 'migration-roadmap',
       title: 'PQC Migration Roadmap',
@@ -613,19 +686,50 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
     roadmapOutputPayload,
   ])
 
+  const userEditedRef = useRef(false)
+  const markEdited = () => {
+    userEditedRef.current = true
+  }
+  useEffect(() => {
+    if (!userEditedRef.current) return
+    const timer = setTimeout(() => {
+      handleExport()
+    }, 600)
+    return () => clearTimeout(timer)
+  }, [handleExport])
+
   return (
     <div className="space-y-6">
-      <ToolStartBar
-        loadSample={() => {
-          setCurrentMilestones(DEFAULT_MILESTONES)
-          setSeededFrom(null)
-        }}
-        seedFromAssessment={() => {
-          if (assessmentMilestones.length === 0) return
-          setCurrentMilestones(assessmentMilestones)
-          setSeededFrom('assessment')
-        }}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <ToolStartBar
+          loadSample={() => {
+            setCurrentMilestones(DEFAULT_MILESTONES)
+            setSeededFrom(null)
+          }}
+          seedFromAssessment={() => {
+            if (assessmentMilestones.length === 0) return
+            markEdited()
+            setCurrentMilestones(assessmentMilestones)
+            setSeededFrom('assessment')
+          }}
+        />
+        {currentMilestones.length > 0 && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              markEdited()
+              setCurrentMilestones([])
+              setSelectedDeadlines([])
+              setMitigations([])
+              setSeededFrom(null)
+            }}
+          >
+            Start blank
+          </Button>
+        )}
+      </div>
       {seededFrom === 'saved' && (
         <PreFilledBanner
           sources={['your last saved roadmap']}
@@ -810,14 +914,17 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
         </div>
       )}
 
-      {phaseLanes.length > 0 && <TimelineLanes title="Timeline" lanes={phaseLanes} />}
+      {phaseLanes.length > 0 && <TimelineLanes title="Timeline" lanes={phaseLanes} pageSize={10} />}
 
       <div ref={sampleTimelineRef} data-testid="roadmap-timeline">
         <TwoTrackRoadmapTimeline
           milestones={currentMilestones}
           deadlines={selectedDeadlines}
           yearRange={yearRange}
-          onChange={setCurrentMilestones}
+          onChange={(next) => {
+            markEdited()
+            setCurrentMilestones(next)
+          }}
         />
       </div>
 
@@ -922,8 +1029,9 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
       <ExportableArtifact
         title="Roadmap Export"
         exportData={exportMarkdown}
+        csvData={exportCsv}
         filename="pqc-migration-roadmap"
-        formats={['markdown', 'pdf']}
+        formats={['markdown', 'csv', 'pdf']}
         wideTable
         onExport={handleExport}
       >

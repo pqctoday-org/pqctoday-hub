@@ -476,6 +476,10 @@ export function BusinessCenterView() {
     () => Object.values(metrics.artifactsByPillar ?? {}).flat(),
     [metrics.artifactsByPillar]
   )
+  const liveDrawerDoc = useMemo(() => {
+    if (!drawerDoc) return null
+    return allArtifacts.find((d) => d.id === drawerDoc.id) ?? drawerDoc
+  }, [allArtifacts, drawerDoc])
   const filteredArtifacts = useMemo(
     () => (typeFilter === 'all' ? allArtifacts : allArtifacts.filter((d) => d.type === typeFilter)),
     [allArtifacts, typeFilter]
@@ -941,9 +945,9 @@ export function BusinessCenterView() {
       {/* Artifact Drawer — handles view, edit, and create modes for every artifact
           type. Builder components are sourced from the shared businessToolsRegistry
           so the /business/tools/:id route and this drawer stay in lockstep. */}
-      {(drawerDoc || drawerCreateType) && (
+      {(liveDrawerDoc || drawerCreateType) && (
         <ArtifactDrawer
-          document={drawerDoc}
+          document={liveDrawerDoc}
           createType={drawerCreateType}
           mode={drawerMode}
           onClose={handleCloseDrawer}

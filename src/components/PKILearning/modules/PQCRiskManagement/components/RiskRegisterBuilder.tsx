@@ -232,7 +232,8 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
   const editedSince = wasSaved && lastSavedKey !== null && exportMarkdown !== lastSavedKey
 
   const handleExport = useCallback(() => {
-    if (lastSavedKey !== null && exportMarkdown === lastSavedKey) return
+    // Saving an unchanged register is still a save: the store replaces the earlier copy, and a
+    // Simulation run counts it as this quarter's review. Skipping it left the button doing nothing.
     addExecutiveDocument({
       id: `risk-register-${Date.now()}`,
       type: 'risk-register',
@@ -246,7 +247,7 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
     })
     setLastSavedKey(exportMarkdown)
     setSavedAt(Date.now())
-  }, [exportMarkdown, addExecutiveDocument, lastSavedKey, setLastSavedKey, riskEntries])
+  }, [exportMarkdown, addExecutiveDocument, setLastSavedKey, riskEntries])
 
   const handleCopy = useCallback(async () => {
     const ok = await copyToClipboard(exportMarkdown)

@@ -49,7 +49,9 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
 }) => {
   const [min, max] = yearRange
   const [draftLabel, setDraftLabel] = useState('')
-  const [draftYear, setDraftYear] = useState<number>(min + 1)
+  const [draftYear, setDraftYear] = useState<number>(() =>
+    Math.min(max, Math.max(min, new Date().getFullYear()))
+  )
   const [draftPhase, setDraftPhase] = useState<PhaseId>('p3')
   const [draftTrack, setDraftTrack] = useState<RoadmapTrack>('A')
   const [draftDeps, setDraftDeps] = useState<string[]>([])

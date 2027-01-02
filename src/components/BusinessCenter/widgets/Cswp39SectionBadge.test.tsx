@@ -45,4 +45,12 @@ describe('Cswp39SectionBadge', () => {
     fireEvent.click(screen.getByRole('button', { name: /NIST CSWP\.39 §3\.1/i }))
     expect(outerClicks).toBe(0)
   })
+
+  it('resolves §2.3 (Constant Needs of Transition) to the verbatim §2 parent heading and summary', () => {
+    render(<Cswp39SectionBadge sectionRef="§2.3" subSection="Constant Needs of Transition" />)
+    fireEvent.click(screen.getByRole('button', { name: /NIST CSWP\.39 §2\.3/i }))
+    const tooltip = screen.getByRole('tooltip')
+    expect(tooltip).toHaveTextContent('Historic Transitions and Challenges')
+    expect(tooltip).toHaveTextContent('Constant Needs of Transition')
+  })
 })

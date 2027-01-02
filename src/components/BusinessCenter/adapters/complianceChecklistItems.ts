@@ -45,7 +45,7 @@ export const STANDARD_CHECKLIST_ITEMS: ChecklistItem[] = [
     label: 'Validation evidence collected for each scope (CMVP, CAVP, Common Criteria)',
     description:
       'Each evidence type is recorded against its own scope. A CMVP module certificate validates one named cryptographic module version and its approved functions. A NIST CAVP algorithm validation certifies one algorithm implementation, not a whole module. A Common Criteria certificate evaluates one product against its named Security Target. A local ACVP sample run is learning or functional testing, not a certificate. A local run or a Common Criteria record does not by itself establish that the claimed algorithm or module is validated.',
-    reference: 'NIST CSWP.39 §5.1 (CAVP/CMVP as a validation prerequisite)',
+    reference: 'NIST CSWP.39 §5.3 (CAVP/CMVP cryptographic validation program)',
   },
   {
     value: 'attestation',

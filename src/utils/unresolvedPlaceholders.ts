@@ -34,7 +34,7 @@ function isMarkdownLink(text: string, matchEnd: number): boolean {
  * Placeholder tokens that are really prose conventions rather than something
  * the user is expected to replace.
  */
-const IGNORED = new Set(['e.g', 'i.e', 'sic', 'etc', 'redacted', 'not applicable'])
+const IGNORED = new Set(['e.g', 'i.e', 'sic', 'etc', 'redacted', 'not applicable', 'vuln'])
 
 /**
  * A bracketed STANDARDS CITATION, which is not a placeholder.

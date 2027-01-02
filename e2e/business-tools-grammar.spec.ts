@@ -106,7 +106,12 @@ for (const slug of ['board-pitch', 'policy-generator', 'contract-clause', 'stake
     await page.getByRole('button', { name: 'Start blank', exact: true }).click()
     await expect(blank.getByRole('button', { name: 'Load sample' })).toBeVisible()
     await page.getByRole('button', { name: 'Save', exact: true }).first().click()
-    await expect(page.getByText(/Saved to Command Center/).first()).toBeVisible()
+    await expect(
+      page
+        .getByText(/Saved to Command Center/)
+        .filter({ visible: true })
+        .first()
+    ).toBeVisible()
     await page.reload()
     await expect(blank).toContainText('The document is empty.')
   })

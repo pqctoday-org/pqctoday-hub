@@ -7,6 +7,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { getMermaid } from './mermaidRender'
 
+let mermaidRenderSeq = 0
+
 export function MermaidDiagram({
   source,
   id,
@@ -27,16 +29,25 @@ export function MermaidDiagram({
 
   useEffect(() => {
     let active = true
+    const renderId = `mmd-${id.replace(/[^a-zA-Z0-9_-]/g, '_')}-${++mermaidRenderSeq}`
+    const purgeOrphanedDom = () => {
+      if (typeof document === 'undefined') return
+      document.getElementById(`d${renderId}`)?.remove()
+      document.getElementById(renderId)?.remove()
+    }
     getMermaid()
-      .then((mermaid) => mermaid.render(`mmd-${id}`, source))
+      .then((mermaid) => mermaid.render(renderId, source))
       .then(({ svg }) => {
+        purgeOrphanedDom()
         if (active) setRendered({ source, svg })
       })
       .catch(() => {
+        purgeOrphanedDom()
         if (active) setFailedSource(source)
       })
     return () => {
       active = false
+      purgeOrphanedDom()
     }
   }, [source, id])
 

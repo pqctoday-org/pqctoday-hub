@@ -682,7 +682,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
   )
 
   return (
-    <div className="space-y-6">
+    <div className="@container space-y-6">
       {formData.__worksheet?.source === 'sample' && (
         <PreFilledBanner summary="Sample data" onClear={() => replaceWithExample()} />
       )}
@@ -779,8 +779,9 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
           </div>
         ) : layout === 'steps' ? (
           // Guided planner: the step strip and one step at a time (block 9), with the document
-          // taking shape beside the steps from 1,024 px up (a phone reads it in the Preview lens).
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          // taking shape beside the steps when the container itself is at least 960 px wide
+          // (inside ToolPage's ~720 px column or on a phone, the preview is read via Preview).
+          <div className="grid grid-cols-1 gap-4 @[960px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <div className="min-w-0 space-y-4">
               <StepStrip
                 label={`${title} steps`}
@@ -816,7 +817,7 @@ export const ArtifactBuilder: React.FC<ArtifactBuilderProps> = ({
               <aside
                 aria-label={`${title} document`}
                 data-slot-part="document-panel"
-                className="hidden min-w-0 lg:block"
+                className="hidden min-w-0 @[960px]:block"
               >
                 <div className="sticky top-4 rounded-2xl border border-border bg-card p-4">
                   <p className="type-eyebrow mb-2">{title}</p>

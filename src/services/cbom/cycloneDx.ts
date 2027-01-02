@@ -170,49 +170,87 @@ const PQC_ALGO_TOKENS: { tokens: string[]; canonical: string; primitive: string 
 
 /** Extract the distinct PQC algorithms named anywhere in `text`. Legacy
  *  pre-standardization names (Kyber, Dilithium, SPHINCS+) are reported under
- *  their standard name — see PQC_ALGO_TOKENS. */
+ *  their standard name — see PQC_ALGO_TOKENS. When multiple distinct parameter
+ *  sets of a standardized family appear (e.g. "ML-KEM-768 and ML-KEM-1024"),
+ *  each parameter set emits its own CbomAlgorithm record. */
 export function extractPqcAlgorithmsFromText(text: string): CbomAlgorithm[] {
   const haystack = (text || '').toUpperCase()
   const out: CbomAlgorithm[] = []
   for (const { tokens, canonical, primitive } of PQC_ALGO_TOKENS) {
-    if (tokens.some((t) => haystack.includes(t)))
-      out.push({ canonical, primitive, ...detectPqcParameterSet(canonical, haystack) })
+    if (tokens.some((t) => haystack.includes(t))) {
+      for (const param of detectPqcParameterSets(canonical, haystack)) {
+        out.push({ canonical, primitive, ...param })
+      }
+    }
   }
   return out
 }
 
-/** Infer the specific parameter set + NIST category for the lattice/hash
- *  standards when the source text names one (e.g. "ML-KEM-768"). Returns an
- *  empty object for families with no standardized numeric suffix detected. */
-function detectPqcParameterSet(
+/** Infer all distinct parameter sets + NIST security categories for the lattice/hash
+ *  standards when the source text names one or more (e.g. "ML-KEM-768, ML-KEM-1024").
+ *  Returns `[{}]` when the family is present without an explicit standardized suffix. */
+function detectPqcParameterSets(
   canonical: string,
   haystack: string
-): { parameterSet?: string; securityCategory?: number } {
+): Array<{ parameterSet?: string; securityCategory?: number }> {
   if (canonical === 'ML-KEM') {
-    const m = haystack.match(/ML-?KEM-?(512|768|1024)/)
-    if (m) {
+    const seen = new Set<string>()
+    const hits: Array<{ parameterSet: string; securityCategory: number }> = []
+    for (const m of haystack.matchAll(/ML-?KEM-?(512|768|1024)(?!\d)/g)) {
       const n = m[1]
-      return {
+      if (seen.has(n)) continue
+      seen.add(n)
+      hits.push({
         parameterSet: `ML-KEM-${n}`,
         securityCategory: n === '512' ? 1 : n === '768' ? 3 : 5,
-      }
+      })
     }
+    return hits.length > 0 ? hits : [{}]
   }
   if (canonical === 'ML-DSA') {
-    const m = haystack.match(/ML-?DSA-?(44|65|87)/)
-    if (m) {
+    const seen = new Set<string>()
+    const hits: Array<{ parameterSet: string; securityCategory: number }> = []
+    for (const m of haystack.matchAll(/ML-?DSA-?(44|65|87)(?!\d)/g)) {
       const n = m[1]
-      return { parameterSet: `ML-DSA-${n}`, securityCategory: n === '44' ? 2 : n === '65' ? 3 : 5 }
+      if (seen.has(n)) continue
+      seen.add(n)
+      hits.push({
+        parameterSet: `ML-DSA-${n}`,
+        securityCategory: n === '44' ? 2 : n === '65' ? 3 : 5,
+      })
     }
+    return hits.length > 0 ? hits : [{}]
   }
   if (canonical === 'SLH-DSA') {
-    const m = haystack.match(/SLH-?DSA[A-Z0-9-]*?(128|192|256)/)
-    if (m) {
-      const n = m[1]
-      return { parameterSet: m[0], securityCategory: n === '128' ? 1 : n === '192' ? 3 : 5 }
+    const seen = new Set<string>()
+    const hits: Array<{ parameterSet: string; securityCategory: number }> = []
+    for (const m of haystack.matchAll(/SLH-?DSA-(SHA2|SHAKE)-(128|192|256)([SF])\b/g)) {
+      const hash = m[1]
+      const n = m[2]
+      const variant = m[3].toLowerCase()
+      const parameterSet = `SLH-DSA-${hash}-${n}${variant}`
+      if (seen.has(parameterSet)) continue
+      seen.add(parameterSet)
+      hits.push({
+        parameterSet,
+        securityCategory: n === '128' ? 1 : n === '192' ? 3 : 5,
+      })
     }
+    if (hits.length > 0) return hits
+    for (const m of haystack.matchAll(/SLH-?DSA-(128|192|256)([SF])?\b/g)) {
+      const n = m[1]
+      const variant = m[2] ? m[2].toLowerCase() : ''
+      const parameterSet = `SLH-DSA-${n}${variant}`
+      if (seen.has(parameterSet)) continue
+      seen.add(parameterSet)
+      hits.push({
+        parameterSet,
+        securityCategory: n === '128' ? 1 : n === '192' ? 3 : 5,
+      })
+    }
+    return hits.length > 0 ? hits : [{}]
   }
-  return {}
+  return [{}]
 }
 
 // ── Classical algorithms (07092026) ──────────────────────────────────────────
@@ -300,10 +338,15 @@ export function extractClassicalAlgorithmsFromText(text: string): CbomAlgorithm[
       ...(curve ? { ellipticCurve: curve } : {}),
     })
   }
-  if (haystack.includes('ECDH') || /\bX25519\b/.test(haystack) || /\bX448\b/.test(haystack)) {
-    const curve = /\bX25519\b/.test(haystack)
+  const hasX25519 = /\bX25519(?:\b|ML-?KEM)/.test(haystack)
+  const hasX448 = /\bX448(?:\b|ML-?KEM)/.test(haystack)
+  const hasConcatNistHybridKem =
+    /\b(?:SECP256R1|P-?256|PRIME256V1|SECP384R1|P-?384|SECP521R1|P-?521)ML-?KEM/.test(haystack)
+
+  if (haystack.includes('ECDH') || hasX25519 || hasX448 || hasConcatNistHybridKem) {
+    const curve = hasX25519
       ? 'other/Curve25519'
-      : /\bX448\b/.test(haystack)
+      : hasX448
         ? 'other/Curve448'
         : detectCurve(haystack)
     out.push({
@@ -341,7 +384,12 @@ export function pairHybridAlgorithms(
     return { classical: classicalAlgos, pqc: pqcAlgos }
   const hasPlusJoin = /[a-z0-9]\s*\+\s*[a-z0-9]/i.test(text)
   const hasHybridWord = /\bhybrid\b/i.test(text)
-  if (!hasPlusJoin && !hasHybridWord) return { classical: classicalAlgos, pqc: pqcAlgos }
+  const hasConcatIetfHybrid =
+    /\b(?:X25519|X448|SECP(?:256|384|521)R1|PRIME256V1|P-?(?:256|384|521))ML-?KEM-?(?:512|768|1024)\b/i.test(
+      text
+    )
+  if (!hasPlusJoin && !hasHybridWord && !hasConcatIetfHybrid)
+    return { classical: classicalAlgos, pqc: pqcAlgos }
 
   const groupId = `hybrid-${classicalAlgos[0].canonical}-${pqcAlgos[0].canonical}`.toLowerCase()
   const classical = classicalAlgos.map((a, i) =>
@@ -404,13 +452,28 @@ export function buildCbomDocument(
 ): CbomBuildResult {
   const now = new Date().toISOString()
   const components: Record<string, unknown>[] = []
+  const dependencies: Array<{ ref: string; dependsOn: string[] }> = []
+  const usedBomRefs = new Set<string>()
   let cryptoAssetCount = 0
 
+  const allocateUniqueRef = (candidate: string): string => {
+    if (!usedBomRefs.has(candidate)) {
+      usedBomRefs.add(candidate)
+      return candidate
+    }
+    let suffix = 2
+    while (usedBomRefs.has(`${candidate}-${suffix}`)) suffix++
+    const unique = `${candidate}-${suffix}`
+    usedBomRefs.add(unique)
+    return unique
+  }
+
   for (const input of inputs) {
+    const parentRef = allocateUniqueRef(input.bomRef)
     const properties = [...(input.properties ?? [])]
     const component: Record<string, unknown> = {
       type: input.type,
-      'bom-ref': input.bomRef,
+      'bom-ref': parentRef,
       name: input.name,
       ...(input.version ? { version: input.version } : {}),
       ...(input.description ? { description: input.description } : {}),
@@ -442,6 +505,7 @@ export function buildCbomDocument(
     }
 
     components.push(component)
+    const childAssetRefs: string[] = []
 
     // Child crypto-asset components for each algorithm (PQC or classical)
     // this component exposes.
@@ -450,6 +514,8 @@ export function buildCbomDocument(
       // Prefer the specific parameter set as the asset name/ref so consumers can
       // distinguish ML-KEM-768 from ML-KEM-1024.
       const label = algo.parameterSet ?? algo.canonical
+      const assetRef = allocateUniqueRef(`${parentRef}#${label}`)
+      childAssetRefs.push(assetRef)
       const standards = standardsFor(algo.canonical)
       // Mutually exclusive in practice (parameterSet is PQC-only, keyLength is
       // RSA-only) — resolved once so neither can silently shadow the other.
@@ -469,7 +535,7 @@ export function buildCbomDocument(
       }
       components.push({
         type: 'cryptographic-asset',
-        'bom-ref': `${input.bomRef}#${label}`,
+        'bom-ref': assetRef,
         name: label,
         cryptoProperties: {
           assetType: 'algorithm',
@@ -498,6 +564,11 @@ export function buildCbomDocument(
         properties: props,
       })
     }
+
+    dependencies.push({
+      ref: parentRef,
+      dependsOn: childAssetRefs,
+    })
   }
 
   const doc = {
@@ -519,6 +590,7 @@ export function buildCbomDocument(
       ],
     },
     components,
+    ...(dependencies.length > 0 ? { dependencies } : {}),
   }
 
   return {

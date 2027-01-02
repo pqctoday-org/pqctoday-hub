@@ -154,7 +154,11 @@ export function Radial({
       className="relative shrink-0"
       style={{ width: sz, height: sz }}
       role="img"
-      aria-label={`${yearsToHorizon} years to Q-Day`}
+      aria-label={
+        yearsToHorizon < 0
+          ? `${Math.abs(yearsToHorizon)} years past Q-Day`
+          : `${yearsToHorizon} years to Q-Day`
+      }
     >
       <svg width={sz} height={sz} style={{ transform: 'rotate(-90deg)' }}>
         <circle
@@ -190,9 +194,11 @@ export function Radial({
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
           <div className="type-stat font-extrabold leading-none text-foreground">
-            {yearsToHorizon}y
+            {Math.abs(yearsToHorizon)}y
           </div>
-          <div className="type-eyebrow mt-0.5 tracking-[0.1em] text-muted-foreground">TO Q-DAY</div>
+          <div className="type-eyebrow mt-0.5 tracking-[0.1em] text-muted-foreground">
+            {yearsToHorizon < 0 ? 'PAST Q-DAY' : 'TO Q-DAY'}
+          </div>
         </div>
       </div>
     </div>

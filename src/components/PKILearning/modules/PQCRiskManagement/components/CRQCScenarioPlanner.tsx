@@ -59,8 +59,9 @@ const ALGORITHMS: AlgorithmImpact[] = [
     type: 'asymmetric',
     breakYear: 0,
     replacement:
-      'Choose a post-quantum signature scheme and parameters for the applicable profile.',
-    notes: 'Shor-vulnerable in the modeled CRQC scenario; ECDSA is a digital signature algorithm.',
+      'Choose a post-quantum signature scheme and parameters for the applicable profile (applies equally to Ed25519 / Ed448).',
+    notes:
+      'Shor-vulnerable in the modeled CRQC scenario; ECDSA and EdDSA (Ed25519/Ed448) are elliptic-curve digital signature algorithms.',
   },
   {
     name: 'ECDSA P-384',
@@ -198,7 +199,9 @@ const COMPLIANCE_DEADLINES: ComplianceDeadline[] = [
 /** Status wording for one overlay at a given scenario. */
 function deadlineStatus(d: ComplianceDeadline, crqcYear: number, currentYear: number): string {
   if (d.advisory) return 'Guidance or proposal \u2014 not a requirement on its own'
-  if (d.year <= currentYear) return 'Date reached \u2014 applies only to systems in the scope above'
+  if (d.year < currentYear) return 'Date passed \u2014 applies only to systems in the scope above'
+  if (d.year === currentYear)
+    return 'Falls this year \u2014 applies only to systems in the scope above'
   return d.year <= crqcYear
     ? `Falls ${crqcYear - d.year} yr before the assumed CRQC year, for systems in the scope above`
     : `Falls ${d.year - crqcYear} yr after the assumed CRQC year, for systems in the scope above`
@@ -704,7 +707,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
           >
             {COMPLIANCE_DEADLINES.map((deadline) => {
               const isBeforeScenario = deadline.year <= crqcYear
-              const isPast = deadline.year <= currentYear
+              const isPast = deadline.year < currentYear
               const ticked = !excludedDeadlines.includes(deadline.framework)
               const checkboxId = `crqc-deadline-${deadline.framework.replace(/[^a-z0-9]+/gi, '-')}`
               return (
@@ -834,7 +837,14 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
         filename="crqc-scenario-analysis"
         formats={['markdown', 'pdf', 'csv']}
         csvData={decisionModelToCsv({
-          inputs: { crqcYear, currentYear, industry, country, migrationDeadlineYear },
+          inputs: {
+            crqcYear,
+            currentYear,
+            industry,
+            country,
+            migrationDeadlineYear,
+            excludedDeadlines,
+          },
           result: {
             scenarioIntervalBand: urgencyLevel,
             referenceDatesBeforeScenario: datesBeforeScenario,

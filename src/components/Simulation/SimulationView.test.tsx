@@ -340,6 +340,23 @@ describe('SimulationView (Mission Control)', () => {
     expect(screen.getByRole('button', { name: /Continue/ })).toBeInTheDocument()
   })
 
+  it('shows the finish screen only after the Quarter Report is closed', async () => {
+    // The AI team can clear the last phase as the quarter ends.
+    const auto = Object.entries(SIM_TREES).flatMap(([phase, tree]) =>
+      flattenTree(tree!).map((step) => `${phase}::${step.to}`)
+    )
+    useSimulationStore.setState({ auto })
+    renderPage()
+    const finish = () => screen.queryByRole('dialog', { name: 'Migration program complete' })
+    await waitFor(() => expect(finish()).toBeInTheDocument())
+    fireEvent.click(screen.getByRole('button', { name: /End Quarter/, hidden: true }))
+    expect(screen.getByText('Quarter Report')).toBeInTheDocument()
+    expect(finish()).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^Continue/ }))
+    expect(screen.queryByText('Quarter Report')).not.toBeInTheDocument()
+    expect(finish()).toBeInTheDocument()
+  })
+
   // WS-01 — one tree-gated source of truth: the Quarter Report's cleared count
   // can never disagree with the board, and the AI advances the tree (via `auto`),
   // never the legacy `checks` counter.
@@ -522,7 +539,7 @@ describe('SimulationView — unified PLAY modal', () => {
 
   it('clicking ▶ PLAY opens the modal with all 3 scopes visible', () => {
     renderPage()
-    fireEvent.click(screen.getByRole('button', { name: /^▶ Play$/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^▶ Guided tour$/ }))
     expect(screen.getByRole('dialog', { name: /choose how to play/i })).toBeInTheDocument()
     expect(screen.getByText('Executive Overview')).toBeInTheDocument()
     expect(screen.getByText('Full Migration Journey')).toBeInTheDocument()
@@ -531,7 +548,7 @@ describe('SimulationView — unified PLAY modal', () => {
 
   it('with no persona set, Full Migration Journey is the recommended default', () => {
     renderPage()
-    fireEvent.click(screen.getByRole('button', { name: /^▶ Play$/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^▶ Guided tour$/ }))
     const dialog = screen.getByRole('dialog', { name: /choose how to play/i })
     const journeyCard = within(dialog).getByText('Full Migration Journey').closest('div')!
     expect(within(journeyCard).getByText(/recommended for you/i)).toBeInTheDocument()
@@ -540,7 +557,7 @@ describe('SimulationView — unified PLAY modal', () => {
   it('a business persona (executive) recommends Executive Overview instead', () => {
     usePersonaStore.getState().setPersona('executive')
     renderPage()
-    fireEvent.click(screen.getByRole('button', { name: /^▶ Play$/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^▶ Guided tour$/ }))
     const dialog = screen.getByRole('dialog', { name: /choose how to play/i })
     const execCard = within(dialog).getByText('Executive Overview').closest('div')!
     expect(within(execCard).getByText(/recommended for you/i)).toBeInTheDocument()
@@ -552,7 +569,7 @@ describe('SimulationView — unified PLAY modal', () => {
   it('a technical persona (developer) recommends Full Migration Journey', () => {
     usePersonaStore.getState().setPersona('developer')
     renderPage()
-    fireEvent.click(screen.getByRole('button', { name: /^▶ Play$/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^▶ Guided tour$/ }))
     const dialog = screen.getByRole('dialog', { name: /choose how to play/i })
     const journeyCard = within(dialog).getByText('Full Migration Journey').closest('div')!
     expect(within(journeyCard).getByText(/recommended for you/i)).toBeInTheDocument()

@@ -88,7 +88,7 @@ describe('decision telemetry (WS-16)', () => {
     expect(screen.getByText('SOUND MOVE')).toBeInTheDocument()
     expect(screen.getAllByText('CORRECT-MOVE').length).toBeGreaterThan(1) // card + reveal
     // #13 — consequence grounded in the live Mosca state (ctx.over = 2) + sector
-    expect(screen.getByText(/already 2y over the Mosca line/i)).toBeInTheDocument()
+    expect(screen.getByText(/already less time than the migration needs/i)).toBeInTheDocument()
     expect(screen.getByText(/healthcare data exposed past Q-Day/i)).toBeInTheDocument()
   })
 })

@@ -181,6 +181,7 @@ function TreatmentSelector({
             <Button
               variant="ghost"
               key={opt.value}
+              aria-pressed={isSelected}
               onClick={() =>
                 onDecisionChange(entry.id, {
                   strategy: opt.value,
@@ -436,11 +437,11 @@ function RiskHeatmapGrid({
   return (
     <div>
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse">
+        <table className="w-full min-w-[440px] table-fixed border-collapse">
           <thead>
             <tr>
               <th
-                className="p-1.5 text-left text-xs font-medium text-muted-foreground w-[100px]"
+                className="p-1.5 text-left text-xs font-medium text-muted-foreground w-[88px]"
                 scope="col"
               >
                 <span className="sr-only">Likelihood / impact</span>
@@ -478,7 +479,7 @@ function RiskHeatmapGrid({
                         className={`p-0 border border-border/50 transition-all align-top ${getZoneBg(score)} text-foreground ${
                           isSelected ? 'ring-2 ring-primary ring-inset' : 'hover:brightness-90'
                         }`}
-                        style={{ minWidth: 90, minHeight: 64 }}
+                        style={{ minHeight: 64 }}
                       >
                         <Button
                           variant="ghost"
@@ -626,8 +627,10 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
 
   const activeEntries = viewMode === 'inherent' ? riskEntries : residualEntries
 
-  // Build entries map from active entries
+  // Build entries map from active entries + baseline entries so editing a cell's
+  // hypothetical residual L×I never vanishes the active entry mid-edit.
   const entriesMap = useMemo(() => buildEntriesMap(activeEntries), [activeEntries])
+  const baselineEntriesMap = useMemo(() => buildEntriesMap(riskEntries), [riskEntries])
 
   // Delta summary
   const riskDelta = useMemo(() => {
@@ -659,8 +662,12 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
   const selectedEntries = useMemo(() => {
     if (!selectedCell) return []
     const key = `${selectedCell.row}-${selectedCell.col}`
-    return entriesMap.get(key) ?? []
-  }, [selectedCell, entriesMap])
+    const current = entriesMap.get(key) ?? []
+    if (viewMode === 'inherent') return current
+    const baseline = baselineEntriesMap.get(key) ?? []
+    const seen = new Set(current.map((e) => e.id))
+    return [...current, ...baseline.filter((e) => !seen.has(e.id))]
+  }, [selectedCell, entriesMap, baselineEntriesMap, viewMode])
 
   const selectedScore = selectedCell ? (5 - selectedCell.row) * (selectedCell.col + 1) : null
 
@@ -835,6 +842,7 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
           <div className="flex rounded-lg border border-border overflow-hidden">
             <Button
               variant="ghost"
+              aria-pressed={viewMode === 'inherent'}
               onClick={() => setViewMode('inherent')}
               className={`max-md:min-h-touch px-4 py-2 text-sm font-medium transition-colors ${
                 viewMode === 'inherent'
@@ -846,6 +854,7 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
             </Button>
             <Button
               variant="ghost"
+              aria-pressed={viewMode === 'residual'}
               onClick={() => hasTreatments && setViewMode('residual')}
               disabled={!hasTreatments}
               className={`max-md:min-h-touch px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
@@ -915,7 +924,7 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
             </span>
           </div>
 
-          <div className="flex-1 space-y-1">
+          <div className="min-w-0 flex-1 space-y-1">
             <RiskHeatmapGrid
               entriesMap={entriesMap}
               entryIndexMap={entryIndexMap}
@@ -944,7 +953,7 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
       {selectedCell && (
         <div className="glass-panel p-6">
           <h3 className="type-block-title mb-1">
-            Cell Details &mdash; Likelihood: {5 - selectedCell.row}, Impact: {selectedCell.col + 1}
+            Cell Details &mdash; Likelihood: {5 - selectedCell.row}, Impact: {selectedCell.col + 1}{' '}
             {selectedScore !== null && (
               <span
                 className={`ml-2 text-xs px-2 py-0.5 rounded ${getRiskBadgeClasses(selectedScore)}`}

@@ -311,7 +311,9 @@ export const RACIBuilder: React.FC<RACIBuilderProps> = ({ initialMatrix, onOutpu
         <strong>Consulted</strong> gives two-way input before the work happens, and{' '}
         <strong>Informed</strong> gets a one-way status update after. Exactly one role must be
         Accountable per activity — accountability split across two people is accountability held by
-        no one. Click a cell to cycle through R, A, C, I, or empty.
+        no one. Keep execution (<strong>R</strong> on Deployment / Testing) separate from
+        independent audit sign-off (<strong>Compliance Officer</strong>) to preserve segregation of
+        duties. Click a cell to cycle through R, A, C, I, or empty.
       </p>
 
       <StatTiles
@@ -344,7 +346,13 @@ export const RACIBuilder: React.FC<RACIBuilderProps> = ({ initialMatrix, onOutpu
         ]}
       />
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+      <div className="@container flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="RACI legend">
+          <Chip family="category" word="R · Responsible" />
+          <Chip family="category" word="A · Accountable" />
+          <Chip family="category" word="C · Consulted" />
+          <Chip family="category" word="I · Informed" />
+        </div>
         <div className="min-w-0 flex-1">
           {phone ? (
             <ul className="flex flex-col gap-3" aria-label="RACI by activity">
@@ -377,7 +385,7 @@ export const RACIBuilder: React.FC<RACIBuilderProps> = ({ initialMatrix, onOutpu
                       <th
                         key={role}
                         scope="col"
-                        className="text-center p-2 border-b border-border text-foreground font-semibold min-w-[90px]"
+                        className="text-center p-2 border-b border-border text-foreground font-semibold min-w-[82px]"
                       >
                         <span className="text-xs">{role}</span>
                       </th>
@@ -425,16 +433,6 @@ export const RACIBuilder: React.FC<RACIBuilderProps> = ({ initialMatrix, onOutpu
               />
             </div>
           )}
-        </div>
-        <div
-          className="flex flex-wrap gap-2 lg:w-48 lg:flex-col"
-          role="group"
-          aria-label="RACI legend"
-        >
-          <Chip family="category" word="R · Responsible" />
-          <Chip family="category" word="A · Accountable" />
-          <Chip family="category" word="C · Consulted" />
-          <Chip family="category" word="I · Informed" />
         </div>
       </div>
 

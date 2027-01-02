@@ -24,6 +24,7 @@ import {
 export interface CbomRow {
   name: string
   version: string
+  purl?: string
   matched: boolean
   fipsStatus: FipsStatus
   esvStatus: EsvStatus
@@ -178,20 +179,23 @@ export function fileArtifactToCbomInput(f: FileArtifactRecord): CbomComponentInp
       { name: 'pqctoday:pqcTarget', value: f.pqcTarget },
       { name: 'pqctoday:posture', value: f.posture },
     ],
-    // 07092026: `f.classical` (e.g. "RSA-4096 or Ed25519") previously only
-    // appeared as a flat property string — now also detected as a real
-    // crypto-asset, combined with `f.pqcTarget` so a migration-target pairing
-    // in the same record can be recognized as hybrid when the text signals it.
-    algorithms: extractAllAlgorithmsFromText(`${f.classical} ${f.pqcTarget}`),
+    // Emit only currently deployed algorithms (`f.classical`) as cryptographic-asset
+    // components; `pqctoday:pqcTarget` remains a planning property so target PQC
+    // algorithms are never misreported as already deployed in the CBOM inventory.
+    algorithms: extractAllAlgorithmsFromText(f.classical),
   }
 }
 
-export function cbomRowToCbomInput(r: CbomRow): CbomComponentInput {
+export function cbomRowToCbomInput(r: CbomRow, duplicateOrdinal?: number): CbomComponentInput {
+  const baseSlug = `${r.name || 'unknown'}-${r.version || '0'}`
+  const slug =
+    duplicateOrdinal && duplicateOrdinal > 1 ? `${baseSlug}-${duplicateOrdinal}` : baseSlug
   return {
     type: 'library',
     name: r.name || 'unknown-component',
-    bomRef: cbomBomRef(`${r.name || 'unknown'}-${r.version || '0'}`),
+    bomRef: cbomBomRef(slug),
     version: r.version || undefined,
+    ...(r.purl ? { purl: r.purl } : {}),
     properties: [
       { name: 'pqctoday:matched', value: String(r.matched) },
       { name: 'pqctoday:fipsStatus', value: r.fipsStatus },

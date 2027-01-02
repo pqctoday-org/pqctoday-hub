@@ -318,7 +318,7 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
     goodAnswer:
       'Scores backed by something the vendor published, not by what they said on a call. The migrate catalog carries the proof and its date.',
     workedExample:
-      'Score two HSM vendors on the same six criteria — PQC Algorithm Support, FIPS 140-3 Validation, Hybrid Mode Support, Crypto Agility, Published PQC Roadmap, SBOM/CBOM Delivery — and compare the totals, with the migrate catalog as the evidence for each score.',
+      'Score two cryptographic library vendors on the same six criteria — PQC Algorithm Support, FIPS 140-3 Validation, Hybrid Mode Support, Crypto Agility, Published PQC Roadmap, SBOM/CBOM Delivery — and compare the totals, with the migrate catalog as the evidence for each score.',
     description: 'Create vendor assessment scorecards for PQC readiness evaluation',
     icon: Star,
     keywords: ['vendor', 'scorecard', 'assessment', 'evaluation', 'supply chain'],
@@ -443,9 +443,9 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
     outputKind: 'Design worksheet',
     archetype: 'guidedPlanner',
     goodAnswer:
-      'Compare the exact TLS 1.3 groups both peers enable and identify which remain eligible under the worksheet policy. Confirm the result with a real handshake before deploying.',
+      'A per-role MTI floor (Signature, KEM/KEX, Hash) that honors your regulatory regime (CNSA 2.0 pure Cat-5 vs ANSSI/BSI mandatory hybrid) and matches the groups both peers actually enable. Confirm the result with a real handshake before deploying.',
     workedExample:
-      'Select X25519MLKEM768 for both sample peers. Preview the common group, then remove it from the server and review the blocked result. If both peers also support X25519, change the local rule to see when that classical group becomes eligible.',
+      'Select TLS 1.3 with EU regulated (ANSSI / BSI) or US NSS (CNSA 2.0), compare the recommended Signature, KEM and Hash MTI rows against your standards posture, then test shared client/server TLS 1.3 groups (including X25519MLKEM768 or pure MLKEM1024) under your peer fallback rule.',
     description:
       'Protocol-designer + architect decision tool from CSWP.39 §3.1.1 - picks Mandatory-to-Implement signature / KEM / hash plus alternates from audience, deadline, and constraint inputs',
     icon: Scale,

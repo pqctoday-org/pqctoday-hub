@@ -47,6 +47,8 @@ export interface TransitionInputs {
    * surfaces the FIPS 140-3 validation-gap watch-out. Optional — defaults to none.
    */
   interoperabilityRequirement?: string[]
+  /** 'transitional' (default: hybrid -> pure PQC) vs 'eu-hybrid-mandatory' (ANSSI PG-083 v3 / BSI TR-02102-1). */
+  regulatoryHybridPosture?: 'transitional' | 'eu-hybrid-mandatory'
 }
 
 export interface TransitionRecommendation {
@@ -104,8 +106,17 @@ function suggestKemPair(
     return 'Gateway-terminated ML-KEM-768 (legacy peer keeps classical KEM)'
   }
   if (protocol === 'TLS 1.2') return 'RFC 10024 groups require TLS 1.3. Plan a protocol upgrade.'
+  if (protocol === 'IKEv2 / IPsec') {
+    return 'ECDH / X25519 + ML-KEM-768 via IKEv2 Multiple Key Exchanges (RFC 9370) + RFC 9242 IKE_INTERMEDIATE (SP 800-227 combiner)'
+  }
+  if (protocol === 'SSH') {
+    return 'mlkem768x25519-sha256 (RFC 10042 SSH hybrid key exchange)'
+  }
+  if (protocol === 'S/MIME') {
+    return 'ECDH + ML-KEM-768 via CMS KEMRecipientInfo (RFC 9629) / NIST SP 800-227 combiner'
+  }
   if (protocol !== 'TLS 1.3')
-    return 'Identify a published or explicitly supported hybrid key exchange for this protocol.'
+    return 'Identify a published or explicitly supported hybrid key exchange (per NIST SP 800-227) for this protocol.'
   if (currentAlgorithm === 'ECDH-P256') {
     return 'SecP256r1MLKEM768 (RFC 10024)'
   }
@@ -209,6 +220,7 @@ export function recommendTransitionPathway(inputs: TransitionInputs): Transition
   const fipsRequired = interoperabilityRequirement.includes('fips-validated')
   const classicalPeers = interoperabilityRequirement.includes('classical-peers')
   const hybridPeers = interoperabilityRequirement.includes('hybrid-peers')
+  const euHybridMandatory = inputs.regulatoryHybridPosture === 'eu-hybrid-mandatory'
 
   let targetState: TargetState
 
@@ -219,6 +231,10 @@ export function recommendTransitionPathway(inputs: TransitionInputs): Transition
   // Rule 1b: CNSA 2.0 mandates pure Category-5 PQC (ML-KEM-1024 / ML-DSA-87) and discourages hybrid
   else if (cnsa2) {
     targetState = 'pure-PQC'
+  }
+  // Rule 1c: ANSSI PG-083 v3 / BSI TR-02102-1 require ongoing classical + PQC hybridization
+  else if (euHybridMandatory) {
+    targetState = 'hybrid-traditional+PQC'
   }
   // Rule 2: greenfield + reasonable deadline (and no classical-only peer constraint) -> pure PQC directly
   else if (
@@ -279,6 +295,11 @@ export function recommendTransitionPathway(inputs: TransitionInputs): Transition
   if (cnsa2) {
     watchOuts.unshift(
       'CNSA 2.0 binding: mandates ML-KEM-1024 + ML-DSA-87 (Category 5) and discourages hybrid for National Security Systems — prefer pure-PQC at these parameter sets.'
+    )
+  }
+  if (euHybridMandatory && !cnsa2) {
+    watchOuts.unshift(
+      'ANSSI PG-083 v3 / BSI TR-02102-1 posture: classical + PQC hybridisation is currently required (except standalone hash-based signatures such as SLH-DSA). Do not auto-sunset the classical half until national guidance lifts the hybrid requirement; use NIST SP 800-227 / IETF combiners.'
     )
   }
   if (fipsRequired) {
@@ -407,6 +428,22 @@ const SECTIONS: ArtifactSection[] = [
           { value: 'downgrade-protection', label: 'Downgrade-protection mandatory' },
         ],
         defaultValue: ['classical-peers', 'downgrade-protection'],
+      },
+      {
+        id: 'regulatoryHybridPosture',
+        label: 'Regulatory hybrid posture',
+        type: 'select',
+        options: [
+          {
+            value: 'transitional',
+            label: 'Transitional hybrid -> Pure PQC (NIST / UK NCSC)',
+          },
+          {
+            value: 'eu-hybrid-mandatory',
+            label: 'Hybrid required under current ANSSI / BSI guidance — reassess before sunset',
+          },
+        ],
+        defaultValue: 'transitional',
       },
       {
         id: 'peerCapability',
@@ -654,6 +691,10 @@ export function renderHybridTransitionMarkdown(
     complianceDeadline: (con.complianceDeadline as string) || '2030',
     bandwidthBudget: (con.bandwidthBudget as string) || 'moderate',
     interoperabilityRequirement: interop,
+    regulatoryHybridPosture:
+      con.regulatoryHybridPosture === 'eu-hybrid-mandatory'
+        ? 'eu-hybrid-mandatory'
+        : 'transitional',
   }
 
   const rec = recommendTransitionPathway(inputs)
@@ -666,6 +707,20 @@ export function renderHybridTransitionMarkdown(
     'downgrade-protection': 'Downgrade-protection mandatory',
   }
 
+  const deploymentMaturityLabels: Record<string, string> = {
+    greenfield: 'Greenfield (not yet deployed)',
+    pilot: 'Pilot / staging',
+    'in-production-with-agility': 'In production (modular / config-driven crypto)',
+    'in-production-hardcoded': 'In production (hardcoded / firmware-coupled)',
+    legacy: 'Legacy / end-of-support platform',
+  }
+  const cryptoAgilityLabels: Record<string, string> = {
+    high: 'High (modular APIs, hot-swap)',
+    medium: 'Medium (config-file driven)',
+    low: 'Low (hardcoded, recompile required)',
+    none: 'None (firmware-baked, legacy)',
+  }
+
   let md = `# Hybrid Algorithm Transition Plan - ${inputs.protocol}\n\n`
   md += `*Aligned to NIST CSWP 39 Section 3.2.4 (Hybrid Cryptographic Algorithms) and Fig.1.*\n`
   md += `*https://doi.org/10.6028/NIST.CSWP.39-upd1*\n\n`
@@ -674,8 +729,8 @@ export function renderHybridTransitionMarkdown(
   md += `- Protocol: ${inputs.protocol}\n`
   md += `- Algorithm in use: ${inputs.currentAlgorithm} (${inputs.function})\n`
   md += `- Data lifetime: ${dataLifetimeLabel(inputs.dataLifetime)}\n`
-  md += `- Deployment maturity: ${inputs.deploymentMaturity}\n`
-  md += `- Crypto agility: ${inputs.cryptoAgility}\n\n`
+  md += `- Deployment maturity: ${deploymentMaturityLabels[inputs.deploymentMaturity] ?? inputs.deploymentMaturity}\n`
+  md += `- Crypto agility: ${cryptoAgilityLabels[inputs.cryptoAgility] ?? inputs.cryptoAgility}\n\n`
 
   md += `## 2. Constraints\n\n`
   md += `- Interop requirements: ${interop.length === 0 ? 'None specified' : interop.map((k) => interopLabels[k] ?? k).join('; ')}\n`
@@ -731,22 +786,28 @@ export function renderHybridTransitionMarkdown(
     md +=
       'Schedule prerequisite: upgrade the protocol and verify support before planning a hybrid key exchange pilot.\n\n'
   } else if (isHybridTarget) {
-    // These are this function's internally generated Q4 labels, not parsed user dates.
-    const hybridYear = Number(rec.hybridTargetDate.slice('Q4 '.length))
-    const sunsetYear = Number(rec.sunsetDate.slice('Q4 '.length))
+    // These are this function's internally generated Q2/Q4 labels, not parsed user dates.
+    const hybridYear = Number(rec.hybridTargetDate.slice(3))
+    const sunsetYear = Number(rec.sunsetDate.slice(3))
     if (hybridYear > sunsetYear) {
       md += `Schedule gap: the suggested hybrid milestone ${rec.hybridTargetDate} is later than the selected sunset ${rec.sunsetDate}. The generated pathway and phases are omitted because their dates would run backwards. The selected endpoint has not been moved. Review sequencing, durations and constraints with your own planning tools before using a delivery plan.\n\n`
     } else {
       if (!userSummary) {
-        md += `Transition pathway for ${inputs.protocol}: ${inputs.currentAlgorithm} -> ${rec.kemPair} / ${rec.sigPair} (target ${rec.hybridTargetDate}) -> Pure PQC (target ${rec.sunsetDate}).\n\n`
+        md +=
+          inputs.regulatoryHybridPosture === 'eu-hybrid-mandatory'
+            ? `Transition pathway for ${inputs.protocol}: ${inputs.currentAlgorithm} -> ${rec.kemPair} / ${rec.sigPair} (target ${rec.hybridTargetDate}) -> Hybrid retained under ANSSI/BSI guidance (reassess ${rec.sunsetDate}).\n\n`
+            : `Transition pathway for ${inputs.protocol}: ${inputs.currentAlgorithm} -> ${rec.kemPair} / ${rec.sigPair} (target ${rec.hybridTargetDate}) -> Pure PQC (target ${rec.sunsetDate}).\n\n`
       }
       md += `Illustrative hybrid sequence — planning prompts, not an approved delivery plan.\n\n`
       md += `Coarse quarter labels do not establish delivery feasibility or enough time for rollout and validation; equal milestone and sunset labels leave those durations unassessed.\n\n`
       md += `- Phase 1 (now -> ${rec.hybridTargetDate}): deploy hybrid pairing in pilot, then production\n`
       md += `- Phase 2 (${rec.hybridTargetDate} -> ${rec.sunsetDate}): monitor PQC confidence; prepare and test any later standalone-PQC config\n`
+      const keepOngoingEuHybrid = inputs.regulatoryHybridPosture === 'eu-hybrid-mandatory'
       md +=
         rec.targetState === 'hybrid-traditional+PQC'
-          ? `- Phase 3 (${rec.sunsetDate} and after): sunset classical half only after standalone-PQC validation\n\n`
+          ? keepOngoingEuHybrid
+            ? `- Phase 3 (${rec.sunsetDate} and after): retain classical + PQC hybrid required under current ANSSI/BSI guidance; reassess standalone PQC only if national guidance changes\n\n`
+            : `- Phase 3 (${rec.sunsetDate} and after): sunset classical half only after standalone-PQC validation\n\n`
           : `- Phase 3 (${rec.sunsetDate} and after): review the two-PQC configuration and any tested consolidation; no classical half is present\n\n`
     }
   } else {

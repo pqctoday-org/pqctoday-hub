@@ -68,6 +68,27 @@ describe('the player is told (ArchitecturePanel)', () => {
     expect(onGoToProgress).toHaveBeenCalledTimes(1)
   })
 
+  it('never holds back the task the board offers next, whatever was unlocked', () => {
+    for (const size of ['small', 'mid', 'large', 'global'] as const) {
+      for (const target of [2, 3, 4]) {
+        useSimulationStore.setState({ edgeDecisions: {} })
+        const view = render(
+          <ArchitecturePanel size={size} country="US" p5Frac={0} target={target} decideNow />
+        )
+        const need = Math.min(target, archCapacity(size, 0, {}).migratable)
+        for (let i = 0; i < need; i++) {
+          const open = screen
+            .getAllByRole('button', { name: 'Migrate' })
+            .find((b) => !(b as HTMLButtonElement).disabled)
+          expect(open, `${size}: decision ${i + 1} of ${need}`).toBeDefined()
+          fireEvent.click(open!)
+        }
+        expect(Object.keys(useSimulationStore.getState().edgeDecisions)).toHaveLength(need)
+        view.unmount()
+      }
+    }
+  })
+
   it('keeps the generic message when no step target is involved', () => {
     render(<ArchitecturePanel size="small" country="US" p5Frac={0} />)
     expect(screen.getByTestId('arch-capacity-note')).toHaveTextContent(

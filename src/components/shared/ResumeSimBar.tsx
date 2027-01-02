@@ -21,10 +21,12 @@
  * the full-screen `/simulation` console itself (that route lives outside this
  * layout and has its own header).
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { useSimulationStore } from '@/store/useSimulationStore'
+import { useModuleStore } from '@/store/useModuleStore'
+import { failedStorageWrites } from '@/store/guardedStorage'
 import { hasSimExited, hasOpenedSimThisSession } from '@/components/Simulation/simChrome'
 import { BrandLogo } from '@/components/brand/BrandLogo'
 
@@ -60,6 +62,29 @@ export function ResumeSimBar() {
     }
   })
 
+  // Say that a save on this page landed: the tool's own "Saved" line can be far down the page and
+  // this strip is always in view. It claims the save only. Whether the save completes a task is
+  // the run's decision (a repeated check also needs a new quarter), and the board shows that.
+  const [savedHere, setSavedHere] = useState(false)
+  useEffect(
+    () =>
+      useModuleStore.subscribe((state, prev) => {
+        const before = new Map(
+          (prev.artifacts.executiveDocuments ?? []).map((d) => [d.id, d.createdAt])
+        )
+        const saved = (state.artifacts.executiveDocuments ?? []).some(
+          (d) => before.get(d.id) !== d.createdAt
+        )
+        if (!saved) return
+        // The write to browser storage follows this call; a dropped one is not a save.
+        const failuresBefore = failedStorageWrites()
+        queueMicrotask(() => {
+          if (failedStorageWrites() === failuresBefore) setSavedHere(true)
+        })
+      }),
+    []
+  )
+
   let flagged = false
   try {
     flagged = sessionStorage.getItem(FLAG) === '1'
@@ -91,12 +116,18 @@ export function ResumeSimBar() {
       <BrandLogo variant="emblem" size={32} decorative />
       <div className="flex min-w-0 flex-col leading-tight">
         <span className="whitespace-nowrap type-small font-extrabold">PQC Today Sim</span>
-        <span className="type-eyebrow font-mono font-bold text-background/55">
-          Simulation in progress
+        <span
+          role="status"
+          data-testid="resume-sim-status"
+          className={`type-eyebrow font-mono font-bold ${savedHere ? 'text-background' : 'text-background/55'}`}
+        >
+          {savedHere ? '✓ Document saved' : 'Simulation in progress'}
         </span>
       </div>
       <span className="hidden min-w-0 flex-1 truncate type-small text-background/70 sm:block">
-        You're viewing a hub resource from inside the simulation.
+        {savedHere
+          ? 'Go back to the simulation to see your progress.'
+          : "You're viewing a hub resource from inside the simulation."}
       </span>
       <Link
         to="/simulation"

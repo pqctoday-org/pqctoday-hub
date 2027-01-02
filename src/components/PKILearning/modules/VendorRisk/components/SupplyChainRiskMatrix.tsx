@@ -15,11 +15,11 @@ import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { useModuleStore } from '@/store/useModuleStore'
 import { ToolSampleSession } from '@/components/BusinessCenter/widgets/ToolSampleSession'
-import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
+import { useSavedArtifactInputs, useSavedArtifactOutput } from '@/hooks/useSavedArtifactInputs'
 import { useSelectedProductIds } from '@/store/useMigrateSelectionStore'
 import { softwareData, softwareMetadata } from '@/data/migrateData'
 import { vendorMap } from '@/data/vendorData'
-import { DOMAINS, type DomainId } from '@/data/migrationAssets'
+import { classifyProductDomain, DOMAINS, type DomainId } from '@/data/migrationAssets'
 import { migrateDomainHref } from '@/utils/migrateLinks'
 import { softwareItemToCbomInput } from '@/components/Migrate/cbomExport'
 import { buildCbomDocument, downloadCbomJson } from '@/services/cbom/cycloneDx'
@@ -649,6 +649,15 @@ const DEPENDENCY_NAME_MIN_LENGTH = 5
 export interface DependencyRelation {
   provider: SoftwareItem
   dependents: SoftwareItem[]
+  /** True when the provider was discovered 1-hop from the catalog text rather than explicitly selected. */
+  inferredUpstream?: boolean
+}
+
+export interface VendorConcentrationEntry {
+  vendor: string
+  productCount: number
+  domainCount: number
+  sharePct: number
 }
 
 /** Real (not fabricated) product-to-product dependency signal: a consumer product's
@@ -740,6 +749,7 @@ export interface SupplyChainMarkdownInput {
    *  /migrate). Unused when hasIndustryContext is true. */
   industryContextHint: string
   dependencyRelations: DependencyRelation[]
+  vendorConcentration?: VendorConcentrationEntry[]
   cbomBuckets: Record<CSWP39AssetClass, SoftwareItem[]>
   pipelineSources: string
   refreshCadence: string
@@ -769,6 +779,7 @@ export function buildSupplyChainMarkdown(input: SupplyChainMarkdownInput): strin
     hasIndustryContext,
     industryContextHint,
     dependencyRelations,
+    vendorConcentration = [],
     cbomBuckets,
     pipelineSources,
     refreshCadence,
@@ -830,9 +841,19 @@ export function buildSupplyChainMarkdown(input: SupplyChainMarkdownInput): strin
     md +=
       '_No text-detected dependencies between catalog products in this view (a consumer product must reference a crypto-library, hardware, or HSM product by name in its own description)._\n\n'
   } else {
-    md += '| Library / HSM | Depended on by |\n|---|---|\n'
+    md += '| Library / HSM | Origin | Depended on by |\n|---|---|---|\n'
     for (const rel of dependencyRelations) {
-      md += `| ${rel.provider.softwareName} | ${rel.dependents.map((d) => d.softwareName).join(', ')} |\n`
+      const origin = rel.inferredUpstream ? 'Catalogue-text inferred (1-hop)' : 'Selected'
+      md += `| ${rel.provider.softwareName} | ${origin} | ${rel.dependents.map((d) => d.softwareName).join(', ')} |\n`
+    }
+    md += '\n'
+  }
+
+  if (vendorConcentration.length > 0) {
+    md += '## ICT Third-Party Concentration Rollup (DORA Art. 28-29 Lens)\n\n'
+    md += '| Vendor | Selected Products | Domains Spanned | Estate Share |\n|---|---|---|---|\n'
+    for (const vc of vendorConcentration) {
+      md += `| ${vc.vendor} | ${vc.productCount} | ${vc.domainCount} | ${vc.sharePct}% |\n`
     }
     md += '\n'
   }
@@ -859,7 +880,12 @@ export function buildSupplyChainMarkdown(input: SupplyChainMarkdownInput): strin
     for (const item of items) {
       const vendorName =
         (item.vendorId && vendorMap.get(item.vendorId)?.vendorName) || item.vendorId || '—'
-      md += `| ${item.softwareName} | ${vendorName} | ${item.pqcSupport || 'Unknown'} | ${item.fipsValidated || '—'} |\n`
+      const fipsDisplay = holdsOwnFips1403Certificate(item)
+        ? item.fipsValidated || 'FIPS 140-3 certified'
+        : isFips1403Certified(item)
+          ? `${item.fipsValidated || 'Cited'} (separate edition — not own FIPS 140-3 module cert)`
+          : item.fipsValidated || '—'
+      md += `| ${item.softwareName} | ${vendorName} | ${item.pqcSupport || 'Unknown'} | ${fipsDisplay} |\n`
     }
     md += '\n'
   }
@@ -957,6 +983,7 @@ const DependencyRelationCard: React.FC<{ rel: DependencyRelation }> = ({ rel }) 
           {rel.provider.softwareName}
         </Button>
         {renderPqcBadge(rel.provider.pqcSupport)}
+        {rel.inferredUpstream && <TagChip>Inferred upstream (catalogue text)</TagChip>}
         <span className="text-xs text-muted-foreground">
           depended on by {rel.dependents.length}{' '}
           {rel.dependents.length === 1 ? 'product' : 'products'}
@@ -1000,6 +1027,15 @@ const sampleThreats = threatsData.filter(
 interface SupplyChainProps {
   scorecardOutput?: ScorecardOutput | null
   variant?: 'glass' | 'flat'
+}
+
+const MODULE_MOUNT_EPOCH_MS = Date.now()
+
+function isCveSnapshotStale(generatedAt: string | undefined): boolean {
+  if (!generatedAt) return false
+  const parsed = Date.parse(generatedAt)
+  if (Number.isNaN(parsed)) return false
+  return MODULE_MOUNT_EPOCH_MS - parsed > 35 * 86_400_000
 }
 
 export function SupplyChainRiskMatrix(props: SupplyChainProps) {
@@ -1056,6 +1092,8 @@ function SupplyChainWorksheet({
   const country = sample ? '' : readerCountry
   const industryThreats = sample ? sampleThreats : readerThreats
   const { addExecutiveDocument } = useModuleStore()
+  const savedScorecardOutput = useSavedArtifactOutput<ScorecardOutput>('vendor-scorecard')
+  const effectiveScorecardOutput = sample ? null : (scorecardOutput ?? savedScorecardOutput ?? null)
 
   const selectedItems = useMemo(
     () => (myProducts.length > 0 ? resolveProductNames(myProducts) : []),
@@ -1075,9 +1113,14 @@ function SupplyChainWorksheet({
   const [refreshCadence, setRefreshCadence] = useState(savedInputs?.refreshCadence ?? '')
   const [cmdbMapping, setCmdbMapping] = useState(savedInputs?.cmdbMapping ?? '')
 
+  const wholeCatalogUnselected = !sample && selectedItems.length === 0 && totalProducts > 50
+
   const cbomBuckets = useMemo(() => {
-    const source: SoftwareItem[] =
-      selectedItems.length > 0 ? selectedItems : Array.from(vendorsByDomain.values()).flat()
+    const source: SoftwareItem[] = wholeCatalogUnselected
+      ? []
+      : selectedItems.length > 0
+        ? selectedItems
+        : Array.from(vendorsByDomain.values()).flat()
     const buckets: Record<CSWP39AssetClass, SoftwareItem[]> = {
       Code: [],
       Library: [],
@@ -1090,7 +1133,7 @@ function SupplyChainWorksheet({
       buckets[mapToAssetClass(item)].push(item)
     }
     return buckets
-  }, [selectedItems, vendorsByDomain])
+  }, [selectedItems, vendorsByDomain, wholeCatalogUnselected])
 
   // Impact used to be derived from `pqcMigrationPriority` — a hand-curated
   // catalog field that may already have been set considering impact, which
@@ -1123,15 +1166,52 @@ function SupplyChainWorksheet({
   // from the domain taxonomy — the old raw-layer keys ('Libraries',
   // 'Hardware') missed every HSM filed under a stray layer spelling.
   const dependencyRelations = useMemo(() => {
-    const providers = [
+    const selectedIds = new Set(selectedItems.map((s) => s.productId))
+    const domainProviders = [
       ...(vendorsByDomain.get('foundations') ?? []),
       ...(vendorsByDomain.get('hardware') ?? []),
       ...(vendorsByDomain.get('hsm') ?? []),
     ]
+    const catalogUpstreamProviders =
+      selectedItems.length > 0
+        ? softwareData.filter((item) => {
+            const d = classifyProductDomain(item.categoryName, item.infrastructureLayer, item)
+            return d === 'foundations' || d === 'hardware' || d === 'hsm'
+          })
+        : []
+    const providers = [...domainProviders, ...catalogUpstreamProviders]
     const consumers =
       selectedItems.length > 0 ? selectedItems : Array.from(vendorsByDomain.values()).flat()
-    return buildDependencyRelations(providers, consumers)
+    return buildDependencyRelations(providers, consumers).map((rel) => ({
+      ...rel,
+      inferredUpstream: selectedItems.length > 0 && !selectedIds.has(rel.provider.productId),
+    }))
   }, [vendorsByDomain, selectedItems])
+
+  const vendorConcentration = useMemo<VendorConcentrationEntry[]>(() => {
+    if (selectedItems.length === 0) return []
+    const byVendor = new Map<string, { count: number; domains: Set<string> }>()
+    for (const item of selectedItems) {
+      const vName =
+        (item.vendorId && vendorMap.get(item.vendorId)?.vendorName?.trim()) ||
+        item.vendorId?.trim() ||
+        item.softwareName.split(' ')[0]
+      const dom =
+        classifyProductDomain(item.categoryName, item.infrastructureLayer, item) ?? 'other'
+      const cur = byVendor.get(vName) ?? { count: 0, domains: new Set<string>() }
+      cur.count += 1
+      cur.domains.add(dom)
+      byVendor.set(vName, cur)
+    }
+    return [...byVendor.entries()]
+      .map(([vendor, stats]) => ({
+        vendor,
+        productCount: stats.count,
+        domainCount: stats.domains.size,
+        sharePct: Math.round((stats.count / selectedItems.length) * 100),
+      }))
+      .sort((a, b) => b.productCount - a.productCount || b.domainCount - a.domainCount)
+  }, [selectedItems])
 
   const overallPqcPct = totalProducts > 0 ? Math.round((pqcReadyCount / totalProducts) * 100) : 0
   // The shared count includes certificates held only by a separate edition; take those out.
@@ -1158,6 +1238,7 @@ function SupplyChainWorksheet({
         hasIndustryContext,
         industryContextHint,
         dependencyRelations,
+        vendorConcentration,
         cbomBuckets,
         pipelineSources,
         refreshCadence,
@@ -1178,6 +1259,7 @@ function SupplyChainWorksheet({
       hasIndustryContext,
       industryContextHint,
       dependencyRelations,
+      vendorConcentration,
       cbomBuckets,
       pipelineSources,
       refreshCadence,
@@ -1339,11 +1421,11 @@ function SupplyChainWorksheet({
       {/* Scorecard import summary from Step 2 — only ever reachable when a caller
           passes scorecardOutput (the Learn-module wizard); Migrate's workbench
           mounts this with none, so this whole block stays dead code there. */}
-      {scorecardOutput && scorecardOutput.rows.length > 0 && (
+      {effectiveScorecardOutput && effectiveScorecardOutput.rows.length > 0 && (
         <div className={cardClass('p-4')}>
           <PreFilledBanner
-            sources={['your Step 2 scorecard']}
-            summary={`Vendor data imported from Step 2 scorecard — ${scorecardOutput.rows.length} vendor${scorecardOutput.rows.length !== 1 ? 's' : ''}.`}
+            sources={[scorecardOutput ? 'your Step 2 scorecard' : 'your saved Vendor Scorecard']}
+            summary={`Vendor data imported from ${scorecardOutput ? 'Step 2 scorecard' : 'your saved Vendor Scorecard'} — ${effectiveScorecardOutput.rows.length} vendor${effectiveScorecardOutput.rows.length !== 1 ? 's' : ''}.`}
           />
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm">
@@ -1356,7 +1438,7 @@ function SupplyChainWorksheet({
                 </tr>
               </thead>
               <tbody>
-                {scorecardOutput.rows.map((row) => {
+                {effectiveScorecardOutput.rows.map((row) => {
                   const score = row.overall
                   const isLow = score !== null && score < 50
                   const isHigh = score !== null && score >= 75
@@ -1538,6 +1620,50 @@ function SupplyChainWorksheet({
         </div>
       )}
 
+      {vendorConcentration.length > 0 && (
+        <div className={cardClass('p-4')}>
+          <h3 className="type-block-title mb-1">
+            ICT Third-Party Concentration Rollup (DORA Art. 28–29 Lens)
+          </h3>
+          <p className="text-xs text-muted-foreground mb-3">
+            Groups your selected products by supplier so multi-domain concentration dependencies are
+            visible alongside cryptographic readiness.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-border text-left text-muted-foreground">
+                  <th className="py-1.5 pr-3 font-medium">Supplier</th>
+                  <th className="py-1.5 px-2 text-center font-medium">Selected Products</th>
+                  <th className="py-1.5 px-2 text-center font-medium">Domains Spanned</th>
+                  <th className="py-1.5 pl-2 text-center font-medium">Share</th>
+                </tr>
+              </thead>
+              <tbody>
+                {vendorConcentration.map((vc) => (
+                  <tr key={vc.vendor} className="border-b border-border/50">
+                    <td className="py-1.5 pr-3 text-foreground font-medium">{vc.vendor}</td>
+                    <td className="py-1.5 px-2 text-center tabular-nums">{vc.productCount}</td>
+                    <td className="py-1.5 px-2 text-center tabular-nums">{vc.domainCount}</td>
+                    <td className="py-1.5 pl-2 text-center tabular-nums">
+                      {vc.domainCount >= 2 || vc.sharePct >= 40 ? (
+                        <Chip
+                          family="category"
+                          word={`${vc.sharePct}% (concentrated)`}
+                          tone="warn"
+                        />
+                      ) : (
+                        `${vc.sharePct}%`
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
       {/* Domain cards */}
       {domainStats.some((s) => s.criticalHigh > 0) && (
         <p className="text-xs text-muted-foreground">
@@ -1710,42 +1836,64 @@ function SupplyChainWorksheet({
       {softwareMetadata && (
         <p className="text-center type-small text-muted-foreground">
           Catalog data as of {formatDateStamp(softwareMetadata.lastUpdate)}
+          {cveSnapshot?.generatedAt && (
+            <>
+              {' · '}NVD CVE snapshot {cveSnapshot.generatedAt.slice(0, 10)}
+              {isCveSnapshotStale(cveSnapshot.generatedAt)
+                ? ' (past 35-day freshness window — verify against live NVD)'
+                : ''}
+            </>
+          )}
         </p>
       )}
 
       {/* CBOM by this tool's 6 asset classes, informed by CSWP.39 §5 */}
       <div className={cardClass('p-4')}>
         <h3 className="type-block-title mb-1">CBOM — 6 asset classes (informed by CSWP.39 §5)</h3>
-        <p className="text-xs text-muted-foreground mb-3">
-          Auto-derived from{' '}
-          {sample
-            ? 'the sample products'
-            : selectedItems.length > 0
-              ? 'your selected products'
-              : 'the full catalog'}
-          . Each product is bucketed into one of this tool's six simplified asset classes (Code /
-          Library / Application / File / Protocol / System) using its catalog category.
-        </p>
-        <div className="mb-3 flex items-start gap-2 rounded-lg border border-border bg-muted/30 p-2 text-xs text-muted-foreground">
-          <Info size={13} className="mt-0.5 shrink-0" />
-          <span>
-            This is PQC Today&apos;s own simplified grouping, not a taxonomy CSWP.39 itself defines
-            — CSWP.39 §5 discusses an asset-centric inventory approach but doesn&apos;t prescribe
-            these six classes.
-          </span>
-        </div>
-        <StatTiles
-          title="CBOM asset classes"
-          tiles={(['Code', 'Library', 'Application', 'File', 'Protocol', 'System'] as const).map(
-            (cls) => ({
-              id: `cbom-${cls}`,
-              label: cls,
-              value: String(cbomBuckets[cls].length),
-              hint: cbomBuckets[cls].length === 1 ? 'product' : 'products',
-              origin: { word: 'Catalogue' as const },
-            })
-          )}
-        />
+        {wholeCatalogUnselected ? (
+          <p className="text-xs text-muted-foreground">
+            Select your products on{' '}
+            <Link to="/migrate" className="text-primary underline">
+              Migrate
+            </Link>{' '}
+            (or click <strong>Load sample</strong> above) to build a scoped CBOM. Exporting the
+            entire {totalProducts.toLocaleString('en-US')}-product reference catalog is disabled so
+            a reference catalog is never mistaken for an organizational CBOM.
+          </p>
+        ) : (
+          <>
+            <p className="text-xs text-muted-foreground mb-3">
+              Auto-derived from{' '}
+              {sample
+                ? 'the sample products'
+                : selectedItems.length > 0
+                  ? 'your selected products'
+                  : 'the full catalog'}
+              . Each product is bucketed into one of this tool&apos;s six simplified asset classes
+              (Code / Library / Application / File / Protocol / System) using its catalog category.
+            </p>
+            <div className="mb-3 flex items-start gap-2 rounded-lg border border-border bg-muted/30 p-2 text-xs text-muted-foreground">
+              <Info size={13} className="mt-0.5 shrink-0" />
+              <span>
+                This is PQC Today&apos;s own simplified grouping, not a taxonomy CSWP.39 itself
+                defines — CSWP.39 §5 discusses an asset-centric inventory approach but doesn&apos;t
+                prescribe these six classes.
+              </span>
+            </div>
+            <StatTiles
+              title="CBOM asset classes"
+              tiles={(
+                ['Code', 'Library', 'Application', 'File', 'Protocol', 'System'] as const
+              ).map((cls) => ({
+                id: `cbom-${cls}`,
+                label: cls,
+                value: String(cbomBuckets[cls].length),
+                hint: cbomBuckets[cls].length === 1 ? 'product' : 'products',
+                origin: { word: 'Catalogue' as const },
+              }))}
+            />
+          </>
+        )}
       </div>
 
       {/* CSWP.39 §5 — Pipeline + Refresh + CMDB metadata. Collapsed by default
@@ -1812,9 +1960,11 @@ function SupplyChainWorksheet({
         exportData={exportMarkdown}
         filename="supply-chain-risk-matrix"
         formats={['markdown', 'pdf', 'csv']}
-        extraDownloads={[
-          { id: 'cbom', label: DOWNLOAD_FORMAT_LABELS.cbom, onSelect: handleDownloadCbomJson },
-        ]}
+        extraDownloads={
+          wholeCatalogUnselected
+            ? []
+            : [{ id: 'cbom', label: DOWNLOAD_FORMAT_LABELS.cbom, onSelect: handleDownloadCbomJson }]
+        }
         csvData={decisionModelToCsv({
           inputs: { industry, country, pipelineSources, refreshCadence, cmdbMapping },
           result: {

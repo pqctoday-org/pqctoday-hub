@@ -429,6 +429,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
     executive:
       'Seven phases from Pre-Deployment Preparation to Rollback Procedures, each a checklist: the test the tool sets is that a colleague could run it at 3am without calling you.',
     grc: 'Tick the items as they are done, from feature flags and hybrid mode to Post-Deployment Validation and the Decommission Plan: the .pdf is the change record, with the CSWP.39 §4 methodology cited at the top.',
+    ops: 'Walk the seven rollout phases before a maintenance window: verify feature-flag toggles, hybrid handshake packet headroom, canary telemetry alerts and the tested rollback steps your on-call team will execute.',
   },
   '/business/tools/hybrid-transition-planner': {
     architect:
@@ -450,21 +451,28 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
     executive:
       'Add the applications, libraries, HSMs, protocols, key stores and certificate authorities with their dependencies: the diagram preview draws the chain and the detail lines say which components have post-quantum support yet.',
     grc: "Capture each cryptographic component with its version and dependencies (for example an HSM's firmware and whether it has ML-DSA): the structured table and the Mermaid diagram are the inventory artifact, exportable as markdown or PDF.",
+    architect:
+      'Map every application, crypto library, HSM, protocol endpoint, key store and CA with its upstream dependencies: the live Mermaid dependency graph highlights classical choke points and target post-quantum primitives across trust boundaries.',
   },
   '/business/tools/management-tools-audit': {
     executive:
       'Rate coverage None, Manual, Partial or Automated for the seven tool categories from crypto scanners to zero-trust enforcement: the gap list, ordered by importance, says which tool has to change before a production key does.',
     grc: 'Enter the systems covered by each category and the coverage level: the export records the management-tools gap the CSWP.39 §5 step 3 audit requires, with the ordering already applied.',
+    architect:
+      'Score your discovery scanners, SBOM-to-CBOM pipelines, SIEM drift rules and zero-trust policy engines across the seven categories: the prioritized gap order shows which observability feeds must be automated before algorithm cutover.',
   },
   '/business/tools/crypto-cbom-builder': {
     executive:
       'Three linked views, SBOM to CBOM, library posture and hardware FIPS 140-3 inventory, produce a CBOM slice: the point is a bill of materials you can regenerate, not one built by hand.',
     grc: "Map an SBOM into a CBOM, record library posture and the HSM inventory with CMVP references, then Download CycloneDX 1.7: it is the inventory evidence that feeds the assets pipeline and the audit checklist's 'CBOM generated' item.",
+    architect:
+      'Ingest a CycloneDX SBOM or inspect library posture and hardware module rows, check classical and hybrid primitives per component, and export a CycloneDX 1.7 CBOM JSON to feed your architecture review.',
   },
   '/business/tools/crypto-vulnerability-watch': {
     executive:
       'The digest lists the top CVEs by severity for the products you selected on Migrate, joined through CPE from the NVD snapshot: a short list you will actually read, not everything.',
     grc: 'Open Migrate to select the products in your estate (or Load sample to preview), then read the CVE digest per product with How this data is sourced open: it is the vulnerability-management evidence for the crypto components you depend on.',
+    ops: 'Bookmark your deployed crypto libraries, gateways and HSMs on Migrate, filter the CPE-joined NVD digest by Critical and High severity, and verify each CVE against your installed version and patch window.',
   },
   '/business/tools/program-charter': {
     executive:
@@ -485,26 +493,33 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
     executive:
       'The PKI modernization, HSM and KMS upgrade schedule, middlebox report and capacity plan consolidate into one export: it is the infrastructure investment the migration needs, with hardware replacement planned two to four years out.',
     grc: 'Enter the CA lifetimes, the HSMs inventoried with firmware and PQC status, the protocols tested through middleboxes and the capacity impact: the export records the infrastructure controls and their dates.',
+    ops: 'Record HSM firmware readiness dates, CA hierarchy cutover windows, middlebox packet-size test outcomes and TLS/IKEv2 capacity multipliers: export the consolidated infrastructure runbook into your operations pack.',
   },
   '/business/tools/refresh-cycle-alignment': {
     executive:
       'Set the planning horizon and list the refresh programs with their years: the assets whose refresh lands after the deadline are named, and those need a decision now rather than later.',
     grc: 'Add each funded refresh program (data centre, SD-WAN, cloud, PKI, HSM, vendor renewals) with its year and the PQC task that rides it: the export shows which migration work has a budget line and which does not.',
+    ops: 'Align appliance replacements, HSM lease renewals, SD-WAN upgrades and OS maintenance cycles against your PQC target year so out-of-cycle hardware swaps are surfaced before maintenance budgets lock.',
   },
   '/business/tools/accelerated-execution-profile': {
     executive:
       'Tick the trigger conditions, write the compressed wave order, size the emergency resource request and name who can activate it: a contingency package ready before the quantum timeline moves.',
     grc: 'Pre-approve the risk acceptances (for example a temporary performance regression during rollout) and record the activation authority: the export is the documented contingency the risk committee signs before it is needed.',
+    architect:
+      'Define the compressed migration wave order, emergency crypto-gateway insertion patterns and pre-validated fallback configurations so an accelerated cutover does not improvise cryptographic design under incident pressure.',
   },
   '/business/tools/data-at-rest-strategy': {
     executive:
       'For each data store, set the sensitivity and choose re-encrypt, re-wrap, crypto-shred, delete or accept and monitor: retention drives the order, because data that stays secret for ten years is the harvest-now target.',
     grc: 'Enter each store with its retention note and the decision taken: the export records the per-store data-at-rest disposition back into the CBOM, which is the evidence of Phase 5 activity 5.6.',
+    architect:
+      'Evaluate each long-lived store by bulk cipher, envelope KEK wrapping path and retention horizon to separate symmetric DEK re-wrapping under ML-KEM-established KEKs from full bulk re-encryption or crypto-shredding.',
   },
   '/business/tools/migration-verification': {
     executive:
       'Add each system and tick the five evidence points, observed negotiation, negative test, certificate chain under PQC, downgrade documented and evidence in the dossier: a system counts as migrated only when the old algorithm is gone.',
     grc: 'Attach an evidence reference to each of the five points per system, log the decommissioning of classical key material with its SP 800-88 method, and complete the closure and BAU handover: the export is the closure evidence.',
+    ops: 'Record packet-capture negotiation checks, classical-rejection negative tests, PQC certificate chain verification, SP 800-88 key destruction and BAU monitoring owners before closing each production cutover ticket.',
   },
   // ── Learn modules (batch 2c, 2026-09-19) — written from each module's description, why-this-matters and step titles ──
   '/learn/ai-security-pqc': {

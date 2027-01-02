@@ -28,6 +28,7 @@ import type { ArtifactFormData } from '@/components/PKILearning/common/executive
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
+import { Expander } from '@/components/grammar'
 import { rowsToSpreadsheetCsv } from '@/services/export/csvExport'
 import { STANDARD_CHECKLIST_ITEMS, type ChecklistItem } from './complianceChecklistItems'
 
@@ -122,9 +123,11 @@ function buildSections(opts: {
       placeholder: 'Status, evidence pointers, exceptions…',
       defaultValue: fw.notes || '',
     }
+    const reqNotice = PQC_REQUIREMENT_NOTICE[fw.pqcRequirement]
     const description = [
       fw.description,
       isPqcRequired ? '⚠️ PQC required — flagged from your assessment.' : null,
+      reqNotice,
       fw.enforcementBody ? `Enforced by: ${fw.enforcementBody}` : null,
     ]
       .filter(Boolean)
@@ -172,6 +175,7 @@ function renderPreview(
     const notes = (sec.notes as string) || ''
 
     lines.push(`## ${fw.label}\n`)
+    lines.push(`- **PQC catalog status:** ${PQC_REQUIREMENT_LABEL[fw.pqcRequirement]}`)
     lines.push(`- **Deadline:** ${deadline}`)
     lines.push(`- **Owner:** ${owner}`)
     lines.push('- **Controls:**')
@@ -204,7 +208,7 @@ function renderCsv(
   rows.push([
     'Educational planning checklist — checked items do not verify a deployed system or replace production GRC records.',
   ])
-  rows.push(['Framework', 'Deadline', 'Owner', 'Control', 'Checked', 'Reference'])
+  rows.push(['Framework', 'PQC Status', 'Deadline', 'Owner', 'Control', 'Checked', 'Reference'])
   for (const fw of frameworks) {
     const sec = data[frameworkSectionId(fw.id)]
     if (!sec) continue
@@ -214,6 +218,7 @@ function renderCsv(
     for (const item of STANDARD_CHECKLIST_ITEMS) {
       rows.push([
         fw.label,
+        PQC_REQUIREMENT_LABEL[fw.pqcRequirement],
         deadline,
         owner,
         item.label,
@@ -257,6 +262,23 @@ const PQC_REQUIREMENT_LABEL: Record<PQCRequirement, string> = {
   unknown: 'PQC unknown',
 }
 
+const PQC_REQUIREMENT_NOTICE: Record<PQCRequirement, string | null> = {
+  yes: 'Catalog classification: explicit PQC requirement.',
+  expected:
+    'Catalog classification: PQC transition expected under cryptographic modernization clauses.',
+  partial:
+    'Catalog classification: partial PQC coverage (applies to specific profiles or components).',
+  guidance: 'Catalog classification: advisory PQC guidance rather than a binding statutory clause.',
+  no: 'Catalog classification: no explicit PQC clause recorded yet — verify general cryptographic-adequacy duties separately.',
+  unknown: 'Catalog classification: PQC requirement status unverified — check primary text.',
+}
+
+function resolveCatalogIndustryOption(rawIndustry: string): string {
+  if (!rawIndustry) return ''
+  if (INDUSTRY_OPTIONS.includes(rawIndustry)) return rawIndustry
+  return INDUSTRY_OPTIONS.find((opt) => matchesIndustry(opt, rawIndustry)) ?? ''
+}
+
 const INDUSTRY_OPTIONS: string[] = (() => {
   const counts = new Map<string, number>()
   for (const fw of complianceFrameworks)
@@ -289,7 +311,23 @@ function frameworksForScope(industry: string, country: string): Framework[] {
     )
 }
 
-/** The saved values of one framework's checklist section, seeded from its defaults. */
+/** Global standards matching the industry filter when a specific non-Global jurisdiction is picked. */
+function globalFrameworksForScope(industry: string, country: string): Framework[] {
+  if (!country || country === 'Global') return []
+  return complianceFrameworks
+    .filter((fw) => !industry || fw.industries.some((i) => matchesIndustry(i, industry)))
+    .filter(
+      (fw) =>
+        fw.countries.includes('Global') &&
+        !fw.countries.includes(country) &&
+        !(EU_MEMBER_NAMES.has(country) && fw.countries.includes('European Union'))
+    )
+    .sort(
+      (a, b) =>
+        PQC_REQUIREMENT_ORDER[a.pqcRequirement] - PQC_REQUIREMENT_ORDER[b.pqcRequirement] ||
+        a.label.localeCompare(b.label)
+    )
+}
 function sectionDefaults(section: ArtifactSection): Record<string, string | string[]> {
   const out: Record<string, string | string[]> = {}
   for (const field of section.fields)
@@ -399,12 +437,18 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
     })
   }, [sections])
 
-  // Picker state: defaults to the learner's own context.
-  const [pickIndustry, setPickIndustry] = React.useState(industry || '')
+  // Picker state: defaults to the learner's own context (mapped onto catalog option names).
+  const [pickIndustry, setPickIndustry] = React.useState(() =>
+    resolveCatalogIndustryOption(industry || '')
+  )
   const [pickCountry, setPickCountry] = React.useState(country || '')
   const [showAllMatches, setShowAllMatches] = React.useState(false)
   const matches = useMemo(
     () => frameworksForScope(pickIndustry, pickCountry),
+    [pickIndustry, pickCountry]
+  )
+  const globalMatches = useMemo(
+    () => globalFrameworksForScope(pickIndustry, pickCountry),
     [pickIndustry, pickCountry]
   )
   const visibleMatches = showAllMatches ? matches : matches.slice(0, 12)
@@ -672,6 +716,44 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
                 <Button variant="ghost" size="sm" onClick={() => setShowAllMatches(true)}>
                   Show all {matches.length}
                 </Button>
+              )}
+              {globalMatches.length > 0 && (
+                <Expander
+                  compact
+                  title={`Global standards (${globalMatches.length})`}
+                  className="pt-1"
+                >
+                  <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Global standards">
+                    {globalMatches.map((fw) => {
+                      const inList = activeIds.has(fw.id)
+                      const starred = starredIds.has(fw.id)
+                      return (
+                        <li key={fw.id}>
+                          <Button
+                            variant={inList ? 'secondary' : 'outline'}
+                            size="sm"
+                            className="h-7 max-md:min-h-touch px-2.5 text-xs"
+                            aria-pressed={inList}
+                            disabled={starred}
+                            onClick={() =>
+                              inList ? removePageFramework(fw.id) : addPageFrameworks([fw.id])
+                            }
+                          >
+                            {inList ? (
+                              <Check size={12} className="mr-1" />
+                            ) : (
+                              <Plus size={12} className="mr-1" />
+                            )}
+                            {fw.label}
+                            <span className="ml-1.5 type-small text-muted-foreground">
+                              {PQC_REQUIREMENT_LABEL[fw.pqcRequirement]}
+                            </span>
+                          </Button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </Expander>
               )}
             </div>
           ) : (

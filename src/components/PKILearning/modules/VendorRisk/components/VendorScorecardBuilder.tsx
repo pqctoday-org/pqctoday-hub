@@ -10,6 +10,7 @@ import {
 } from '@/components/grammar'
 import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
+import { Link, useInRouterContext } from 'react-router'
 import { ExportableArtifact } from '../../../common/executive'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSelectedProductIds } from '@/store/useMigrateSelectionStore'
@@ -20,7 +21,7 @@ import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { softwareData } from '@/data/migrateData'
 import { vendorMap } from '@/data/vendorData'
-import { isPqcReady, isFips1403Certified } from '@/data/kpiCatalog'
+import { isPqcReady, isFips1403Certified, pqcReadinessTier } from '@/data/kpiCatalog'
 import { hybridSupportLevel } from '@/data/hybridSupport'
 import type { SoftwareItem } from '@/types/MigrateTypes'
 import { Info, CheckSquare, Square, SlidersHorizontal, Users } from 'lucide-react'
@@ -62,9 +63,13 @@ export const DIMENSIONS: Dimension[] = [
     id: 'pqc-algorithm-support',
     label: 'PQC Algorithm Support',
     description:
-      'Catalogue entry says the product supports NIST-standardized PQC algorithms (not a measure of deployment)',
+      'Catalogue entry says the product supports NIST-standardized PQC algorithms (partial/hybrid catalogue entries count half; not a measure of deployment)',
     weight: 0.25,
     autoDetect: (item) => isPqcReady(item),
+    catalogueLevel: (item) => {
+      const tier = pqcReadinessTier(item)
+      return tier >= 1.0 ? 'yes' : tier >= 0.7 ? 'partial' : 'no'
+    },
   },
   {
     id: 'fips-validation',
@@ -207,9 +212,11 @@ export function computeVendorScorecards(
     let weightedSum = 0
     let totalWeight = 0
     for (const d of DIMENSIONS) {
-      const score = opts.useSlider[d.id]
-        ? (opts.sliderScores[d.id] ?? null)
-        : scoreDimension(d, group, checkedProducts[d.id])
+      const vendorKey = `${vendor}::${d.id}`
+      const score =
+        opts.useSlider[vendorKey] || opts.useSlider[d.id]
+          ? (opts.sliderScores[vendorKey] ?? opts.sliderScores[d.id] ?? null)
+          : scoreDimension(d, group, checkedProducts[d.id])
       dimScores[d.id] = score
       if (score === null) continue // not assessed: no score, and its weight is not in the total
       const w = weightOf(d.id)
@@ -328,6 +335,7 @@ function VendorWorksheet({
   const selectedProducts = useSelectedProductIds()
   const myProducts = sample ? SCORECARD_SAMPLE_PRODUCTS : selectedProducts
   const { addExecutiveDocument } = useModuleStore()
+  const inRouter = useInRouterContext()
   const hasProducts = myProducts.length > 0
   const { myFrameworks, industry } = useExecutiveModuleData()
   const vendorDependency = useAssessmentStore((s) => s.vendorDependency)
@@ -580,6 +588,9 @@ function VendorWorksheet({
     for (const [dimId, keys] of Object.entries(checkedProducts)) {
       checkedProductsForSave[dimId] = [...keys]
     }
+    const lowReadinessVendors = vendorScorecards
+      .filter((r) => r.overall !== null && r.overall < 50)
+      .map((r) => r.vendor)
     addExecutiveDocument({
       id: `vendor-scorecard-${MODULE_ID}${sample ? '-sample' : ''}`,
       moduleId: MODULE_ID,
@@ -587,6 +598,14 @@ function VendorWorksheet({
       title: `${sample ? 'Sample · ' : ''}Vendor PQC Readiness Scorecard (${weightedTotal === null ? 'not assessed' : `${weightedTotal}/100`})`,
       data: exportMarkdown,
       createdAt: Date.now(),
+      ...(sample
+        ? {}
+        : {
+            output: {
+              rows: vendorScorecards,
+              lowReadinessVendors,
+            } satisfies ScorecardOutput,
+          }),
       inputs: {
         ...(sample ? { __artifactScope: 'sample' } : {}),
         checkedProducts: checkedProductsForSave,
@@ -604,6 +623,7 @@ function VendorWorksheet({
     addExecutiveDocument,
     weightedTotal,
     exportMarkdown,
+    vendorScorecards,
     checkedProducts,
     useSlider,
     sliderScores,
@@ -944,40 +964,91 @@ function VendorWorksheet({
 
                 {isSliderMode || !hasProducts ? (
                   /* Slider mode */
-                  <div className="flex flex-wrap items-center gap-3">
-                    <PairedSlider
-                      id={`vendor-score-${d.id}`}
-                      label={d.label}
-                      hideLabel
-                      rangeTarget={`vendor-scorecard-score-${d.id}`}
-                      min={0}
-                      max={100}
-                      value={sliderScores[d.id] ?? 0}
-                      onChange={(n) =>
-                        setSliderScores((prev) => ({
-                          ...prev,
-                          [d.id]: n,
-                        }))
-                      }
-                      className="min-w-60 flex-1"
-                    />
-                    {sliderScores[d.id] === undefined && (
-                      <span className="text-sm font-medium text-foreground tabular-nums">—</span>
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <PairedSlider
+                        id={`vendor-score-${d.id}`}
+                        label={d.label}
+                        hideLabel
+                        rangeTarget={`vendor-scorecard-score-${d.id}`}
+                        min={0}
+                        max={100}
+                        value={sliderScores[d.id] ?? 0}
+                        onChange={(n) =>
+                          setSliderScores((prev) => ({
+                            ...prev,
+                            [d.id]: n,
+                          }))
+                        }
+                        className="min-w-60 flex-1"
+                      />
+                      {sliderScores[d.id] === undefined && (
+                        <span className="text-sm font-medium text-foreground tabular-nums">—</span>
+                      )}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setSliderScores((prev) => {
+                            if (prev[d.id] === undefined) return { ...prev, [d.id]: 0 }
+                            const next = { ...prev }
+                            delete next[d.id]
+                            return next
+                          })
+                        }
+                      >
+                        {notAssessed ? 'Record zero' : 'Clear score'}
+                      </Button>
+                    </div>
+                    {hasProducts && vendorScorecards.length > 1 && (
+                      <div className="space-y-2 rounded-lg border border-border/60 bg-muted/20 p-3">
+                        <p className="type-small font-medium text-foreground">
+                          Per-vendor slider overrides (optional; defaults to global slider above)
+                        </p>
+                        {vendorScorecards.map((vRow) => {
+                          const vKey = `${vRow.vendor}::${d.id}`
+                          const hasOverride = vKey in sliderScores
+                          return (
+                            <div key={vKey} className="flex flex-wrap items-center gap-2">
+                              <span className="text-xs text-muted-foreground w-36 truncate">
+                                {vRow.vendor}
+                              </span>
+                              <PairedSlider
+                                id={`vendor-score-${slugify(vRow.vendor)}-${d.id}`}
+                                label={`${vRow.vendor} ${d.label}`}
+                                hideLabel
+                                min={0}
+                                max={100}
+                                value={sliderScores[vKey] ?? sliderScores[d.id] ?? 0}
+                                onChange={(n) =>
+                                  setSliderScores((prev) => ({
+                                    ...prev,
+                                    [vKey]: n,
+                                  }))
+                                }
+                                className="min-w-44 flex-1"
+                              />
+                              {hasOverride && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() =>
+                                    setSliderScores((prev) => {
+                                      const next = { ...prev }
+                                      delete next[vKey]
+                                      return next
+                                    })
+                                  }
+                                  className="h-7 px-2 text-xs text-muted-foreground"
+                                >
+                                  Use global
+                                </Button>
+                              )}
+                            </div>
+                          )
+                        })}
+                      </div>
                     )}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        setSliderScores((prev) => {
-                          if (prev[d.id] === undefined) return { ...prev, [d.id]: 0 }
-                          const next = { ...prev }
-                          delete next[d.id]
-                          return next
-                        })
-                      }
-                    >
-                      {notAssessed ? 'Record zero' : 'Clear score'}
-                    </Button>
                   </div>
                 ) : (
                   /* Product picking mode */
@@ -1095,13 +1166,25 @@ function VendorWorksheet({
           <p className="text-xs text-muted-foreground mt-1">
             Document which observability tooling this vendor relationship relies on. Educational —
             these notes export with the scorecard. Browse{' '}
-            <a href="/migrate?domain=discovery" className="text-primary hover:underline">
-              Cryptographic Discovery Platforms
-            </a>{' '}
+            {inRouter ? (
+              <Link to="/migrate?domain=discovery" className="text-primary underline">
+                Cryptographic Discovery Platforms
+              </Link>
+            ) : (
+              <a href="/migrate?domain=discovery" className="text-primary underline">
+                Cryptographic Discovery Platforms
+              </a>
+            )}{' '}
             and{' '}
-            <a href="/migrate?domain=network" className="text-primary hover:underline">
-              SASE &amp; Zero Trust
-            </a>{' '}
+            {inRouter ? (
+              <Link to="/migrate?domain=network" className="text-primary underline">
+                SASE &amp; Zero Trust
+              </Link>
+            ) : (
+              <a href="/migrate?domain=network" className="text-primary underline">
+                SASE &amp; Zero Trust
+              </a>
+            )}{' '}
             for examples.
           </p>
         </div>
@@ -1179,6 +1262,12 @@ function VendorWorksheet({
         <p className="text-sm text-muted-foreground">
           Export the scorecard above as a shareable document. Includes observability tooling notes.
         </p>
+        {weightedTotal === null && !savedInputs && (
+          <p role="status" className="mt-2 text-sm font-semibold text-status-warning">
+            Save appears here once at least one dimension has a score. Open a dimension above and
+            set its slider (zero counts).
+          </p>
+        )}
       </ExportableArtifact>
     </div>
   )

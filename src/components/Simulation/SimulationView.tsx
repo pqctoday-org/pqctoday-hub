@@ -22,7 +22,7 @@
  * co-render and the GUIDED-vs-Expert mode split that existed only to hide the
  * intel rail from beginners.
  */
-import { Fragment, useMemo, useState, useEffect, useRef, Suspense } from 'react'
+import { Fragment, useMemo, useState, useEffect, useRef, Suspense, type ReactNode } from 'react'
 import { FileText, Pencil } from 'lucide-react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import {
@@ -96,8 +96,10 @@ import { SimAssistantButton, SimAssistantPanel, useSimAssistantPadding } from '.
 import { SimStartScreen } from './SimStartScreen'
 import { SAMPLE_ORG_INPUT } from './sampleOrganisation'
 import { SimPhoneChooser } from './SimPhoneChooser'
+import { SimPhoneDialog } from './SimPhoneDialog'
 import { SimModeDialog } from './SimModeDialog'
 import { SimNotice, type SimNoticeMessage } from './SimNotice'
+import { decisionForStep } from './decisionForStep'
 import { phoneLinkTarget } from './simPhoneLinks'
 import { SimPhoneChapter } from './autorun/SimPhoneChapter'
 import { usePhoneSimLayout } from './usePhoneSimLayout'
@@ -192,6 +194,7 @@ import {
   resLinks,
   type ResItem,
   DecisionSection,
+  type DecisionProgress,
   QuarterReport,
   type QuarterReportData,
 } from './sections'
@@ -263,6 +266,7 @@ import {
 } from './sampleOrganisation'
 import { useLearnerEvidenceRecorder } from './hooks/useLearnerEvidenceRecorder'
 import { isAutoRunFillActive } from './autorun/autoRunFill'
+import { securedBudgetShare } from '@/simulation/securedShare'
 import { MeasureStatus, OtherWorldNote, RecurrenceProgressBanner } from './stepStatus'
 import { useAwarenessScore } from '@/hooks/useAwarenessScore'
 import { ModuleCompletionCard } from '@/components/PKILearning/ModuleCompletionCard'
@@ -301,6 +305,16 @@ const SEATS: { id: PersonaId; label: string; fullLabel: string }[] = (
     // W6.6: the full role, for the accessible name.
     fullLabel: PERSONAS[id].label,
   }))
+
+/** The phases a seat owns, as the seat pickers show them. */
+const ownedPhaseNames = (seat: PersonaId, full = false): string =>
+  LIFECYCLE.filter((p) =>
+    Object.values(ROLE_CROSSWALK).some((r) => r.phases.includes(p) && r.persona === seat)
+  )
+    .map((p) =>
+      full ? FRAMEWORK_PHASES[p].name : p === 'verify-close' ? 'Closure' : p.toUpperCase()
+    )
+    .join(', ') || 'P0'
 
 // difficulty cycle order for the MODE dial (WS-14)
 
@@ -577,6 +591,7 @@ export function SimulationView() {
   const runStarted = useSimulationStore((s) => hasRunStarted(s, RUN_START))
   const [pendingDifficulty, setPendingDifficulty] = useState<DifficultyId | null>(null)
   const [modeDialogOpen, setModeDialogOpen] = useState(false)
+  const [seatDialogOpen, setSeatDialogOpen] = useState(false)
   const pickDifficulty = (next: DifficultyId) => {
     if (next === difficulty) return
     if (runStarted) setPendingDifficulty(next)
@@ -600,6 +615,20 @@ export function SimulationView() {
     step?: number
     section?: string
   } | null>(null)
+  // A record panel opened inside an embedded page is fixed to the screen. Tell it where the page
+  // starts, so it sits below the game's bars and never covers "Mark complete" or "Back to board".
+  const embedBodyRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    const place = () => {
+      const el = embedBodyRef.current
+      if (el)
+        el.style.setProperty('--viewer-top', `${Math.round(el.getBoundingClientRect().top)}px`)
+    }
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  })
+
   const [activityEmbed, setActivityEmbed] = useState<{
     artifactType: ExecutiveDocumentType
     title: string
@@ -1378,17 +1407,27 @@ export function SimulationView() {
     if (assessProfile.country && assessProfile.country !== country)
       setCountry(assessProfile.country)
   }, [assessProfile, sector, size, country, setSector, setSize, setCountry])
+  const seatChosenRef = useRef(false)
   useEffect(() => {
     // Seed SEAT from the persona only if it's a valid seat AND the player hasn't
     // changed SEAT yet (still the seed default). Don't fight a later user switch.
+    // "Hasn't changed" covers a player who chose the default seat on purpose, and a run
+    // already under way: neither is moved to another seat.
     if (
+      !seatChosenRef.current &&
+      evidence.length === 0 &&
+      Object.keys(attempts).length === 0 &&
       selectedPersona &&
       seat === SEAT_SEED_DEFAULT &&
       selectedPersona !== SEAT_SEED_DEFAULT &&
       SEATS.some((s) => s.id === selectedPersona)
     )
       setSeat(selectedPersona)
-  }, [selectedPersona, seat, setSeat])
+  }, [selectedPersona, seat, setSeat, evidence, attempts])
+  const chooseSeat = (id: PersonaId) => {
+    seatChosenRef.current = true
+    setSeat(id)
+  }
   const importAssessReport = () => {
     if (!assessSnap) return
     addExecutiveDocument(buildAssessReportDoc(assessSnap.result, nowMs()))
@@ -1427,9 +1466,9 @@ export function SimulationView() {
   const assessDrivers = assessSnap?.result.categoryDrivers ?? null
   // RESET clears run state and explicitly run-owned examples. Shared Learn
   // progress and documents with independent or uncertain origins are preserved.
-  const [pendingConfirm, setPendingConfirm] = useState<'reset' | 'start-over' | 'delegate' | null>(
-    null
-  )
+  const [pendingConfirm, setPendingConfirm] = useState<
+    'reset' | 'start-over' | 'delegate' | 'end-quarter' | null
+  >(null)
   const resetAll = () => setPendingConfirm('reset')
   const runResetAll = () => {
     // 09-28 (WP4.4): stop a live auto-run first — it would otherwise keep
@@ -2130,7 +2169,8 @@ export function SimulationView() {
 
   // ---- budget: earned by executing your seat's owned phase work (Executive = P0;
   // GRC = P0/P3/P4/P7/VC; Architect = P1/P2/P3/P5; etc.) so every role can earn funds
-  // through its own responsibilities and delegate out-of-role phases. ----
+  // through its own responsibilities and delegate out-of-role phases. Executive Mandate
+  // done by hand earns it from any seat (see securedBudgetShare). ----
   const ownedBudgetPhases = LIFECYCLE.filter((p) =>
     Object.values(ROLE_CROSSWALK).some((r) => r.phases.includes(p) && r.persona === seat)
   )
@@ -2141,14 +2181,21 @@ export function SimulationView() {
       .map((step) => ({ phase: p, step }))
   )
   const budgetDoneCount = budgetWorkSteps.filter(({ phase: p, step }) => stepDone(step, p)).length
-  const p0Frac = budgetWorkSteps.length
-    ? balance.budget.doneWeight * (budgetDoneCount / budgetWorkSteps.length)
-    : 0
+  const mandateSteps = (SIM_TREES.p0 ? flattenTree(SIM_TREES.p0) : []).filter(
+    (s) => s.kind !== 'measure'
+  )
+  const securedFrac =
+    balance.budget.doneWeight *
+    securedBudgetShare(
+      { done: budgetDoneCount, total: budgetWorkSteps.length },
+      { done: mandateSteps.filter((s) => stepDone(s, 'p0')).length, total: mandateSteps.length },
+      delegatedSpendByPhase.p0 != null
+    )
   // Difficulty budget lever (WS-14, PR4): Hard secures less per activity.
   const budgetTarget = Math.round(
     programBudgetTarget(sector, sizeKey) * balance.estate.budgetMultiplier
   )
-  const budgetSecured = Math.round(budgetTarget * p0Frac * 10) / 10
+  const budgetSecured = Math.round(budgetTarget * securedFrac * 10) / 10
   // WP4.3 — materialize the derived figure into the store (captured in save/export,
   // read by achievements) whenever it changes; display keeps reading the fresh
   // derived value directly, so there's no one-render lag waiting on the effect.
@@ -2298,6 +2345,9 @@ export function SimulationView() {
           nextMove.step.minDecisions
         )
       : null
+  // The effort gate asks for "other Pilots tasks" first, but the board offers one task at a time.
+  // When it offers the architecture task, the player can do it now; credit still follows effort.
+  const archDecideNow = nextMove?.step.kind === 'architecture'
   // W3: the attempt already recorded for this exact step (run/phase/activity/
   // step), so a reload or rerender re-renders the decision the player made
   // rather than reopening it.
@@ -2309,6 +2359,82 @@ export function SimulationView() {
     nextMove?.step.kind === 'learn' && nextMove.step.moduleId
       ? assessRecByModule.get(nextMove.step.moduleId)
       : undefined
+
+  // The decision of a framework step is made once: later tasks of the same step show it as made.
+  // That holds for a wrong pick too: the player saw the sound move and did the earlier task.
+  const nextMoveKey = nextMove ? `${sel}:${nextMove.act.id}:${nextMove.step.to}` : ''
+  const carriedDecision = nextMove
+    ? decisionForStep(attempts, `${sel}:${nextMove.act.id}:`, nextMoveKey)
+    : null
+  const nextMoveActivityDecided = carriedDecision !== null
+  const nextMoveDecidedWrong = carriedDecision === 'wrong'
+  // What is missing: the tasks of the current step, and what is left in the level and the phase.
+  const decisionProgress: DecisionProgress | undefined = nextMove
+    ? {
+        tasks: stepMeta
+          .filter((m) => m.band.level === nextMove.band.level && m.act.id === nextMove.act.id)
+          .map((m) => ({
+            label: m.step.label,
+            kind: m.step.kind,
+            done: stepDone(m.step, sel),
+            current: m.step === nextMove.step,
+          })),
+        leftInLevel: stepMeta.filter(
+          (m) => m.band.level === nextMove.band.level && !stepDone(m.step, sel)
+        ).length,
+        leftToClear: stepMeta.filter(
+          (m) => m.band.level <= PHASE_WIN_LEVEL && !stepDone(m.step, sel)
+        ).length,
+      }
+    : undefined
+  // Where to go once this phase has nothing left: the next phase with open tasks, in play order.
+  const playOrder = [...LIFECYCLE, 'foundations' as const]
+  // How big the game is, said up front: every task, and the shorter first finish line (each
+  // lifecycle phase cleared, which is the first win screen).
+  const runSize = (() => {
+    let total = 0
+    let done = 0
+    let firstGoal = 0
+    let firstGoalDone = 0
+    for (const p of playOrder) {
+      for (const band of SIM_TREES[p]?.levels ?? []) {
+        for (const act of band.activities) {
+          for (const step of act.steps) {
+            if (!isGatingStep(step)) continue
+            const isDone = stepDone(step, p)
+            total += 1
+            if (isDone) done += 1
+            if (p !== 'foundations' && band.level <= PHASE_WIN_LEVEL) {
+              firstGoal += 1
+              if (isDone) firstGoalDone += 1
+            }
+          }
+        }
+      }
+    }
+    return { total, done, firstGoal, firstGoalDone }
+  })()
+  const openPhases = playOrder.filter((p) => {
+    const st = phaseStepStats(p)
+    return st.total > 0 && st.done < st.total
+  })
+  const nextOpenPhase =
+    [...playOrder.slice(playOrder.indexOf(sel) + 1), ...playOrder].find(
+      (p) => p !== sel && openPhases.includes(p)
+    ) ?? null
+  const everyPhaseDone = openPhases.length === 0
+  const phaseDisplayName = (p: PhaseId) =>
+    p === 'foundations' ? 'Foundations' : FRAMEWORK_PHASES[p].name
+  const nextPhaseOffer =
+    !nextMove && nextOpenPhase
+      ? {
+          name: phaseDisplayName(nextOpenPhase),
+          onGo: () => {
+            setSel(nextOpenPhase)
+            setActivePhaseTab('decide')
+          },
+        }
+      : null
 
   // right column is phase-relevant: the artifacts THIS phase produces (deduped by
   // type, carrying the framework label) and which of them the player has generated.
@@ -2371,6 +2497,15 @@ export function SimulationView() {
     setReport(qReport)
   }
 
+  // End quarter does not finish a task. Ask first when the player has answered the current step's
+  // question but not done its task: that is the moment the button gets pressed by mistake. A
+  // repeated check that is waiting on the next quarter is the one task End quarter does advance.
+  const endQuarterLeavesTask =
+    !!nextMove && nextMove.step.kind !== 'recurrence' && nextMoveActivityDecided
+  const requestEndQuarter = () => {
+    if (endQuarterLeavesTask) setPendingConfirm('end-quarter')
+    else endQuarter()
+  }
   // WS-15 — opt-in: commit this run as a draft roadmap into the Command Center.
   // Inverse of the read-only Assess→Sim bridge; never touches the assessment.
   const buildRoadmapInput = (): SimRoadmapInput => ({
@@ -2451,6 +2586,11 @@ export function SimulationView() {
       ((assessFormStatus === 'complete' || assessFormStatus === 'in-progress') &&
         !!getAssessInput?.())
     const landingMinutes = getLandingMinutes()
+    const startSampleTour = (...args: Parameters<typeof startFromModal>) => {
+      setStartTourChooserOpen(false)
+      loadSampleOrg()
+      startFromModal(...args)
+    }
     return (
       <div
         className="fixed inset-0 flex flex-col bg-background text-foreground"
@@ -2459,7 +2599,7 @@ export function SimulationView() {
         <SimAssistantPanel />
         <SimulationStartBar onExit={() => autoRunPlayer.stop()} />
         <SimNotice notice={simNotice} onDismiss={dismissNotice} />
-        {startTourChooserOpen ? (
+        {startTourChooserOpen && !isPhone ? (
           <main
             className="flex min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:p-6"
             data-testid="sim-start-tour-chooser"
@@ -2471,11 +2611,7 @@ export function SimulationView() {
                 setStartTourChooserOpen(false)
                 loadSampleOrg()
               }}
-              onStart={(choice, phase) => {
-                setStartTourChooserOpen(false)
-                loadSampleOrg()
-                startFromModal(choice, phase)
-              }}
+              onStart={startSampleTour}
               defaultCard={defaultCard}
               defaultPhase={defaultPhase}
               sectorLabel={`${SAMPLE_ORG_INPUT.industry}, ${SAMPLE_ORG_INPUT.country}`}
@@ -2483,26 +2619,55 @@ export function SimulationView() {
             />
           </main>
         ) : (
-          <SimStartScreen
-            persona={selectedPersona}
-            phaseCount={LIFECYCLE.length}
+          <div className={startTourChooserOpen ? 'invisible contents' : 'contents'}>
+            <SimStartScreen
+              persona={selectedPersona}
+              phaseCount={LIFECYCLE.length}
+              taskCount={runSize.total}
+              firstGoalTaskCount={runSize.firstGoal}
+              introMinutes={Math.round(landingMinutes.intro)}
+              overviewMinutes={Math.round(landingMinutes.walkthrough)}
+              hasReport={hasReport}
+              onPlaySample={loadSampleOrg}
+              onWatch={() => setStartTourChooserOpen(true)}
+              onImport={() => importFileRef.current?.click()}
+              fileInput={
+                <input
+                  ref={importFileRef}
+                  type="file"
+                  accept="application/json,.json"
+                  aria-label="Saved simulation file"
+                  onChange={onImportFile}
+                  className="hidden"
+                  aria-hidden="true"
+                />
+              }
+            />
+          </div>
+        )}
+        {/* A phone gets its own full-screen menu here too: the board's three-card version opened
+            part-way down, with its heading and close button out of sight. */}
+        {startTourChooserOpen && isPhone && (
+          <SimPhoneChooser
+            phaseLabel={FRAMEWORK_PHASES[defaultPhase].name}
             introMinutes={Math.round(landingMinutes.intro)}
             overviewMinutes={Math.round(landingMinutes.walkthrough)}
-            hasReport={hasReport}
-            onPlaySample={loadSampleOrg}
-            onWatch={() => setStartTourChooserOpen(true)}
-            onImport={() => importFileRef.current?.click()}
-            fileInput={
-              <input
-                ref={importFileRef}
-                type="file"
-                accept="application/json,.json"
-                aria-label="Saved simulation file"
-                onChange={onImportFile}
-                className="hidden"
-                aria-hidden="true"
-              />
-            }
+            overview={overviewResume}
+            covered={false}
+            onClose={() => setStartTourChooserOpen(false)}
+            onIntro={() => startSampleTour('intro')}
+            onOverview={() => startSampleTour(overviewResume.mode)}
+            onRestartOverview={() => {
+              useSimulationStore.getState().setOverviewBookmark(null)
+              startSampleTour(overviewResume.mode)
+            }}
+            onFullJourney={() => startSampleTour('climb')}
+            onPlayPhase={() => {
+              setStartTourChooserOpen(false)
+              loadSampleOrg()
+              setSel(defaultPhase)
+              setMobilePlayOpen(true)
+            }}
           />
         )}
         {importConfirmation}
@@ -2541,6 +2706,12 @@ export function SimulationView() {
   // 09-28 nav remediation (WP6.3): the phone had no Reset, no Mode and no
   // Terms — the desktop "More" menu lives in the desktop-only header.
   const phoneMenuItems: RunActionItem[] = [
+    {
+      key: 'seat',
+      label: `Seat: ${seatOpt.label}`,
+      description: 'The role you play. Your AI team runs the rest.',
+      onSelect: () => setSeatDialogOpen(true),
+    },
     {
       key: 'mode',
       label: `Mode: ${difficulty[0]!.toUpperCase()}${difficulty.slice(1)}`,
@@ -2861,8 +3032,8 @@ export function SimulationView() {
           )}
           {phonePlanning.overCapacity && (
             <p className="text-warning" role="status">
-              Selected links exceed available effort. No selected link receives migration credit;
-              undo links until the named set fits, or complete other P5 activities.
+              Your decisions are saved and count for the task. They earn migration credit once more
+              Pilots (P5) tasks are done.
             </p>
           )}
           {(phonePlanning.unavailableKeys.length > 0 ||
@@ -3018,7 +3189,11 @@ export function SimulationView() {
               </span>
               {/* 09-28 (WP6.6): End quarter was only on the phone Overview. */}
               {!autoRunPlayer.running && !autoRunPlayer.done && (
-                <RoleButton emphasis="secondary" className="min-h-touch" onClick={endQuarter}>
+                <RoleButton
+                  emphasis="secondary"
+                  className="min-h-touch"
+                  onClick={requestEndQuarter}
+                >
                   End quarter →
                 </RoleButton>
               )}
@@ -3110,6 +3285,11 @@ export function SimulationView() {
             allowRetry={balance.decisions.freeRetryOnWrongPick}
             runSeed={seed}
             attempt={nextMoveAttempt}
+            activityAlreadyDecided={nextMoveActivityDecided}
+            activityDecidedWrong={nextMoveDecidedWrong}
+            progress={decisionProgress}
+            nextPhase={nextPhaseOffer}
+            runFinished={everyPhaseDone}
             onDecide={recordAttempt}
             onClearAttempt={clearAttempt}
             // WS-1: mirrors the desktop DecisionSection instance exactly (incl.
@@ -3212,6 +3392,8 @@ export function SimulationView() {
               </div>
               <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1">
                 <TagChip>{ownAssessment ? 'Your assessment' : 'Sample data'}</TagChip>
+                <span>{seatOpt.label} seat</span>
+                <span aria-hidden="true">·</span>
                 <span className="capitalize">{difficulty}</span>
                 <span aria-hidden="true">·</span>
                 <span>
@@ -3231,7 +3413,35 @@ export function SimulationView() {
             <>
               <div className="space-y-1">
                 <h1 className="page-title">Your migration</h1>
-                <p className="type-small text-muted-foreground">Pick a phase, then play it.</p>
+                <p className="type-small text-muted-foreground">
+                  {everyPhaseDone
+                    ? 'Every phase is complete. This run is finished.'
+                    : 'Pick a phase, then play it.'}
+                </p>
+                {(scenarioComplete || l2ClearedAll) && (
+                  <RoleButton
+                    emphasis="secondary"
+                    className="min-h-touch"
+                    data-testid="reopen-result"
+                    onClick={() =>
+                      scenarioComplete ? setRunCompleteOpen(true) : setL2CompleteOpen(true)
+                    }
+                  >
+                    {scenarioComplete
+                      ? '🏁 Run complete — see your result'
+                      : '🏁 See your result so far'}
+                  </RoleButton>
+                )}
+                <p className="type-small text-muted-foreground" data-testid="run-size">
+                  {runSize.done} of {runSize.total} tasks done.{' '}
+                  {runSize.firstGoalDone < runSize.firstGoal
+                    ? `First finish line: clear all ${LIFECYCLE.length} phases (${
+                        runSize.firstGoal - runSize.firstGoalDone
+                      } tasks to go).`
+                    : runSize.done < runSize.total
+                      ? `All ${LIFECYCLE.length} phases are cleared. The rest is the advanced levels.`
+                      : 'There is nothing left to do in this run.'}
+                </p>
               </div>
               {/* mobile-ux-layer (WS-1): phase strip — ALL lifecycle phases +
               Foundations, not just p0/p1 (2026-08-24 audit R1.3's p0/p1-only
@@ -3301,9 +3511,19 @@ export function SimulationView() {
                   emphasis="primary"
                   dense
                   className={phoneAction}
-                  onClick={() => setMobilePlayOpen(true)}
+                  onClick={() => {
+                    // A finished phase has nothing to resume: go to the next one with open tasks.
+                    if (!nextMove && nextOpenPhase) setSel(nextOpenPhase)
+                    setMobilePlayOpen(true)
+                  }}
                 >
-                  {level > 0 ? `▶ Resume ${phase.name}` : `▶ Play ${phase.name} now`}
+                  {!nextMove && nextOpenPhase
+                    ? `▶ Next: play ${phaseDisplayName(nextOpenPhase)}`
+                    : !nextMove
+                      ? `✓ ${phase.name} is complete — review it`
+                      : stepsDone > 0
+                        ? `▶ Resume ${phase.name}`
+                        : `▶ Play ${phase.name} now`}
                 </RoleButton>
               )}
               {/* mobile-ux-layer (WS-4): "End quarter" — the same real store action
@@ -3313,7 +3533,11 @@ export function SimulationView() {
               phone run's clock only ever moved on a wrong pick — a silent
               difficulty change vs desktop. */}
               {!autoRunPlayer.running && !autoRunPlayer.done && (
-                <RoleButton emphasis="secondary" className={phoneAction} onClick={endQuarter}>
+                <RoleButton
+                  emphasis="secondary"
+                  className={phoneAction}
+                  onClick={requestEndQuarter}
+                >
                   End quarter →
                 </RoleButton>
               )}
@@ -3762,6 +3986,39 @@ export function SimulationView() {
           }}
         />
       )}
+      {isPhone && seatDialogOpen && (
+        <SimPhoneDialog title="Choose your seat" onClose={() => setSeatDialogOpen(false)}>
+          <p className="type-small text-muted-foreground">
+            You can still play every phase. The seat decides which phases are yours and which your
+            AI team helps with. Your progress is kept.
+          </p>
+          <div role="group" aria-label="Simulation seat" className="mt-3 space-y-2">
+            {SEATS.map((s) => (
+              <Button
+                key={s.id}
+                type="button"
+                variant="outline"
+                size="tile"
+                aria-pressed={s.id === seat}
+                onClick={() => {
+                  chooseSeat(s.id)
+                  setSeatDialogOpen(false)
+                }}
+                className={`w-full flex-col items-start gap-0.5 whitespace-normal rounded-xl p-3 text-left ${
+                  s.id === seat ? 'border-primary bg-primary/10' : 'bg-card'
+                }`}
+              >
+                <span className="type-body font-bold text-foreground">
+                  {s.label} {s.id === seat ? '✓' : ''}
+                </span>
+                <span className="type-small font-normal text-muted-foreground">
+                  {s.fullLabel}. Owns {ownedPhaseNames(s.id, true)}.
+                </span>
+              </Button>
+            ))}
+          </div>
+        </SimPhoneDialog>
+      )}
       {/* The phone's version of SimPlayChoiceModal (below, inside the board). It covers the
           screen: drawn in the page flow, it used to open below the fold. */}
       {isPhone && playModalOpen && !autoRunPlayer.running && !autoRunPlayer.done && (
@@ -3926,13 +4183,6 @@ export function SimulationView() {
                   className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-[6px] border border-border bg-card p-1.5 text-left text-foreground shadow-md"
                 >
                   {SEATS.map((s) => {
-                    const ownedNames = LIFECYCLE.filter((p) =>
-                      Object.values(ROLE_CROSSWALK).some(
-                        (r) => r.phases.includes(p) && r.persona === s.id
-                      )
-                    )
-                      .map((p) => (p === 'verify-close' ? 'Closure' : p.toUpperCase()))
-                      .join(', ')
                     const active = s.id === seat
                     return (
                       <Button
@@ -3942,7 +4192,7 @@ export function SimulationView() {
                         role="menuitemradio"
                         aria-checked={active}
                         onClick={() => {
-                          setSeat(s.id)
+                          chooseSeat(s.id)
                           setOpenPicker(null)
                         }}
                         className={`flex h-auto w-full flex-col items-start rounded-lg px-2.5 py-1.5 text-left transition-colors ${
@@ -3955,7 +4205,7 @@ export function SimulationView() {
                           {s.label} {active ? '✓' : ''}
                         </span>
                         <span className="font-mono text-sim-micro text-muted-foreground">
-                          Owns: {ownedNames || 'P0'}
+                          Owns: {ownedPhaseNames(s.id)}
                         </span>
                       </Button>
                     )
@@ -4097,7 +4347,9 @@ export function SimulationView() {
                     aria-hidden="true"
                   />
                 )}
-                {clock.yearsToHorizon.toFixed(1)}y
+                {clock.yearsToHorizon < 0
+                  ? `${Math.abs(clock.yearsToHorizon).toFixed(1)}y past`
+                  : `${clock.yearsToHorizon.toFixed(1)}y`}
               </span>
             </div>
             <div
@@ -4155,7 +4407,7 @@ export function SimulationView() {
               disabled={autoRunPlayer.running}
               className="h-auto rounded-md bg-primary px-3 py-1.5 font-mono text-sim-chip font-bold text-background disabled:opacity-40"
             >
-              ▶ Play
+              ▶ Guided tour
             </Button>
           )}
           <SimAutoRunOverlay
@@ -4353,6 +4605,11 @@ export function SimulationView() {
                   const hasGate = coverage.state === 'checked'
                   return (
                     <div className="flex shrink-0 items-center gap-1.5">
+                      {hasGate && !sharedDone && !runDone && (
+                        <span className="type-small text-muted-foreground">
+                          To complete: answer one question
+                        </span>
+                      )}
                       {!hasGate && (
                         <>
                           <span className="type-eyebrow rounded bg-muted px-1.5 py-0.5 font-bold text-muted-foreground">
@@ -4390,13 +4647,14 @@ export function SimulationView() {
                             }
                           }}
                           aria-pressed={runDone}
+                          aria-label={runDone ? 'Remove run completion' : undefined}
                           className={`h-auto shrink-0 rounded-md px-3 py-1 type-small font-bold ${
                             runDone
-                              ? 'bg-success text-success-foreground hover:opacity-90'
+                              ? 'text-muted-foreground underline hover:text-foreground'
                               : 'border border-success/50 bg-success/10 text-success hover:bg-success/20'
                           }`}
                         >
-                          {runDone ? 'Remove run completion' : 'Mark complete'}
+                          {runDone ? 'Undo' : 'Mark complete'}
                         </Button>
                       )}
                     </div>
@@ -4440,14 +4698,87 @@ export function SimulationView() {
                 if (!onMark) return null
                 return <CompleteStepAction recordsArtifact={false} saved={done} onClick={onMark} />
               })()}
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={closeEmbed}
-                className="h-auto shrink-0 rounded-md bg-foreground px-3 py-1 type-small font-bold text-background hover:opacity-90"
-              >
-                ✕ Back to board
-              </Button>
+              {/* What finishes this task, said in the bar that is always in view: a tool's Save can
+                be many screens down, and a finished task otherwise looks the same as an open one. */}
+              {(() => {
+                let done: boolean | null = null
+                let todo: ReactNode = null
+                if (learnEmbed) {
+                  done =
+                    moduleProgress[learnEmbed.moduleId]?.status === 'completed' ||
+                    hasEvidence(activeRunLearnEvidence, {
+                      resourceId: learnEmbed.moduleId,
+                      kind: 'learn',
+                    })
+                } else if (activityEmbed && !activityEmbed.previewData) {
+                  const type = activityEmbed.artifactType
+                  done = activityEmbed.recurrenceNeeded
+                    ? distinctRunQuarters(evidence, type, runFp).includes(`Q${q} ${year}`)
+                    : artifactDone(type)
+                  todo = (
+                    <>
+                      <span className="type-small text-muted-foreground">
+                        To complete: press <b className="text-foreground">Save</b> in the tool
+                      </span>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        data-testid="embed-go-to-save"
+                        onClick={() => {
+                          // A tool can have more than one export bar: go to the one with Save.
+                          const save = [
+                            ...document.querySelectorAll<HTMLButtonElement>(
+                              '[data-sim-embed-body] [data-slot-part="export-bar"] button'
+                            ),
+                          ].find((b) => /^Saved?\b/.test(b.textContent?.trim() ?? ''))
+                          save?.scrollIntoView({ block: 'center' })
+                          save?.focus({ preventScroll: true })
+                        }}
+                        className="h-auto px-2.5 py-1 type-small font-bold"
+                      >
+                        Go to Save ↓
+                      </Button>
+                    </>
+                  )
+                } else if (referenceEmbed) done = refDone(referenceEmbed.refId)
+                else if (workshopEmbed) done = visitedWorkshops.includes(workshopEmbed.workshopId)
+                else if (catalogEmbed?.catalogId)
+                  done = catalogCompleted.includes(catalogEmbed.catalogId)
+                else if (scenarioEmbed) done = visitedScenarios.includes(scenarioEmbed.scenarioId)
+                else if (timelineEmbed?.refId) done = refDone(timelineEmbed.refId)
+                else if (assessEmbed?.refId) done = refDone(assessEmbed.refId)
+                else if (algorithmTabEmbed) done = refDone(algorithmTabEmbed.refId)
+                else if (architectureEmbed?.minDecisions)
+                  done = architectureChoices.selectedKeys.length >= architectureEmbed.minDecisions
+                return (
+                  <>
+                    {done ? (
+                      <span
+                        role="status"
+                        data-testid="embed-step-done"
+                        className="shrink-0 rounded-md bg-success/15 px-2 py-1 type-small font-bold text-success"
+                      >
+                        ✓ Task complete
+                      </span>
+                    ) : (
+                      todo && <span className="flex shrink-0 items-center gap-1.5">{todo}</span>
+                    )}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={closeEmbed}
+                      className={`h-auto shrink-0 rounded-md px-3 py-1 type-small font-bold hover:opacity-90 ${
+                        done
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-foreground text-background'
+                      }`}
+                    >
+                      {done ? '← Back to board' : '✕ Back to board'}
+                    </Button>
+                  </>
+                )
+              })()}
             </div>
             {/* Contain the embed: block ANY in-app anchor navigation so a stray link
               inside an embedded resource can't yank the player out of the sim —
@@ -4455,6 +4786,8 @@ export function SimulationView() {
               "→ Migrate" link, etc. External links (http/https/mailto) and pure
               hash anchors still work; in-embed filtering uses buttons, not links. */}
             <div
+              data-sim-embed-body
+              ref={embedBodyRef}
               className="min-h-0 flex-1 overflow-auto"
               onClickCapture={(e) => {
                 const a = (e.target as HTMLElement).closest?.('a[href]')
@@ -4679,6 +5012,7 @@ export function SimulationView() {
                         country={country}
                         p5Frac={p5Frac}
                         target={architectureEmbed.minDecisions}
+                        decideNow={archDecideNow}
                         onGoToProgress={() => {
                           closeEmbed()
                           setActivePhaseTab('progress')
@@ -4834,6 +5168,22 @@ export function SimulationView() {
                     <span className="type-eyebrow font-mono text-sim-micro font-bold text-muted-foreground">
                       Turn · Q{q} {year}
                     </span>
+                    <span className="min-w-0 flex-1 type-small text-muted-foreground">
+                      {everyPhaseDone
+                        ? 'This run is finished: every phase is complete.'
+                        : `${runSize.done} of ${runSize.total} tasks done. Ending the quarter moves time forward; it does not complete a task.`}
+                    </span>
+                    {(scenarioComplete || l2ClearedAll) && (
+                      <RoleButton
+                        emphasis="secondary"
+                        data-testid="reopen-result"
+                        onClick={() =>
+                          scenarioComplete ? setRunCompleteOpen(true) : setL2CompleteOpen(true)
+                        }
+                      >
+                        {scenarioComplete ? '🏁 See your result' : '🏁 Result so far'}
+                      </RoleButton>
+                    )}
                     <div className="flex items-center gap-2">
                       {Math.min(architectureChoices.eligibleKeys.length, edgeDecisionCapacity) >
                         architectureChoices.selectedKeys.length && (
@@ -4854,7 +5204,7 @@ export function SimulationView() {
                           ready →
                         </Button>
                       )}
-                      <RoleButton emphasis="primary" onClick={endQuarter}>
+                      <RoleButton emphasis="secondary" onClick={requestEndQuarter}>
                         End Quarter →
                       </RoleButton>
                     </div>
@@ -4866,8 +5216,10 @@ export function SimulationView() {
                     >
                       <span>
                         <b>Q-Day planning window breached</b> (
-                        {Math.abs(clock.yearsToHorizon).toFixed(1)}y overdue) — clear remaining
-                        phases and migrate eligible architecture links to close residual exposure.
+                        {Math.abs(clock.yearsToHorizon).toFixed(1)}y overdue)
+                        {everyPhaseDone
+                          ? '. Every phase is complete; the run ended after the planning date.'
+                          : ' — clear remaining phases and migrate eligible architecture links to close residual exposure.'}
                       </span>
                     </div>
                   )}
@@ -5002,36 +5354,36 @@ export function SimulationView() {
                           canEmbed={canEmbedStep}
                           onOpenStep={openStep}
                           renderMeasure={(step) => renderMeasure(step, { canOpen: true })}
+                          // A repeated check waits on the calendar: say on the board how many
+                          // quarters are on file and offer the way to the next one.
+                          renderCompletion={(step) =>
+                            step.kind === 'recurrence' && step.recurrenceOf ? (
+                              <RecurrenceProgressBanner
+                                quarters={distinctRunQuarters(evidence, step.recurrenceOf, runFp)}
+                                needed={1 + (step.recurrenceQuarters ?? 1)}
+                                currentQuarter={`Q${q} ${year}`}
+                                onEndQuarter={endQuarter}
+                              />
+                            ) : null
+                          }
                           assessRec={nextMoveRec}
                           onTrapPicked={incrementTrapsThisRun}
                           allowRetry={balance.decisions.freeRetryOnWrongPick}
                           runSeed={seed}
                           attempt={nextMoveAttempt}
-                          activityAlreadyDecided={
-                            nextMove
-                              ? Object.entries(attempts).some(
-                                  ([k, a]) =>
-                                    k.startsWith(`${sel}:${nextMove.act.id}:`) && a.correct
-                                )
-                              : false
-                          }
+                          activityAlreadyDecided={nextMoveActivityDecided}
+                          activityDecidedWrong={nextMoveDecidedWrong}
+                          progress={decisionProgress}
+                          nextPhase={nextPhaseOffer}
+                          runFinished={everyPhaseDone}
                           onDecide={recordAttempt}
                           onClearAttempt={clearAttempt}
                           onShowProgress={() => setActivePhaseTab('progress')}
                           note={
                             archShortfall ? (
                               <span data-testid="arch-shortfall-note">
-                                This task needs {archShortfall.target} migration decisions, and
-                                you&apos;ve unlocked {archShortfall.unlocked} so far — links unlock
-                                as you finish other Pilots tasks.{' '}
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  onClick={() => setActivePhaseTab('progress')}
-                                  className="h-auto p-0 font-bold text-primary underline hover:bg-transparent"
-                                >
-                                  Do some of those first →
-                                </Button>
+                                This task needs {archShortfall.target} migration decisions. Open the
+                                architecture and make them now.
                               </span>
                             ) : undefined
                           }
@@ -6453,6 +6805,20 @@ export function SimulationView() {
           }}
         />
       )}
+      {pendingConfirm === 'end-quarter' && (
+        <SimConfirmDialog
+          title="End the quarter with this task still open?"
+          description={`Ending the quarter moves the clock forward three months: your team finishes some work on its own, and events can cost time and money. It does not complete the task you are on${
+            nextMove ? ` (“${nextMove.step.label}”)` : ''
+          }. To complete it, go back and follow the “Next” instruction on the board.`}
+          confirmLabel="End quarter anyway"
+          onCancel={() => setPendingConfirm(null)}
+          onConfirm={() => {
+            setPendingConfirm(null)
+            endQuarter()
+          }}
+        />
+      )}
       {pendingConfirm === 'start-over' && (
         <SimConfirmDialog
           title="Start over completely?"
@@ -6508,7 +6874,9 @@ export function SimulationView() {
           a max-w-constrained card, p-4 outer padding, flex-wrap button rows)
           — confirmed by screenshot at iPhone-13 width, no `max-md:` changes
           needed in either file. */}
-      {(runCompleteOpen || l2CompleteOpen) && !suppressWinUI && (
+      {/* The AI team can clear the last phase as a quarter ends: the report is read first, then
+          the result opens. Together they stacked one dialog over the other. */}
+      {(runCompleteOpen || l2CompleteOpen) && !report && !suppressWinUI && (
         <SimRunComplete
           tier={runCompleteOpen ? 'l4' : 'l2'}
           objectives={scoreboard.objectives.map((o) => ({
@@ -6519,6 +6887,14 @@ export function SimulationView() {
             achievedYear: objectiveAchievedYears[o.id],
           }))}
           maturity={scoreboard.maturity}
+          foundationsLeft={phaseStepStats('foundations').total - phaseStepStats('foundations').done}
+          criticalLinksWaiting={
+            new Set(
+              (['hndl-critical', 'tnfl-critical'] as const)
+                .flatMap((g) => [...readiness.planning.groups[g].requiredKeys])
+                .filter((key) => !readiness.planning.eligibleKeys.includes(key))
+            ).size
+          }
           seat={seat}
           unresolvedCount={
             runQualityIndicators({

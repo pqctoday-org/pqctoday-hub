@@ -243,12 +243,91 @@ export const ComplianceGantt: React.FC<ComplianceGanttProps> = ({
   if (rows.length === 0 && milestones.length === 0 && complianceDeadlines.length === 0) return null
 
   const totalUserPlanRows = milestones.length > 0 ? 1 : 0
+  const ganttMinWidthPx = 340 + years.length * 64
 
   return (
     <div className="space-y-4">
+      {/* Mobile stacked schedule cards (< 640 px) */}
+      <div className="sm:hidden space-y-3" aria-label="Jurisdiction and milestone schedule">
+        {countryGroups.map((group) => (
+          <div
+            key={group.countryName}
+            className="rounded-xl border border-border bg-card p-3 space-y-2"
+          >
+            <div className="flex items-center gap-2 font-bold text-sm text-foreground">
+              <CountryFlag code={group.flagCode} className="w-4 h-3 rounded-[1px] shrink-0" />
+              <span>{group.countryName}</span>
+            </div>
+            <div className="space-y-2">
+              {group.rows.map((row) => (
+                <div key={row.bodyName} className="space-y-1 border-t border-border/60 pt-2">
+                  <div className="text-xs font-semibold text-foreground">{row.bodyName}</div>
+                  <div className="flex flex-col gap-1">
+                    {row.phases.map((p, idx) => (
+                      <Button
+                        key={`${row.bodyName}-${p.phase}-${idx}`}
+                        type="button"
+                        variant="ghost"
+                        onClick={() => onPhaseClick(p)}
+                        className="min-h-touch h-auto w-full flex items-center justify-between gap-2 rounded-md border border-border/70 bg-muted/30 px-2.5 py-1.5 text-left text-xs font-normal whitespace-normal hover:bg-muted/60"
+                      >
+                        <span className="min-w-0 flex-1 font-medium text-foreground">
+                          <span className="text-muted-foreground">{p.phase}: </span>
+                          {p.title}
+                        </span>
+                        <span className="shrink-0 font-mono text-muted-foreground">
+                          {p.startYear === p.endYear ? p.startYear : `${p.startYear}–${p.endYear}`}
+                        </span>
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+        {complianceDeadlines.length > 0 && (
+          <div className="rounded-xl border border-border bg-card p-3 space-y-1.5">
+            <div className="text-xs font-bold text-foreground">Pinned reference deadlines</div>
+            {complianceDeadlines.map((d) => (
+              <div
+                key={d.key}
+                className="flex items-center justify-between gap-2 text-xs text-foreground"
+              >
+                <span className="min-w-0 flex-1">{d.label}</span>
+                <span className="shrink-0 font-mono text-muted-foreground">{d.year}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        {milestones.length > 0 && (
+          <div className="rounded-xl border border-border bg-card p-3 space-y-1.5">
+            <div className="text-xs font-bold text-foreground">Your milestones</div>
+            {milestones.map((m) => (
+              <div
+                key={m.id}
+                className="flex items-center justify-between gap-2 text-xs text-foreground"
+              >
+                <span className="min-w-0 flex-1">{m.label}</span>
+                <span className="shrink-0 font-mono text-muted-foreground">{m.year}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
       {/* Gantt Table */}
-      <div className="overflow-x-auto rounded-xl border border-border bg-card">
-        <table className="w-full min-w-[600px] border-collapse table-fixed">
+      <div className="hidden sm:block overflow-x-auto rounded-xl border border-border bg-card">
+        <table
+          className="w-full border-collapse table-fixed"
+          style={{ minWidth: `${ganttMinWidthPx}px` }}
+        >
+          <colgroup>
+            <col className="w-[160px]" />
+            <col className="w-[180px]" />
+            {years.map((year) => (
+              <col key={year} className="w-[64px]" />
+            ))}
+          </colgroup>
           <thead>
             <tr>
               <th
@@ -266,7 +345,7 @@ export const ComplianceGantt: React.FC<ComplianceGanttProps> = ({
               {years.map((year) => (
                 <th
                   key={year}
-                  className="p-2 text-center min-w-[70px] bg-background/80 border-b border-r border-border"
+                  className="p-2 text-center w-[64px] bg-background/80 border-b border-r border-border"
                 >
                   <span
                     className={`font-mono text-sm ${year === currentYear ? 'text-foreground font-bold' : 'text-muted-foreground'}`}

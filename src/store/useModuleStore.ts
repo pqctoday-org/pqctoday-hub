@@ -499,15 +499,53 @@ export const useModuleStore = create<ModuleState>()(
         set((state) => {
           const existing = state.artifacts.executiveDocuments ?? []
           // Replace only the same module, document type and worksheet scope.
-          // updatedAt defaults to createdAt when caller omits it; the field is
-          // consumed by ArtifactCard / ArtifactDrawer for audit-trail display.
+          // Preserve stable identity (`id`, `createdAt`), approval metadata, and a
+          // coalesced revision trail so ArtifactDrawer live views/actions stay valid
+          // and rapid autosaves do not flood `revisions[]`. Editing approved content
+          // resets approvalStatus to 'draft' (AGENTS.md traceable-revision rule).
           const key = executiveDocumentKey(doc)
           const idx = existing.findIndex((d) => executiveDocumentKey(d) === key)
+          const now = Date.now()
           const updated =
-            idx >= 0 ? existing.map((d, i) => (i === idx ? doc : d)) : [...existing, doc]
+            idx >= 0
+              ? existing.map((prev, i) => {
+                  if (i !== idx) return prev
+                  const contentChanged = prev.data !== doc.data
+                  const priorRevisions = prev.revisions ?? []
+                  const lastRevAt =
+                    priorRevisions.length > 0
+                      ? priorRevisions[priorRevisions.length - 1].updatedAt
+                      : (prev.updatedAt ?? prev.createdAt)
+                  const shouldAppendRevision = contentChanged && now - lastRevAt >= 60_000
+                  const nextApprovalStatus =
+                    doc.approvalStatus ??
+                    (contentChanged && prev.approvalStatus === 'approved'
+                      ? 'draft'
+                      : prev.approvalStatus)
+                  return {
+                    ...prev,
+                    ...doc,
+                    id: prev.id,
+                    createdAt: prev.createdAt,
+                    updatedAt: contentChanged ? now : (doc.updatedAt ?? prev.updatedAt ?? now),
+                    approvalStatus: nextApprovalStatus,
+                    reviewer:
+                      nextApprovalStatus === 'draft' && prev.approvalStatus === 'approved'
+                        ? undefined
+                        : (doc.reviewer ?? prev.reviewer),
+                    approvedAt:
+                      nextApprovalStatus === 'draft' && prev.approvalStatus === 'approved'
+                        ? undefined
+                        : (doc.approvedAt ?? prev.approvedAt),
+                    revisions: shouldAppendRevision
+                      ? [...priorRevisions, { updatedAt: now }]
+                      : (doc.revisions ?? priorRevisions),
+                  }
+                })
+              : [...existing, doc]
           return {
             artifacts: { ...state.artifacts, executiveDocuments: updated },
-            timestamp: Date.now(),
+            timestamp: now,
           }
         })
       },

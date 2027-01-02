@@ -100,6 +100,7 @@ export function ComplianceTimelineBuilderStandalone() {
   const [seededFromAssessment, setSeededFromAssessment] = useState(
     !hasSavedJurisdictions && seedJurisdictionIds.length > 0
   )
+  const [sampleSeedNonce, setSampleSeedNonce] = useState(0)
 
   // PQC-required frameworks the user selected, with deadlines, surfaced as a
   // hint above the jurisdiction picker — not auto-applied because frameworks
@@ -142,7 +143,10 @@ export function ComplianceTimelineBuilderStandalone() {
   return (
     <div className="space-y-6">
       <ToolStartBar
-        loadSample={() => setSelectedJurisdictions(['us', 'eu'])}
+        loadSample={() => {
+          setSelectedJurisdictions(['us', 'eu'])
+          setSampleSeedNonce((n) => n + 1)
+        }}
         seedFromAssessment={() => {
           setSelectedJurisdictions(
             dedupe(assessmentJurisdictionIds, myFrameworkJurisdictionIds, myTimelineJurisdictionIds)
@@ -278,7 +282,10 @@ export function ComplianceTimelineBuilderStandalone() {
         </div>
       </div>
 
-      <ComplianceTimelineBuilder selectedJurisdictions={selectedJurisdictions} />
+      <ComplianceTimelineBuilder
+        selectedJurisdictions={selectedJurisdictions}
+        sampleSeedNonce={sampleSeedNonce}
+      />
     </div>
   )
 }

@@ -19,6 +19,7 @@ import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
  * mirroring the other phase tools.
  */
 import React, { useMemo, useState } from 'react'
+import { Link, useInRouterContext } from 'react-router'
 import { Server } from 'lucide-react'
 import {
   AccordionGroup,
@@ -31,6 +32,7 @@ import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedConte
 import { Input } from '@/components/ui/input'
 import { ExportableArtifact } from '@/components/PKILearning/common/executive/ExportableArtifact'
 import { useModuleStore } from '@/store/useModuleStore'
+import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { formatDateStamp } from '@/lib/format'
 
@@ -65,6 +67,28 @@ export const PROTOCOL_OPTIONS = [
   'All production middleboxes',
 ] as const
 export type ProtocolId = (typeof PROTOCOL_OPTIONS)[number]
+
+const PROTOCOL_WIRE_BUDGETS: Record<ProtocolId, string> = {
+  'TLS 1.3':
+    'RFC 10024 X25519MLKEM768 adds 1,216-byte ClientHello and 1,120-byte ServerHello key shares (fits TCP IW10 ~14.6 KiB), whereas a 3-certificate ML-DSA-65 chain (~15.8 KiB of signatures + public keys) exceeds IW10 and motivates dual-stack CAs or Merkle Tree Certificates.',
+  'IKEv2/IPsec':
+    'RFC 9370 ML-KEM-768/1024 payloads exceed typical 1,500-byte UDP MTU; enable RFC 7383 IKEv2 fragmentation and RFC 9242 IKE_INTERMEDIATE and verify firewalls do not drop fragmented UDP 500/4500.',
+  QUIC: 'RFC 9000 enforces a 1,200-byte minimum Initial datagram and a 3x anti-amplification limit before client address validation; X25519MLKEM768 spans 2 Initial packets and full ML-DSA chains require RETRY/NEW_TOKEN validation.',
+  'All production middleboxes':
+    'Inspect TLS-terminating WAFs, IDS/IPS deep-packet inspectors, and enterprise proxies for fixed 2-4 KiB ClientHello buffer caps and unknown TLS named-group intolerance (0x11EC).',
+}
+
+function formatPctDisplay(raw: string): string {
+  const trimmed = raw.trim()
+  if (!trimmed) return '_(TBD)_'
+  return trimmed.endsWith('%') ? trimmed : `${trimmed}%`
+}
+
+function formatMultiplierDisplay(raw: string): string {
+  const trimmed = raw.trim()
+  if (!trimmed) return '_(TBD)_'
+  return /[x×]$/i.test(trimmed) ? trimmed.replace(/x$/i, '×') : `${trimmed}×`
+}
 
 const yesNo = (on: boolean): string => (on ? 'Yes' : 'No')
 
@@ -187,11 +211,18 @@ export function buildMarkdown(s: InfraModernizationState): string {
 
   lines.push('## Capacity Plan')
   lines.push('')
-  lines.push(`- **Estimated CPU impact:** ${s.cpuImpactPct.trim() || '_(TBD)_'} %`)
+  lines.push(`- **Estimated CPU impact:** ${formatPctDisplay(s.cpuImpactPct)}`)
   lines.push(`- **Bandwidth impact:** ${s.bandwidthImpact.trim() || '_(TBD)_'}`)
   lines.push(
-    `- **Certificate-storage multiplier:** ${s.certStorageMultiplier.trim() || '_(TBD)_'}×`
+    `- **Certificate-storage multiplier:** ${formatMultiplierDisplay(s.certStorageMultiplier)}`
   )
+  if (selected.length > 0) {
+    lines.push('')
+    lines.push('**Protocol wire-size reference budgets:**')
+    for (const id of selected) {
+      lines.push(`- **${id}:** ${PROTOCOL_WIRE_BUDGETS[id]}`)
+    }
+  }
   const flags = capacityFlags(s.cpuImpactPct, s.certStorageMultiplier)
   if (flags.length > 0) {
     lines.push('')
@@ -238,6 +269,8 @@ export function infraModernizationPlanState(sector: string): InfraModernizationS
     firmwareUpgradeScheduled: true,
     hardwareReplacementPlanned: false,
     cloudKmsConfigured: sector !== 'government',
+    hsmReadyDate: '2027-06-30',
+    pkiCutoverDate: '2027-09-30',
     protocols: Object.fromEntries(PROTOCOL_OPTIONS.map((p) => [p, p !== 'QUIC'])) as Record<
       (typeof PROTOCOL_OPTIONS)[number],
       boolean
@@ -278,6 +311,8 @@ export const InfraModernizationPlanner: React.FC<{
   initialModelInput?: string
   initialChoices?: Record<string, string>
 }> = ({ hideHeader = false, initialModelInput, initialChoices }) => {
+  const inRouter = useInRouterContext()
+  const { myProducts } = useExecutiveModuleData()
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const storedInputs = useSavedArtifactInputs<InfraModernizationState>('infra-modernization-plan')
   const savedInputs = initialModelInput === undefined && !initialChoices ? storedInputs : undefined
@@ -336,6 +371,28 @@ export const InfraModernizationPlanner: React.FC<{
     <div className="space-y-4">
       <ToolStartBar
         loadSample={() => setState({ ...infraModernizationPlanState('general'), sample: true })}
+        seedFromAssessment={
+          myProducts.length > 0
+            ? () => {
+                const hsmOrPki = myProducts.filter((p) =>
+                  /hsm|kms|pki|certificate|key/i.test(
+                    `${p.categoryName ?? ''} ${p.infrastructureLayer ?? ''} ${p.softwareName}`
+                  )
+                )
+                const source = hsmOrPki.length > 0 ? hsmOrPki : myProducts.slice(0, 4)
+                setState((prev) => ({
+                  ...prev,
+                  sample: false,
+                  hsmInventory: source
+                    .map(
+                      (p) =>
+                        `${p.softwareName} (PQC: ${p.pqcSupport || 'unverified'}, FIPS: ${p.fipsValidated || 'unverified'})`
+                    )
+                    .join('; '),
+                }))
+              }
+            : undefined
+        }
       />
       {state.sample && (
         <PreFilledBanner
@@ -564,6 +621,21 @@ export const InfraModernizationPlanner: React.FC<{
                     </div>
                   ))}
                 </div>
+                {protocolCount > 0 && (
+                  <div className="rounded-md border border-border bg-muted/30 p-2.5 space-y-1.5">
+                    <p className="text-xs font-semibold text-foreground">
+                      Wire-size &amp; packet-budget reference for selected protocols
+                    </p>
+                    <ul className="list-disc pl-4 space-y-1">
+                      {PROTOCOL_OPTIONS.filter((id) => state.protocols[id]).map((id) => (
+                        <li key={id} className="type-small text-muted-foreground">
+                          <strong className="text-foreground">{id}:</strong>{' '}
+                          {PROTOCOL_WIRE_BUDGETS[id]}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             ),
           },
@@ -575,7 +647,28 @@ export const InfraModernizationPlanner: React.FC<{
                 <p className="type-small text-muted-foreground rounded-md border border-border bg-muted/30 p-2">
                   The worksheet flags a stated CPU impact of at least 20% and a storage multiplier
                   of at least 2× for further review. Use a value or an ascending range per field.
-                  Measure capacity limits for the target workload and equipment.
+                  Measure capacity limits for the target workload and equipment; explore HSM key
+                  sizing and PKI certificate chains in the{' '}
+                  {inRouter ? (
+                    <Link to="/learn/hsm-pqc" className="text-primary underline">
+                      HSM &amp; PQC
+                    </Link>
+                  ) : (
+                    <a href="/learn/hsm-pqc" className="text-primary underline">
+                      HSM &amp; PQC
+                    </a>
+                  )}{' '}
+                  and{' '}
+                  {inRouter ? (
+                    <Link to="/learn/pki-workshop" className="text-primary underline">
+                      PKI Workshop
+                    </Link>
+                  ) : (
+                    <a href="/learn/pki-workshop" className="text-primary underline">
+                      PKI Workshop
+                    </a>
+                  )}{' '}
+                  modules.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="block">

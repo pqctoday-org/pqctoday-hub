@@ -47,7 +47,7 @@ export const PersonaPitchBanner: React.FC<PersonaPitchBannerProps> = ({ persona,
             {supported ? 'Change role' : 'Pick your role'}
             <ExternalLink size={10} />
           </Link>{' '}
-          to tailor the pitch for Executive, Developer, Architect, or Operations audiences.
+          to tailor the pitch for Executive, GRC, Developer, Architect, or Operations audiences.
         </p>
       </div>
     </div>

@@ -699,14 +699,18 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
         >
           {mosca.alreadyLate ? (
             <>
-              <strong>Already {Math.round(mosca.yearsLate)} year(s) late:</strong> migration should
-              have started by {Math.round(mosca.latestSafeStartYear)} to protect{' '}
+              <strong>
+                Already{' '}
+                {mosca.yearsLate < 0.95 ? 'under 1 year' : `${Math.round(mosca.yearsLate)} year(s)`}{' '}
+                late:
+              </strong>{' '}
+              migration should have started by {Math.floor(mosca.latestSafeStartYear)} to protect{' '}
               {DATA_SENSITIVITY_LABELS[dataSensitivityClass].toLowerCase()} created today through
               the median CRQC arrival year.
             </>
           ) : (
             <>
-              <strong>Latest safe start year: {Math.round(mosca.latestSafeStartYear)}.</strong>{' '}
+              <strong>Latest safe start year: {Math.floor(mosca.latestSafeStartYear)}.</strong>{' '}
               Starting migration by then keeps{' '}
               {DATA_SENSITIVITY_LABELS[dataSensitivityClass].toLowerCase()} protected through the
               median CRQC arrival year.

@@ -61,6 +61,17 @@ const KEY_EXPOSURE_ITEMS = Object.entries(KEY_EXPOSURE_OPTIONS).map(([id, label]
   label,
 }))
 
+const BULK_CIPHER_OPTIONS = ['AES-256', 'AES-128', '3DES / Legacy'] as const
+export type BulkCipher = (typeof BULK_CIPHER_OPTIONS)[number]
+const BULK_CIPHER_ITEMS = BULK_CIPHER_OPTIONS.map((id) => ({ id, label: id }))
+
+const GOVERNING_PROFILE_OPTIONS = [
+  'NIST IR 8547 (Oct 2026 final)',
+  'NSA CNSA 2.0 / ASD ISM (AES-256 required)',
+] as const
+export type GoverningProfile = (typeof GOVERNING_PROFILE_OPTIONS)[number]
+const GOVERNING_PROFILE_ITEMS = GOVERNING_PROFILE_OPTIONS.map((id) => ({ id, label: id }))
+
 export interface StoreRow {
   id: string
   name: string
@@ -68,6 +79,8 @@ export interface StoreRow {
   sensitivity: Sensitivity
   note: string
   keyExposure?: KeyExposure
+  bulkCipher?: BulkCipher
+  governingProfile?: GoverningProfile
 }
 
 export interface DataAtRestState {
@@ -122,8 +135,17 @@ function isValidStoreRows(rows: unknown): rows is StoreRow[] {
 
 function sampleDecision(row: StoreRow): string {
   const exposure = row.keyExposure ?? 'unknown'
+  const cipher = row.bulkCipher ?? 'AES-256'
+  const profile = row.governingProfile ?? 'NIST IR 8547 (Oct 2026 final)'
+  const weakBulkCipher =
+    cipher === '3DES / Legacy' ||
+    (cipher === 'AES-128' && profile === 'NSA CNSA 2.0 / ASD ISM (AES-256 required)')
   switch (row.strategy) {
     case 'Re-wrap existing DEK under PQC KEK':
+      if (weakBulkCipher)
+        return cipher === '3DES / Legacy'
+          ? 'Re-wrap is insufficient for 3DES / legacy bulk ciphers. Re-encrypt controlled copies with a fresh AES-256 DEK and retire the legacy key.'
+          : 'Re-wrap keeps the existing AES-128 DEK, which does not satisfy CNSA 2.0 / ASD ISM AES-256 bulk-cipher requirements (though NIST IR 8547 retains AES-128 at Category 1). Re-encrypt under a fresh AES-256 DEK for this profile.'
       if (exposure === 'confirmed')
         return 'Re-wrap leaves the same data key in use. If the captured wrap can be opened, that key can still decrypt every copy encrypted with it. Re-encrypt controlled copies with a fresh key.'
       if (exposure === 'unknown')
@@ -132,15 +154,17 @@ function sampleDecision(row: StoreRow): string {
     case 'Re-encrypt with fresh AES-256 DEK (PQC-wrapped KEK)':
       return 'Re-encrypt the controlled copies with a fresh data key. Captured copies still depend on the old key. Track their exposure and retire the old key separately.'
     case 'Crypto-shred':
-      return 'Identify every recoverable copy of the data key and wrapping key before claiming cryptographic erasure. Include escrow and backup copies.'
+      return 'Identify every recoverable copy of the data key and wrapping key before claiming cryptographic erasure. Include escrow and backup copies; note that crypto-shredding live keys cannot revoke ciphertext + wrapped-key copies already exfiltrated under HNDL.'
     case 'Delete':
-      return 'Identify the live, replicated and archived copies covered by the chosen sanitization procedure. Record what was removed and what remains in scope.'
+      return 'Identify the live, replicated and archived copies covered by the chosen sanitization procedure. Record what was removed and what remains in scope; media sanitization cannot claw back copies already exfiltrated.'
     case 'Accept & monitor':
-      return exposure === 'confirmed' || row.sensitivity === 'High'
+      return exposure === 'confirmed' || row.sensitivity === 'High' || weakBulkCipher
         ? 'The scenario leaves material exposure. Record who owns the decision and what evidence or date will trigger reconsideration.'
         : 'Record the confidentiality deadline, monitoring owner and review trigger for this store.'
   }
 }
+
+const escapeMdCell = (value: string): string => value.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')
 
 export function buildMarkdown(s: DataAtRestState): string {
   const lines: string[] = []
@@ -179,21 +203,25 @@ export function buildMarkdown(s: DataAtRestState): string {
   )
   lines.push('')
   lines.push(
-    '| Data store | Sensitivity | Old wrapped key exposure | Strategy | Sample decision | Notes |'
+    '| Data store | Bulk cipher | Profile | Sensitivity | Old wrapped key exposure | Strategy | Sample decision | Notes |'
   )
-  lines.push('|---|---|---|---|---|---|')
+  lines.push('|---|---|---|---|---|---|---|---|')
   for (const row of s.stores) {
-    const name = row.name.trim() || '_(unnamed store)_'
-    const note = row.note.trim() || '—'
+    const name = escapeMdCell(row.name.trim() || '_(unnamed store)_')
+    const note = escapeMdCell(row.note.trim() || '—')
     const exposure = KEY_EXPOSURE_OPTIONS[row.keyExposure ?? 'unknown']
+    const cipher = row.bulkCipher ?? 'AES-256'
+    const profile = row.governingProfile ?? 'NIST IR 8547 (Oct 2026 final)'
     lines.push(
-      `| ${name} | ${row.sensitivity} | ${exposure} | ${row.strategy} | ${sampleDecision(row)} | ${note} |`
+      `| ${name} | ${cipher} | ${profile} | ${row.sensitivity} | ${exposure} | ${row.strategy} | ${escapeMdCell(sampleDecision(row))} | ${note} |`
     )
   }
   lines.push('')
   lines.push(
-    '> **Backups & archives:** give cold copies their own line above — they are not ' +
-      'automatically covered by the live-store decision and often outlive it.'
+    '> **Backups, archives & long-lived integrity:** give cold copies their own line above — they are not ' +
+      'automatically covered by the live-store decision and often outlive it. For signed evidentiary archives, plan ' +
+      'post-quantum archive timestamp renewal (RFC 3161 / RFC 4998 Evidence Record Syntax) alongside key-wrap migration ' +
+      '(see NIST SP 800-227 and CMS KEMRecipientInfo RFC 9629).'
   )
   lines.push('')
   lines.push(
@@ -448,16 +476,38 @@ export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHea
                 </div>
               </div>
 
-              <FilterDropdown
-                items={KEY_EXPOSURE_ITEMS}
-                label="Old wrapped key exposure"
-                selectedId={row.keyExposure ?? 'unknown'}
-                onSelect={(keyExposure) =>
-                  setStore(row.id, { keyExposure: keyExposure as KeyExposure })
-                }
-                noContainer
-                hideDefaultOption
-              />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <FilterDropdown
+                  items={BULK_CIPHER_ITEMS}
+                  label="Current bulk cipher"
+                  selectedId={row.bulkCipher ?? 'AES-256'}
+                  onSelect={(bulkCipher) =>
+                    setStore(row.id, { bulkCipher: bulkCipher as BulkCipher })
+                  }
+                  noContainer
+                  hideDefaultOption
+                />
+                <FilterDropdown
+                  items={GOVERNING_PROFILE_ITEMS}
+                  label="Governing profile"
+                  selectedId={row.governingProfile ?? 'NIST IR 8547 (Oct 2026 final)'}
+                  onSelect={(governingProfile) =>
+                    setStore(row.id, { governingProfile: governingProfile as GoverningProfile })
+                  }
+                  noContainer
+                  hideDefaultOption
+                />
+                <FilterDropdown
+                  items={KEY_EXPOSURE_ITEMS}
+                  label="Old wrapped key exposure"
+                  selectedId={row.keyExposure ?? 'unknown'}
+                  onSelect={(keyExposure) =>
+                    setStore(row.id, { keyExposure: keyExposure as KeyExposure })
+                  }
+                  noContainer
+                  hideDefaultOption
+                />
+              </div>
 
               <div className="block" role="group" aria-label="Data-at-rest strategy">
                 <span className="text-xs font-medium text-muted-foreground">Strategy</span>
@@ -520,6 +570,7 @@ export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHea
         exportData={exportMarkdown}
         filename="data-at-rest-strategy"
         formats={['markdown', 'pdf', 'docx', 'csv']}
+        wideTable
         csvData={decisionModelToCsv({
           inputs: state,
           result: { storeCount },
