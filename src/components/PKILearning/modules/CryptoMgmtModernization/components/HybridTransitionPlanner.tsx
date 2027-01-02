@@ -270,14 +270,9 @@ export function recommendTransitionPathway(inputs: TransitionInputs): Transition
     targetState = 'hybrid-traditional+PQC'
   }
 
-  const currentYear = new Date().getFullYear()
   const deadlineYear = deadlineYearOrDefault(complianceDeadline)
-  const hybridTargetYear =
-    deadlineYear <= currentYear + 1
-      ? Math.max(currentYear, deadlineYear)
-      : Math.max(currentYear + 1, deadlineYear - 2)
-  const hybridTargetDate =
-    hybridTargetYear === deadlineYear ? `Q2 ${hybridTargetYear}` : `Q4 ${hybridTargetYear}`
+  const hybridTargetYear = Math.max(new Date().getFullYear() + 1, deadlineYear - 2)
+  const hybridTargetDate = `Q4 ${hybridTargetYear}`
   const sunsetDate = `Q4 ${deadlineYear}`
 
   // A KEM-only or signature-only deployment doesn't need the other pair.

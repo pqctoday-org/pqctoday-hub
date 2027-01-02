@@ -671,9 +671,16 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
 
   const selectedScore = selectedCell ? (5 - selectedCell.row) * (selectedCell.col + 1) : null
 
-  const handleDecisionChange = useCallback((id: string, decision: TreatmentDecision) => {
-    setTreatmentDecisions((prev) => ({ ...prev, [id]: decision }))
-  }, [])
+  const handleDecisionChange = useCallback(
+    (id: string, decision: TreatmentDecision) => {
+      setTreatmentDecisions((prev) => {
+        const next = { ...prev, [id]: decision }
+        if (Object.keys(prev).length === 0) setViewMode('residual')
+        return next
+      })
+    },
+    [setViewMode]
+  )
 
   const handleResidualChange = useCallback((id: string, override: ResidualOverride) => {
     setResidualOverrides((prev) => ({ ...prev, [id]: override }))
