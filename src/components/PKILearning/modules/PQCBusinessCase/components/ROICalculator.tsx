@@ -43,9 +43,11 @@ import {
   composeQuantumMultiplier,
   computeAnnualBreachSavings,
   computeAnnualComplianceSavings,
+  computeHorizonQuantumWeights,
   computeROI,
   reconcileEstimates,
   resolveIndustryBreachBaseline,
+  type CrqcWeightingMode,
 } from '@/utils/roiMath'
 
 import { sameEstateProfileEstimate } from './sameEstateComparison'
@@ -97,6 +99,7 @@ interface ROIAssumptions {
   penaltyPerIncident: number
   horizonYears: number
   discountRatePct: number
+  crqcWeightingMode: CrqcWeightingMode
 }
 
 interface TornadoRow {
@@ -166,6 +169,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
       penaltyPerIncident: 0,
       horizonYears: 3,
       discountRatePct: 10,
+      crqcWeightingMode: 'gri-consensus',
     }),
     [defaultApplicableFrameworks]
   )
@@ -295,33 +299,44 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
       penaltyPerIncident,
       horizonYears,
       discountRatePct,
+      crqcWeightingMode,
     } = assumptions
 
     const totalMigrationCost = productsToMigrate * costPerProduct
     const annualOpex = (totalMigrationCost * annualOpexPct) / 100
 
-    const breachCostSavings = computeAnnualBreachSavings({
+    const conditionalBreachSavings = computeAnnualBreachSavings({
       breachBaseline: industryBreachBaseline,
       breachProbabilityPct: breachProbability,
       // PQC migration does not prevent ordinary breaches: only the quantum-added part counts.
       quantumMultiplier: quantumMultiplier - 1,
     })
+    const crqcWeights = computeHorizonQuantumWeights(horizonYears, crqcWeightingMode)
+    const meanCrqcWeight =
+      crqcWeights.reduce((sum, w) => sum + w, 0) / Math.max(1, crqcWeights.length)
+    const breachCostSavings = conditionalBreachSavings * meanCrqcWeight
     const complianceSavings = computeAnnualComplianceSavings({
       frameworkCount: applicableFrameworks,
       penaltyPerIncident,
       incidentRate: DEFAULT_COMPLIANCE_INCIDENT_RATE,
     })
+    const annualBenefitsByYear = crqcWeights.map(
+      (weight) => conditionalBreachSavings * weight + complianceSavings
+    )
 
     const roi = computeROI({
       migrationCost: totalMigrationCost,
       annualOpex,
       annualBenefit: breachCostSavings + complianceSavings,
+      annualBenefitsByYear,
       horizonYears,
       discountRate: discountRatePct / 100,
     })
 
     return {
       totalMigrationCost,
+      conditionalBreachSavings,
+      meanCrqcWeight,
       breachCostSavings,
       complianceSavings,
       // computeROI's ROIMetrics already includes annualOpex, so we don't
@@ -394,6 +409,8 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
         breachProbabilityPct: a.breachProbability,
         quantumMultiplier: qm - 1,
       })
+      const weights = computeHorizonQuantumWeights(a.horizonYears, a.crqcWeightingMode)
+      const meanWeight = weights.reduce((s, w) => s + w, 0) / Math.max(1, weights.length)
       const comp = computeAnnualComplianceSavings({
         frameworkCount: a.applicableFrameworks,
         penaltyPerIncident: a.penaltyPerIncident,
@@ -402,7 +419,8 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
       const r = computeROI({
         migrationCost: totalMigrationCost,
         annualOpex,
-        annualBenefit: breach + comp,
+        annualBenefit: breach * meanWeight + comp,
+        annualBenefitsByYear: weights.map((w) => breach * w + comp),
         horizonYears: a.horizonYears,
         discountRate: a.discountRatePct / 100,
       })
@@ -472,7 +490,12 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
         ? `${tierLabel} default from Cyentia IRIS 2025`
         : `learner scenario assumption; ${tierLabel} default is ${tierProbability}% from Cyentia IRIS 2025`
     md += `- Annual breach probability: ${assumptions.breachProbability}% (${probabilitySource})\n`
-    md += `- **Annual savings: ${formatCurrency(financials.breachCostSavings)}**\n\n`
+    md += `- Quantum timing basis: ${
+      assumptions.crqcWeightingMode === 'gri-consensus'
+        ? `GRI 2025 consensus CRQC arrival curve (mean horizon weight ${(financials.meanCrqcWeight * 100).toFixed(1)}%)`
+        : 'Conditional on an active CRQC today (100% unweighted upper bound)'
+    }\n`
+    md += `- **Annual savings (horizon average): ${formatCurrency(financials.breachCostSavings)}**\n\n`
     md += `### Regulatory Exposure — Illustrative Scenario\n`
     md += `- Framework count selected for scenario: ${assumptions.applicableFrameworks} of ${data.frameworksByIndustry.length}\n`
     md += `- Illustrative penalty per incident: ${formatCurrency(assumptions.penaltyPerIncident)}\n`
@@ -561,7 +584,11 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
       value: isFinite(financials.paybackMonths)
         ? formatDuration(Math.round(financials.paybackMonths), 'mo')
         : 'N/A',
-      hint: 'Capex recoup from net benefit',
+      hint:
+        isFinite(financials.paybackMonths) &&
+        financials.paybackMonths > assumptions.horizonYears * 12
+          ? `Exceeds ${formatDuration(assumptions.horizonYears, 'yr')} horizon`
+          : 'Capex recoup from net benefit',
       origin: { word: 'Model' },
     },
   ] satisfies React.ComponentProps<typeof StatTiles>['tiles']
@@ -623,6 +650,34 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
 
       {/* Financial summary: every number says where it came from. */}
       <StatTiles title="Financial summary" tiles={summaryTiles} />
+      {((isFinite(financials.paybackMonths) &&
+        financials.paybackMonths > assumptions.horizonYears * 12) ||
+        (financials.roiPercent > 0 && (financials.npv ?? 0) < 0)) && (
+        <div
+          role="status"
+          className="rounded-lg border border-status-warning/30 bg-status-warning/10 p-3 text-xs text-foreground/90 space-y-1"
+        >
+          {isFinite(financials.paybackMonths) &&
+            financials.paybackMonths > assumptions.horizonYears * 12 && (
+              <p>
+                <strong>Payback exceeds planning horizon:</strong> modeled payback (
+                {formatDuration(Math.round(financials.paybackMonths), 'mo')}) lands beyond the
+                selected {formatDuration(assumptions.horizonYears, 'yr')} window. Extend the horizon
+                or examine unit migration cost and risk-timing assumptions before presenting a
+                near-term payback claim.
+              </p>
+            )}
+          {financials.roiPercent > 0 && (financials.npv ?? 0) < 0 && (
+            <p>
+              <strong>Undiscounted ROI vs discounted NPV divergence:</strong> undiscounted{' '}
+              {formatDuration(assumptions.horizonYears, 'yr')} ROI is positive (
+              {formatPercent(financials.roiPercent)}), while discounted NPV at{' '}
+              {assumptions.discountRatePct}% WACC is negative ({formatCurrency(financials.npv ?? 0)}
+              ) because upfront capex outweighs discounted later-year benefits.
+            </p>
+          )}
+        </div>
+      )}
       <Expander title="What the figures include" className="md:hidden">
         <dl className="space-y-2">
           {summaryTiles.map((tile) => (
@@ -803,16 +858,45 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
                 than doubled since 2008 while the largest firms' has fallen. Drag the slider to
                 override.
               </p>
+              <PickerField
+                id="roi-crqc-weighting"
+                label="Quantum risk timing assumption"
+                options={[
+                  {
+                    value: 'gri-consensus',
+                    label: 'GRI 2025 consensus CRQC arrival curve (default)',
+                  },
+                  {
+                    value: 'conditional-active',
+                    label: 'Conditional on active CRQC (upper bound)',
+                  },
+                ]}
+                value={assumptions.crqcWeightingMode}
+                onChange={(mode) =>
+                  updateAssumption('crqcWeightingMode', mode as CrqcWeightingMode)
+                }
+                className="mt-3"
+              />
+              <p className="type-small text-muted-foreground mt-1">
+                By default, quantum-added breach avoidance is weighted across the horizon by the GRI
+                2025 consensus CRQC arrival curve (matching the Breach Simulator and Cost of
+                Inaction tools). Switch to Conditional on active CRQC to inspect the unweighted
+                post-CRQC upper bound.
+              </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3">
               <p className="text-xs font-mono text-muted-foreground">
                 {formatBreachBaselineUSD(industryBreachBaseline)} × (quantum amp{' '}
                 <span className="text-foreground font-bold">{quantumMultiplier.toFixed(2)}×</span> −
-                1) × {assumptions.breachProbability}% ={' '}
+                1) × {assumptions.breachProbability}%
+                {assumptions.crqcWeightingMode === 'gri-consensus'
+                  ? ` × ${(financials.meanCrqcWeight * 100).toFixed(1)}% GRI horizon weight`
+                  : ''}{' '}
+                ={' '}
                 <span className="text-primary font-bold">
                   {formatCurrency(financials.breachCostSavings)}
                 </span>
-                /year
+                /year (horizon avg)
               </p>
             </div>
           </div>

@@ -43,10 +43,22 @@ export const BoardPitchBuilder: React.FC<BoardPitchBuilderProps> = ({
   const { addExecutiveDocument } = useModuleStore()
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const [seedCleared, setSeedCleared] = useState(false)
-  // Restore the last-saved pitch so edits survive navigation — takes priority
-  // over the freshly-computed assessment/ROI defaults below, same as the
-  // Roadmap Builder's saved-plan restore.
-  const savedFormData = useSavedArtifactInputs<FormData>('board-deck')
+  const personaKey = selectedPersona ?? 'default'
+  // Restore the last-saved pitch scoped to the active persona (falling back to
+  // legacy flat drafts saved before per-persona scoping existed).
+  const rawSavedInputs = useSavedArtifactInputs<
+    FormData & { __draftsByPersona?: Record<string, FormData> }
+  >('board-deck')
+  const savedFormData = useMemo<FormData | undefined>(() => {
+    if (!rawSavedInputs) return undefined
+    const byPersona = rawSavedInputs.__draftsByPersona
+    if (byPersona && typeof byPersona === 'object') {
+      return byPersona[personaKey]
+    }
+    // Legacy flat draft without per-persona map: restore on default/executive view
+    // so existing saved drafts remain accessible without bleeding across other roles.
+    return personaKey === 'default' || personaKey === 'executive' ? rawSavedInputs : undefined
+  }, [rawSavedInputs, personaKey])
 
   // roiOutput/breachOutput/inactionOutput only arrive as live props inside the
   // linear `/learn/pqc-business-case` wizard (see PQCBusinessCaseModule),
@@ -235,18 +247,29 @@ export const BoardPitchBuilder: React.FC<BoardPitchBuilderProps> = ({
   const handleExport = useCallback(
     (formData: FormData) => {
       const markdown = markSampleReport(formData, renderPreviewBound(formData))
+      const existingByPersona =
+        rawSavedInputs?.__draftsByPersona && typeof rawSavedInputs.__draftsByPersona === 'object'
+          ? rawSavedInputs.__draftsByPersona
+          : {}
       addExecutiveDocument({
-        id: `board-pitch-${selectedPersona ?? 'default'}-${Date.now()}`,
+        id: `board-pitch-${personaKey}`,
         moduleId: MODULE_ID,
         type: 'board-deck',
         title: variant.title,
         data: markdown,
-        // Persist the edited form fields so the pitch is restorable (see savedFormData above).
-        inputs: formData,
+        // Persist the edited form fields per persona while keeping top-level fields
+        // for callers/tests reading `doc.inputs[sectionId]`.
+        inputs: {
+          ...formData,
+          __draftsByPersona: {
+            ...existingByPersona,
+            [personaKey]: formData,
+          },
+        },
         createdAt: Date.now(),
       })
     },
-    [variant, renderPreviewBound, selectedPersona, addExecutiveDocument]
+    [variant, renderPreviewBound, personaKey, rawSavedInputs, addExecutiveDocument]
   )
 
   return (

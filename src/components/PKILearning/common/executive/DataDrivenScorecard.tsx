@@ -3,6 +3,7 @@ import { Expander, OriginChip, PairedSlider, StatTiles } from '@/components/gram
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { inventoryCoverageText, SYSTEMS_INVENTORIED } from './inventoryCoverage'
 import React, { useState, useCallback, useMemo, useEffect, useId } from 'react'
+import { Link, useInRouterContext } from 'react-router'
 import { ChevronDown, ChevronUp, Lock, Target } from 'lucide-react'
 import { ExportableArtifact } from './ExportableArtifact'
 import { sampleBaselineScoreNote } from './kpiSampleBaseline'
@@ -111,6 +112,8 @@ interface DataDrivenScorecardProps {
   /** Structured evidence fields shared by screen, saved artifacts and exports. */
   observations?: Record<string, ScorecardObservation>
   onObservationChange?: (dimensionId: string, observation: ScorecardObservation) => void
+  /** Optional caller-supplied Markdown body so Save and Download emit identical output. */
+  customExportMarkdown?: string
 }
 
 function getScoreColor(value: number, scale: 'risk' | 'readiness' | 'maturity'): string {
@@ -156,8 +159,10 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
   lens,
   observations = {},
   onObservationChange,
+  customExportMarkdown,
 }) => {
   const uid = useId()
+  const inRouter = useInRouterContext()
   // A default 0 that older saves wrote for a reporting-only measure nobody entered
   // restores as missing, not as an entered 0%.
   const [loadedSavedScores] = useState(() =>
@@ -464,7 +469,7 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
 
   // Markdown/PDF read the markdown body; `.csv` reads a structured rows export
   // (built regardless of format order, RFC-4180-escaped). Audit C5.
-  const exportData = exportMarkdown
+  const exportData = customExportMarkdown ?? exportMarkdown
   const exportCsv = useMemo(() => {
     const header = [
       'Dimension ID',
@@ -630,14 +635,22 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
                     this score.
                   </p>
                 )}
-                {d.disabledActionHref && (
-                  <a
-                    href={d.disabledActionHref}
-                    className="text-xs text-primary underline ml-6 mt-1 inline-block"
-                  >
-                    {d.disabledActionLabel ?? 'Learn more →'}
-                  </a>
-                )}
+                {d.disabledActionHref &&
+                  (inRouter ? (
+                    <Link
+                      to={d.disabledActionHref}
+                      className="text-xs text-primary underline ml-6 mt-1 inline-block"
+                    >
+                      {d.disabledActionLabel ?? 'Learn more →'}
+                    </Link>
+                  ) : (
+                    <a
+                      href={d.disabledActionHref}
+                      className="text-xs text-primary underline ml-6 mt-1 inline-block"
+                    >
+                      {d.disabledActionLabel ?? 'Learn more →'}
+                    </a>
+                  ))}
               </div>
             )
           }
@@ -824,7 +837,7 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
                       ['numerator', 'Numerator', 'Completed or conforming items'],
                       ['denominator', 'Denominator', 'Total in the measured scope'],
                       ['unit', 'Unit', 'systems, products, controls…'],
-                      ['reportingPeriod', 'Reporting period', '2026 Q4'],
+                      ['reportingPeriod', 'Reporting period', '2027 Q1'],
                       ['asOfDate', 'As-of date', 'YYYY-MM-DD'],
                       ['owner', 'Evidence owner', 'Team or accountable role'],
                       [

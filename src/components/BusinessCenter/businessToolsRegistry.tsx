@@ -318,7 +318,7 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
     goodAnswer:
       'Scores backed by something the vendor published, not by what they said on a call. The migrate catalog carries the proof and its date.',
     workedExample:
-      'Score two HSM vendors on the same six criteria — PQC Algorithm Support, FIPS 140-3 Validation, Hybrid Mode Support, Crypto Agility, Published PQC Roadmap, SBOM/CBOM Delivery — and compare the totals, with the migrate catalog as the evidence for each score.',
+      'Score two cryptographic library vendors on the same six criteria — PQC Algorithm Support, FIPS 140-3 Validation, Hybrid Mode Support, Crypto Agility, Published PQC Roadmap, SBOM/CBOM Delivery — and compare the totals, with the migrate catalog as the evidence for each score.',
     description: 'Create vendor assessment scorecards for PQC readiness evaluation',
     icon: Star,
     keywords: ['vendor', 'scorecard', 'assessment', 'evaluation', 'supply chain'],

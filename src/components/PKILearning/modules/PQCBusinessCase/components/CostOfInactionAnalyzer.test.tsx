@@ -269,10 +269,10 @@ describe('CostOfInactionAnalyzer', () => {
     expect(after).not.toBe(before)
   })
 
-  it('offers markdown, PDF, and DOCX export formats', () => {
+  it('offers markdown, CSV, PDF, and DOCX export formats', () => {
     render(<CostOfInactionAnalyzer />)
     const exportable = screen.getByTestId('exportable')
-    expect(exportable.dataset.formats).toBe('markdown,pdf,docx')
+    expect(exportable.dataset.formats).toBe('markdown,csv,pdf,docx')
     const exported = screen.getByTestId('export-data').textContent ?? ''
     expect(exported).toMatch(/Reproducible scenario inputs \(model coi-2\)/i)
     expect(exported).toMatch(/No framework-derived fine is included automatically/i)

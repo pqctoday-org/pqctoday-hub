@@ -49,6 +49,10 @@ export const TeamAllocationEditor: React.FC<{
               plan: {fteText(assessment.delivery - assessment.reference)} FTE
             </p>
           </div>
+        ) : context.estateInstances.trim() === '' ? (
+          <p className="text-sm text-muted-foreground">
+            Enter an estate-size estimate above (or load the sample) to calculate role allocations.
+          </p>
         ) : (
           <p role="status">Allocation unavailable: {assessment.reason}</p>
         )}

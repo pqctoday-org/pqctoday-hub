@@ -50,6 +50,7 @@ export interface RefreshRow {
 export interface RefreshState {
   planningHorizonYears: string
   rows: RefreshRow[]
+  sample?: boolean
 }
 
 type SavedRefreshInputs = Partial<RefreshState>
@@ -130,7 +131,14 @@ export function buildMarkdown(s: RefreshState, horizonEndYear: number): string {
     const year = String(row.nextRefreshYear ?? '').trim() || '_(TBD)_'
     const task = row.pqcTaskToEmbed.trim() || '_(not yet defined)_'
     const align = refreshAlignment(row.nextRefreshYear, horizonEndYear, row.taskTargetYear)
-    if (align === 'misaligned') misaligned++
+    const numericYear = /^\d{4}$/.test(year) ? Number(year) : Number.NaN
+    if (
+      align === 'misaligned' ||
+      (Number.isFinite(horizonEndYear) &&
+        Number.isFinite(numericYear) &&
+        numericYear > horizonEndYear)
+    )
+      misaligned++
     if (needsInterim(align)) lateRows.push(row)
     lines.push(
       `| ${program} | ${year} | ${ALIGN_MD_LABEL[align]} | ${task} | ${row.taskTargetYear?.trim() || '_(not specified)_'} |`
@@ -202,6 +210,7 @@ export const RefreshCycleAlignment: React.FC<{ hideHeader?: boolean }> = ({
       return {
         planningHorizonYears: savedInputs?.planningHorizonYears ?? '3',
         rows: savedInputs.rows,
+        ...(savedInputs?.sample ? { sample: true } : {}),
       }
     }
     return {
@@ -243,6 +252,7 @@ export const RefreshCycleAlignment: React.FC<{ hideHeader?: boolean }> = ({
     ]
     setState({
       planningHorizonYears: '3',
+      sample: true,
       rows: SEED_PROGRAM_NAMES.map((programName, idx) => ({
         id: newId(),
         programName,
@@ -258,11 +268,12 @@ export const RefreshCycleAlignment: React.FC<{ hideHeader?: boolean }> = ({
   }
 
   const set = <K extends keyof RefreshState>(key: K, value: RefreshState[K]) =>
-    setState((prev) => ({ ...prev, [key]: value }))
+    setState((prev) => ({ ...prev, sample: false, [key]: value }))
 
   const setRow = (id: string, field: keyof RefreshRow, value: string) =>
     setState((prev) => ({
       ...prev,
+      sample: false,
       rows: prev.rows.map((row) => (row.id === id ? { ...row, [field]: value } : row)),
     }))
 
@@ -294,7 +305,13 @@ export const RefreshCycleAlignment: React.FC<{ hideHeader?: boolean }> = ({
     row,
     align: refreshAlignment(row.nextRefreshYear, horizonEndYear, row.taskTargetYear),
   }))
-  const misalignedCount = alignedRows.filter(({ align }) => align === 'misaligned').length
+  const misalignedCount = alignedRows.filter(({ row, align }) => {
+    if (align === 'misaligned') return true
+    const y = /^\d{4}$/.test(row.nextRefreshYear.trim())
+      ? Number(row.nextRefreshYear.trim())
+      : Number.NaN
+    return Number.isFinite(horizonEndYear) && Number.isFinite(y) && y > horizonEndYear
+  }).length
   const taskLateCount = alignedRows.filter(({ align }) => align === 'after-task-target').length
   const missingInterimActions = alignedRows.filter(
     ({ row, align }) => needsInterim(align) && !row.interimAction?.trim()
@@ -311,19 +328,19 @@ export const RefreshCycleAlignment: React.FC<{ hideHeader?: boolean }> = ({
             id: 'programs',
             label: 'Programs',
             value: String(state.rows.length),
-            origin: { word: 'Yours' },
+            origin: { word: state.sample ? 'Sample' : 'Yours' },
           },
           {
             id: 'dated',
             label: 'With a next refresh year',
             value: String(state.rows.filter((r) => r.nextRefreshYear.trim()).length),
-            origin: { word: 'Yours' },
+            origin: { word: state.sample ? 'Sample' : 'Yours' },
           },
           {
             id: 'tasks',
             label: 'With a PQC task',
             value: String(state.rows.filter((r) => r.pqcTaskToEmbed.trim()).length),
-            origin: { word: 'Yours' },
+            origin: { word: state.sample ? 'Sample' : 'Yours' },
           },
           {
             id: 'horizon',
@@ -331,7 +348,7 @@ export const RefreshCycleAlignment: React.FC<{ hideHeader?: boolean }> = ({
             value: state.planningHorizonYears.trim()
               ? `${state.planningHorizonYears.trim()} yr`
               : 'Not recorded',
-            origin: { word: 'Yours' },
+            origin: { word: state.sample ? 'Sample' : 'Yours' },
           },
         ]}
       />
