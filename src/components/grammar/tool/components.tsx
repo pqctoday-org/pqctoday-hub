@@ -10,6 +10,7 @@ import { CheckCircle2, Loader2, MinusCircle, XCircle } from 'lucide-react'
 import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
 import { formatBytes, formatDuration, formatHex, formatSessionTime } from '@/lib/format'
+import { failedStorageWrites } from '@/store/guardedStorage'
 import { Chip, type ChipProps } from '../Chip'
 import { Heading } from '../headingLevel'
 import type { ChipFamily, ChipWord } from '../chipRegistry'
@@ -1361,6 +1362,27 @@ export function RecordExportBar({
   }
   const pinFromFrame = React.useContext(PinSaveOnPhoneContext)
   const pinned = pinSave ?? pinFromFrame
+  // Save says it worked where it was pressed: the button reads "Saved" for a moment, and a pinned
+  // Save carries the saved line with it (the in-flow line can be screens away on a phone).
+  const [justSaved, setJustSaved] = React.useState(false)
+  const savedTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  React.useEffect(() => () => clearTimeout(savedTimer.current), [])
+  // A full browser storage drops the write without an error: never call that "Saved".
+  const [notStored, setNotStored] = React.useState(false)
+  const save = () => {
+    const failuresBefore = failedStorageWrites()
+    onSave?.()
+    const dropped = failedStorageWrites() > failuresBefore
+    setNotStored(dropped)
+    if (dropped) {
+      setJustSaved(false)
+      return
+    }
+    setJustSaved(true)
+    clearTimeout(savedTimer.current)
+    savedTimer.current = setTimeout(() => setJustSaved(false), 4000)
+  }
+  const savedNow = justSaved && !!saved && !editedSinceSave
   const root = React.useRef<HTMLDivElement>(null)
   const trigger = React.useRef<HTMLButtonElement>(null)
   // Esc closes the menu and returns to its button; a click elsewhere closes it too.
@@ -1392,14 +1414,38 @@ export function RecordExportBar({
               'max-md:fixed max-md:inset-x-0 max-md:bottom-[var(--mobile-nav-height,0px)] max-md:z-40 max-md:border-t max-md:border-border max-md:bg-background max-md:p-2'
           )}
         >
+          {pinned && disabled && (
+            <p
+              data-testid="pinned-save-off"
+              className="pb-1 text-center type-small text-muted-foreground md:hidden"
+            >
+              Nothing to save yet. Load the sample or fill in the tool first.
+            </p>
+          )}
+          {pinned && notStored && (
+            <p className="pb-1 text-center type-small font-semibold text-status-error md:hidden">
+              Not saved: this browser’s storage is full. Download a copy.
+            </p>
+          )}
+          {pinned && saved && !notStored && (
+            <p
+              data-testid="pinned-saved"
+              className="pb-1 text-center type-small font-semibold text-success md:hidden"
+            >
+              ✓ Saved to {saved.store}
+              {saved.at !== undefined && ` · ${formatSessionTime(saved.at).slice(0, 5)}`}
+              {editedSinceSave ? ' · edited since' : ''}
+            </p>
+          )}
           <RoleButton
             emphasis="primary"
-            onClick={onSave}
+            onClick={save}
             disabled={disabled}
             data-workshop-target={saveTarget}
+            data-saved={savedNow || undefined}
             className={cn(pinned && 'max-md:h-12 max-md:w-full')}
           >
-            {verbLabel('save')}
+            {savedNow ? 'Saved ✓' : verbLabel('save')}
           </RoleButton>
         </div>
       )}
@@ -1461,7 +1507,24 @@ export function RecordExportBar({
           Print
         </RoleButton>
       )}
-      {saved && (
+      {disabled && onSave && (
+        <p
+          data-testid="save-off-note"
+          className={cn('type-small text-muted-foreground', pinned && 'max-md:hidden')}
+        >
+          Nothing to save yet. Load the sample or fill in the tool first.
+        </p>
+      )}
+      {notStored && (
+        <p
+          role="alert"
+          data-testid="save-failed"
+          className="type-small font-semibold text-status-error"
+        >
+          Not saved: this browser’s storage is full. Download a copy, then free some space.
+        </p>
+      )}
+      {saved && !notStored && (
         <p role="status" className="type-small">
           Saved to {saved.store}
           {saved.at !== undefined && ` · ${formatSessionTime(saved.at).slice(0, 5)}`}

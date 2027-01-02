@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import { RecordExportBar } from '@/components/grammar'
+import { RecordExportBar, type RecordExportBarProps } from '@/components/grammar'
 import { ScenarioComparison } from './ScenarioComparison'
 import { copyToClipboard } from '@/utils/clipboard'
 import { withEducationNoticeMarkdown } from '@/data/educationNotice'
@@ -80,13 +80,16 @@ export function setArtifactDirty(token: object, dirty: boolean): void {
   }
 }
 
-interface ExportableArtifactProps {
+export interface ExportableArtifactProps {
   title: string
   children: React.ReactNode
   exportData: string
   filename?: string
   formats?: ExportFormat[]
   onExport?: () => void
+  /** A tool that runs its own save (and its own saved state) puts that Save in this bar, so the
+   *  page has one bar. Takes the place of `onExport`. */
+  ownSave?: Pick<RecordExportBarProps, 'onSave' | 'saveTarget' | 'saved' | 'editedSinceSave'>
   /** Render the PDF in A4 landscape for wide tables (RACI matrix, CBOM,
    *  supply-chain grid, framework checklist, contract clauses). Audit M4. */
   wideTable?: boolean
@@ -115,6 +118,7 @@ export const ExportableArtifact: React.FC<ExportableArtifactProps> = ({
   filename = 'export',
   formats = ['markdown'],
   onExport,
+  ownSave,
   wideTable = false,
   csvData,
   extraDownloads = [],
@@ -285,6 +289,7 @@ export const ExportableArtifact: React.FC<ExportableArtifactProps> = ({
               : undefined
           }
           editedSinceSave={editedSince}
+          {...ownSave}
           onCopy={handleCopy}
           copied={copied}
           downloads={[

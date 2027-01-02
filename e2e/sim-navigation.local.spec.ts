@@ -107,7 +107,8 @@ test.describe('Simulation navigation (desktop) — 09-28 remediation', () => {
       await page.locator(`button[aria-label^="Option ${letter}:"]`).first().click()
       wrongShown = await page
         .getByTestId('wrong-pick-continue')
-        .isVisible({ timeout: 2_000 })
+        .waitFor({ state: 'visible', timeout: 4_000 })
+        .then(() => true)
         .catch(() => false)
     }
     expect(wrongShown).toBe(true)
@@ -132,7 +133,7 @@ test.describe('Simulation navigation (desktop) — 09-28 remediation', () => {
   }) => {
     await seed(page)
     await openBoard(page)
-    await page.getByRole('button', { name: '▶ Play' }).click()
+    await page.getByRole('button', { name: '▶ Guided tour' }).click()
     const chooser = page.getByRole('dialog', { name: /Choose how to play/i })
     await expect(chooser).toBeVisible()
     // Full Migration Journey opens on the one-time scenario card.

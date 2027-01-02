@@ -5,7 +5,7 @@ import { inventoryCoverageText, SYSTEMS_INVENTORIED } from './inventoryCoverage'
 import React, { useState, useCallback, useMemo, useEffect, useId } from 'react'
 import { Link, useInRouterContext } from 'react-router'
 import { ChevronDown, ChevronUp, Lock, Target } from 'lucide-react'
-import { ExportableArtifact } from './ExportableArtifact'
+import { ExportableArtifact, type ExportableArtifactProps } from './ExportableArtifact'
 import { sampleBaselineScoreNote } from './kpiSampleBaseline'
 import { rowsToCsv, spreadsheetSafeText } from '@/services/export/csvExport'
 import { Button } from '@/components/ui/button'
@@ -96,6 +96,8 @@ interface DataDrivenScorecardProps {
   allowWeightEditing?: boolean
   onWeightChange?: (weights: Record<string, number>) => void
   showExport?: boolean
+  /** The tool's own Save, shown in the scorecard's export bar. */
+  exportSave?: ExportableArtifactProps['ownSave']
   exportFilename?: string
   exportFormats?: ExportFormat[]
   /** When true, append a machine-readable CSV line per dimension to markdown exports. */
@@ -148,6 +150,7 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
   allowWeightEditing = false,
   onWeightChange,
   showExport = true,
+  exportSave,
   exportFilename = 'scorecard',
   exportFormats = ['markdown'],
   includeTargetsInExport = false,
@@ -925,6 +928,7 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
           filename={exportFilename}
           formats={exportFormats}
           csvData={exportCsv}
+          ownSave={exportSave}
         >
           <p className="text-sm text-muted-foreground">
             Export the scorecard above as a shareable document.

@@ -9,6 +9,7 @@ import {
   isModuleLoadError,
   isNetworkFetchError,
   isStaleBuildError,
+  LEAVING_WINDOW_MS,
   MODULE_LOAD_ERROR_MESSAGE,
   MODULE_LOAD_ERROR_TITLE,
   reloadOnceForUpdate,
@@ -22,6 +23,7 @@ let reloads = 0
 
 beforeEach(() => {
   sessionStorage.clear()
+  window.dispatchEvent(new Event('pageshow'))
   reloads = 0
   Object.defineProperty(window, 'location', {
     value: { ...window.location, reload: () => reloads++ },
@@ -209,5 +211,26 @@ describe('resetSavedFilesUrl', () => {
       `/playground?alg=ml-kem&${RESET_CACHE_PARAM}=1#run`
     )
     expect(resetSavedFilesUrl('https://www.pqctoday.com/')).toBe(`/?${RESET_CACHE_PARAM}=1`)
+  })
+})
+
+describe('while the visitor is leaving the page', () => {
+  it('does not reload for files the browser cut off, and recovers if the page stays', () => {
+    vi.useFakeTimers()
+    window.dispatchEvent(new Event('beforeunload'))
+    expect(reloadOnceForUpdate(MISSING)).toBe(false)
+    expect(reloads).toBe(0)
+    // The one allowed reload is not used up.
+    expect(sessionStorage.getItem(UPDATE_RELOAD_KEY)).toBeNull()
+
+    vi.advanceTimersByTime(LEAVING_WINDOW_MS)
+    expect(reloadOnceForUpdate(MISSING)).toBe(true)
+    expect(reloads).toBe(1)
+  })
+
+  it('works again at once when Back or Forward brings the page back', () => {
+    window.dispatchEvent(new Event('beforeunload'))
+    window.dispatchEvent(new Event('pageshow'))
+    expect(reloadOnceForUpdate(MISSING)).toBe(true)
   })
 })

@@ -29,6 +29,26 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.263.0] - 2027-01-02
+
+The Simulation now tells you what to do next at every step, can be played to the end on a phone or a laptop from any seat, and every Business tool confirms when your document is saved.
+
+### Changed
+
+- **The Simulation says what is left to do** [view:/simulation] [persona:curious] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops]: each step shows which task you are on, how many are left to reach the next level, and what completes it. A cleared phase offers a button to the next one, and the start screen says how long the game is.
+- **A question you have answered is not asked again** [view:/simulation] [persona:curious] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops]: the later tasks of the same step show your decision and go straight to the work, including after a wrong answer.
+- **End Quarter asks first when your task is still open** [view:/simulation] [persona:curious] [persona:executive]: it explains that ending the quarter moves time forward and does not complete the task. The button that plays the narrated version is now called Guided tour.
+- **Your result stays one click away** [view:/simulation] [persona:curious] [persona:executive]: after a run is finished you can reopen the result from the board. It opens after the quarter report instead of on top of it, and explains which tasks hold the maturity figure down, and when an objective is waiting on a vendor rather than on you.
+
+### Fixed
+
+- **Dead ends removed from the Simulation** [view:/simulation] [persona:developer] [persona:architect] [persona:grc] [persona:ops] [persona:cert-engineer]: the funding task in Executive Mandate can now be met from every seat, not only the Executive one, and the architecture decisions in Pilots & Migration can always be made when a task asks for them.
+- **Saving in a Business tool now shows that it worked** [view:/business] [view:/simulation] [persona:executive] [persona:grc] [persona:architect] [persona:ops]: the Save button changes to "Saved ✓" and the page says where the document went. If the browser's storage is full, the tool says the document was not saved, and a disabled Save says what is missing. Saving an unchanged document again now counts for the repeated reviews in the Simulation.
+- **You can choose your seat on a phone** [view:/simulation] [persona:curious] [persona:executive] [persona:architect] [persona:ops] [persona:grc] [persona:developer]: the phone now shows which role you play and lets you change it from the run menu. Choosing the Executive seat also stays chosen when your role on the site is a different one.
+- **The guided tour menu fits a phone** [view:/simulation] [persona:curious] [persona:executive]: it used to open part-way down a long page with its title out of sight.
+- **Back works while a page is still loading** [view:/learn] [view:/simulation] [persona:curious] [persona:executive] [persona:developer]: on a slow connection, pressing Back just after opening a page could reload that page instead of going back.
+- **The certificate details panel no longer covers Back to board in the Simulation** [view:/simulation] [view:/compliance] [persona:ops] [persona:cert-engineer].
+
 ## [4.262.1] - 2027-01-01
 
 Fixes message-label overlap in the TLS 1.3 handshake diagram in the TLS Basics Learn module.

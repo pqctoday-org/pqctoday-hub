@@ -146,7 +146,8 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
   const editedSince = wasSaved && lastSavedKey !== null && currentKey !== lastSavedKey
 
   const handleSave = useCallback(() => {
-    if (!onSave || (lastSavedKey !== null && currentKey === lastSavedKey)) return
+    // An unchanged checklist still saves: a Simulation run counts it as this quarter's review.
+    if (!onSave) return
     onSave({
       markdown: buildMarkdown(),
       checkedItems: Array.from(checkedItems),
@@ -155,7 +156,7 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
     setLastSavedKey(currentKey)
     setWasSaved(true)
     setSavedAt(Date.now())
-  }, [onSave, buildMarkdown, checkedItems, currentKey, lastSavedKey, sample])
+  }, [onSave, buildMarkdown, checkedItems, currentKey, sample])
 
   const handleDownload = useCallback(
     (format: ExportFormat) => {

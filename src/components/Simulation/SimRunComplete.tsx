@@ -46,6 +46,10 @@ export interface SimRunCompleteProps {
   objectives: SimRunCompleteObjective[]
   /** Program maturity reached (0–4), on the framework's own ladder. */
   maturity: number
+  /** Foundations tasks still open. They hold the maturity figure down after every phase is done. */
+  foundationsLeft?: number
+  /** Critical links the player cannot decide: a product or vendor they need is not ready. */
+  criticalLinksWaiting?: number
   /** W7.4 — the seat the player sat in; drives the role-appropriate debrief. */
   seat?: string
   /** W7.4 — fraction of this run's evidence the player produced themselves
@@ -89,6 +93,8 @@ const GRADE_TONE: Record<RunScoreBreakdown['grade'], string> = {
 export function SimRunComplete({
   objectives,
   maturity,
+  foundationsLeft = 0,
+  criticalLinksWaiting = 0,
   seat = 'curious',
   learnerShare = 1,
   unresolvedCount = 0,
@@ -112,7 +118,9 @@ export function SimRunComplete({
     (o) => o.done && o.achievedYear != null && o.achievedYear > o.byYear
   )
   const timingSummary = !allMet
-    ? 'Scenario complete — some objectives remain incomplete.'
+    ? tier === 'l2'
+      ? 'Every phase is cleared. Some objectives are still open; the list below shows which.'
+      : 'You finished the run. Some objectives were not met; the list below shows which.'
     : timingUnknown
       ? 'All objectives completed; completion timing unknown for one or more objectives.'
       : someLate
@@ -170,6 +178,13 @@ export function SimRunComplete({
               ? `Program initiated — Maturity ${Math.round(maturity)} / 4`
               : `Program maturity ${Math.round(maturity)} / 4`}
           </h2>
+          {tier === 'l4' && foundationsLeft > 0 && (
+            <p className="mb-4 type-small text-muted-foreground" data-testid="foundations-left">
+              All phases are complete. Foundations still has {foundationsLeft}{' '}
+              {foundationsLeft === 1 ? 'task' : 'tasks'} open, and it holds this maturity figure
+              down. You can finish it from the board.
+            </p>
+          )}
 
           {score && (
             <div
@@ -240,6 +255,17 @@ export function SimRunComplete({
               )
             })}
           </div>
+
+          {criticalLinksWaiting > 0 && objectives.some((o) => o.id === 'critical' && !o.done) && (
+            <p
+              className="mb-4 type-small text-muted-foreground"
+              data-testid="critical-links-waiting"
+            >
+              “Critical sample planning” cannot be completed yet: {criticalLinksWaiting} critical{' '}
+              {criticalLinksWaiting === 1 ? 'link is' : 'links are'} waiting for a product or vendor
+              that is not ready. This is not a task you missed.
+            </p>
+          )}
 
           <p className="mb-4 text-xs text-muted-foreground">
             {timingSummary}{' '}

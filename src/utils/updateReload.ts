@@ -167,16 +167,39 @@ export function hasReloadedForUpdate(now: number = Date.now()): boolean {
   return !!marker && now - marker.at < UPDATE_RELOAD_WINDOW_MS
 }
 
+/** How long after the browser starts to leave a page its cut-off downloads are expected. */
+export const LEAVING_WINDOW_MS = 5 * 1000
+
+let leavingSince: number | null = null
+
+if (typeof window !== 'undefined') {
+  // Leaving is a moment, not a state: a download link or a cancelled navigation also fires
+  // `beforeunload` and the page lives on, so the mark expires by itself.
+  window.addEventListener('beforeunload', () => {
+    leavingSince = Date.now()
+  })
+  window.addEventListener('pageshow', () => {
+    leavingSince = null
+  })
+}
+
+/** True when the browser has just started to leave this page. */
+function isLeavingPage(now: number = Date.now()): boolean {
+  return leavingSince !== null && now - leavingSince < LEAVING_WINDOW_MS
+}
+
 /**
  * Reload the page once for a failed split-file load.
  *
  * Returns true when it started a reload. Returns false when the guard refuses (a
  * reload was already made in this window, or the marker cannot be stored, which
- * would make a loop impossible to stop) and when the browser is offline, where a
- * reload cannot fetch anything new.
+ * would make a loop impossible to stop), when the browser is offline, where a
+ * reload cannot fetch anything new, and when the visitor is already leaving: the
+ * browser cuts off files still loading, and a reload would cancel their Back or link.
  */
 export function reloadOnceForUpdate(error?: unknown): boolean {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return false
+  if (isLeavingPage()) return false
   if (hasReloadedForUpdate()) return false
   try {
     const marker: Marker = { url: failingUrlOf(error), build: currentBuildId(), at: Date.now() }

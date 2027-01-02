@@ -67,7 +67,7 @@ describe('SimRunComplete (run-end ceremony)', () => {
   it('shows a "behind" note when an objective is unmet', () => {
     const partial = objectives.map((o) => (o.id === 'migration' ? { ...o, done: false } : o))
     renderCeremony({ objectives: partial, maturity: 3 })
-    expect(screen.getByText(/some objectives remain incomplete/i)).toBeInTheDocument()
+    expect(screen.getByText(/Some objectives were not met/i)).toBeInTheDocument()
   })
 
   it('closes on Escape (a11y)', () => {
@@ -216,5 +216,14 @@ describe('completion timing qualification', () => {
   it('calls the sample on time only with complete on-time dates', () => {
     renderCeremony({ objectives: objectives.map((o) => ({ ...o, achievedYear: o.byYear })) })
     expect(screen.getByText(/All objectives completed on time/)).toBeInTheDocument()
+  })
+
+  it('says when the critical objective is waiting on a vendor, not on the player', () => {
+    const unmet = objectives.map((o) => ({ ...o, done: o.id !== 'critical' }))
+    const { unmount } = renderCeremony({ objectives: unmet, criticalLinksWaiting: 2 })
+    expect(screen.getByTestId('critical-links-waiting')).toHaveTextContent('2 critical links are')
+    unmount()
+    renderCeremony({ criticalLinksWaiting: 2 })
+    expect(screen.queryByTestId('critical-links-waiting')).not.toBeInTheDocument()
   })
 })

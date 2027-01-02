@@ -57,6 +57,7 @@ export function ArchitecturePanel({
   p5Frac,
   target,
   onGoToProgress,
+  decideNow = false,
 }: {
   size: SimSize
   country: string
@@ -68,6 +69,8 @@ export function ArchitecturePanel({
   /** Leave the panel for the board's Progress tab (where the other P5 tasks
    *  that unlock more links can be opened). */
   onGoToProgress?: () => void
+  /** The open task is the one the board offers next: its decisions are never held back. */
+  decideNow?: boolean
 }) {
   const arch = ARCHITECTURES[size]
   const byId = new Map(arch.nodes.map((n) => [n.id, n]))
@@ -109,15 +112,18 @@ export function ArchitecturePanel({
   const stepTarget = target != null ? Math.min(target, migratable.length) : null
   const shortOfTarget = stepTarget != null && done < stepTarget && unlocked < stepTarget
   const readinessPct = vulnerable.length ? Math.round((credited / vulnerable.length) * 100) : 100
+  // The board offers this task now, so its own decisions can be made now.
+  const aheadOfGate = decideNow && shortOfTarget && stepTarget != null
+  const allowed = aheadOfGate ? Math.max(capacity, stepTarget - done) : capacity
 
   const migrate = (e: ProtocolEdge) => {
-    if (capacity <= 0 || hasSavedChoice(e)) return
+    if (allowed <= 0 || hasSavedChoice(e)) return
     setEdgeDecision(edgeKey(e), choice)
   }
   const migrateAll = () => {
     // Migrate up to the remaining unlocked capacity. Use a local budget — the
     // `edgeDecisions` closure is the render snapshot and won't update mid-loop.
-    let budget = capacity
+    let budget = allowed
     for (const e of migratable) {
       if (budget <= 0) break
       if (hasSavedChoice(e)) continue
@@ -138,8 +144,8 @@ export function ArchitecturePanel({
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h2 className="type-section-title">Your architecture ({size})</h2>
         <span className="text-xs text-muted-foreground">
-          {credited}/{vulnerable.length} links planned · {done} eligible choices · {unlocked}/
-          {migratable.length} unlocked via P5
+          {done} of {migratable.length} links decided · {credited}/{vulnerable.length} earning
+          credit · {unlocked} unlocked via P5
         </span>
       </div>
 
@@ -154,8 +160,8 @@ export function ArchitecturePanel({
           className="mb-3 text-xs text-status-warning"
           data-testid="arch-overcapacity"
         >
-          Selected links exceed available effort. No selected link receives migration credit. Undo
-          links until the named set fits, or complete other P5 activities.
+          Your {done} decisions are saved and count for the task. They earn migration credit once
+          more Pilots (P5) tasks are done: {unlocked} of the {done} are unlocked so far.
         </p>
       )}
 
@@ -244,14 +250,20 @@ export function ArchitecturePanel({
               type="button"
               variant="ghost"
               onClick={migrateAll}
-              disabled={capacity <= 0}
+              disabled={allowed <= 0}
               className="h-auto min-h-touch rounded-md border border-border px-3 py-1.5 text-xs text-foreground hover:bg-muted"
             >
-              Migrate eligible ({capacity})
+              Migrate eligible ({allowed})
             </Button>
           </div>
 
-          {capacity <= 0 && done < migratable.length && (
+          {aheadOfGate && (
+            <div className="mb-3 text-xs text-foreground" data-testid="arch-ahead-note">
+              This task needs {stepTarget} migration decisions. You can make them now. They earn
+              migration credit as more Pilots tasks are completed.
+            </div>
+          )}
+          {allowed <= 0 && done < migratable.length && (
             <div className="mb-3 text-xs text-status-warning" data-testid="arch-capacity-note">
               {shortOfTarget ? (
                 <>
@@ -347,7 +359,7 @@ export function ArchitecturePanel({
                           type="button"
                           variant="ghost"
                           onClick={() => migrate(e)}
-                          disabled={capacity <= 0}
+                          disabled={allowed <= 0}
                           className="h-auto shrink-0 rounded border border-primary/40 px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10 disabled:opacity-40"
                         >
                           Migrate
