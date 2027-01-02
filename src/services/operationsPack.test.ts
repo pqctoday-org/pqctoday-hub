@@ -50,6 +50,7 @@ describe('operations pack', () => {
     const own = OPERATIONS_PACK_SECTIONS.map((s) => s.type).filter(
       (t) =>
         ![
+          'crypto-vulnerability-watch',
           'refresh-cycle-alignment',
           'infra-modernization-plan',
           'migration-roadmap',

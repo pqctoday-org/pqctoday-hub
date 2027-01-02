@@ -641,16 +641,68 @@ describe('the move changed nothing a page shows', () => {
       entries.splice(at, 1, ['vpn-pqc', one('vpn-sim')], ['ssh-pqc', one('pqc-ssh-sim')])
     }
     // The planner's CSWP 39 reference pointed at a section about something else; corrected 24 December 2026.
+    // 2 January 2027 (Business Tools audit W4): align 10 Business Tool CSWP 39-upd1 section/sub-element
+    // citations with the publication's §5 strategic-plan activities, §6.1 resource considerations and
+    // Fig. 3 Stakeholders label, and remove the absent term 'CBOM' from crypto-cbom-builder's sub-section.
+    const cswp39AuditW4: Record<
+      string,
+      { cswp39ZoneSubElement?: string; cswp39SectionRef?: string; cswp39SubSection?: string }
+    > = {
+      'crqc-scenario': {
+        cswp39SectionRef: '§2.3',
+        cswp39SubSection: 'Constant Needs of Transition',
+      },
+      'breach-simulator': {
+        cswp39SectionRef: '§5',
+        cswp39SubSection: 'Strategic plan — threat & breach exposure',
+      },
+      'risk-register': {
+        cswp39SectionRef: '§5',
+        cswp39SubSection: 'Strategic plan — risk analysis & prioritization',
+      },
+      'risk-treatment-plan': {
+        cswp39SectionRef: '§5',
+        cswp39SubSection: 'Strategic plan — risk analysis & prioritization',
+      },
+      'stakeholder-comms': {
+        cswp39ZoneSubElement: 'Stakeholders',
+        cswp39SubSection: 'Strategic plan — stakeholder communication',
+      },
+      'crypto-cbom-builder': {
+        cswp39SubSection: 'Technology supply chains & cryptographic asset inventory',
+      },
+      'crypto-vulnerability-watch': {
+        cswp39SectionRef: '§5',
+        cswp39SubSection:
+          'Identify Gaps — vulnerability management (CVE feeds, library EoL tracking)',
+      },
+      'skills-team-plan': {
+        cswp39SectionRef: '§5',
+        cswp39SubSection: 'Strategic plan — workforce & roles',
+      },
+      'infra-modernization-planner': {
+        cswp39SectionRef: '§6.1',
+        cswp39SubSection: 'Resource considerations — infrastructure & capacity',
+      },
+      'refresh-cycle-alignment': {
+        cswp39SectionRef: '§5',
+        cswp39SubSection: 'Strategic plan — refresh-cycle alignment',
+      },
+      'accelerated-execution-profile': {
+        cswp39SectionRef: '§5',
+        cswp39SubSection: 'Strategic plan — contingency & accelerated execution',
+      },
+    }
     if (key === 'businessTools')
       for (const tool of snapshot as {
         id: string
+        cswp39ZoneSubElement?: string
         cswp39SectionRef: string
         cswp39SubSection: string
-      }[])
-        if (tool.id === 'crqc-scenario') {
-          tool.cswp39SectionRef = '§2.3'
-          tool.cswp39SubSection = 'Constant Needs of Transition'
-        }
+      }[]) {
+        const patch = cswp39AuditW4[tool.id]
+        if (patch) Object.assign(tool, patch)
+      }
     if (key === 'toolsByModuleId')
       for (const entry of snapshot as [string, string[]][])
         if (entry[0] === 'pki-workshop') entry[1] = entry[1].filter((id) => id !== 'hsm-capacity')

@@ -38,6 +38,11 @@ export const OPERATIONS_PACK_RECIPE: RolePackRecipe = {
       toolPath: OPERATIONS_PACK_PANEL_PATH,
     },
     {
+      type: 'crypto-vulnerability-watch',
+      purpose:
+        'Disclosed CVEs and end-of-life posture across watched cryptographic components before cutover.',
+    },
+    {
       type: 'refresh-cycle-alignment',
       purpose: 'Which funded refresh or renewal window carries each part of the change.',
     },

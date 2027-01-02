@@ -8,6 +8,7 @@
  */
 import { WORKSHOP_TOOLS } from '@/components/Playground/workshopRegistry'
 import { BUSINESS_TOOLS } from '@/components/BusinessCenter/businessToolsRegistry'
+import { getEffectiveToolAudience } from '@/data/businessToolFilters'
 import { PERSONAS } from '@/data/learningPersonas'
 import { PERSONA_IDS, type PersonaId } from '@/data/personaIds'
 
@@ -21,7 +22,9 @@ export function claimedPersonasFor(route: string): PersonaId[] {
     const t = BUSINESS_TOOLS.find((t) => t.id === id)
     if (!t) return []
     const audience = t.audience ?? 'business'
-    return audience === 'business' ? ['executive', 'grc'] : [audience]
+    const base: PersonaId[] = audience === 'business' ? ['executive', 'grc'] : [audience]
+    const effective = getEffectiveToolAudience(t)
+    return effective !== 'business' && !base.includes(effective) ? [...base, effective] : base
   }
   if (route.startsWith('/learn/')) {
     const id = route.slice('/learn/'.length)
