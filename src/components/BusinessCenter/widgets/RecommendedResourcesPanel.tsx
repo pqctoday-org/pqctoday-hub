@@ -11,13 +11,39 @@ export interface RecommendedResourcesPanelProps {
   bare?: boolean
 }
 
+const TRUST_TIER_ORDER: Record<string, number> = {
+  '1_Authoritative': 0,
+  '2_Core': 1,
+  '3_Supporting': 2,
+  '4_Contextual': 3,
+}
+
+const SOURCE_TYPE_ORDER: Record<string, number> = {
+  Government: 0,
+  Standards_Body: 1,
+  Industry_Workgroup: 2,
+  Academic: 3,
+  Industry_Analyst: 4,
+  Open_Source_Project: 5,
+  Vendor: 6,
+}
+
 export function RecommendedResourcesPanel({ stepId, bare }: RecommendedResourcesPanelProps) {
   // eslint-disable-next-line security/detect-object-injection
   const resources = CSWP39_RESOURCE_MAP[stepId]
   if (!resources) return null
 
   const filteredAuthSources = resources.authoritativeSourceFilter
-    ? trustedSources.filter(resources.authoritativeSourceFilter).slice(0, 6)
+    ? [...trustedSources]
+        .filter(resources.authoritativeSourceFilter)
+        .sort(
+          (a, b) =>
+            (TRUST_TIER_ORDER[a.trustTier] ?? 9) - (TRUST_TIER_ORDER[b.trustTier] ?? 9) ||
+            (SOURCE_TYPE_ORDER[a.sourceType] ?? 9) - (SOURCE_TYPE_ORDER[b.sourceType] ?? 9) ||
+            (b.localDocCount ?? 0) - (a.localDocCount ?? 0) ||
+            a.sourceName.localeCompare(b.sourceName)
+        )
+        .slice(0, 6)
     : []
 
   return (

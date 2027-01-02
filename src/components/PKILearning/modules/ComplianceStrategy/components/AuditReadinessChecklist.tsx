@@ -467,6 +467,10 @@ export interface EvidenceRow {
   cveScanDate: string
 }
 
+function escapeMdCell(value: string): string {
+  return (value || '—').replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')
+}
+
 export function renderExceptionsAndEvidenceMd(
   exceptions: ExceptionRow[],
   evidence: EvidenceRow[]
@@ -483,7 +487,7 @@ export function renderExceptionsAndEvidenceMd(
   } else {
     md += '| Scope | Compensating control | Owner | Sunset |\n|---|---|---|---|\n'
     for (const e of exceptions) {
-      md += `| ${e.scope || '—'} | ${e.compensatingControl || '—'} | ${e.owner || '—'} | ${e.sunset || '—'} |\n`
+      md += `| ${escapeMdCell(e.scope)} | ${escapeMdCell(e.compensatingControl)} | ${escapeMdCell(e.owner)} | ${escapeMdCell(e.sunset)} |\n`
     }
     md += '\n'
   }
@@ -496,7 +500,7 @@ export function renderExceptionsAndEvidenceMd(
     md +=
       '| Product / Asset | CMVP cert # | ACVP run ID | ESV (SP 800-90B) | CVE-scan date |\n|---|---|---|---|---|\n'
     for (const e of evidence) {
-      md += `| ${e.productOrAsset || '—'} | ${e.cmvpCertNumber || '—'} | ${e.acvpRunId || '—'} | ${e.esvStatus || '—'} | ${e.cveScanDate || '—'} |\n`
+      md += `| ${escapeMdCell(e.productOrAsset)} | ${escapeMdCell(e.cmvpCertNumber)} | ${escapeMdCell(e.acvpRunId)} | ${escapeMdCell(e.esvStatus)} | ${escapeMdCell(e.cveScanDate)} |\n`
     }
     md += '\n'
   }
@@ -558,9 +562,41 @@ interface SavedAuditInputs {
   checklistData?: Record<string, Record<string, string | string[]>>
   exceptions?: ExceptionRow[]
   evidence?: EvidenceRow[]
+  sample?: boolean
   prefillOwnership?: unknown
   originalSavedInputs?: unknown
 }
+
+const SAMPLE_AUDIT_CHECKLIST_DATA: Record<string, Record<string, string | string[]>> = {
+  'crypto-inventory': {
+    'inventory-checklist': ['systems-cataloged', 'algo-documented', 'cbom-generated'],
+  },
+  'policy-governance': { 'policy-checklist': ['pqc-policy', 'raci-defined', 'exception-process'] },
+  'risk-assessment': { 'risk-checklist': ['hndl-assessed', 'data-classified'] },
+  'technical-controls': { 'technical-checklist': ['hybrid-deployed', 'pqc-tested'] },
+  'vendor-management': { 'vendor-checklist': ['vendors-assessed', 'fips-verified'] },
+  'evidence-documentation': { 'evidence-checklist': ['migration-plan', 'compliance-mapping'] },
+}
+
+const SAMPLE_AUDIT_EXCEPTIONS: ExceptionRow[] = [
+  {
+    scope: 'Fictional legacy archive batch gateway (TLS 1.2 RSA-2048)',
+    compensatingControl:
+      'Fronted by PQC-capable TLS 1.3 ingress proxy (X25519MLKEM768); isolated VLAN',
+    owner: 'Head of Infrastructure Operations',
+    sunset: '2027-12-31',
+  },
+]
+
+const SAMPLE_AUDIT_EVIDENCE: EvidenceRow[] = [
+  {
+    productOrAsset: 'Fictional HSM Appliance (Sample Record)',
+    cmvpCertNumber: 'Sample-FIPS140-3-#0000',
+    acvpRunId: 'Sample-CAVP-A0000',
+    esvStatus: 'Sample-ESV-E000',
+    cveScanDate: '2027-01-02',
+  },
+]
 
 interface AuditReadinessChecklistProps {
   selectedJurisdictions?: string[]
@@ -573,6 +609,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
     useExecutiveModuleData()
   const { addExecutiveDocument } = useModuleStore()
   const savedInputs = useSavedArtifactInputs<SavedAuditInputs>('audit-checklist')
+  const [isSample, setIsSample] = React.useState<boolean>(savedInputs?.sample === true)
   const [exceptions, setExceptions] = React.useState<ExceptionRow[]>(savedInputs?.exceptions ?? [])
   const [evidence, setEvidence] = React.useState<EvidenceRow[]>(savedInputs?.evidence ?? [])
   const sections = useMemo(
@@ -616,6 +653,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
     prefillOwnership: draft.prefillOwnership,
     exceptions,
     evidence,
+    sample: isSample,
   })
 
   const seedSources: string[] = []
@@ -639,12 +677,13 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
 
   const handleExport = (data: Record<string, Record<string, string | string[]>>) => {
     const markdown =
+      (isSample ? 'Sample data\n\n' : '') +
       renderAuditPreview(data, industry, country) +
       renderExceptionsAndEvidenceMd(exceptions, evidence)
     addExecutiveDocument({
       id: `audit-checklist-${Date.now()}`,
       type: 'audit-checklist',
-      title: 'PQC Audit Planning Topics',
+      title: `${isSample ? 'Sample · ' : ''}PQC Audit Planning Topics`,
       data: markdown,
       createdAt: Date.now(),
       moduleId: 'compliance-strategy',
@@ -652,6 +691,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
         checklistData: data,
         exceptions,
         evidence,
+        ...(isSample ? { sample: true } : {}),
         prefillOwnership: draft.prefillOwnership,
         originalSavedInputs: draft.originalSavedInputs,
       },
@@ -699,8 +739,35 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
     <div className="space-y-6">
       {/* The topics the assessment suggests, selected again from the start. */}
       <ToolStartBar
-        seedFromAssessment={() => setDraft(initializeAuditPrefill(sections, undefined))}
+        loadSample={() => {
+          setIsSample(true)
+          setDraft(
+            initializeAuditPrefill(sections, {
+              checklistData: SAMPLE_AUDIT_CHECKLIST_DATA,
+              exceptions: SAMPLE_AUDIT_EXCEPTIONS,
+              evidence: SAMPLE_AUDIT_EVIDENCE,
+            })
+          )
+          setExceptions(SAMPLE_AUDIT_EXCEPTIONS.map((r) => ({ ...r })))
+          setEvidence(SAMPLE_AUDIT_EVIDENCE.map((r) => ({ ...r })))
+        }}
+        seedFromAssessment={() => {
+          setIsSample(false)
+          setDraft(initializeAuditPrefill(sections, undefined))
+        }}
       />
+      {isSample && (
+        <PreFilledBanner
+          sources={['Sample data']}
+          summary="Sample audit planning topics, exception row, and fictional evidence reference loaded (excluded from Command Center maturity credit)."
+          onClear={() => {
+            setIsSample(false)
+            setExceptions([])
+            setEvidence([])
+            setDraft((previous) => clearAuditPrefill(previous))
+          }}
+        />
+      )}
       {(seedSources.length > 0 ||
         draft.prefillOwnership.untouchedInserted.length > 0 ||
         draft.prefillOwnership.inheritedOriginUnknown ||

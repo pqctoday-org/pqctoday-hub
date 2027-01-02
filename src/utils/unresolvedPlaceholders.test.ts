@@ -129,4 +129,12 @@ describe('lowercase field placeholders', () => {
       'YEAR',
     ])
   })
+
+  it('ignores the [VULN] ASCII vulnerability badge emitted by Board Pitch algorithm migrations', () => {
+    expect(
+      findUnresolvedPlaceholders(
+        '- RSA-2048 -> ML-KEM-768 / ML-DSA-65 [immediate, [VULN] vulnerable]'
+      )
+    ).toEqual([])
+  })
 })

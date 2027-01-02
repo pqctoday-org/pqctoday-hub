@@ -7,7 +7,7 @@ import { ExportableArtifact } from '@/components/PKILearning/common/executive/Ex
 import { TeamAllocationEditor } from '@/components/PKILearning/modules/SkillsTeamStructurePqc/components/TeamSizingCalculator'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
-import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
+import { useSavedArtifactInputs, useSavedArtifactOutput } from '@/hooks/useSavedArtifactInputs'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { PickerField, SetupSheet, StatTiles, SwitchField } from '@/components/grammar'
@@ -96,11 +96,21 @@ export const SkillsTeamPlan: React.FC<{
 }> = ({ hideHeader = false, initialModelInput, initialChoices }) => {
   const addExecutiveDocument = useModuleStore((state) => state.addExecutiveDocument)
   const storedInputs = useSavedArtifactInputs<PlanState>('skills-team-plan')
+  const savedScopingOutput = useSavedArtifactOutput<{
+    estateInstances?: string
+    unit?: string
+  }>('initial-scoping')
   const saved = initialModelInput === undefined && !initialChoices ? storedInputs : undefined
   const { myProducts } = useExecutiveModuleData()
-  const seedInstances = myProducts.length
-    ? String(myProducts.length * INSTANCES_PER_PRODUCT_ESTIMATE)
-    : ''
+  const scopingInstances =
+    savedScopingOutput?.unit === 'cryptographic-instances' &&
+    savedScopingOutput.estateInstances &&
+    /^\d+$/.test(savedScopingOutput.estateInstances)
+      ? savedScopingOutput.estateInstances
+      : ''
+  const seedInstances =
+    scopingInstances ||
+    (myProducts.length ? String(myProducts.length * INSTANCES_PER_PRODUCT_ESTIMATE) : '')
   const [state, setState] = useState<PlanState>(() => {
     const initial = {
       estateInstances:
@@ -113,11 +123,18 @@ export const SkillsTeamPlan: React.FC<{
           ? 'production'
           : (saved?.sizingPhase ?? 'early'),
       otInScope: initialChoices ? initialChoices.otInScope === 'true' : (saved?.otInScope ?? false),
-      sourcing: { ...DEFAULT_SOURCING, ...saved?.sourcing },
+      sourcing: {
+        ...DEFAULT_SOURCING,
+        ...saved?.sourcing,
+        ...(saved?.sourcing?.['exec-sponsor'] === 'buy' ? { 'exec-sponsor': 'build' } : {}),
+      },
     } satisfies PlanState
     for (const role of ROLE_ORDER) {
       const source = initialChoices?.[role]
-      if (source === 'build' || source === 'borrow' || source === 'buy')
+      if (
+        (source === 'build' || source === 'borrow' || source === 'buy') &&
+        !(role === 'exec-sponsor' && source === 'buy')
+      )
         initial.sourcing[role] = source
     }
     const context = contextFor(initial)
@@ -173,8 +190,14 @@ export const SkillsTeamPlan: React.FC<{
       />
       {seedInstances !== '' && !seedDismissed && state.estateInstances === seedInstances && (
         <PreFilledBanner
-          sources={['your /migrate selection']}
-          summary="Seed from my assessment fills the estate instance-count assumption from your Migrate selection."
+          sources={[
+            scopingInstances ? 'your Initial Scoping Assessment' : 'your /migrate selection',
+          ]}
+          summary={
+            scopingInstances
+              ? 'Estate cryptographic instance count seeded from your saved Initial Scoping Assessment.'
+              : 'Seed from my assessment fills the estate instance-count assumption from your Migrate selection.'
+          }
           onClear={() => {
             setSeedDismissed(true)
             updateContext({ estateInstances: '' })
@@ -296,7 +319,10 @@ export const SkillsTeamPlan: React.FC<{
               role="group"
               aria-label={`${ROLE_CROSSWALK[id].label} sourcing`}
             >
-              {SOURCING_OPTIONS.map((option) => (
+              {(id === 'exec-sponsor'
+                ? SOURCING_OPTIONS.filter((opt) => opt !== 'buy')
+                : SOURCING_OPTIONS
+              ).map((option) => (
                 <Button
                   key={option}
                   variant="ghost"

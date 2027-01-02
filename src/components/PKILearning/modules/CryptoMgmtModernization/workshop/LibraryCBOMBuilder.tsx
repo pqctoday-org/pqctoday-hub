@@ -160,7 +160,7 @@ function seedCbomAlgorithmsIntoAssessment(
     }
   }
   const latest = useAssessmentStore.getState()
-  if (latest.assessmentStatus === 'complete') {
+  if (addedCount > 0 && latest.assessmentStatus === 'complete') {
     useAssessmentStore.setState({ assessmentStatus: 'in-progress' })
   }
   const effectiveMode = latest.assessmentMode ?? 'quick'
@@ -297,11 +297,16 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
       }
       const name = component.name
       const version = (component.version as string | undefined) ?? ''
+      const purl =
+        typeof component.purl === 'string' && component.purl.trim().length > 0
+          ? component.purl.trim()
+          : undefined
       const lib = matchLibrary(name, version)
       const validation = lib ? componentValidation(lib, version) : undefined
       rows.push({
         name,
         version,
+        ...(purl ? { purl } : {}),
         matched: Boolean(lib),
         // A component with no catalogue record has no known validation status; saying
         // "not-validated" would state a fact the record cannot support.
@@ -355,8 +360,15 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
    *  once so the two can never drift apart. */
   const cbomInputs = useMemo((): CbomComponentInput[] => {
     switch (mode) {
-      case 'sbom':
-        return cbomSlice.map(cbomRowToCbomInput)
+      case 'sbom': {
+        const seenCounts = new Map<string, number>()
+        return cbomSlice.map((row) => {
+          const key = `${row.name}@@${row.version}`
+          const ordinal = (seenCounts.get(key) ?? 0) + 1
+          seenCounts.set(key, ordinal)
+          return cbomRowToCbomInput(row, ordinal)
+        })
+      }
       case 'hsm':
         return HSM_VENDORS.map(hsmToCbomInput)
       case 'files':
@@ -390,6 +402,8 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
   }, [cycloneDxJson, mode])
 
   const inRouter = useInRouterContext()
+  const assessmentStatus = useAssessmentStore((s) => s.assessmentStatus)
+  const isUserScopedAssessMode = mode === 'sbom' || mode === 'assessment'
   const algosByCategory = useAlgorithmChipsByCategory()
   const wizardAlgoOptions = useMemo(
     () => Object.values(algosByCategory).flatMap((chips) => chips.map((c) => c.storedKey)),
@@ -1098,11 +1112,22 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
             components; align production schemas with CISA minimum CBOM elements due 19 March 2027
             under EO 14412).
           </p>
-          {recognisedAssessAlgorithms.length > 0 && (
+          {isUserScopedAssessMode ? (
+            recognisedAssessAlgorithms.length > 0 && (
+              <p className="type-small text-muted-foreground">
+                Seeds{' '}
+                <strong className="text-foreground">{recognisedAssessAlgorithms.length}</strong>{' '}
+                recognized algorithm{recognisedAssessAlgorithms.length === 1 ? '' : 's'} into Risk
+                Assessment Step 3 (Crypto in use).
+                {assessmentStatus === 'complete' &&
+                  ' Adding new algorithms reopens your completed assessment at Step 3 so scores recalculate.'}
+              </p>
+            )
+          ) : (
             <p className="type-small text-muted-foreground">
-              Seeds <strong className="text-foreground">{recognisedAssessAlgorithms.length}</strong>{' '}
-              recognized algorithm{recognisedAssessAlgorithms.length === 1 ? '' : 's'} into Risk
-              Assessment Step 3 (Crypto in use).
+              Switch to <strong className="text-foreground">SBOM → CBOM</strong> or{' '}
+              <strong className="text-foreground">From your assessment</strong> to seed your scoped
+              algorithms into Risk Assessment (reference catalog views are not seeded wholesale).
             </p>
           )}
         </div>
@@ -1112,7 +1137,9 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
               algorithms={recognisedAssessAlgorithms}
               algosByCategory={algosByCategory}
               disabled={
-                (mode === 'sbom' && !parsedSbom.valid) || recognisedAssessAlgorithms.length === 0
+                !isUserScopedAssessMode ||
+                (mode === 'sbom' && !parsedSbom.valid) ||
+                recognisedAssessAlgorithms.length === 0
               }
             />
           ) : (
@@ -1120,7 +1147,9 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
               emphasis="primary"
               dense
               disabled={
-                (mode === 'sbom' && !parsedSbom.valid) || recognisedAssessAlgorithms.length === 0
+                !isUserScopedAssessMode ||
+                (mode === 'sbom' && !parsedSbom.valid) ||
+                recognisedAssessAlgorithms.length === 0
               }
               onClick={() =>
                 seedCbomAlgorithmsIntoAssessment(recognisedAssessAlgorithms, algosByCategory)
@@ -1165,8 +1194,8 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
           }}
         >
           <p className="text-sm text-muted-foreground">
-            Save the CBOM slice to your Command Center under the Management Tools zone, or export as
-            markdown / PDF / DOCX.
+            Save the CBOM slice to your Command Center under the Assets zone, or export as markdown
+            / PDF / DOCX.
           </p>
         </ExportableArtifact>
       )}

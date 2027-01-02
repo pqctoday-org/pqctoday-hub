@@ -418,8 +418,10 @@ const HIGH_COMPLIANCE_INDUSTRIES = new Set<string>([
   'Finance & Banking',
   'Healthcare',
   'Energy & Utilities',
+  'Critical Infrastructure / Energy & OT',
   'Telecommunications',
   'Aerospace',
+  'Manufacturing',
 ])
 
 interface ActionProfile {

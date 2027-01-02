@@ -61,6 +61,12 @@ export const DELAY_COST_PROFILES: DelayCostProfile[] = [
     dataSensitivityClass: 'general-pii',
   },
   {
+    industry: 'Critical Infrastructure / Energy & OT',
+    migrationCostUSD: 4_200_000,
+    delayPremiumPerYear: 420_000,
+    dataSensitivityClass: 'general-pii',
+  },
+  {
     industry: 'Retail & E-Commerce',
     migrationCostUSD: 1_800_000,
     delayPremiumPerYear: 180_000,
@@ -76,6 +82,12 @@ export const DELAY_COST_PROFILES: DelayCostProfile[] = [
     industry: 'Automotive',
     migrationCostUSD: 5_200_000,
     delayPremiumPerYear: 520_000,
+    dataSensitivityClass: 'ip-trade-secret',
+  },
+  {
+    industry: 'Manufacturing',
+    migrationCostUSD: 4_600_000,
+    delayPremiumPerYear: 460_000,
     dataSensitivityClass: 'ip-trade-secret',
   },
   {

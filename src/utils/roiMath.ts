@@ -6,6 +6,7 @@ import {
   INFRA_LAYER_COST,
   DEFAULT_INFRA_LAYER_COST,
 } from '@/data/roiBaselines'
+import { crqcCumulativeProbability, type CrqcScenario } from './crqcProbability'
 import type { AssessmentResult } from '@/hooks/assessmentTypes'
 
 /** Default annual probability of a compliance incident per applicable framework. */
@@ -53,6 +54,29 @@ export function computeAnnualComplianceSavings({
   return frameworkCount * penaltyPerIncident * incidentRate
 }
 
+export type CrqcWeightingMode = 'gri-consensus' | 'conditional-active'
+
+/**
+ * Per-year quantum breach-avoidance weights across `1..horizonYears`.
+ * - `'gri-consensus'` (default): weights each future year `fromYear + t` by the
+ *   cumulative GRI 2025 probability that a CRQC exists by that year, matching
+ *   the Breach Scenario Simulator and Cost of Inaction Analyzer.
+ * - `'conditional-active'`: unweighted upper bound (`1.0` in every year),
+ *   modeling loss avoidance conditional on a CRQC already being active.
+ */
+export function computeHorizonQuantumWeights(
+  horizonYears: number,
+  mode: CrqcWeightingMode = 'gri-consensus',
+  fromYear: number = new Date().getFullYear(),
+  scenario: CrqcScenario = 'consensus'
+): number[] {
+  const count = Math.max(1, Math.round(horizonYears))
+  if (mode === 'conditional-active') return Array.from({ length: count }, () => 1)
+  return Array.from({ length: count }, (_, idx) =>
+    crqcCumulativeProbability(fromYear + idx + 1, scenario)
+  )
+}
+
 export interface ROIInputs {
   /** One-time capital expenditure (e.g. migration cost). */
   migrationCost: number
@@ -60,6 +84,8 @@ export interface ROIInputs {
   annualOpex?: number
   /** Gross annual benefit from PQC (breach avoidance + compliance). */
   annualBenefit: number
+  /** Optional per-year gross benefits (`t = 1..horizonYears`) when benefits ramp with CRQC arrival probability. */
+  annualBenefitsByYear?: number[]
   horizonYears: number
   /** Optional WACC as a decimal (e.g. 0.1 = 10%). When provided, npv is returned. */
   discountRate?: number
@@ -93,16 +119,56 @@ export function computeROI({
   migrationCost,
   annualOpex = 0,
   annualBenefit,
+  annualBenefitsByYear,
   horizonYears,
   discountRate,
 }: ROIInputs): ROIMetrics {
-  const netAnnualBenefit = annualBenefit - annualOpex
-  const totalBenefit = annualBenefit * horizonYears
+  const hasSchedule = Array.isArray(annualBenefitsByYear) && annualBenefitsByYear.length > 0
+  const schedule = hasSchedule
+    ? Array.from(
+        { length: horizonYears },
+        (_, idx) => annualBenefitsByYear[Math.min(idx, annualBenefitsByYear.length - 1)] ?? 0
+      )
+    : null
+  const totalBenefit = schedule
+    ? schedule.reduce((sum, v) => sum + v, 0)
+    : annualBenefit * horizonYears
+  const effectiveAnnualBenefit =
+    schedule && horizonYears > 0 ? totalBenefit / horizonYears : annualBenefit
+  const netAnnualBenefit = effectiveAnnualBenefit - annualOpex
   const totalCost = migrationCost + annualOpex * horizonYears
   const roiPercent = totalCost > 0 ? ((totalBenefit - totalCost) / totalCost) * 100 : 0
-  const paybackMonths = netAnnualBenefit > 0 ? migrationCost / (netAnnualBenefit / 12) : Infinity
+
+  let paybackMonths: number
+  if (!schedule) {
+    paybackMonths = netAnnualBenefit > 0 ? migrationCost / (netAnnualBenefit / 12) : Infinity
+  } else if (migrationCost <= 0) {
+    paybackMonths = 0
+  } else {
+    let remaining = migrationCost
+    let elapsedMonths = 0
+    let recouped = false
+    for (let i = 0; i < schedule.length; i++) {
+      const netYear = schedule[i] - annualOpex
+      if (netYear > 0 && remaining <= netYear) {
+        elapsedMonths += (remaining / netYear) * 12
+        remaining = 0
+        recouped = true
+        break
+      }
+      remaining -= netYear
+      elapsedMonths += 12
+    }
+    if (!recouped) {
+      const tailNetYear = (schedule[schedule.length - 1] ?? 0) - annualOpex
+      paybackMonths = tailNetYear > 0 ? elapsedMonths + (remaining / tailNetYear) * 12 : Infinity
+    } else {
+      paybackMonths = elapsedMonths
+    }
+  }
+
   const metrics: ROIMetrics = {
-    annualBenefit,
+    annualBenefit: effectiveAnnualBenefit,
     annualOpex,
     netAnnualBenefit,
     totalBenefit,
@@ -113,7 +179,8 @@ export function computeROI({
   if (discountRate !== undefined) {
     let pv = 0
     for (let t = 1; t <= horizonYears; t++) {
-      pv += netAnnualBenefit / Math.pow(1 + discountRate, t)
+      const yearNet = schedule ? schedule[t - 1] - annualOpex : netAnnualBenefit
+      pv += yearNet / Math.pow(1 + discountRate, t)
     }
     metrics.npv = pv - migrationCost
   }

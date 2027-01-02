@@ -394,13 +394,14 @@ export const KPI_CATALOG: readonly KpiDefinition[] = [
     // rather than a single organisation-wide number. Domain-keyed since
     // 2026-08-27 (vendor-risk remediation, WS-6) — was infrastructure-layer
     // keyed, which scattered e.g. HSM products across 5 stray CSV spellings.
+    // GRC uses `vendor-readiness` (above) so vendor readiness is not double-counted.
     id: 'vendor-readiness-by-domain',
     label: 'Vendor Readiness by Domain',
     description:
       'Tiered PQC-ready share of explicitly selected organizational products per migration domain.',
     category: 'vendor',
     surfaces: ['governance', 'migration'],
-    weights: { grc: 0.15, architect: 0.2 },
+    weights: { architect: 0.2 },
     userOverride: false,
     disabledReason:
       'Select products your organization uses in Migrate; no selected products currently have a migration-domain classification.',
@@ -591,7 +592,7 @@ export const KPI_CATALOG: readonly KpiDefinition[] = [
     id: 'standards-coverage',
     label: 'Standards Coverage',
     description:
-      'Percentage of NIST FIPS 203/204/205 (and ratified drafts) exercised or implemented.',
+      'Percentage of ratified NIST PQC standards (FIPS 203/204/205 and SP 800-208) exercised or implemented.',
     category: 'research',
     surfaces: ['governance', 'migration'],
     weights: { researcher: 0.2 },

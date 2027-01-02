@@ -46,6 +46,47 @@ function hasAnyArtifact(metrics: BusinessMetrics, types: ExecutiveDocumentType[]
   return types.some((t) => hasArtifact(metrics, t))
 }
 
+function nonEmptyRow(row: unknown): boolean {
+  if (!row || typeof row !== 'object') return false
+  return Object.values(row as Record<string, unknown>).some(
+    (v) => typeof v === 'string' && v.trim().length > 0
+  )
+}
+
+/**
+ * Structured check for AuditReadinessChecklist's Exceptions and Evidence rows.
+ * - Rejects sample-loaded rows (`inputs.sample === true`) so fictional sample loads
+ *   never inflate Command Center maturity tiers.
+ * - Reads structured `inputs.exceptions` / `inputs.evidence` when present (requiring
+ *   at least one non-empty row, unlike the unconditional `## Exceptions` heading).
+ * - Falls back to Markdown heading inspection for legacy/test documents without
+ *   structured `inputs`, excluding the empty-state placeholders and recognizing both
+ *   `## Evidence` and `## Fictional reference examples`.
+ */
+function auditChecklistHasExtension(
+  metrics: BusinessMetrics,
+  extension: 'Exceptions' | 'Evidence'
+): boolean {
+  return allArtifacts(metrics).some((d) => {
+    if (d.type !== 'audit-checklist') return false
+    const inp =
+      d.inputs && typeof d.inputs === 'object' ? (d.inputs as Record<string, unknown>) : null
+    if (inp?.sample === true || inp?.__artifactScope === 'sample') return false
+    const field = extension === 'Exceptions' ? 'exceptions' : 'evidence'
+    if (inp && Array.isArray(inp[field])) {
+      return (inp[field] as unknown[]).some(nonEmptyRow)
+    }
+    const text = (d.data || '').toLowerCase()
+    if (text.startsWith('sample data\n')) return false
+    if (extension === 'Exceptions') {
+      return text.includes('## exceptions') && !text.includes('_no exceptions documented._')
+    }
+    return (
+      (text.includes('## evidence') || text.includes('## fictional reference examples')) &&
+      !text.includes('_no evidence rows documented._')
+    )
+  })
+}
 /**
  * True if any artifact of the given type carries a Markdown heading whose text
  * starts with `headingPrefix` (case-insensitive). Used to credit Tier 4 only
@@ -56,9 +97,18 @@ function artifactContainsSection(
   type: ExecutiveDocumentType,
   headingPrefix: string
 ): boolean {
+  if (
+    type === 'audit-checklist' &&
+    (headingPrefix === 'Exceptions' || headingPrefix === 'Evidence')
+  ) {
+    return auditChecklistHasExtension(metrics, headingPrefix)
+  }
   const needle = `## ${headingPrefix.toLowerCase()}`
   return allArtifacts(metrics).some((d) => {
     if (d.type !== type) return false
+    const inp =
+      d.inputs && typeof d.inputs === 'object' ? (d.inputs as Record<string, unknown>) : null
+    if (inp?.sample === true || inp?.__artifactScope === 'sample') return false
     const text = (d.data || '').toLowerCase()
     return text.includes(needle)
   })
@@ -86,7 +136,7 @@ export function governTier(metrics: BusinessMetrics): StepTierResult {
   if (tracked) reasons.push(`${metrics.trackedFrameworks.length} framework(s) tracked`)
   if (contract) reasons.push('Contract clause on file')
   if (allGovDone) reasons.push('All governance learning modules completed')
-  if (exceptionsDocumented) reasons.push('Exceptions documented (audit-checklist §5.1)')
+  if (exceptionsDocumented) reasons.push('Exceptions documented (audit-checklist)')
 
   let tier: MaturityTier = 1
   if (policy || raci || tracked) tier = 2

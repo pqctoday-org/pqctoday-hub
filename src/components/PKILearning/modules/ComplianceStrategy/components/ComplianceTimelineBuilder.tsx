@@ -293,6 +293,7 @@ function GapDetailPanel({
 interface ComplianceTimelineBuilderProps {
   selectedJurisdictions: string[]
   dismissedFrameworkIds?: Set<string>
+  sampleSeedNonce?: number
 }
 
 /** Round-trippable snapshot of this builder's editable state — see
@@ -305,11 +306,41 @@ export interface ComplianceTimelineSavedInputs {
   scenarioAsOfYear?: number | null
   pinnedDeadlines?: string[]
   selectedJurisdictions?: string[]
+  sample?: boolean
+}
+
+export function buildSampleTimelineMilestones(
+  baseYear = new Date().getFullYear()
+): UserMilestone[] {
+  return [
+    {
+      id: 'sample-ms-cbom',
+      label: 'Complete Tier-1 cryptographic inventory & CycloneDX 1.7 CBOM',
+      year: baseYear,
+      category: 'Assessment',
+      completed: false,
+    },
+    {
+      id: 'sample-ms-hybrid-tls',
+      label: 'Deploy hybrid TLS 1.3 (X25519MLKEM768) across external edge gateways',
+      year: baseYear + 1,
+      category: 'Remediation',
+      completed: false,
+    },
+    {
+      id: 'sample-ms-pki-signing',
+      label: 'Cut over software signing & issuing CAs to ML-DSA-65 / FIPS 140-3 HSMs',
+      year: baseYear + 3,
+      category: 'Certification',
+      completed: false,
+    },
+  ]
 }
 
 export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps> = ({
   selectedJurisdictions,
   dismissedFrameworkIds,
+  sampleSeedNonce = 0,
 }) => {
   const { frameworks, countryDeadlines } = useExecutiveModuleData()
   const { addExecutiveDocument } = useModuleStore()
@@ -343,6 +374,11 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
   const [pinnedDeadlines, setPinnedDeadlines] = useState<Set<string>>(
     new Set(restoreStringList(savedInputs?.pinnedDeadlines) ?? [])
   )
+
+  React.useEffect(() => {
+    if (sampleSeedNonce <= 0) return
+    setMilestones(buildSampleTimelineMilestones(currentYear))
+  }, [sampleSeedNonce, currentYear])
 
   // Resolve jurisdiction IDs to country names
   const selectedCountryNames = useMemo(() => {
@@ -627,13 +663,16 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
     md +=
       'Explicitly linked fictional activities only. Year comparisons do not establish applicability, technical results or compliance with an exact dated deadline.\n\n'
 
+    const esc = (v: string | number) =>
+      String(v).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')
+
     if (ganttRows.length > 0) {
       md += '## Regulatory Timeline\n\n'
       md += '| Country | Organization | Phase | Type | Years | Title |\n'
       md += '|---------|-------------|-------|------|-------|-------|\n'
       for (const row of ganttRows) {
         for (const p of row.phases) {
-          md += `| ${row.country.countryName} | ${row.bodyName} | ${p.phase} | ${p.type} | ${p.startYear}–${p.endYear} | ${p.title} |\n`
+          md += `| ${esc(row.country.countryName)} | ${esc(row.bodyName)} | ${esc(p.phase)} | ${esc(p.type)} | ${p.startYear}–${p.endYear} | ${esc(p.title)} |\n`
         }
       }
     }
@@ -643,7 +682,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
       md += '| Year | Milestone | Category | Done | ID | Completion year | Obligation keys |\n'
       md += '|------|-----------|----------|------|----|-----------------|-----------------|\n'
       for (const m of milestones) {
-        md += `| ${m.year} | ${m.label} | ${m.category || ''} | ${recordedCompletionLabel(m.completed)} | ${m.id} | ${m.completedYear ?? ''} | ${JSON.stringify(m.obligationKeys === undefined ? [] : m.obligationKeys)} |\n`
+        md += `| ${m.year} | ${esc(m.label)} | ${esc(m.category || '')} | ${recordedCompletionLabel(m.completed)} | ${esc(m.id)} | ${m.completedYear ?? ''} | ${esc(JSON.stringify(m.obligationKeys === undefined ? [] : m.obligationKeys))} |\n`
       }
     }
 
@@ -653,7 +692,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
       md += '|-----------|----------------|-----------|-------|------------------------|--------|\n'
       for (const g of gapAnalysis) {
         const framework = g.detail?.type === 'framework' ? g.detail : undefined
-        md += `| ${g.framework} | ${g.deadlineYear} | ${g.alignmentLabel} | ${g.gap} | ${framework?.bindingStatus?.replaceAll('_', ' ') ?? 'Unclassified'} | ${framework?.website ?? ''} |\n`
+        md += `| ${esc(g.framework)} | ${g.deadlineYear} | ${esc(g.alignmentLabel)} | ${esc(g.gap)} | ${esc(framework?.bindingStatus?.replaceAll('_', ' ') ?? 'Unclassified')} | ${esc(framework?.website ?? '')} |\n`
       }
     }
 
