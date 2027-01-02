@@ -46,6 +46,7 @@ The Simulation now tells you what to do next at every step, can be played to the
 - **Saving in a Business tool now shows that it worked** [view:/business] [view:/simulation] [persona:executive] [persona:grc] [persona:architect] [persona:ops]: the Save button changes to "Saved ✓" and the page says where the document went. If the browser's storage is full, the tool says the document was not saved, and a disabled Save says what is missing. Saving an unchanged document again now counts for the repeated reviews in the Simulation.
 - **The guided tour menu fits a phone** [view:/simulation] [persona:curious] [persona:executive]: it used to open part-way down a long page with its title out of sight.
 - **The certificate details panel no longer covers Back to board in the Simulation** [view:/simulation] [view:/compliance] [persona:ops] [persona:cert-engineer].
+
 ## [4.262.1] - 2027-01-01
 
 Fixes message-label overlap in the TLS 1.3 handshake diagram in the TLS Basics Learn module.
