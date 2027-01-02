@@ -186,11 +186,11 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
 
     if (breachCosts.alreadyLate) {
       items.push(
-        `Migration is already overdue: it should have started by ${Math.round(breachCosts.latestSafeStartYear)} to keep the selected data class protected through the median CRQC arrival year.`
+        `Migration is already overdue: it should have started by ${Math.floor(breachCosts.latestSafeStartYear)} to keep the selected data class protected through the median CRQC arrival year.`
       )
     } else {
       items.push(
-        `Migration should start no later than ${Math.round(breachCosts.latestSafeStartYear)} to keep the selected data class protected through the median CRQC arrival year (Mosca's theorem: shelf life + migration time ≤ time until CRQC).`
+        `Migration should start no later than ${Math.floor(breachCosts.latestSafeStartYear)} to keep the selected data class protected through the median CRQC arrival year (Mosca's theorem: shelf life + migration time ≤ time until CRQC).`
       )
     }
 
@@ -239,7 +239,7 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
     md += `| Additional quantum risk (if CRQC exists) | ${fmtCurrency(breachCosts.delta)} |\n`
     md += `| Probability CRQC exists within horizon | ${Math.round(breachCosts.pCrqc * 100)}% |\n`
     md += `| Probability-weighted expected annual loss | ${fmtCurrency(breachCosts.quantumALE)} |\n`
-    md += `| Latest safe migration start year | ${Math.round(breachCosts.latestSafeStartYear)} |\n\n`
+    md += `| Latest safe migration start year | ${Math.floor(breachCosts.latestSafeStartYear)} |\n\n`
     if (modelInputs)
       md += probabilityProvenanceMarkdown(
         probabilityProvenance(
@@ -445,7 +445,7 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
             [
               'Result',
               'Latest migration start',
-              Math.round(breachCosts.latestSafeStartYear),
+              Math.floor(breachCosts.latestSafeStartYear),
               'year',
             ],
             ...findings.map((finding) => ['Interpretation', 'Finding', finding, '']),

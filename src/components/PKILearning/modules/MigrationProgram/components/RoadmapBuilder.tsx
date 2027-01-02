@@ -204,25 +204,27 @@ const MODULE_ID = 'migration-program'
  * Exported (07192026, Batch 2) for the simulation's real-tool doc generator —
  * the sim's sample roadmap IS the tool's own teaching default.
  */
+const ROADMAP_BASE_YEAR = Math.max(2027, new Date().getFullYear())
+
 export const DEFAULT_MILESTONES: RoadmapMilestone[] = [
   {
     id: 'def-mandate',
     label: 'Executive mandate & budget approved',
-    year: 2026,
+    year: ROADMAP_BASE_YEAR,
     phaseId: 'p0',
     track: 'program',
   },
   {
     id: 'def-inventory',
     label: 'Cryptographic inventory complete',
-    year: 2026,
+    year: ROADMAP_BASE_YEAR,
     phaseId: 'p1',
     track: 'program',
   },
   {
     id: 'def-cbom',
     label: 'CBOM published (machine-verifiable)',
-    year: 2027,
+    year: ROADMAP_BASE_YEAR + 1,
     phaseId: 'p2',
     track: 'program',
     dependsOn: ['def-inventory'],
@@ -230,7 +232,7 @@ export const DEFAULT_MILESTONES: RoadmapMilestone[] = [
   {
     id: 'def-qra',
     label: 'Risk scoring & QRA delivered',
-    year: 2027,
+    year: ROADMAP_BASE_YEAR + 1,
     phaseId: 'p3',
     track: 'program',
     dependsOn: ['def-cbom'],
@@ -238,7 +240,7 @@ export const DEFAULT_MILESTONES: RoadmapMilestone[] = [
   {
     id: 'def-kem-pilot',
     label: 'Pilot ML-KEM hybrid in TLS',
-    year: 2027,
+    year: ROADMAP_BASE_YEAR + 1,
     phaseId: 'p5',
     track: 'A',
     dependsOn: ['def-qra'],
@@ -246,7 +248,7 @@ export const DEFAULT_MILESTONES: RoadmapMilestone[] = [
   {
     id: 'def-kem-vpn',
     label: 'Migrate VPN / IPsec key exchange',
-    year: 2028,
+    year: ROADMAP_BASE_YEAR + 2,
     phaseId: 'p5',
     track: 'A',
     dependsOn: ['def-kem-pilot'],
@@ -254,7 +256,7 @@ export const DEFAULT_MILESTONES: RoadmapMilestone[] = [
   {
     id: 'def-sig-codesign',
     label: 'Migrate code/firmware signing to ML-DSA',
-    year: 2028,
+    year: ROADMAP_BASE_YEAR + 2,
     phaseId: 'p5',
     track: 'B',
     dependsOn: ['def-qra'],
@@ -262,7 +264,7 @@ export const DEFAULT_MILESTONES: RoadmapMilestone[] = [
   {
     id: 'def-sig-pki',
     label: 'Re-issue root / intermediate CAs (PQC)',
-    year: 2030,
+    year: ROADMAP_BASE_YEAR + 4,
     phaseId: 'p6',
     track: 'B',
     dependsOn: ['def-sig-codesign'],
@@ -533,7 +535,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
         .map((m) => ({ id: m.id, label: m.label, date: String(m.year) }))
       const phase = FRAMEWORK_PHASES[phaseId]
       const name = phase.number === null ? phase.name : `P${phase.number} · ${phase.name}`
-      return { id: phaseId, label: `${name} (${items.length})`, items }
+      return { id: phaseId, label: name, items }
     }).filter((lane) => lane.items.length > 0)
     const chosen = selectedDeadlines.filter(
       (d) => !deadlineCountryFilter || d.source === deadlineCountryFilter
@@ -541,7 +543,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
     if (chosen.length > 0) {
       lanes.push({
         id: 'deadlines',
-        label: `Deadlines you selected (${chosen.length})`,
+        label: 'Deadlines you selected',
         items: chosen.map((d) => ({
           id: deadlineKey(d),
           label: `${d.source}: ${d.label}`,
@@ -584,8 +586,12 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
       const years = bankRoadmapMilestones().map((item) => item.year)
       return [Math.min(...years), Math.max(...years)]
     }
-    return [2025, Math.max(2036, new Date().getFullYear() + 10)]
-  }, [sampleBank])
+    const nowYear = Math.max(2027, new Date().getFullYear())
+    const milestoneYears = currentMilestones.map((m) => m.year)
+    const minMilestone = milestoneYears.length > 0 ? Math.min(...milestoneYears) : nowYear
+    const maxMilestone = milestoneYears.length > 0 ? Math.max(...milestoneYears) : nowYear + 10
+    return [Math.min(nowYear, minMilestone), Math.max(2036, nowYear + 10, maxMilestone)]
+  }, [sampleBank, currentMilestones])
 
   const exportMarkdown = useMemo(
     () => buildRoadmapMarkdown(selectedDeadlines, currentMilestones, mitigations),
@@ -810,7 +816,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
         </div>
       )}
 
-      {phaseLanes.length > 0 && <TimelineLanes title="Timeline" lanes={phaseLanes} />}
+      {phaseLanes.length > 0 && <TimelineLanes title="Timeline" lanes={phaseLanes} pageSize={10} />}
 
       <div ref={sampleTimelineRef} data-testid="roadmap-timeline">
         <TwoTrackRoadmapTimeline

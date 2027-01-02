@@ -168,7 +168,7 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
   return (
     <div
       className={cn(
-        'glass-panel p-6 space-y-4',
+        'glass-panel @container p-6 space-y-4',
         isOps && 'border-l-2 border-l-primary bg-primary/5'
       )}
     >
@@ -181,11 +181,11 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
           }}
         />
       )}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Wrench size={20} className="text-primary" aria-hidden="true" />
-          <div>
-            <div className="flex items-center gap-2">
+      <div className="flex flex-col @[840px]:flex-row items-start @[840px]:items-center justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-3">
+          <Wrench size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 className="type-section-title">{title}</h2>
               {isOps && (
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/30">
@@ -274,8 +274,8 @@ export const OpsChecklist: React.FC<OpsChecklistProps> = ({
             id: slugify(section.title),
             title: (
               <>
-                <span>{section.title}</span>
-                <span className="type-small font-normal text-muted-foreground">
+                <span>{section.title}</span>{' '}
+                <span className="ml-2 type-small font-normal text-muted-foreground">
                   {sectionChecked}/{section.items.length}
                 </span>
               </>

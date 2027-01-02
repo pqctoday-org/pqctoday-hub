@@ -426,7 +426,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
     md += `| Probability input origin | ${probabilityRecord.originLabel} |\n`
     md += `| Migration duration | ${migrationDurationYears} yr |\n`
     md += `| Planning date context | ${mandate.deadlineYear} (${mandateLabel} — ${mandate.driverName}; verify applicability and effective date) |\n`
-    md += `| Mosca scenario threshold | ${Math.round(moscaVerdict.latestSafeStartYear)} (consensus median CRQC year ${moscaVerdict.crqcYear}; not a safe-date guarantee) |\n`
+    md += `| Mosca scenario threshold | ${Math.floor(moscaVerdict.latestSafeStartYear)} (consensus median CRQC year ${moscaVerdict.crqcYear}; not a safe-date guarantee) |\n`
     md += `| Crossover year | ${crossover ?? `beyond the ${inputs.horizonYears}-year horizon`} |\n\n`
     md += probabilityProvenanceMarkdown(probabilityRecord)
     md += `## Delay ${formatDuration(delayYears, 'yr')} breakdown (NPV)\n\n`
@@ -950,7 +950,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
               <>
                 In the consensus scenario, the latest-start threshold is already past (
                 <strong className="text-status-error">
-                  {Math.round(moscaVerdict.latestSafeStartYear)}
+                  {Math.floor(moscaVerdict.latestSafeStartYear)}
                 </strong>
                 ) for the median CRQC year ({moscaVerdict.crqcYear}). This is not a safe-date
                 guarantee.
@@ -959,7 +959,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
               <>
                 The consensus-scenario threshold is{' '}
                 <strong className="text-primary">
-                  {Math.round(moscaVerdict.latestSafeStartYear)}
+                  {Math.floor(moscaVerdict.latestSafeStartYear)}
                 </strong>{' '}
                 when compared with the median CRQC year ({moscaVerdict.crqcYear}). This is a
                 planning scenario, not a safe-date guarantee.

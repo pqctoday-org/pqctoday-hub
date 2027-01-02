@@ -14,20 +14,16 @@ export async function getMermaid() {
     mermaidPromise = import('mermaid').then((m) => {
       m.default.initialize({
         startOnLoad: false,
+        suppressErrorRendering: true,
         theme: 'neutral',
         // 'strict' sanitises labels (via DOMPurify) rather than trusting
         // them — some callers (e.g. CryptoArchitectureDiagram) build labels
         // from user-typed component names, so this is real defense, not a
         // formality.
+        // Note: Do NOT set `htmlLabels: false` in Mermaid 11.17+ — Mermaid 11's
+        // flowchart-v2 renderer computes `translate(undefined, NaN)` on labeled
+        // edges and subgraph titles when `htmlLabels: false` is enabled.
         securityLevel: 'strict',
-        // Default htmlLabels renders text via <foreignObject><span>, which
-        // taints any canvas it's drawn onto ("Tainted canvases may not be
-        // exported") — breaking PNG rasterisation for PDF export. Plain SVG
-        // <text> labels avoid that entirely and cost nothing here since none
-        // of our labels need HTML-level formatting. (The nested
-        // `flowchart.htmlLabels` variant is deprecated in favour of this
-        // top-level key.)
-        htmlLabels: false,
       })
       return m.default
     })
@@ -70,24 +66,21 @@ export async function renderMermaidToPngDataUrl(
   )
   const { width, height } = svgLogicalSize(svg)
 
-  const svgUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }))
-  try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image()
-      el.onload = () => resolve(el)
-      el.onerror = () => reject(new Error('Failed to load diagram SVG for PNG export'))
-      el.src = svgUrl
-    })
-    const canvas = document.createElement('canvas')
-    canvas.width = width * scale
-    canvas.height = height * scale
-    const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error('Canvas 2D context unavailable')
-    ctx.fillStyle = background
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-    return { dataUrl: canvas.toDataURL('image/png'), width, height }
-  } finally {
-    URL.revokeObjectURL(svgUrl)
-  }
+  const svgDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image()
+    el.crossOrigin = 'anonymous'
+    el.onload = () => resolve(el)
+    el.onerror = () => reject(new Error('Failed to load diagram SVG for PNG export'))
+    el.src = svgDataUrl
+  })
+  const canvas = document.createElement('canvas')
+  canvas.width = width * scale
+  canvas.height = height * scale
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('Canvas 2D context unavailable')
+  ctx.fillStyle = background
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+  return { dataUrl: canvas.toDataURL('image/png'), width, height }
 }

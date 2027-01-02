@@ -254,9 +254,14 @@ export function recommendTransitionPathway(inputs: TransitionInputs): Transition
     targetState = 'hybrid-traditional+PQC'
   }
 
+  const currentYear = new Date().getFullYear()
   const deadlineYear = deadlineYearOrDefault(complianceDeadline)
-  const hybridTargetYear = Math.max(new Date().getFullYear() + 1, deadlineYear - 2)
-  const hybridTargetDate = `Q4 ${hybridTargetYear}`
+  const hybridTargetYear =
+    deadlineYear <= currentYear + 1
+      ? Math.max(currentYear, deadlineYear)
+      : Math.max(currentYear + 1, deadlineYear - 2)
+  const hybridTargetDate =
+    hybridTargetYear === deadlineYear ? `Q2 ${hybridTargetYear}` : `Q4 ${hybridTargetYear}`
   const sunsetDate = `Q4 ${deadlineYear}`
 
   // A KEM-only or signature-only deployment doesn't need the other pair.
@@ -666,6 +671,20 @@ export function renderHybridTransitionMarkdown(
     'downgrade-protection': 'Downgrade-protection mandatory',
   }
 
+  const deploymentMaturityLabels: Record<string, string> = {
+    greenfield: 'Greenfield (not yet deployed)',
+    pilot: 'Pilot / staging',
+    'in-production-with-agility': 'In production (modular / config-driven crypto)',
+    'in-production-hardcoded': 'In production (hardcoded / firmware-coupled)',
+    legacy: 'Legacy / end-of-support platform',
+  }
+  const cryptoAgilityLabels: Record<string, string> = {
+    high: 'High (modular APIs, hot-swap)',
+    medium: 'Medium (config-file driven)',
+    low: 'Low (hardcoded, recompile required)',
+    none: 'None (firmware-baked, legacy)',
+  }
+
   let md = `# Hybrid Algorithm Transition Plan - ${inputs.protocol}\n\n`
   md += `*Aligned to NIST CSWP 39 Section 3.2.4 (Hybrid Cryptographic Algorithms) and Fig.1.*\n`
   md += `*https://doi.org/10.6028/NIST.CSWP.39-upd1*\n\n`
@@ -674,8 +693,8 @@ export function renderHybridTransitionMarkdown(
   md += `- Protocol: ${inputs.protocol}\n`
   md += `- Algorithm in use: ${inputs.currentAlgorithm} (${inputs.function})\n`
   md += `- Data lifetime: ${dataLifetimeLabel(inputs.dataLifetime)}\n`
-  md += `- Deployment maturity: ${inputs.deploymentMaturity}\n`
-  md += `- Crypto agility: ${inputs.cryptoAgility}\n\n`
+  md += `- Deployment maturity: ${deploymentMaturityLabels[inputs.deploymentMaturity] ?? inputs.deploymentMaturity}\n`
+  md += `- Crypto agility: ${cryptoAgilityLabels[inputs.cryptoAgility] ?? inputs.cryptoAgility}\n\n`
 
   md += `## 2. Constraints\n\n`
   md += `- Interop requirements: ${interop.length === 0 ? 'None specified' : interop.map((k) => interopLabels[k] ?? k).join('; ')}\n`
@@ -731,9 +750,9 @@ export function renderHybridTransitionMarkdown(
     md +=
       'Schedule prerequisite: upgrade the protocol and verify support before planning a hybrid key exchange pilot.\n\n'
   } else if (isHybridTarget) {
-    // These are this function's internally generated Q4 labels, not parsed user dates.
-    const hybridYear = Number(rec.hybridTargetDate.slice('Q4 '.length))
-    const sunsetYear = Number(rec.sunsetDate.slice('Q4 '.length))
+    // These are this function's internally generated Q2/Q4 labels, not parsed user dates.
+    const hybridYear = Number(rec.hybridTargetDate.slice(3))
+    const sunsetYear = Number(rec.sunsetDate.slice(3))
     if (hybridYear > sunsetYear) {
       md += `Schedule gap: the suggested hybrid milestone ${rec.hybridTargetDate} is later than the selected sunset ${rec.sunsetDate}. The generated pathway and phases are omitted because their dates would run backwards. The selected endpoint has not been moved. Review sequencing, durations and constraints with your own planning tools before using a delivery plan.\n\n`
     } else {

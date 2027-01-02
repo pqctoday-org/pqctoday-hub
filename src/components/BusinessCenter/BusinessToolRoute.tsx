@@ -461,15 +461,17 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
                     }
                   >
                     {Comp && (
-                      <ScenarioComparisonProvider key={tool.id} toolId={tool.id}>
-                        <Comp
-                          hideHeader
-                          initialModelInput={initialModelInput}
-                          initialAssumptions={initialAssumptions}
-                          initialTier={initialTier}
-                          initialChoices={initialChoices}
-                        />
-                      </ScenarioComparisonProvider>
+                      <div className="@container min-w-0">
+                        <ScenarioComparisonProvider key={tool.id} toolId={tool.id}>
+                          <Comp
+                            hideHeader
+                            initialModelInput={initialModelInput}
+                            initialAssumptions={initialAssumptions}
+                            initialTier={initialTier}
+                            initialChoices={initialChoices}
+                          />
+                        </ScenarioComparisonProvider>
+                      </div>
                     )}
                   </Suspense>
                 </ErrorBoundary>

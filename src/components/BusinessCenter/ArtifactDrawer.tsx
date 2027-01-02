@@ -37,6 +37,18 @@ const WIDE_TABLE_TYPES = new Set<ExecutiveDocumentType>([
   'policy-draft',
   'crypto-cbom',
   'cloud-responsibility-matrix',
+  'vendor-scorecard',
+  'migration-roadmap',
+  'kpi-tracker',
+  'mti-negotiator',
+  'crypto-architecture',
+  'management-tools-audit',
+  'skills-team-plan',
+  'team-sizing-plan',
+  'crypto-champion-roster',
+  'refresh-cycle-alignment',
+  'data-at-rest-strategy',
+  'migration-verification',
 ])
 
 // ── Drawer component ────────────────────────────────────────────────────

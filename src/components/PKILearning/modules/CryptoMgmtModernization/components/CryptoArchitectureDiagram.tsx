@@ -44,6 +44,7 @@ import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { MermaidDiagram } from '@/components/Simulation/MermaidDiagram'
 import { renderMermaidToPngDataUrl } from '@/components/Simulation/mermaidRender'
 import { useEffectiveTheme } from '@/hooks/useTheme'
+import grammarTokens from '@/styles/grammarTokens.json'
 
 type ComponentKind =
   'application' | 'library' | 'hsm' | 'protocol' | 'key-store' | 'certificate-authority'
@@ -91,38 +92,26 @@ const KIND_DIAGRAM_ORDER: ComponentKind[] = [
   'certificate-authority',
 ]
 
-// One semantic token style per kind so components stay legible across light and
-// dark themes without hard-coded hex values.
-const KIND_STYLE: Record<ComponentKind, { light: string; dark: string }> = {
-  application: {
-    light:
-      'fill:hsl(var(--status-info) / 0.14),stroke:hsl(var(--status-info)),color:hsl(var(--foreground))',
-    dark: 'fill:hsl(var(--status-info) / 0.22),stroke:hsl(var(--status-info)),color:hsl(var(--foreground))',
-  },
-  protocol: {
-    light:
-      'fill:hsl(var(--status-warning) / 0.16),stroke:hsl(var(--status-warning)),color:hsl(var(--foreground))',
-    dark: 'fill:hsl(var(--status-warning) / 0.22),stroke:hsl(var(--status-warning)),color:hsl(var(--foreground))',
-  },
-  library: {
-    light:
-      'fill:hsl(var(--tertiary) / 0.14),stroke:hsl(var(--tertiary)),color:hsl(var(--foreground))',
-    dark: 'fill:hsl(var(--tertiary) / 0.22),stroke:hsl(var(--tertiary)),color:hsl(var(--foreground))',
-  },
-  'key-store': {
-    light:
-      'fill:hsl(var(--status-success) / 0.14),stroke:hsl(var(--status-success)),color:hsl(var(--foreground))',
-    dark: 'fill:hsl(var(--status-success) / 0.22),stroke:hsl(var(--status-success)),color:hsl(var(--foreground))',
-  },
-  hsm: {
-    light:
-      'fill:hsl(var(--status-error) / 0.14),stroke:hsl(var(--status-error)),color:hsl(var(--foreground))',
-    dark: 'fill:hsl(var(--status-error) / 0.22),stroke:hsl(var(--status-error)),color:hsl(var(--foreground))',
-  },
-  'certificate-authority': {
-    light: 'fill:hsl(var(--muted)),stroke:hsl(var(--border)),color:hsl(var(--foreground))',
-    dark: 'fill:hsl(var(--muted)),stroke:hsl(var(--border)),color:hsl(var(--foreground))',
-  },
+const KIND_TONE: Record<ComponentKind, string> = {
+  application: 'info',
+  protocol: 'warn',
+  library: 'high',
+  'key-store': 'ok',
+  hsm: 'critical',
+  'certificate-authority': 'mute',
+}
+
+function mermaidClassStyle(kind: ComponentKind, theme: 'light' | 'dark'): string {
+  // Read canonical colours from grammarTokens.json rather than hard-coding literals
+  // (VG-42) or emitting CSS var()/slash-alpha hsl() strings (which Mermaid 11 rejects).
+  const toneName = KIND_TONE[kind]
+  const tone =
+    grammarTokens.chipTones.find((t) => t.tone === toneName) ?? grammarTokens.chipTones[0]
+  const neutral =
+    grammarTokens.chipTones.find((t) => t.tone === 'neutral') ?? grammarTokens.chipTones[0]
+  const palette = tone[theme]
+  const fg = neutral[theme].fg
+  return `fill:${palette.bg},stroke:${palette.fg},color:${fg}`
 }
 
 function kindClass(kind: ComponentKind): string {
@@ -180,6 +169,38 @@ function sanitiseEdgeLabel(label: string): string {
     .trim()
 }
 
+/**
+ * Split `dependsOn` into `(targetId, inlineLabel)` pairs without breaking inline
+ * labels that themselves contain commas (e.g. `lib-1: X25519MLKEM768, ML-DSA-65, ca-1`).
+ * A comma starts a new edge only when the next segment begins with a known component id.
+ */
+function parseDependsOnEntries(
+  dependsOn: string,
+  knownIds: ReadonlySet<string>
+): Array<{ target: string; inlineLabel: string }> {
+  const rawParts = dependsOn
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean)
+  const merged: string[] = []
+  for (const part of rawParts) {
+    const colonIdx = part.indexOf(':')
+    const candidateId = (colonIdx >= 0 ? part.slice(0, colonIdx) : part).trim()
+    if (merged.length === 0 || knownIds.has(candidateId)) {
+      merged.push(part)
+    } else {
+      merged[merged.length - 1] = `${merged[merged.length - 1]}, ${part}`
+    }
+  }
+  return merged.map((entry) => {
+    const colonIdx = entry.indexOf(':')
+    return {
+      target: (colonIdx >= 0 ? entry.slice(0, colonIdx) : entry).trim(),
+      inlineLabel: colonIdx >= 0 ? sanitiseEdgeLabel(entry.slice(colonIdx + 1)) : '',
+    }
+  })
+}
+
 export function buildMermaid(
   components: ArchComponent[],
   theme: 'light' | 'dark' = 'light'
@@ -187,14 +208,30 @@ export function buildMermaid(
   const lines: string[] = ['flowchart LR']
   const kindsPresent = KIND_DIAGRAM_ORDER.filter((kind) => components.some((c) => c.kind === kind))
 
-  // One subgraph per kind, so same-type components cluster together instead
-  // of scattering across the layout — the label itself no longer needs to
-  // repeat the kind, which keeps the boxes short and the graph compact.
+  const knownIds = new Set(components.map((c) => c.id))
+  const usedIds = new Map<string, string>()
+  const nodeIdFor = (rawId: string): string => {
+    const existing = usedIds.get(rawId)
+    if (existing) return existing
+    const base = sanitiseId(rawId)
+    const taken = new Set(usedIds.values())
+    let candidate = base
+    let n = 2
+    while (taken.has(candidate)) {
+      candidate = `${base}_${n}`
+      n += 1
+    }
+    usedIds.set(rawId, candidate)
+    return candidate
+  }
+  for (const c of components) nodeIdFor(c.id)
+
+  // One subgraph per kind so same-type components cluster together cleanly.
   for (const kind of kindsPresent) {
     // eslint-disable-next-line security/detect-object-injection -- kind is drawn from KIND_DIAGRAM_ORDER itself
     lines.push(`  subgraph sg_${kindClass(kind)} ["${KIND_LABELS[kind]}"]`)
     for (const c of components.filter((row) => row.kind === kind)) {
-      const id = sanitiseId(c.id)
+      const id = nodeIdFor(c.id)
       const label = (c.name || c.id).replace(/"/g, "'")
       lines.push(`    ${id}["${label}"]:::${kindClass(kind)}`)
     }
@@ -202,30 +239,23 @@ export function buildMermaid(
   }
 
   for (const c of components) {
-    const entries = c.dependsOn
-      .split(',')
-      .map((t) => t.trim())
-      .filter(Boolean)
+    const entries = parseDependsOnEntries(c.dependsOn, knownIds)
     const defaultEdgeLabel = sanitiseEdgeLabel(c.edgeProtocol ?? '')
-    for (const entry of entries) {
-      const colonIdx = entry.indexOf(':')
-      const target = (colonIdx >= 0 ? entry.slice(0, colonIdx) : entry).trim()
-      const inlineLabel = colonIdx >= 0 ? sanitiseEdgeLabel(entry.slice(colonIdx + 1)) : ''
+    for (const { target, inlineLabel } of entries) {
       const edgeLabel = inlineLabel || defaultEdgeLabel
       // Only draw an edge if the target id is real.
-      if (components.some((other) => other.id === target)) {
+      if (knownIds.has(target)) {
         if (edgeLabel) {
-          lines.push(`  ${sanitiseId(c.id)} -->|"${edgeLabel}"| ${sanitiseId(target)}`)
+          lines.push(`  ${nodeIdFor(c.id)} -->|"${edgeLabel}"| ${nodeIdFor(target)}`)
         } else {
-          lines.push(`  ${sanitiseId(c.id)} --> ${sanitiseId(target)}`)
+          lines.push(`  ${nodeIdFor(c.id)} --> ${nodeIdFor(target)}`)
         }
       }
     }
   }
 
   for (const kind of kindsPresent) {
-    // eslint-disable-next-line security/detect-object-injection -- kind is drawn from KIND_DIAGRAM_ORDER itself
-    lines.push(`  classDef ${kindClass(kind)} ${KIND_STYLE[kind][theme]}`)
+    lines.push(`  classDef ${kindClass(kind)} ${mermaidClassStyle(kind, theme)}`)
   }
   return lines.join('\n')
 }
@@ -420,7 +450,7 @@ export const CryptoArchitectureDiagram: React.FC<{ hideHeader?: boolean }> = ({
       mountedOnceRef.current = true
       return
     }
-    if (!userInteracted.current) return
+    if (!userInteracted.current || showingSample) return
     autoSavePendingRef.current = true
     autoSaveTimerRef.current = setTimeout(() => {
       autoSaveTimerRef.current = null
@@ -433,7 +463,7 @@ export const CryptoArchitectureDiagram: React.FC<{ hideHeader?: boolean }> = ({
         autoSaveTimerRef.current = null
       }
     }
-  }, [components, userInteracted])
+  }, [components, userInteracted, showingSample])
 
   useEffect(() => {
     return () => {
@@ -573,6 +603,14 @@ export const CryptoArchitectureDiagram: React.FC<{ hideHeader?: boolean }> = ({
         </p>
       )}
 
+      <p
+        role="note"
+        className="sm:hidden rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
+      >
+        Desktop-optimized architecture table — swipe horizontally on the table or open on a wider
+        screen to edit all six columns side by side.
+      </p>
+
       <StatTiles
         title="Architecture summary"
         tiles={[
@@ -631,7 +669,15 @@ export const CryptoArchitectureDiagram: React.FC<{ hideHeader?: boolean }> = ({
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- WCAG scrollable-region-focusable: keyboard users need to focus and horizontally scroll this wide table region
           tabIndex={0}
         >
-          <table className="w-full table-fixed text-sm">
+          <table className="w-full min-w-[860px] table-fixed text-sm">
+            <colgroup>
+              <col className="w-[180px]" />
+              <col className="w-[170px]" />
+              <col className="w-[210px]" />
+              <col className="w-[140px]" />
+              <col className="w-[170px]" />
+              <col className="w-10" />
+            </colgroup>
             <thead className="bg-muted">
               <tr>
                 <th className="px-3 py-2 text-left font-semibold text-foreground">Kind</th>
@@ -668,6 +714,8 @@ export const CryptoArchitectureDiagram: React.FC<{ hideHeader?: boolean }> = ({
                   </td>
                   <td className="px-3 py-2 align-top">
                     <Input
+                      id={`arch-name-${c.id}`}
+                      name={`arch-name-${c.id}`}
                       value={c.name}
                       onChange={(e) => updateRow(c.id, { name: e.target.value })}
                       placeholder="Component name"
@@ -677,6 +725,8 @@ export const CryptoArchitectureDiagram: React.FC<{ hideHeader?: boolean }> = ({
                   </td>
                   <td className="px-3 py-2 align-top">
                     <Input
+                      id={`arch-detail-${c.id}`}
+                      name={`arch-detail-${c.id}`}
                       value={c.detail}
                       onChange={(e) => updateRow(c.id, { detail: e.target.value })}
                       placeholder={KIND_PLACEHOLDERS[c.kind]}
@@ -689,6 +739,8 @@ export const CryptoArchitectureDiagram: React.FC<{ hideHeader?: boolean }> = ({
                         other rows' ids offers them as you type, and the label says what
                         the field wants. */}
                     <Input
+                      id={`arch-depends-${c.id}`}
+                      name={`arch-depends-${c.id}`}
                       value={c.dependsOn}
                       onChange={(e) => updateRow(c.id, { dependsOn: e.target.value })}
                       placeholder="lib-1, hsm-1"
@@ -708,6 +760,8 @@ export const CryptoArchitectureDiagram: React.FC<{ hideHeader?: boolean }> = ({
                   </td>
                   <td className="px-3 py-2 align-top">
                     <Input
+                      id={`arch-edge-${c.id}`}
+                      name={`arch-edge-${c.id}`}
                       value={c.edgeProtocol ?? ''}
                       onChange={(e) => updateRow(c.id, { edgeProtocol: e.target.value })}
                       placeholder="e.g. TLS 1.3 (X25519+ML-KEM-768)"

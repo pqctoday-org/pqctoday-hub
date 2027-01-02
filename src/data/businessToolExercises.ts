@@ -137,19 +137,21 @@ export const BUSINESS_TOOL_EXERCISES: Record<string, StepExercise[]> = {
       why: 'Counts describe which planning topics you selected; a reference row shows an auditor where to look, but neither one establishes readiness.',
     },
   ],
-  'compliance-timeline': [
-    {
-      prompt:
-        "Select United States, add the milestone 'Complete crypto inventory' for 2026 and tick CNSA 2.0 under 'Link this milestone to obligations'. What does the Obligation Review show for CNSA 2.0 (reference year 2031)?",
-      options: [
-        'Planned by reference year: the linked milestone is planned before 2031, though planned work is not delivered work',
-        'Recorded by reference year: the obligation is met',
-        'Unknown, because a 2026 milestone cannot be linked',
-      ],
-      answer: 0,
-      why: "Only obligations you link are compared. The review compares the milestone's year with the reference year; it does not establish that the obligation is satisfied.",
-    },
-  ],
+  'compliance-timeline': (() => {
+    const planYear = Math.min(2030, Math.max(2027, new Date().getFullYear() + 1))
+    return [
+      {
+        prompt: `Select United States, add the milestone 'Complete crypto inventory' for ${planYear} and tick CNSA 2.0 under 'Link this milestone to obligations'. What does the Obligation Review show for CNSA 2.0 (reference year 2031)?`,
+        options: [
+          'Planned by reference year: the linked milestone is planned before 2031, though planned work is not delivered work',
+          'Recorded by reference year: the obligation is met',
+          `Unknown, because a ${planYear} milestone cannot be linked`,
+        ],
+        answer: 0,
+        why: "Only obligations you link are compared. The review compares the milestone's year with the reference year; it does not establish that the obligation is satisfied.",
+      },
+    ]
+  })(),
   'raci-builder': [
     {
       prompt: 'Set two roles to Accountable on the same activity. What happens?',

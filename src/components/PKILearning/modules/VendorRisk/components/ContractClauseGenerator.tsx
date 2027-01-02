@@ -33,13 +33,12 @@ export const CONTRACT_SECTIONS: ArtifactSection[] = [
         placeholder: 'Select deadline year',
         options: [
           {
-            value: '2025',
-            label:
-              '2025 — NSA 2022 category guidance (older schedule): prefer CNSA 2.0 for new software and firmware signing',
-          },
-          {
             value: '2027',
             label: `2027 — ${CNSA_ACQUISITION_LABEL}`,
+          },
+          {
+            value: '2028',
+            label: '2028 — UK NCSC Phase 1 discovery & migration plan / early sector milestones',
           },
           {
             value: '2030',
@@ -50,8 +49,17 @@ export const CONTRACT_SECTIONS: ArtifactSection[] = [
             label: `2031 — ${CNSA_MANDATE_LABEL}`,
           },
           {
+            value: '2033',
+            label: '2033 — CNSA 2.0 full enforcement across remaining NSS categories',
+          },
+          {
             value: '2035',
-            label: '2035 — NSM-10 quantum-risk objective',
+            label: '2035 — NSM-10 quantum-risk objective / NIST IR 8547 classical disallowance',
+          },
+          {
+            value: '2025',
+            label:
+              '2025 — NSA 2022 category guidance (older schedule): prefer CNSA 2.0 for new software and firmware signing',
           },
         ],
       },
@@ -519,7 +527,7 @@ export const ContractClauseGenerator: React.FC<ContractClauseGeneratorProps> = (
   const showHighSeverityHint = vendorDependency === 'heavy-vendor' || vendorDependency === 'mixed'
 
   const lowReadinessVendors = scorecardOutput?.lowReadinessVendors ?? []
-  const SUPPORTED_DEADLINE_YEARS = new Set(['2027', '2030', '2031', '2035'])
+  const SUPPORTED_DEADLINE_YEARS = new Set(['2027', '2028', '2030', '2031', '2033', '2035'])
   const seededDeadline =
     migrationDeadlineYear && SUPPORTED_DEADLINE_YEARS.has(String(migrationDeadlineYear))
       ? String(migrationDeadlineYear)

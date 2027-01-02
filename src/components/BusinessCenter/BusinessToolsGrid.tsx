@@ -113,7 +113,17 @@ export const BusinessToolsGrid = () => {
   useCatalogResultFocus(location.state?.focusBusinessTool, 'business')
   const [shownCount, setShownCount] = useState(PAGE_SIZE)
 
-  const searchQuery = searchParams.get(PARAM.q) ?? ''
+  const urlSearchQuery = searchParams.get(PARAM.q) ?? ''
+  const [searchQuery, setLocalSearchQuery] = useState(urlSearchQuery)
+  const [pushedQuery, setPushedQuery] = useState(urlSearchQuery)
+  const [prevUrlQuery, setPrevUrlQuery] = useState(urlSearchQuery)
+  if (urlSearchQuery !== prevUrlQuery) {
+    setPrevUrlQuery(urlSearchQuery)
+    if (urlSearchQuery !== pushedQuery) {
+      setPushedQuery(urlSearchQuery)
+      setLocalSearchQuery(urlSearchQuery)
+    }
+  }
   const activeCategory = searchParams.get(PARAM.category)
   const zoneFilter = (searchParams.get(PARAM.zone) ?? 'all') as 'all' | ZoneId
   const phaseFilter = (searchParams.get(PARAM.phase) ?? 'all') as 'all' | PhaseId
@@ -142,7 +152,14 @@ export const BusinessToolsGrid = () => {
     [setSearchParams]
   )
 
-  const setSearchQuery = useCallback((v: string) => update({ [PARAM.q]: v }), [update])
+  const setSearchQuery = useCallback(
+    (v: string) => {
+      setPushedQuery(v)
+      setLocalSearchQuery(v)
+      update({ [PARAM.q]: v })
+    },
+    [update]
+  )
   const setActiveCategory = useCallback(
     (v: string | null) => update({ [PARAM.category]: v }),
     [update]
@@ -165,22 +182,29 @@ export const BusinessToolsGrid = () => {
     return () => window.clearTimeout(t)
   }, [searchQuery])
 
+  const effectiveSearchParams = useMemo(() => {
+    const p = new URLSearchParams(searchParams)
+    if (searchQuery) p.set(PARAM.q, searchQuery)
+    else p.delete(PARAM.q)
+    return p
+  }, [searchParams, searchQuery])
+
   const filteredTools = useMemo(() => {
-    const found = filterBusinessTools(BUSINESS_TOOLS, searchParams)
+    const found = filterBusinessTools(BUSINESS_TOOLS, effectiveSearchParams)
     return savedOnly ? found.filter((t) => savedTools.includes(t.id)) : found
-  }, [searchParams, savedOnly, savedTools])
+  }, [effectiveSearchParams, savedOnly, savedTools])
 
   // Facet counts: each facet counts the tools the OTHER filters leave, so a count is what a click
   // would show.
   const countWithout = useCallback(
     (drop: string, pick: (t: (typeof BUSINESS_TOOLS)[number]) => boolean): number => {
-      const p = new URLSearchParams(searchParams)
+      const p = new URLSearchParams(effectiveSearchParams)
       p.delete(drop)
       return filterBusinessTools(BUSINESS_TOOLS, p).filter(
         (t) => pick(t) && (!savedOnly || savedTools.includes(t.id))
       ).length
     },
-    [searchParams, savedOnly, savedTools]
+    [effectiveSearchParams, savedOnly, savedTools]
   )
 
   // Section order + label per grouping mode.
@@ -237,7 +261,9 @@ export const BusinessToolsGrid = () => {
     }
   }
 
-  const resetFilters = () =>
+  const resetFilters = () => {
+    setPushedQuery('')
+    setLocalSearchQuery('')
     update({
       [PARAM.q]: null,
       [PARAM.category]: null,
@@ -246,6 +272,7 @@ export const BusinessToolsGrid = () => {
       [PARAM.audience]: null,
       [PARAM.saved]: null,
     })
+  }
 
   // The filters in force, as removable pills.
   const activeFilterChips: { id: string; label: string; onClear: () => void }[] = [

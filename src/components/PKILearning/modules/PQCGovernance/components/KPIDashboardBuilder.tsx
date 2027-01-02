@@ -456,21 +456,23 @@ export const KPIDashboardBuilder: React.FC<KPIDashboardBuilderProps> = ({ policy
           the linked step on each locked KPI below to bring it into the score.
         </div>
       )}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground flex-1">
-          Enter illustrative KPI values for the sample organization. Vendor and FIPS rows use only
-          products you selected in Migrate; catalog-wide figures stay in the separate comparison
-          above. Weights adapt to the selected persona lens.
-        </p>
-        <div className="flex max-w-full flex-wrap items-center gap-2">
-          <CompleteStepAction
-            recordsArtifact
-            saved={wasSaved}
-            editedSinceSave={wasSaved && dirtySinceSave}
-            onClick={handleSaveNow}
-            dataWorkshopTarget="kpi-dashboard-save"
-          />
-          <KpiPersonaSelector value={activePersona} onChange={setPersonaOverride} />
+      <div className="@container">
+        <div className="flex flex-col @[840px]:flex-row items-start @[840px]:items-center justify-between gap-3">
+          <p className="min-w-0 flex-1 text-sm text-muted-foreground">
+            Enter illustrative KPI values for the sample organization. Vendor and FIPS rows use only
+            products you selected in Migrate; catalog-wide figures stay in the separate comparison
+            above. Weights adapt to the selected persona lens.
+          </p>
+          <div className="flex max-w-full flex-wrap items-center gap-2">
+            <CompleteStepAction
+              recordsArtifact
+              saved={wasSaved}
+              editedSinceSave={wasSaved && dirtySinceSave}
+              onClick={handleSaveNow}
+              dataWorkshopTarget="kpi-dashboard-save"
+            />
+            <KpiPersonaSelector value={activePersona} onChange={setPersonaOverride} />
+          </div>
         </div>
       </div>
       <p className="text-xs text-muted-foreground">

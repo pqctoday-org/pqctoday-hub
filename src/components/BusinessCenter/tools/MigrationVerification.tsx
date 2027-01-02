@@ -313,11 +313,25 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
   const executiveDocuments = useModuleStore((s) => s.artifacts.executiveDocuments)
   const { myProducts } = useExecutiveModuleData()
 
-  // Restore the user's last saved verification record (round-trip via `inputs`).
+  // Restore the user's last saved verification record (round-trip via `inputs`),
+  // strictly scoped to this Business tool (`moduleId === 'migration-program'` and
+  // no workshop `__artifactScope`) so Learn workshop saves never collide.
   const restored = useMemo<VerifyState | null>(() => {
     const latest = (executiveDocuments ?? [])
-      .filter((d) => d.type === 'migration-verification' && d.inputs)
-      .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))[0]
+      .filter((d) => {
+        if (d.type !== 'migration-verification' || d.moduleId !== 'migration-program' || !d.inputs)
+          return false
+        if (
+          typeof d.inputs === 'object' &&
+          d.inputs !== null &&
+          '__artifactScope' in d.inputs &&
+          Boolean((d.inputs as { __artifactScope?: unknown }).__artifactScope)
+        ) {
+          return false
+        }
+        return true
+      })
+      .sort((a, b) => (b.updatedAt ?? b.createdAt ?? 0) - (a.updatedAt ?? a.createdAt ?? 0))[0]
     return isVerifyState(latest?.inputs) ? (latest.inputs as VerifyState) : null
   }, [executiveDocuments])
 
@@ -326,23 +340,31 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
   // round-trips without an undefined value reaching the UI — same pattern as
   // ROICalculator / Vendor Scorecard / Infra Modernization Planner.
   const [state, setState] = useState<VerifyState>(() => {
-    if (isExecutiveBankOverview(useSimulationStore.getState().sector))
-      return plannedVerificationSample()
     const seed = {
-      records: SEED_STATE.records.map((r) => ({ ...r })),
+      records: SEED_STATE.records.map((r) => ({
+        ...r,
+        evidence: { ...emptyEvidence(), ...r.evidence },
+      })),
       decommissions: SEED_STATE.decommissions.map((d) => ({ ...d })),
       closure: { ...SEED_STATE.closure, bauOwners: { ...SEED_STATE.closure.bauOwners } },
     }
-    if (!restored) return seed
-    return {
-      records: restored.records ?? seed.records,
-      decommissions: restored.decommissions ?? seed.decommissions,
-      closure: {
-        ...seed.closure,
-        ...restored.closure,
-        bauOwners: { ...seed.closure.bauOwners, ...restored.closure?.bauOwners },
-      },
+    if (restored) {
+      return {
+        records: (restored.records ?? seed.records).map((r) => ({
+          ...r,
+          evidence: { ...emptyEvidence(), ...r.evidence },
+        })),
+        decommissions: restored.decommissions ?? seed.decommissions,
+        closure: {
+          ...seed.closure,
+          ...restored.closure,
+          bauOwners: { ...seed.closure.bauOwners, ...restored.closure?.bauOwners },
+        },
+      }
     }
+    if (isExecutiveBankOverview(useSimulationStore.getState().sector))
+      return plannedVerificationSample()
+    return seed
   })
 
   const setEvidence = (id: string, key: EvidenceField, value: string) =>
@@ -516,7 +538,7 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
           </a>
           {' · '}
           <a
-            href="https://www.ietf.org/ietf-ftp/rfc/rfc9846.html#section-4.5"
+            href="https://www.rfc-editor.org/rfc/rfc9846.html#section-4.5"
             className="text-primary underline"
             target="_blank"
             rel="noopener noreferrer"
@@ -595,7 +617,7 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
                     label="Observed certificate authentication"
                   />
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                <div className="grid grid-cols-1 @[520px]:grid-cols-2 @[880px]:grid-cols-5 gap-2">
                   {EVIDENCE_FIELDS.map((f) => (
                     <div key={f.key}>
                       <label
@@ -654,52 +676,63 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
           </a>
           .
         </p>
-        <div className="space-y-2">
+        <div className="@container space-y-2">
           {state.decommissions.map((d) => (
-            <div
-              key={d.id}
-              className="grid grid-cols-1 sm:grid-cols-8 gap-2 items-center rounded-md border border-border p-2"
-            >
-              <Input
-                value={d.material}
-                onChange={(e) => setDecommission(d.id, { material: e.target.value })}
-                placeholder="Material (e.g. root CA key)"
-                aria-label="Material"
-                className="text-xs sm:col-span-2"
-              />
-              <FilterDropdown
-                items={[...DECOMMISSION_KINDS]}
-                selectedId={d.kind}
-                onSelect={(id) => setDecommission(d.id, { kind: id as DecommissionKind })}
-                ariaLabel="Kind"
-                hideDefaultOption
-                noContainer
-                size="sm"
-              />
-              <Input
-                type="date"
-                value={d.retiredDate}
-                onChange={(e) => setDecommission(d.id, { retiredDate: e.target.value })}
-                aria-label="Retired date"
-                className="text-xs"
-              />
-              <Input
-                value={d.owner}
-                onChange={(e) => setDecommission(d.id, { owner: e.target.value })}
-                placeholder="Owner"
-                aria-label="Owner"
-                className="text-xs"
-              />
-              <FilterDropdown
-                items={[...DECOMMISSION_METHODS]}
-                selectedId={d.method}
-                onSelect={(id) => setDecommission(d.id, { method: id })}
-                ariaLabel="Destruction method"
-                hideDefaultOption
-                noContainer
-                size="sm"
-              />
-              <div className="flex flex-col gap-1 text-xs text-muted-foreground">
+            <div key={d.id} className="rounded-md border border-border p-3 space-y-2">
+              <div className="grid grid-cols-1 @[560px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] gap-2 items-center">
+                <Input
+                  value={d.material}
+                  onChange={(e) => setDecommission(d.id, { material: e.target.value })}
+                  placeholder="Material (e.g. root CA key)"
+                  aria-label="Material"
+                  className="text-xs"
+                />
+                <FilterDropdown
+                  items={[...DECOMMISSION_KINDS]}
+                  selectedId={d.kind}
+                  onSelect={(id) => setDecommission(d.id, { kind: id as DecommissionKind })}
+                  ariaLabel="Kind"
+                  hideDefaultOption
+                  noContainer
+                  size="sm"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => removeDecommission(d.id)}
+                  aria-label="Remove material"
+                  className="h-8 w-8 max-md:min-h-touch max-md:min-w-touch p-0 text-muted-foreground hover:text-destructive justify-self-end"
+                >
+                  ×
+                </Button>
+              </div>
+              <div className="grid grid-cols-1 @[560px]:grid-cols-3 gap-2 items-center">
+                <Input
+                  type="date"
+                  value={d.retiredDate}
+                  onChange={(e) => setDecommission(d.id, { retiredDate: e.target.value })}
+                  aria-label="Retired date"
+                  className="text-xs"
+                />
+                <Input
+                  value={d.owner}
+                  onChange={(e) => setDecommission(d.id, { owner: e.target.value })}
+                  placeholder="Owner role"
+                  aria-label="Owner"
+                  className="text-xs"
+                />
+                <FilterDropdown
+                  items={[...DECOMMISSION_METHODS]}
+                  selectedId={d.method}
+                  onSelect={(id) => setDecommission(d.id, { method: id })}
+                  ariaLabel="Destruction method"
+                  hideDefaultOption
+                  noContainer
+                  size="sm"
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground pt-1">
                 <label className="flex items-center gap-1.5">
                   <input
                     type="checkbox"
@@ -721,16 +754,6 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
                   </label>
                 )}
               </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => removeDecommission(d.id)}
-                aria-label="Remove material"
-                className="h-8 w-8 max-md:min-h-touch max-md:min-w-touch p-0 text-muted-foreground hover:text-destructive justify-self-end"
-              >
-                ×
-              </Button>
             </div>
           ))}
         </div>

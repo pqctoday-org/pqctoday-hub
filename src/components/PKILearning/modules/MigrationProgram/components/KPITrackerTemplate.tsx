@@ -580,14 +580,14 @@ export const KPITrackerTemplate: React.FC<KPITrackerTemplateProps> = ({ roadmapO
           summary={`Start year set to ${effectiveRoadmapOutput.earliestYear} from your roadmap (earliest milestone, ${roadmapOutput ? 'Step 1' : 'last Roadmap Builder export'}). Adjust below if needed.`}
         />
       )}
-      <div className="glass-panel p-4">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div className="flex-1">
+      <div className="glass-panel @container p-4">
+        <div className="flex flex-col @[840px]:flex-row items-start @[840px]:items-center justify-between gap-3">
+          <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-foreground">Planning inputs and scope</p>
             <p className="text-xs text-muted-foreground">
               Selected Migrate products can prefill catalogue-based vendor measures. Enter your
-              organization's progress, compliance closure and pace values yourself. Catalogue status
-              is not proof that a product has been deployed or a gap closed.
+              organization&apos;s progress, compliance closure and pace values yourself. Catalogue
+              status is not proof that a product has been deployed or a gap closed.
             </p>
           </div>
           <KpiPersonaSelector value={activePersona} onChange={setPersonaOverride} />

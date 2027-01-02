@@ -752,10 +752,10 @@ describe('useModuleStore', () => {
     useModuleStore.getState().addExecutiveDocument(doc1)
     useModuleStore.getState().addExecutiveDocument(doc2)
     const docs = useModuleStore.getState().artifacts.executiveDocuments ?? []
-    // Should replace, not append — only 1 doc with the latest data
+    // Should update in place with stable canonical id, not append
     expect(docs).toHaveLength(1)
     expect(docs[0].title).toBe('Scorecard v2')
-    expect(docs[0].id).toBe('scorecard-v2')
+    expect(docs[0].id).toBe('scorecard-v1')
   })
 
   it('handles beforeunload event to save to localStorage', () => {
