@@ -132,7 +132,7 @@ test.describe('Simulation navigation (desktop) — 09-28 remediation', () => {
   }) => {
     await seed(page)
     await openBoard(page)
-    await page.getByRole('button', { name: '▶ Play' }).click()
+    await page.getByRole('button', { name: '▶ Guided tour' }).click()
     const chooser = page.getByRole('dialog', { name: /Choose how to play/i })
     await expect(chooser).toBeVisible()
     // Full Migration Journey opens on the one-time scenario card.

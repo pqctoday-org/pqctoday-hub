@@ -27,12 +27,21 @@ function isQuotaError(e: unknown): boolean {
   )
 }
 
+let failedWrites = 0
+
+/**
+ * How many writes this page has dropped. Persist writes are synchronous, so a caller that compares
+ * the number before and after a save knows whether that save reached the browser's storage.
+ */
+export const failedStorageWrites = () => failedWrites
+
 const guardedLocalStorage: StateStorage = {
   getItem: (name) => localStorage.getItem(name),
   setItem: (name, value) => {
     try {
       localStorage.setItem(name, value)
     } catch (e) {
+      failedWrites += 1
       if (isQuotaError(e)) {
         console.error(
           `Storage quota exceeded while saving "${name}" — this change was not persisted. ` +

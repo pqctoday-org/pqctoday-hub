@@ -522,7 +522,7 @@ describe('SimulationView — unified PLAY modal', () => {
 
   it('clicking ▶ PLAY opens the modal with all 3 scopes visible', () => {
     renderPage()
-    fireEvent.click(screen.getByRole('button', { name: /^▶ Play$/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^▶ Guided tour$/ }))
     expect(screen.getByRole('dialog', { name: /choose how to play/i })).toBeInTheDocument()
     expect(screen.getByText('Executive Overview')).toBeInTheDocument()
     expect(screen.getByText('Full Migration Journey')).toBeInTheDocument()
@@ -531,7 +531,7 @@ describe('SimulationView — unified PLAY modal', () => {
 
   it('with no persona set, Full Migration Journey is the recommended default', () => {
     renderPage()
-    fireEvent.click(screen.getByRole('button', { name: /^▶ Play$/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^▶ Guided tour$/ }))
     const dialog = screen.getByRole('dialog', { name: /choose how to play/i })
     const journeyCard = within(dialog).getByText('Full Migration Journey').closest('div')!
     expect(within(journeyCard).getByText(/recommended for you/i)).toBeInTheDocument()
@@ -540,7 +540,7 @@ describe('SimulationView — unified PLAY modal', () => {
   it('a business persona (executive) recommends Executive Overview instead', () => {
     usePersonaStore.getState().setPersona('executive')
     renderPage()
-    fireEvent.click(screen.getByRole('button', { name: /^▶ Play$/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^▶ Guided tour$/ }))
     const dialog = screen.getByRole('dialog', { name: /choose how to play/i })
     const execCard = within(dialog).getByText('Executive Overview').closest('div')!
     expect(within(execCard).getByText(/recommended for you/i)).toBeInTheDocument()
@@ -552,7 +552,7 @@ describe('SimulationView — unified PLAY modal', () => {
   it('a technical persona (developer) recommends Full Migration Journey', () => {
     usePersonaStore.getState().setPersona('developer')
     renderPage()
-    fireEvent.click(screen.getByRole('button', { name: /^▶ Play$/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^▶ Guided tour$/ }))
     const dialog = screen.getByRole('dialog', { name: /choose how to play/i })
     const journeyCard = within(dialog).getByText('Full Migration Journey').closest('div')!
     expect(within(journeyCard).getByText(/recommended for you/i)).toBeInTheDocument()

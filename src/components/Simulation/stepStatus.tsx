@@ -19,11 +19,14 @@ export function RecurrenceProgressBanner({
   quarters,
   needed,
   currentQuarter,
+  onEndQuarter,
 }: {
   /** Distinct run quarters this artifact has been saved in. */
   quarters: readonly string[]
   needed: number
   currentQuarter: string
+  /** Given where the learner can act on it: the way to the next quarter, offered once this one is saved. */
+  onEndQuarter?: () => void
 }) {
   const have = quarters.length
   const done = have >= needed
@@ -46,6 +49,18 @@ export function RecurrenceProgressBanner({
       </span>
       {have > 0 && <span className="text-muted-foreground"> ({quarters.join(', ')})</span>}
       <span className="block text-muted-foreground">{next}</span>
+      {onEndQuarter && !done && savedThisQuarter && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={onEndQuarter}
+          data-testid="recurrence-end-quarter"
+          className="mt-1.5 h-auto px-2.5 py-1 type-small font-bold"
+        >
+          End quarter →
+        </Button>
+      )}
     </div>
   )
 }

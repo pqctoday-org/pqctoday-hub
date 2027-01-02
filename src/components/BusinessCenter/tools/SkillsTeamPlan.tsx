@@ -376,7 +376,9 @@ export const SkillsTeamPlan: React.FC<{
           <p className="text-sm">
             {assessment.status === 'ready'
               ? 'Save or export the current role allocations, total and sourcing choices.'
-              : 'Correct the inputs to enable saving and export.'}
+              : Number.isInteger(Number(state.estateInstances)) && Number(state.estateInstances) > 0
+                ? `Save is off until this is fixed: ${assessment.reason}`
+                : 'Save is off until the Estate-size estimate at the top has a whole number above 0. Type one there, or press Load sample.'}
           </p>
         </ExportableArtifact>
       </fieldset>

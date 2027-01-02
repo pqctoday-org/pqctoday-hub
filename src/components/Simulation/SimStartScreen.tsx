@@ -99,6 +99,8 @@ function ChoiceBody({
 export function SimStartScreen({
   persona,
   phaseCount,
+  taskCount,
+  firstGoalTaskCount,
   introMinutes,
   overviewMinutes,
   hasReport,
@@ -109,6 +111,9 @@ export function SimStartScreen({
 }: {
   persona: PersonaId | null
   phaseCount: number
+  /** Every task in the game, and the tasks up to the first win screen (all phases cleared). */
+  taskCount?: number
+  firstGoalTaskCount?: number
   introMinutes: number
   overviewMinutes: number
   hasReport: boolean
@@ -182,6 +187,12 @@ export function SimStartScreen({
             A planning exercise with illustrative data. It does not scan or verify your
             organization.
           </p>
+          {taskCount !== undefined && firstGoalTaskCount !== undefined && (
+            <p className="mt-1" data-testid="sim-start-size">
+              A long game: {phaseCount} phases, about {taskCount} tasks. Clearing every phase, the
+              first finish line, takes about {firstGoalTaskCount}. Progress is saved on this device.
+            </p>
+          )}
           <Expander compact title="More">
             <div className="space-y-2" data-testid="sim-landing-length">
               <p>

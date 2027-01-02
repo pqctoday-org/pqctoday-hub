@@ -1179,6 +1179,12 @@ function VendorWorksheet({
         <p className="text-sm text-muted-foreground">
           Export the scorecard above as a shareable document. Includes observability tooling notes.
         </p>
+        {weightedTotal === null && !savedInputs && (
+          <p role="status" className="mt-2 text-sm font-semibold text-status-warning">
+            Save appears here once at least one dimension has a score. Open a dimension above and
+            set its slider (zero counts).
+          </p>
+        )}
       </ExportableArtifact>
     </div>
   )

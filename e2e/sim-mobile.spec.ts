@@ -178,7 +178,9 @@ async function passAnyOpenQuiz(page: Page): Promise<void> {
 async function pickCorrect(page: Page, decide: Locator): Promise<boolean> {
   const outcomeShown = async () =>
     (await decide.getByText('Right call', { exact: false }).count()) > 0 ||
-    (await decide.getByTestId('wrong-pick-continue').count()) > 0
+    (await decide.getByTestId('wrong-pick-continue').count()) > 0 ||
+    // A later task of a step already decided: the question is not asked again.
+    (await decide.getByTestId('decision-carried').count()) > 0
   if (await outcomeShown()) return true
   for (const letter of ['A', 'B', 'C']) {
     const btn = decide.locator(`button[aria-label^="Option ${letter}:"]`)
@@ -388,7 +390,12 @@ test.describe('Simulation — phone play (iPhone 13)', () => {
 
     // Always pick option A; within a few steps one of them is a trap.
     let sawWrong = false
-    for (let i = 0; i < 10 && !sawWrong; i++) {
+    for (let i = 0; i < 20 && !sawWrong; i++) {
+      // A later task of a step already decided asks no question: do the task and go on.
+      if (await decide.getByTestId('decision-carried').count()) {
+        expect(await completeOneStep(page, decide)).not.toBe('stuck')
+        continue
+      }
       const before = await counter()
       await decide.locator('button[aria-label^="Option A:"]').click()
       await page.waitForTimeout(250)
@@ -695,8 +702,15 @@ test.describe('Simulation — phone decisions', () => {
     await openSimulation(page)
     const decide = await openPhase(page, 'Discovery & Inventory')
     const bar = decide.getByRole('button', { name: '← Overview' })
-    for (let i = 0; i < 4; i++) {
+    let picks = 0
+    for (let i = 0; i < 25 && picks < 4; i++) {
+      // Only the first task of a step asks its question; later tasks go straight to the work.
+      if (await decide.getByTestId('decision-carried').count()) {
+        expect(await completeOneStep(page, decide)).not.toBe('stuck')
+        continue
+      }
       await decide.locator('button[aria-label^="Option "]').last().click()
+      picks += 1
       const outcome = decide.getByTestId('decision-outcome')
       await expect(outcome).toBeFocused()
       const firstLine = outcome.getByText(/✓ Right call|✕ Common failure/).first()
@@ -707,8 +721,8 @@ test.describe('Simulation — phone decisions', () => {
         .poll(async () => (await firstLine.boundingBox())!.y)
         .toBeGreaterThanOrEqual(barBox.y + barBox.height)
       expect(await completeOneStep(page, decide)).not.toBe('stuck')
-      await expect(outcome).toHaveCount(0)
     }
+    expect(picks).toBe(4)
   })
 
   test('the closing target leads to the connection choices and back', async ({ page }) => {

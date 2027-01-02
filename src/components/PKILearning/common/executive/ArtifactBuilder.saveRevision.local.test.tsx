@@ -50,7 +50,7 @@ describe('ArtifactBuilder caller-owned save inputs', () => {
         saveRevision="rules-one"
       />
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Save(d ✓)?$/ }))
     expect(onExport).toHaveBeenCalledTimes(1)
     const payload = onExport.mock.lastCall?.[0]
     view.rerender(
@@ -61,10 +61,10 @@ describe('ArtifactBuilder caller-owned save inputs', () => {
         saveRevision="rules-two"
       />
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Save(d ✓)?$/ }))
     expect(onExport).toHaveBeenCalledTimes(2)
     expect(onExport.mock.lastCall?.[0]).toEqual(payload)
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Save(d ✓)?$/ }))
     expect(onExport).toHaveBeenCalledTimes(2)
   })
 
@@ -72,9 +72,9 @@ describe('ArtifactBuilder caller-owned save inputs', () => {
     const first = vi.fn(),
       second = vi.fn()
     const view = render(<ArtifactBuilder title="Sample" sections={sections} onExport={first} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Save(d ✓)?$/ }))
     view.rerender(<ArtifactBuilder title="Sample" sections={sections} onExport={second} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Save(d ✓)?$/ }))
     expect(first).toHaveBeenCalledTimes(1)
     expect(second).not.toHaveBeenCalled()
   })

@@ -205,9 +205,21 @@ interface DecisionCard {
  */
 export function nextStepText(kind: StepKind, onPhone: boolean): string {
   if (kind === 'measure')
-    return `Next: meet the target shown ${onPhone ? 'below' : 'above'}. The step completes when the run reaches it.`
-  if (!onPhone)
-    return 'Next: open the unlocked resource above to complete this step and earn credit before ending the quarter.'
+    return `Next: meet the target shown ${onPhone ? 'below' : 'under the options'}. The step completes when the run reaches it.`
+  if (!onPhone) {
+    switch (kind) {
+      case 'learn':
+        return 'Next: open the lesson shown under the options, then press “Mark complete” in the bar at the top.'
+      case 'activity':
+        return 'Next: open the tool shown under the options and press Save. Saving completes the task.'
+      case 'architecture':
+        return 'Next: open the architecture shown under the options and choose a pattern for the connections.'
+      case 'recurrence':
+        return 'Next: this check is repeated in a later quarter. Follow the note under the options.'
+      default:
+        return 'Next: open the task shown under the options, then press “Mark complete” in the bar at the top.'
+    }
+  }
   switch (kind) {
     case 'learn':
       return 'Next: open the lesson below, then mark it complete.'
@@ -224,6 +236,64 @@ export function nextStepText(kind: StepKind, onPhone: boolean): string {
     default:
       return 'Next: open the resource below. Opening it completes the step.'
   }
+}
+
+/** Where the current task sits: the tasks of this framework step and what is still open. */
+export interface DecisionProgress {
+  /** Every task of the current framework step, in order. */
+  tasks: { label: string; kind: StepKind; done: boolean; current: boolean }[]
+  /** Tasks still open in the level being worked on (this step's and the others'). */
+  leftInLevel: number
+  /** Tasks still open before the phase counts as cleared; 0 once it is. */
+  leftToClear: number
+}
+
+/** "Task 2 of 7" and what is left, then the tasks themselves: the answer to "what is missing". */
+export function TaskProgress({ progress, level }: { progress: DecisionProgress; level: number }) {
+  const { tasks, leftInLevel, leftToClear } = progress
+  const at = tasks.findIndex((t) => t.current)
+  const plural = (n: number) => `${n} task${n === 1 ? '' : 's'}`
+  return (
+    <div
+      data-testid="task-progress"
+      className="rounded-md border border-border bg-card px-2.5 py-2"
+    >
+      <p className="type-small font-bold text-foreground">
+        Task {at + 1} of {tasks.length} in this step
+      </p>
+      <p className="type-small text-muted-foreground">
+        {plural(leftInLevel)} left to reach Level {level} ({MATURITY_LEVEL_NAMES[level]})
+        {leftToClear > 0
+          ? ` · ${plural(leftToClear)} left to clear this phase`
+          : ' · phase cleared'}
+      </p>
+      <ol className="mt-1.5 flex flex-col gap-0.5">
+        {tasks.map((t, i) => (
+          <li
+            key={`${t.label}-${i}`}
+            aria-current={t.current ? 'step' : undefined}
+            className={`flex items-start gap-1.5 type-small ${
+              t.current
+                ? 'font-bold text-foreground'
+                : t.done
+                  ? 'text-muted-foreground'
+                  : 'text-foreground'
+            }`}
+          >
+            <span aria-hidden className={`w-4 shrink-0 ${t.done ? 'text-success' : ''}`}>
+              {t.done ? '✓' : t.current ? '▸' : '○'}
+            </span>
+            <span className="min-w-0 flex-1">
+              {t.label}
+              <span className="sr-only">
+                {t.done ? ' (done)' : t.current ? ' (current task)' : ' (to do)'}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
 }
 
 export function DecisionSection({
@@ -252,7 +322,11 @@ export function DecisionSection({
   onShowProgress,
   note,
   activityAlreadyDecided,
+  activityDecidedWrong,
   revealOutcome = false,
+  progress,
+  nextPhase,
+  runFinished = false,
 }: {
   phaseId: PhaseId
   ctx: MoveCtx
@@ -296,6 +370,8 @@ export function DecisionSection({
   wrongPickCostQuarters?: number
   /** True when the player already answered this activity's decision correctly in this run. */
   activityAlreadyDecided?: boolean
+  /** The step's question was answered wrong: show the sound move, not "your call". */
+  activityDecidedWrong?: boolean
   /** W3 — the run seed. Option order is shuffled deterministically from this
    *  plus the step's own identity, so the correct answer is neither always in
    *  slot A nor a function of the visible step counter, and the order is stable
@@ -319,6 +395,12 @@ export function DecisionSection({
    *  the step's control under it. The options fill a phone, so the result landed below the
    *  fold. An answer restored from a saved run does not scroll. */
   revealOutcome?: boolean
+  /** The tasks of the current step and what is left in the level and the phase. */
+  progress?: DecisionProgress
+  /** The next phase with open tasks, offered once this phase has nothing left. */
+  nextPhase?: { name: string; onGo: () => void } | null
+  /** Every phase is complete: say so in place of a next phase. */
+  runFinished?: boolean
 }) {
   // W3: the persisted attempt is the source of truth, but the component also
   // holds its own submitted-pick so single-attempt semantics survive even
@@ -362,7 +444,7 @@ export function DecisionSection({
     .map((x) => ({ title: x.m.label, why: x.res.outcome }))
   const pool = [...ctxTraps, ...pitfalls]
 
-  // Phase fully cleared — nothing left to do.
+  // Phase fully cleared — nothing left to do here, so point at what is next.
   if (!nextMove) {
     return (
       <div className="mb-4 rounded-lg border border-success bg-success/10 p-3">
@@ -370,6 +452,20 @@ export function DecisionSection({
         <div className="mt-0.5 type-small font-bold text-foreground">
           Scenario progress complete{gate ? ` — sample Gate ${gate.id}` : ''}.
         </div>
+        {nextPhase ? (
+          <Button
+            type="button"
+            onClick={nextPhase.onGo}
+            data-testid="next-phase"
+            className="mt-2 h-auto min-h-touch whitespace-normal px-4 py-2 text-left"
+          >
+            Next phase: {nextPhase.name} →
+          </Button>
+        ) : runFinished ? (
+          <div className="mt-1 type-small text-foreground" data-testid="run-finished-note">
+            Every phase is complete. There is nothing left to play in this run.
+          </div>
+        ) : null}
       </div>
     )
   }
@@ -413,6 +509,8 @@ export function DecisionSection({
         ? insertAt
         : null
   const chosenCard = chosen != null ? (cards[chosen] ?? null) : null
+  // The decision was made on an earlier task of this step: the question is not asked again.
+  const carriedOver = !attempt && localPick?.key !== attemptKey && !!activityAlreadyDecided
   const step = nextMove.step
   // Keep one focused next-resource action in Decide (while activityAlreadyDecided skips
   // re-asking the identical A/B/C decision for subsequent resources in the same activity).
@@ -444,7 +542,7 @@ export function DecisionSection({
           </span>
           <span className="shrink-0 font-mono text-sim-micro text-primary">open here →</span>
         </Button>
-      ) : canResolveDeepLink(s.to) ? (
+      ) : s.kind === 'architecture' && renderCompletion ? null : canResolveDeepLink(s.to) ? (
         <Link
           to={s.to}
           onClick={() => {
@@ -487,7 +585,19 @@ export function DecisionSection({
   // same control sits with the sound move in the outcome, which says why it is the way forward.
   const showStepAction = chosenCard != null && chosenCard.correct
 
-  const options = (
+  const options = carriedOver ? (
+    <div
+      data-testid="decision-carried"
+      className="rounded-lg border border-success/40 bg-success/5 px-3 py-2"
+    >
+      <div className="font-mono text-sim-micro font-extrabold text-success">
+        {activityDecidedWrong ? 'The sound move for this step' : '✓ Your call for this step'}
+      </div>
+      <div className="type-small font-semibold leading-snug text-foreground">
+        {correctCard.label}
+      </div>
+    </div>
+  ) : (
     <div className={chosenCard ? 'grid gap-2' : 'grid gap-2 sm:grid-cols-3'}>
       {cards.map((c, i) => {
         const picked = chosen === i
@@ -549,7 +659,7 @@ export function DecisionSection({
     chosenCard && chosenCard.correct ? (
       <div className="rounded-lg border border-success bg-success/10 p-3">
         <div className="font-mono text-sim-micro font-extrabold text-success">
-          ✓ Right call — {chosenCard.detail}
+          {carriedOver ? '▸ Next task' : '✓ Right call'} — {chosenCard.detail}
         </div>
         <div className="mt-1 type-small leading-snug text-foreground">
           {nextStepText(step.kind, revealOutcome)}
@@ -578,7 +688,7 @@ export function DecisionSection({
             player is already over the line — felt, not a flashcard. */}
         {ctx.over > 0 && (
           <div className="mt-1 type-small font-semibold leading-snug text-destructive">
-            In your scenario: you&apos;re already {ctx.over}y over the Mosca line — a misstep here
+            In your scenario, there is already less time than the migration needs. A misstep here
             keeps {ctx.sector.label.toLowerCase()} data exposed past Q-Day.
           </div>
         )}
@@ -634,7 +744,7 @@ export function DecisionSection({
       {/* Block 10, the workbench: the options are the controls, the step the pick opens is the run
           bar, and what the pick means is the instrument. */}
       <Workbench
-        title="Next move — pick the right play"
+        title={carriedOver ? 'Next task — same step' : 'Next move — pick the right play'}
         controls={
           <>
             <span className="font-mono text-sim-micro font-bold text-muted-foreground">
@@ -665,6 +775,7 @@ export function DecisionSection({
             {nextMove.act.do && (
               <p className="type-small leading-snug text-muted-foreground">{nextMove.act.do}</p>
             )}
+            {progress && <TaskProgress progress={progress} level={nextMove.band.level} />}
             {note && (
               <div className="rounded-md border border-warning/40 bg-warning/5 px-2.5 py-1.5 type-small leading-snug text-foreground">
                 {note}
@@ -764,9 +875,16 @@ export function QuarterReport({
           <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="rounded-xl border border-border bg-card p-3">
               <Eyebrow>Q-Day horizon</Eyebrow>
-              <div className="mt-0.5 type-stat text-destructive">{report.clockTo}y left</div>
+              <div className="mt-0.5 type-stat text-destructive">
+                {report.clockTo < 0
+                  ? `${Math.abs(report.clockTo)}y past the horizon`
+                  : `${report.clockTo}y left`}
+              </div>
               <div className="type-small text-muted-foreground">
-                −{drift}y this quarter · over by {report.over}y
+                −{drift}y this quarter
+                {report.over > 0 &&
+                  ` · migrating and keeping data secret need ${report.over}y more than that`}
+                {report.clockTo < 0 && ' · the run continues: finish the remaining phases'}
               </div>
             </div>
             <div className="rounded-xl border border-border bg-card p-3">

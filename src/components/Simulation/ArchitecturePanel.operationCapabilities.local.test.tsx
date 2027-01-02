@@ -39,7 +39,7 @@ describe('Actual desktop operation-specific decisions', () => {
     })
     render(<ArchitecturePanel size="small" country="US" p5Frac={1} />)
     expect(
-      screen.getByText(/1\/6 links planned · 1 eligible choices · 2\/2 unlocked/)
+      screen.getByText(/1 of 2 links decided · 1\/6 earning credit · 2 unlocked/)
     ).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: /^Migrate$/ })).toHaveLength(1)
     expect(screen.getByText(/cdn: key establishment unknown/)).toBeVisible()
@@ -64,13 +64,13 @@ describe('Actual desktop operation-specific decisions', () => {
     signingOnly()
     const { rerender } = render(<ArchitecturePanel size="small" country="US" p5Frac={0.5} />)
     expect(
-      screen.getByText(/1\/6 links planned · 1 eligible choices · 1\/2 unlocked/)
+      screen.getByText(/1 of 2 links decided · 1\/6 earning credit · 1 unlocked/)
     ).toBeInTheDocument()
     Object.assign(SCENARIO_OPERATION_CASES.small, { [key]: original })
     rerender(<ArchitecturePanel size="small" country="US" p5Frac={0.5} />)
     expect(screen.getByTestId('arch-overcapacity')).toBeInTheDocument()
     expect(
-      screen.getByText(/0\/6 links planned · 2 eligible choices · 1\/3 unlocked/)
+      screen.getByText(/2 of 3 links decided · 0\/6 earning credit · 1 unlocked/)
     ).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Diagram' }))
     expect(screen.getByTestId('operation-diagram')).not.toHaveTextContent('✓ migrated')

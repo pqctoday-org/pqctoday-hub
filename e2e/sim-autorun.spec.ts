@@ -83,7 +83,7 @@ test('PLAY → Executive Overview starts the narrated run with working transport
 
   // PLAY opens the unified choice modal; it must name ALL FOUR modes —
   // the three narrated scopes AND interactive board play (07-29 U-H1).
-  await page.getByRole('button', { name: '▶ PLAY' }).click()
+  await page.getByRole('button', { name: '▶ Guided tour' }).click()
   const modal = page.getByRole('dialog', { name: /Choose how to play/i })
   await expect(modal).toBeVisible()
   await expect(modal.getByText('Executive Overview')).toBeVisible()

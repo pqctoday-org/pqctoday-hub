@@ -21,7 +21,10 @@ import {
   KPI_PERSONA_LABELS,
   type ScorecardObservation,
 } from '@/components/PKILearning/common/executive'
-import { CompleteStepAction } from '@/components/PKILearning/common/CompleteStepAction'
+import {
+  ARTIFACT_STORE_NAME,
+  useOpenCommandCenter,
+} from '@/components/PKILearning/common/executive/artifactDownload'
 import { CollapsibleSection } from '@/components/ui/CollapsibleSection'
 import { MarkdownView } from '@/components/ui/MarkdownView'
 import type { KpiPersonaId } from '@/data/kpiCatalog'
@@ -295,6 +298,8 @@ export const KPIDashboardBuilder: React.FC<KPIDashboardBuilderProps> = ({ policy
   // stays as a convenience, but there's now a visible button + feedback (R3).
   const [wasSaved, setWasSaved] = useState(false)
   const [dirtySinceSave, setDirtySinceSave] = useState(false)
+  const [savedAt, setSavedAt] = useState<number | null>(null)
+  const openCommandCenter = useOpenCommandCenter()
 
   const scheduleSave = useCallback(() => {
     setDirtySinceSave(true)
@@ -343,6 +348,7 @@ export const KPIDashboardBuilder: React.FC<KPIDashboardBuilderProps> = ({ policy
       // Artifact save still succeeds when browser storage is unavailable.
     }
     setWasSaved(true)
+    setSavedAt(Date.now())
     setDirtySinceSave(false)
   }, [persistScorecard, dimensions, activePersona, originalSavedInputs])
 
@@ -463,13 +469,6 @@ export const KPIDashboardBuilder: React.FC<KPIDashboardBuilderProps> = ({ policy
           above. Weights adapt to the selected persona lens.
         </p>
         <div className="flex max-w-full flex-wrap items-center gap-2">
-          <CompleteStepAction
-            recordsArtifact
-            saved={wasSaved}
-            editedSinceSave={wasSaved && dirtySinceSave}
-            onClick={handleSaveNow}
-            dataWorkshopTarget="kpi-dashboard-save"
-          />
           <KpiPersonaSelector value={activePersona} onChange={setPersonaOverride} />
         </div>
       </div>
@@ -532,6 +531,15 @@ export const KPIDashboardBuilder: React.FC<KPIDashboardBuilderProps> = ({ policy
         initialWeights={scorecardSeed.weights}
         allowWeightEditing={true}
         showExport={true}
+        exportSave={{
+          onSave: handleSaveNow,
+          saveTarget: 'kpi-dashboard-save',
+          saved:
+            wasSaved && savedAt !== null
+              ? { store: ARTIFACT_STORE_NAME, at: savedAt, onOpen: openCommandCenter }
+              : undefined,
+          editedSinceSave: wasSaved && dirtySinceSave,
+        }}
         exportFilename={`pqc-governance-kpi-${activePersona}`}
         exportFormats={['markdown', 'csv', 'pdf']}
         includeTargetsInExport={true}

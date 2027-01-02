@@ -26,8 +26,16 @@ describe('nextStepText', () => {
     expect(new Set(KINDS.map((k) => nextStepText(k, true))).size).toBe(KINDS.length)
   })
 
-  it('keeps the board’s wording, and does not ask to open a target', () => {
-    expect(nextStepText('learn', false)).toContain('open the unlocked resource above')
+  it.each(KINDS)('on the board, "%s" points under the options, never above', (kind) => {
+    const text = nextStepText(kind, false)
+    expect(text).toMatch(/^Next: /)
+    expect(text).toContain('under the options')
+    expect(text).not.toContain('above')
+  })
+
+  it('on the board, says what finishes the task, and does not ask to open a target', () => {
+    expect(nextStepText('learn', false)).toContain('Mark complete')
+    expect(nextStepText('activity', false)).toContain('Save')
     expect(nextStepText('measure', false)).not.toContain('open')
   })
 })
