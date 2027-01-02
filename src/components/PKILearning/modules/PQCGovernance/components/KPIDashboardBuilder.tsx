@@ -23,6 +23,7 @@ import {
 } from '@/components/PKILearning/common/executive'
 import { CompleteStepAction } from '@/components/PKILearning/common/CompleteStepAction'
 import { CollapsibleSection } from '@/components/ui/CollapsibleSection'
+import { Expander } from '@/components/grammar'
 import { MarkdownView } from '@/components/ui/MarkdownView'
 import type { KpiPersonaId } from '@/data/kpiCatalog'
 import { KPI_PERSONAS, buildDimensions } from '@/data/kpiCatalog'
@@ -227,14 +228,26 @@ export const KPIDashboardBuilder: React.FC<KPIDashboardBuilderProps> = ({ policy
   const observationsRef = useRef<Record<string, ScorecardObservation>>(
     savedInputs?.observations ?? {}
   )
-  const [snapshotCount, setSnapshotCount] = useState(() => {
+  const [snapshots, setSnapshots] = useState<KpiSnapshot[]>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(SNAPSHOT_KEY) ?? '[]') as unknown
-      return Array.isArray(saved) ? saved.length : 0
+      return Array.isArray(saved) ? (saved as KpiSnapshot[]) : []
     } catch {
-      return 0
+      return []
     }
   })
+  const snapshotCount = snapshots.length
+  const [liveState, setLiveState] = useState<{
+    scores: Record<string, number>
+    weights: Record<string, number>
+    touched: ReadonlySet<string>
+    origins: Record<string, KpiValueOrigin>
+  }>(() => ({
+    scores: restoredScores ?? {},
+    weights: savedInputs?.weights ?? {},
+    touched: new Set(savedInputs?.touchedIds ?? []),
+    origins: restoredKpiValueOrigins(restoredScores, savedInputs?.valueOrigins),
+  }))
   const [trendSummary, setTrendSummary] = useState<string | null>(null)
   useEffect(() => {
     return () => {
@@ -303,6 +316,10 @@ export const KPIDashboardBuilder: React.FC<KPIDashboardBuilderProps> = ({ policy
   }, [persistScorecard])
 
   const handleSaveNow = useCallback(() => {
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current)
+      saveTimerRef.current = null
+    }
     persistScorecard()
     try {
       const parsed = JSON.parse(localStorage.getItem(SNAPSHOT_KEY) ?? '[]') as unknown
@@ -337,8 +354,9 @@ export const KPIDashboardBuilder: React.FC<KPIDashboardBuilderProps> = ({ policy
         valueOrigins: { ...originsRef.current },
         originalSavedInputs,
       })
-      localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(history.slice(0, 12)))
-      setSnapshotCount(Math.min(12, history.length))
+      const trimmed = history.slice(0, 12)
+      localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(trimmed))
+      setSnapshots(trimmed)
     } catch {
       // Artifact save still succeeds when browser storage is unavailable.
     }
@@ -350,6 +368,7 @@ export const KPIDashboardBuilder: React.FC<KPIDashboardBuilderProps> = ({ policy
     (next: { scores: Record<string, number>; origins: Record<string, KpiValueOrigin> }) => {
       scoresRef.current = next.scores
       originsRef.current = next.origins
+      setLiveState((prev) => ({ ...prev, scores: next.scores, origins: next.origins }))
       setScorecardSeed((prev) => ({
         key: prev.key + 1,
         scores: next.scores,
@@ -373,6 +392,7 @@ export const KPIDashboardBuilder: React.FC<KPIDashboardBuilderProps> = ({ policy
   const handleScoreChange = useCallback(
     (scores: Record<string, number>) => {
       scoresRef.current = scores
+      setLiveState((prev) => ({ ...prev, scores }))
       scheduleSave()
     },
     [scheduleSave]
@@ -380,12 +400,14 @@ export const KPIDashboardBuilder: React.FC<KPIDashboardBuilderProps> = ({ policy
 
   const handleTouchedChange = useCallback((ids: Set<string>) => {
     touchedRef.current = ids
+    setLiveState((prev) => ({ ...prev, touched: new Set(ids) }))
   }, [])
 
   // Weight edits must also re-persist (with the latest scores) so saved == on-screen.
   const handleWeightChange = useCallback(
     (weights: Record<string, number>) => {
       weightsRef.current = weights
+      setLiveState((prev) => ({ ...prev, weights }))
       scheduleSave()
     },
     [scheduleSave]
@@ -402,6 +424,28 @@ export const KPIDashboardBuilder: React.FC<KPIDashboardBuilderProps> = ({ policy
     },
     [scheduleSave]
   )
+
+  const unifiedExportMarkdown = useMemo(() => {
+    const effectiveScores = { ...liveState.scores }
+    for (const dimension of dimensions) {
+      if (
+        !dimension.disabled &&
+        dimension.autoScore !== undefined &&
+        effectiveScores[dimension.id] === undefined
+      ) {
+        effectiveScores[dimension.id] = dimension.autoScore
+      }
+    }
+    return buildKpiDashboardMarkdown(
+      dimensions,
+      activePersona,
+      effectiveScores,
+      liveState.weights,
+      observations,
+      liveState.touched,
+      liveState.origins
+    )
+  }, [dimensions, activePersona, observations, liveState])
 
   const lockedDimensions = useMemo(() => dimensions.filter((d) => d.disabled), [dimensions])
   const lockedWeightPct = useMemo(
@@ -483,6 +527,43 @@ export const KPIDashboardBuilder: React.FC<KPIDashboardBuilderProps> = ({ policy
           {trendSummary}
         </p>
       )}
+      {snapshots.length > 0 && (
+        <Expander
+          compact
+          title={`Snapshot history (${snapshots.length})`}
+          className="rounded-lg border border-border bg-card px-3"
+        >
+          <div className="mt-2 overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-border text-left text-muted-foreground">
+                  <th className="py-1.5 pr-3 font-medium">Saved date</th>
+                  <th className="py-1.5 px-2 font-medium">Lens</th>
+                  <th className="py-1.5 pl-2 font-medium">Recorded KPIs</th>
+                </tr>
+              </thead>
+              <tbody>
+                {snapshots.map((snap, idx) => {
+                  const entries = Object.entries(snap.scores ?? {})
+                  return (
+                    <tr key={`${snap.savedAt}-${idx}`} className="border-b border-border/50">
+                      <td className="py-1.5 pr-3 font-mono">
+                        {formatDateStamp(new Date(snap.savedAt))}
+                      </td>
+                      <td className="py-1.5 px-2">
+                        {snap.activePersona ? KPI_PERSONA_LABELS[snap.activePersona] : 'Executive'}
+                      </td>
+                      <td className="py-1.5 pl-2 text-muted-foreground">
+                        {entries.length} KPI value{entries.length === 1 ? '' : 's'}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Expander>
+      )}
 
       <KpiSampleBaselineControl
         loaded={sampleLoaded}
@@ -538,6 +619,7 @@ export const KPIDashboardBuilder: React.FC<KPIDashboardBuilderProps> = ({ policy
         minimumCoverageForOverall={OVERALL_SCORE_MIN_COVERAGE}
         observations={observations}
         onObservationChange={handleObservationChange}
+        customExportMarkdown={unifiedExportMarkdown}
       />
     </div>
   )

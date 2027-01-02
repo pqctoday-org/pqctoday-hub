@@ -6,9 +6,10 @@ import { Button } from '@/components/ui/button'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { ExportableArtifact } from '@/components/PKILearning/common/executive/ExportableArtifact'
+import { rowsToSpreadsheetCsv } from '@/services/export/csvExport'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useModuleStore } from '@/store/useModuleStore'
-import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
+import { useSavedArtifactInputs, useSavedArtifactOutput } from '@/hooks/useSavedArtifactInputs'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { DELAY_COST_PROFILES } from '../data/businessCaseScenarios'
 import {
@@ -178,10 +179,18 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
     [selectedIndustry]
   )
 
+  // Fall back to the last saved Breach Scenario Simulator artifact on the
+  // standalone /business/tools/cost-of-inaction route (where no live prop is passed).
+  const savedBreachOutput = useSavedArtifactOutput<BreachOutput>('breach-scenario')
+  const effectiveBreachOutput = breachOutput ?? savedBreachOutput ?? null
+  const breachFromSavedStore = !breachOutput && Boolean(savedBreachOutput)
+
   // Only trust the Breach Simulator's figures when it ran for THIS industry —
   // otherwise silently mixing industries would misattribute its numbers.
   const chainedFromSimulator =
-    breachOutput && breachOutput.industry === selectedIndustry ? breachOutput : null
+    effectiveBreachOutput && effectiveBreachOutput.industry === selectedIndustry
+      ? effectiveBreachOutput
+      : null
 
   const mandate = useMemo(
     () => deriveIndustryMandate(selectedIndustry, data.country),
@@ -488,6 +497,40 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
     migrationCostRecon,
   ])
 
+  const exportCsv = useMemo(() => {
+    const rows: (string | number)[][] = [
+      [`PQC Cost of Inaction — ${selectedIndustry}`],
+      [
+        'Year',
+        'Migrate Now — Migration (discounted USD)',
+        'Migrate Now — Breach (discounted USD)',
+        'Migrate Now — Consequence (discounted USD)',
+        'Migrate Now — Cumulative NPV (USD)',
+        `Delay ${delayYears} yr — Migration (discounted USD)`,
+        `Delay ${delayYears} yr — Breach (discounted USD)`,
+        `Delay ${delayYears} yr — Consequence (discounted USD)`,
+        `Delay ${delayYears} yr — Cumulative NPV (USD)`,
+        'Incremental Cumulative NPV (USD)',
+      ],
+    ]
+    nowResult.rows.forEach((row, i) => {
+      const delayed = delayedResult.rows[i]
+      rows.push([
+        row.year,
+        Math.round(row.migration),
+        Math.round(row.breach),
+        Math.round(row.penalty),
+        Math.round(row.cumulativeTotal),
+        Math.round(delayed.migration),
+        Math.round(delayed.breach),
+        Math.round(delayed.penalty),
+        Math.round(delayed.cumulativeTotal),
+        Math.round(delayed.cumulativeTotal - row.cumulativeTotal),
+      ])
+    })
+    return rowsToSpreadsheetCsv(rows)
+  }, [selectedIndustry, delayYears, nowResult.rows, delayedResult.rows])
+
   // Every input back at its starting value, for one industry: the Hub sample, or the assessment's own.
   const startFrom = (industry: string) => {
     setSelectedIndustry(industry)
@@ -723,18 +766,21 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
         </div>
       </Expander>
 
-      {breachOutput && (
+      {effectiveBreachOutput && (
         <p className="text-xs text-muted-foreground flex items-center gap-1">
           <Info size={12} className="shrink-0" />
           {chainedFromSimulator ? (
             <>
-              Breach inputs (baseline, harvested data, HNDL exposure) carried over from the Breach
-              Scenario Simulator for {selectedIndustry}.
+              Breach inputs (baseline, harvested data, HNDL exposure) carried over from{' '}
+              {breachFromSavedStore
+                ? 'your saved Breach Scenario Simulator export'
+                : 'the Breach Scenario Simulator'}{' '}
+              for {selectedIndustry}.
             </>
           ) : (
             <>
-              The Breach Scenario Simulator ran for {breachOutput.industry}, not {selectedIndustry}{' '}
-              — using the {selectedIndustry} industry baseline instead.
+              The Breach Scenario Simulator ran for {effectiveBreachOutput.industry}, not{' '}
+              {selectedIndustry} — using the {selectedIndustry} industry baseline instead.
             </>
           )}
         </p>
@@ -1226,8 +1272,9 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
       <ExportableArtifact
         title="Cost of Inaction — Export"
         exportData={exportMarkdown}
+        csvData={exportCsv}
         filename="pqc-cost-of-inaction"
-        formats={['markdown', 'pdf', 'docx']}
+        formats={['markdown', 'csv', 'pdf', 'docx']}
         onExport={() =>
           addExecutiveDocument({
             id: `cost-of-inaction-${Date.now()}`,

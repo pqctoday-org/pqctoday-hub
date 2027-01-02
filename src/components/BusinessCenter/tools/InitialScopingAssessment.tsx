@@ -188,6 +188,7 @@ export function buildMarkdown(s: ScopingState, industry: string): string {
   lines.push('')
   const boundary = scopingBoundary(s.systems)
   const systems = boundary.included
+  const esc = (v: string) => v.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')
   if (systems.length === 0) {
     lines.push('_No systems listed yet._')
   } else {
@@ -195,7 +196,7 @@ export function buildMarkdown(s: ScopingState, industry: string): string {
     lines.push('|---|--------|----------|-------|------------------|')
     systems.forEach((sys, i) =>
       lines.push(
-        `| ${i + 1} | ${sys.name.trim()} | ${sys.priority} | ${sys.ownership} | ${sys.notes.trim() || '—'} |`
+        `| ${i + 1} | ${esc(sys.name.trim())} | ${sys.priority} | ${sys.ownership} | ${esc(sys.notes.trim()) || '—'} |`
       )
     )
   }
@@ -242,7 +243,7 @@ export function buildMarkdown(s: ScopingState, industry: string): string {
     lines.push('')
     lines.push('| Category | Count |')
     lines.push('|----------|-------|')
-    rows.forEach(([label, v]) => lines.push(`| ${label} | ${v.trim()} |`))
+    rows.forEach(([label, v]) => lines.push(`| ${label} | ${esc(v.trim())} |`))
   }
   lines.push('')
 
@@ -514,8 +515,9 @@ export const InitialScopingAssessment: React.FC<{ hideHeader?: boolean }> = ({
         tiles={[
           {
             id: 'systems',
-            label: 'Systems named',
-            value: String(state.systems.filter((x) => x.name.trim()).length),
+            label: 'Systems in scope',
+            value: String(boundary.included.length),
+            hint: boundary.excluded.length > 0 ? `${boundary.excluded.length} excluded` : undefined,
             origin: state.seeded
               ? { word: 'Seeded', from: 'your selection' }
               : { word: state.sample ? 'Sample' : 'Yours' },
@@ -523,7 +525,7 @@ export const InitialScopingAssessment: React.FC<{ hideHeader?: boolean }> = ({
           {
             id: 'prioritised',
             label: 'Systems with a priority',
-            value: String(state.systems.filter((x) => x.priority !== '—').length),
+            value: String(boundary.included.filter((x) => x.priority !== '—').length),
             origin: { word: state.sample ? 'Sample' : 'Yours' },
           },
           {
@@ -850,6 +852,15 @@ export const InitialScopingAssessment: React.FC<{ hideHeader?: boolean }> = ({
             title: `Initial Scoping Assessment — ${formatDateStamp(new Date())}`,
             data: exportMarkdown,
             inputs: state,
+            ...(state.sample
+              ? {}
+              : {
+                  output: {
+                    estateInstances: state.estateInstances.trim(),
+                    unit: 'cryptographic-instances',
+                    inScopeSystemCount: boundary.included.length,
+                  },
+                }),
             createdAt: Date.now(),
           })
         }}

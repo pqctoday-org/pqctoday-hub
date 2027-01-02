@@ -646,11 +646,17 @@ describe('the move changed nothing a page shows', () => {
         id: string
         cswp39SectionRef: string
         cswp39SubSection: string
-      }[])
+        workedExample?: string
+      }[]) {
         if (tool.id === 'crqc-scenario') {
           tool.cswp39SectionRef = '§2.3'
           tool.cswp39SubSection = 'Constant Needs of Transition'
         }
+        if (tool.id === 'vendor-scorecard') {
+          tool.workedExample =
+            'Score two cryptographic library vendors on the same six criteria — PQC Algorithm Support, FIPS 140-3 Validation, Hybrid Mode Support, Crypto Agility, Published PQC Roadmap, SBOM/CBOM Delivery — and compare the totals, with the migrate catalog as the evidence for each score.'
+        }
+      }
     if (key === 'toolsByModuleId')
       for (const entry of snapshot as [string, string[]][])
         if (entry[0] === 'pki-workshop') entry[1] = entry[1].filter((id) => id !== 'hsm-capacity')

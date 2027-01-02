@@ -6,9 +6,11 @@ export const BREACH_INDUSTRIES = [
   'Technology',
   'Telecommunications',
   'Energy & Utilities',
+  'Critical Infrastructure / Energy & OT',
   'Retail & E-Commerce',
   'Aerospace',
   'Automotive',
+  'Manufacturing',
   'Education',
   'Other',
 ]

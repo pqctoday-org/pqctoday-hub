@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
   markSampleReport,
-  GENERAL_POLICY_SAMPLE,
+  policySample,
 } from '@/components/PKILearning/common/executive/toolSamples'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 /* eslint-disable security/detect-object-injection */
@@ -373,7 +373,7 @@ function keyManagementSections(args: BuildArgs): ArtifactSection[] {
           type: 'textarea',
           placeholder: simplified
             ? 'e.g., Private keys must be protected in hardware (HSM) or equivalent; never stored in plaintext.'
-            : 'e.g., Private keys must never be stored in plaintext. HSM or secure enclave required for signing keys. Key wrapping must use AES-256-GCM; use ML-KEM where the wrapping key has to be established between two parties.',
+            : 'e.g., Private keys must never be stored in plaintext. HSM or secure enclave required for signing keys. Key wrapping must use AES-256-KW or AES-256-KWP (NIST SP 800-38F); use ML-KEM where the wrapping key has to be established between two parties.',
         },
         {
           id: 'stateful-sig',
@@ -996,12 +996,11 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
         inputs.originalPolicySnapshot = activeRuleDraft.originalPolicySnapshot
 
       addExecutiveDocument({
-        id: `policy-${activePolicyType}-${Date.now()}`,
+        id: `policy-draft-${activePolicyType}-${Date.now()}`,
         moduleId: 'pqc-governance',
         type: 'policy-draft',
         title: policyLabel,
         data: markdown,
-        // Keyed by policyType so a later restore only rehydrates the matching tab.
         inputs,
         createdAt: Date.now(),
       })
@@ -1093,7 +1092,11 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
       {/* ArtifactBuilder */}
       <ArtifactBuilder
         hasDocumentSeed={seedSources.length > 0}
-        sampleFill={GENERAL_POLICY_SAMPLE}
+        sampleFill={policySample(
+          industry || 'general',
+          'mid-size technology company (US)',
+          activePolicyType
+        )}
         key={activePolicyType}
         saveRevision={JSON.stringify(activeRuleDraft)}
         title={POLICY_TYPES.find((p) => p.id === activePolicyType)?.label || 'Policy'}

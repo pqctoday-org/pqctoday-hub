@@ -10,6 +10,8 @@ export function personaLabel(persona: PersonaId | null): string {
   switch (persona) {
     case 'executive':
       return 'Executive / Board'
+    case 'grc':
+      return 'GRC / Compliance'
     case 'developer':
       return 'Developer'
     case 'architect':
@@ -210,6 +212,8 @@ export function buildTimelineDefault(data: Data, persona: PersonaId): string {
   if (!year) {
     // Persona-specific fallback
     switch (persona) {
+      case 'grc':
+        return 'Governance & compliance roadmap:\n- Phase 1 (Q1-Q2): Map in-scope entities and services to applicable PQC mandates; publish algorithm policy and exception sunset cap.\n- Phase 2 (Q3-Q4): Collect supplier CBOMs (CycloneDX 1.7) and CMVP FIPS 140-3 module evidence; align third-party contract renewals.\n- Phase 3 (Y2+): Track remediation milestones against regulatory buffers with quarterly risk-committee reporting.'
       case 'developer':
         return 'Sprint cadence recommendation:\n- Sprints 1-4: CBOM discovery + hybrid TLS PoC.\n- Sprints 5-12: Library upgrades (OpenSSL/BoringSSL >= PQC-enabled versions), API surface review, test vectors.\n- Sprints 13-24: Rollout behind feature flags + gradual cutover.'
       case 'architect':
@@ -221,10 +225,18 @@ export function buildTimelineDefault(data: Data, persona: PersonaId): string {
     }
   }
   const yearsRemaining = year - new Date().getFullYear()
+  const horizonPhrase =
+    yearsRemaining > 0
+      ? `${yearsRemaining} year${yearsRemaining === 1 ? '' : 's'} out`
+      : yearsRemaining === 0
+        ? 'this calendar year'
+        : `${Math.abs(yearsRemaining)} year${Math.abs(yearsRemaining) === 1 ? '' : 's'} past — verify current enforcement and applicability`
   const base = data.migrationDeadlineBinding
-    ? `${country} has a binding PQC deadline in ${year} (${yearsRemaining} years out).`
-    : `${country}'s next published PQC milestone is ${year} (${yearsRemaining} years out) - a target or guidance date, not a binding deadline; confirm which obligations apply to you.`
+    ? `${country} has a binding PQC deadline in ${year} (${horizonPhrase}).`
+    : `${country}'s next published PQC milestone is ${year} (${horizonPhrase}) - a target or guidance date, not a binding deadline; confirm which obligations apply to you.`
   switch (persona) {
+    case 'grc':
+      return `${base} Recommended governance plan: verify legal/entity scope, set internal policy gates at least 12 months ahead of external milestones, require time-bounded risk acceptance for exceptions, and separate CMVP module validation from CAVP algorithm and runtime handshake evidence.`
     case 'developer':
       return `${base} Recommended cadence: complete library upgrades + hybrid PoC in Year 1; progressive rollout + CBOM automation in Year 2; leave >=12 months for regression and interop testing before the deadline.`
     case 'architect':
@@ -303,6 +315,16 @@ export function buildGovernanceDefault(data: Data, persona: PersonaId): string {
       ]
         .filter(Boolean)
         .join('\n')
+    case 'grc':
+      return [
+        context,
+        'Governance & assurance controls:',
+        '- Policy & RACI: CISO accountable; Compliance/GRC owns obligation mapping and exception register; Crypto Engineering owns technical standards.',
+        '- Exception discipline: maximum 12-24 month sunset date, documented compensating controls, and named risk-acceptance signatory.',
+        '- Evidence scope: keep CycloneDX 1.7 CBOMs (inventory), NIST CAVP validations (algorithm implementation), FIPS 140-3 CMVP certificates (module boundary; FIPS 140-2 Historical Sept 2026), and runtime handshake verification separate.',
+      ]
+        .filter(Boolean)
+        .join('\n')
     case 'architect':
       return [
         context,
@@ -369,6 +391,8 @@ export function buildExecutiveSummaryDefault(data: Data, persona: PersonaId): st
     const level = result?.riskLevel ?? 'significant'
     const industry = data.industry || 'our'
     switch (persona) {
+      case 'grc':
+        return `Our ${industry} environment carries ${level} quantum-risk exposure (${data.riskScore}/100). This brief traces applicable post-quantum obligations, retention and trust-anchor exposure windows, policy and exception controls, and the evidence boundaries required for risk-committee and audit review.`
       case 'developer':
         return `Our ${industry} systems carry ${level} quantum-risk exposure (${data.riskScore}/100). This proposal lays out the engineering work required - library upgrades, API migration, test vector coverage, and hybrid deployment - to reach PQC-ready status without breaking existing integrations.`
       case 'architect':
@@ -381,6 +405,8 @@ export function buildExecutiveSummaryDefault(data: Data, persona: PersonaId): st
   }
 
   switch (persona) {
+    case 'grc':
+      return 'Post-quantum cryptography transition requires traceable obligation mapping, cryptographic policy enforcement, supplier CBOM/FIPS 140-3 assurance, and time-bounded exception governance. This brief structures the controls and evidence needed for risk-committee and audit oversight.'
     case 'developer':
       return 'Post-quantum cryptography migration is an engineering initiative requiring library upgrades (OpenSSL, BoringSSL, WolfSSL), API surface review, and hybrid PQC/classical deployment. This proposal defines the scope, dependencies, and rollout plan.'
     case 'architect':
@@ -396,6 +422,8 @@ export function buildPitchObjective(persona: PersonaId): string {
   switch (persona) {
     case 'executive':
       return 'Secure budget approval, executive sponsorship, and a named governance charter.'
+    case 'grc':
+      return 'Align risk, compliance, legal, and audit stakeholders on PQC obligations, exception rules, and evidence standards.'
     case 'developer':
       return 'Align engineering on scope, dependencies, and a sprint plan for PQC migration.'
     case 'architect':

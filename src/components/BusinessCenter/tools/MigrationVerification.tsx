@@ -443,13 +443,7 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
   return (
     <div className="space-y-4">
       <ToolStartBar
-        loadSample={() =>
-          setState({
-            records: SEED_STATE.records.map((r) => ({ ...r, evidence: emptyEvidence() })),
-            decommissions: SEED_STATE.decommissions.map((d) => ({ ...d })),
-            closure: { ...SEED_STATE.closure, bauOwners: { ...SEED_STATE.closure.bauOwners } },
-          })
-        }
+        loadSample={() => setState(plannedVerificationSample())}
         seedNote="Seed from my assessment creates one verification record per selected Migrate product, at most 8, with empty evidence."
         // One verification record for each product the reader selected on Migrate.
         seedFromAssessment={() =>

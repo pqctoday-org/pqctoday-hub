@@ -91,11 +91,13 @@ export function describeBreachBaselineSource(id: BreachBaselineSourceId | undefi
 export function getIndustryBreachBaselineSourceId(
   industry: string | undefined
 ): BreachBaselineSourceId {
-  if (!industry || industry === 'Other' || !Object.hasOwn(INDUSTRY_BREACH_BASELINES, industry))
+  const resolved =
+    industry === 'Critical Infrastructure / Energy & OT' ? 'Energy & Utilities' : industry
+  if (!resolved || resolved === 'Other' || !Object.hasOwn(INDUSTRY_BREACH_BASELINES, resolved))
     return 'global2026'
-  if (industry === 'Finance & Banking' || industry === 'Energy & Utilities') return 'sector2026'
-  if (industry === 'Healthcare') return 'healthcare2025'
-  if (INDUSTRY_BASELINE_IS_PROXY[industry]) return 'industrial2025'
+  if (resolved === 'Finance & Banking' || resolved === 'Energy & Utilities') return 'sector2026'
+  if (resolved === 'Healthcare') return 'healthcare2025'
+  if (INDUSTRY_BASELINE_IS_PROXY[resolved]) return 'industrial2025'
   return 'sector2025'
 }
 
@@ -123,9 +125,11 @@ export const INDUSTRY_BREACH_BASELINES: Record<string, number> = {
   Technology: 4_790_000, // IBM Technology
   Telecommunications: 3_750_000, // IBM Communications
   'Energy & Utilities': 5_200_000, // IBM Energy, 2026
+  'Critical Infrastructure / Energy & OT': 5_200_000, // alias — IBM Energy, 2026
   'Retail & E-Commerce': 3_540_000, // IBM Retail
   Aerospace: 5_000_000, // proxy — IBM Industrial (no dedicated IBM sector)
   Automotive: 5_000_000, // proxy — IBM Industrial (no dedicated IBM sector)
+  Manufacturing: 5_000_000, // IBM Industrial, historical 2025 assumption
   Education: 3_800_000, // IBM Education
   Other: 4_990_000, // IBM global average, 2026
 }
@@ -134,6 +138,7 @@ export const INDUSTRY_BREACH_BASELINES: Record<string, number> = {
 export const INDUSTRY_BASELINE_IS_PROXY: Record<string, boolean> = {
   Aerospace: true,
   Automotive: true,
+  Manufacturing: true,
 }
 
 /**
@@ -163,9 +168,11 @@ export const INDUSTRY_CLAIM_COST_BASELINES: Record<string, number> = {
   Technology: 876_000, // NetDiligence Technology (N=450)
   Telecommunications: 1_600_000, // NetDiligence Telecommunications (N=21 — thin)
   'Energy & Utilities': 431_000, // NetDiligence Energy (N=62)
+  'Critical Infrastructure / Energy & OT': 431_000, // alias — NetDiligence Energy (N=62)
   'Retail & E-Commerce': 219_000, // NetDiligence Retail (N=623)
   Aerospace: 395_000, // proxy — NetDiligence Manufacturing (N=773)
   Automotive: 395_000, // proxy — NetDiligence Manufacturing (N=773)
+  Manufacturing: 395_000, // NetDiligence Manufacturing (N=773)
   Education: 172_000, // NetDiligence Education (N=277)
   Other: 62_000, // NetDiligence "Other" (N=2,828)
 }
@@ -182,9 +189,11 @@ export const INDUSTRY_CLAIM_COST_SAMPLE_SIZE: Record<string, number> = {
   Technology: 450,
   Telecommunications: 21,
   'Energy & Utilities': 62,
+  'Critical Infrastructure / Energy & OT': 62,
   'Retail & E-Commerce': 623,
   Aerospace: 773,
   Automotive: 773,
+  Manufacturing: 773,
   Education: 277,
   Other: 2828,
 }

@@ -21,7 +21,9 @@ import {
   isAutoRunFillActive,
   isExecutiveBankOverview,
 } from '@/components/Simulation/autorun/autoRunFill'
-import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
+import { useSavedArtifactInputs, useSavedArtifactOutput } from '@/hooks/useSavedArtifactInputs'
+import type { ROIOutput } from '@/components/PKILearning/modules/PQCBusinessCase/types'
+import { formatDateStamp, formatMoney } from '@/lib/format'
 import { ScrollText, Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -30,7 +32,6 @@ import { ExportableArtifact } from '@/components/PKILearning/common/executive/Ex
 import { useModuleStore } from '@/store/useModuleStore'
 import { ROLE_CROSSWALK, type FrameworkRoleId } from '@/data/roleCrosswalk'
 import { FRAMEWORK_PHASES } from '@/data/frameworkPhases'
-import { formatDateStamp } from '@/lib/format'
 
 /** Governance review cadences offered for the SteerCo. */
 const CADENCE_OPTIONS = ['Weekly', 'Bi-weekly', 'Monthly', 'Quarterly'] as const
@@ -109,7 +110,28 @@ export interface CharterState {
   escalationTriggers: string
 }
 
-const todayIso = (): string => new Date().toISOString().slice(0, 10)
+const todayIso = (): string => {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const d = String(now.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+function isValidLocalIsoDate(dateText: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateText)
+  if (!match) return false
+  const y = Number(match[1])
+  const m = Number(match[2])
+  const d = Number(match[3])
+  const local = new Date(y, m - 1, d)
+  return (
+    Number.isFinite(local.getTime()) &&
+    local.getFullYear() === y &&
+    local.getMonth() === m - 1 &&
+    local.getDate() === d
+  )
+}
 
 function mandateReview(state: CharterState): string {
   const missing = [
@@ -120,12 +142,7 @@ function mandateReview(state: CharterState): string {
   ].filter(Boolean)
   if (missing.length) return `Draft. Record ${missing.join(', ')}.`
 
-  const approvalDate = new Date(state.signOffDate)
-  const dateValid =
-    /^\d{4}-\d{2}-\d{2}$/.test(state.signOffDate) &&
-    Number.isFinite(approvalDate.getTime()) &&
-    approvalDate.toISOString().slice(0, 10) === state.signOffDate
-  if (!dateValid || state.signOffDate > todayIso()) {
+  if (!isValidLocalIsoDate(state.signOffDate) || state.signOffDate > todayIso()) {
     return 'Draft. Record the date of the completed approval.'
   }
 
@@ -297,6 +314,8 @@ function sampleCharter(base: CharterState): CharterState {
     budgetMultiYear: 'Phased multi-year program aligned to infrastructure refresh cycles',
     successCriteria:
       'Phase-0 gate passed; board KPI pack baselined (Coverage, Trust, Inventory, Vendors, Agility) with Year-1 targets; CBOM v1 at ≥70% Tier-1 coverage; two hybrid pilots (TLS, VPN) live.',
+    riskAppetiteStatement:
+      'Fictional sample appetite: HNDL — ≤20% of >10-year secrecy traffic on classical-only key exchange by end of 2027, 0% by end of 2029; TNFL — software/firmware signing pipelines migrated to NIST-standardized PQC signatures with dual-signature transition by end of 2028.',
     escalationTriggers:
       'Escalate to SteerCo/Board on: a material change in CRQC timeline estimates; the program running >6 months behind the regulatory buffer; a confirmed vulnerability in a deployed PQC algorithm; a Tier-1 vendor abandoning PQC without an alternative.',
     ...(isExecutiveBankOverview(useSimulationStore.getState().sector) ? DISCOVERY_CHARTER : {}),
@@ -306,6 +325,7 @@ function sampleCharter(base: CharterState): CharterState {
 export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader = false }) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const savedInputs = useSavedArtifactInputs<CharterState>('program-charter')
+  const savedRoiOutput = useSavedArtifactOutput<ROIOutput>('roi-model')
   const [state, setState] = useState<CharterState>(() => {
     const base = blankCharter()
     // Auto-run demo fill: role titles (no invented names) + framework-anchored
@@ -467,7 +487,7 @@ export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
               className="mt-1"
               value={state.sponsorName}
               onChange={(e) => set('sponsorName', e.target.value)}
-              placeholder="e.g. Jane Doe"
+              placeholder="e.g. Chief Information Security Officer (role title)"
             />
           </div>
           <div className="block">
@@ -524,7 +544,7 @@ export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
               className="mt-1"
               value={state.qrpmName}
               onChange={(e) => set('qrpmName', e.target.value)}
-              placeholder="e.g. Sam Lee"
+              placeholder="e.g. Head of Cryptographic Engineering (role title)"
             />
           </div>
         </div>
@@ -602,7 +622,27 @@ export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
       </section>
 
       <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
-        <h3 className="type-block-title">Budget commitment</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="type-block-title">Budget commitment</h3>
+          {savedRoiOutput && savedRoiOutput.totalCostUSD > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                setState((prev) => ({
+                  ...prev,
+                  budgetMultiYear: `${formatMoney(savedRoiOutput.totalCostUSD)} (from saved ROI scenario)`,
+                  budgetYear1:
+                    prev.budgetYear1 ||
+                    `${formatMoney(Math.round(savedRoiOutput.totalCostUSD / 3))} (illustrative Year-1 tranche)`,
+                }))
+              }
+            >
+              Use saved ROI scenario ({formatMoney(savedRoiOutput.totalCostUSD)})
+            </Button>
+          )}
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="block">
             <label

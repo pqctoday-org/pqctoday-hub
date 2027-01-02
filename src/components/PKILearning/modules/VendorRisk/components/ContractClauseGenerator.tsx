@@ -7,7 +7,7 @@ import type { ArtifactSection } from '../../../common/executive'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useAssessmentStore } from '@/store/useAssessmentStore'
-import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
+import { useSavedArtifactInputs, useSavedArtifactOutput } from '@/hooks/useSavedArtifactInputs'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import type { ScorecardOutput } from './VendorScorecardBuilder'
 import {
@@ -481,18 +481,21 @@ export const ContractClauseGenerator: React.FC<ContractClauseGeneratorProps> = (
   // could never be read back, so the read half lands with it. (WS6.)
   const savedFormData =
     useSavedArtifactInputs<Record<string, Record<string, string | string[]>>>('contract-clause')
+  const savedScorecardOutput = useSavedArtifactOutput<ScorecardOutput>('vendor-scorecard')
+  const effectiveScorecardOutput = scorecardOutput ?? savedScorecardOutput ?? null
 
   const handleExport = useCallback(
     (data: Record<string, Record<string, string | string[]>>) => {
+      const isSample = data.__worksheet?.source === 'sample'
       const md = markSampleReport(data, renderContractPreview(data))
       addExecutiveDocument({
-        id: `contract-clause-${Date.now()}`,
+        id: isSample ? 'contract-clause-sample' : `contract-clause-${MODULE_ID}`,
         moduleId: MODULE_ID,
         type: 'contract-clause',
-        title: `PQC Vendor Contract Requirements — ${formatDateStamp(new Date())}`,
+        title: `${isSample ? 'Sample · ' : ''}PQC Vendor Contract Requirements — ${formatDateStamp(new Date())}`,
         data: md,
-        // Persist the raw form so the draft is restorable on remount.
-        inputs: data,
+        // Persist the raw form so the draft is restorable on remount; scope sample loads off user artifacts.
+        inputs: isSample ? { ...data, __artifactScope: 'sample' } : data,
         createdAt: Date.now(),
       })
     },
@@ -518,7 +521,7 @@ export const ContractClauseGenerator: React.FC<ContractClauseGeneratorProps> = (
   // clauses. (The clause sections themselves remain editable.)
   const showHighSeverityHint = vendorDependency === 'heavy-vendor' || vendorDependency === 'mixed'
 
-  const lowReadinessVendors = scorecardOutput?.lowReadinessVendors ?? []
+  const lowReadinessVendors = effectiveScorecardOutput?.lowReadinessVendors ?? []
   const SUPPORTED_DEADLINE_YEARS = new Set(['2027', '2030', '2031', '2035'])
   const seededDeadline =
     migrationDeadlineYear && SUPPORTED_DEADLINE_YEARS.has(String(migrationDeadlineYear))
