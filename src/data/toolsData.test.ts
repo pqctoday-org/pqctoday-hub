@@ -699,9 +699,21 @@ describe('the move changed nothing a page shows', () => {
         cswp39ZoneSubElement?: string
         cswp39SectionRef: string
         cswp39SubSection: string
+        goodAnswer?: string
+        workedExample?: string
       }[]) {
         const patch = cswp39AuditW4[tool.id]
         if (patch) Object.assign(tool, patch)
+        if (tool.id === 'vendor-scorecard') {
+          tool.workedExample =
+            'Score two cryptographic library vendors on the same six criteria — PQC Algorithm Support, FIPS 140-3 Validation, Hybrid Mode Support, Crypto Agility, Published PQC Roadmap, SBOM/CBOM Delivery — and compare the totals, with the migrate catalog as the evidence for each score.'
+        }
+        if (tool.id === 'mti-negotiator') {
+          tool.goodAnswer =
+            'A per-role MTI floor (Signature, KEM/KEX, Hash) that honors your regulatory regime (CNSA 2.0 pure Cat-5 vs ANSSI/BSI mandatory hybrid) and matches the groups both peers actually enable. Confirm the result with a real handshake before deploying.'
+          tool.workedExample =
+            'Select TLS 1.3 with EU regulated (ANSSI / BSI) or US NSS (CNSA 2.0), compare the recommended Signature, KEM and Hash MTI rows against your standards posture, then test shared client/server TLS 1.3 groups (including X25519MLKEM768 or pure MLKEM1024) under your peer fallback rule.'
+        }
       }
     if (key === 'toolsByModuleId')
       for (const entry of snapshot as [string, string[]][])
