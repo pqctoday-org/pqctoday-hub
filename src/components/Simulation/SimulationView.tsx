@@ -3438,7 +3438,9 @@ export function SimulationView() {
                     ? `First finish line: clear all ${LIFECYCLE.length} phases (${
                         runSize.firstGoal - runSize.firstGoalDone
                       } tasks to go).`
-                    : `All ${LIFECYCLE.length} phases are cleared. The rest is the advanced levels.`}
+                    : runSize.done < runSize.total
+                      ? `All ${LIFECYCLE.length} phases are cleared. The rest is the advanced levels.`
+                      : 'There is nothing left to do in this run.'}
                 </p>
               </div>
               {/* mobile-ux-layer (WS-1): phase strip — ALL lifecycle phases +
@@ -6872,7 +6874,9 @@ export function SimulationView() {
           a max-w-constrained card, p-4 outer padding, flex-wrap button rows)
           — confirmed by screenshot at iPhone-13 width, no `max-md:` changes
           needed in either file. */}
-      {(runCompleteOpen || l2CompleteOpen) && !suppressWinUI && (
+      {/* The AI team can clear the last phase as a quarter ends: the report is read first, then
+          the result opens. Together they stacked one dialog over the other. */}
+      {(runCompleteOpen || l2CompleteOpen) && !report && !suppressWinUI && (
         <SimRunComplete
           tier={runCompleteOpen ? 'l4' : 'l2'}
           objectives={scoreboard.objectives.map((o) => ({

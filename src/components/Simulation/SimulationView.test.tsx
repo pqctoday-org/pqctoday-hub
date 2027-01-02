@@ -340,6 +340,23 @@ describe('SimulationView (Mission Control)', () => {
     expect(screen.getByRole('button', { name: /Continue/ })).toBeInTheDocument()
   })
 
+  it('shows the finish screen only after the Quarter Report is closed', async () => {
+    // The AI team can clear the last phase as the quarter ends.
+    const auto = Object.entries(SIM_TREES).flatMap(([phase, tree]) =>
+      flattenTree(tree!).map((step) => `${phase}::${step.to}`)
+    )
+    useSimulationStore.setState({ auto })
+    renderPage()
+    const finish = () => screen.queryByRole('dialog', { name: 'Migration program complete' })
+    await waitFor(() => expect(finish()).toBeInTheDocument())
+    fireEvent.click(screen.getByRole('button', { name: /End Quarter/, hidden: true }))
+    expect(screen.getByText('Quarter Report')).toBeInTheDocument()
+    expect(finish()).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^Continue/ }))
+    expect(screen.queryByText('Quarter Report')).not.toBeInTheDocument()
+    expect(finish()).toBeInTheDocument()
+  })
+
   // WS-01 — one tree-gated source of truth: the Quarter Report's cleared count
   // can never disagree with the board, and the AI advances the tree (via `auto`),
   // never the legacy `checks` counter.

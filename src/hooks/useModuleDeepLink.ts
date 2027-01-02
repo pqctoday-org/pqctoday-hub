@@ -133,11 +133,11 @@ export function useSyncDeepLink(
     }
 
     // A tab change adds an entry unless the address already says so (Back and Forward set the tab
-    // from the address, and the address then matches).
-    if (tabChanged && url.toString() !== window.location.href) {
-      window.history.pushState(window.history.state, '', url.toString())
-    } else {
-      window.history.replaceState(window.history.state, '', url.toString())
+    // from the address, and the address then matches). An address that already matches is left
+    // alone: rewriting it while the page opens could cancel a Back pressed at that moment.
+    if (url.toString() !== window.location.href) {
+      if (tabChanged) window.history.pushState(window.history.state, '', url.toString())
+      else window.history.replaceState(window.history.state, '', url.toString())
     }
 
     // Track tab switches — skip the initial mount (deep-link or default)
